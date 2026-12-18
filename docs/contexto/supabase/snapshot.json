@@ -281,14 +281,6 @@
     },
     "branches": [
       {
-        "git_branch": "copilot/fix-abc-job-costs-transacional-261219-0015",
-        "id": "f9770726-1228-4614-9e39-13b3b79a80a5",
-        "is_default": false,
-        "name": "copilot/fix-abc-job-costs-transacional-261219-0015",
-        "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
-      },
-      {
         "git_branch": "copilot/fix-admin-policies-escrita-261217-1858",
         "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
         "is_default": false,
@@ -315,9 +307,9 @@
         "name": "admin-reset-mfa",
         "slug": "admin-reset-mfa",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 10
+        "version": 12
       },
       {
         "created_at": 1791379402564,
@@ -327,9 +319,9 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 561
+        "version": 563
       },
       {
         "created_at": 1797037076302,
@@ -339,9 +331,9 @@
         "name": "auth-hooks-password-verification",
         "slug": "auth-hooks-password-verification",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": false,
-        "version": 183
+        "version": 185
       },
       {
         "created_at": 1791379406199,
@@ -351,9 +343,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 557
+        "version": 559
       },
       {
         "created_at": 1791379407600,
@@ -363,9 +355,9 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 555
+        "version": 557
       },
       {
         "created_at": 1791379395547,
@@ -375,9 +367,9 @@
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": false,
-        "version": 553
+        "version": 555
       },
       {
         "created_at": 1791379404067,
@@ -387,9 +379,9 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 554
+        "version": 556
       },
       {
         "created_at": 1791379379734,
@@ -399,9 +391,9 @@
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 558
+        "version": 560
       },
       {
         "created_at": 1791379387034,
@@ -411,9 +403,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 561
+        "version": 563
       },
       {
         "created_at": 1791379382183,
@@ -423,9 +415,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 557
+        "version": 559
       },
       {
         "created_at": 1791379380426,
@@ -435,9 +427,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 557
+        "version": 559
       },
       {
         "created_at": 1791379403284,
@@ -447,9 +439,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 551
+        "version": 553
       },
       {
         "created_at": 1791379391021,
@@ -459,9 +451,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 548
+        "version": 550
       },
       {
         "created_at": 1791379394898,
@@ -471,9 +463,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": false,
-        "version": 559
+        "version": 561
       },
       {
         "created_at": 1791379382723,
@@ -483,9 +475,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 552
+        "version": 554
       },
       {
         "created_at": 1791379398594,
@@ -495,9 +487,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 547
+        "version": 549
       },
       {
         "created_at": 1791379391931,
@@ -507,9 +499,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 552
+        "version": 554
       },
       {
         "created_at": 1791379385545,
@@ -519,9 +511,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 554
+        "version": 556
       },
       {
         "created_at": 1791379381627,
@@ -531,9 +523,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 553
+        "version": 555
       },
       {
         "created_at": 1791379381034,
@@ -543,9 +535,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 556
+        "version": 558
       },
       {
         "created_at": 1791379408255,
@@ -555,9 +547,9 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 532
+        "version": 534
       },
       {
         "created_at": 1791379393018,
@@ -567,9 +559,9 @@
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 554
+        "version": 556
       },
       {
         "created_at": 1791379400193,
@@ -579,9 +571,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 557
+        "version": 559
       },
       {
         "created_at": 1791379401186,
@@ -591,9 +583,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 561
+        "version": 563
       },
       {
         "created_at": 1791379393997,
@@ -603,9 +595,9 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 551
+        "version": 553
       },
       {
         "created_at": 1797036993387,
@@ -615,9 +607,9 @@
         "name": "query-telemetry",
         "slug": "query-telemetry",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 189
+        "version": 191
       },
       {
         "created_at": 1791379399176,
@@ -627,9 +619,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 546
+        "version": 548
       },
       {
         "created_at": 1791379406866,
@@ -639,9 +631,9 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 551
+        "version": 553
       },
       {
         "created_at": 1791379396879,
@@ -651,9 +643,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 555
+        "version": 557
       },
       {
         "created_at": 1791379405390,
@@ -663,9 +655,9 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 556
+        "version": 558
       },
       {
         "created_at": 1791379388973,
@@ -675,9 +667,9 @@
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 554
+        "version": 556
       },
       {
         "created_at": 1791379397843,
@@ -687,9 +679,9 @@
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 558
+        "version": 560
       },
       {
         "created_at": 1797037004944,
@@ -699,9 +691,9 @@
         "name": "tpm-notification-test",
         "slug": "tpm-notification-test",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 186
+        "version": 188
       },
       {
         "created_at": 1791379384889,
@@ -711,9 +703,9 @@
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 548
+        "version": 550
       },
       {
         "created_at": 1791379384221,
@@ -723,9 +715,9 @@
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 558
+        "version": 560
       },
       {
         "created_at": 1791379383546,
@@ -735,9 +727,9 @@
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 555
+        "version": 557
       },
       {
         "created_at": 1797037006798,
@@ -747,9 +739,9 @@
         "name": "webhook-dispatch",
         "slug": "webhook-dispatch",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 188
+        "version": 190
       },
       {
         "created_at": 1791379386183,
@@ -759,9 +751,9 @@
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1797548439716,
+        "updated_at": 1797552123805,
         "verify_jwt": true,
-        "version": 559
+        "version": 561
       }
     ],
     "enabled": true,
@@ -28798,7 +28790,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 148,
+          "code_total_files": 149,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -28817,6 +28809,7 @@
             "public.record_packaging_defect",
             "public.release_login_lockout",
             "public.remove_operator",
+            "public.replace_abc_job_costs",
             "public.resolve_kpi_alert",
             "public.update_shipment_status",
             "public.validate_job_external_ref_imutavel",
@@ -32048,7 +32041,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 148,
+          "code_total_files": 149,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -32067,6 +32060,7 @@
             "public.record_packaging_defect",
             "public.release_login_lockout",
             "public.remove_operator",
+            "public.replace_abc_job_costs",
             "public.resolve_kpi_alert",
             "public.update_shipment_status",
             "public.validate_job_external_ref_imutavel",
@@ -33667,6 +33661,41 @@
         "returns": "boolean",
         "schema": "public",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_job_id uuid, p_costs jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/abc/useABCMutations.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "AT.46: troca os custos de um job numa transacao unica (DELETE + INSERT). Sem isto, falha no INSERT deixava o job sem custo.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "532c69e1fd9a883c",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "replace_abc_job_costs",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -47158,6 +47187,12 @@
         "statements": 1,
         "statements_sha": "e41907db26b1ee43",
         "version": "20261217130000"
+      },
+      {
+        "name": "at46_abc_job_costs_transacional",
+        "statements": 6,
+        "statements_sha": "a9131c6aad0fa224",
+        "version": "20261219100000"
       }
     ],
     "policies": [
