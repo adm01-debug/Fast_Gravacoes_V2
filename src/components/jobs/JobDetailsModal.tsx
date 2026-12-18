@@ -407,7 +407,7 @@ export function JobDetailsModal({
             <div className="flex items-center gap-2">
               {(onPrevious || onNext) && (
                 <div className="flex items-center gap-1" role="group" aria-label="Navegar entre ordens">
-                  <LoadingButton
+                  <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
@@ -417,13 +417,13 @@ export function JobDetailsModal({
                     onClick={onPrevious}
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </LoadingButton>
+                  </Button>
                   {positionLabel && (
                     <span className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
                       {positionLabel}
                     </span>
                   )}
-                  <LoadingButton
+                  <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
@@ -433,12 +433,12 @@ export function JobDetailsModal({
                     onClick={onNext}
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </LoadingButton>
+                  </Button>
                 </div>
               )}
               {!isEditing && (
                 <>
-                  <LoadingButton
+                  <Button
                     variant="outline"
                     size="sm"
                     onClick={handleRelatorioOs}
@@ -448,8 +448,8 @@ export function JobDetailsModal({
                   >
                     <FileText className="h-4 w-4 mr-1" />
                     Relatório
-                  </LoadingButton>
-                  <LoadingButton
+                  </Button>
+                  <Button
                     variant="outline"
                     size="sm"
                     onClick={() => duplicateJob(jobView)}
@@ -458,8 +458,8 @@ export function JobDetailsModal({
                   >
                     <Copy className="h-4 w-4 mr-1" />
                     {t('common.duplicate')}
-                  </LoadingButton>
-                  <LoadingButton
+                  </Button>
+                  <Button
                     variant="outline"
                     size="sm"
                     onClick={() => setIsEditing(true)}
@@ -467,22 +467,21 @@ export function JobDetailsModal({
                   >
                     <Pencil className="h-4 w-4 mr-1" />
                     {t('common.edit')}
-                  </LoadingButton>
+                  </Button>
                   {canArchive && (
                     <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
-              isLoading
-            >
+                    >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
                     </LoadingButton>
                   )}
-                  <LoadingButton
+                  <Button
                     variant="outline"
                     size="sm"
                     onClick={handleDelete}
@@ -492,14 +491,14 @@ export function JobDetailsModal({
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
                     {t('common.delete')}
-                  </LoadingButton>
+                  </Button>
                 </>
               )}
               {isEditing && (
                 <div className="flex gap-2">
-                  <LoadingButton variant="ghost" size="sm" onClick={() => setIsEditing(false)} className="gap-1">
+                  <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} className="gap-1">
                     <X className="h-4 w-4" /> {t('common.cancel')}
-                  </LoadingButton>
+                  </Button>
                   <LoadingButton size="sm" onClick={handleSubmit(handleSave)} isLoading={isSubmitting} className="gap-1 gradient-primary">
                     <Save className="h-4 w-4" /> {t('common.save')}
                   </LoadingButton>
@@ -791,16 +790,16 @@ export function JobDetailsModal({
             </p>
           </div>
           <div className="flex justify-end gap-2">
-            <LoadingButton variant="ghost" onClick={() => { setIsCancelOpen(false); setCancelReason(""); }}>
+            <Button variant="ghost" onClick={() => { setIsCancelOpen(false); setCancelReason(""); }}>
               Voltar
-            </LoadingButton>
-            <LoadingButton
+            </Button>
+            <Button
               variant="destructive"
               onClick={handleCancelJob}
               disabled={!trimmedCancelReason || isCancelReasonTooLong || updateStatusMutation.isPending}
             >
               {updateStatusMutation.isPending ? 'Cancelando...' : 'Confirmar cancelamento'}
-            </LoadingButton>
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Stepper } from '@/components/ui/stepper';
 import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
@@ -127,7 +127,7 @@ export function MaintenanceExecutionModal({
     speed: '',
     temperature: ''
   });
-  const [qualityResponses, setQualityResponses] = useState<Record<string, { approved: boolean; justification?: string }>({});
+  const [qualityResponses, setQualityResponses] = useState<Record<string, { approved: boolean; justification?: string }>>({});
   const [activeAlerts, setActiveAlerts] = useState<Array<{
     alert_type: string;
     parameter_name?: string;
@@ -137,14 +137,14 @@ export function MaintenanceExecutionModal({
     description: string;
     evidence_urls: string[];
     is_critical_risk: boolean;
-  }>([]);
+  }>>([]);
 
   const [suppliesUsed, setSuppliesUsed] = useState<Record<string, {
     quantity: string;
     alternative_used: boolean;
     name: string;
     is_checked: boolean;
-  }>({});
+  }>>({});
 
   // A.4.8: a execucao tem tres blocos (checklist, regulagem, fechamento). Um
   // passo por vez evita rolar um formulario longo no celular e permite salvar
@@ -160,8 +160,8 @@ export function MaintenanceExecutionModal({
     measurement_value?: number;
     notes?: string;
     photo_url?: string;
-  }>({});
-  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>([]);
+  }>>({});
+  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -618,15 +618,15 @@ export function MaintenanceExecutionModal({
               rows={2}
             />
             <div className="flex gap-2">
-              <LoadingButton
+              <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
               >
                 Voltar
-              </LoadingButton>
-              <LoadingButton
+              </Button>
+              <Button
                 type="button"
                 variant="destructive"
                 size="sm"
@@ -634,18 +634,18 @@ export function MaintenanceExecutionModal({
                 onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
               >
                 Confirmar cancelamento
-              </LoadingButton>
+              </Button>
             </div>
           </div>
         )}
 
         <DialogFooter className="mt-6">
           {onCancelExecution && !cancelando && (
-            <LoadingButton type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
               onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
               <XCircle className="h-4 w-4" />
               Cancelar execução
-            </LoadingButton>
+            </Button>
           )}
           <LoadingButton
             type="button"
@@ -668,10 +668,10 @@ export function MaintenanceExecutionModal({
               Próxima etapa
             </LoadingButton>
           ) : (
-            <LoadingButton onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
+            <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
-            </LoadingButton>
+            </Button>
           )}
         </DialogFooter>
       </DialogContent>

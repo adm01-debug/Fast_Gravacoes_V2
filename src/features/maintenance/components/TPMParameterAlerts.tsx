@@ -3,7 +3,7 @@ import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth';
@@ -160,14 +160,14 @@ export function TPMParameterAlerts() {
         {loadError ? (
           <div className="py-4 text-center space-y-2">
             <p className="text-sm text-destructive">{loadError}</p>
-            <LoadingButton
+            <Button
               size="sm"
               variant="outline"
               className="h-8 text-xs"
               onClick={() => { setLoadError(null); void fetchAlerts(); }}
             >
               Tentar novamente
-            </LoadingButton>
+            </Button>
           </div>
         ) : isLoading ? (
           <div className="py-4 text-center text-muted-foreground">Carregando desvios...</div>
@@ -243,7 +243,7 @@ export function TPMParameterAlerts() {
                 </div>
               ) : (
                 <div className="flex justify-end">
-                  <LoadingButton
+                  <Button
                     size="sm"
                     variant="ghost"
                     className="h-8 text-xs hover:bg-warning/20 text-warning"
@@ -255,7 +255,7 @@ export function TPMParameterAlerts() {
                   >
                     <CheckCircle className="h-3 w-3 mr-1" />
                     Dar baixa com motivo
-                  </LoadingButton>
+                  </Button>
                 </div>
               )}
             </div>

@@ -1,6 +1,6 @@
 import { useCallback, useId } from "react";
 import { format } from 'date-fns';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -67,7 +67,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
               <Label htmlFor={`${campoUid}-1`}>Número do Lote *</Label>
               <Input id={`${campoUid}-1`} value={newLot.lot_number} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, lot_number: e.target.value }))} placeholder="LOT-20251220-XXXX" />
             </div>
-            <LoadingButton type="button" variant="outline" className="mt-8" onClick={() => setNewLot((prev: NewLotState) => ({ ...prev, lot_number: generateLotNumber() }))}>Gerar</LoadingButton>
+            <Button type="button" variant="outline" className="mt-8" onClick={() => setNewLot((prev: NewLotState) => ({ ...prev, lot_number: generateLotNumber() }))}>Gerar</Button>
           </div>
           <div className="space-y-2">
             <Label htmlFor={`${campoUid}-2`}>Nome do Produto *</Label>
@@ -102,10 +102,8 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
             <Textarea id={`${campoUid}-7`} value={newLot.notes} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, notes: e.target.value }))} placeholder="Observações sobre o lote..." rows={2} />
           </div>
           <div className="flex justify-end gap-2">
-            <LoadingButton variant="outline" onClick={() => onOpenChange(false)}>Cancelar</LoadingButton>
-            <LoadingButton onClick={onCreateLot} disabled={isPending}
-              isLoading
-            >Criar Lote</LoadingButton>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <LoadingButton onClick={onCreateLot} isLoading={isPending}>Criar Lote</LoadingButton>
           </div>
         </div>
       </DialogContent>

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -82,10 +82,8 @@ export function SPCCreateParameterModal({ open, onOpenChange, newParam, onParamC
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4">
-            <LoadingButton variant="outline" onClick={() => onOpenChange(false)}>Cancelar</LoadingButton>
-            <LoadingButton onClick={onSubmit} disabled={isPending}
-              isLoading
-            >Criar</LoadingButton>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <LoadingButton onClick={onSubmit} isLoading={isPending}>Criar</LoadingButton>
           </div>
         </div>
       </DialogContent>

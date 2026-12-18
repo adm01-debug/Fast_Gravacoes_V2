@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Activity, DollarSign, Edit2, Plus, Save, Settings2, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -219,15 +219,15 @@ export function ABCCatalogManagerDialog({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <LoadingButton onClick={salvarAtividade} disabled={!atividadeValida || isSaving}>
+                    <Button onClick={salvarAtividade} disabled={!atividadeValida || isSaving}>
                       {atividade.id ? <Save className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
                       {isSaving ? 'Salvando…' : atividade.id ? 'Salvar atividade' : 'Adicionar atividade'}
-                    </LoadingButton>
+                    </Button>
                     {atividade.id && (
-                      <LoadingButton variant="ghost" onClick={() => setAtividade(atividadeVazia)}>
+                      <Button variant="ghost" onClick={() => setAtividade(atividadeVazia)}>
                         <X className="h-4 w-4 mr-1" />
                         Cancelar
-                      </LoadingButton>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -345,15 +345,15 @@ export function ABCCatalogManagerDialog({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <LoadingButton onClick={salvarPool} disabled={!poolValido || isSaving}>
+                    <Button onClick={salvarPool} disabled={!poolValido || isSaving}>
                       {pool.id ? <Save className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
                       {isSaving ? 'Salvando…' : pool.id ? 'Salvar pool' : 'Adicionar pool'}
-                    </LoadingButton>
+                    </Button>
                     {pool.id && (
-                      <LoadingButton variant="ghost" onClick={() => setPool(poolVazio)}>
+                      <Button variant="ghost" onClick={() => setPool(poolVazio)}>
                         <X className="h-4 w-4 mr-1" />
                         Cancelar
-                      </LoadingButton>
+                      </Button>
                     )}
                   </div>
                 </div>

@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -105,9 +105,9 @@ export function BulkReassignDialog({
           <LoadingButton variant="ghost" onClick={() => onOpenChange(false)} isLoading={mutation.isPending}>
             Cancelar
           </LoadingButton>
-          <LoadingButton onClick={() => mutation.mutate()} disabled={disabled}>
+          <Button onClick={() => mutation.mutate()} disabled={disabled}>
             {mutation.isPending ? 'Reatribuindo…' : `Reatribuir ${taskIds.length} tarefa(s)`}
-          </LoadingButton>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

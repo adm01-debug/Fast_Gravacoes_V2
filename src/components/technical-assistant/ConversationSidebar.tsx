@@ -47,9 +47,7 @@ export function ConversationSidebar({
             <MessageSquare className="h-5 w-5 text-primary" />
             Conversas
           </CardTitle>
-          <LoadingButton size="sm" onClick={onNew} disabled={isCreating}
-              isLoading
-            >
+          <LoadingButton size="sm" onClick={onNew} isLoading={isCreating}>
             <Plus className="h-4 w-4 mr-1" />
             Nova
           </LoadingButton>
@@ -77,9 +75,9 @@ export function ConversationSidebar({
           {(searchQuery || dateFilter !== "all") && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{conversations.length} conversa(s)</span>
-              <LoadingButton variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { onSearchChange(""); onDateFilterChange("all"); }}>
+              <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { onSearchChange(""); onDateFilterChange("all"); }}>
                 Limpar
-              </LoadingButton>
+              </Button>
             </div>
           )}
         </div>
@@ -139,12 +137,12 @@ export function ConversationSidebar({
                             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco imediato no input de edição inline é UX esperada */}
                             <Input value={editTitle} onChange={(e) => onEditTitleChange(e.target.value)} className="h-7 text-sm" onClick={(e) => e.stopPropagation()} autoFocus />
                             <div className="flex items-center gap-1">
-                              <LoadingButton size="icon" variant="ghost" className="h-7 w-7" aria-label="Salvar título" title="Salvar título" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
+                              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Salvar título" title="Salvar título" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
                                 <Check className="h-3 w-3" />
-                              </LoadingButton>
-                              <LoadingButton size="icon" variant="ghost" className="h-7 w-7" aria-label="Cancelar edição" title="Cancelar edição" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
+                              </Button>
+                              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Cancelar edição" title="Cancelar edição" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
                                 <X className="h-3 w-3" />
-                              </LoadingButton>
+                              </Button>
                             </div>
                           </div>
                         ) : (
@@ -152,12 +150,12 @@ export function ConversationSidebar({
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-medium truncate flex-1 leading-none">{conv.title}</p>
                               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <LoadingButton size="icon" variant="ghost" className="h-6 w-6" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
+                                <Button size="icon" variant="ghost" className="h-6 w-6" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
                                   <Edit2 className="h-3 w-3" />
-                                </LoadingButton>
-                                <LoadingButton size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
+                                </Button>
+                                <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
                                   <Trash2 className="h-3 w-3" />
-                                </LoadingButton>
+                                </Button>
                               </div>
                             </div>
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">

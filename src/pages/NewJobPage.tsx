@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -166,12 +166,12 @@ export function ReviewStep({
         <ReviewItem label="Observações" value={values.notes ?? ''} />
       </dl>
       <div className="flex flex-wrap gap-2">
-        <LoadingButton type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
           Editar identificação
-        </LoadingButton>
-        <LoadingButton type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
           Editar agendamento
-        </LoadingButton>
+        </Button>
       </div>
     </div>
   );
@@ -642,7 +642,7 @@ export default function NewJobPage() {
                       <Label>Data Agendada</Label>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <LoadingButton
+                          <Button
                             type="button"
                             variant="outline"
                             className={cn(
@@ -652,7 +652,7 @@ export default function NewJobPage() {
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {date ? format(date, "dd/MM/yyyy", { locale: ptBR }) : "Selecione"}
-                          </LoadingButton>
+                          </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
@@ -745,29 +745,28 @@ export default function NewJobPage() {
               <div className="flex justify-between gap-3 pt-4">
                 <div>
                   {step > 0 && (
-                    <LoadingButton type="button" variant="outline" onClick={() => goToStep(step - 1)}>
+                    <Button type="button" variant="outline" onClick={() => goToStep(step - 1)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       Anterior
-                    </LoadingButton>
+                    </Button>
                   )}
                 </div>
                 <div className="flex gap-3">
-                  <LoadingButton type="button" variant="outline" onClick={handleCancel}>
+                  <Button type="button" variant="outline" onClick={handleCancel}>
                     Cancelar
-                  </LoadingButton>
+                  </Button>
                   {step < STEPS.length - 1 ? (
-                    <LoadingButton type="button" className="gradient-primary" onClick={handleNextStep}>
+                    <Button type="button" className="gradient-primary" onClick={handleNextStep}>
                       Próximo
                       <ArrowRight className="h-4 w-4 ml-2" />
-                    </LoadingButton>
+                    </Button>
                   ) : (
                     <LoadingButton
                       type="submit"
                       className="gradient-primary"
-                      disabled={isSubmitting}
+                      isLoading={isSubmitting}
                       aria-busy={isSubmitting || undefined}
-              isLoading
-            >
+                    >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
                     </LoadingButton>

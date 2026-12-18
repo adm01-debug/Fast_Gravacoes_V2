@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -177,20 +177,19 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         <div className="flex gap-2">
           <LoadingButton
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
             aria-busy={isSubmitting || undefined}
             className="flex-1 gradient-primary"
-              isLoading
-            >
+          >
             <ClipboardCheck className="h-4 w-4 mr-2" />
             {/* A.2.15: o rotulo dizia 'Salvar Parcial' mas o rascunho nao libera
                 a OS - o botao agora deixa claro que e so guardar o progresso. */}
             {allChecked ? 'Confirmar Checklist' : 'Salvar Rascunho'}
           </LoadingButton>
           {onSkip && (
-            <LoadingButton variant="ghost" onClick={onSkip} className="text-muted-foreground">
+            <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
               Pular
-            </LoadingButton>
+            </Button>
           )}
         </div>
       </CardContent>
