@@ -149,7 +149,7 @@ export function InventoryCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                className="max-md:h-11 max-md:w-11 text-muted-foreground hover:text-primary"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => onEdit(item)}
               >
@@ -170,7 +170,7 @@ export function InventoryCard({
                 <Power className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
+            <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
               <QrCode className="h-4 w-4" />
             </Button>
           </div>

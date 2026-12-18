@@ -83,7 +83,7 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
             <div key={index} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md group">
               <GripVertical className="h-4 w-4 text-muted-foreground" />
               <span className="flex-1 text-sm">{item.description || '(vazio)'}</span>
-              <Button type="button" variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveItem(index)}>
+              <Button type="button" variant="ghost" size="icon" className="max-md:h-11 max-md:w-11 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveItem(index)}>
                 <X className="h-3 w-3" />
               </Button>
             </div>
