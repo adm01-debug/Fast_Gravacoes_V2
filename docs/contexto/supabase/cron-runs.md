@@ -7,45 +7,45 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:15:00 | succeeded | 0.13 | 1 row |
-| 2026-12-18 02:00:00 | succeeded | 0.14 | 1 row |
-| 2026-12-18 01:45:00 | succeeded | 0.14 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.13 | 1 row |
+| 2026-12-18 03:15:00 | succeeded | 0.33 | 1 row |
+| 2026-12-18 03:00:00 | succeeded | 0.14 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-18 03:15:00 | succeeded | 0.23 | 13 rows |
 | 2026-12-17 03:15:00 | succeeded | 0.22 | 13 rows |
 | 2026-12-16 03:15:00 | succeeded | 0.33 | 13 rows |
-| 2026-12-15 03:15:00 | succeeded | 0.21 | 13 rows |
 
 
 ## 9 · rollup-cron-p95-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-18 03:20:00 | succeeded | 0.18 | 1 row |
 | 2026-12-17 03:20:00 | succeeded | 0.21 | 1 row |
 | 2026-12-16 03:20:00 | succeeded | 0.20 | 1 row |
-| 2026-12-15 03:20:00 | succeeded | 0.15 | 1 row |
 
 
 ## 12 · auto-reassign-packaging-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:20:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:20:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:20:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-18 03:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:20:00 | succeeded | 0.02 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,27 +70,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 01:30:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 01:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-18 03:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-18 02:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:20:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:10:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:20:00 | succeeded | 0.02 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:20:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:15:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:10:00 | succeeded | 0.02 | 1 row |
+| 2026-12-18 03:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:20:00 | succeeded | 0.02 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -138,9 +138,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-18 02:45:00 | succeeded | 0.02 | 1 row |
 | 2026-12-17 02:45:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 02:45:00 | succeeded | 0.02 | 1 row |
-| 2026-12-15 02:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 106 · manutencao-poda-leituras-simuladas
@@ -195,27 +195,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-18 02:25:00 | failed | 0.01 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 | 2026-12-17 02:25:00 | failed | 0.00 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 | 2026-12-16 02:25:00 | failed | 0.01 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
-| 2026-12-15 02:25:00 | failed | 0.01 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 
 
 ## 113 · tpm-notifications-every-hour
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-18 03:05:00 | succeeded | 0.02 | 1 row |
 | 2026-12-18 02:05:00 | succeeded | 0.02 | 1 row |
 | 2026-12-18 01:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-18 00:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 114 · dispatch-pending-push-every-minute
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-18 02:24:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:23:00 | succeeded | 0.01 | 1 row |
-| 2026-12-18 02:22:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:34:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:33:00 | succeeded | 0.01 | 1 row |
+| 2026-12-18 03:32:00 | succeeded | 0.01 | 1 row |
 
 
 ## 116 · purge-cron-run-details-daily
