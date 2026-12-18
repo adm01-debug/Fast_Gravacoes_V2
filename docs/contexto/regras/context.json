@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4ba363ef1b99bd93d05ebf0c57d743b3a9fce2e6",
+  "sha": "5896c1e33d63da204ae2a6c7dc24e28eac23a336",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-18 07:21 UTC",
+  "generated_at": "2026-12-18 07:55 UTC",
   "files_total": 2659,
   "code_files": 2404,
-  "code_lines": 332624
+  "code_lines": 332627
  },
  "version": "1.3.2",
- "facts_hash": "b189b010fcd26455",
+ "facts_hash": "043e1e6e19c84d99",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -36839,7 +36839,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 87999,
+   "lines": 88000,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -39163,7 +39163,7 @@
   {
    "module": "src/test",
    "files": 123,
-   "lines": 12328,
+   "lines": 12330,
    "tables": [
     "jobs",
     "login_audit",
@@ -112321,7 +112321,7 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 364,
+   "lines": 365,
    "exports": [
     "function MainLayout"
    ],
@@ -143022,7 +143022,7 @@
   },
   "src/test/ordemDomCabecalho.test.ts": {
    "path": "src/test/ordemDomCabecalho.test.ts",
-   "lines": 22,
+   "lines": 24,
    "is_test": true,
    "tests": [
     "A.18.88 ? ordem de DOM do cabe?alho global",
@@ -151171,10 +151171,21 @@
   }
  },
  "git": {
-  "sha": "4ba363ef1b99bd93d05ebf0c57d743b3a9fce2e6",
+  "sha": "5896c1e33d63da204ae2a6c7dc24e28eac23a336",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5896c1e",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/layout/MainLayout.tsx",
+     "src/test/ordemDomCabecalho.test.ts"
+    ]
+   },
    {
     "sha": "4ba363e",
     "date": "2026-12-18",
@@ -151536,47 +151547,20 @@
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
     ]
-   },
-   {
-    "sha": "426628b",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)",
-    "files": [
-     "src/components/accessibility/AccessibleIconButton.tsx",
-     "src/components/accessibility/hooks.ts",
-     "src/components/alerts/AlertSummaryStats.tsx",
-     "src/components/auth/AuthSignupForm.tsx",
-     "src/components/operators/OperatorCardDetailed.tsx",
-     "src/components/operators/OperatorStatCard.tsx",
-     "src/components/settings/SettingsNotificationPreferences.tsx",
-     "src/components/technical-assistant/BiometricSecurity.tsx",
-     "src/components/ui/toaster.tsx",
-     "src/contexts/PermissionsContext.tsx",
-     "src/features/admin/services/integrationsService.ts",
-     "src/features/admin/types/audit.ts",
-     "src/features/admin/types/index.ts",
-     "src/features/admin/types/security.ts",
-     "src/features/jobs/types/lot.schema.ts",
-     "src/features/maintenance/hooks/index.ts",
-     "src/features/notifications/components/NotificationCard.tsx",
-     "src/features/production/services/maintenanceService.ts",
-     "src/features/production/services/operatorsService.ts",
-     "src/hooks/useClickOutside.test.tsx",
-     "src/hooks/useClickOutside.ts",
-     "src/hooks/utils/index.ts",
-     "src/lib/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    4
+    5
    ],
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "src/components/layout/MainLayout.tsx",
+    2
    ],
    [
     "docs/operacoes/RUNBOOK.md",
@@ -151593,6 +151577,10 @@
    [
     "src/components/jobs/JobDetailsModal.tsx",
     2
+   ],
+   [
+    "src/test/ordemDomCabecalho.test.ts",
+    1
    ],
    [
     "tests/e2e/accessibility.spec.ts",
@@ -151640,14 +151628,6 @@
    ],
    [
     "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
-    1
-   ],
-   [
-    "supabase/functions/approve-password-reset/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/external-db-bridge/index.ts",
     1
    ]
   ]

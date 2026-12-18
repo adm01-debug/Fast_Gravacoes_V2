@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4ba363ef1b99bd93d05ebf0c57d743b3a9fce2e6` (2026-12-18T07:07:22Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5896c1e33d63da204ae2a6c7dc24e28eac23a336` (2026-12-18T07:34:00Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2659 |
 | arquivos_codigo | 1941 |
-| linhas_codigo | 300764 |
+| linhas_codigo | 300767 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,7 +269,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12933 nós · 46356 arestas · 645 comunidades · grafo do commit `4ba363ef`
+- 12933 nós · 46356 arestas · 645 comunidades · grafo do commit `5896c1e3`
 - comunidades maiores: Card (491), Button (400), vitest (331), @tanstack/react-query (202), useAuth (199), ScrollArea (164), public (159), jobs/index.ts (136), ref_node_fs (133), ref_node_url (128), production/index.ts (127), test_snapshot.py (125)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -281,12 +281,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (10)
 - supabase/functions/send-push-notification/index.ts (10)
 - package-lock.json (9)
+- src/components/layout/MainLayout.tsx (9)
 - src/pages/NewJobPage.tsx (9)
 - supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
 - docs/qa/05-PROGRESSO.md (8)
-- src/components/layout/MainLayout.tsx (8)
 - src/components/settings/UserManagement.tsx (8)
 - src/components/technical-assistant/ChatArea.tsx (8)
 - tests/e2e/jobs.spec.ts (8)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-18 `5896c1e` feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)
 - 2026-12-18 `4ba363e` test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)
 - 2026-12-18 `b74acb7` feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)
 - 2026-12-18 `fc7b3bb` chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `f017af0` feat(integracoes): espelho de cadastros ganha agenda automatica (#907)
 - 2026-12-17 `138994c` feat(busca): busca global no celular reaproveita CompactSearch (#944)
 - 2026-12-17 `206754f` fix(embalagem): painel de defeitos se atualiza sozinho (#943)
-- 2026-12-17 `bd2ffc8` feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

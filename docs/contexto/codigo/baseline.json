@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ba363ef1b99bd93d05ebf0c57d743b3a9fce2e6",
+  "commit": "5896c1e33d63da204ae2a6c7dc24e28eac23a336",
   "branch": "main",
-  "data_commit": "2026-12-18T07:07:22Z",
+  "data_commit": "2026-12-18T07:34:00Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5896c1e",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)"
+   },
    {
     "sha": "4ba363e",
     "data": "2026-12-18",
@@ -126,11 +131,6 @@
     "sha": "4eac68c",
     "data": "2026-12-17",
     "assunto": "feat(relatorios): template pode ser compartilhado com a equipe (#916)"
-   },
-   {
-    "sha": "4b3a73d",
-    "data": "2026-12-17",
-    "assunto": "fix(db): desfaz colisao de versao entre duas migrations (#932)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -185,11 +185,11 @@
     "mudancas": 67
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 64
+    "pasta": "src/components/knowledge",
+    "mudancas": 63
    },
    {
-    "pasta": "src/components/knowledge",
+    "pasta": "src/components/settings",
     "mudancas": 63
    },
    {
@@ -223,6 +223,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 9
    },
@@ -240,10 +244,6 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/layout/MainLayout.tsx",
     "mudancas": 8
    },
    {
@@ -287,15 +287,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
    }
   ],
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2659,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300764,
+  "linhas_codigo": 300767,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 87999
+   "linhas": 88000
   },
   "src/constants": {
    "arquivos": 5,
@@ -545,7 +545,7 @@
   },
   "src/test": {
    "arquivos": 122,
-   "linhas": 12315
+   "linhas": 12317
   },
   "src/types": {
    "arquivos": 2,

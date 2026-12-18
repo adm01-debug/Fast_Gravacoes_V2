@@ -6040,7 +6040,7 @@
   {
    "arquivo": "src/test/ordemDomCabecalho.test.ts",
    "tipo": "unit",
-   "linhas": 22,
+   "linhas": 24,
    "testa": [],
    "casos": 1,
    "suporte": false
