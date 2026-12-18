@@ -132,7 +132,7 @@ const WebhookLogsPanelComponent = () => {
         ) : (
           <>
             <ScrollArea className="max-h-80">
-              <Table>
+              <Table caption="Registros de webhooks recebidos">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Recebido em</TableHead>

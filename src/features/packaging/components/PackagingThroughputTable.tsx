@@ -86,7 +86,7 @@ export function PackagingThroughputTable({ days: initialDays = 30 }: Props) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <Table>
+          <Table caption="Produtividade por operador na embalagem">
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
@@ -109,7 +109,7 @@ export function PackagingThroughputTable({ days: initialDays = 30 }: Props) {
             Nenhuma tarefa concluída no período.
           </p>
         ) : (
-          <Table>
+          <Table caption="Produtividade por operador na embalagem">
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>

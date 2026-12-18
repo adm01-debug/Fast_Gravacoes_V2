@@ -49,7 +49,7 @@ const LoginLockoutsPanelComponent = () => {
 
         {lockouts.length > 0 && (
           <ScrollArea className="h-[360px] rounded-md border">
-            <Table>
+            <Table caption="Contas bloqueadas por tentativas de login">
               <TableHeader>
                 <TableRow>
                   <TableHead>Identificador</TableHead>
