@@ -48,8 +48,14 @@ const LINHA_DE_BASE: Record<string, string> = {
 function varrer(): string[] {
   // Comentários saem antes da varredura: citação de `<Button>` em explicação
   // não é botão na tela.
+  // A remocao de `//` de linha ignora o que esta entre aspas/backtick: uma classe
+  // Tailwind como `shadow-primary/20` (ou uma URL `https://`) cortava o atributo
+  // e o <Button> aparecia sem onClick. O `(?![:/])` igualmente protege `://`.
   const semComentario = (txt: string) =>
-    txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+    txt
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1|\/\/(?![:/]).*/g, (t) => (t.startsWith('//') ? '' : t));
 
   const arquivos = execSync("git ls-files 'src/**/*.tsx'", { cwd: root, encoding: 'utf8' })
     .split('\n')
@@ -65,19 +71,53 @@ function varrer(): string[] {
     // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
     const bruto = readFileSync(path.join(root, arq), 'utf8');
     const txt = semComentario(bruto);
-    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
 
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(txt)) !== null) {
-      if (ACOES.some((a) => m![2].includes(a))) continue;
-      const antes = txt.slice(Math.max(0, m.index - 200), m.index);
+    for (const abertura of tagsDeBotao(txt)) {
+      const atributos = abertura.atributos;
+      if (ACOES.some((a) => atributos.includes(a))) continue;
+      const antes = txt.slice(Math.max(0, abertura.inicio - 200), abertura.inicio);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
-      // A linha é localizada no texto bruto para o número bater com o editor.
-      const linha = bruto.slice(0, bruto.indexOf(m[0])).split('\n').length;
+      // A linha e localizada no texto bruto para o numero bater com o editor.
+      const linha = bruto.slice(0, bruto.indexOf(abertura.tag)).split('\n').length;
       suspeitos.push(`${arq}:${linha}`);
     }
   }
   return suspeitos;
+}
+
+/**
+ * A tag de abertura termina no `>` que esta fora de chave, string e template.
+ * Sem isso, `className={cn("a", "b")}` fechava no `}` do `cn(` e o `onClick`
+ * que vinha depois ficava invisivel ? o <Button> era acusado sem acao.
+ */
+function tagsDeBotao(txt: string) {
+  const encontrados: { inicio: number; tag: string; atributos: string }[] = [];
+  const abertura = /<(Button|button)\b/g;
+  let m: RegExpExecArray | null;
+  while ((m = abertura.exec(txt)) !== null) {
+    const inicio = m.index;
+    let i = m.index + m[0].length;
+    let profundidade = 0;
+    let aspas: string | null = null;
+    while (i < txt.length) {
+      const c = txt[i];
+      if (aspas) {
+        if (c === aspas && txt[i - 1] !== '\\') aspas = null;
+      } else if (c === '"' || c === "'" || c === '`') {
+        aspas = c;
+      } else if (c === '{') {
+        profundidade += 1;
+      } else if (c === '}') {
+        profundidade -= 1;
+      } else if (c === '>' && profundidade === 0) {
+        break;
+      }
+      i += 1;
+    }
+    encontrados.push({ inicio, tag: m[0], atributos: txt.slice(inicio + m[0].length, i) });
+    abertura.lastIndex = i;
+  }
+  return encontrados;
 }
 
 describe('botões sem ação (etapa 084)', () => {
