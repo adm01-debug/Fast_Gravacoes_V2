@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4",
+  "sha": "02f8746d9a9bd7a3e3a081607efa286b14db41e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 23:49 UTC",
+  "generated_at": "2026-12-18 01:27 UTC",
   "files_total": 2658,
   "code_files": 2403,
-  "code_lines": 332447
+  "code_lines": 332503
  },
  "version": "1.3.2",
- "facts_hash": "237eab1355dd0eba",
+ "facts_hash": "5f136f125cacb2d2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -19113,6 +19113,24 @@
      "v_integracao"
     ]
    },
+   "replace_abc_job_costs": {
+    "args": "p_job_id uuid, p_costs jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_inserted integer; BEGIN IF p_job_id IS NULL THEN RAISE EXCEPTION 'p_job_id e obrigatorio' USING ERRCODE = '22023'; END IF; IF p_costs IS NULL OR jsonb_typeof(p_costs) <> 'array' THEN RAISE EXCEPTION 'p_costs deve ser um array JSON' USING ERRCODE = '22023'; END IF; -- Mesmo recorte das policies de escrita de abc_job_costs: quem esta na -- operacao nao recalcula custo; coordenacao, gerencia e admin sim. IF NOT ( has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) ) THEN RAISE EXCEPTION 'Sem permissao para recalcular o custo deste job' USING ERRCODE = '42501'; END IF; DELETE FROM public.abc_j …",
+    "raises": [
+     "p_job_id e obrigatorio",
+     "p_costs deve ser um array JSON",
+     "Sem permissao para recalcular o custo deste job"
+    ],
+    "tables": [
+     "abc_job_costs",
+     "jsonb_populate_recordset"
+    ]
+   },
    "request_password_reset": {
     "args": "p_email text, p_requested_by_name text, p_expires_days integer",
     "returns": "jsonb",
@@ -26912,6 +26930,21 @@
     "function": "remover_agendamento_sync",
     "msg": "Sem permissao para remover agendamento.",
     "src": "docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "p_job_id e obrigatorio",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "p_costs deve ser um array JSON",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "Sem permissao para recalcular o custo deste job",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
    },
    {
     "function": "resgatar_recompensa",
@@ -36547,7 +36580,7 @@
   {
    "module": "scripts",
    "files": 86,
-   "lines": 29532,
+   "lines": 29588,
    "tables": [
     "a",
     "c1",
@@ -36569,6 +36602,7 @@
     "orders",
     "payments",
     "real_missing",
+    "rls_test_results",
     "runtime_table",
     "so_no_teste",
     "so_teste",
@@ -40978,6 +41012,9 @@
     ]
    },
    "rls_test_results": {
+    "insert": [
+     "scripts/rls-regression.mjs"
+    ],
     "select": [
      "src/features/admin/components/security/RlsTestResultsPanel.tsx"
     ]
@@ -42764,6 +42801,7 @@
     "supabase/seed-users.mjs"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
+    "scripts/rls-regression.mjs",
     "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
@@ -94234,6 +94272,24 @@
      "v_integracao"
     ]
    },
+   "replace_abc_job_costs": {
+    "args": "p_job_id uuid, p_costs jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_inserted integer; BEGIN IF p_job_id IS NULL THEN RAISE EXCEPTION 'p_job_id e obrigatorio' USING ERRCODE = '22023'; END IF; IF p_costs IS NULL OR jsonb_typeof(p_costs) <> 'array' THEN RAISE EXCEPTION 'p_costs deve ser um array JSON' USING ERRCODE = '22023'; END IF; -- Mesmo recorte das policies de escrita de abc_job_costs: quem esta na -- operacao nao recalcula custo; coordenacao, gerencia e admin sim. IF NOT ( has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) ) THEN RAISE EXCEPTION 'Sem permissao para recalcular o custo deste job' USING ERRCODE = '42501'; END IF; DELETE FROM public.abc_j …",
+    "raises": [
+     "p_job_id e obrigatorio",
+     "p_costs deve ser um array JSON",
+     "Sem permissao para recalcular o custo deste job"
+    ],
+    "tables": [
+     "abc_job_costs",
+     "jsonb_populate_recordset"
+    ]
+   },
    "request_password_reset": {
     "args": "p_email text, p_requested_by_name text, p_expires_days integer",
     "returns": "jsonb",
@@ -95095,6 +95151,21 @@
     "function": "remover_agendamento_sync",
     "msg": "Sem permissao para remover agendamento.",
     "src": "docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "p_job_id e obrigatorio",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "p_costs deve ser um array JSON",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
+   },
+   {
+    "function": "replace_abc_job_costs",
+    "msg": "Sem permissao para recalcular o custo deste job",
+    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
    },
    {
     "function": "resgatar_recompensa",
@@ -99546,6 +99617,7 @@
    "scripts/graphify/enrich.py",
    "scripts/inventario/gerar-banco.mjs",
    "scripts/regras_negocio/generate.py",
+   "scripts/rls-regression.mjs",
    "scripts/supabase_snapshot/snapshot.py",
    "src/components/settings/UserManagement.tsx",
    "src/features/admin/hooks/useLoginLockouts.ts",
@@ -103754,13 +103826,6 @@
     ]
    },
    {
-    "kind": "rpc",
-    "msg": "RPC `replace_abc_job_costs` chamada mas não definida no banco real (snapshot)",
-    "where": [
-     "src/hooks/abc/useABCMutations.ts"
-    ]
-   },
-   {
     "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
@@ -104623,12 +104688,16 @@
   },
   "scripts/rls-regression.mjs": {
    "path": "scripts/rls-regression.mjs",
-   "lines": 288,
+   "lines": 344,
    "exports": [
     "function classifyAuditTriggerProbe",
     "function signInWithRetry"
    ],
    "tables": [
+    {
+     "table": "rls_test_results",
+     "op": "insert"
+    },
     {
      "table": "technical_conversations",
      "op": "insert"
@@ -104642,7 +104711,8 @@
     "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",
-    "RLS_LOGIN_RETRY_DELAY_MS"
+    "RLS_LOGIN_RETRY_DELAY_MS",
+    "SUPABASE_SERVICE_ROLE_KEY"
    ],
    "params": [
     {
@@ -104662,7 +104732,8 @@
      "params": "value",
      "body": "const trimmed = value.trim(); if (!UUID_RE.test(trimmed)) { console.error(`\\n# RLS regression: RLS_FOREIGN_USER_ID (ou default) não é um UUID válido: \"${value}\"`); console.error('# A regressão só é detectável se o user_id estrangeiro for real — UUID inválido quebraria o gate.'); process.exit(1); } return trimmed.toLowerCase();"
     }
-   ]
+   ],
+   "uses_service_role": true
   },
   "scripts/rls-regression.test.mjs": {
    "path": "scripts/rls-regression.test.mjs",
@@ -151025,10 +151096,20 @@
   }
  },
  "git": {
-  "sha": "4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4",
+  "sha": "02f8746d9a9bd7a3e3a081607efa286b14db41e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "02f8746",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(rls): gate grava o veredito em rls_test_results (#946)",
+    "files": [
+     ".github/workflows/ci.yml",
+     "scripts/rls-regression.mjs"
+    ]
+   },
    {
     "sha": "4f7f0a1",
     "date": "2026-12-17",
@@ -151412,23 +151493,16 @@
      "src/features/admin/hooks/useGeoBlocking.test.tsx",
      "src/features/admin/hooks/useGeoBlocking.ts"
     ]
-   },
-   {
-    "sha": "be44e45",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
-    "files": [
-     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
-     "src/components/jobs/JobInfoGrid.perda.test.tsx",
-     "src/components/jobs/JobInfoGrid.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     5
+   ],
+   [
+    ".github/workflows/ci.yml",
+    2
    ],
    [
     "docs/operacoes/RUNBOOK.md",
@@ -151445,6 +151519,10 @@
    [
     "src/components/jobs/JobDetailsModal.tsx",
     2
+   ],
+   [
+    "scripts/rls-regression.mjs",
+    1
    ],
    [
     "src/hooks/abc/useABCMutations.test.ts",
@@ -151496,14 +151574,6 @@
    ],
    [
     "src/components/settings/UserManagement.tsx",
-    1
-   ],
-   [
-    "supabase/config.toml",
-    1
-   ],
-   [
-    "supabase/functions/admin-reset-mfa/index.test.ts",
     1
    ]
   ]

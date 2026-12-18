@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4",
+  "commit": "02f8746d9a9bd7a3e3a081607efa286b14db41e9",
   "branch": "main",
-  "data_commit": "2026-12-17T20:49:17-03:00",
+  "data_commit": "2026-12-18T01:10:32Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "02f8746",
+    "data": "2026-12-18",
+    "assunto": "feat(rls): gate grava o veredito em rls_test_results (#946)"
+   },
    {
     "sha": "4f7f0a1",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "e529300",
     "data": "2026-12-17",
     "assunto": "feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)"
-   },
-   {
-    "sha": "426628b",
-    "data": "2026-12-17",
-    "assunto": "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 720,
+  "arquivos_mudados_7d": 718,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -199,12 +199,12 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "deno.lock",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 13
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 13
+    "arquivo": "deno.lock",
+    "mudancas": 12
    },
    {
     "arquivo": "package.json",
@@ -259,6 +259,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 7
    },
@@ -283,10 +287,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 6
    },
@@ -302,18 +302,14 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 299
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 1
+    "commits": 300
    }
   ]
  },
  "contagens": {
   "arquivos_total": 2658,
   "arquivos_codigo": 1940,
-  "linhas_codigo": 300587,
+  "linhas_codigo": 300643,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -473,7 +469,7 @@
   },
   "scripts/rls-regression.mjs": {
    "arquivos": 1,
-   "linhas": 288
+   "linhas": 344
   },
   "scripts/rls-regression.test.mjs": {
    "arquivos": 1,
@@ -693,7 +689,7 @@
   "arquivos_acima_500_linhas": 51,
   "fora_de_src": {
    "any_regex": 224,
-   "console_log": 209,
+   "console_log": 212,
    "ts_ignore": 20,
    "eslint_disable": 11,
    "por_pasta": {
@@ -897,7 +893,7 @@
     },
     "scripts/rls-regression.mjs": {
      "any_regex": 0,
-     "console_log": 3,
+     "console_log": 6,
      "ts_ignore": 0,
      "eslint_disable": 0
     },

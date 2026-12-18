@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4` (2026-12-17T20:49:17-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `02f8746d9a9bd7a3e3a081607efa286b14db41e9` (2026-12-18T01:10:32Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2658 |
 | arquivos_codigo | 1940 |
-| linhas_codigo | 300587 |
+| linhas_codigo | 300643 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,14 +269,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12930 nós · 46338 arestas · 650 comunidades · grafo do commit `4f7f0a1b`
-- comunidades maiores: react (438), Card (269), client.ts (233), @tanstack/react-query (225), utils.ts (200), analytics/index.ts (197), Skeleton (196), button.tsx (195), jobs/index.ts (185), public (159), Button (150), MainLayout (142)
+- 12931 nós · 46341 arestas · 650 comunidades · grafo do commit `02f8746d`
+- comunidades maiores: Card (342), vitest (242), Input (226), analytics/index.ts (218), jobs/index.ts (204), Badge (196), Button (187), ProductionRegistrationModal.tsx (172), @tanstack/react-query (165), public (159), client.ts (154), cn (149)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- deno.lock (13)
 - src/components/jobs/JobDetailsModal.tsx (13)
+- deno.lock (12)
 - package.json (11)
 - src/integrations/supabase/types.ts (10)
 - supabase/functions/send-push-notification/index.ts (10)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-18 `02f8746` feat(rls): gate grava o veredito em rls_test_results (#946)
 - 2026-12-17 `4f7f0a1` fix(abc): custo do job trocado em transacao unica (AT.46) (#954)
 - 2026-12-17 `96caf24` fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)
 - 2026-12-17 `9a621a0` fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `7f8c276` fix(manutencao): severidade exibida em portugues de um unico mapa (#939)
 - 2026-12-17 `b241c64` feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)
 - 2026-12-17 `a5316b5` fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)
-- 2026-12-17 `c0bd912` fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
