@@ -347,10 +347,10 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-right text-success">{formatarMoeda(Number(c.total_cost))}</td>
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                       <td className="py-2 px-2 text-right whitespace-nowrap">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
+                        <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
+                        <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11 text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </td>

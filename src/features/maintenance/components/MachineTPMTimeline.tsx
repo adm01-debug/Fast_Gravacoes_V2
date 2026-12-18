@@ -57,7 +57,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
 
             <Card className="flex-1 ml-12 hover:shadow-md transition-shadow border-primary/5 group relative">
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleViewDetails(record.id)}>
+                <Button size="icon" variant="ghost" className="max-md:h-11 max-md:w-11" onClick={() => handleViewDetails(record.id)}>
                   <Eye className="h-4 w-4" />
                 </Button>
               </div>

@@ -300,7 +300,7 @@ export default function AdminTelemetriaPage() {
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
+            <Button variant="outline" size="icon" className="max-md:h-11 max-md:w-11" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();

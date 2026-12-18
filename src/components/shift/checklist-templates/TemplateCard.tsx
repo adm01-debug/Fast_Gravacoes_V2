@@ -37,7 +37,7 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
           </div>
           <div className="flex gap-1">
             <Button
-              variant="ghost" size="icon" className="h-8 w-8"
+              variant="ghost" size="icon" className="max-md:h-11 max-md:w-11"
               onClick={() => onDuplicate(template)}
               disabled={isDuplicating}
               title="Duplicar template"
@@ -48,7 +48,7 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
             {canManage && (
               <>
                 <Button
-                  variant="ghost" size="icon" className="h-8 w-8"
+                  variant="ghost" size="icon" className="max-md:h-11 max-md:w-11"
                   onClick={() => onEdit(template)}
                   title="Editar template"
                   aria-label="Editar template"
@@ -56,7 +56,7 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
                   <Edit2 className="h-4 w-4" />
                 </Button>
                 <Button
-                  variant="ghost" size="icon" className="h-8 w-8 text-destructive"
+                  variant="ghost" size="icon" className="max-md:h-11 max-md:w-11 text-destructive"
                   onClick={() => onDelete(template.id)}
                   title="Excluir template"
                   aria-label="Excluir template"
