@@ -14,6 +14,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
@@ -35,7 +36,9 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
+  const activeTab = abaDaUrl === 'ranking' ? ('ranking' as const) : abaDaUrl;
+  const setActiveTab = setAbaDaUrl;
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
