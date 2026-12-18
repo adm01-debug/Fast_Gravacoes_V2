@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -24,6 +24,14 @@
       "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
       "is_default": false,
       "name": "copilot/fix-admin-policies-escrita-261217-1858",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
+    {
+      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
+      "is_default": false,
+      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
