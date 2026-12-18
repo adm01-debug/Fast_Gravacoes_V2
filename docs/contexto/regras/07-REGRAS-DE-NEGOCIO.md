@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5896c1e33d` · branch `main` · 2026-12-18 07:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf2ba81e97` · branch `main` · 2026-12-18 08:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-18T07:21:14Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-18T08:29:19Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-18T07:21:14Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-18T08:29:19Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-18T07:21:14Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-18T08:29:19Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-18T07:21:14Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-18T08:29:19Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1973,7 +1973,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-18T07:21:14Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-18T08:29:19Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4831,6 +4831,7 @@ _nenhum item encontrado_
 | step_number vai inalterado: corrigir o texto não pode reordenar as instruções. | `src/components/knowledge/editor/EditorStepsSection.tsx` |
 | entao nao expira. URLs externas antigas continuam abrindo. | `src/components/knowledge/editor/ReferenceImageField.tsx` |
 | deve pedir confirmação de descarte do formulário atrás dele. | `src/components/layout/MainLayout.tsx` |
+| Mobile navigation spacer - mesma regra da barra (celular e tablet) */} | `src/components/layout/MainLayout.tsx` |
 | Hooks must be called before any conditional returns | `src/components/layout/QuickFavoritesBar.tsx` |
 | menu a pessoa esta; a barra lateral marcava o ativo apenas por cor. | `src/components/layout/sidebar/NavButton.tsx` |
 | A.8.55: se a leitura do SLA falhou, o selo nao pode dizer 0. | `src/components/layout/sidebar/NavGroupComponent.tsx` |
@@ -5083,5 +5084,4 @@ _nenhum item encontrado_
 | * Nível de cada insumo: quanto do estoque cobre o mínimo definido. | `src/features/production/lib/studioConsumables.ts` |
 | Abaixo do mínimo = aviso (level reflete a proporção, 0 a 100). | `src/features/production/lib/studioConsumables.ts` |
 | Sem mínimo definido, o "cheio" é o próprio estoque atual: mostra 100% | `src/features/production/lib/studioConsumables.ts` |
-| em vez de inventar um limite. | `src/features/production/lib/studioConsumables.ts` |
-| … +247 linhas — lista completa em `context.json` | |
+| … +248 linhas — lista completa em `context.json` | |

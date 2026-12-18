@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5896c1e33d63da204ae2a6c7dc24e28eac23a336` (2026-12-18T07:34:00Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc` (2026-12-18T08:25:06Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2659 |
 | arquivos_codigo | 1941 |
-| linhas_codigo | 300767 |
+| linhas_codigo | 300773 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,8 +269,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12933 nós · 46356 arestas · 645 comunidades · grafo do commit `5896c1e3`
-- comunidades maiores: Card (491), Button (400), vitest (331), @tanstack/react-query (202), useAuth (199), ScrollArea (164), public (159), jobs/index.ts (136), ref_node_fs (133), ref_node_url (128), production/index.ts (127), test_snapshot.py (125)
+- 12933 nós · 46359 arestas · 643 comunidades · grafo do commit `cf2ba81e`
+- comunidades maiores: Card (491), Button (400), vitest (331), @tanstack/react-query (202), useAuth (199), ScrollArea (164), public (159), ref_node_fs (133), ref_node_url (128), production/index.ts (127), test_snapshot.py (125), snapshot.py (120)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -278,10 +278,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/jobs/JobDetailsModal.tsx (13)
 - deno.lock (12)
 - package.json (11)
+- src/components/layout/MainLayout.tsx (10)
 - src/integrations/supabase/types.ts (10)
 - supabase/functions/send-push-notification/index.ts (10)
 - package-lock.json (9)
-- src/components/layout/MainLayout.tsx (9)
 - src/pages/NewJobPage.tsx (9)
 - supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-18 `cf2ba81` fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)
 - 2026-12-18 `5896c1e` feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)
 - 2026-12-18 `4ba363e` test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)
 - 2026-12-18 `b74acb7` feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `e9070cb` feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)
 - 2026-12-17 `f017af0` feat(integracoes): espelho de cadastros ganha agenda automatica (#907)
 - 2026-12-17 `138994c` feat(busca): busca global no celular reaproveita CompactSearch (#944)
-- 2026-12-17 `206754f` fix(embalagem): painel de defeitos se atualiza sozinho (#943)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

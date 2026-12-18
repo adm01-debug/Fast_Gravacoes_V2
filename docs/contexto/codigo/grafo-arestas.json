@@ -1695,6 +1695,7 @@
    "src/components/navigation/MobileQuickActions.tsx",
    "src/components/navigation/SwipeIndicator.tsx",
    "src/components/navigation/TopProgressBar.tsx",
+   "src/components/navigation/mobileNavVisibility.ts",
    "src/components/offline/OfflineReadyIndicator.tsx",
    "src/components/offline/OfflineStatusBanner.tsx",
    "src/components/onboarding/SystemOnboarding.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5896c1e33d63da204ae2a6c7dc24e28eac23a336",
+  "commit": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
   "branch": "main",
-  "data_commit": "2026-12-18T07:34:00Z",
+  "data_commit": "2026-12-18T08:25:06Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "cf2ba81",
+    "data": "2026-12-18",
+    "assunto": "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)"
+   },
    {
     "sha": "5896c1e",
     "data": "2026-12-18",
@@ -126,11 +131,6 @@
     "sha": "e668cf7",
     "data": "2026-12-17",
     "assunto": "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)"
-   },
-   {
-    "sha": "4eac68c",
-    "data": "2026-12-17",
-    "assunto": "feat(relatorios): template pode ser compartilhado com a equipe (#916)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 165
+    "mudancas": 164
    },
    {
     "pasta": "src/features/maintenance",
@@ -211,6 +211,10 @@
     "mudancas": 11
    },
    {
+    "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 10
    },
@@ -220,10 +224,6 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/components/layout/MainLayout.tsx",
     "mudancas": 9
    },
    {
@@ -263,6 +263,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 7
    },
@@ -287,10 +291,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 6
    },
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2659,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300767,
+  "linhas_codigo": 300773,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88000
+   "linhas": 88006
   },
   "src/constants": {
    "arquivos": 5,
