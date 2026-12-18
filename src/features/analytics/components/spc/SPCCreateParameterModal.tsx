@@ -82,8 +82,10 @@ export function SPCCreateParameterModal({ open, onOpenChange, newParam, onParamC
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={onSubmit} disabled={isPending}>Criar</Button>
+            <LoadingButton variant="outline" onClick={() => onOpenChange(false)}>Cancelar</LoadingButton>
+            <LoadingButton onClick={onSubmit} disabled={isPending}
+              isLoading
+            >Criar</LoadingButton>
           </div>
         </div>
       </DialogContent>

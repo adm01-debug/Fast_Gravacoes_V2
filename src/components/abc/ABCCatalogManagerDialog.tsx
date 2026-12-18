@@ -219,15 +219,15 @@ export function ABCCatalogManagerDialog({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button onClick={salvarAtividade} disabled={!atividadeValida || isSaving}>
+                    <LoadingButton onClick={salvarAtividade} disabled={!atividadeValida || isSaving}>
                       {atividade.id ? <Save className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
                       {isSaving ? 'Salvando…' : atividade.id ? 'Salvar atividade' : 'Adicionar atividade'}
-                    </Button>
+                    </LoadingButton>
                     {atividade.id && (
-                      <Button variant="ghost" onClick={() => setAtividade(atividadeVazia)}>
+                      <LoadingButton variant="ghost" onClick={() => setAtividade(atividadeVazia)}>
                         <X className="h-4 w-4 mr-1" />
                         Cancelar
-                      </Button>
+                      </LoadingButton>
                     )}
                   </div>
                 </div>
@@ -258,10 +258,10 @@ export function ABCCatalogManagerDialog({
                       </div>
                       {canManage && (
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() =>
                               setAtividade({
                                 id: item.id,
@@ -274,16 +274,16 @@ export function ABCCatalogManagerDialog({
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
                             Editar
-                          </Button>
-                          <Button
+                          </LoadingButton>
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
                             className="text-destructive"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() => setDesativacao({ tipo: 'atividade', id: item.id, nome: item.name })}
                           >
                             Desativar
-                          </Button>
+                          </LoadingButton>
                         </div>
                       )}
                     </div>
@@ -345,15 +345,15 @@ export function ABCCatalogManagerDialog({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button onClick={salvarPool} disabled={!poolValido || isSaving}>
+                    <LoadingButton onClick={salvarPool} disabled={!poolValido || isSaving}>
                       {pool.id ? <Save className="h-4 w-4 mr-1" /> : <Plus className="h-4 w-4 mr-1" />}
                       {isSaving ? 'Salvando…' : pool.id ? 'Salvar pool' : 'Adicionar pool'}
-                    </Button>
+                    </LoadingButton>
                     {pool.id && (
-                      <Button variant="ghost" onClick={() => setPool(poolVazio)}>
+                      <LoadingButton variant="ghost" onClick={() => setPool(poolVazio)}>
                         <X className="h-4 w-4 mr-1" />
                         Cancelar
-                      </Button>
+                      </LoadingButton>
                     )}
                   </div>
                 </div>
@@ -385,10 +385,10 @@ export function ABCCatalogManagerDialog({
                       </div>
                       {canManage && (
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() =>
                               setPool({
                                 id: item.id,
@@ -401,16 +401,16 @@ export function ABCCatalogManagerDialog({
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
                             Editar
-                          </Button>
-                          <Button
+                          </LoadingButton>
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
                             className="text-destructive"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() => setDesativacao({ tipo: 'pool', id: item.id, nome: item.name })}
                           >
                             Desativar
-                          </Button>
+                          </LoadingButton>
                         </div>
                       )}
                     </div>

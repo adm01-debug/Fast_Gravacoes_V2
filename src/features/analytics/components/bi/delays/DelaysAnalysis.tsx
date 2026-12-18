@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -18,8 +17,6 @@ interface DelaysAnalysisProps {
 
 export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnalysisProps) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { t } = useTranslation();
 
   return (
@@ -72,7 +69,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                       <TableRow
                         key={job.id}
                         className="border-white/5 hover:bg-white/5 cursor-pointer"
-                        onPointerDown={avancarImediato} onClick={() => navigate(`/alerts?focus=${job.id}`)}
+                        onClick={() => navigate(`/alerts?focus=${job.id}`)}
                       >
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}

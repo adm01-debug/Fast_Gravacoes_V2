@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useMemo, useState, useCallback, Suspense } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,8 +36,6 @@ type StatusSlice = BIMetrics['statusDistribution'][number];
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { handleExport: baseHandleExport } = useBIExport(biMetrics);
 
   const jobsWithLosses = useMemo(() => {
@@ -246,8 +243,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
           gradient={balanceMetrics.score < 70 ? GRADIENTS.danger : balanceMetrics.score < 90 ? GRADIENTS.warning : GRADIENTS.success}
           glowColor={balanceMetrics.score < 70 ? 'danger' : balanceMetrics.score < 90 ? 'warning' : 'success'}
           onExport={(format) => handleExport(format, 'Load_Balancing')}
-          /* A.18.73: o cartao e um componente (nao um elemento DOM); o feedback fica no clique. */
-          onClick={() => (avancarImediato(), navigate('/admin/telemetria'))}
+          onClick={() => navigate('/admin/telemetria')}
         />
       </div>
 

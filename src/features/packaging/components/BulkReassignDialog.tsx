@@ -102,12 +102,12 @@ export function BulkReassignDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={mutation.isPending}>
+          <LoadingButton variant="ghost" onClick={() => onOpenChange(false)} isLoading={mutation.isPending}>
             Cancelar
-          </Button>
-          <Button onClick={() => mutation.mutate()} disabled={disabled}>
+          </LoadingButton>
+          <LoadingButton onClick={() => mutation.mutate()} disabled={disabled}>
             {mutation.isPending ? 'Reatribuindo…' : `Reatribuir ${taskIds.length} tarefa(s)`}
-          </Button>
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

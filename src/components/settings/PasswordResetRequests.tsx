@@ -196,9 +196,9 @@ export function PasswordResetRequests() {
             <div className="text-center py-8 text-muted-foreground">
               <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+              <LoadingButton variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
                 {t('common.retry', 'Tentar de novo')}
-              </Button>
+              </LoadingButton>
             </div>
           ) : !requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -255,7 +255,7 @@ export function PasswordResetRequests() {
                         <TableCell className="text-right">
                           {isPending && (
                             <div className="flex gap-2 justify-end">
-                              <Button
+                              <LoadingButton
                                 size="sm"
                                 variant="default"
                                 onClick={() => handleApprove(request)}
@@ -268,8 +268,8 @@ export function PasswordResetRequests() {
                                   <Check className="h-3 w-3" />
                                 )}
                                 {t('common.approve', 'Aprovar')}
-                              </Button>
-                              <Button
+                              </LoadingButton>
+                              <LoadingButton
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleRejectClick(request)}
@@ -278,7 +278,7 @@ export function PasswordResetRequests() {
                               >
                                 <X className="h-3 w-3" />
                                 {t('common.reject', 'Rejeitar')}
-                              </Button>
+                              </LoadingButton>
                             </div>
                           )}
                           {request.status === 'rejected' && request.rejection_reason && (
@@ -321,19 +321,20 @@ export function PasswordResetRequests() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
+            <LoadingButton variant="outline" onClick={() => setRejectDialogOpen(false)}>
               {t('common.cancel', 'Cancelar')}
-            </Button>
-            <Button
+            </LoadingButton>
+            <LoadingButton
               variant="destructive"
               onClick={handleRejectConfirm}
               disabled={rejectMutation.isPending}
+              isLoading
             >
               {rejectMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : null}
               {t('common.reject', 'Rejeitar')}
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -524,10 +524,10 @@ export function UserManagement() {
             </CardTitle>
             <CardDescription>Gerencie usuários e permissões do sistema</CardDescription>
           </div>
-          <Button onClick={() => setShowInviteModal(true)} className="gap-2">
+          <LoadingButton onClick={() => setShowInviteModal(true)} className="gap-2">
             <UserPlus className="h-4 w-4" />
             Criar Acesso
-          </Button>
+          </LoadingButton>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -578,7 +578,7 @@ export function UserManagement() {
                       <Shield className="h-3 w-3 mr-1" />
                       {roleLabels[role] ?? role}
                     </Badge>
-                    <Button
+                    <LoadingButton
                       variant="ghost"
                       size="icon"
                       onClick={() => handleEditUser(user)}
@@ -587,8 +587,8 @@ export function UserManagement() {
                                           aria-label={`Editar ${user.full_name || user.id}`}
                     >
                       <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
+                    </LoadingButton>
+                    <LoadingButton
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDeleteUser(user)}
@@ -597,9 +597,9 @@ export function UserManagement() {
                       aria-label={`Desativar acesso de ${user.full_name || user.id}`}
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </LoadingButton>
                     {isAdminViewer ? (
-                      <Button
+                      <LoadingButton
                         variant="ghost"
                         size="icon"
                         onClick={() => handleResetMfa(user)}
@@ -612,10 +612,10 @@ export function UserManagement() {
                         ) : (
                           <ShieldOff className="h-4 w-4" />
                         )}
-                      </Button>
+                      </LoadingButton>
                     ) : null}
                     {isAdminViewer ? (
-                      <Button
+                      <LoadingButton
                         variant="ghost"
                         size="icon"
                         onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
@@ -628,10 +628,10 @@ export function UserManagement() {
                         ) : (
                           <FileDown className="h-4 w-4" />
                         )}
-                      </Button>
+                      </LoadingButton>
                     ) : null}
                     {isAdminViewer ? (
-                      <Button
+                      <LoadingButton
                         variant="ghost"
                         size="icon"
                         onClick={() => handleAnonymizeUser(user)}
@@ -639,7 +639,7 @@ export function UserManagement() {
                         aria-label={`Anonimizar dados pessoais de ${user.full_name || user.id}`}
                       >
                         <UserX className="h-4 w-4" />
-                      </Button>
+                      </LoadingButton>
                     ) : null}
                   </div>
                 </div>
@@ -696,15 +696,17 @@ export function UserManagement() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditModal(false)}>
+            <LoadingButton variant="outline" onClick={() => setShowEditModal(false)}>
               {t('common.cancel')}
-            </Button>
-            <Button onClick={handleSaveEdit} disabled={updateUserMutation.isPending}>
+            </LoadingButton>
+            <LoadingButton onClick={handleSaveEdit} disabled={updateUserMutation.isPending}
+              isLoading
+            >
               {updateUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               {t('common.save')}
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -892,15 +894,17 @@ export function UserManagement() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowInviteModal(false)}>
+            <LoadingButton variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
-            </Button>
-            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
+            </LoadingButton>
+            <LoadingButton onClick={handleInvite} disabled={inviteUserMutation.isPending}
+              isLoading
+            >
               {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Criar acesso
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

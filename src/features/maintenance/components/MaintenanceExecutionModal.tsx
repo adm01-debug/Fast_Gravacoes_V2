@@ -127,7 +127,7 @@ export function MaintenanceExecutionModal({
     speed: '',
     temperature: ''
   });
-  const [qualityResponses, setQualityResponses] = useState<Record<string, { approved: boolean; justification?: string }>>({});
+  const [qualityResponses, setQualityResponses] = useState<Record<string, { approved: boolean; justification?: string }>({});
   const [activeAlerts, setActiveAlerts] = useState<Array<{
     alert_type: string;
     parameter_name?: string;
@@ -137,14 +137,14 @@ export function MaintenanceExecutionModal({
     description: string;
     evidence_urls: string[];
     is_critical_risk: boolean;
-  }>>([]);
+  }>([]);
 
   const [suppliesUsed, setSuppliesUsed] = useState<Record<string, {
     quantity: string;
     alternative_used: boolean;
     name: string;
     is_checked: boolean;
-  }>>({});
+  }>({});
 
   // A.4.8: a execucao tem tres blocos (checklist, regulagem, fechamento). Um
   // passo por vez evita rolar um formulario longo no celular e permite salvar
@@ -160,8 +160,8 @@ export function MaintenanceExecutionModal({
     measurement_value?: number;
     notes?: string;
     photo_url?: string;
-  }>>({});
-  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
+  }>({});
+  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -618,15 +618,15 @@ export function MaintenanceExecutionModal({
               rows={2}
             />
             <div className="flex gap-2">
-              <Button
+              <LoadingButton
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
               >
                 Voltar
-              </Button>
-              <Button
+              </LoadingButton>
+              <LoadingButton
                 type="button"
                 variant="destructive"
                 size="sm"
@@ -634,44 +634,44 @@ export function MaintenanceExecutionModal({
                 onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
               >
                 Confirmar cancelamento
-              </Button>
+              </LoadingButton>
             </div>
           </div>
         )}
 
         <DialogFooter className="mt-6">
           {onCancelExecution && !cancelando && (
-            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+            <LoadingButton type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
               onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
               <XCircle className="h-4 w-4" />
               Cancelar execução
-            </Button>
+            </LoadingButton>
           )}
-          <Button
+          <LoadingButton
             type="button"
             variant="ghost"
             onClick={salvarRascunho}
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
             className="gap-2"
           >
             <Save className="h-4 w-4" />
             Salvar e sair depois
-          </Button>
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          </LoadingButton>
+          <LoadingButton variant="outline" onClick={onClose} isLoading={isSubmitting}>Cancelar</LoadingButton>
           {step > 1 && (
-            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
+            <LoadingButton type="button" variant="outline" onClick={() => setStep((s) => s - 1)} isLoading={isSubmitting}>
               Voltar
-            </Button>
+            </LoadingButton>
           )}
           {step < PASSOS_EXECUCAO.length ? (
-            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
+            <LoadingButton type="button" onClick={() => setStep((s) => s + 1)} isLoading={isSubmitting} className="gap-2">
               Próxima etapa
-            </Button>
+            </LoadingButton>
           ) : (
-            <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
+            <LoadingButton onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
-            </Button>
+            </LoadingButton>
           )}
         </DialogFooter>
       </DialogContent>

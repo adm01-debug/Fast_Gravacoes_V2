@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,10 +47,12 @@ export function ConversationSidebar({
             <MessageSquare className="h-5 w-5 text-primary" />
             Conversas
           </CardTitle>
-          <Button size="sm" onClick={onNew} disabled={isCreating}>
+          <LoadingButton size="sm" onClick={onNew} disabled={isCreating}
+              isLoading
+            >
             <Plus className="h-4 w-4 mr-1" />
             Nova
-          </Button>
+          </LoadingButton>
         </div>
       </CardHeader>
       <CardContent className="flex-1 p-0 overflow-hidden flex flex-col">
@@ -75,9 +77,9 @@ export function ConversationSidebar({
           {(searchQuery || dateFilter !== "all") && (
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{conversations.length} conversa(s)</span>
-              <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { onSearchChange(""); onDateFilterChange("all"); }}>
+              <LoadingButton variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { onSearchChange(""); onDateFilterChange("all"); }}>
                 Limpar
-              </Button>
+              </LoadingButton>
             </div>
           )}
         </div>
@@ -137,12 +139,12 @@ export function ConversationSidebar({
                             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco imediato no input de edição inline é UX esperada */}
                             <Input value={editTitle} onChange={(e) => onEditTitleChange(e.target.value)} className="h-7 text-sm" onClick={(e) => e.stopPropagation()} autoFocus />
                             <div className="flex items-center gap-1">
-                              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Salvar título" title="Salvar título" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
+                              <LoadingButton size="icon" variant="ghost" className="h-7 w-7" aria-label="Salvar título" title="Salvar título" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
                                 <Check className="h-3 w-3" />
-                              </Button>
-                              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Cancelar edição" title="Cancelar edição" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
+                              </LoadingButton>
+                              <LoadingButton size="icon" variant="ghost" className="h-7 w-7" aria-label="Cancelar edição" title="Cancelar edição" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
                                 <X className="h-3 w-3" />
-                              </Button>
+                              </LoadingButton>
                             </div>
                           </div>
                         ) : (
@@ -150,12 +152,12 @@ export function ConversationSidebar({
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-medium truncate flex-1 leading-none">{conv.title}</p>
                               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button size="icon" variant="ghost" className="h-6 w-6" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
+                                <LoadingButton size="icon" variant="ghost" className="h-6 w-6" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
                                   <Edit2 className="h-3 w-3" />
-                                </Button>
-                                <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
+                                </LoadingButton>
+                                <LoadingButton size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
                                   <Trash2 className="h-3 w-3" />
-                                </Button>
+                                </LoadingButton>
                               </div>
                             </div>
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">

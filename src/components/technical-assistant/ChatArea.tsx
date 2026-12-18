@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -292,9 +292,9 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <LoadingButton size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
                   <Search className="h-4 w-4" />
-                </Button>
+                </LoadingButton>
             )}
             <div className="h-8 w-px bg-border/50 mx-1" />
             <div className="flex -space-x-2">
@@ -316,10 +316,12 @@ export function ChatArea({
                 </div>
                 <h3 className="text-xl font-medium text-foreground">Selecione ou crie uma conversa</h3>
                 <p className="text-sm text-muted-foreground max-w-md">Use o painel lateral para criar uma nova conversa ou retomar uma conversa anterior.</p>
-                <Button onClick={onNewConversation} disabled={isCreating}>
+                <LoadingButton onClick={onNewConversation} disabled={isCreating}
+              isLoading
+            >
                   <Plus className="h-4 w-4 mr-2" />
                   Iniciar Nova Conversa
-                </Button>
+                </LoadingButton>
                 <div className="flex justify-center gap-4 mt-8 opacity-50 grayscale hover:grayscale-0 transition-all">
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -359,7 +361,7 @@ export function ChatArea({
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
                       onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
@@ -371,7 +373,7 @@ export function ChatArea({
                       <p className="text-[10px] text-muted-foreground line-clamp-2 leading-relaxed">
                         {suggestion.question}
                       </p>
-                    </Button>
+                    </LoadingButton>
                   </motion.div>
                 ))}
               </div>
@@ -448,14 +450,14 @@ export function ChatArea({
                   <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button
+                        <LoadingButton
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
-                        </Button>
+                        </LoadingButton>
                       </PopoverTrigger>
                       <PopoverContent className="w-80 p-0 border-primary/20 bg-black/90 backdrop-blur-2xl shadow-2xl" align="end" side="top">
                         <FileAnalyzer
@@ -468,7 +470,7 @@ export function ChatArea({
                         />
                       </PopoverContent>
                     </Popover>
-                    <Button
+                    <LoadingButton
                       variant="ghost"
                       size="icon"
                       onClick={toggleDictation}
@@ -483,10 +485,10 @@ export function ChatArea({
                       title={isListening ? (isDictating ? 'Transcrevendo — clique para parar' : 'Ouvindo — clique para parar') : 'Entrada por Voz'}
                     >
                       {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                    </Button>
+                    </LoadingButton>
                   </div>
                 </div>
-                <Button
+                <LoadingButton
                   onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
@@ -500,7 +502,7 @@ export function ChatArea({
                       <Send className="h-4 w-4" />
                     </div>
                   )}
-                </Button>
+                </LoadingButton>
               </div>
               <div className="flex items-center justify-between px-3">
                 <div className="flex items-center gap-5">
@@ -522,11 +524,11 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                  <LoadingButton variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
 
                     <Copy className="h-3 w-3" /> Copiar Tudo
-                  </Button>
-                  <Button
+                  </LoadingButton>
+                  <LoadingButton
                     variant="ghost"
                     size="sm"
                     onClick={() => { void handleExportPdf(); }}
@@ -534,7 +536,7 @@ export function ChatArea({
                     className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
                   >
                     {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />} Gerar PDF Técnico
-                  </Button>
+                  </LoadingButton>
                 </div>
               </div>
             </div>

@@ -160,14 +160,14 @@ export function TPMParameterAlerts() {
         {loadError ? (
           <div className="py-4 text-center space-y-2">
             <p className="text-sm text-destructive">{loadError}</p>
-            <Button
+            <LoadingButton
               size="sm"
               variant="outline"
               className="h-8 text-xs"
               onClick={() => { setLoadError(null); void fetchAlerts(); }}
             >
               Tentar novamente
-            </Button>
+            </LoadingButton>
           </div>
         ) : isLoading ? (
           <div className="py-4 text-center text-muted-foreground">Carregando desvios...</div>
@@ -221,29 +221,29 @@ export function TPMParameterAlerts() {
                     onChange={(e) => setEvidenceUrl(e.target.value)}
                   />
                   <div className="flex justify-end gap-2">
-                    <Button
+                    <LoadingButton
                       size="sm"
                       variant="ghost"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={closeResolveForm}
                     >
                       Cancelar
-                    </Button>
-                    <Button
+                    </LoadingButton>
+                    <LoadingButton
                       size="sm"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={() => resolveAlert(alert.id)}
                     >
                       <CheckCircle className="h-3 w-3 mr-1" />
                       {isSaving ? 'Registrando...' : 'Confirmar baixa'}
-                    </Button>
+                    </LoadingButton>
                   </div>
                 </div>
               ) : (
                 <div className="flex justify-end">
-                  <Button
+                  <LoadingButton
                     size="sm"
                     variant="ghost"
                     className="h-8 text-xs hover:bg-warning/20 text-warning"
@@ -255,7 +255,7 @@ export function TPMParameterAlerts() {
                   >
                     <CheckCircle className="h-3 w-3 mr-1" />
                     Dar baixa com motivo
-                  </Button>
+                  </LoadingButton>
                 </div>
               )}
             </div>

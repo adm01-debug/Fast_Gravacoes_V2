@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useNavigate } from 'react-router-dom';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,8 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 export function PredictiveAnalyticsWidget() {
   const { predictions, stats, isLoading, getRiskLevel, getPredictionTypeLabel } = useMLPredictions();
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
 
   if (isLoading) {
     return (
@@ -101,7 +98,7 @@ export function PredictiveAnalyticsWidget() {
                 variant="ghost"
                 size="sm"
                 className="w-full h-6 text-[10px] text-muted-foreground hover:text-primary"
-                onPointerDown={avancarImediato} onClick={() => navigate('/ml-predictions')}
+                onClick={() => navigate('/ml-predictions')}
               >
                 Ver todas as {predictions.length} previsões <ChevronRight className="h-3 w-3 ml-1" />
               </Button>

@@ -166,12 +166,12 @@ export function ReviewStep({
         <ReviewItem label="Observações" value={values.notes ?? ''} />
       </dl>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
+        <LoadingButton type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
           Editar identificação
-        </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
+        </LoadingButton>
+        <LoadingButton type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
           Editar agendamento
-        </Button>
+        </LoadingButton>
       </div>
     </div>
   );
@@ -642,7 +642,7 @@ export default function NewJobPage() {
                       <Label>Data Agendada</Label>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <Button
+                          <LoadingButton
                             type="button"
                             variant="outline"
                             className={cn(
@@ -652,7 +652,7 @@ export default function NewJobPage() {
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {date ? format(date, "dd/MM/yyyy", { locale: ptBR }) : "Selecione"}
-                          </Button>
+                          </LoadingButton>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
@@ -745,31 +745,32 @@ export default function NewJobPage() {
               <div className="flex justify-between gap-3 pt-4">
                 <div>
                   {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => goToStep(step - 1)}>
+                    <LoadingButton type="button" variant="outline" onClick={() => goToStep(step - 1)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       Anterior
-                    </Button>
+                    </LoadingButton>
                   )}
                 </div>
                 <div className="flex gap-3">
-                  <Button type="button" variant="outline" onClick={handleCancel}>
+                  <LoadingButton type="button" variant="outline" onClick={handleCancel}>
                     Cancelar
-                  </Button>
+                  </LoadingButton>
                   {step < STEPS.length - 1 ? (
-                    <Button type="button" className="gradient-primary" onClick={handleNextStep}>
+                    <LoadingButton type="button" className="gradient-primary" onClick={handleNextStep}>
                       Próximo
                       <ArrowRight className="h-4 w-4 ml-2" />
-                    </Button>
+                    </LoadingButton>
                   ) : (
-                    <Button
+                    <LoadingButton
                       type="submit"
                       className="gradient-primary"
                       disabled={isSubmitting}
                       aria-busy={isSubmitting || undefined}
-                    >
+              isLoading
+            >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </Button>
+                    </LoadingButton>
                   )}
                 </div>
               </div>

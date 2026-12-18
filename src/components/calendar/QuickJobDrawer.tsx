@@ -266,10 +266,12 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <Button type="button" variant="outline" onClick={cancelar} disabled={isSubmitting}>
+            <LoadingButton type="button" variant="outline" onClick={cancelar} disabled={isSubmitting}
+              isLoading
+            >
               Cancelar
-            </Button>
-            <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
+            </LoadingButton>
+            <LoadingButton type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -281,7 +283,7 @@ export function QuickJobDrawer({
                   Agendar Agora
                 </>
               )}
-            </Button>
+            </LoadingButton>
           </SheetFooter>
         </form>
       </SheetContent>

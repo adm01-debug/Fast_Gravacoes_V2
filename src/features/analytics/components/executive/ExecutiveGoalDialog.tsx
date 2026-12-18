@@ -45,10 +45,12 @@ export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalCh
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-              <Button onClick={onSave} disabled={isSaving}>
+              <LoadingButton variant="outline" onClick={() => onOpenChange(false)}>Cancelar</LoadingButton>
+              <LoadingButton onClick={onSave} disabled={isSaving}
+              isLoading
+            >
                 {isSaving ? 'Salvando…' : 'Salvar Alterações'}
-              </Button>
+              </LoadingButton>
             </DialogFooter>
           </DialogContent>
         </Dialog>
