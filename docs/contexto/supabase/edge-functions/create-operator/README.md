@@ -4,7 +4,7 @@
 |---|---|
 | nome | create-operator |
 | status | ACTIVE |
-| versão | 561 |
+| versão | 563 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
