@@ -16,8 +16,8 @@ vi.mock('sonner', () => ({ toast: { error: toastError, success: toastSuccess } }
 import { ElectronicSignatureDialog } from './ElectronicSignatureDialog';
 
 function preencher(senha: string, motivo: string) {
-  if (senha) fireEvent.change(screen.getByLabelText('Senha de Confirma??o'), { target: { value: senha } });
-  if (motivo) fireEvent.change(screen.getByLabelText(/Motivo da Altera??o/), { target: { value: motivo } });
+  if (senha) fireEvent.change(screen.getByLabelText('Senha de Confirmação'), { target: { value: senha } });
+  if (motivo) fireEvent.change(screen.getByLabelText(/Motivo da Alteração/), { target: { value: motivo } });
 }
 
 describe('ElectronicSignatureDialog (AT.28)', () => {
@@ -45,7 +45,7 @@ describe('ElectronicSignatureDialog (AT.28)', () => {
     preencher('', 'motivo');
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar e Assinar' }));
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Senha de assinatura ? obrigat?ria'));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Senha de assinatura é obrigatória'));
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
