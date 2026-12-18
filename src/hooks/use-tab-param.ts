@@ -1,5 +1,10 @@
-import { useCallback, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import * as roteador from 'react-router-dom';
+import type { SetURLSearchParams as SetURLSearchParamsArg } from 'react-router-dom';
+
+const ContextoDeNavegacao = (roteador as { UNSAFE_NavigationContext?: React.Context<unknown> })
+  .UNSAFE_NavigationContext;
+const ContextoNulo = createContext<unknown>(null);
 
 /**
  * A.18.44: guarda a aba aberta em `?tab=`, para o link enviado por outra pessoa
@@ -13,8 +18,11 @@ export function useTabParam<T extends string>(
   /** Nome do parametro quando a tela tem mais de uma aba na URL (ex.: modal sobre uma pagina com abas). */
   param = 'tab'
 ): readonly [T, (next: T) => void] {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const raw = searchParams.get(param);
+  // Fora de um <Router> (montagem isolada em teste) a URL nao existe: a aba
+  // escolhida fica so em memoria, em vez de derrubar a tela.
+  const [paramsDaUrl, gravarNaUrl] = useSearchParamsComSeguranca();
+  const [abaEmMemoria, setAbaEmMemoria] = useState<T>(defaultTab);
+  const raw = paramsDaUrl ? paramsDaUrl.get(param) : abaEmMemoria;
 
   const tab = useMemo<T>(() => {
     if (!raw) return defaultTab;
@@ -24,7 +32,11 @@ export function useTabParam<T extends string>(
 
   const setTab = useCallback(
     (next: T) => {
-      setSearchParams(
+      if (!gravarNaUrl) {
+        setAbaEmMemoria(next);
+        return;
+      }
+      gravarNaUrl(
         (params) => {
           const novos = new URLSearchParams(params);
           if (next === defaultTab) novos.delete(param);
@@ -34,8 +46,23 @@ export function useTabParam<T extends string>(
         { replace: true }
       );
     },
-    [defaultTab, param, setSearchParams]
+    [defaultTab, param, gravarNaUrl]
   );
 
   return [tab, setTab] as const;
+}
+
+function useSearchParamsComSeguranca() {
+  // O contexto nao existe fora de <Router> e pode nao estar no mock de teste.
+  const modulo = roteador as unknown as {
+    useSearchParams?: () => readonly [URLSearchParams, SetURLSearchParamsArg];
+  };
+  const semContexto = useContext(ContextoDeNavegacao ?? ContextoNulo);
+  const contexto = semContexto as { navigator?: unknown } | null;
+  const usarParametros = ContextoDeNavegacao ? modulo.useSearchParams : undefined;
+  const disponivel = Boolean(contexto?.navigator) && Boolean(usarParametros);
+  const [parametros, gravar] = disponivel
+    ? (usarParametros as NonNullable<typeof usarParametros>)()
+    : ([new URLSearchParams(), null] as const);
+  return disponivel ? ([parametros, gravar] as const) : ([null, null] as const);
 }
