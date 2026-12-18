@@ -47,7 +47,7 @@ export const navGroups: NavGroup[] = [
       { icon: BarChart3, label: 'BI Executivo', href: '/bi', allowedRoles: STAFF_ONLY },
       { icon: Factory, label: ROUTE_LABELS['/executive'], href: '/executive', allowedRoles: STAFF_ONLY },
       { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder', allowedRoles: STAFF_ONLY },
-      { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis', allowedRoles: STAFF_ONLY },
+      { icon: TrendingUp, label: ROUTE_LABELS['/kpis'], href: '/kpis', allowedRoles: STAFF_ONLY },
       { icon: Gauge, label: 'OEE', href: '/oee', allowedRoles: STAFF_ONLY },
       { icon: Zap, label: 'Eficiência', href: '/efficiency', allowedRoles: STAFF_ONLY },
       { icon: Activity, label: 'SPC Qualidade', href: '/spc', allowedRoles: STAFF_ONLY, flag: 'spcDashboard' },
