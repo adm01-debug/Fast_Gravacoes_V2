@@ -4,7 +4,7 @@
 |---|---|
 | nome | admin-reset-mfa |
 | status | ACTIVE |
-| versão | 21 |
+| versão | 25 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/admin-reset-mfa/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

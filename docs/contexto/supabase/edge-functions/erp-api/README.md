@@ -4,7 +4,7 @@
 |---|---|
 | nome | erp-api |
 | status | ACTIVE |
-| versão | 558 |
+| versão | 562 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/erp-api/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
