@@ -3,6 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
@@ -43,6 +44,8 @@ import { toSpoken } from '@/lib/a11y';
 
 export default function OperatorView() {
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const { user } = useAuth();
   const [selectedMachine, setSelectedMachine] = useState<string>('_default');
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
@@ -188,8 +191,8 @@ export default function OperatorView() {
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
             {/* Etapa 067: a entrada do modo quiosque vive no KioskModeButton. */}
             <KioskModeButton />
-            <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
+            <Button variant="outline" size="sm" onPointerDown={avancarImediato} onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
+            <Button variant="outline" size="sm" onPointerDown={avancarImediato} onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>
         </div>
 
