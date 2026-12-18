@@ -132,7 +132,7 @@ export function TPMNotificationLogs() {
         <Table caption="Registro de notificacoes TPM">
           <TableHeader>
             <TableRow>
-              <TableHead>Data/Hora</TableHead>
+              <TableHead aria-sort="descending">Data/Hora</TableHead>
               <TableHead>Máquina</TableHead>
               <TableHead>Canal</TableHead>
               <TableHead>Severidade</TableHead>
