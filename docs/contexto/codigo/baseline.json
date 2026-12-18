@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "02f8746d9a9bd7a3e3a081607efa286b14db41e9",
+  "commit": "d9b2752ae82e2e67146084af1b7b0fe48735667b",
   "branch": "main",
-  "data_commit": "2026-12-18T01:10:32Z",
+  "data_commit": "2026-12-18T01:12:17-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d9b2752",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)"
+   },
    {
     "sha": "02f8746",
     "data": "2026-12-18",
@@ -126,15 +131,10 @@
     "sha": "0d13642",
     "data": "2026-12-17",
     "assunto": "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)"
-   },
-   {
-    "sha": "e529300",
-    "data": "2026-12-17",
-    "assunto": "feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 718,
+  "arquivos_mudados_7d": 710,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2658,
   "arquivos_codigo": 1940,
-  "linhas_codigo": 300643,
+  "linhas_codigo": 300725,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -509,7 +509,7 @@
   },
   "src/hooks": {
    "arquivos": 142,
-   "linhas": 15686
+   "linhas": 15759
   },
   "src/i18n": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 97,
-   "linhas": 26644
+   "linhas": 26653
   },
   "src/providers": {
    "arquivos": 2,

@@ -10319,9 +10319,10 @@
     "ArchivedJobsPage"
    ],
    "export_default": "ArchivedJobsPage",
-   "linhas": 212,
+   "linhas": 214,
    "dominio": "pages",
    "hooks_locais": [
+    "useAnuncioDeCarga",
     "useArchivedJobs",
     "useDebounce",
     "useJobs",
@@ -10603,9 +10604,10 @@
     "InventoryPage"
    ],
    "export_default": "InventoryPage",
-   "linhas": 481,
+   "linhas": 488,
    "dominio": "pages",
    "hooks_locais": [
+    "useAnuncioDeCarga",
     "useDebounce",
     "useInventory",
     "useInventoryMovements",

@@ -5936,22 +5936,26 @@
   {
    "arquivo": "src/hooks/useLiveAnnounce.ts",
    "hooks_exportados": [
-    "useAnuncioAcessivel"
+    "useAnuncioAcessivel",
+    "useAnuncioDeCarga"
    ],
-   "linhas": 36,
+   "linhas": 70,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useEffect",
     "useLiveAnnounce",
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/jobs/JobDetailsModal.tsx",
+    "src/pages/ArchivedJobsPage.tsx",
+    "src/pages/InventoryPage.tsx",
     "src/pages/NewJobPage.tsx"
    ],
    "coberto_por_testes": 1

@@ -6542,6 +6542,7 @@
    "src/components/ui/skeleton.tsx",
    "src/features/jobs/index.ts",
    "src/hooks/useDebounce.ts",
+   "src/hooks/useLiveAnnounce.ts",
    "src/hooks/usePageTitle.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/dateUtils.ts"
@@ -6882,6 +6883,7 @@
    "src/features/jobs/index.ts",
    "src/hooks/use-modal-param.ts",
    "src/hooks/useDebounce.ts",
+   "src/hooks/useLiveAnnounce.ts",
    "src/hooks/usePageTitle.ts"
   ],
   "src/pages/KPIDashboard.tsx": [

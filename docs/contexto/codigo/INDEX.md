@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `02f8746d9a9bd7a3e3a081607efa286b14db41e9` (2026-12-18T01:10:32Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9b2752ae82e2e67146084af1b7b0fe48735667b` (2026-12-18T01:12:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2658 |
 | arquivos_codigo | 1940 |
-| linhas_codigo | 300643 |
+| linhas_codigo | 300725 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -74,13 +74,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/alerts | 0 | 0 | 5 | 12 | 1 | 6 |
 | components/auth | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/calendar | 0 | 0 | 18 | 26 | 1 | 10 |
-| components/dashboard | 0 | 0 | 33 | 102 | 8 | 70 |
+| components/dashboard | 0 | 0 | 33 | 103 | 8 | 70 |
 | components/design-system | 0 | 0 | 71 | 38 | 2 | 17 |
 | components/digital-twin | 0 | 0 | 5 | 24 | 2 | 26 |
 | components/documents | 0 | 0 | 6 | 12 | 0 | 12 |
 | components/error | 0 | 0 | 5 | 1 | 0 | 1 |
 | components/integrations | 0 | 0 | 7 | 6 | 2 | 6 |
-| components/jobs | 0 | 0 | 13 | 60 | 3 | 38 |
+| components/jobs | 0 | 0 | 13 | 61 | 3 | 38 |
 | components/kanban | 0 | 0 | 6 | 25 | 2 | 16 |
 | components/knowledge | 0 | 0 | 24 | 25 | 1 | 20 |
 | components/layout | 0 | 0 | 12 | 69 | 3 | 28 |
@@ -107,12 +107,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
 | features/production | 0 | 0 | 30 | 34 | 1 | 26 |
-| hooks | 0 | 0 | 70 | 90 | 4 | 46 |
+| hooks | 0 | 0 | 70 | 91 | 4 | 46 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 11 | 4 | 0 | 12 |
 | lib | 0 | 0 | 71 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 316 | 23 | 132 |
+| pages | 72 | 56 | 57 | 317 | 23 | 132 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -269,8 +269,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12931 nós · 46341 arestas · 650 comunidades · grafo do commit `02f8746d`
-- comunidades maiores: Card (342), vitest (242), Input (226), analytics/index.ts (218), jobs/index.ts (204), Badge (196), Button (187), ProductionRegistrationModal.tsx (172), @tanstack/react-query (165), public (159), client.ts (154), cn (149)
+- 12932 nós · 46351 arestas · 634 comunidades · grafo do commit `d9b2752a`
+- comunidades maiores: Card (525), Button (503), vitest (278), useAuth (209), react (201), @tanstack/react-query (199), ScrollArea (168), public (159), useRealtimeChannel (149), jobs/index.ts (128), ref_node_url (123), snapshot.py (118)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-18 `d9b2752` feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)
 - 2026-12-18 `02f8746` feat(rls): gate grava o veredito em rls_test_results (#946)
 - 2026-12-17 `4f7f0a1` fix(abc): custo do job trocado em transacao unica (AT.46) (#954)
 - 2026-12-17 `96caf24` fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `b80be41` fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)
 - 2026-12-17 `7f8c276` fix(manutencao): severidade exibida em portugues de um unico mapa (#939)
 - 2026-12-17 `b241c64` feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)
-- 2026-12-17 `a5316b5` fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

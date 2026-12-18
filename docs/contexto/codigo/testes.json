@@ -4300,12 +4300,12 @@
   {
    "arquivo": "src/hooks/useLiveAnnounce.test.tsx",
    "tipo": "unit",
-   "linhas": 55,
+   "linhas": 94,
    "testa": [
     "src/components/accessibility/AccessibilityProvider.tsx",
     "src/hooks/useLiveAnnounce.ts"
    ],
-   "casos": 6,
+   "casos": 10,
    "suporte": false
   },
   {
