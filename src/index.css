@@ -1720,4 +1720,18 @@ html[data-font-scale='maior'] {
   .print-area tr {
     page-break-inside: avoid;
   }
+
+  /* A.14.8: sobra de layout de tela que nao serve no papel. O menu lateral ja
+     carrega `print-hidden`; a barra fixa de Acoes Rapidas tambem. Estes tres
+     cobrem o que ficou: area que rola (no papel nao existe), espacamento do
+     cabecalho e o wrapper que centraliza a coluna de conteudo. */
+  .print-area,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-header-spacing {
+    padding-top: 0.5rem !important;
+  }
 }
