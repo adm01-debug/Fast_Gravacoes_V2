@@ -12,7 +12,9 @@ describe('A.18.88 ? ordem de DOM do cabe?alho global', () => {
   it('o <header> da pagina vem antes das barras na ordem do DOM', () => {
     const mobile = layout.indexOf('Mobile/Tablet top bar');
     const desktop = layout.indexOf('Desktop top bar');
-    const header = layout.indexOf('<header');
+    // O arquivo descreve o cabecalho em comentarios antes do JSX: procurar a
+    // tag de verdade, nao a primeira mencioncao em texto.
+    const header = layout.indexOf('<header className');
     expect(mobile).toBeGreaterThan(-1);
     expect(desktop).toBeGreaterThan(-1);
     expect(header).toBeLessThan(mobile);
