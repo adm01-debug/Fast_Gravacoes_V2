@@ -153,13 +153,20 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, shimmer, asChild = false, children, ...props }, ref) => {
+    // A.18.74: botao bloqueado por envio em andamento nao esta "travado" para o
+    // leitor de tela -- esta processando. A marca e automatica para nao depender
+    // de cada tela lembrar do aria-busy.
+    const bloqueadoPorEnvio = props.disabled === true && props["aria-busy"] === undefined;
+    const propsFinais = bloqueadoPorEnvio
+      ? { ...props, "aria-busy": true as const }
+      : props;
     const { triggerRipple, RippleContainer } = useRipple({
       color: variant === 'default' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.1)'
     });
 
     const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
       triggerRipple(e);
-      props.onMouseDown?.(e);
+      propsFinais.onMouseDown?.(e);
     };
 
     // When asChild, Slot must receive exactly ONE React element child.
@@ -169,7 +176,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         <Slot
           className={cn(buttonVariants({ variant, size, className }))}
           ref={ref}
-          {...props}
+          {...propsFinais}
         >
           {children}
         </Slot>
@@ -181,7 +188,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
         ref={ref}
         onMouseDown={handleMouseDown}
-        {...props}
+        {...propsFinais}
       >
         <span className="relative z-10 flex items-center justify-center gap-2">
           {children}
