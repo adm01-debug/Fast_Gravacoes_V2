@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b74acb74f3a4a1f77e19a5598551c1b08bceb8a5",
+  "commit": "4ba363ef1b99bd93d05ebf0c57d743b3a9fce2e6",
   "branch": "main",
-  "data_commit": "2026-12-18T06:12:10Z",
+  "data_commit": "2026-12-18T07:07:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4ba363e",
+    "data": "2026-12-18",
+    "assunto": "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)"
+   },
    {
     "sha": "b74acb7",
     "data": "2026-12-18",
@@ -126,11 +131,6 @@
     "sha": "4b3a73d",
     "data": "2026-12-17",
     "assunto": "fix(db): desfaz colisao de versao entre duas migrations (#932)"
-   },
-   {
-    "sha": "c480ee6",
-    "data": "2026-12-17",
-    "assunto": "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "pasta": "src/components/technical-assistant",
@@ -186,7 +186,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "pasta": "src/components/knowledge",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2659,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300758,
+  "linhas_codigo": 300764,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -565,7 +565,7 @@
   },
   "tests/e2e": {
    "arquivos": 25,
-   "linhas": 2110
+   "linhas": 2116
   },
   "vite.config.ts": {
    "arquivos": 1,
