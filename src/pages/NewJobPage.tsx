@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -761,15 +761,15 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <Button
+                    <LoadingButton
                       type="submit"
                       className="gradient-primary"
-                      disabled={isSubmitting}
+                      isLoading={isSubmitting}
                       aria-busy={isSubmitting || undefined}
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </Button>
+                    </LoadingButton>
                   )}
                 </div>
               </div>
