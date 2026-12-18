@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deveMostrarBarraMobile, deveRenderizarBarraMobile } from './mobileNavVisibility';
+import { deveMostrarBarraMobile, deveRenderizarBarraMobile, precisaRespiroInferiorDaBarra } from './mobileNavVisibility';
 
 // A.18.107: a barra inferior é onde vive o "Voltar" no celular.
 describe('barra inferior mobile — Voltar sempre disponível', () => {
@@ -27,5 +27,17 @@ describe('barra inferior no tablet', () => {
     expect(deveRenderizarBarraMobile({ isMobile: true, isTablet: false })).toBe(true);
     expect(deveRenderizarBarraMobile({ isMobile: false, isTablet: true })).toBe(true);
     expect(deveRenderizarBarraMobile({ isMobile: false, isTablet: false })).toBe(false);
+  });
+});
+
+// A.18.116: onde existe barra inferior, o fim da pagina precisa de respiro.
+describe('respiro inferior acompanha a barra', () => {
+  it('no tablet a barra existe, entao o respiro tambem', () => {
+    expect(deveRenderizarBarraMobile({ isMobile: false, isTablet: true })).toBe(true);
+    expect(precisaRespiroInferiorDaBarra({ isMobile: false, isTablet: true })).toBe(true);
+  });
+
+  it('no desktop sem barra nao sobra espaco morto', () => {
+    expect(precisaRespiroInferiorDaBarra({ isMobile: false, isTablet: false })).toBe(false);
   });
 });
