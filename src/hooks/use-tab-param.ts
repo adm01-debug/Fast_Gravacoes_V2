@@ -1,10 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import * as roteador from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { SetURLSearchParams as SetURLSearchParamsArg } from 'react-router-dom';
-
-const ContextoDeNavegacao = (roteador as { UNSAFE_NavigationContext?: React.Context<unknown> })
-  .UNSAFE_NavigationContext;
-const ContextoNulo = createContext<unknown>(null);
 
 /**
  * A.18.44: guarda a aba aberta em `?tab=`, para o link enviado por outra pessoa
@@ -53,16 +49,20 @@ export function useTabParam<T extends string>(
 }
 
 function useSearchParamsComSeguranca() {
-  // O contexto nao existe fora de <Router> e pode nao estar no mock de teste.
-  const modulo = roteador as unknown as {
-    useSearchParams?: () => readonly [URLSearchParams, SetURLSearchParamsArg];
-  };
-  const semContexto = useContext(ContextoDeNavegacao ?? ContextoNulo);
-  const contexto = semContexto as { navigator?: unknown } | null;
-  const usarParametros = ContextoDeNavegacao ? modulo.useSearchParams : undefined;
-  const disponivel = Boolean(contexto?.navigator) && Boolean(usarParametros);
-  const [parametros, gravar] = disponivel
-    ? (usarParametros as NonNullable<typeof usarParametros>)()
-    : ([new URLSearchParams(), null] as const);
-  return disponivel ? ([parametros, gravar] as const) : ([null, null] as const);
+  // Fora de um <Router> (ou com o modulo mockado em teste) nao ha parametro na URL:
+  // a aba escolhida fica so em memoria, em vez de derrubar a tela.
+  const parametros = useParametrosOuNulo();
+  const [searchParams, setSearchParams] = parametros
+    ? parametros
+    : ([new URLSearchParams(), null] as readonly [URLSearchParams, SetURLSearchParamsArg | null]);
+  const gravar = useMemo(() => (parametros ? setSearchParams : null), [parametros, setSearchParams]);
+  return [parametros ? searchParams : null, gravar] as const;
+}
+
+function useParametrosOuNulo() {
+  try {
+    return useSearchParams();
+  } catch {
+    return null;
+  }
 }
