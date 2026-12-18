@@ -47,6 +47,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { ResumeCard } from '@/components/dashboard/ResumeCard';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
 import {
   Calendar,
   CheckCircle2,
@@ -118,6 +119,11 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 // Widgets that operators should NOT see (coordinator/manager only)
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
+
+
+// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+type AbasDoPainel = 'overview' | 'efficiency' | 'timeline' | 'machines' | 'intelligence' | 'team' | 'chat' | 'jobs';
+const ABAS_ABASDOPAINEL: readonly AbasDoPainel[] = ['overview','efficiency','timeline','machines','intelligence','team','chat','jobs'];
 const Index = () => {
   usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
@@ -206,7 +212,7 @@ const Index = () => {
   const navigate = useNavigate();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [activeTab, setActiveTab] = useTabParam<AbasDoPainel>('overview', ABAS_ABASDOPAINEL);
 
   return (
     <MainLayout>
