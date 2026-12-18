@@ -181,6 +181,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
         ref={ref}
         onMouseDown={handleMouseDown}
+        // A.18.72/A.18.74: botao desabilitado durante uma acao assincrona e
+        // "ocupado", nao "travado". Sem isso o leitor de tela anuncia apenas
+        // indisponivel e o usuario acha que a tela quebrou.
+        aria-busy={props.disabled ? true : props['aria-busy']}
         {...props}
       >
         <span className="relative z-10 flex items-center justify-center gap-2">
