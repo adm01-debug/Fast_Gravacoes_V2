@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e3a693537b30a40cd598bf95f9f21be6a952944d",
+  "sha": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-21 14:09 UTC",
+  "generated_at": "2026-12-21 16:42 UTC",
   "files_total": 2660,
   "code_files": 2405,
-  "code_lines": 332951
+  "code_lines": 332995
  },
  "version": "1.3.2",
- "facts_hash": "940e095585d1e5b9",
+ "facts_hash": "405e59ab1de73988",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -36850,7 +36850,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 88011,
+   "lines": 88034,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37351,7 +37351,7 @@
   {
    "module": "src/features/analytics",
    "files": 107,
-   "lines": 16493,
+   "lines": 16500,
    "tables": [
     "backup_logs",
     "efficiency_alert_history",
@@ -38891,7 +38891,7 @@
   {
    "module": "src/pages",
    "files": 97,
-   "lines": 26629,
+   "lines": 26633,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -39174,7 +39174,7 @@
   {
    "module": "src/test",
    "files": 123,
-   "lines": 12330,
+   "lines": 12340,
    "tables": [
     "jobs",
     "login_audit",
@@ -81267,6 +81267,10 @@
    },
    {
     "file": "src/test/calendarioCarregando.test.tsx",
+    "name": "%s dá um h1 acessível ao esqueleto e ao erro (etapa 17)"
+   },
+   {
+    "file": "src/test/calendarioCarregando.test.tsx",
     "name": "o CalendarSkeleton deixou de ser órfão"
    },
    {
@@ -107977,7 +107981,7 @@
   },
   "src/components/calendar/CalendarSkeleton.tsx": {
    "path": "src/components/calendar/CalendarSkeleton.tsx",
-   "lines": 30,
+   "lines": 42,
    "exports": [
     "function CalendarSkeleton"
    ]
@@ -117529,7 +117533,7 @@
   },
   "src/components/ui/empty-state.tsx": {
    "path": "src/components/ui/empty-state.tsx",
-   "lines": 507,
+   "lines": 518,
    "exports": [
     "function EmptyState",
     "const EmptyStates"
@@ -121217,7 +121221,7 @@
   },
   "src/features/analytics/components/bi/BILoadingSkeleton.tsx": {
    "path": "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
-   "lines": 66,
+   "lines": 73,
    "exports": [
     "function BILoadingSkeleton"
    ]
@@ -139209,7 +139213,7 @@
   },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 400,
+   "lines": 401,
    "exports": [
     "function BIDashboard"
    ],
@@ -139329,7 +139333,7 @@
   },
   "src/pages/DailyCalendar.tsx": {
    "path": "src/pages/DailyCalendar.tsx",
-   "lines": 458,
+   "lines": 459,
    "exports": [
     "function DailyCalendar"
    ],
@@ -140100,7 +140104,7 @@
   },
   "src/pages/MonthlyCalendar.tsx": {
    "path": "src/pages/MonthlyCalendar.tsx",
-   "lines": 319,
+   "lines": 320,
    "exports": [
     "function MonthlyCalendar"
    ],
@@ -141306,7 +141310,7 @@
   },
   "src/pages/WeeklyCalendar.tsx": {
    "path": "src/pages/WeeklyCalendar.tsx",
-   "lines": 584,
+   "lines": 585,
    "exports": [
     "function WeeklyCalendar"
    ],
@@ -141850,7 +141854,7 @@
   },
   "src/test/calendarioCarregando.test.tsx": {
    "path": "src/test/calendarioCarregando.test.tsx",
-   "lines": 58,
+   "lines": 68,
    "is_test": true,
    "rule_comments": [
     "ou seja, a tela afirmava que o dia/mês não tinha nenhuma ordem quando apenas"
@@ -141860,6 +141864,7 @@
     "%s pega isLoadingJobs do hook",
     "%s renderiza o CalendarSkeleton enquanto carrega",
     "%s decide o carregando ANTES do erro e do estado vazio",
+    "%s dá um h1 acessível ao esqueleto e ao erro (etapa 17)",
     "o CalendarSkeleton deixou de ser órfão"
    ]
   },
@@ -151201,10 +151206,26 @@
   }
  },
  "git": {
-  "sha": "e3a693537b30a40cd598bf95f9f21be6a952944d",
+  "sha": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "33fec3c",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)",
+    "files": [
+     "src/components/calendar/CalendarSkeleton.tsx",
+     "src/components/ui/empty-state.tsx",
+     "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/DailyCalendar.tsx",
+     "src/pages/MonthlyCalendar.tsx",
+     "src/pages/WeeklyCalendar.tsx",
+     "src/test/calendarioCarregando.test.tsx"
+    ]
+   },
    {
     "sha": "e3a6935",
     "date": "2026-12-21",
@@ -151551,27 +151572,6 @@
     "files": [
      "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
     ]
-   },
-   {
-    "sha": "c480ee6",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)",
-    "files": [
-     "src/components/jobs/FirstPieceApprovalTab.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/operator/FirstPieceModal.tsx",
-     "src/components/operator/ProductionRegistrationModal.tsx",
-     "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
-     "src/features/jobs/hooks/useFirstPieceApproval.ts",
-     "src/hooks/useOfflineSync.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/offline/replayPendingAction.ts",
-     "src/lib/queryConfig.ts",
-     "src/test/primeiraPecaFilaOffline.test.ts",
-     "src/test/remocaoDeArquivoNoStorage.test.tsx",
-     "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -151585,7 +151585,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    3
+    2
    ],
    [
     "docs/operacoes/RUNBOOK.md",
@@ -151600,8 +151600,36 @@
     2
    ],
    [
-    "src/components/jobs/JobDetailsModal.tsx",
-    2
+    "src/components/calendar/CalendarSkeleton.tsx",
+    1
+   ],
+   [
+    "src/components/ui/empty-state.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
+    1
+   ],
+   [
+    "src/pages/BIDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/DailyCalendar.tsx",
+    1
+   ],
+   [
+    "src/pages/MonthlyCalendar.tsx",
+    1
+   ],
+   [
+    "src/pages/WeeklyCalendar.tsx",
+    1
+   ],
+   [
+    "src/test/calendarioCarregando.test.tsx",
+    1
    ],
    [
     "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
@@ -151625,34 +151653,6 @@
    ],
    [
     "tests/e2e/accessibility.spec.ts",
-    1
-   ],
-   [
-    "src/components/ui/button.ocupado.test.tsx",
-    1
-   ],
-   [
-    "src/components/ui/button.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLiveAnnounce.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLiveAnnounce.ts",
-    1
-   ],
-   [
-    "src/pages/ArchivedJobsPage.tsx",
-    1
-   ],
-   [
-    "src/pages/InventoryPage.tsx",
-    1
-   ],
-   [
-    ".github/workflows/ci.yml",
     1
    ]
   ]

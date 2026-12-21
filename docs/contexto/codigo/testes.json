@@ -5456,9 +5456,9 @@
   {
    "arquivo": "src/test/calendarioCarregando.test.tsx",
    "tipo": "unit",
-   "linhas": 58,
+   "linhas": 68,
    "testa": [],
-   "casos": 4,
+   "casos": 5,
    "suporte": false
   },
   {

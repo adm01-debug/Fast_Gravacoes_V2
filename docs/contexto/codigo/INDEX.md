@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e3a693537b30a40cd598bf95f9f21be6a952944d` (2026-12-21T13:46:36Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `33fec3c9881740138a8c835fa8dfcc857d8b55e4` (2026-12-21T13:33:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2660 |
 | arquivos_codigo | 1941 |
-| linhas_codigo | 300754 |
+| linhas_codigo | 300798 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,7 +269,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12935 nós · 46364 arestas · 655 comunidades · grafo do commit `e3a69353`
+- 12935 nós · 46364 arestas · 655 comunidades · grafo do commit `33fec3c9`
 - comunidades maiores: vitest (291), Card (288), Skeleton (260), Button (211), DialogContent (199), ScrollArea (197), Input (195), JobDetailsModal.tsx (174), Badge (167), jobs/index.ts (164), react (161), public (159)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-21 `33fec3c` fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)
 - 2026-12-21 `e3a6935` fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)
 - 2026-12-21 `613324b` feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)
 - 2026-12-18 `cf2ba81` fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `9a621a0` fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)
 - 2026-12-17 `3056d79` docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)
 - 2026-12-17 `ddf87e9` fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)
-- 2026-12-17 `e9070cb` feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e3a693537b30a40cd598bf95f9f21be6a952944d",
+  "commit": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
   "branch": "main",
-  "data_commit": "2026-12-21T13:46:36Z",
+  "data_commit": "2026-12-21T13:33:12-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "33fec3c",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)"
+   },
    {
     "sha": "e3a6935",
     "data": "2026-12-21",
@@ -126,15 +131,10 @@
     "sha": "c0bd912",
     "data": "2026-12-17",
     "assunto": "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)"
-   },
-   {
-    "sha": "3dce62d",
-    "data": "2026-12-17",
-    "assunto": "docs(auditorias): corrige a causa do painel de telemetria vazio (#936)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 492,
+  "arquivos_mudados_7d": 485,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 88
+    "mudancas": 89
    },
    {
     "pasta": "src/features/notifications",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2660,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300754,
+  "linhas_codigo": 300798,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88011
+   "linhas": 88034
   },
   "src/constants": {
    "arquivos": 5,
@@ -505,7 +505,7 @@
   },
   "src/features": {
    "arquivos": 569,
-   "linhas": 82651
+   "linhas": 82658
   },
   "src/hooks": {
    "arquivos": 142,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 97,
-   "linhas": 26629
+   "linhas": 26633
   },
   "src/providers": {
    "arquivos": 2,
@@ -545,7 +545,7 @@
   },
   "src/test": {
    "arquivos": 122,
-   "linhas": 12317
+   "linhas": 12327
   },
   "src/types": {
    "arquivos": 2,

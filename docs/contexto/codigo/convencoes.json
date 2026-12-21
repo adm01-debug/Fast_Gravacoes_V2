@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)",
    "fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)",
    "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)",
    "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
-   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
-   "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)"
+   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -547,7 +547,7 @@
     "CalendarSkeleton"
    ],
    "export_default": null,
-   "linhas": 30,
+   "linhas": 42,
    "dominio": "components/calendar",
    "hooks_locais": [],
    "tabelas": [],
@@ -6674,7 +6674,7 @@
     "EmptyStates"
    ],
    "export_default": null,
-   "linhas": 507,
+   "linhas": 518,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
@@ -8133,7 +8133,7 @@
     "BILoadingSkeleton"
    ],
    "export_default": null,
-   "linhas": 66,
+   "linhas": 73,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -10380,7 +10380,7 @@
     "BIDashboard"
    ],
    "export_default": "BIDashboard",
-   "linhas": 400,
+   "linhas": 401,
    "dominio": "pages",
    "hooks_locais": [
     "useKPIs",
@@ -10419,7 +10419,7 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 458,
+   "linhas": 459,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -10819,7 +10819,7 @@
     "MonthlyCalendar"
    ],
    "export_default": "MonthlyCalendar",
-   "linhas": 319,
+   "linhas": 320,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -11369,7 +11369,7 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 584,
+   "linhas": 585,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
