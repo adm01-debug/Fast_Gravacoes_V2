@@ -89,6 +89,8 @@ export interface MaterialOEE {
 export interface StudioOEE {
   studioId: string;
   studioName: string;
+  /** false quando o estúdio não teve job finalizado no período (oee 0 não é gargalo real) */
+  hasData: boolean;
   oee: number;
   availability: number;
   performance: number;
@@ -422,6 +424,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       return {
         studioId: studio.id,
         studioName: studio.label,
+        hasData: studioJobs.length > 0,
         oee: Math.round(m.oee * 10) / 10,
         availability: Math.round(m.avail * 10) / 10,
         performance: Math.round(m.perf * 10) / 10,
