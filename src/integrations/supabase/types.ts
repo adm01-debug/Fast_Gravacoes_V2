@@ -777,22 +777,22 @@ export type Database = {
         Insert: {
           criado_em?: string
           detalhes?: Json
-          estagio_anterior??: string | null
-          estagio_novo??: string | null
+          estagio_anterior?: string | null
+          estagio_novo?: string | null
           id?: string
           negocio_id?: string
           tipo?: string
-          usuario_id??: string | null
+          usuario_id?: string | null
         }
         Update: {
           criado_em?: string
           detalhes?: Json
-          estagio_anterior??: string | null
-          estagio_novo??: string | null
+          estagio_anterior?: string | null
+          estagio_novo?: string | null
           id?: string
           negocio_id?: string
           tipo?: string
-          usuario_id??: string | null
+          usuario_id?: string | null
         }
         Relationships: [
           {
@@ -833,55 +833,55 @@ export type Database = {
         }
         Insert: {
           cliente?: string
-          contato??: string | null
-          cor_gravura??: string | null
+          contato?: string | null
+          cor_gravura?: string | null
           created_at?: string
-          created_by??: string | null
-          data_prevista??: string | null
+          created_by?: string | null
+          data_prevista?: string | null
           duracao_estimada_min?: number
           estagio?: string
-          fechado_em??: string | null
+          fechado_em?: string | null
           id?: string
-          job_id??: string | null
-          legado_bitrix_deal_id??: string | null
-          motivo_perda??: string | null
+          job_id?: string | null
+          legado_bitrix_deal_id?: string | null
+          motivo_perda?: string | null
           numero?: string
-          observacoes??: string | null
+          observacoes?: string | null
           origem?: string
           prioridade?: string
           produto?: string
           quantidade?: number
-          responsavel_id??: string | null
-          tecnica_id??: string | null
+          responsavel_id?: string | null
+          tecnica_id?: string | null
           titulo?: string
           updated_at?: string
-          valor_estimado??: number | null
+          valor_estimado?: number | null
         }
         Update: {
           cliente?: string
-          contato??: string | null
-          cor_gravura??: string | null
+          contato?: string | null
+          cor_gravura?: string | null
           created_at?: string
-          created_by??: string | null
-          data_prevista??: string | null
+          created_by?: string | null
+          data_prevista?: string | null
           duracao_estimada_min?: number
           estagio?: string
-          fechado_em??: string | null
+          fechado_em?: string | null
           id?: string
-          job_id??: string | null
-          legado_bitrix_deal_id??: string | null
-          motivo_perda??: string | null
+          job_id?: string | null
+          legado_bitrix_deal_id?: string | null
+          motivo_perda?: string | null
           numero?: string
-          observacoes??: string | null
+          observacoes?: string | null
           origem?: string
           prioridade?: string
           produto?: string
           quantidade?: number
-          responsavel_id??: string | null
-          tecnica_id??: string | null
+          responsavel_id?: string | null
+          tecnica_id?: string | null
           titulo?: string
           updated_at?: string
-          valor_estimado??: number | null
+          valor_estimado?: number | null
         }
         Relationships: [
           {

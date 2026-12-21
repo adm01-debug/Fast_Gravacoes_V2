@@ -37,6 +37,10 @@ export function transicaoDeEstagioPermitida(de: EstagioNegocio, para: EstagioNeg
   return de === para || TRANSICOES_PERMITIDAS[de].includes(para);
 }
 
+export function proximosEstagios(de: EstagioNegocio): EstagioNegocio[] {
+  return TRANSICOES_PERMITIDAS[de].filter(e => e !== de);
+}
+
 export function podeGerarOs(negocio: { estagio: EstagioNegocio; job_id: string | null }): boolean {
   return negocio.estagio === 'ganho' && !negocio.job_id;
 }
