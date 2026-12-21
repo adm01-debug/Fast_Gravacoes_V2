@@ -1,4 +1,4 @@
-﻿-- A.20.97 / A.20.98 / A.22b.42: exec_sql deixa de ser executável por usuário logado.
+-- A.20.97 / A.20.98 / A.22b.42: exec_sql deixa de ser executável por usuário logado.
 --
 -- Sintoma medido no snapshot de produção (docs/contexto/supabase/functions.md:69):
 -- public.exec_sql(text) — SECURITY DEFINER, dono postgres, corpo sem checagem de
