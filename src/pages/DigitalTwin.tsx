@@ -4,8 +4,8 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Cpu, Activity, Zap, TrendingUp, Settings, Play, RotateCcw, Info } from 'lucide-react';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { Activity, Zap, TrendingUp, Settings, Play, RotateCcw, Info } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { MaintenanceAlertsPanel } from '@/components/digital-twin/MaintenanceAlertsPanel';
@@ -60,47 +60,43 @@ export default function DigitalTwin() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
-        <Breadcrumbs />
-
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
-              <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
-              Gêmeo Digital
-            </h1>
-            {/* A.18.12: o titulo passa a ler o mesmo dicionario do menu e da
-                aba (routeLabels), entao "Digital Twin" x "Gemeo Digital" nao
-                divergem mais. */}
-            <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-             <Button
-               variant="outline"
-               disabled={!whatIfBaseline}
-               onClick={() => {
-                 window.dispatchEvent(new Event('fast:twin-reset'));
-                 setWhatIfBaseline(null);
-                 toast.info('Simulação voltou aos números reais do dia');
-               }}
-               className="gap-2 border-primary/20 hover:bg-primary/5"
-             >
-               <RotateCcw className="h-4 w-4" />
-               Resetar Simulação
-             </Button>
-             <Button
-               onClick={() => {
-                 setWhatIfBaseline({ oee: oee as number, jobsCount: jobsCount ?? null });
-                 window.dispatchEvent(new Event('fast:twin-whatif'));
-                 simulationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-                 toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');
-               }}
-               className="gap-2 shadow-glow-primary"
-             >
-               <Play className="h-4 w-4" />
-               Iniciar "What-If"
-             </Button>
-          </div>
-        </div>
+        {/* A.18.12: o titulo passa a ler o mesmo dicionario do menu e da
+            aba (routeLabels), entao "Digital Twin" x "Gemeo Digital" nao
+            divergem mais. A.18.37: titulo e acoes no PageHeader. */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Gêmeo Digital"
+          description="Simulação de Hiper-Performance e Orquestração Global Autônoma"
+          actions={
+            <>
+              <Button
+                variant="outline"
+                disabled={!whatIfBaseline}
+                onClick={() => {
+                  window.dispatchEvent(new Event('fast:twin-reset'));
+                  setWhatIfBaseline(null);
+                  toast.info('Simulação voltou aos números reais do dia');
+                }}
+                className="gap-2 border-primary/20 hover:bg-primary/5"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Resetar Simulação
+              </Button>
+              <Button
+                onClick={() => {
+                  setWhatIfBaseline({ oee: oee as number, jobsCount: jobsCount ?? null });
+                  window.dispatchEvent(new Event('fast:twin-whatif'));
+                  simulationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                  toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');
+                }}
+                className="gap-2 shadow-glow-primary"
+              >
+                <Play className="h-4 w-4" />
+                Iniciar "What-If"
+              </Button>
+            </>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 space-y-6">
