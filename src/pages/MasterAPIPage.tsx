@@ -14,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErpApiKeysPanel } from '@/features/admin/components/integrations/ErpApiKeysPanel';
 import { useErpApiKeys } from '@/features/admin/hooks/useErpApiKeys';
 import { WebhookLogsPanel } from '@/features/admin/components/integrations/WebhookLogsPanel';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';

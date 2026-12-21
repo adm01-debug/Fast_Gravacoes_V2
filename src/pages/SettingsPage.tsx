@@ -11,7 +11,6 @@ import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
 import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';

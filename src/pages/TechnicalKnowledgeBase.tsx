@@ -21,7 +21,6 @@ import { TechnicalSheetEditor } from '@/components/knowledge/TechnicalSheetEdito
 import { KnowledgeBaseStats } from '@/components/knowledge/KnowledgeBaseStats';
 import { KnowledgeSheetList } from '@/components/knowledge/KnowledgeSheetList';
 import { useAuth } from '@/features/auth';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { toast } from 'sonner';
 
