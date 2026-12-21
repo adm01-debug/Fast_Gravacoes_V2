@@ -205,6 +205,15 @@ export function isAutoRefreshEnabled(): boolean {
 }
 
 /**
+ * A.17.2: consultas que definem `refetchInterval` próprio sobrescrevem o
+ * default do client e ignoravam a preferência 'Atualização Automática'.
+ * Envolva o intervalo com esta função para que ela volte a valer.
+ */
+export function autoRefreshInterval(ms: number): () => number | false {
+  return () => (isAutoRefreshEnabled() ? ms : false);
+}
+
+/**
  * Default query options with retry configuration
  */
 export const defaultQueryOptions = {
