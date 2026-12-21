@@ -5,12 +5,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 // "Configurar", "Ativa e segura") que nunca refletia o servidor.
 
 const health: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
-const bitrix: { data?: unknown } = {};
 const backup: { data?: unknown; isLoading?: boolean } = {};
 
 vi.mock('./useSystemStatus', () => ({
   useSystemHealth: () => ({ data: undefined, isLoading: false, isError: false, ...health }),
-  useBitrixStatus: () => ({ data: undefined, ...bitrix }),
   useLastBackup: () => ({ data: null, isLoading: false, ...backup }),
 }));
 // Radix/Slider exige ResizeObserver, que o jsdom nao tem.
@@ -89,14 +87,13 @@ describe('SettingsBackupTab — status real', () => {
     health.isError = false;
     backup.data = null;
     backup.isLoading = false;
-    bitrix.data = { state: 'unknown', detail: 'Não verificável neste perfil (token protegido)' };
   });
 
-  it('nao mostra Bitrix como "Configurar" sem checar', () => {
+  it('mostra o CRM nativo no lugar do Bitrix24 e nao promete "Configurar"', () => {
     render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
-    expect(screen.getAllByText('Não verificável').length).toBeGreaterThan(0);
-    expect(screen.getByText('Não verificável neste perfil (token protegido)')).toBeInTheDocument();
+    expect(screen.queryByText(/Bitrix/i)).toBeNull();
+    expect(screen.getByText('CRM / Negócios')).toBeInTheDocument();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {
