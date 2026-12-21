@@ -177,7 +177,7 @@ const Bitrix24ConfigPage = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs text-muted-foreground">Campos Bitrix:</span>
                               {mappings.length > 0 ? mappings.map(mapping => (
-                                <div key={mapping.id} className="flex items-center gap-1"><Badge variant="secondary" className="text-xs">{getFieldTitle(mapping.target_key) || mapping.target_key}<span className="text-muted-foreground ml-1">(#{mapping.priority})</span></Badge><Button variant="ghost" size="icon" className="h-5 w-5 text-destructive hover:text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><X className="h-3 w-3" /></Button></div>
+                                <div key={mapping.id} className="flex items-center gap-1"><Badge variant="secondary" className="text-xs">{getFieldTitle(mapping.target_key) || mapping.target_key}<span className="text-muted-foreground ml-1">(#{mapping.priority})</span></Badge><Button variant="ghost" size="icon-xs" onClick={() => setDeleteMappingConfirm(mapping)}><X className="h-3 w-3" /></Button></div>
                               )) : <Badge variant="outline" className="text-xs text-yellow-400 border-yellow-500/30">Não configurado</Badge>}
                             </div>
                           </div>

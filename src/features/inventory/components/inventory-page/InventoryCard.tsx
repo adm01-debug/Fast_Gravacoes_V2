@@ -159,7 +159,7 @@ export function InventoryCard({
             {onToggleActive && (
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active

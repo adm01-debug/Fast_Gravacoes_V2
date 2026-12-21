@@ -359,12 +359,12 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                             <>
                               <Button
                                 variant="ghost"
-                                size="icon"
+                                size="icon-sm"
                                 aria-pressed={template.is_public === true}
                                 aria-label={template.is_public
                                   ? `Deixar de compartilhar o template ${template.name}`
                                   : `Compartilhar o template ${template.name} com a equipe`}
-                                className={`h-7 w-7 shrink-0 ${template.is_public ? 'text-primary' : ''}`}
+                                className={`shrink-0 ${template.is_public ? 'text-primary' : ''}`}
                                 onClick={() => onToggleShareTemplate(template.id, !template.is_public)}
                               >
                                 <Share2 className="h-3 w-3" />
