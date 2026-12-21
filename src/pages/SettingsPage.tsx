@@ -12,6 +12,7 @@ import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
 import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
@@ -141,11 +142,12 @@ export default function SettingsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-        <div>
-          <h1 className="text-title gradient-text">Configurações Avançadas</h1>
-          <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
-        </div>
+        {/* A.18.37: titulo no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Configurações Avançadas"
+          description="Gerencie todas as configurações do sistema"
+        />
         <Tabs value={settingsTab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="space-y-4">
           <TabsList className="flex flex-wrap h-auto w-full gap-1">
             <TabsTrigger value="general">Geral</TabsTrigger>
