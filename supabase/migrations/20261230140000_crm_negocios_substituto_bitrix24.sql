@@ -71,7 +71,9 @@ SET search_path = public, pg_temp
 AS $$
 BEGIN
   IF NEW.estagio IN ('ganho', 'perdido') THEN
-    IF TG_OP = 'INSERT' OR NEW.estagio IS DISTINCT FROM OLD.estagio OR NEW.fechado_em IS NULL THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.fechado_em := COALESCE(NEW.fechado_em, now());
+    ELSIF NEW.estagio IS DISTINCT FROM OLD.estagio OR NEW.fechado_em IS NULL THEN
       NEW.fechado_em := COALESCE(NEW.fechado_em, now());
     END IF;
   ELSE
@@ -181,14 +183,16 @@ INSERT INTO public.crm_negocios (
   job_id, origem, legado_bitrix_deal_id, created_at, updated_at, fechado_em
 )
 SELECT
-  j.product,
-  j.client,
-  j.product,
-  j.quantity,
-  j.technique_id,
-  j.priority,
+  COALESCE(NULLIF(trim(j.product), ''), j.order_number),
+  COALESCE(NULLIF(trim(j.client), ''), 'Cliente legado Bitrix24'),
+  COALESCE(NULLIF(trim(j.product), ''), j.order_number),
+  GREATEST(COALESCE(j.quantity, 1), 1),
+  CASE WHEN EXISTS (SELECT 1 FROM public.techniques t WHERE t.id = j.technique_id)
+    THEN j.technique_id ELSE NULL END,
+  CASE WHEN j.priority IN ('low', 'medium', 'high', 'urgent') THEN j.priority ELSE 'medium' END,
   j.gravure_color,
-  j.scheduled_date::date,
+  CASE WHEN j.scheduled_date::text ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
+    THEN substring(j.scheduled_date::text from 1 for 10)::date ELSE NULL END,
   GREATEST(COALESCE(j.estimated_duration, 60), 1),
   j.notes,
   CASE WHEN j.status = 'cancelled' THEN 'perdido' ELSE 'ganho' END,
