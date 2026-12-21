@@ -21,6 +21,25 @@ import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
+/**
+ * A.4.52 - heuristica de saude: sem falha corretiva a maquina e 100% saudavel;
+ * cada falha no periodo custa 15 pontos; uma hora de reparo custa 5 pontos
+ * (MTTR >= 20h zera). O OEE continua sendo OEE - antes o cartao repetia o OEE
+ * chamando de saude, o que escondia maquina que falha mas produz.
+ */
+const PENALIDADE_POR_FALHA = 15;
+const PENALIDADE_POR_HORA_REPARO = 5;
+
+export function saudeDaMaquina(
+  m: Pick<StudioHealthMetrics, 'falhasCorretivas' | 'mttrHoras'>,
+): number {
+  const bruto =
+    100 -
+    m.falhasCorretivas * PENALIDADE_POR_FALHA -
+    (m.mttrHoras ?? 0) * PENALIDADE_POR_HORA_REPARO;
+  return Math.round(Math.max(0, Math.min(100, bruto)));
+}
+
 // Data validation helpers
 function isValidDate(dateStr: string | null | undefined): dateStr is string {
   if (!dateStr) return false;
@@ -32,6 +51,17 @@ function isValidDate(dateStr: string | null | undefined): dateStr is string {
   }
 }
 
+
+interface LinhaSaudeMaquina {
+  machine_id: string;
+  period_start: string;
+  period_end: string;
+  calculated_at: string;
+  maintenance_count: number | null;
+  corrective_maintenance_count: number | null;
+  avg_time_between_failures: number | null;
+  avg_repair_time: number | null;
+}
 
 function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
@@ -94,12 +124,30 @@ export interface StudioOEE {
   performance: number;
   quality: number;
   techniqueIds: string[];
-  healthScore: number;
+  /**
+   * Saude das maquinas do estudio (0-100) vinda de `machine_health_metrics`:
+   * falhas corretivas (MTBF) e tempo medio de reparo (MTTR). `null` quando o
+   * estudio ainda nao tem metrica calculada.
+   */
+  healthScore: number | null;
   maintenanceStatus: 'optimal' | 'warning' | 'critical';
+  /** Detalhe que sustenta o healthScore, para a tela nao mostrar numero sem lastro. */
+  healthMetrics: StudioHealthMetrics | null;
   consumables: {
     name: string;
     level: number;
   }[];
+}
+
+export interface StudioHealthMetrics {
+  /** Maquinas do estudio com metrica calculada. */
+  equipamentos: number;
+  falhasCorretivas: number;
+  /** Horas de operacao por falha corretiva (MTBF). */
+  mtbfHoras: number | null;
+  /** Horas medias para reparar uma falha corretiva (MTTR). */
+  mttrHoras: number | null;
+  manutencoes: number;
 }
 
 export interface OEEData {
