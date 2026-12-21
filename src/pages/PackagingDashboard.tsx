@@ -104,6 +104,7 @@ export default function PackagingDashboard() {
         <div className="container mx-auto px-4 py-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar a fila de embalagem"
             description="A leitura da fila, das configurações de prazo ou das exceções falhou, então esta tela não mostra o que realmente está pendente. Nada foi alterado: tente novamente para recarregar."
             action={{

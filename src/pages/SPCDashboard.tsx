@@ -176,6 +176,7 @@ export default function SPCDashboard() {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o controle estatístico"
             description="A leitura dos parâmetros, das medições ou dos alertas falhou, então esta tela não mostra o estado real do processo. Nada foi alterado: tente novamente."
             action={{ label: 'Tentar novamente', onClick: () => void refetchParameters() }}

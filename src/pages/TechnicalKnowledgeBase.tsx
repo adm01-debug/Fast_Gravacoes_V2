@@ -147,6 +147,7 @@ const TechnicalKnowledgeBase = () => {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar as fichas técnicas"
             description="A leitura falhou, então esta tela não mostra as fichas que existem de verdade. Nada foi alterado: tente novamente para recarregar."
             action={{ label: 'Tentar novamente', onClick: () => refetchSheets() }}

@@ -440,6 +440,7 @@ export default function PendingQueue() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar a fila"
             description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}

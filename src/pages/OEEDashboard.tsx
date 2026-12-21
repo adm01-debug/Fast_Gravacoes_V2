@@ -325,6 +325,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o OEE"
             description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
             action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}

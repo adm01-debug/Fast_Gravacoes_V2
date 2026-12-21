@@ -169,6 +169,7 @@ export default function LogisticsPage() {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os envios"
             description="A leitura dos envios falhou, então os números de frete, prazo e custo nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: 'Tentar novamente', onClick: () => shipments.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}

@@ -185,6 +185,7 @@ export default function MachinesPage() {
         <div className="p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar as máquinas"
             description="A leitura das máquinas falhou, então a lista não representa o parque real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}

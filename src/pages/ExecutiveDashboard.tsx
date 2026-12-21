@@ -160,6 +160,7 @@ export default function ExecutiveDashboard() {
         <div className="p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Erro ao carregar o painel executivo"
             description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}

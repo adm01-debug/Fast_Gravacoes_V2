@@ -83,6 +83,7 @@ export default function ABCCostingDashboard() {
         <div className="space-y-6 p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os custos"
             description="A leitura das atividades, dos centros de custo ou das ordens de serviço falhou, então os valores desta tela não representam o custo real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}

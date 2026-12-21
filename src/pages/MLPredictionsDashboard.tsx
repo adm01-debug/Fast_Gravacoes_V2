@@ -68,6 +68,7 @@ export default function MLPredictionsDashboard() {
         <div className="space-y-6 p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar as previsões"
             description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}

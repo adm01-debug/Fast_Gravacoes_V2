@@ -80,6 +80,7 @@ export default function GamificationPage() {
         <div className="p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o ranking"
             description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
             action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}

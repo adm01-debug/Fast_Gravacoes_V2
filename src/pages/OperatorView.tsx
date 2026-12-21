@@ -125,6 +125,7 @@ export default function OperatorView() {
         <div className="p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o seu painel"
             description="A leitura das ordens de serviço, das máquinas ou do seu vínculo de operador falhou. Nenhuma produção foi alterada: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}

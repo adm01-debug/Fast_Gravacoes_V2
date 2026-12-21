@@ -170,6 +170,7 @@ export default function EnergyDashboard() {
         <div className="p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os indicadores de energia"
             description="A leitura do consumo falhou, então os números não representam o consumo real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
