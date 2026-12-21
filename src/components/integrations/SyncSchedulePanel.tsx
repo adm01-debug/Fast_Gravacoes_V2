@@ -22,7 +22,11 @@ import { CalendarClock, Play, Trash2 } from "lucide-react";
  * (migration INT-02), que chama a função de sync no horário escolhido.
  */
 
-type Integracao = "bitrix24" | "cadastros" | "erp";
+/**
+ * Nomes gravados em `sync_agendamentos`. O legado `bitrix24` permanece no tipo
+ * porque agendamentos antigos ainda são listados para remoção.
+ */
+type Integracao = "cadastros" | "erp" | "bitrix24";
 type Horario = "15min" | "1hora" | "6horas" | "diario";
 
 /**
@@ -30,7 +34,8 @@ type Horario = "15min" | "1hora" | "6horas" | "diario";
  * (para o dono rodar ou remover), mas nao se oferece mais para agendar de novo.
  */
 const INTEGRACOES: { id: Integracao; nome: string; agendavel: boolean }[] = [
-  { id: "bitrix24", nome: "Bitrix24", agendavel: true },
+  // Desligado: o CRM/negócios agora é o módulo nativo `crm_negocios`.
+  { id: "bitrix24", nome: "Bitrix24 (descontinuado)", agendavel: false },
   {
     id: "cadastros",
     nome: "Cadastros (Singu, Promo Gifts, DP)",
@@ -64,7 +69,7 @@ const quando = (iso: string | null) =>
 
 export function SyncSchedulePanel() {
   const queryClient = useQueryClient();
-  const [integracao, setIntegracao] = React.useState<Integracao>("bitrix24");
+  const [integracao, setIntegracao] = React.useState<Integracao>("cadastros");
   const [horario, setHorario] = React.useState<Horario>("1hora");
 
   const agendaQuery = useQuery({
@@ -115,6 +120,7 @@ export function SyncSchedulePanel() {
   const rodarAgora = useMutation({
     mutationFn: async (id: Integracao) => {
       const fn = endpointDeSync(id);
+      if (!fn) throw new Error("Integração desativada: o Bitrix24 foi substituído pelo CRM nativo.");
       const { error } = await supabase.functions.invoke(fn, { method: "POST", body: {} });
       if (error) throw error;
     },
@@ -206,7 +212,8 @@ export function SyncSchedulePanel() {
                     variant="ghost"
                     size="sm"
                     onClick={() => rodarAgora.mutate(a.integracao)}
-                    disabled={rodarAgora.isPending}
+                    disabled={rodarAgora.isPending || !endpointDeSync(a.integracao)}
+                    title={!endpointDeSync(a.integracao) ? "Integração desativada: use o CRM nativo" : undefined}
                   >
                     <Play className="h-3.5 w-3.5 mr-1.5" /> Rodar agora
                   </Button>
