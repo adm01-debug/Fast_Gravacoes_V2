@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { autoRefreshInterval } from "@/lib/queryConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { subHours, startOfHour, format } from "date-fns";
 
@@ -28,7 +29,7 @@ export interface MonitoringSnapshot {
 export function useMonitoringData(windowKey: MonitoringWindow) {
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
-    refetchInterval: 30_000,
+    refetchInterval: autoRefreshInterval(30_000),
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();
 
