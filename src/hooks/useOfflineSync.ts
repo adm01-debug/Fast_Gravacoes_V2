@@ -798,6 +798,17 @@ export function useOfflineSync() {
     localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
   }, []);
 
+  // A.19.10: devolve uma rejeição para a fila ativa, zerando o contador de
+  // tentativas — quem clicou em "Tentar de novo" quer uma nova rodada completa.
+  // Usado pela lista item a item; sai do dead-letter para não duplicar.
+  const retryFailedAction = useCallback((id: string) => {
+    const alvo = failedActionsRef.current.find((a) => a.id === id);
+    if (!alvo) return;
+    const { failedAt: _failedAt, reason: _reason, ...acao } = alvo;
+    setFailedActions((prev) => prev.filter((a) => a.id !== id));
+    setPendingActions((prev) => [...prev.filter((a) => a.id !== id), { ...acao, retryCount: 0 }]);
+  }, []);
+
   // Clear the dead-letter store (actions that conflicted or exhausted
   // retries) — use only after the underlying data has been reviewed/manually
   // reconciled; this does not retry or apply them.
@@ -840,6 +851,7 @@ export function useOfflineSync() {
     forceSync,
     clearPendingActions,
     clearFailedActions,
+    retryFailedAction,
 
     // Offline operations
     updateJobOffline,

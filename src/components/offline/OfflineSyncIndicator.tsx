@@ -8,7 +8,9 @@ import {
   CloudOff,
   RefreshCw,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Trash2,
+  ListChecks
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -16,8 +18,74 @@ import {
   TooltipContent,
   TooltipTrigger
 } from '@/components/ui/tooltip';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import type { PendingAction } from '@/lib/offline/offlineQueue';
+
+/** A.19.10: o operador precisa ver o que está na fila, não só quantos itens. */
+const ROTULO_ACAO: Record<PendingAction['type'], string> = {
+  update_job: 'Atualizar OS',
+  register_production: 'Registrar produção',
+  qr_scan: 'Leitura de QR',
+};
+
+const ROTULO_MOTIVO = {
+  conflict: 'Conflito com alteração feita por outra pessoa',
+  exhausted: 'Tentativas esgotadas',
+} as const;
+
+function FilaItem({
+  acao,
+  estado,
+  motivo,
+  quando,
+  aoDescartar,
+  aoReenviar,
+}: {
+  acao: PendingAction;
+  estado: 'aguardando' | 'enviando' | 'falhou';
+  motivo?: string;
+  quando: string;
+  aoDescartar?: () => void;
+  aoReenviar?: () => void;
+}) {
+  const cor = estado === 'falhou' ? 'text-destructive' : estado === 'enviando' ? 'text-primary' : 'text-warning';
+  return (
+    <li className="flex items-start gap-2 py-1.5 border-b border-border/40 last:border-0" data-estado={estado}>
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-medium truncate">
+          {ROTULO_ACAO[acao.type] ?? acao.type}
+          <span className={cn('ml-1.5 font-normal', cor)}>· {estado}</span>
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          {quando}
+          {motivo && <span className="block">{motivo}</span>}
+        </p>
+      </div>
+      {aoReenviar && (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={`Tentar de novo ${ROTULO_ACAO[acao.type] ?? acao.type}`}
+          onClick={aoReenviar}
+        >
+          <RefreshCw className="h-3 w-3" />
+        </Button>
+      )}
+      {aoDescartar && (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="text-destructive hover:text-destructive"
+          aria-label={`Descartar ${ROTULO_ACAO[acao.type] ?? acao.type}`}
+          onClick={aoDescartar}
+        >
+          <Trash2 className="h-3 w-3" />
+        </Button>
+      )}
+    </li>
+  );
+}
 
 interface OfflineSyncIndicatorProps {
   variant?: 'minimal' | 'full';
@@ -31,10 +99,15 @@ export function OfflineSyncIndicator({
   const {
     isOnline,
     isSyncing,
+    pendingActions,
     pendingActionsCount,
+    failedActions,
+    failedActionsCount,
     lastSyncedAt,
     forceSync,
-    hasCachedData
+    hasCachedData,
+    clearFailedActions,
+    retryFailedAction
   } = useOfflineSyncContext();
 
   if (variant === 'minimal') {
