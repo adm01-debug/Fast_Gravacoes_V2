@@ -220,8 +220,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="h-7 w-7"
+            size="icon-sm"
             aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
             onClick={() => setGoalEmEdicao(goal)}
           >
@@ -230,8 +229,8 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-destructive hover:text-destructive"
+            size="icon-sm"
+            className="text-destructive hover:text-destructive"
             aria-label={`Excluir meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
             disabled={isDeleting}
             onClick={() => setGoalParaExcluir(goal)}
