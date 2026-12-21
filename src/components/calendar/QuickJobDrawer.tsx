@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,8 @@ import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DbMachine, DbTechnique } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/features/auth';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
@@ -38,9 +40,17 @@ export function QuickJobDrawer({
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
+  // A.18.122: o agendamento rapido tem 8 campos e fecha sem aviso ao trocar de
+  // dia; a aba fechada no meio perdia OS, cliente, produto e horario.
+  const { user } = useAuth();
+  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
+    useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
+  const rascunhoAvisado = useRef(false);
+  const enviando = useRef(false);
+
+  const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
-    defaultValues: {
+    defaultValues: rascunho?.values ?? {
       order_number: '',
       client: '',
       product: '',
