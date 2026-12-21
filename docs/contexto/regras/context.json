@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "613324bfe68760315575fbf18b00508486ed16a4",
+  "sha": "e3a693537b30a40cd598bf95f9f21be6a952944d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-21 10:31 UTC",
-  "files_total": 2659,
-  "code_files": 2404,
-  "code_lines": 332614
+  "generated_at": "2026-12-21 14:09 UTC",
+  "files_total": 2660,
+  "code_files": 2405,
+  "code_lines": 332951
  },
  "version": "1.3.2",
- "facts_hash": "99420f4d99408d92",
+ "facts_hash": "940e095585d1e5b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -297,7 +297,7 @@
   "languages": {
    ".tsx": 1030,
    ".ts": 825,
-   ".sql": 459,
+   ".sql": 460,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -12041,8 +12041,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12061,8 +12061,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12081,8 +12081,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12101,8 +12101,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12281,8 +12281,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12341,8 +12341,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12511,8 +12511,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12611,8 +12611,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12901,8 +12901,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13081,8 +13081,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13141,7 +13141,7 @@
     "cmd": "DELETE",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13152,7 +13152,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13161,7 +13161,7 @@
     "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13231,8 +13231,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13431,8 +13431,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13481,8 +13481,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13501,8 +13501,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13601,8 +13601,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13671,8 +13671,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13691,8 +13691,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13761,8 +13761,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13781,8 +13781,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13821,7 +13821,7 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13832,7 +13832,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14191,8 +14191,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14261,8 +14261,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14431,7 +14431,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14451,8 +14451,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14571,8 +14571,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14601,8 +14601,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14671,7 +14671,7 @@
     "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
-    "using": "((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14881,8 +14881,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14962,6 +14962,16 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "((bucket_id = 'production-photos'::text) AND has_any_active_role())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update technical documents",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((bucket_id = 'technical-documents'::text) AND (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15241,8 +15251,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15391,8 +15401,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15411,8 +15421,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15431,8 +15441,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15452,7 +15462,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15471,8 +15481,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15501,8 +15511,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -16041,8 +16051,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+    "using": "((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -23607,6 +23617,7 @@
    "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
    "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
+   "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
    "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
@@ -39553,8 +39564,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 452,
-   "lines": 31228,
+   "files": 453,
+   "lines": 31565,
    "tables": [
     "jobs",
     "profiles"
@@ -87256,8 +87267,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87276,8 +87287,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87296,8 +87307,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87316,8 +87327,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87496,8 +87507,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87556,8 +87567,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87726,8 +87737,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -87826,8 +87837,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88116,8 +88127,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88296,8 +88307,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88356,7 +88367,7 @@
     "cmd": "DELETE",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -88367,7 +88378,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88376,7 +88387,7 @@
     "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -88446,8 +88457,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88646,8 +88657,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88696,8 +88707,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88716,8 +88727,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88816,8 +88827,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88886,8 +88897,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88906,8 +88917,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88976,8 +88987,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -88996,8 +89007,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89036,7 +89047,7 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -89047,7 +89058,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89406,8 +89417,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89476,8 +89487,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89646,7 +89657,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -89666,8 +89677,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89786,8 +89797,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89816,8 +89827,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89886,7 +89897,7 @@
     "cmd": "UPDATE",
     "roles": "public",
     "mode": "permissive",
-    "using": "((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+    "using": "((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -90096,8 +90107,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90177,6 +90188,16 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "((bucket_id = 'production-photos'::text) AND has_any_active_role())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update technical documents",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((bucket_id = 'technical-documents'::text) AND (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -90456,8 +90477,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90606,8 +90627,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90626,8 +90647,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90646,8 +90667,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90667,7 +90688,7 @@
     "roles": "public",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90686,8 +90707,8 @@
     "cmd": "ALL",
     "roles": "public",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -90716,8 +90737,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -91256,8 +91277,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+    "using": "((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -97503,64 +97524,64 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "abc_activity_rates": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "abc_cost_pools": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "abc_job_costs": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "app_private.runtime_config": {
@@ -97655,16 +97676,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "bitrix24_oauth_states": {
@@ -97713,17 +97734,17 @@
    "blocked_ips": {
     "rls": "enabled",
     "SELECT": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "business_config": {
@@ -97815,16 +97836,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "dashboard_layouts": {
@@ -97860,16 +97881,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (has_any_active_role() AND (EXISTS ( SELECT 1 FROM technical_documents td WHERE ((td.id = document_versions.document_id) AND ((td.status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::a … (íntegra: seção B do `07`)",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "edge_health_history": {
@@ -97986,17 +98007,17 @@
    "feature_flags": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "first_piece_approvals": {
@@ -98102,17 +98123,17 @@
    "ip_allowlist": {
     "rls": "enabled",
     "SELECT": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "job_status_audit": {
@@ -98146,14 +98167,14 @@
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
      "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id FROM operator_machines WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid))))))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "kpi_alerts": {
@@ -98194,16 +98215,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "lot_movements": {
@@ -98305,16 +98326,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "maintenance_alerts": {
@@ -98334,32 +98355,32 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "maintenance_checklists": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "maintenance_item_responses": {
@@ -98395,22 +98416,22 @@
     "SELECT": [
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
     ],
     "INSERT": [
      "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
     ],
     "UPDATE": [
      "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
     ],
     "DELETE": [
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
     ]
    },
@@ -98433,32 +98454,32 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "materials": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "new_device_alerts": {
@@ -98494,32 +98515,32 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "operator_machines": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "operator_rankings": {
@@ -98542,16 +98563,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "operator_status_audit": {
@@ -98560,7 +98581,7 @@
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [],
     "DELETE": []
@@ -98725,16 +98746,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "production_inks": {
@@ -98765,16 +98786,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "profiles": {
@@ -98844,7 +98865,7 @@
     "INSERT": [],
     "UPDATE": [],
     "DELETE": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "rate_limit_logs": {
@@ -98859,17 +98880,17 @@
    "rate_limit_settings": {
     "rls": "enabled",
     "SELECT": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "report_templates": {
@@ -98914,16 +98935,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())",
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "security_events": {
@@ -98939,16 +98960,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "shift_handover_checklist": {
@@ -98975,7 +98996,7 @@
      "authenticated: WITH CHECK (has_any_active_role() AND ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
+     "public: USING ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": []
    },
@@ -99083,16 +99104,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "spc_measurements": {
@@ -99161,16 +99182,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (has_any_active_role() AND ((status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "INSERT": [
-     "public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "UPDATE": [
-     "public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ],
     "DELETE": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))"
     ]
    },
    "technical_message_feedback": {
@@ -99260,48 +99281,48 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "technical_sheet_steps": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "technical_sheet_tips": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "technical_sheet_versions": {
@@ -99310,7 +99331,7 @@
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AN … (íntegra: seção B do `07`)"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [],
     "DELETE": []
@@ -99319,33 +99340,33 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: ((app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (status = 'published'::sheet_status)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT … (íntegra: seção B do `07`)"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "public: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "techniques": {
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "telemetry_traces": {
@@ -99575,7 +99596,7 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+     "authenticated: ((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))",
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
@@ -99584,20 +99605,20 @@
     ],
     "INSERT": [
      "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+     "authenticated: WITH CHECK ((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))",
      "**E AINDA EXIGE (RESTRICTIVE)** authenticated: WITH CHECK (COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)"
     ],
     "UPDATE": [
      "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+     "authenticated: USING ((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))",
      "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))",
      "**E AINDA EXIGE (RESTRICTIVE)** authenticated: USING (COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)"
     ],
     "DELETE": [
      "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)",
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role))",
+     "authenticated: ((has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) AND (role = 'operator'::app_role)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))",
      "**E AINDA EXIGE (RESTRICTIVE)** authenticated: (COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)"
     ]
@@ -150646,6 +150667,10 @@
    "lines": 66,
    "uses_service_role": true
   },
+  "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql": {
+   "path": "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
+   "lines": 337
+  },
   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql": {
    "path": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
    "lines": 68,
@@ -151176,10 +151201,19 @@
   }
  },
  "git": {
-  "sha": "613324bfe68760315575fbf18b00508486ed16a4",
+  "sha": "e3a693537b30a40cd598bf95f9f21be6a952944d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e3a6935",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)",
+    "files": [
+     "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql"
+    ]
+   },
    {
     "sha": "613324b",
     "date": "2026-12-21",
@@ -151538,15 +151572,6 @@
      "src/test/remocaoDeArquivoNoStorage.test.tsx",
      "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
     ]
-   },
-   {
-    "sha": "7ca9873",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)",
-    "files": [
-     "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -151577,6 +151602,10 @@
    [
     "src/components/jobs/JobDetailsModal.tsx",
     2
+   ],
+   [
+    "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
+    1
    ],
    [
     "src/components/ui/stepper.tsx",
@@ -151624,10 +151653,6 @@
    ],
    [
     ".github/workflows/ci.yml",
-    1
-   ],
-   [
-    "scripts/rls-regression.mjs",
     1
    ]
   ]
