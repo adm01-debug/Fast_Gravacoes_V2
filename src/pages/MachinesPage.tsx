@@ -199,6 +199,7 @@ export default function MachinesPage() {
     return (
       <MainLayout>
         <div className="space-y-6">
+          <h1 className="sr-only">Máquinas</h1>
           <Skeleton className="h-10 w-48" />
           <div className="grid gap-4">
             {[1, 2, 3].map((i) => (

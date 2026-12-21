@@ -161,6 +161,7 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 space-y-6">
+          <h1 className="sr-only">Dashboard de KPIs</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map(i => (

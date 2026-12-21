@@ -422,6 +422,7 @@ export default function KanbanBoard() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-4">
+          <h1 className="sr-only">Kanban</h1>
           <Skeleton className="h-10 w-48" />
           <div className="grid grid-cols-6 gap-2">
             {[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-16" />)}

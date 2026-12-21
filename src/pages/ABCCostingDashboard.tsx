@@ -66,6 +66,7 @@ export default function ABCCostingDashboard() {
     return (
       <MainLayout>
         <div className="space-y-6 p-6">
+          <h1 className="sr-only">ABC / Custeio</h1>
           <div className="flex flex-col gap-2 mb-8">
             <Skeleton className="h-10 w-64" />
             <Skeleton className="h-4 w-96" />

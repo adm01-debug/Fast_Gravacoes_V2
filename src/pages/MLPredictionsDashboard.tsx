@@ -51,6 +51,7 @@ export default function MLPredictionsDashboard() {
     return (
       <MainLayout>
         <div className="space-y-6 p-6">
+          <h1 className="sr-only">Previsões ML</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}

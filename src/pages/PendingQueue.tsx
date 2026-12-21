@@ -422,6 +422,7 @@ export default function PendingQueue() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 space-y-6">
+          <h1 className="sr-only">Fila de Produção</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map(i => (

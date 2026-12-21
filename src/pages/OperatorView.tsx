@@ -115,7 +115,7 @@ export default function OperatorView() {
   const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
 
   if (isLoading || selectedMachine === '_default') {
-    return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
+    return (<MainLayout><div className="p-8 space-y-6"><h1 className="sr-only">Visão do Operador</h1><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
   }
 
   // Etapa 261: falha de leitura deixava o operador sem tela, indistinguivel de "sem trabalho".

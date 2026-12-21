@@ -94,6 +94,7 @@ export default function GamificationPage() {
     return (
       <MainLayout>
         <div className="p-6 space-y-6">
+          <h1 className="sr-only">Ranking</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Skeleton className="h-96 lg:col-span-2" />

@@ -337,7 +337,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   if (isLoading) {
     return (
       <MainLayout>
-        <KPIPageSkeleton />
+        <KPIPageSkeleton title="OEE" />
       </MainLayout>
     );
   }
