@@ -67,7 +67,7 @@ function FilaItem({
           size="icon-xs"
           variant="ghost"
           aria-label={`Tentar de novo ${ROTULO_ACAO[acao.type] ?? acao.type}`}
-          onClick={aoReenviar}
+          onClick={() => aoReenviar?.()}
         >
           <RefreshCw className="h-3 w-3" />
         </Button>
@@ -78,7 +78,7 @@ function FilaItem({
           variant="ghost"
           className="text-destructive hover:text-destructive"
           aria-label={`Descartar ${ROTULO_ACAO[acao.type] ?? acao.type}`}
-          onClick={aoDescartar}
+          onClick={() => aoDescartar?.()}
         >
           <Trash2 className="h-3 w-3" />
         </Button>
@@ -128,6 +128,11 @@ export function OfflineSyncIndicator({
                 {pendingActionsCount}
               </Badge>
             )}
+            {failedActionsCount > 0 && (
+              <Badge variant="destructive" className="h-5 px-1.5 text-xs" aria-label={`${failedActionsCount} ação(ões) não sincronizada(s)`}>
+                {failedActionsCount}
+              </Badge>
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="max-w-xs">
@@ -138,6 +143,11 @@ export function OfflineSyncIndicator({
             {pendingActionsCount > 0 && (
               <p className="text-sm text-muted-foreground">
                 {pendingActionsCount} ação(ões) pendente(s)
+              </p>
+            )}
+            {failedActionsCount > 0 && (
+              <p className="text-sm text-destructive">
+                {failedActionsCount} não sincronizada(s)
               </p>
             )}
             {lastSyncedAt && (
@@ -156,7 +166,7 @@ export function OfflineSyncIndicator({
 
   return (
     <div className={cn(
-      'flex items-center gap-3 p-3 rounded-lg border',
+      'flex flex-wrap items-center gap-3 p-3 rounded-lg border',
       isOnline
         ? 'bg-green-500/5 border-green-500/20'
         : 'bg-warning/5 border-warning/20',
@@ -201,7 +211,12 @@ export function OfflineSyncIndicator({
               <AlertCircle className="w-3 h-3" />
               {pendingActionsCount} ação(ões) pendente(s)
             </span>
-          ) : (
+          ) : failedActionsCount > 0 ? (
+            <span className="flex items-center gap-1 text-destructive">
+              <AlertCircle className="w-3 h-3" />
+              {failedActionsCount} não sincronizada(s)
+            </span>
+         ) : (
             <span>Todos os dados sincronizados</span>
           )}
 
@@ -218,6 +233,41 @@ export function OfflineSyncIndicator({
           )}
         </div>
       </div>
+
+      {(pendingActions.length > 0 || failedActions.length > 0) && (
+        <div className="w-full basis-full" data-testid="fila-offline">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
+            <ListChecks className="w-3 h-3" />
+            Fila offline
+          </div>
+          <ul className="max-h-56 overflow-y-auto">
+            {pendingActions.map((acao) => (
+              <FilaItem
+                key={acao.id}
+                acao={acao}
+                estado={isSyncing ? 'enviando' : 'aguardando'}
+                quando={format(new Date(acao.createdAt), 'dd/MM HH:mm')}
+              />
+            ))}
+            {failedActions.map((acao) => (
+              <FilaItem
+                key={acao.id}
+                acao={acao}
+                estado="falhou"
+                motivo={`${ROTULO_MOTIVO[acao.reason] ?? 'Falhou'} · desde ${format(new Date(acao.failedAt), 'dd/MM HH:mm')}`}
+                quando={format(new Date(acao.createdAt), 'criada em dd/MM HH:mm')}
+                aoReenviar={() => retryFailedAction(acao.id)}
+                aoDescartar={() => clearFailedActions(acao.id)}
+              />
+            ))}
+          </ul>
+          {failedActionsCount > 1 && (
+            <Button size="sm" variant="ghost" className="mt-1 text-xs text-destructive" onClick={() => clearFailedActions()}>
+              Descartar todas as {failedActionsCount} não sincronizadas
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Sync Button */}
       {isOnline && pendingActionsCount > 0 && (

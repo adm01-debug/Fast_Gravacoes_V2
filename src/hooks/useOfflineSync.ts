@@ -801,18 +801,32 @@ export function useOfflineSync() {
   // A.19.10: devolve uma rejeição para a fila ativa, zerando o contador de
   // tentativas — quem clicou em "Tentar de novo" quer uma nova rodada completa.
   // Usado pela lista item a item; sai do dead-letter para não duplicar.
-  const retryFailedAction = useCallback((id: string) => {
+  const retryFailedAction = useCallback((id: string): boolean => {
     const alvo = failedActionsRef.current.find((a) => a.id === id);
-    if (!alvo) return;
-    const { failedAt: _failedAt, reason: _reason, ...acao } = alvo;
+    if (!alvo) return false;
+    const acao: PendingAction = {
+      id: alvo.id,
+      type: alvo.type,
+      payload: alvo.payload,
+      createdAt: alvo.createdAt,
+      retryCount: 0,
+    };
     setFailedActions((prev) => prev.filter((a) => a.id !== id));
-    setPendingActions((prev) => [...prev.filter((a) => a.id !== id), { ...acao, retryCount: 0 }]);
+    const proxima = [...pendingActionsRef.current.filter((a) => a.id !== id), acao];
+    pendingActionsRef.current = proxima;
+    setPendingActions(proxima);
+    return true;
   }, []);
 
   // Clear the dead-letter store (actions that conflicted or exhausted
   // retries) — use only after the underlying data has been reviewed/manually
   // reconciled; this does not retry or apply them.
-  const clearFailedActions = useCallback(() => {
+  // Com um id, descarta só aquela rejeição (usado item a item na fila).
+  const clearFailedActions = useCallback((id?: string) => {
+    if (id) {
+      setFailedActions((prev) => prev.filter((a) => a.id !== id));
+      return;
+    }
     setFailedActions([]);
     localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
   }, []);
