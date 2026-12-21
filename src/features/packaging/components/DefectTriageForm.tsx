@@ -15,8 +15,10 @@ import {
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
 } from '../types/packaging.schema';
-import { useEffect, useMemo, useState, useId } from 'react';
+import { useEffect, useMemo, useState, useId, useRef } from 'react';
 import { packagingService } from '../services/packagingService';
+import { useAuth } from '@/features/auth';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { toast } from 'sonner';
 
 export interface DefectTriagePayload extends DefectTriageForm {
@@ -42,11 +44,19 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
     return filtrados.length > 0 ? filtrados : TODOS_OS_MOTIVOS;
   }, [defectReasons]);
   const [uploading, setUploading] = useState(false);
+  // A.18.122: a triagem de defeito tem quantidade, motivo, severidade,
+  // decisao e observacao — a foto e tirada na bancada e a aba fechada no meio
+  // perdia tudo. Rascunho por tarefa: cada OS tem o seu.
+  const { user } = useAuth();
+  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
+    useFormDraft<DefectTriageForm>({ formId: `defect-triage-${taskId}`, userId: user?.id });
+  const rascunhoAvisado = useRef(false);
+  const enviando = useRef(false);
   const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
     // Resolver local: o esquema compartilhado reprova o caminho do storage
     // devolvido pelo upload (packaging.schema.ts:66) com "Invalid URL".
     resolver: defectTriageResolver,
-    defaultValues: {
+    defaultValues: rascunho?.values ?? {
       quantity: 1,
       defect_type: 'other',
       severity: 'minor',
@@ -55,6 +65,12 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
       loss_reason: '',
     },
   });
+
+  useEffect(() => {
+    if (!rascunho || rascunhoAvisado.current) return;
+    rascunhoAvisado.current = true;
+    toast.info('Rascunho da triagem restaurado: continue de onde parou.');
+  }, [rascunho]);
 
   // A lista do banco pode chegar depois do primeiro render: se o motivo escolhido
   // nao estiver mais nela, volta para o primeiro da lista.
@@ -80,11 +96,28 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
   };
 
   const handleFormSubmit = async (values: DefectTriageForm) => {
+    enviando.current = true;
     // request_id: chave de idempotência única por submissão. O React Query reusa as
     // mesmas variables no retry automático; a RPC (F-010) retorna sem efeito se a
     // mesma chave já foi processada, evitando defeito/quantidade duplicados.
     await onSubmit({ ...values, requestId: crypto.randomUUID() });
+    // A triagem e formulario de envio unico: o rascunho morre ao registrar.
+    limparRascunho();
+    enviando.current = false;
   };
+
+  // Grava a cada alteracao (inclusive a foto, que entra por setValue) e apaga
+  // quando o formulario volta aos valores de fabrica.
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      if (enviando.current) return;
+      const util = Boolean(values.photo_url) || String(values.notes ?? '').trim() !== ''
+        || String(values.loss_reason ?? '').trim() !== '' || Number(values.quantity) !== 1;
+      if (util) salvarRascunho(values as DefectTriageForm);
+      else limparRascunho();
+    });
+    return () => subscription.unsubscribe();
+  }, [form, salvarRascunho, limparRascunho]);
 
   return (
     <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">

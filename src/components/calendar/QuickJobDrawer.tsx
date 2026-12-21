@@ -68,6 +68,7 @@ export function QuickJobDrawer({
   // A.18.43: agendamento rapido digitado pela metade era descartado ao sair.
   const sujo = Boolean(watch('order_number') || watch('client') || watch('product') || watch('quantity'));
   const descartar = useCallback(() => {
+    limparRascunho();
     reset();
     if (selectedMachineId) {
       const machine = machines.find(m => m.id === selectedMachineId);
@@ -81,8 +82,27 @@ export function QuickJobDrawer({
       setValue('start_time', inicio);
       setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
     }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines]);
+  }, [reset, setValue, selectedMachineId, selectedTime, machines, limparRascunho]);
   useDirtyForm(open && sujo, descartar);
+
+  // A.18.122: grava a cada alteracao e apaga quando nada foi digitado. O
+  // agendamento rapido abre pelo calendario (modal), entao o rascunho vale
+  // entre aberturas — quem sai para conferir a OS e volta nao redigita.
+  useEffect(() => {
+    const subscription = watch((values) => {
+      if (enviando.current) return;
+      const util = Boolean(values.order_number || values.client || values.product || values.quantity);
+      if (util) salvarRascunho(values as QuickJobFormValues);
+      else limparRascunho();
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, salvarRascunho, limparRascunho]);
+
+  useEffect(() => {
+    if (!open || !rascunho || rascunhoAvisado.current) return;
+    rascunhoAvisado.current = true;
+    toast.info('Rascunho do agendamento restaurado: continue de onde parou.');
+  }, [open, rascunho]);
 
   // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
   // abertura nao roda e o texto digitado volta na proxima abertura.
@@ -115,9 +135,20 @@ export function QuickJobDrawer({
     }
   }, [open, selectedMachineId, selectedTime, machines, setValue, reset]);
 
+  // Com rascunho salvo, fechar o painel nao apaga o que foi digitado: so o
+  // primeiro render apos a restauracao e que nao pode zerar os campos.
+  const restauradoRef = useRef(Boolean(rascunho));
+  useEffect(() => {
+    if (open || !restauradoRef.current) return;
+    restauradoRef.current = false;
+    reset(getValues());
+  }, [open, getValues, reset]);
+
   const onSubmit = async (data: QuickJobFormValues) => {
     setIsSubmitting(true);
+    enviando.current = true;
     try {
+      // O rascunho so cai depois do insert: falha de agenda mantem os dados.
       const { error } = await supabase.from('jobs').insert({
         order_number: data.order_number,
         client: data.client,
@@ -142,6 +173,7 @@ export function QuickJobDrawer({
       }
 
       toast.success('Job agendado com sucesso!');
+      limparRascunho();
       onSuccess();
       onOpenChange(false);
     } catch {
