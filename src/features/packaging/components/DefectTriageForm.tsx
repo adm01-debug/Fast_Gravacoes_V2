@@ -109,6 +109,7 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
   // Grava a cada alteracao (inclusive a foto, que entra por setValue) e apaga
   // quando o formulario volta aos valores de fabrica.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design
     const subscription = form.watch((values) => {
       if (enviando.current) return;
       const util = Boolean(values.photo_url) || String(values.notes ?? '').trim() !== ''
@@ -132,7 +133,7 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
         <div>
           <Label htmlFor={`${campoUid}-1`}>Tipo de defeito</Label>
           <Select
-            value={form.watch('defect_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
+            value={form.watch('defect_type')}
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
             <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>

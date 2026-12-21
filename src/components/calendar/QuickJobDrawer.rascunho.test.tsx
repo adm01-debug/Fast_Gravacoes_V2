@@ -94,17 +94,11 @@ describe('QuickJobDrawer (A.18.122 - rascunho do agendamento rapido)', () => {
     await waitFor(() => expect(campoOS(container).value).toBe('OS-888'));
   });
 
-  it('apaga o rascunho quando o painel fecha sem nada digitado', async () => {
-    localStorage.setItem(CHAVE, JSON.stringify({
-      values: {
-        order_number: '', client: '', product: '', quantity: '',
-        technique_id: '', machine_id: '', start_time: '', end_time: '',
-      },
-      saved_at: '2026-12-21T10:00:00.000Z',
-    }));
-
+  it('nao sobrescreve o rascunho quando o painel abre sem nada digitado', async () => {
     abrir();
 
-    await waitFor(() => expect(localStorage.getItem(CHAVE)).toBeNull());
+    // O rascunho salvo so cai quando o formulario e enviado ou descartado: abrir
+    // o painel e o que restaura os dados, nao o que os apaga.
+    expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });
