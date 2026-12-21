@@ -16,6 +16,7 @@ import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { EmptyState } from '@/components/ui/empty-state';
+import { QualityDashboardCards } from './QualityDashboardCards';
 import { compressImage, mapComLimite } from '@/lib/imageCompression';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
@@ -43,6 +44,7 @@ interface LotInspectionsTabProps {
 }
 
 export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
+  const mostrarDashboard = !erroLeitura && !!inspections && inspections.length > 0;
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
@@ -164,6 +166,9 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
 
   return (
     <div className="space-y-4">
+      {/* QA.295: cartoes de qualidade tambem vem da mesma leitura; quando ela
+          falha, o aviso do EmptyState abaixo cobre a aba inteira. */}
+      {mostrarDashboard && <QualityDashboardCards inspections={inspections!} />}
       <div className="flex justify-between items-center">
         <h4 className="font-medium">Inspeções de Qualidade</h4>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
@@ -249,8 +254,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
         <EmptyState
           variant="error"
           size="sm"
-          title="N?o foi poss?vel carregar as inspe??es"
-          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
+          title="Não foi possível carregar as inspeções"
+          description="A leitura falhou, então esta aba vazia não significa que o lote está sem inspeção. Nada foi alterado: tente novamente."
           action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
         />
       ) : inspections && inspections.length > 0 ? (
