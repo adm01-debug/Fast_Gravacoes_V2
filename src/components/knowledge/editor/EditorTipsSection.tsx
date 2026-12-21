@@ -56,8 +56,7 @@ export function EditorTipsSection({ tips, sheetId, onAdd, onUpdate, onDelete, is
             <span className="flex-1 text-sm">{tip.content}</span>
             <Button
               variant="ghost"
-              size="icon"
-              className="h-7 w-7"
+              size="icon-sm"
               aria-label={`Editar dica: ${tip.content}`}
               onClick={() => setEditing({ id: tip.id, tip_type: tip.tip_type, content: tip.content })}
             >
@@ -65,7 +64,7 @@ export function EditorTipsSection({ tips, sheetId, onAdd, onUpdate, onDelete, is
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Remover dica">
+                <Button variant="ghost" size="icon-sm" aria-label="Remover dica">
                   <Trash2 className="h-3 w-3 text-destructive" />
                 </Button>
               </AlertDialogTrigger>

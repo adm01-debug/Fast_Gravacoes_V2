@@ -156,8 +156,8 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <div className="flex items-center gap-1 border-r border-border/50 pr-2 mr-1">
                 <Button 
                   variant="ghost" 
-                  size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-primary/10 transition-colors"
+                  size="icon-sm" 
+                  className="rounded-full hover:bg-primary/10 transition-colors"
                   onClick={goBack}
                   title="Voltar um nível"
                 >
@@ -165,8 +165,8 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 </Button>
                 <Button 
                   variant="ghost" 
-                  size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
+                  size="icon-sm" 
+                  className="rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
                   onClick={reset}
                   title="Fechar caminho"
                 >
