@@ -168,7 +168,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
     <div className="space-y-4">
       {/* QA.295: cartoes de qualidade tambem vem da mesma leitura; quando ela
           falha, o aviso do EmptyState abaixo cobre a aba inteira. */}
-      {mostrarDashboard && <QualityDashboardCards inspections={inspections!} />}
+      {mostrarDashboard && inspections && <QualityDashboardCards inspections={inspections} />}
       <div className="flex justify-between items-center">
         <h4 className="font-medium">Inspeções de Qualidade</h4>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>

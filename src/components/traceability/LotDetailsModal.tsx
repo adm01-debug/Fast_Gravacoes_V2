@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { Layers, ClipboardCheck } from 'lucide-react';
 import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/features/inventory';
 import { QualityDashboardCards } from './QualityDashboardCards';
-import { EmptyState } from '@/components/ui/empty-state';
 import { LotComponentsTab } from './LotComponentsTab';
 import { LotMovementsTab } from './LotMovementsTab';
 import { LotInspectionsTab } from './LotInspectionsTab';
