@@ -14,7 +14,7 @@ export interface BufferPromotionResult {
 export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   const { showToasts = true } = options || {};
   const queryClient = useQueryClient();
-  const { getConfig } = useBusinessConfig();
+  const { getConfig, isLoading: isConfigLoading } = useBusinessConfig();
   
   const bufferTarget = useMemo(() => {
     const val = getConfig('buffer_size', 3);
@@ -71,5 +71,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
     promoteForTechnique,
     isPromoting: promotionMutation.isPending,
     bufferTarget,
+    // A.2.6: enquanto buffer_size nao chega, o alvo 3 do default e falso.
+    isConfigLoading,
   };
 }

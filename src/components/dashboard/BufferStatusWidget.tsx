@@ -120,7 +120,7 @@ function BufferStatusWidgetComponent() {
   // alcanca a area rolavel quando ela transborda (axe scrollable-region-focusable).
   const { ref: listaRef, overflowing: listaOverflowing } = useOverflowing<HTMLDivElement>();
   // Etapa 050: o painel passa a usar o mesmo alvo que o sistema le da configuracao.
-  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget } = useAutoBufferPromotion({
+  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget, isConfigLoading } = useAutoBufferPromotion({
     showToasts: true
   });
 
@@ -132,7 +132,9 @@ function BufferStatusWidgetComponent() {
     hasUnhealthyTechniques: bufferByTechnique.some((b: BufferTechniqueStatus) => !b.isHealthy && b.queueCount > 0),
   }), [bufferByTechnique]);
 
-  if (isLoading) {
+  // A.2.6: sem esperar a config, o widget mostrava o alvo padrao (3) como se
+  // fosse o configurado.
+  if (isLoading || isConfigLoading) {
     return (
       <Card className="glass-card">
         <CardHeader className="pb-2 pt-3 px-3">
