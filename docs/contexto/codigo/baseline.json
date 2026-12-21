@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
+  "commit": "613324bfe68760315575fbf18b00508486ed16a4",
   "branch": "main",
-  "data_commit": "2026-12-18T08:25:06Z",
+  "data_commit": "2026-12-21T10:30:56Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "613324b",
+    "data": "2026-12-21",
+    "assunto": "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)"
+   },
    {
     "sha": "cf2ba81",
     "data": "2026-12-18",
@@ -126,15 +131,10 @@
     "sha": "f886b2e",
     "data": "2026-12-17",
     "assunto": "fix(seguranca): vigia de acesso negado sai de audit_log (#910)"
-   },
-   {
-    "sha": "e668cf7",
-    "data": "2026-12-17",
-    "assunto": "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 710,
+  "arquivos_mudados_7d": 512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 162
+    "mudancas": 160
    },
    {
     "pasta": "src/features/packaging",
@@ -157,12 +157,12 @@
     "mudancas": 103
    },
    {
-    "pasta": "src/features/notifications",
+    "pasta": "src/components/ui",
     "mudancas": 88
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 87
+    "pasta": "src/features/notifications",
+    "mudancas": 88
    },
    {
     "pasta": "src/components/design-system",
@@ -219,15 +219,15 @@
     "mudancas": 10
    },
    {
+    "arquivo": "src/pages/NewJobPage.tsx",
+    "mudancas": 10
+   },
+   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 9
    },
    {
@@ -241,6 +241,10 @@
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 8
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -263,15 +267,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/maintenance/hooks/index.ts",
     "mudancas": 7
    },
    {
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2659,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300773,
+  "linhas_codigo": 300754,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88006
+   "linhas": 88011
   },
   "src/constants": {
    "arquivos": 5,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 97,
-   "linhas": 26653
+   "linhas": 26629
   },
   "src/providers": {
    "arquivos": 2,
@@ -634,12 +634,12 @@
    "linhas": 792
   },
   {
-   "arquivo": "src/pages/NewJobPage.tsx",
-   "linhas": 783
-  },
-  {
    "arquivo": "src/pages/PendingQueue.tsx",
    "linhas": 764
+  },
+  {
+   "arquivo": "src/pages/NewJobPage.tsx",
+   "linhas": 757
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",

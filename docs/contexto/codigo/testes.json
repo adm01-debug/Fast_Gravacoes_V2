@@ -5066,7 +5066,7 @@
   {
    "arquivo": "src/pages/NewJobPage.steps.test.tsx",
    "tipo": "unit",
-   "linhas": 194,
+   "linhas": 196,
    "testa": [
     "src/features/jobs/index.ts",
     "src/pages/NewJobPage.tsx"

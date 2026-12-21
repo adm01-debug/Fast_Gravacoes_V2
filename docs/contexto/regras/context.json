@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
+  "sha": "613324bfe68760315575fbf18b00508486ed16a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-18 08:45 UTC",
+  "generated_at": "2026-12-21 10:31 UTC",
   "files_total": 2659,
   "code_files": 2404,
-  "code_lines": 332633
+  "code_lines": 332614
  },
  "version": "1.3.2",
- "facts_hash": "e6e826baa5dbfbef",
+ "facts_hash": "99420f4d99408d92",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30727,7 +30727,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -30802,7 +30802,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -30893,7 +30893,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 273
+    "deps_count": 274
    },
    {
     "path": "",
@@ -36839,7 +36839,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 88006,
+   "lines": 88011,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38880,7 +38880,7 @@
   {
    "module": "src/pages",
    "files": 97,
-   "lines": 26653,
+   "lines": 26629,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -117784,7 +117784,7 @@
   },
   "src/components/ui/stepper.tsx": {
    "path": "src/components/ui/stepper.tsx",
-   "lines": 74,
+   "lines": 79,
    "exports": [
     "interface StepperStep",
     "function Stepper"
@@ -140108,7 +140108,7 @@
   },
   "src/pages/NewJobPage.steps.test.tsx": {
    "path": "src/pages/NewJobPage.steps.test.tsx",
-   "lines": 194,
+   "lines": 196,
    "is_test": true,
    "errors": [
     ");\n\n    expect(document.activeElement).toBe(screen.getByLabelText(/número da os/i));\n  });\n\n  it(",
@@ -140127,7 +140127,7 @@
   },
   "src/pages/NewJobPage.tsx": {
    "path": "src/pages/NewJobPage.tsx",
-   "lines": 783,
+   "lines": 757,
    "exports": [
     "function ReviewStep",
     "function NewJobPage"
@@ -151176,10 +151176,22 @@
   }
  },
  "git": {
-  "sha": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
+  "sha": "613324bfe68760315575fbf18b00508486ed16a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "613324b",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/ui/stepper.tsx",
+     "src/pages/NewJobPage.steps.test.tsx",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
    {
     "sha": "cf2ba81",
     "date": "2026-12-18",
@@ -151535,35 +151547,19 @@
     "files": [
      "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
     ]
-   },
-   {
-    "sha": "0d13642",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)",
-    "files": [
-     "src/components/technical-assistant/ChatArea.test.tsx",
-     "src/components/technical-assistant/ChatArea.tsx",
-     "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
-     "src/components/technical-assistant/ChatMessage.tsx",
-     "src/hooks/useTechnicalMessageFeedback.test.tsx",
-     "src/hooks/useTechnicalMessageFeedback.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    6
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    4
+    7
    ],
    [
     "src/components/layout/MainLayout.tsx",
+    3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -151581,6 +151577,18 @@
    [
     "src/components/jobs/JobDetailsModal.tsx",
     2
+   ],
+   [
+    "src/components/ui/stepper.tsx",
+    1
+   ],
+   [
+    "src/pages/NewJobPage.steps.test.tsx",
+    1
+   ],
+   [
+    "src/pages/NewJobPage.tsx",
+    1
    ],
    [
     "src/test/ordemDomCabecalho.test.ts",
@@ -151620,18 +151628,6 @@
    ],
    [
     "scripts/rls-regression.mjs",
-    1
-   ],
-   [
-    "src/hooks/abc/useABCMutations.test.ts",
-    1
-   ],
-   [
-    "src/hooks/abc/useABCMutations.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
     1
    ]
   ]

@@ -7086,12 +7086,12 @@
     "StepperStep"
    ],
    "export_default": null,
-   "linhas": 74,
+   "linhas": 79,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -10838,7 +10838,7 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 783,
+   "linhas": 757,
    "dominio": "pages",
    "hooks_locais": [
     "useAnuncioAcessivel",
