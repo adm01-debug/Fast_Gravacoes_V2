@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -24,6 +24,14 @@
       "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
       "is_default": false,
       "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
+    {
+      "git_branch": "copilot/fix-exec-sql-authenticated-261221-1340",
+      "id": "1919d25f-542d-4919-8705-5fff5f3e7647",
+      "is_default": false,
+      "name": "copilot/fix-exec-sql-authenticated-261221-1340",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
