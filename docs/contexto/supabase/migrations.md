@@ -455,4 +455,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261217021000 | [int02_agenda_do_espelho_de_cadastros](migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql) | 5 |
 | 20261217043000 | [g15b_vigia_de_acesso_negado_sai_do_audit_log](migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql) | 3 |
 | 20261217130000 | [f063b_cron_segredo_fora_dos_3_jobs](migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql) | 1 |
+| 20261217190000 | [a2045_admin_dentro_das_policies_de_escrita](migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql) | 82 |
 | 20261219100000 | [at46_abc_job_costs_transacional](migrations/20261219100000_at46_abc_job_costs_transacional.sql) | 6 |
