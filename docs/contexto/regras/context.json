@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
+  "sha": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-21 16:42 UTC",
+  "generated_at": "2026-12-21 21:15 UTC",
   "files_total": 2660,
   "code_files": 2405,
-  "code_lines": 332995
+  "code_lines": 332988
  },
  "version": "1.3.2",
- "facts_hash": "405e59ab1de73988",
+ "facts_hash": "88f5969886511ca8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27736,7 +27736,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 391
+    "deps_count": 392
    },
    {
     "path": "",
@@ -29629,7 +29629,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 335
+    "deps_count": 339
    },
    {
     "path": "",
@@ -29738,7 +29738,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 398
+    "deps_count": 402
    },
    {
     "path": "",
@@ -31914,7 +31914,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 345
+    "deps_count": 349
    },
    {
     "path": "",
@@ -32024,7 +32024,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 395
+    "deps_count": 399
    },
    {
     "path": "",
@@ -38891,7 +38891,7 @@
   {
    "module": "src/pages",
    "files": 97,
-   "lines": 26633,
+   "lines": 26626,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -138971,7 +138971,7 @@
   },
   "src/pages/AlertsDashboard.tsx": {
    "path": "src/pages/AlertsDashboard.tsx",
-   "lines": 197,
+   "lines": 194,
    "exports": [
     "function AlertsDashboard"
    ],
@@ -139709,7 +139709,7 @@
   },
   "src/pages/KanbanBoard.tsx": {
    "path": "src/pages/KanbanBoard.tsx",
-   "lines": 735,
+   "lines": 732,
    "exports": [
     "function KanbanBoard"
    ],
@@ -140696,7 +140696,7 @@
   },
   "src/pages/PendingQueue.tsx": {
    "path": "src/pages/PendingQueue.tsx",
-   "lines": 764,
+   "lines": 763,
    "exports": [
     "function PendingQueue"
    ],
@@ -151206,10 +151206,21 @@
   }
  },
  "git": {
-  "sha": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
+  "sha": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "bf31a49",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)",
+    "files": [
+     "src/pages/AlertsDashboard.tsx",
+     "src/pages/KanbanBoard.tsx",
+     "src/pages/PendingQueue.tsx"
+    ]
+   },
    {
     "sha": "33fec3c",
     "date": "2026-12-21",
@@ -151563,15 +151574,6 @@
      "src/pages/ReportBuilderPage.compartilhar.test.tsx",
      "src/pages/ReportBuilderPage.tsx"
     ]
-   },
-   {
-    "sha": "4b3a73d",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(db): desfaz colisao de versao entre duas migrations (#932)",
-    "files": [
-     "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -151598,6 +151600,18 @@
    [
     "src/components/integrations/SyncSchedulePanel.tsx",
     2
+   ],
+   [
+    "src/pages/AlertsDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/KanbanBoard.tsx",
+    1
+   ],
+   [
+    "src/pages/PendingQueue.tsx",
+    1
    ],
    [
     "src/components/calendar/CalendarSkeleton.tsx",
@@ -151641,18 +151655,6 @@
    ],
    [
     "src/pages/NewJobPage.steps.test.tsx",
-    1
-   ],
-   [
-    "src/pages/NewJobPage.tsx",
-    1
-   ],
-   [
-    "src/test/ordemDomCabecalho.test.ts",
-    1
-   ],
-   [
-    "tests/e2e/accessibility.spec.ts",
     1
    ]
   ]

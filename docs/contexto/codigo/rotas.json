@@ -1470,7 +1470,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 241,
+   "arquivos_puxados": 242,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -6002,6 +6002,8 @@
     "useAuth",
     "useBackNavigation",
     "useBottleneckPrediction",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBufferStatus",
     "useBusinessConfig",
     "useCallback",
@@ -6065,6 +6067,7 @@
     "useModalParam",
     "useMotionValue",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -6165,6 +6168,8 @@
     "useAuth",
     "useBackNavigation",
     "useBottleneckPrediction",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBufferStatus",
     "useBusinessConfig",
     "useCommandEntities",
@@ -6218,6 +6223,7 @@
     "useMachines",
     "useMediaQuery",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -6361,7 +6367,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 269,
+   "arquivos_puxados": 273,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -10939,6 +10945,8 @@
     "useAuth",
     "useAutoBufferPromotion",
     "useBackNavigation",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBufferStatus",
     "useBusinessConfig",
     "useCallback",
@@ -10995,6 +11003,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -11091,6 +11100,8 @@
     "useAuth",
     "useAutoBufferPromotion",
     "useBackNavigation",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBufferStatus",
     "useBusinessConfig",
     "useCommandEntities",
@@ -11139,6 +11150,7 @@
     "useMachines",
     "useMediaQuery",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -11282,7 +11294,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 244,
+   "arquivos_puxados": 248,
    "diretos": {
     "tabelas": [
      "archived_jobs",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "33fec3c9881740138a8c835fa8dfcc857d8b55e4",
+  "commit": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
   "branch": "main",
-  "data_commit": "2026-12-21T13:33:12-03:00",
+  "data_commit": "2026-12-21T16:51:46-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "bf31a49",
+    "data": "2026-12-21",
+    "assunto": "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)"
+   },
    {
     "sha": "33fec3c",
     "data": "2026-12-21",
@@ -126,15 +131,10 @@
     "sha": "a5316b5",
     "data": "2026-12-17",
     "assunto": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)"
-   },
-   {
-    "sha": "c0bd912",
-    "data": "2026-12-17",
-    "assunto": "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 485,
+  "arquivos_mudados_7d": 461,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2660,
   "arquivos_codigo": 1941,
-  "linhas_codigo": 300798,
+  "linhas_codigo": 300791,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 97,
-   "linhas": 26633
+   "linhas": 26626
   },
   "src/providers": {
    "arquivos": 2,
@@ -635,7 +635,7 @@
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 764
+   "linhas": 763
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",
@@ -647,7 +647,7 @@
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 735
+   "linhas": 732
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",

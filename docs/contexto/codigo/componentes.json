@@ -3574,7 +3574,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 8,
    "orfao": false
   },
   {
@@ -4156,7 +4156,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 35,
+   "usado_por": 34,
    "orfao": false
   },
   {
@@ -10297,7 +10297,7 @@
     "AlertsDashboard"
    ],
    "export_default": "AlertsDashboard",
-   "linhas": 197,
+   "linhas": 194,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -10627,7 +10627,7 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 735,
+   "linhas": 732,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",
@@ -11054,7 +11054,7 @@
     "PendingQueue"
    ],
    "export_default": "PendingQueue",
-   "linhas": 764,
+   "linhas": 763,
    "dominio": "pages",
    "hooks_locais": [
     "useAutoBufferPromotion",
