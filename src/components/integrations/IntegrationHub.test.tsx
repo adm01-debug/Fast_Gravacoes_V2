@@ -4,12 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-// O painel do Bitrix24 puxa supabase/realtime; aqui so interessa a lista de
-// integracoes disponiveis.
-vi.mock('./Bitrix24SyncPanel', () => ({
-  Bitrix24SyncPanel: () => <div data-testid="painel-bitrix" />,
-}));
-
 // Os paineis de webhooks, agenda e espelho leem tabelas via supabase: o banco
 // responde vazio (sem erro), que e o estado de uma instalacao sem cadastro.
 vi.mock('@/integrations/supabase/client', () => {
@@ -66,6 +60,13 @@ describe('IntegrationHub — a tela nao promete o que nao entrega', () => {
     expect(
       screen.getByText(/Nada agendado: a sincronização só acontece quando você aperta o botão/)
     ).toBeInTheDocument();
+  });
+
+  it('mostra o CRM nativo no lugar do Bitrix24', () => {
+    renderHub();
+    expect(screen.queryByText('Bitrix24')).not.toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Abrir CRM' });
+    expect(link).toHaveAttribute('href', '/crm');
   });
 
   it('o card ERP API reflete as chaves: sem chave ativa, aparece como desconectado', () => {
