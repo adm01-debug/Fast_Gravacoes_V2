@@ -159,7 +159,7 @@ export default function EnergyDashboard() {
   };
 
   if (isLoading) {
-    return (<MainLayout><div className="p-6 space-y-6"><h1 className="sr-only">Energia</h1><Skeleton className="h-10 w-64" /><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-96" /></div></MainLayout>);
+    return (<MainLayout><div className="p-6 space-y-6"><Skeleton className="h-10 w-64" /><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-96" /></div></MainLayout>);
   }
 
   // A1167: falha de leitura de consumo/energia aparecia como "zero kWh", que o
@@ -170,7 +170,6 @@ export default function EnergyDashboard() {
         <div className="p-8">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar os indicadores de energia"
             description="A leitura do consumo falhou, então os números não representam o consumo real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}

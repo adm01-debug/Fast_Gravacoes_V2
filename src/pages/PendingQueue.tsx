@@ -422,7 +422,6 @@ export default function PendingQueue() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 space-y-6">
-          <h1 className="sr-only">Fila de Produção</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map(i => (
@@ -441,7 +440,6 @@ export default function PendingQueue() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar a fila"
             description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}

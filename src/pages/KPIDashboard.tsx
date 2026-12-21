@@ -148,7 +148,6 @@ export default function KPIDashboard() {
         <div className="p-8">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar os indicadores"
             description="A leitura das ordens de serviço ou dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -161,7 +160,6 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 space-y-6">
-          <h1 className="sr-only">Dashboard de KPIs</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map(i => (

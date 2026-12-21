@@ -140,7 +140,6 @@ export default function OperatorsPage() {
         <div className="space-y-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar os operadores"
             description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
             action={{

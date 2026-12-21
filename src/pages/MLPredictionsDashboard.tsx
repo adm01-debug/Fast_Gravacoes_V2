@@ -51,7 +51,6 @@ export default function MLPredictionsDashboard() {
     return (
       <MainLayout>
         <div className="space-y-6 p-6">
-          <h1 className="sr-only">Previsões ML</h1>
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
@@ -69,7 +68,6 @@ export default function MLPredictionsDashboard() {
         <div className="space-y-6 p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar as previsões"
             description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
