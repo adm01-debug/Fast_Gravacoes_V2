@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger';
 import { downloadWorkbook, type Cell } from '@/lib/excel';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import { operatingWindowMinutes } from '@/lib/businessHours';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   extrairConsumiveis,
   niveisDeConsumiveis,
@@ -52,7 +53,7 @@ function isValidDate(dateStr: string | null | undefined): dateStr is string {
 }
 
 
-interface LinhaSaudeMaquina {
+export interface LinhaSaudeMaquina {
   machine_id: string;
   period_start: string;
   period_end: string;
@@ -61,6 +62,50 @@ interface LinhaSaudeMaquina {
   corrective_maintenance_count: number | null;
   avg_time_between_failures: number | null;
   avg_repair_time: number | null;
+}
+
+/**
+ * Consolida o retrato mais recente de cada maquina do estudio. Devolve `null`
+ * quando nenhuma maquina tem metrica - a tela mostra "sem leitura" em vez de
+ * um numero inventado.
+ */
+export function saudeDoEstudio(
+  linhas: LinhaSaudeMaquina[],
+): { score: number; metrics: StudioHealthMetrics } | null {
+  if (linhas.length === 0) return null;
+  const notas: number[] = [];
+  let falhas = 0;
+  let manutencoes = 0;
+  const mtbfs: number[] = [];
+  const mttrs: number[] = [];
+  for (const l of linhas) {
+    const falhasCorretivas = sanitizeNumber(l.corrective_maintenance_count ?? 0);
+    const mttrHoras =
+      typeof l.avg_repair_time === 'number' && Number.isFinite(l.avg_repair_time)
+        ? Math.max(0, l.avg_repair_time)
+        : null;
+    notas.push(saudeDaMaquina({ falhasCorretivas, mttrHoras }));
+    falhas += falhasCorretivas;
+    manutencoes += sanitizeNumber(l.maintenance_count ?? 0);
+    if (typeof l.avg_time_between_failures === 'number' && Number.isFinite(l.avg_time_between_failures)) {
+      mtbfs.push(Math.max(0, l.avg_time_between_failures));
+    }
+    if (mttrHoras !== null) mttrs.push(mttrHoras);
+  }
+  const media = (valores: number[]) =>
+    valores.length === 0
+      ? null
+      : Math.round((valores.reduce((soma, v) => soma + v, 0) / valores.length) * 10) / 10;
+  return {
+    score: Math.round(notas.reduce((soma, n) => soma + n, 0) / notas.length),
+    metrics: {
+      equipamentos: linhas.length,
+      falhasCorretivas: falhas,
+      mtbfHoras: media(mtbfs),
+      mttrHoras: media(mttrs),
+      manutencoes,
+    },
+  };
 }
 
 function sanitizeNumber(value: unknown, fallback = 0): number {
@@ -276,7 +321,38 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     },
   });
 
-  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
+  // A.4.52 - saude real das maquinas: falhas corretivas, MTBF e MTTR calculados
+  // por refresh_machine_health_metrics. Antes o cartao de estudio repetia o OEE
+  // como se fosse saude fisica. Pega o retrato mais recente de cada maquina.
+  const { data: saudeMaquinas, isLoading: saudeLoading } = useQuery({
+    queryKey: ['oee-machine-health'],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const corte = subDays(new Date(), 60).toISOString().slice(0, 10);
+      const linhas = await fetchAllRows<LinhaSaudeMaquina>((o, l) =>
+        supabase
+          .from('machine_health_metrics')
+          .select(
+            'machine_id, period_start, period_end, calculated_at, maintenance_count, corrective_maintenance_count, avg_time_between_failures, avg_repair_time',
+          )
+          .gte('period_end', corte)
+          .order('machine_id')
+          .order('period_start')
+          .order('id')
+          .range(o, o + l - 1),
+      );
+      const porMaquina = new Map<string, LinhaSaudeMaquina>();
+      for (const linha of linhas) {
+        const atual = porMaquina.get(linha.machine_id);
+        if (!atual || linha.calculated_at > atual.calculated_at) {
+          porMaquina.set(linha.machine_id, linha);
+        }
+      }
+      return porMaquina;
+    },
+  });
+
+  const isLoading = schedulingLoading || configLoading || consumiveisLoading || saudeLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
     const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
@@ -441,21 +517,26 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
-      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
-      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
-      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
-      // ate existir fonte real (inventory_items / machine_health_metrics).
-      const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
+      // A.4.52 - saude das maquinas do estudio a partir de machine_health_metrics
+      // (falhas corretivas / MTBF / MTTR). Sem metrica calculada o estudio fica
+      // sem leitura de saude, em vez de repetir o OEE.
+      const maquinasDoEstudio = machines.filter((machine) => {
+        const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
+        return studio.techniques.some((pattern) => techName.includes(pattern));
+      });
+      const linhasSaude = maquinasDoEstudio
+        .map((machine) => saudeMaquinas?.get(machine.id))
+        .filter((linha): linha is LinhaSaudeMaquina => Boolean(linha));
+      const saude = saudeDoEstudio(linhasSaude);
+      const healthScore = saude ? saude.score : null;
+      const healthMetrics = saude ? saude.metrics : null;
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
-      if (healthScore < 60) maintenanceStatus = 'critical';
-      else if (healthScore < 80) maintenanceStatus = 'warning';
+      if (healthScore !== null && healthScore < 60) maintenanceStatus = 'critical';
+      else if (healthScore !== null && healthScore < 80) maintenanceStatus = 'warning';
       // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
       const consumables: StudioOEE['consumables'] = (() => {
         const consumiveisDoEstudio: ConsumableLike[] = [];
-        for (const machine of machines) {
-          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
-          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
+        for (const machine of maquinasDoEstudio) {
           consumiveisDoEstudio.push(
             ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
             ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
@@ -476,6 +557,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         quality: Math.round(m.qual * 10) / 10,
         techniqueIds: studio.techniques,
         healthScore,
+        healthMetrics,
         maintenanceStatus,
         consumables
       };
@@ -640,7 +722,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, saudeMaquinas, scheduleTurnos]);
 
   // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
   // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta
@@ -685,7 +767,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const estudios: Cell[][] = [
       ['Estudio', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)', 'Saude (%)'],
       ...data.byStudio.map(e => [
-        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), pct(e.healthScore),
+        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), e.healthScore === null ? '-' : pct(e.healthScore),
       ]),
     ];
     const tendencia: Cell[][] = [
