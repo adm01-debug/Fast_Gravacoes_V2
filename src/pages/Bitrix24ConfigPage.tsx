@@ -20,7 +20,7 @@ import { RefreshCw, ArrowRight, Download, Settings2, Loader2, Check, Link2, Data
 import { Bitrix24SyncPanel } from '@/components/integrations/Bitrix24SyncPanel';
 import { Bitrix24SyncHistory } from '@/components/integrations/Bitrix24SyncHistory';
 import { Bitrix24MappingDialog } from '@/features/analytics/components/bitrix24/Bitrix24MappingDialog';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
@@ -61,7 +61,6 @@ const Bitrix24ConfigPage = () => {
   // sobra uma janela em que "Carregar do Bitrix" é clicável num ambiente sem
   // credenciais — exatamente o clique que rende o 500 anunciado como temporário.
   const [verificandoConfiguracao, setVerificandoConfiguracao] = useState(true);
-  const { toast } = useToast();
 
   const callBitrixSync = async (action: string, body?: Record<string, unknown>): Promise<Record<string, unknown> & { customFields?: Record<string, FieldInfo>; totalCustomFields?: number; mappings?: MappingRecord[]; providerConfigured?: boolean }> => {
     const response = await edgeFunctionFetch(`bitrix24-sync?action=${action}`, {
@@ -74,31 +73,31 @@ const Bitrix24ConfigPage = () => {
 
   const fetchBitrixFields = async () => {
     setIsLoading(true);
-    try { const result = await callBitrixSync('fields'); setBitrixFields(result.customFields || {}); toast({ title: 'Campos carregados', description: `${result.totalCustomFields || 0} campos personalizados encontrados.` }); }
-    catch (error) { toast({ title: 'Erro ao carregar campos', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
+    try { const result = await callBitrixSync('fields'); setBitrixFields(result.customFields || {}); toast('Campos carregados', { description: `${result.totalCustomFields || 0} campos personalizados encontrados.` }); }
+    catch (error) { toast.error('Erro ao carregar campos', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
     finally { setIsLoading(false); }
   };
 
   const fetchMappings = async () => {
     setIsLoading(true);
     try { const result = await callBitrixSync('list-mappings'); setAllMappings(result.mappings || []); }
-    catch (error) { toast({ title: 'Erro ao carregar mapeamentos', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
+    catch (error) { toast.error('Erro ao carregar mapeamentos', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
     finally { setIsLoading(false); }
   };
 
   const saveMapping = async () => {
-    if (!newMapping.source_key || !newMapping.target_key) { toast({ title: 'Campos obrigatórios', description: 'Preencha todos os campos', variant: 'destructive' }); return; }
+    if (!newMapping.source_key || !newMapping.target_key) { toast.error('Campos obrigatórios', { description: 'Preencha todos os campos' }); return; }
     setIsLoading(true);
-    try { await callBitrixSync('save-mapping', newMapping); toast({ title: 'Mapeamento salvo' }); setAddDialogOpen(false); setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 }); await fetchMappings(); }
-    catch (error) { toast({ title: 'Erro ao salvar', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
+    try { await callBitrixSync('save-mapping', newMapping); toast('Mapeamento salvo'); setAddDialogOpen(false); setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 }); await fetchMappings(); }
+    catch (error) { toast.error('Erro ao salvar', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
     finally { setIsLoading(false); }
   };
 
   const handleDeleteMapping = async () => {
     if (!deleteMappingConfirm) return;
     setIsLoading(true);
-    try { await callBitrixSync('delete-mapping', { id: deleteMappingConfirm.id }); toast({ title: 'Mapeamento removido' }); await fetchMappings(); }
-    catch (error) { toast({ title: 'Erro ao remover', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
+    try { await callBitrixSync('delete-mapping', { id: deleteMappingConfirm.id }); toast('Mapeamento removido'); await fetchMappings(); }
+    catch (error) { toast.error('Erro ao remover', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
     finally { setIsLoading(false); setDeleteMappingConfirm(null); }
   };
 
