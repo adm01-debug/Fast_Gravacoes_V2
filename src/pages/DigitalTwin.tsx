@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Cpu, Activity, Zap, TrendingUp, Settings, Play, RotateCcw, Info } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { MaintenanceAlertsPanel } from '@/components/digital-twin/MaintenanceAlertsPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
@@ -21,7 +22,7 @@ export default function DigitalTwin() {
   const simulationRef = useRef<HTMLDivElement>(null);
   // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
   const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
-  const { data: kpiData, error: kpiError } = useKPIs('day');
+  const { data: kpiData, isLoading: kpiLoading, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
     // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
@@ -138,7 +139,9 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {oee === null ? (
+                    {kpiLoading ? (
+                      <Skeleton className="h-9 w-28" />
+                    ) : oee === null ? (
                       <p className="text-3xl font-black text-muted-foreground">--</p>
                     ) : (
                       <>
@@ -151,7 +154,8 @@ export default function DigitalTwin() {
                       </>
                     )}
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> {oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
+                       <TrendingUp className="h-3 w-3" />{' '}
+                       {kpiLoading ? 'Carregando leitura' : oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
                     </div>
                   </CardContent>
                </Card>
@@ -164,7 +168,11 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{jobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
+                    {kpiLoading ? (
+                      <Skeleton className="h-9 w-24" />
+                    ) : (
+                      <p className="text-3xl font-black">{jobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
+                    )}
                     <div className="mt-2 flex items-center gap-1 text-warning text-[10px] font-bold">
                        <Info className="h-3 w-3" /> {kpiData?.inProgressJobs || 0} OPs em execução
                     </div>
