@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a6a030119a12cf325f7e3505d0a6c13602d60494` (2026-12-22T19:45:17Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2710835245b28b3c1e21ae2ed2007585e5785ba8` (2026-12-22T22:33:17Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -269,27 +269,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12998 nós · 46617 arestas · 649 comunidades · grafo do commit `a6a03011`
-- comunidades maiores: lucide-react (277), Card (247), Input (231), Button (203), analytics/index.ts (202), @tanstack/react-query (200), vitest (195), Badge (184), showErrorToast (171), LotDetailsModal.tsx (161), public (159), react (152)
+- 13002 nós · 46621 arestas · 644 comunidades · grafo do commit `27108352`
+- comunidades maiores: Card (474), vitest (445), Input (406), client.ts (193), Skeleton (192), Badge (176), useAuth (169), @tanstack/react-query (165), public (159), cn (151), react (137), Button (129)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditorias/atualizacao-2026-12-14/itens.csv (17)
 - src/components/jobs/JobDetailsModal.tsx (15)
-- deno.lock (11)
+- deno.lock (12)
+- package.json (11)
 - src/pages/NewJobPage.tsx (11)
-- package.json (10)
+- package-lock.json (10)
 - src/components/layout/MainLayout.tsx (10)
 - src/integrations/supabase/types.ts (10)
 - supabase/functions/send-push-notification/index.ts (10)
-- package-lock.json (9)
 - src/components/settings/UserManagement.tsx (9)
 - src/components/technical-assistant/ChatArea.tsx (9)
 - supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
-- docs/qa/05-PROGRESSO.md (8)
+- tests/e2e/jobs.spec.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-22 `2710835` chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)
 - 2026-12-22 `a6a0301` fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)
 - 2026-12-22 `ef61d15` feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)
 - 2026-12-22 `d3e4ca7` fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `f1062b7` fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)
 - 2026-12-21 `7853ba3` refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)
 - 2026-12-21 `bf31a49` refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)
-- 2026-12-21 `33fec3c` fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

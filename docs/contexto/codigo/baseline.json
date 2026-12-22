@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a6a030119a12cf325f7e3505d0a6c13602d60494",
+  "commit": "2710835245b28b3c1e21ae2ed2007585e5785ba8",
   "branch": "main",
-  "data_commit": "2026-12-22T19:45:17Z",
+  "data_commit": "2026-12-22T22:33:17Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2710835",
+    "data": "2026-12-22",
+    "assunto": "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)"
+   },
    {
     "sha": "a6a0301",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "02f8746",
     "data": "2026-12-18",
     "assunto": "feat(rls): gate grava o veredito em rls_test_results (#946)"
-   },
-   {
-    "sha": "4f7f0a1",
-    "data": "2026-12-17",
-    "assunto": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 560,
+  "arquivos_mudados_7d": 440,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -208,6 +208,10 @@
    },
    {
     "arquivo": "deno.lock",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 11
    },
    {
@@ -215,7 +219,7 @@
     "mudancas": 11
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "package-lock.json",
     "mudancas": 10
    },
    {
@@ -229,10 +233,6 @@
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 9
    },
    {
     "arquivo": "src/components/settings/UserManagement.tsx",
@@ -255,15 +255,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 8
-   },
-   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 7
    },
    {
