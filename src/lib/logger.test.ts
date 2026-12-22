@@ -127,6 +127,23 @@ describe('logger persistence', () => {
     expect(insertMock.mock.calls[1][0]).toHaveLength(1);
   });
 
+  it('A.23.4: continuacao na mesma janela apos o flush vira uma linha-resumo, nao uma linha por evento', async () => {
+    logger.error('Falha persistente de conexao');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    expect(insertMock.mock.calls[0][0][0].message).toBe('Falha persistente de conexao');
+
+    insertMock.mockClear();
+    for (let i = 0; i < 3; i++) logger.error('Falha persistente de conexao');
+    await vi.advanceTimersByTimeAsync(2100);
+
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    const resumo = insertMock.mock.calls[0][0];
+    expect(resumo).toHaveLength(1);
+    expect(resumo[0].metadata?.occurrences).toBe(3);
+    expect(resumo[0].metadata?.resumo_janela).toBe(true);
+  });
+
   it('does not recurse when the error_logs insert itself fails', async () => {
     // Simulate the telemetry write failing — this must NOT generate more logs.
     insertMock.mockResolvedValueOnce({ error: { message: 'insert failed' } });
