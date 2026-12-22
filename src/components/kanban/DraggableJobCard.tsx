@@ -334,7 +334,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.status === 'scheduled' && (
             <Button
               size="icon-xs" variant="ghost"
-             
               title="Iniciar produção"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
             >
@@ -345,7 +344,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             <>
               <Button
                 size="icon-xs" variant="ghost"
-               
                 title="Pausar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
               >
@@ -353,7 +351,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               </Button>
               <Button
                 size="icon-xs" variant="ghost"
-               
                 title="Finalizar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
               >
@@ -364,7 +361,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.status === 'paused' && (
             <Button
               size="icon-xs" variant="ghost"
-             
               title="Retomar"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
             >
@@ -376,7 +372,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               <DropdownMenuTrigger asChild>
                 <Button
                   size="icon-xs" variant="ghost"
-                 
                   title="Mover para…"
                   aria-label="Mover a OS para outra etapa"
                   onClick={(e) => e.stopPropagation()}

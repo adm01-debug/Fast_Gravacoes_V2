@@ -197,7 +197,6 @@ export function SheetCatalogManagerDialog({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                       
                         aria-label="Salvar"
                         onClick={handleRenomear}
                         disabled={!editando.name.trim() || renameEntry.isPending}
@@ -212,7 +211,6 @@ export function SheetCatalogManagerDialog({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                       
                         aria-label="Cancelar edição"
                         onClick={() => setEditando(null)}
                       >
@@ -236,7 +234,6 @@ export function SheetCatalogManagerDialog({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                       
                         aria-label={`Renomear ${entry.name}`}
                         onClick={() =>
                           setEditando({

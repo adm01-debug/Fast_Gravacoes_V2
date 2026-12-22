@@ -67,7 +67,6 @@ export function RealtimeIndicator() {
             <Button
               variant="ghost"
               size="icon-xs"
-             
               onClick={reconnect}
               aria-label="Reconectar em tempo real"
               title="Reconectar"

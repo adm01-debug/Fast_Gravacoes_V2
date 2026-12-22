@@ -277,7 +277,6 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             variant="ghost"
                             onClick={() => onOpenEdit()}
                             aria-label={`Editar ${operator.full_name || 'operador'}`}
-                           
                           >
                             <Pencil className="h-4 w-4" />
                           </Button>

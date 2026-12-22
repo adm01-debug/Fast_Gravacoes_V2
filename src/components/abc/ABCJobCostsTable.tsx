@@ -86,7 +86,6 @@ export function ABCJobCostsTable({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                       
                         onClick={() => onRecalculate(summary.job_id)}
                       >
                         <RefreshCw className="h-4 w-4" />

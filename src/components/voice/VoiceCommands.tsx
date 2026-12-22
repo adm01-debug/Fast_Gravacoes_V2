@@ -454,7 +454,6 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
       size="icon-sm"
       variant="ghost"
       onClick={handleClick}
-     
       title={isSpeaking ? 'Parar' : 'Ouvir'}
     >
       <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
