@@ -259,7 +259,7 @@ export function TechniqueManagement() {
                     <Button variant="ghost" size="icon" disabled={!canManage} title={!canManage ? semPermissao : undefined} onClick={() => {
                       setEditingTechnique(tech);
                       setIsDialogOpen(true);
-                    }}>
+                    }} aria-label={'Editar técnica'}>
                       <Edit2 className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="text-destructive" disabled={!canManage || deleteMutation.isPending} title={!canManage ? semPermissao : undefined} onClick={() => {
@@ -276,7 +276,7 @@ export function TechniqueManagement() {
                       }).then((ok) => {
                         if (ok) deleteMutation.mutate(tech.id);
                       });
-                    }}>
+                    }} aria-label={'Excluir técnica'}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

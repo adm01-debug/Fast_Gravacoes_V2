@@ -299,7 +299,7 @@ export function IPAllowlist() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => deleteIPMutation.mutate(entry.id)}
+                        onClick={() => deleteIPMutation.mutate(entry.id)} aria-label={'Remover IP da lista'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
