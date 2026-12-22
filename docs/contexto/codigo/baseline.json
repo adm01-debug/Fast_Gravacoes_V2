@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
+  "commit": "d3e4ca7b70033671c987310314a01805f0c084df",
   "branch": "main",
-  "data_commit": "2026-12-22T17:42:11Z",
+  "data_commit": "2026-12-22T18:44:20Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d3e4ca7",
+    "data": "2026-12-22",
+    "assunto": "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)"
+   },
    {
     "sha": "4a29bff",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "9a621a0",
     "data": "2026-12-17",
     "assunto": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)"
-   },
-   {
-    "sha": "3056d79",
-    "data": "2026-12-17",
-    "assunto": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 550,
+  "arquivos_mudados_7d": 554,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -199,12 +199,12 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
     "mudancas": 15
    },
    {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 14
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 15
    },
    {
     "arquivo": "deno.lock",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2672,
-  "arquivos_codigo": 1953,
-  "linhas_codigo": 301552,
+  "arquivos_total": 2674,
+  "arquivos_codigo": 1955,
+  "linhas_codigo": 301838,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 693,
+  "testes": 695,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -520,8 +520,8 @@
    "linhas": 7123
   },
   "src/lib": {
-   "arquivos": 116,
-   "linhas": 12082
+   "arquivos": 118,
+   "linhas": 12368
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -666,16 +666,16 @@
    "linhas": 664
   },
   {
+   "arquivo": "src/lib/logger.ts",
+   "linhas": 650
+  },
+  {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
    "linhas": 642
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
    "linhas": 636
-  },
-  {
-   "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-   "linhas": 633
   }
  ],
  "qualidade": {

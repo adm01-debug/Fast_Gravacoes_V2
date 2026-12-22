@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
+  "sha": "d3e4ca7b70033671c987310314a01805f0c084df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 18:10 UTC",
-  "files_total": 2672,
-  "code_files": 2417,
-  "code_lines": 333749
+  "generated_at": "2026-12-22 18:52 UTC",
+  "files_total": 2674,
+  "code_files": 2419,
+  "code_lines": 334035
  },
  "version": "1.3.2",
- "facts_hash": "a723f6fe6230fdd1",
+ "facts_hash": "7a05d4d5fede321f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1037,
-   ".ts": 830,
+   ".ts": 832,
    ".sql": 460,
    ".mjs": 73,
    ".py": 13,
@@ -38725,8 +38725,8 @@
   },
   {
    "module": "src/lib",
-   "files": 116,
-   "lines": 12082,
+   "files": 118,
+   "lines": 12368,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38868,8 +38868,10 @@
     "src/lib/kioskClaim.ts",
     "src/lib/kioskPin.ts",
     "src/lib/lazyWithRetry.ts",
+    "src/lib/logger.dedup.test.ts",
     "src/lib/logger.test.ts",
     "src/lib/logger.ts",
+    "src/lib/logger.userId.test.ts",
     "src/lib/manutencaoAutonoma.test.ts",
     "src/lib/manutencaoAutonoma.ts",
     "src/lib/navHierarchy.test.ts",
@@ -38898,9 +38900,7 @@
     "src/lib/queryConfig.test.ts",
     "src/lib/queryConfig.ts",
     "src/lib/queryTelemetry.ts",
-    "src/lib/rateLimiter.ts",
-    "src/lib/realtimeChannel.ts",
-    "src/lib/recharts.ts"
+    "src/lib/rateLimiter.ts"
    ]
   },
   {
@@ -78773,6 +78773,18 @@
     "name": "gera ids de aba distintos"
    },
    {
+    "file": "src/lib/logger.dedup.test.ts",
+    "name": "logger — dedup mantém a contagem depois do flush (A.23.4)"
+   },
+   {
+    "file": "src/lib/logger.dedup.test.ts",
+    "name": "repetições depois do flush viram uma única linha-resumo com o total da janela"
+   },
+   {
+    "file": "src/lib/logger.dedup.test.ts",
+    "name": "sem repetição depois do flush não emite linha-resumo"
+   },
+   {
     "file": "src/lib/logger.test.ts",
     "name": "logger persistence"
    },
@@ -78791,6 +78803,10 @@
    {
     "file": "src/lib/logger.test.ts",
     "name": "opens a new row once the deduplication window has passed"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
+    "name": "A.23.4: continuacao na mesma janela apos o flush vira uma linha-resumo, nao uma linha por evento"
    },
    {
     "file": "src/lib/logger.test.ts",
@@ -78863,6 +78879,22 @@
    {
     "file": "src/lib/logger.test.ts",
     "name": "volta a carimbar o dono depois que a sessao aparece"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
+    "name": "A.20.61: troca o dono carimbado quando a sessao muda sem recarregar a aba"
+   },
+   {
+    "file": "src/lib/logger.userId.test.ts",
+    "name": "logger — user_id acompanha a sessão (A.20.61)"
+   },
+   {
+    "file": "src/lib/logger.userId.test.ts",
+    "name": "não carimba o usuário antigo depois de logout e usa o novo após troca de conta"
+   },
+   {
+    "file": "src/lib/logger.userId.test.ts",
+    "name": "atualiza o carimbo quando a sessão troca de usuário sem passar por logout"
    },
    {
     "file": "src/lib/manutencaoAutonoma.test.ts",
@@ -137367,9 +137399,19 @@
     "apenas instável (bug de produção real)."
    ]
   },
+  "src/lib/logger.dedup.test.ts": {
+   "path": "src/lib/logger.dedup.test.ts",
+   "lines": 69,
+   "is_test": true,
+   "tests": [
+    "logger — dedup mantém a contagem depois do flush (A.23.4)",
+    "repetições depois do flush viram uma única linha-resumo com o total da janela",
+    "sem repetição depois do flush não emite linha-resumo"
+   ]
+  },
   "src/lib/logger.test.ts": {
    "path": "src/lib/logger.test.ts",
-   "lines": 327,
+   "lines": 387,
    "is_test": true,
    "params": [
     {
@@ -137389,6 +137431,7 @@
     "collapses repeated identical events into one row with an occurrence counter",
     "keeps one row per component and level, and normalizes ids and numbers in the key",
     "opens a new row once the deduplication window has passed",
+    "A.23.4: continuacao na mesma janela apos o flush vira uma linha-resumo, nao uma linha por evento",
     "does not recurse when the error_logs insert itself fails",
     "redacts email addresses from the persisted message and error data",
     "redacts JWT-shaped tokens",
@@ -137406,12 +137449,13 @@
     "teto da janela se abre quando as ocorrências antigas expiram",
     "mensagem bloqueada pelo teto não é retentada a cada evento",
     "logger carimbo de user_id",
-    "volta a carimbar o dono depois que a sessao aparece"
+    "volta a carimbar o dono depois que a sessao aparece",
+    "A.20.61: troca o dono carimbado quando a sessao muda sem recarregar a aba"
    ]
   },
   "src/lib/logger.ts": {
    "path": "src/lib/logger.ts",
-   "lines": 558,
+   "lines": 650,
    "exports": [
     "type LogLevel",
     "interface LogEntry",
@@ -137419,6 +137463,7 @@
     "const ALERT_MAX_POR_JANELA",
     "function resetarLimiteDeAlertas",
     "function deveEnviarAlerta",
+    "function resetarUsuarioEmCache",
     "function redactUrl",
     "const logger"
    ],
@@ -137489,6 +137534,19 @@
    ],
    "side_effects": [
     "enqueue("
+   ]
+  },
+  "src/lib/logger.userId.test.ts": {
+   "path": "src/lib/logger.userId.test.ts",
+   "lines": 65,
+   "is_test": true,
+   "rule_comments": [
+    "Logout: o supabase emite SIGNED_OUT; o cache não pode manter user-A."
+   ],
+   "tests": [
+    "logger — user_id acompanha a sessão (A.20.61)",
+    "não carimba o usuário antigo depois de logout e usa o novo após troca de conta",
+    "atualiza o carimbo quando a sessão troca de usuário sem passar por logout"
    ]
   },
   "src/lib/manutencaoAutonoma.test.ts": {
@@ -151506,10 +151564,23 @@
   }
  },
  "git": {
-  "sha": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
+  "sha": "d3e4ca7b70033671c987310314a01805f0c084df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d3e4ca7",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/lib/logger.dedup.test.ts",
+     "src/lib/logger.test.ts",
+     "src/lib/logger.ts",
+     "src/lib/logger.userId.test.ts"
+    ]
+   },
    {
     "sha": "4a29bff",
     "date": "2026-12-22",
@@ -152006,23 +152077,12 @@
      "src/components/layout/MainLayout.tsx",
      "src/components/navigation/GlobalSearchBar.tsx"
     ]
-   },
-   {
-    "sha": "206754f",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
-    "files": [
-     "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-     "src/features/packaging/hooks/usePackagingTask.test.ts",
-     "src/features/packaging/hooks/usePackagingTask.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    13
+    14
    ],
    [
     "src/components/layout/MainLayout.tsx",
@@ -152085,19 +152145,19 @@
     2
    ],
    [
-    "src/components/operator/FirstPieceModal.tsx",
+    "src/lib/logger.dedup.test.ts",
     1
    ],
    [
-    "src/components/operator/ProductionRegistrationModal.tsx",
+    "src/lib/logger.test.ts",
     1
    ],
    [
-    "src/contexts/ConfirmationContext.render.test.tsx",
+    "src/lib/logger.ts",
     1
    ],
    [
-    "src/contexts/ConfirmationContext.tsx",
+    "src/lib/logger.userId.test.ts",
     1
    ]
   ]

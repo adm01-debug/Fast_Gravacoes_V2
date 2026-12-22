@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 693,
+ "total": 695,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 664
+  "unit": 666
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 646
+   "arquivos": 648
   },
   {
    "padrao": "outro",
@@ -4638,13 +4638,33 @@
    "suporte": false
   },
   {
-   "arquivo": "src/lib/logger.test.ts",
+   "arquivo": "src/lib/logger.dedup.test.ts",
    "tipo": "unit",
-   "linhas": 327,
+   "linhas": 69,
    "testa": [
     "src/lib/logger.ts"
    ],
-   "casos": 20,
+   "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/lib/logger.test.ts",
+   "tipo": "unit",
+   "linhas": 387,
+   "testa": [
+    "src/lib/logger.ts"
+   ],
+   "casos": 22,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/lib/logger.userId.test.ts",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/lib/logger.ts"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -7523,7 +7543,7 @@
   "src/lib/format.ts": 1,
   "src/lib/imageCompression.ts": 3,
   "src/lib/kioskClaim.ts": 1,
-  "src/lib/logger.ts": 2,
+  "src/lib/logger.ts": 4,
   "src/lib/manutencaoAutonoma.ts": 2,
   "src/lib/navHierarchy.ts": 1,
   "src/lib/navHistory.ts": 1,
