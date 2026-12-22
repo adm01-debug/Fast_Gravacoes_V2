@@ -37,7 +37,6 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
-  const { confirm } = useConfirmation();
 
   const [fotos, setFotos] = useState<string[]>([]);
   const [observacao, setObservacao] = useState('');

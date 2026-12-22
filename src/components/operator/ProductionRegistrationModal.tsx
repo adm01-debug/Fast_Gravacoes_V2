@@ -36,7 +36,6 @@ import {
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -124,7 +123,6 @@ export function ProductionRegistrationModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
-  const { confirm } = useConfirmation();
 
   // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
   // fechamento sem a primeira peca aprovada. A tela mostra o portao antes de o
