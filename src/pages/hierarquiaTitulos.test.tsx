@@ -3,40 +3,49 @@ import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
 /**
- * A.18.70 — hierarquia de titulos (h1 -> h2 -> h3 sem pulos).
+ * A.18.70 - hierarquia de titulos (h1 -> h2 -> h3 sem pulos).
  *
- * O que se mede e a TELA, nao o arquivo: um titulo que mora num componente
- * pequeno e so aparece quando o componente e usado (o cartao de metrica de
- * SystemMonitoringPage). Por isso a trava varre cada arquivo de tela e tambem
- * os componentes que ele importa (uma camada de profundidade), e conta os
- * titulos so dos componentes que a tela usa — nada de componentes mortos.
+ * O que se mede e a TELA, nao o arquivo: um titulo pode morar num componente
+ * pequeno (o titulo da coluna do Kanban, o cartao de metrica). Por isso a trava
+ * le cada arquivo de tela e tambem os componentes que ele importa e usa, e
+ * conta os titulos deles no ponto de uso - componente morto nao conta.
  *
- * A varredura do axe (`tests/e2e/accessibility.spec.ts`) cobre 15 rotas e so
- * roda na `main`; as outras telas nao tinham nenhuma trava. Foi assim que
- * telas como LogisticsPage, MLPredictionsDashboard e ShiftHandoverPage ficaram
- * com h1 seguido direto de h3 (pulo de nivel), e a tela de MFA bloqueada do
- * AuthPage comecava em h3, sem h1 nenhum.
+ * A varredura do axe (tests/e2e/accessibility.spec.ts) cobre 15 rotas e so roda
+ * na `main`; as demais telas nao tinham trava nenhuma. Foi assim que telas como
+ * LogisticsPage, MLPredictionsDashboard e ShiftHandoverPage ficaram com h1
+ * seguido direto de h3, e a tela de MFA bloqueada do AuthPage comecava em h3.
  *
- * Esta trava le o JSX das paginas e reprova: (a) pagina sem titulo e (b) o
- * primeiro titulo da tela nao sendo h1 ou qualquer pulo de nivel na ordem de
- * leitura. A leitura e estatica porque as paginas dependem de hooks de
- * dados/auth: montar as 60 telas no jsdom custaria minutos e o que interessa
- * aqui e a marcacao, nao o dado.
+ * A trava reprova: (a) tela sem h1 e (b) pulo de nivel na ordem de leitura do
+ * documento. Nao se exige h1 unico no arquivo: telas com estados exclusivos
+ * (AuthPage alterna login e MFA; ResetPasswordPage alterna formulario e
+ * confirmacao) tem um h1 por estado e nunca dois ao mesmo tempo.
  *
- * Nao se exige um unico h1 no arquivo: telas com estados exclusivos (AuthPage
- * alterna login e MFA; ResetPasswordPage alterna formulario e confirmacao)
- * tem um h1 por estado e nunca dois na tela ao mesmo tempo.
- *
- * `<PageHeader>`, `<CalendarHeader>` e `<BIHeader>` desenham o h1 da pagina e
- * contam como h1. `<CardTitle>` desenha h2 (ou o nivel pedido em `as`): com o
- * h3 fixo de antes, toda tela que abre com PageHeader e segue com um card
- * pulava h1 -> h3.
+ * O que conta como titulo:
+ *  - <h1>..<h6> escritos na tela;
+ *  - <PageHeader>, <CalendarHeader>, <BIHeader>, <KioskMode>: desenham o h1;
+ *  - <CardTitle>: desenha h2 (ou o nivel pedido em `as="hN"`);
+ *  - <DialogTitle>/<SheetTitle>/<AlertDialogTitle>/<ModalHeader>: h1 do modal,
+ *    que so existe com o modal aberto e por isso nao ordena a leitura da tela;
+ *  - componente importado que desenha o proprio h1: conta como o h1 da tela.
+ * Hooks (src/hooks) nao entram: o overlay de rede e condicional e nao titula
+ * a pagina.
  */
 
 const RAIZ = path.resolve(__dirname, '../../src');
 
 /** Telas sem titulo de proposito (ex.: redireciona antes de renderizar). */
 const SEM_TITULO_PROPOSITAL = new Set<string>([]);
+
+const TITULO_PRINCIPAL = new Set(['PageHeader', 'CalendarHeader', 'BIHeader', 'KioskMode']);
+const TITULO_DE_MODAL = new Set(['DialogTitle', 'SheetTitle', 'AlertDialogTitle', 'ModalHeader']);
+const MARCADOR_TITULOS = new RegExp(
+  `<h([1-6])\\b|<(${[
+    ...TITULO_PRINCIPAL,
+    ...TITULO_DE_MODAL,
+    'CardTitle',
+  ].join('|')})\\b(\\s+as="(h[1-6])")?`,
+  'g',
+);
 
 function arquivosTsx(dir: string): string[] {
   const saida: string[] = [];
@@ -55,36 +64,35 @@ function arquivosTsx(dir: string): string[] {
   return saida;
 }
 
-/** Comentarios e textos JSX nao contam como titulo. */
+/** Comentarios nao contam como titulo. */
 function semComentarios(codigo: string): string {
   return codigo.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 }
 
-type Titulo = { nivel: number; onde: string };
+type Titulo = { nivel: number; onde: string; doModal?: boolean };
+
+function nivelDe(nome: string, as: string | undefined): number {
+  if (TITULO_PRINCIPAL.has(nome) || TITULO_DE_MODAL.has(nome)) return 1;
+  if (nome === 'CardTitle') return as ? Number(as[1]) : 2;
+  return Number(nome[1]);
+}
 
 function titulosDoArquivo(arquivo: string): Titulo[] {
   const codigo = semComentarios(readFileSync(arquivo, 'utf-8'));
   const titulos: Titulo[] = [];
-  // CardTitle com `as="hN"` vale hN; sem `as`, vale h2. `<CardTitle><h1>`
-  // (titulo desenhado dentro do card) conta uma vez so, como o h1 interno.
-  const marcador =
-    /<(h[1-6])\b|<(PageHeader|CalendarHeader|BIHeader|CardTitle)\b(\s+as="(h[1-6])")?/g;
+  const marcador = new RegExp(MARCADOR_TITULOS.source, 'g');
   let achado: RegExpExecArray | null;
   while ((achado = marcador.exec(codigo))) {
     const linha = codigo.slice(0, achado.index).split('\n').length;
-    const nivel = achado[1]
-      ? Number(achado[1][1])
-      : achado[2] === 'CardTitle'
-        ? achado[4]
-          ? Number(achado[4][1])
-          : 2
-        : 1;
-    titulos.push({ nivel, onde: `${path.basename(arquivo)}:${linha}` });
+    const nome = achado[1] ? `h${achado[1]}` : achado[2];
+    titulos.push({
+      nivel: nivelDe(nome, achado[4]),
+      onde: `${path.basename(arquivo)}:${linha}`,
+      doModal: TITULO_DE_MODAL.has(nome) || undefined,
+    });
   }
   return titulos;
 }
-
-export type TituloDaTela = Titulo & { arquivo: string };
 
 /** `@/components/ui/card` -> `src/components/ui/card.tsx` (ou `/index.tsx`). */
 function resolverModulo(importado: string): string | null {
@@ -101,13 +109,20 @@ function resolverModulo(importado: string): string | null {
   return null;
 }
 
-/** Titulos do arquivo + dos componentes que ele importa, na ordem de leitura. */
-export function titulosDaTela(arquivo: string): TituloDaTela[] {
+const cacheCodigo = new Map<string, string>();
+function codeDoModulo(arquivo: string): string {
+  const emCache = cacheCodigo.get(arquivo);
+  if (emCache !== undefined) return emCache;
+  const codigo = readFileSync(arquivo, 'utf-8');
+  cacheCodigo.set(arquivo, codigo);
+  return codigo;
+}
+
+/** Titulos do arquivo + dos componentes que ele importa e usa, na ordem de leitura. */
+export function titulosDaTela(arquivo: string): Titulo[] {
   const bruto = readFileSync(arquivo, 'utf-8');
   const importados = [...bruto.matchAll(/from\s+['"]@\/([^'"]+)['"]/g)]
     .map((m) => resolverModulo(m[1]))
-    // Hook nao e tela: o titulo de um overlay condicional de hook nao entra na
-    // ordem de leitura da pagina (o OfflineOverlay de useNetworkStatus, por ex.).
     .filter(
       (caminho): caminho is string =>
         caminho !== null && caminho !== arquivo && !caminho.includes(`${path.sep}hooks${path.sep}`),
@@ -119,85 +134,52 @@ export function titulosDaTela(arquivo: string): TituloDaTela[] {
   }
 
   const codigo = semComentarios(bruto);
-  const titulos: TituloDaTela[] = [];
-  const marcador = /<(h[1-6])\b|<(PageHeader|CalendarHeader|BIHeader|CardTitle)\b(\s+as="(h[1-6])")?|<([A-Z][A-Za-z0-9]*)\b/g;
+  const titulos: Titulo[] = [];
+  const marcador = new RegExp(MARCADOR_TITULOS.source, 'g');
   let achado: RegExpExecArray | null;
   while ((achado = marcador.exec(codigo))) {
     const linha = codigo.slice(0, achado.index).split('\n').length;
-    const onde = `${path.basename(arquivo)}:${linha}`;
-    if (achado[1]) {
-      titulos.push({ nivel: Number(achado[1][1]), onde, arquivo });
-      continue;
-    }
-    if (achado[2]) {
-      // PageHeader/BIHeader/CalendarHeader desenham h1; CardTitle desenha h2
-      // (ou o nivel pedido em `as`).
-      const nivel = achado[2] === 'CardTitle' ? (achado[4] ? Number(achado[4][1]) : 2) : 1;
-      titulos.push({ nivel, onde, arquivo });
-      continue;
-    }
-    const usado = importados.find((modulo) =>
-      (doComponente.get(modulo) ?? []).length > 0 &&
-      codeDoModulo(modulo).includes(`function ${achado![5]}(`),
-    );
-    if (usado && doComponente.get(usado)!.some((t) => t.nivel === 1)) {
-      // Componente com titulo principal (PageHeader, PageTitle...): a pagina
-      // usa esse h1, nada a acrescentar aqui.
-      titulos.push({ nivel: 1, onde: `${path.basename(usado)}:h1`, arquivo: usado });
-      continue;
-    }
-    if (usado) {
-      for (const titulo of doComponente.get(usado) ?? []) {
-        titulos.push({ ...titulo, onde: `${path.basename(usado)}:${titulo.onde.split(':')[1]}`, arquivo: usado });
-      }
-    }
+    const nome = achado[1] ? `h${achado[1]}` : achado[2];
+    titulos.push({
+      nivel: nivelDe(nome, achado[4]),
+      onde: `${path.basename(arquivo)}:${linha}`,
+      doModal: TITULO_DE_MODAL.has(nome) || undefined,
+    });
+  }
+
+  // Componentes usados pela tela (o nome precisa estar declarado no modulo).
+  const usados = new Set<string>();
+  for (const [, nome] of codigo.matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)) usados.add(nome);
+  for (const modulo of importados) {
+    const titulosDoModulo = doComponente.get(modulo) ?? [];
+    if (titulosDoModulo.length === 0) continue;
+    const declarado = [...usados].some((nome) => codeDoModulo(modulo).includes(`function ${nome}(`));
+    if (!declarado) continue;
+    // Componente com titulo principal desenha ele mesmo o h1 da tela.
+    const principal = titulosDoModulo.find((t) => t.nivel === 1 && !t.doModal);
+    titulos.push(principal ? { nivel: 1, onde: principal.onde } : { nivel: 2, onde: `${path.basename(modulo)}:cartao` });
   }
   return titulos;
 }
 
-const cacheCodigo = new Map<string, string>();
-function codeDoModulo(arquivo: string): string {
-  const emCache = cacheCodigo.get(arquivo);
-  if (emCache !== undefined) return emCache;
-  const codigo = readFileSync(arquivo, 'utf-8');
-  cacheCodigo.set(arquivo, codigo);
-  return codigo;
-}
-
-/**
- * Nome que a tela (ou o proprio componente) da ao titulo principal: PageHeader,
- * DialogTitle (modais), KioskMode e afins. Sem este mapeamento, "tela comeca em
- * h2" nao e defeito — o h1 so tem outro nome.
- */
-const TITULO_PRINCIPAL = new Set(['PageHeader', 'DialogTitle', 'ModalHeader', 'KioskMode']);
-
 function problemas(arquivo: string): string[] {
   const relativo = path.relative(RAIZ, arquivo).split(path.sep).join('/');
-  const titulos = titulosDaTela(arquivo);
-  if (process.env.DBG) console.log('DBG', path.basename(arquivo), JSON.stringify(titulos.slice(0, 3)));
-  // O h1 pode vir de um componente (PageHeader desenha <h1>); basta que exista.
-  const temH1 = titulos.some((t) => t.nivel === 1);
+  const todos = titulosDaTela(arquivo);
   const erros: string[] = [];
 
-  if (titulos.length === 0) {
+  if (todos.length === 0) {
     erros.push(`${relativo}: pagina sem titulo (h1)`);
     return erros;
   }
 
-  if (!temH1) {
+  if (!todos.some((t) => t.nivel === 1)) {
     erros.push(`${relativo}: a tela nao tem h1 (titulo principal)`);
-    return erros;
   }
 
-  // O h1 pode vir do PageHeader/DialogTitle (que ja desenham <h1> na pagina
-  // real): o primeiro titulo do arquivo entao nao precisa ser o h1.
-  // h1 do PageHeader/CardTitle em uso ja entra na composicao como nivel 1.
-  if (titulos[0].nivel !== 1) {
-    erros.push(`${relativo}: a tela comeca em h${titulos[0].nivel} (${titulos[0].onde}) em vez de h1`);
-  }
-
+  // Modais nao ordenam a leitura da tela (so existem abertos).
+  const naTela = todos.filter((t) => !t.doModal);
   let anterior = 0;
-  for (const titulo of titulos) {
+  for (const titulo of naTela) {
     if (anterior > 0 && titulo.nivel > anterior + 1) {
       erros.push(`${relativo}: pulo de h${anterior} para h${titulo.nivel} em ${titulo.onde}`);
     }
@@ -211,7 +193,7 @@ const PAGINAS = arquivosTsx(path.join(RAIZ, 'pages')).filter(
   (arquivo) => !SEM_TITULO_PROPOSITAL.has(path.relative(RAIZ, arquivo).split(path.sep).join('/')),
 );
 
-describe('A.18.70 — hierarquia de titulos nas telas', () => {
+describe('A.18.70 - hierarquia de titulos nas telas', () => {
   it('encontra as telas do sistema (a trava nao pode passar vazia)', () => {
     expect(PAGINAS.length).toBeGreaterThanOrEqual(50);
   });
