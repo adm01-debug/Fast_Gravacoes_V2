@@ -20,7 +20,7 @@ import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR
  * ativo em user_roles) ainda escrevia na trilha, e nao havia teto de volume.
  * Agora exige vinculo ativo e aplica checkRateLimit por usuario.
  */
-Deno.serve(async (req): Promise<Response> => {
+export async function handler(req: Request): Promise<Response> {
   const cors = getCorsHeaders(req);
   if (req.method === "OPTIONS") return handleCorsPreflight(req) ?? new Response(null, { status: 204, headers: cors });
 
@@ -99,4 +99,10 @@ Deno.serve(async (req): Promise<Response> => {
     status: 202,
     headers: { ...cors, "Content-Type": "application/json" },
   });
-});
+}
+
+// So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
+// importa o modulo e nao pode abrir porta.
+if (import.meta.main) {
+  Deno.serve(handler);
+}
