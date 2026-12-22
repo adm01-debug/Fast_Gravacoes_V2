@@ -9,6 +9,8 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -73,6 +75,7 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 
 export default function KanbanBoard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   // A.18.41: `window.confirm` bloqueia a thread e não respeita o tema nem o
   // leitor de tela. Este é o mesmo diálogo usado pelo resto do sistema.
   const { confirm } = useConfirmation();
@@ -492,6 +495,7 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
+          <FlowOnboarding flow="kanban" userId={user?.id} />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
