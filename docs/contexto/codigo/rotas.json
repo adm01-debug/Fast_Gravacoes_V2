@@ -5953,7 +5953,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 170,
+   "arquivos_puxados": 171,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -6797,7 +6797,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 195,
+   "arquivos_puxados": 196,
    "diretos": {
     "tabelas": [
      "machines"
@@ -10511,7 +10511,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 190,
+   "arquivos_puxados": 191,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -10817,7 +10817,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 202,
+   "arquivos_puxados": 203,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -13235,7 +13235,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "spc_alerts",

@@ -3387,7 +3387,7 @@
     "MaterialCalculator"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 109,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -4876,7 +4876,7 @@
     "OperatorPerformanceTab"
    ],
    "export_default": null,
-   "linhas": 271,
+   "linhas": 272,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorEvolution"
@@ -5559,7 +5559,7 @@
     "PricePerPieceCard"
    ],
    "export_default": null,
-   "linhas": 82,
+   "linhas": 83,
    "dominio": "components/settings",
    "hooks_locais": [
     "useBusinessConfig"
@@ -8148,7 +8148,7 @@
     "BINormalView"
    ],
    "export_default": null,
-   "linhas": 511,
+   "linhas": 512,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
@@ -8311,7 +8311,7 @@
     "KPIOverviewTabComponentProps"
    ],
    "export_default": null,
-   "linhas": 588,
+   "linhas": 589,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8342,7 +8342,7 @@
     "FuturisticBI"
    ],
    "export_default": null,
-   "linhas": 494,
+   "linhas": 495,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useBIExport"
@@ -8460,7 +8460,7 @@
     "AIEnergyAdvisor"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 117,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useEnergy"
@@ -8492,7 +8492,7 @@
     "EnergyChartTabs"
    ],
    "export_default": null,
-   "linhas": 217,
+   "linhas": 218,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8878,7 +8878,7 @@
     "QualityHistogram"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 96,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8892,7 +8892,7 @@
     "SPCControlChart"
    ],
    "export_default": null,
-   "linhas": 206,
+   "linhas": 207,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8972,7 +8972,7 @@
     "AIPredictionValidationModal"
    ],
    "export_default": null,
-   "linhas": 139,
+   "linhas": 140,
    "dominio": "features/inventory",
    "hooks_locais": [
     "useInventory"
@@ -10041,7 +10041,7 @@
     "PackagingQualityDashboard"
    ],
    "export_default": null,
-   "linhas": 172,
+   "linhas": 173,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingQuality"
@@ -10212,7 +10212,7 @@
     "PackagingThroughputTable"
    ],
    "export_default": null,
-   "linhas": 162,
+   "linhas": 163,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingThroughput"
@@ -10381,7 +10381,7 @@
     "BIDashboard"
    ],
    "export_default": "BIDashboard",
-   "linhas": 401,
+   "linhas": 402,
    "dominio": "pages",
    "hooks_locais": [
     "useKPIs",
@@ -10511,7 +10511,7 @@
     "EnergyDashboard"
    ],
    "export_default": "EnergyDashboard",
-   "linhas": 428,
+   "linhas": 429,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",
@@ -11013,7 +11013,7 @@
     "PackagingDashboard"
    ],
    "export_default": "PackagingDashboard",
-   "linhas": 416,
+   "linhas": 417,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -11226,7 +11226,7 @@
     "SPCDashboard"
    ],
    "export_default": "SPCDashboard",
-   "linhas": 577,
+   "linhas": 578,
    "dominio": "pages",
    "hooks_locais": [
     "usePageTitle",

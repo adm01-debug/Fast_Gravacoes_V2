@@ -5217,7 +5217,7 @@
   {
    "arquivo": "src/pages/SPCDashboard.capability.test.tsx",
    "tipo": "unit",
-   "linhas": 232,
+   "linhas": 234,
    "testa": [
     "src/features/analytics/hooks/useSPC.ts",
     "src/pages/SPCDashboard.tsx"

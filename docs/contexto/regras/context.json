@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
+  "sha": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 12:13 UTC",
+  "generated_at": "2026-12-22 15:32 UTC",
   "files_total": 2669,
   "code_files": 2414,
-  "code_lines": 333522
+  "code_lines": 333542
  },
  "version": "1.3.2",
- "facts_hash": "2573183d5247e9f5",
+ "facts_hash": "eb125248f3dcce00",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29291,7 +29291,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 204
+    "deps_count": 205
    },
    {
     "path": "",
@@ -29370,7 +29370,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 253
+    "deps_count": 254
    },
    {
     "path": "",
@@ -29448,7 +29448,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 246
    },
    {
     "path": "",
@@ -29884,7 +29884,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "",
@@ -29940,7 +29940,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "",
@@ -30010,7 +30010,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 228
+    "deps_count": 229
    },
    {
     "path": "",
@@ -31623,7 +31623,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 237
+    "deps_count": 238
    },
    {
     "path": "",
@@ -31714,7 +31714,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 288
+    "deps_count": 289
    },
    {
     "path": "",
@@ -31772,7 +31772,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 228
+    "deps_count": 229
    },
    {
     "path": "",
@@ -32233,7 +32233,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 134
+    "deps_count": 135
    },
    {
     "path": "",
@@ -32274,7 +32274,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "",
@@ -33067,7 +33067,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 291
+    "deps_count": 292
    },
    {
     "path": "",
@@ -33140,7 +33140,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 255
+    "deps_count": 256
    },
    {
     "path": "",
@@ -33221,7 +33221,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 281
+    "deps_count": 282
    },
    {
     "path": "",
@@ -36862,7 +36862,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 88098,
+   "lines": 88101,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37363,7 +37363,7 @@
   {
    "module": "src/features/analytics",
    "files": 107,
-   "lines": 16500,
+   "lines": 16507,
    "tables": [
     "backup_logs",
     "efficiency_alert_history",
@@ -37615,7 +37615,7 @@
   {
    "module": "src/features/inventory",
    "files": 25,
-   "lines": 4956,
+   "lines": 4957,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -38195,7 +38195,7 @@
   {
    "module": "src/features/packaging",
    "files": 60,
-   "lines": 7114,
+   "lines": 7116,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -38725,7 +38725,7 @@
   {
    "module": "src/lib",
    "files": 116,
-   "lines": 12081,
+   "lines": 12082,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38905,7 +38905,7 @@
   {
    "module": "src/pages",
    "files": 98,
-   "lines": 26881,
+   "lines": 26887,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -66211,7 +66211,7 @@
     "file": "src/components/settings/PricePerPieceCard.tsx",
     "name": "PricePerPieceCard",
     "params": "",
-    "body": "const { getConfig, updateConfig, isUpdating } = useBusinessConfig(); const salvo = (() => { const n = Number(getConfig('price_per_piece', PADRAO)); return Number.isFinite(n) && n > 0 ? n : PADRAO; })(); const [editado, setEditado] = useState<string | null>(null); const valor = editado ?? salvo.toFixed(2); const salvar = async () => { const numero = Number(valor.replace(',', '.')); if (!Number.isFinite(numero) || numero <= 0) { toast({ title: 'Valor inválido', description: 'Informe um preço maior …"
+    "body": "const { getConfig, updateConfig, isUpdating } = useBusinessConfig(); const salvo = (() => { const n = Number(getConfig('price_per_piece', PADRAO)); return Number.isFinite(n) && n > 0 ? n : PADRAO; })(); const [editado, setEditado] = useState<string | null>(null); const valor = editado ?? formatarNumero(salvo, 2); const salvar = async () => { const numero = Number(valor.replace(',', '.')); if (!Number.isFinite(numero) || numero <= 0) { toast({ title: 'Valor inválido', description: 'Informe um pre …"
    },
    {
     "file": "src/components/shift/ChecklistTemplatesManager.tsx",
@@ -112085,7 +112085,7 @@
   },
   "src/components/knowledge/TechnicalSheetMaterialCalculator.tsx": {
    "path": "src/components/knowledge/TechnicalSheetMaterialCalculator.tsx",
-   "lines": 108,
+   "lines": 109,
    "exports": [
     "function MaterialCalculator"
    ]
@@ -114500,7 +114500,7 @@
   },
   "src/components/operators/OperatorPerformanceTab.tsx": {
    "path": "src/components/operators/OperatorPerformanceTab.tsx",
-   "lines": 271,
+   "lines": 272,
    "exports": [
     "function OperatorPerformanceTab"
    ]
@@ -115607,7 +115607,7 @@
   },
   "src/components/settings/PricePerPieceCard.tsx": {
    "path": "src/components/settings/PricePerPieceCard.tsx",
-   "lines": 82,
+   "lines": 83,
    "exports": [
     "function PricePerPieceCard"
    ],
@@ -115624,7 +115624,7 @@
     {
      "name": "PricePerPieceCard",
      "params": "",
-     "body": "const { getConfig, updateConfig, isUpdating } = useBusinessConfig(); const salvo = (() => { const n = Number(getConfig('price_per_piece', PADRAO)); return Number.isFinite(n) && n > 0 ? n : PADRAO; })(); const [editado, setEditado] = useState<string | null>(null); const valor = editado ?? salvo.toFixed(2); const salvar = async () => { const numero = Number(valor.replace(',', '.')); if (!Number.isFinite(numero) || numero <= 0) { toast({ title: 'Valor inválido', description: 'Informe um preço maior …"
+     "body": "const { getConfig, updateConfig, isUpdating } = useBusinessConfig(); const salvo = (() => { const n = Number(getConfig('price_per_piece', PADRAO)); return Number.isFinite(n) && n > 0 ? n : PADRAO; })(); const [editado, setEditado] = useState<string | null>(null); const valor = editado ?? formatarNumero(salvo, 2); const salvar = async () => { const numero = Number(valor.replace(',', '.')); if (!Number.isFinite(numero) || numero <= 0) { toast({ title: 'Valor inválido', description: 'Informe um pre …"
     }
    ]
   },
@@ -121337,7 +121337,7 @@
   },
   "src/features/analytics/components/bi/BINormalView.tsx": {
    "path": "src/features/analytics/components/bi/BINormalView.tsx",
-   "lines": 511,
+   "lines": 512,
    "exports": [
     "function BINormalView"
    ],
@@ -121429,7 +121429,7 @@
   },
   "src/features/analytics/components/bi/FuturisticBI.tsx": {
    "path": "src/features/analytics/components/bi/FuturisticBI.tsx",
-   "lines": 494,
+   "lines": 495,
    "exports": [
     "function FuturisticBI"
    ],
@@ -121602,7 +121602,7 @@
   },
   "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-   "lines": 588,
+   "lines": 589,
    "exports": [
     "type KPIOverviewTabComponentProps",
     "const KPIOverviewTab"
@@ -121723,7 +121723,7 @@
   },
   "src/features/analytics/components/energy/AIEnergyAdvisor.tsx": {
    "path": "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
-   "lines": 116,
+   "lines": 117,
    "exports": [
     "function AIEnergyAdvisor"
    ],
@@ -121785,7 +121785,7 @@
   },
   "src/features/analytics/components/energy/EnergyChartTabs.tsx": {
    "path": "src/features/analytics/components/energy/EnergyChartTabs.tsx",
-   "lines": 217,
+   "lines": 218,
    "exports": [
     "function EnergyChartTabs"
    ]
@@ -122177,14 +122177,14 @@
   },
   "src/features/analytics/components/spc/QualityHistogram.tsx": {
    "path": "src/features/analytics/components/spc/QualityHistogram.tsx",
-   "lines": 95,
+   "lines": 96,
    "exports": [
     "function QualityHistogram"
    ]
   },
   "src/features/analytics/components/spc/SPCControlChart.tsx": {
    "path": "src/features/analytics/components/spc/SPCControlChart.tsx",
-   "lines": 206,
+   "lines": 207,
    "exports": [
     "function SPCControlChart"
    ]
@@ -123909,7 +123909,7 @@
   },
   "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx": {
    "path": "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx",
-   "lines": 139,
+   "lines": 140,
    "exports": [
     "function AIPredictionValidationModal"
    ],
@@ -130344,7 +130344,7 @@
   },
   "src/features/packaging/components/PackagingQualityDashboard.tsx": {
    "path": "src/features/packaging/components/PackagingQualityDashboard.tsx",
-   "lines": 172,
+   "lines": 173,
    "exports": [
     "function PackagingQualityDashboard"
    ]
@@ -130590,7 +130590,7 @@
   },
   "src/features/packaging/components/PackagingThroughputTable.tsx": {
    "path": "src/features/packaging/components/PackagingThroughputTable.tsx",
-   "lines": 162,
+   "lines": 163,
    "exports": [
     "function PackagingThroughputTable"
    ]
@@ -137954,7 +137954,7 @@
   },
   "src/lib/pdfExport.ts": {
    "path": "src/lib/pdfExport.ts",
-   "lines": 467,
+   "lines": 468,
    "exports": [
     "interface LossJobRow",
     "interface DelayJobRow",
@@ -139343,7 +139343,7 @@
   },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 401,
+   "lines": 402,
    "exports": [
     "function BIDashboard"
    ],
@@ -139537,7 +139537,7 @@
   },
   "src/pages/EnergyDashboard.tsx": {
    "path": "src/pages/EnergyDashboard.tsx",
-   "lines": 428,
+   "lines": 429,
    "exports": [
     "function EnergyDashboard"
    ],
@@ -140686,7 +140686,7 @@
   },
   "src/pages/PackagingDashboard.tsx": {
    "path": "src/pages/PackagingDashboard.tsx",
-   "lines": 416,
+   "lines": 417,
    "exports": [
     "function PackagingDashboard"
    ],
@@ -141040,7 +141040,7 @@
   },
   "src/pages/SPCDashboard.capability.test.tsx": {
    "path": "src/pages/SPCDashboard.capability.test.tsx",
-   "lines": 232,
+   "lines": 234,
    "is_test": true,
    "rule_comments": [
     "A.9.9/A.9.50: antes o parâmetro só podia ser criado — corrigir limite ou"
@@ -141057,7 +141057,7 @@
   },
   "src/pages/SPCDashboard.tsx": {
    "path": "src/pages/SPCDashboard.tsx",
-   "lines": 577,
+   "lines": 578,
    "exports": [
     "function SPCDashboard"
    ],
@@ -151431,10 +151431,38 @@
   }
  },
  "git": {
-  "sha": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
+  "sha": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d5d4790",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/knowledge/TechnicalSheetMaterialCalculator.tsx",
+     "src/components/operators/OperatorPerformanceTab.tsx",
+     "src/components/settings/PricePerPieceCard.tsx",
+     "src/features/analytics/components/bi/BINormalView.tsx",
+     "src/features/analytics/components/bi/FuturisticBI.tsx",
+     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
+     "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
+     "src/features/analytics/components/energy/EnergyChartTabs.tsx",
+     "src/features/analytics/components/spc/QualityHistogram.tsx",
+     "src/features/analytics/components/spc/SPCControlChart.tsx",
+     "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx",
+     "src/features/packaging/components/PackagingQualityDashboard.tsx",
+     "src/features/packaging/components/PackagingThroughputTable.tsx",
+     "src/lib/pdfExport.ts",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/EnergyDashboard.tsx",
+     "src/pages/PackagingDashboard.tsx",
+     "src/pages/SPCDashboard.capability.test.tsx",
+     "src/pages/SPCDashboard.tsx"
+    ]
+   },
    {
     "sha": "30792ed",
     "date": "2026-12-22",
@@ -151905,39 +151933,35 @@
      "src/test/bitrix24ProviderConfigurado.test.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ]
-   },
-   {
-    "sha": "7f8c276",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)",
-    "files": [
-     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-     "src/features/maintenance/components/TPMNotificationLogs.tsx",
-     "src/features/maintenance/components/TPMNotificationSettings.tsx",
-     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-     "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
-     "src/features/maintenance/lib/severidadeTpm.test.ts",
-     "src/features/maintenance/lib/severidadeTpm.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    10
+    11
    ],
    [
     "src/components/layout/MainLayout.tsx",
     3
    ],
    [
-    "src/components/traceability/LotComponentsTab.tsx",
+    "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
     2
    ],
    [
-    "src/features/maintenance/components/TPMNotificationSettings.tsx",
+    "src/features/packaging/components/PackagingThroughputTable.tsx",
+    2
+   ],
+   [
+    "src/pages/BIDashboard.tsx",
+    2
+   ],
+   [
+    "src/pages/SPCDashboard.tsx",
+    2
+   ],
+   [
+    "src/components/traceability/LotComponentsTab.tsx",
     2
    ],
    [
@@ -151953,10 +151977,6 @@
     2
    ],
    [
-    "src/features/maintenance/components/TPMNotificationLogs.tsx",
-    2
-   ],
-   [
     "docs/operacoes/RUNBOOK.md",
     2
    ],
@@ -151969,39 +151989,31 @@
     2
    ],
    [
-    "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "src/components/knowledge/TechnicalSheetMaterialCalculator.tsx",
     1
    ],
    [
-    "src/features/maintenance/utils/maquinaPreditiva.ts",
+    "src/components/operators/OperatorPerformanceTab.tsx",
     1
    ],
    [
-    "src/pages/TPMDashboard.tsx",
+    "src/components/settings/PricePerPieceCard.tsx",
     1
    ],
    [
-    "docs/graphify/VALIDACAO.md",
+    "src/features/analytics/components/bi/BINormalView.tsx",
     1
    ],
    [
-    "docs/AUTOMACAO_LOCAL.md",
+    "src/features/analytics/components/bi/FuturisticBI.tsx",
     1
    ],
    [
-    "docs/agentes/graphify.md",
+    "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
     1
    ],
    [
-    "docs/agentes/mapa-repo.md",
-    1
-   ],
-   [
-    "docs/graphify/README.md",
-    1
-   ],
-   [
-    "supabase/functions/query-telemetry/acesso.ts",
+    "src/features/analytics/components/energy/EnergyChartTabs.tsx",
     1
    ]
   ]

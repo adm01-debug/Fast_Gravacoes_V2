@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
+  "commit": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
   "branch": "main",
-  "data_commit": "2026-12-22T11:13:02Z",
+  "data_commit": "2026-12-22T15:31:09Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d5d4790",
+    "data": "2026-12-22",
+    "assunto": "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)"
+   },
    {
     "sha": "30792ed",
     "data": "2026-12-22",
@@ -126,19 +131,14 @@
     "sha": "e9070cb",
     "data": "2026-12-17",
     "assunto": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)"
-   },
-   {
-    "sha": "f017af0",
-    "data": "2026-12-17",
-    "assunto": "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 542,
+  "arquivos_mudados_7d": 539,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 214
+    "mudancas": 221
    },
    {
     "pasta": "src/features/admin",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 112
+    "mudancas": 114
    },
    {
     "pasta": "src/features/jobs",
@@ -169,16 +169,16 @@
     "mudancas": 88
    },
    {
+    "pasta": "src/components/operators",
+    "mudancas": 81
+   },
+   {
     "pasta": "src/features/production",
     "mudancas": 81
    },
    {
-    "pasta": "src/components/operators",
-    "mudancas": 80
-   },
-   {
     "pasta": "src/components/settings",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "pasta": "src/components/technical-assistant",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 62
+    "mudancas": 63
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
     "mudancas": 14
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 11
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 12
    },
    {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "arquivo": "deno.lock",
     "mudancas": 11
    },
    {
@@ -283,6 +283,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/SPCDashboard.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 7
    },
@@ -292,10 +296,6 @@
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "tests/e2e/accessibility.spec.ts",
     "mudancas": 7
    }
   ],
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2669,
   "arquivos_codigo": 1950,
-  "linhas_codigo": 301325,
+  "linhas_codigo": 301345,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88098
+   "linhas": 88101
   },
   "src/constants": {
    "arquivos": 5,
@@ -505,7 +505,7 @@
   },
   "src/features": {
    "arquivos": 571,
-   "linhas": 82700
+   "linhas": 82710
   },
   "src/hooks": {
    "arquivos": 142,
@@ -521,7 +521,7 @@
   },
   "src/lib": {
    "arquivos": 116,
-   "linhas": 12081
+   "linhas": 12082
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26881
+   "linhas": 26887
   },
   "src/providers": {
    "arquivos": 2,
