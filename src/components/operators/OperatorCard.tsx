@@ -261,8 +261,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             size="icon"
                             variant="ghost"
                             onClick={onOpenSkills}
-                            aria-label={`Competências técnicas de ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8 text-primary hover:bg-primary/10"
+                            aria-label={`Competências técnicas de ${operator.full_name || 'operador'}`} className="text-primary hover:bg-primary/10"
                           >
                             <ShieldCheck className="h-4 w-4" />
                           </Button>
