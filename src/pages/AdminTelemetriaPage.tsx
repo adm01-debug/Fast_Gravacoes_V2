@@ -305,7 +305,7 @@ export default function AdminTelemetriaPage() {
               refetchQueries();
               refetchPerf();
               refetchErrors();
-            }}>
+            }} aria-label="Atualizar telemetria">
               <RefreshCw className="h-4 w-4" />
             </Button>
             

@@ -202,7 +202,7 @@ export function InventoryHistoryTable() {
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
-                    >
+                     aria-label="Reverter movimentacao">
                       <History className="h-4 w-4" />
                     </Button>
                   )}
