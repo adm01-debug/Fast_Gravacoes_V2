@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)",
    "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)",
    "feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)",
    "fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)",
-   "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)",
-   "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)"
+   "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

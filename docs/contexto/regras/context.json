@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
+  "sha": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 07:53 UTC",
+  "generated_at": "2026-12-22 08:44 UTC",
   "files_total": 2667,
   "code_files": 2412,
   "code_lines": 333445
@@ -151384,10 +151384,22 @@
   }
  },
  "git": {
-  "sha": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
+  "sha": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ab46d95",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)",
+    "files": [
+     "docs/AUTOMACAO_LOCAL.md",
+     "docs/agentes/graphify.md",
+     "docs/agentes/mapa-repo.md",
+     "docs/graphify/README.md"
+    ]
+   },
    {
     "sha": "3c2dcab",
     "date": "2026-12-22",
@@ -151873,20 +151885,6 @@
      "src/features/inventory/utils/diasDeEstoque.ts",
      "src/lib/errorHandling.ts"
     ]
-   },
-   {
-    "sha": "c0bd912",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)",
-    "files": [
-     "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
-     "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
-     "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
-     "src/features/admin/components/audit/TechnicalSheetAuditSection.test.tsx",
-     "src/features/admin/components/audit/TechnicalSheetAuditSection.tsx",
-     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -151939,6 +151937,22 @@
     2
    ],
    [
+    "docs/AUTOMACAO_LOCAL.md",
+    1
+   ],
+   [
+    "docs/agentes/graphify.md",
+    1
+   ],
+   [
+    "docs/agentes/mapa-repo.md",
+    1
+   ],
+   [
+    "docs/graphify/README.md",
+    1
+   ],
+   [
     "supabase/functions/query-telemetry/acesso.ts",
     1
    ],
@@ -151952,22 +151966,6 @@
    ],
    [
     "src/components/abc/ABCActivitiesCard.tsx",
-    1
-   ],
-   [
-    "src/components/abc/ABCActivityRatesCard.tsx",
-    1
-   ],
-   [
-    "src/components/abc/AIFinancialAdvisor.tsx",
-    1
-   ],
-   [
-    "src/components/calendar/CalendarEmptyState.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/AlertScheduleModal.tsx",
     1
    ]
   ]

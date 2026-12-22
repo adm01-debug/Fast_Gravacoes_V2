@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
+  "commit": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
   "branch": "main",
-  "data_commit": "2026-12-22T07:46:03Z",
+  "data_commit": "2026-12-22T08:19:50Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ab46d95",
+    "data": "2026-12-22",
+    "assunto": "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)"
+   },
    {
     "sha": "3c2dcab",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "206754f",
     "data": "2026-12-17",
     "assunto": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)"
-   },
-   {
-    "sha": "bd2ffc8",
-    "data": "2026-12-17",
-    "assunto": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 547,
+  "arquivos_mudados_7d": 551,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
