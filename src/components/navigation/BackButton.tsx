@@ -9,7 +9,6 @@ import { useNavFeedback } from "@/hooks/useNavFeedback";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
@@ -63,8 +62,7 @@ export function BackButton({
   if (!visivel) return null;
 
   return (
-    <TooltipProvider delayDuration={400}>
-      <Tooltip>
+    <Tooltip delayDuration={400}>
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
@@ -93,7 +91,6 @@ export function BackButton({
             <span className="text-xs">⌥</span>←
           </kbd>
         </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    </Tooltip>
   );
 }
