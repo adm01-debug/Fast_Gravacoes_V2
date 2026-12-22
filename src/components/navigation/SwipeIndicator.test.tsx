@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SwipeIndicator } from './SwipeIndicator';
 
-function montar(rota: string, props: { swiping?: boolean; direction?: 'left' | 'right' | null; distance?: number } = {}) {
+function montar(rota: string, props: { swiping?: boolean; direction?: 'left' | 'right' | null; distance?: number; destinationLabel?: string } = {}) {
   return render(
     <MemoryRouter initialEntries={[rota]}>
       <SwipeIndicator {...props} />
@@ -24,6 +24,16 @@ describe('SwipeIndicator', () => {
     await waitFor(() => {
       expect(Number(alvo.style.opacity || '0')).toBeGreaterThan(0);
     });
+  });
+
+  it('mostra o nome da tela de destino do Voltar', () => {
+    montar('/jobs', { swiping: true, direction: 'right', distance: 100, destinationLabel: 'Kanban' });
+    expect(screen.getByText('Kanban')).toBeTruthy();
+  });
+
+  it('sem destino informado mostra Voltar', () => {
+    montar('/jobs', { swiping: true, direction: 'right', distance: 100 });
+    expect(screen.getByText('Voltar')).toBeTruthy();
   });
 
   it('apaga quando o gesto termina', async () => {

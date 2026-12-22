@@ -112,6 +112,15 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
         distance = absY;
       }
 
+      // A.18.61: fora da borda esquerda o arrasto para a direita nao e o gesto
+      // de Voltar — nao acende o indicador nem avanca o estado de swipe.
+      if (edgeWidth > 0 && direction === 'right' && touchStart.current.x > edgeWidth) {
+        const ignorado: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+        swipeRef.current = ignorado;
+        setState(ignorado);
+        return;
+      }
+
       const elapsed = Date.now() - touchStart.current.time;
       const velocity = distance / Math.max(elapsed, 1);
 
