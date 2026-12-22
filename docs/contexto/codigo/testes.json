@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 687,
- "suporte_total": 6,
+ "total": 688,
+ "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 658
+  "unit": 659
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 640
+   "arquivos": 641
   },
   {
    "padrao": "outro",
@@ -4949,6 +4949,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/pages/hierarquiaTitulos.test.tsx",
+   "tipo": "unit",
+   "linhas": 217,
+   "testa": [],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/pages/Index.quickActions.test.tsx",
    "tipo": "unit",
    "linhas": 170,
@@ -5757,6 +5765,32 @@
    "testa": [],
    "casos": 4,
    "suporte": false
+  },
+  {
+   "arquivo": "src/test/fixtures/hierarquia-card-titulo.tsx",
+   "tipo": "unit",
+   "linhas": 13,
+   "testa": [
+    "src/components/ui/card.tsx"
+   ],
+   "casos": 0,
+   "suporte": true
+  },
+  {
+   "arquivo": "src/test/fixtures/hierarquia-pulo.tsx",
+   "tipo": "unit",
+   "linhas": 9,
+   "testa": [],
+   "casos": 0,
+   "suporte": true
+  },
+  {
+   "arquivo": "src/test/fixtures/hierarquia-sem-h1.tsx",
+   "tipo": "unit",
+   "linhas": 4,
+   "testa": [],
+   "casos": 0,
+   "suporte": true
   },
   {
    "arquivo": "src/test/focoEmModaisEmpilhados.test.tsx",
@@ -6785,7 +6819,7 @@
   {
    "arquivo": "tests/e2e/accessibility.spec.ts",
    "tipo": "e2e",
-   "linhas": 238,
+   "linhas": 244,
    "testa": [],
    "casos": 5,
    "suporte": false

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f1062b7e630b31064dceae6956a5aabb011ea0db",
+  "sha": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 06:29 UTC",
-  "files_total": 2661,
-  "code_files": 2406,
-  "code_lines": 333087
+  "generated_at": "2026-12-22 07:38 UTC",
+  "files_total": 2665,
+  "code_files": 2410,
+  "code_lines": 333346
  },
  "version": "1.3.2",
- "facts_hash": "60a5890fe508427f",
+ "facts_hash": "d2b25a73cd4cca6c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1031,
+   ".tsx": 1035,
    ".ts": 825,
    ".sql": 460,
    ".mjs": 73,
@@ -33330,6 +33330,15 @@
     "deps_count": 316
    },
    {
+    "path": "",
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "component": "hierarquiaTitulos.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
+   },
+   {
     "path": "/rota-fantasma-que-nao-devia-contar",
     "file": "src/pages/Index.tsx",
     "component": "Index",
@@ -36850,7 +36859,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 88088,
+   "lines": 88098,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38890,8 +38899,8 @@
   },
   {
    "module": "src/pages",
-   "files": 97,
-   "lines": 26629,
+   "files": 98,
+   "lines": 26846,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38966,7 +38975,9 @@
     "@testing-library/user-event",
     "date-fns",
     "framer-motion",
+    "fs",
     "lucide-react",
+    "path",
     "react",
     "react-day-picker",
     "react-helmet-async",
@@ -39173,8 +39184,8 @@
   },
   {
    "module": "src/test",
-   "files": 124,
-   "lines": 12382,
+   "files": 127,
+   "lines": 12408,
    "tables": [
     "jobs",
     "login_audit",
@@ -39182,7 +39193,10 @@
    ],
    "exports": [
     "assertNonNull.ts: assertNonNull",
-    "realtimeMock.ts: RealtimeMock, createRealtimeMock"
+    "realtimeMock.ts: RealtimeMock, createRealtimeMock",
+    "hierarquia-card-titulo.tsx: CardTitulo",
+    "hierarquia-pulo.tsx: Pulo",
+    "hierarquia-sem-h1.tsx: SemH1"
    ],
    "docs": [
     "assertNonNull.ts: Asserts that a value is neither null nor undefined and returns it, eliminating the need for non-null assertions (`!`) inside test files. Fails the current test with a clear message when the value is missing.",
@@ -39660,7 +39674,7 @@
   {
    "module": "tests",
    "files": 25,
-   "lines": 2116,
+   "lines": 2122,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -66097,7 +66111,7 @@
     "file": "src/components/design-system/sections/FeedbackSection.tsx",
     "name": "FeedbackSection",
     "params": "",
-    "body": "return ( <div className=\"space-y-6\"> { } <Card className=\"card-interactive card-shine\"> <CardHeader> <CardTitle className=\"flex items-center gap-2\"> <AlertCircle className=\"h-5 w-5 text-primary\" /> Alert </CardTitle> <CardDescription>Componentes de alerta para mensagens importantes</CardDescription> </CardHeader> <CardContent className=\"space-y-4\"> { } <div className=\"space-y-2\"> <h4 className=\"text-sm font-semibold text-muted-foreground uppercase tracking-wider\">Variante Default</h4> <Alert> <I …"
+    "body": "return ( <div className=\"space-y-6\"> { } <Card className=\"card-interactive card-shine\"> <CardHeader> <CardTitle className=\"flex items-center gap-2\"> <AlertCircle className=\"h-5 w-5 text-primary\" /> Alert </CardTitle> <CardDescription>Componentes de alerta para mensagens importantes</CardDescription> </CardHeader> <CardContent className=\"space-y-4\"> { } <div className=\"space-y-2\"> <h3 className=\"text-sm font-semibold text-muted-foreground uppercase tracking-wider\">Variante Default</h3> <Alert> <I …"
    },
    {
     "file": "src/components/feedback/FeedbackProvider.tsx",
@@ -80500,6 +80514,26 @@
    {
     "file": "src/pages/TraceabilityPage.lote.test.tsx",
     "name": "descarta o rascunho do lote so depois que o lote e criado"
+   },
+   {
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "name": "A.18.70 - hierarquia de titulos nas telas"
+   },
+   {
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "name": "encontra as telas do sistema (a trava nao pode passar vazia)"
+   },
+   {
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "name": "toda tela tem h1 e a ordem nao pula nivel"
+   },
+   {
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "name": "CardTitle conta como h2 (ou como o nivel pedido em "
+   },
+   {
+    "file": "src/pages/hierarquiaTitulos.test.tsx",
+    "name": "detecta pulo de nivel e falta de h1"
    },
    {
     "file": "src/routes/AppRoutes.permissions.test.ts",
@@ -109495,7 +109529,7 @@
     {
      "name": "FeedbackSection",
      "params": "",
-     "body": "return ( <div className=\"space-y-6\"> { } <Card className=\"card-interactive card-shine\"> <CardHeader> <CardTitle className=\"flex items-center gap-2\"> <AlertCircle className=\"h-5 w-5 text-primary\" /> Alert </CardTitle> <CardDescription>Componentes de alerta para mensagens importantes</CardDescription> </CardHeader> <CardContent className=\"space-y-4\"> { } <div className=\"space-y-2\"> <h4 className=\"text-sm font-semibold text-muted-foreground uppercase tracking-wider\">Variante Default</h4> <Alert> <I …"
+     "body": "return ( <div className=\"space-y-6\"> { } <Card className=\"card-interactive card-shine\"> <CardHeader> <CardTitle className=\"flex items-center gap-2\"> <AlertCircle className=\"h-5 w-5 text-primary\" /> Alert </CardTitle> <CardDescription>Componentes de alerta para mensagens importantes</CardDescription> </CardHeader> <CardContent className=\"space-y-4\"> { } <div className=\"space-y-2\"> <h3 className=\"text-sm font-semibold text-muted-foreground uppercase tracking-wider\">Variante Default</h3> <Alert> <I …"
     }
    ],
    "temporal": [
@@ -117440,7 +117474,7 @@
   },
   "src/components/ui/card.tsx": {
    "path": "src/components/ui/card.tsx",
-   "lines": 132,
+   "lines": 142,
    "exports": [
     "interface CardProps"
    ]
@@ -141338,6 +141372,21 @@
     "onPrev={() => setSelectedDate(subWeeks(selectedDate, 1))}"
    ]
   },
+  "src/pages/hierarquiaTitulos.test.tsx": {
+   "path": "src/pages/hierarquiaTitulos.test.tsx",
+   "lines": 217,
+   "is_test": true,
+   "exports": [
+    "function titulosDaTela"
+   ],
+   "tests": [
+    "A.18.70 - hierarquia de titulos nas telas",
+    "encontra as telas do sistema (a trava nao pode passar vazia)",
+    "toda tela tem h1 e a ordem nao pula nivel",
+    "CardTitle conta como h2 (ou como o nivel pedido em ",
+    "detecta pulo de nivel e falta de h1"
+   ]
+  },
   "src/providers/AppProviders.tsx": {
    "path": "src/providers/AppProviders.tsx",
    "lines": 157,
@@ -143838,6 +143887,30 @@
     "zodResolver + zod v4",
     "propaga a mensagem de cada campo invalido",
     "retorna os valores ja coagidos quando tudo e valido"
+   ]
+  },
+  "src/test/fixtures/hierarquia-card-titulo.tsx": {
+   "path": "src/test/fixtures/hierarquia-card-titulo.tsx",
+   "lines": 13,
+   "is_test": true,
+   "exports": [
+    "function CardTitulo"
+   ]
+  },
+  "src/test/fixtures/hierarquia-pulo.tsx": {
+   "path": "src/test/fixtures/hierarquia-pulo.tsx",
+   "lines": 9,
+   "is_test": true,
+   "exports": [
+    "function Pulo"
+   ]
+  },
+  "src/test/fixtures/hierarquia-sem-h1.tsx": {
+   "path": "src/test/fixtures/hierarquia-sem-h1.tsx",
+   "lines": 4,
+   "is_test": true,
+   "exports": [
+    "function SemH1"
    ]
   },
   "src/types/job.ts": {
@@ -150707,7 +150780,7 @@
   },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
-   "lines": 238,
+   "lines": 244,
    "is_test": true,
    "rule_comments": [
     "escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel",
@@ -151230,10 +151303,121 @@
   }
  },
  "git": {
-  "sha": "f1062b7e630b31064dceae6956a5aabb011ea0db",
+  "sha": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d8f33d6",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/abc/ABCActivitiesCard.tsx",
+     "src/components/abc/ABCActivityRatesCard.tsx",
+     "src/components/abc/AIFinancialAdvisor.tsx",
+     "src/components/calendar/CalendarEmptyState.tsx",
+     "src/components/dashboard/AlertScheduleModal.tsx",
+     "src/components/dashboard/EfficiencyAlertHistoryWidget.tsx",
+     "src/components/design-system/sections/BadgesSection.tsx",
+     "src/components/design-system/sections/ButtonsSection.tsx",
+     "src/components/design-system/sections/ColorsSection.tsx",
+     "src/components/design-system/sections/FeedbackSection.tsx",
+     "src/components/design-system/sections/ProgressSection.tsx",
+     "src/components/design-system/sections/SpacingSection.tsx",
+     "src/components/design-system/sections/ThemeToggleSection.tsx",
+     "src/components/design-system/sections/TypographySection.tsx",
+     "src/components/design-system/sections/animations/EntryAnimations.tsx",
+     "src/components/design-system/sections/animations/GamificationAnimations.tsx",
+     "src/components/design-system/sections/animations/GlowEffects.tsx",
+     "src/components/design-system/sections/animations/HoverEffects.tsx",
+     "src/components/design-system/sections/animations/PulseGlowAnimation.tsx",
+     "src/components/design-system/sections/animations/StaggerAnimations.tsx",
+     "src/components/design-system/sections/cards/CardCSSUtilities.tsx",
+     "src/components/design-system/sections/cards/CardDashboardExample.tsx",
+     "src/components/design-system/sections/cards/CardVariants.tsx",
+     "src/components/design-system/sections/empty-states/BasicEmptyStates.tsx",
+     "src/components/design-system/sections/empty-states/CTAEmptyStates.tsx",
+     "src/components/design-system/sections/empty-states/ContextualEmptyStates.tsx",
+     "src/components/design-system/sections/empty-states/IllustratedEmptyStates.tsx",
+     "src/components/design-system/sections/error-states/CriticalErrorStates.tsx",
+     "src/components/design-system/sections/error-states/HttpErrorStates.tsx",
+     "src/components/design-system/sections/error-states/InlineErrorStates.tsx",
+     "src/components/design-system/sections/forms/FormsCompleteExample.tsx",
+     "src/components/design-system/sections/forms/FormsSelectionControls.tsx",
+     "src/components/design-system/sections/forms/FormsTextInputs.tsx",
+     "src/components/design-system/sections/loading/ButtonLoadingSection.tsx",
+     "src/components/design-system/sections/loading/LoadersSection.tsx",
+     "src/components/design-system/sections/loading/ProgressBarsSection.tsx",
+     "src/components/design-system/sections/loading/SpinnersSection.tsx",
+     "src/components/design-system/sections/modals/AlertDialogExamples.tsx",
+     "src/components/design-system/sections/modals/DialogExamples.tsx",
+     "src/components/design-system/sections/modals/ModalUsageGuide.tsx",
+     "src/components/design-system/sections/modals/SheetExamples.tsx",
+     "src/components/design-system/sections/navigation/BreadcrumbExamples.tsx",
+     "src/components/design-system/sections/navigation/NavigationMenuExamples.tsx",
+     "src/components/design-system/sections/navigation/PadraoVoltarExamples.tsx",
+     "src/components/design-system/sections/navigation/TabsExamples.tsx",
+     "src/components/design-system/sections/overview/OverviewWhatsNew.tsx",
+     "src/components/design-system/sections/tables/BasicAndStripedTables.tsx",
+     "src/components/design-system/sections/tables/InteractiveTables.tsx",
+     "src/components/design-system/sections/tooltips/HoverCardsSection.tsx",
+     "src/components/design-system/sections/tooltips/PopoversSection.tsx",
+     "src/components/design-system/sections/tooltips/TooltipsBasicSection.tsx",
+     "src/components/documents/DocumentVersionsDialog.tsx",
+     "src/components/documents/DocumentsList.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/kanban/DroppableColumn.tsx",
+     "src/components/kanban/KanbanAIAdvisor.tsx",
+     "src/components/layout/QuickFavoritesBar.tsx",
+     "src/components/machines/MachineDetailsModal.tsx",
+     "src/components/ml/MLNotificationSettings.tsx",
+     "src/components/operators/AIWorkforceAdvisor.tsx",
+     "src/components/operators/GoalsHistoryCard.tsx",
+     "src/components/operators/MachineAssignmentModal.tsx",
+     "src/components/planning/PlanningEfficiencyDashboard.tsx",
+     "src/components/settings/SettingsAlertsTab.tsx",
+     "src/components/settings/TwoFactorSetup.tsx",
+     "src/components/shift/PendingTasksPanel.tsx",
+     "src/components/technical-assistant/ConversationSidebar.tsx",
+     "src/components/traceability/LotComponentsTab.tsx",
+     "src/components/traceability/LotGenealogyView.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/components/traceability/LotMovementsTab.tsx",
+     "src/components/ui/card.tsx",
+     "src/components/ui/celebration.tsx",
+     "src/features/admin/components/audit/AuditAIAdvisor.tsx",
+     "src/features/admin/components/security/PermissionManager.tsx",
+     "src/features/admin/components/security/PushNotificationSettings.tsx",
+     "src/features/admin/components/security/SecurityOverviewCard.tsx",
+     "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
+     "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
+     "src/features/maintenance/components/MTBFMTTRWidget.tsx",
+     "src/features/maintenance/components/TPMNotificationSettings.tsx",
+     "src/pages/AdminTelemetriaPage.tsx",
+     "src/pages/AuthPage.tsx",
+     "src/pages/Index.tsx",
+     "src/pages/InstallAppPage.tsx",
+     "src/pages/KPIDashboard.tsx",
+     "src/pages/LogisticsPage.tsx",
+     "src/pages/MLPredictionsDashboard.tsx",
+     "src/pages/MasterAPIPage.tsx",
+     "src/pages/MfaEnrollmentPage.tsx",
+     "src/pages/MonthlyCalendar.tsx",
+     "src/pages/OEEDashboard.tsx",
+     "src/pages/OperatorProductivityPage.tsx",
+     "src/pages/ResetPasswordPage.tsx",
+     "src/pages/ShiftHandoverPage.tsx",
+     "src/pages/SystemMonitoringPage.tsx",
+     "src/pages/TechnicalKnowledgeBase.tsx",
+     "src/pages/hierarquiaTitulos.test.tsx",
+     "src/test/fixtures/hierarquia-card-titulo.tsx",
+     "src/test/fixtures/hierarquia-pulo.tsx",
+     "src/test/fixtures/hierarquia-sem-h1.tsx",
+     "tests/e2e/accessibility.spec.ts"
+    ]
+   },
    {
     "sha": "f1062b7",
     "date": "2026-12-22",
@@ -151620,26 +151804,32 @@
     "files": [
      "docs/auditorias/2026-12-17-orfaos-em-src.md"
     ]
-   },
-   {
-    "sha": "f886b2e",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): vigia de acesso negado sai de audit_log (#910)",
-    "files": [
-     "src/test/vigiaAcessoNegadoAuditLogMigration.test.ts",
-     "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    8
+    9
    ],
    [
     "src/components/layout/MainLayout.tsx",
     3
+   ],
+   [
+    "src/components/traceability/LotComponentsTab.tsx",
+    2
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationSettings.tsx",
+    2
+   ],
+   [
+    "src/pages/MonthlyCalendar.tsx",
+    2
+   ],
+   [
+    "tests/e2e/accessibility.spec.ts",
+    2
    ],
    [
     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
@@ -151666,51 +151856,35 @@
     2
    ],
    [
-    "package-lock.json",
+    "src/components/abc/ABCActivitiesCard.tsx",
     1
    ],
    [
-    "src/components/abc/ABCJobCostsTable.tsx",
+    "src/components/abc/ABCActivityRatesCard.tsx",
     1
    ],
    [
-    "src/components/dashboard/RecentJobsTable.tsx",
+    "src/components/abc/AIFinancialAdvisor.tsx",
     1
    ],
    [
-    "src/components/jobs/ArchivedJobsTab.tsx",
+    "src/components/calendar/CalendarEmptyState.tsx",
     1
    ],
    [
-    "src/components/logistics/CreateShipmentModal.test.tsx",
+    "src/components/dashboard/AlertScheduleModal.tsx",
     1
    ],
    [
-    "src/components/logistics/CreateShipmentModal.tsx",
+    "src/components/dashboard/EfficiencyAlertHistoryWidget.tsx",
     1
    ],
    [
-    "src/components/ml/MLPredictionAccuracyPanel.tsx",
+    "src/components/design-system/sections/BadgesSection.tsx",
     1
    ],
    [
-    "src/components/operators/SkillsMatrix.tsx",
-    1
-   ],
-   [
-    "src/components/planning/pending-queue/PendingJobsView.tsx",
-    1
-   ],
-   [
-    "src/components/settings/IPAllowlist.tsx",
-    1
-   ],
-   [
-    "src/components/settings/PasswordResetRequests.tsx",
-    1
-   ],
-   [
-    "src/components/settings/SettingsImportTab.tsx",
+    "src/components/design-system/sections/ButtonsSection.tsx",
     1
    ]
   ]

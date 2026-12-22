@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f1062b7e630b31064dceae6956a5aabb011ea0db",
+  "commit": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
   "branch": "main",
-  "data_commit": "2026-12-22T06:09:43Z",
+  "data_commit": "2026-12-22T07:14:35Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d8f33d6",
+    "data": "2026-12-22",
+    "assunto": "feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)"
+   },
    {
     "sha": "f1062b7",
     "data": "2026-12-22",
@@ -126,27 +131,26 @@
     "sha": "b80be41",
     "data": "2026-12-17",
     "assunto": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)"
-   },
-   {
-    "sha": "7f8c276",
-    "data": "2026-12-17",
-    "assunto": "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 469,
+  "arquivos_mudados_7d": 547,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 212
+    "mudancas": 214
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 174
+    "mudancas": 178
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 166
+    "mudancas": 168
+   },
+   {
+    "pasta": "src/components/design-system",
+    "mudancas": 128
    },
    {
     "pasta": "src/features/packaging",
@@ -158,15 +162,11 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 89
+    "mudancas": 91
    },
    {
     "pasta": "src/features/notifications",
     "mudancas": 88
-   },
-   {
-    "pasta": "src/components/design-system",
-    "mudancas": 83
    },
    {
     "pasta": "src/features/production",
@@ -174,33 +174,33 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 77
-   },
-   {
-    "pasta": "src/components/technical-assistant",
-    "mudancas": 68
+    "mudancas": 80
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 67
+    "mudancas": 69
+   },
+   {
+    "pasta": "src/components/technical-assistant",
+    "mudancas": 69
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 67
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 63
+    "pasta": "src/components/dashboard",
+    "mudancas": 64
    },
    {
-    "pasta": "src/components/dashboard",
+    "pasta": "src/components/knowledge",
     "mudancas": 62
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "deno.lock",
@@ -209,6 +209,10 @@
    {
     "arquivo": "package.json",
     "mudancas": 11
+   },
+   {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 10
    },
    {
     "arquivo": "package-lock.json",
@@ -229,10 +233,6 @@
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
-   },
-   {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 9
    },
    {
     "arquivo": "supabase/config.toml",
@@ -271,6 +271,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/KioskPage.tsx",
     "mudancas": 7
    },
@@ -291,12 +295,8 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    "mudancas": 6
+    "arquivo": "tests/e2e/accessibility.spec.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2661,
-  "arquivos_codigo": 1942,
-  "linhas_codigo": 300890,
+  "arquivos_total": 2665,
+  "arquivos_codigo": 1946,
+  "linhas_codigo": 301149,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 687,
+  "testes": 688,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88088
+   "linhas": 88098
   },
   "src/constants": {
    "arquivos": 5,
@@ -528,8 +528,8 @@
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 97,
-   "linhas": 26629
+   "arquivos": 98,
+   "linhas": 26846
   },
   "src/providers": {
    "arquivos": 2,
@@ -544,8 +544,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 123,
-   "linhas": 12369
+   "arquivos": 126,
+   "linhas": 12395
   },
   "src/types": {
    "arquivos": 2,
@@ -565,7 +565,7 @@
   },
   "tests/e2e": {
    "arquivos": 25,
-   "linhas": 2116
+   "linhas": 2122
   },
   "vite.config.ts": {
    "arquivos": 1,
@@ -684,7 +684,7 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 121,
+  "eslint_disable": 120,
   "todos": 16,
   "arquivos_acima_500_linhas": 51,
   "fora_de_src": {
