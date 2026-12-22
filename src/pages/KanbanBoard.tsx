@@ -275,10 +275,15 @@ export default function KanbanBoard() {
     // carimbados por jobsService.updateStatus - as copias locais nao
     // respeitavam a retomada nem atribuiam o operador.
 
+    // A.18.75: guarda a marca devolvida pela gravacao. O Desfazer comparava com
+    // o updated_at do array antigo (pre-movimento), entao o `.eq('updated_at')`
+    // nunca casava e caia sempre em "o job ja avancou".
+    let marcAposMover: string | null = null;
     try {
-      await jobsService.updateStatus(jobId, mapping.status, undefined, {
-        expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+      const movido = await jobsService.updateStatus(jobId, mapping.status, undefined, {
+        expectedUpdatedAt: job.updated_at ?? undefined,
       });
+      marcAposMover = movido?.updated_at ?? null;
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -290,7 +295,7 @@ export default function KanbanBoard() {
           if (!job) return;
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+              expectedUpdatedAt: marcAposMover,
               // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
               // voltava para "Agendado" com o cronometro rodando.
               restore: {
