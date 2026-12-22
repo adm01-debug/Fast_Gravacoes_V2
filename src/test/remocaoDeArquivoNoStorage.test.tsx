@@ -16,9 +16,13 @@ vi.mock('@/lib/storage', () => ({
 }));
 
 const confirmar = vi.fn();
-vi.mock('@/contexts/ConfirmationContext', () => ({
-  useConfirmation: () => ({ confirm: (...args: unknown[]) => confirmar(...args) }),
-}));
+vi.mock('@/contexts/ConfirmationContext', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/contexts/ConfirmationContext')>();
+  return {
+    ...real,
+    useConfirmation: () => ({ confirm: (...args: unknown[]) => confirmar(...args) }),
+  };
+});
 
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
@@ -166,8 +170,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
-    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir foto' }));
+    await waitFor(() => expect(screen.queryByText('Excluir foto do servidor?')).toBeNull());
 
     expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
       title: 'Excluir foto do servidor?',
@@ -187,8 +191,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
-    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir foto' }));
+    await waitFor(() => expect(screen.queryByText('Excluir foto do servidor?')).toBeNull());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
