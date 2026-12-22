@@ -361,7 +361,19 @@
     "forbidden": "Você não tem permissão para esta ação.",
     "notFound": "Recurso não encontrado.",
     "validation": "Dados inválidos. Verifique os campos.",
-    "serverError": "Erro no servidor. Tente novamente mais tarde."
+    "serverError": "Erro no servidor. Tente novamente mais tarde.",
+    "boundary": {
+      "titleGeneric": "Não foi possível abrir esta tela",
+      "titleInfra": "Falha na Infraestrutura",
+      "titleSync": "Falha de Sincronização",
+      "descGeneric": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
+      "descInfra": "Detectamos instabilidade nos serviços de telemetria. O sistema principal continua operando; tente novamente e, se persistir, envie o código de suporte ao time técnico.",
+      "descSync": "A conexão em tempo real foi interrompida. Tente novamente para restabelecer o fluxo de dados. Se persistir, envie o código de suporte ao time técnico.",
+      "authTitle": "Não foi possível carregar a autenticação",
+      "authDesc": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
+      "authHint": "Se o problema persistir, envie o código de suporte ao time técnico.",
+      "supportCode": "Código de suporte: {{code}}"
+    }
   },
   "validation": {
     "required": "Campo obrigatório",
