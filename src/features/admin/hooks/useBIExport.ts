@@ -52,7 +52,7 @@ const resolveDateRange = (extraData: ExtraExportData) => {
  * 'Todo o período' não tem janela: devolve null e o PDF cai no padrão de 30 dias.
  */
 export function periodDateRange(period: 'day' | 'week' | 'month' | 'year' | 'all'): { start: Date; end: Date; label: string } | null {
-  const days = { day: 1, week: 7, month: 30, year: 365 }[period];
+  const days = ({ day: 1, week: 7, month: 30, year: 365 } as Record<string, number | undefined>)[period];
   if (!days) return null;
   const end = new Date();
   return { start: subDays(end, days), end, label: PERIOD_LABELS[period] };
@@ -82,7 +82,6 @@ export function useBIExport(biMetrics: ExportData) {
         const listAll = (extraData.drillDownJobs || biMetrics.periodJobsList || []) as ExportRow[];
 
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
-          const losses        if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
           dataToExport = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
         } else if (type.includes('Atrasos')) {
           dataToExport = (extraData?.delayedJobsList as ExportRow[] | undefined) || [];
