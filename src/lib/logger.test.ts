@@ -141,7 +141,8 @@ describe('logger persistence', () => {
     expect(insertMock).toHaveBeenCalledTimes(1);
     const resumo = insertMock.mock.calls[0][0];
     expect(resumo).toHaveLength(1);
-    expect(resumo[0].metadata?.occurrences).toBe(3);
+    // 1 da primeira descarga + 3 depois dela: o resumo fecha a janela inteira.
+    expect(resumo[0].metadata?.occurrences).toBe(4);
     expect(resumo[0].metadata?.resumo).toBe(true);
   });
 
