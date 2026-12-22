@@ -3574,7 +3574,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "orfao": false
   },
   {
@@ -3770,10 +3770,11 @@
     "CreateShipmentModal"
    ],
    "export_default": null,
-   "linhas": 242,
+   "linhas": 267,
    "dominio": "components/logistics",
    "hooks_locais": [
     "useAuth",
+    "useDirtyForm",
     "useJobs",
     "useLogistics"
    ],
@@ -7276,7 +7277,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "orfao": false
   },
   {
@@ -10728,7 +10729,7 @@
     "MachinesPage"
    ],
    "export_default": "MachinesPage",
-   "linhas": 387,
+   "linhas": 390,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

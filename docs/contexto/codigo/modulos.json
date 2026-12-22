@@ -2166,7 +2166,7 @@
    "modulo": "components/logistics",
    "arquivos": 3,
    "testes": 3,
-   "linhas": 645,
+   "linhas": 670,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7460,7 +7460,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 40,
-   "linhas": 21210,
+   "linhas": 21213,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -8550,7 +8550,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 122,
+   "testes": 123,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

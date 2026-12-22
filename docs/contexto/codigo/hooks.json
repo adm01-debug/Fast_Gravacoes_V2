@@ -454,11 +454,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "usado_por_arquivos": [
     "src/components/calendar/QuickJobDrawer.tsx",
     "src/components/layout/AppSidebar.tsx",
     "src/components/layout/QuickFavoritesBar.tsx",
+    "src/components/logistics/CreateShipmentModal.tsx",
     "src/components/logistics/EditShipmentModal.tsx",
     "src/components/machines/MachineFormDialog.tsx",
     "src/components/navigation/CommandPaletteAdvanced.tsx",

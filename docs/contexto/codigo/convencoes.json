@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (639)",
+   "co-localizado (*.test) (640)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)",
    "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)",
    "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)",
    "fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)",
-   "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)",
-   "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)"
+   "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

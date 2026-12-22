@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 686,
+ "total": 687,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 657
+  "unit": 658
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 639
+   "arquivos": 640
   },
   {
    "padrao": "outro",
@@ -1057,11 +1057,11 @@
   {
    "arquivo": "src/components/logistics/CreateShipmentModal.test.tsx",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 164,
    "testa": [
     "src/components/logistics/CreateShipmentModal.tsx"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6274,6 +6274,14 @@
    "testa": [
     "src/components/integrations/syncEndpoints.ts"
    ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/tabelasComLegenda.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [],
    "casos": 5,
    "suporte": false
   },

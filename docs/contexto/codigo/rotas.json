@@ -7367,6 +7367,8 @@
     "useAuditTrail",
     "useAuth",
     "useBackNavigation",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBusinessConfig",
     "useCallback",
     "useCommandEntities",
@@ -7404,6 +7406,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -7481,6 +7484,8 @@
     "useAuditTrail",
     "useAuth",
     "useBackNavigation",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useBusinessConfig",
     "useCommandEntities",
     "useDataExport",
@@ -7508,6 +7513,7 @@
     "useMaintenanceTypesMutations",
     "useMediaQuery",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -7638,7 +7644,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 239,
+   "arquivos_puxados": 243,
    "diretos": {
     "tabelas": [
      "audit_log",

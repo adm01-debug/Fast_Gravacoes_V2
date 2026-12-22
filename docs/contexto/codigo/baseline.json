@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
+  "commit": "7853ba3c574b71aba0784e2a24ca8b20a499571c",
   "branch": "main",
-  "data_commit": "2026-12-21T16:51:46-03:00",
+  "data_commit": "2026-12-21T22:58:41Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7853ba3",
+    "data": "2026-12-21",
+    "assunto": "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)"
+   },
    {
     "sha": "bf31a49",
     "data": "2026-12-21",
@@ -126,31 +131,26 @@
     "sha": "b241c64",
     "data": "2026-12-17",
     "assunto": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)"
-   },
-   {
-    "sha": "a5316b5",
-    "data": "2026-12-17",
-    "assunto": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 461,
+  "arquivos_mudados_7d": 476,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 209
+    "mudancas": 212
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 164
+    "mudancas": 175
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 160
+    "mudancas": 166
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 109
+    "mudancas": 112
    },
    {
     "pasta": "src/features/jobs",
@@ -170,15 +170,19 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 83
+    "mudancas": 81
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "pasta": "src/components/technical-assistant",
     "mudancas": 68
+   },
+   {
+    "pasta": "src/components/settings",
+    "mudancas": 67
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -189,11 +193,7 @@
     "mudancas": 63
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 63
-   },
-   {
-    "pasta": "src/components/navigation",
+    "pasta": "src/components/dashboard",
     "mudancas": 62
    }
   ],
@@ -227,6 +227,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 9
+   },
+   {
     "arquivo": "package-lock.json",
     "mudancas": 9
    },
@@ -241,10 +245,6 @@
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
-   },
-   {
-    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 8
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -275,6 +275,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/MachinesPage.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 7
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2660,
-  "arquivos_codigo": 1941,
-  "linhas_codigo": 300791,
+  "arquivos_total": 2661,
+  "arquivos_codigo": 1942,
+  "linhas_codigo": 300890,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 686,
+  "testes": 687,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 627,
-   "linhas": 88034
+   "linhas": 88088
   },
   "src/constants": {
    "arquivos": 5,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 97,
-   "linhas": 26626
+   "linhas": 26629
   },
   "src/providers": {
    "arquivos": 2,
@@ -544,8 +544,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 122,
-   "linhas": 12327
+   "arquivos": 123,
+   "linhas": 12369
   },
   "src/types": {
    "arquivos": 2,

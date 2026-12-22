@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
+  "sha": "7853ba3c574b71aba0784e2a24ca8b20a499571c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-21 21:15 UTC",
-  "files_total": 2660,
-  "code_files": 2405,
-  "code_lines": 332988
+  "generated_at": "2026-12-22 00:57 UTC",
+  "files_total": 2661,
+  "code_files": 2406,
+  "code_lines": 333087
  },
  "version": "1.3.2",
- "facts_hash": "88f5969886511ca8",
+ "facts_hash": "60a5890fe508427f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1030,
+   ".tsx": 1031,
    ".ts": 825,
    ".sql": 460,
    ".mjs": 73,
@@ -30327,7 +30327,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 284
    },
    {
     "path": "",
@@ -30433,7 +30433,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 324
+    "deps_count": 328
    },
    {
     "path": "",
@@ -36850,7 +36850,7 @@
   {
    "module": "src/components",
    "files": 627,
-   "lines": 88034,
+   "lines": 88088,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38891,7 +38891,7 @@
   {
    "module": "src/pages",
    "files": 97,
-   "lines": 26626,
+   "lines": 26629,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -39173,8 +39173,8 @@
   },
   {
    "module": "src/test",
-   "files": 123,
-   "lines": 12340,
+   "files": 124,
+   "lines": 12382,
    "tables": [
     "jobs",
     "login_audit",
@@ -70199,6 +70199,10 @@
    },
    {
     "file": "src/components/logistics/CreateShipmentModal.test.tsx",
+    "name": "avisa o guarda de saida ao digitar e o descarte limpa o rascunho"
+   },
+   {
+    "file": "src/components/logistics/CreateShipmentModal.test.tsx",
     "name": "grava o que foi digitado e descarta o rascunho depois de enviar"
    },
    {
@@ -84536,6 +84540,14 @@
    {
     "file": "src/test/syncCadastrosExecucao.test.ts",
     "name": "nenhuma tela chama a raiz da erp-api esperando que algo execute"
+   },
+   {
+    "file": "src/test/tabelasComLegenda.test.tsx",
+    "name": "toda tabela do componente Table tem legenda acessivel (A.18.106)"
+   },
+   {
+    "file": "src/test/tabelasComLegenda.test.tsx",
+    "name": "nenhuma tabela fica sem caption"
    },
    {
     "file": "src/test/tamanhoDeFonte.test.tsx",
@@ -112611,7 +112623,7 @@
   },
   "src/components/logistics/CreateShipmentModal.test.tsx": {
    "path": "src/components/logistics/CreateShipmentModal.test.tsx",
-   "lines": 135,
+   "lines": 164,
    "is_test": true,
    "params": [
     {
@@ -112623,18 +112635,21 @@
     "Envio que falhou nao pode apagar o que o usuario digitou."
    ],
    "temporal": [
+    "await waitFor(() => expect(dirtySpy).toHaveBeenLastCalledWith(true, expect.any(Function)), { timeout: 2000 });",
+    "await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Jundiai - SP'), { timeout: 2000 });",
     "await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP'), { timeout: 2000 });"
    ],
    "tests": [
     "CreateShipmentModal (A.18.122 - rascunho do embarque)",
     "devolve o que estava sendo digitado quando o modal abre",
     "mantem o rascunho quando o envio falha",
+    "avisa o guarda de saida ao digitar e o descarte limpa o rascunho",
     "grava o que foi digitado e descarta o rascunho depois de enviar"
    ]
   },
   "src/components/logistics/CreateShipmentModal.tsx": {
    "path": "src/components/logistics/CreateShipmentModal.tsx",
-   "lines": 242,
+   "lines": 267,
    "exports": [
     "function CreateShipmentModal"
    ],
@@ -140045,7 +140060,7 @@
   },
   "src/pages/MachinesPage.tsx": {
    "path": "src/pages/MachinesPage.tsx",
-   "lines": 387,
+   "lines": 390,
    "exports": [
     "function MachinesPage"
    ],
@@ -143539,6 +143554,15 @@
     "bitrix24 chama o pull da propria edge",
     "o lado do ERP chama o snapshot de cadastros, nao a raiz da API",
     "nenhuma tela chama a raiz da erp-api esperando que algo execute"
+   ]
+  },
+  "src/test/tabelasComLegenda.test.tsx": {
+   "path": "src/test/tabelasComLegenda.test.tsx",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "toda tabela do componente Table tem legenda acessivel (A.18.106)",
+    "nenhuma tabela fica sem caption"
    ]
   },
   "src/test/tamanhoDeFonte.test.tsx": {
@@ -151206,10 +151230,59 @@
   }
  },
  "git": {
-  "sha": "bf31a49b11c8d7e31ebba74f8607a05abff43719",
+  "sha": "7853ba3c574b71aba0784e2a24ca8b20a499571c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7853ba3",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/abc/ABCJobCostsTable.tsx",
+     "src/components/dashboard/RecentJobsTable.tsx",
+     "src/components/jobs/ArchivedJobsTab.tsx",
+     "src/components/logistics/CreateShipmentModal.test.tsx",
+     "src/components/logistics/CreateShipmentModal.tsx",
+     "src/components/ml/MLPredictionAccuracyPanel.tsx",
+     "src/components/operators/SkillsMatrix.tsx",
+     "src/components/planning/pending-queue/PendingJobsView.tsx",
+     "src/components/settings/IPAllowlist.tsx",
+     "src/components/settings/PasswordResetRequests.tsx",
+     "src/components/settings/SettingsImportTab.tsx",
+     "src/components/settings/TechniqueManagement.tsx",
+     "src/components/traceability/LotComponentsTab.tsx",
+     "src/features/admin/components/audit/AuditDataImportPanel.tsx",
+     "src/features/admin/components/audit/AuditDataImportTab.tsx",
+     "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+     "src/features/admin/components/integrations/WebhookLogsPanel.tsx",
+     "src/features/admin/components/security/BlockedIPsPanel.tsx",
+     "src/features/admin/components/security/CspViolationsPanel.tsx",
+     "src/features/admin/components/security/GeoBlockingSettings.tsx",
+     "src/features/admin/components/security/LoginLockoutsPanel.tsx",
+     "src/features/admin/components/security/PermissionMatrix.tsx",
+     "src/features/admin/components/security/RateLimitSettings.tsx",
+     "src/features/admin/components/security/SecurityEventsLog.tsx",
+     "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
+     "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
+     "src/features/analytics/components/bi/losses/LossesTable.tsx",
+     "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx",
+     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
+     "src/features/maintenance/components/TPMExecutionHistory.tsx",
+     "src/features/maintenance/components/TPMNotificationLogs.tsx",
+     "src/features/maintenance/components/TPMNotificationQueue.tsx",
+     "src/features/maintenance/components/TPMScheduleList.tsx",
+     "src/features/packaging/components/PackagingChecklistItemsManager.tsx",
+     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
+     "src/features/packaging/components/PackagingThroughputTable.tsx",
+     "src/pages/MachinesPage.tsx",
+     "src/pages/SPCDashboard.tsx",
+     "src/test/tabelasComLegenda.test.tsx"
+    ]
+   },
    {
     "sha": "bf31a49",
     "date": "2026-12-21",
@@ -151562,28 +151635,24 @@
      "src/features/packaging/services/packagingService.selectDoJob.test.ts",
      "src/features/packaging/services/packagingService.ts"
     ]
-   },
-   {
-    "sha": "4eac68c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(relatorios): template pode ser compartilhado com a equipe (#916)",
-    "files": [
-     "src/components/reports/ReportSourcePanel.test.tsx",
-     "src/components/reports/ReportSourcePanel.tsx",
-     "src/pages/ReportBuilderPage.compartilhar.test.tsx",
-     "src/pages/ReportBuilderPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    7
+    8
    ],
    [
     "src/components/layout/MainLayout.tsx",
     3
+   ],
+   [
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    2
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationLogs.tsx",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -151602,59 +151671,51 @@
     2
    ],
    [
-    "src/pages/AlertsDashboard.tsx",
+    "src/components/abc/ABCJobCostsTable.tsx",
     1
    ],
    [
-    "src/pages/KanbanBoard.tsx",
+    "src/components/dashboard/RecentJobsTable.tsx",
     1
    ],
    [
-    "src/pages/PendingQueue.tsx",
+    "src/components/jobs/ArchivedJobsTab.tsx",
     1
    ],
    [
-    "src/components/calendar/CalendarSkeleton.tsx",
+    "src/components/logistics/CreateShipmentModal.test.tsx",
     1
    ],
    [
-    "src/components/ui/empty-state.tsx",
+    "src/components/logistics/CreateShipmentModal.tsx",
     1
    ],
    [
-    "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
+    "src/components/ml/MLPredictionAccuracyPanel.tsx",
     1
    ],
    [
-    "src/pages/BIDashboard.tsx",
+    "src/components/operators/SkillsMatrix.tsx",
     1
    ],
    [
-    "src/pages/DailyCalendar.tsx",
+    "src/components/planning/pending-queue/PendingJobsView.tsx",
     1
    ],
    [
-    "src/pages/MonthlyCalendar.tsx",
+    "src/components/settings/IPAllowlist.tsx",
     1
    ],
    [
-    "src/pages/WeeklyCalendar.tsx",
+    "src/components/settings/PasswordResetRequests.tsx",
     1
    ],
    [
-    "src/test/calendarioCarregando.test.tsx",
+    "src/components/settings/SettingsImportTab.tsx",
     1
    ],
    [
-    "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
-    1
-   ],
-   [
-    "src/components/ui/stepper.tsx",
-    1
-   ],
-   [
-    "src/pages/NewJobPage.steps.test.tsx",
+    "src/components/settings/TechniqueManagement.tsx",
     1
    ]
   ]
