@@ -93,6 +93,9 @@ verify_jwt = true
 [functions.daily-maintenance-summary]
 verify_jwt = true
 
+[functions.delete-user-account]
+verify_jwt = true
+
 [functions.erp-api]
 verify_jwt = true
 

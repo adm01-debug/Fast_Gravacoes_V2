@@ -1,6 +1,6 @@
 # Edge Functions — inventário de autenticação
 
-33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+42 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
 o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
 report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
@@ -45,6 +45,7 @@ Classificação:
 | cron-cleanup | cron | `requireCronSecret` |
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
+| delete-user-account | user+role (AAL2) | `_shared/auth.ts`: `authenticate` + `requireRole` + `decidirEliminacao` (só `admin`, `aal2`, não ser o próprio); chama `anonymize_user` com o JWT do gestor e, com service role, troca o e-mail de login por `anonimizado+<id>@anonimizado.lgpd.invalid`, zera `user_metadata` e bane a conta (A.17.42/LGPD.3) |
 | erp-api | user | `auth.getUser(token)` |
 | excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
