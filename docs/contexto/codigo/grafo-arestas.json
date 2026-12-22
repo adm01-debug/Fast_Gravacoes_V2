@@ -2150,6 +2150,7 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/textarea.tsx",
+   "src/contexts/ConfirmationContext.tsx",
    "src/features/jobs/hooks/useFirstPieceApproval.ts",
    "src/lib/file-validation.ts",
    "src/lib/imageCompression.ts",
@@ -2203,6 +2204,7 @@
    "src/components/ui/label.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/textarea.tsx",
+   "src/contexts/ConfirmationContext.tsx",
    "src/contexts/OfflineSyncContext.tsx",
    "src/features/auth/hooks/useRBAC.tsx",
    "src/features/jobs/hooks/useFirstPieceApproval.ts",
@@ -3392,6 +3394,11 @@
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/comandosDeVoz.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/contexts/ConfirmationContext.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
   "src/contexts/DirtyFormContext.tsx": [

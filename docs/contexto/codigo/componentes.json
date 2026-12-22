@@ -4454,9 +4454,10 @@
     "FirstPieceModal"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 228,
    "dominio": "components/operator",
    "hooks_locais": [
+    "useConfirmation",
     "usePrimeiraPeca",
     "useRegistrarPrimeiraPeca"
    ],
@@ -4545,9 +4546,10 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 624,
+   "linhas": 633,
    "dominio": "components/operator",
    "hooks_locais": [
+    "useConfirmation",
     "useOfflineSyncContext",
     "usePrimeiraPeca",
     "useRBAC"
@@ -6341,7 +6343,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 29,
+   "usado_por": 30,
    "orfao": false
   },
   {
@@ -6443,7 +6445,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 391,
+   "usado_por": 392,
    "orfao": false
   },
   {
@@ -7252,14 +7254,14 @@
     "ConfirmationProvider"
    ],
    "export_default": null,
-   "linhas": 57,
+   "linhas": 97,
    "dominio": "contexts",
    "hooks_locais": [
     "useConfirmation"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 8,
    "orfao": false
   },
   {

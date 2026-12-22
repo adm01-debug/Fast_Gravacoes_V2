@@ -6405,6 +6405,7 @@
     "useAuth",
     "useBusinessConfig",
     "useCallback",
+    "useConfirmation",
     "useContext",
     "useDecidirPrimeiraPeca",
     "useEffect",
@@ -6444,6 +6445,7 @@
     "useAlertLimits",
     "useAuth",
     "useBusinessConfig",
+    "useConfirmation",
     "useDecidirPrimeiraPeca",
     "useEnergy",
     "useFilaPrimeiraPeca",
@@ -6510,7 +6512,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 95,
+   "arquivos_puxados": 97,
    "diretos": {
     "tabelas": [
      "energy_alerts",

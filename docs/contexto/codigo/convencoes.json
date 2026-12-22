@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (644)",
+   "co-localizado (*.test) (646)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)",
    "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)",
    "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)",
    "fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)",
-   "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)",
-   "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)"
+   "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

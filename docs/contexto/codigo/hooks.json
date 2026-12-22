@@ -410,7 +410,7 @@
    "hooks_exportados": [
     "useConfirmation"
    ],
-   "linhas": 57,
+   "linhas": 97,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -422,16 +422,18 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/jobs/JobDetailsModal.tsx",
+    "src/components/operator/FirstPieceModal.tsx",
+    "src/components/operator/ProductionRegistrationModal.tsx",
     "src/components/settings/TechniqueManagement.tsx",
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
     "src/pages/EnergyDashboard.tsx",
     "src/pages/KanbanBoard.tsx",
     "src/providers/AppProviders.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/contexts/DirtyFormContext.tsx",

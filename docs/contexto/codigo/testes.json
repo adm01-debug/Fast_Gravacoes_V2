@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 691,
+ "total": 693,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 662
+  "unit": 664
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 644
+   "arquivos": 646
   },
   {
    "padrao": "outro",
@@ -1951,6 +1951,16 @@
     "src/constants/index.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/contexts/ConfirmationContext.render.test.tsx",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/contexts/ConfirmationContext.tsx"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -6225,9 +6235,10 @@
   {
    "arquivo": "src/test/remocaoDeArquivoNoStorage.test.tsx",
    "tipo": "unit",
-   "linhas": 176,
+   "linhas": 188,
    "testa": [
     "src/components/operator/ProductionRegistrationModal.tsx",
+    "src/contexts/ConfirmationContext.tsx",
     "src/hooks/useDocuments.ts"
    ],
    "casos": 5,
@@ -6285,6 +6296,14 @@
     "src/lib/sanitize.ts"
    ],
    "casos": 19,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/semWindowConfirm.test.ts",
+   "tipo": "unit",
+   "linhas": 38,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -7228,6 +7247,7 @@
   "src/components/ui/tooltip.tsx": 4,
   "src/constants/biConstants.ts": 1,
   "src/constants/index.ts": 3,
+  "src/contexts/ConfirmationContext.tsx": 2,
   "src/contexts/DirtyFormContext.tsx": 1,
   "src/contexts/FeatureFlagsContext.tsx": 1,
   "src/contexts/NotificationsContext.tsx": 1,
@@ -7650,7 +7670,6 @@
    "src/components/ui/form.tsx",
    "src/components/voice/VoiceCommands.tsx",
    "src/contexts/BreadcrumbContext.tsx",
-   "src/contexts/ConfirmationContext.tsx",
    "src/contexts/OfflineSyncContext.tsx",
    "src/contexts/PermissionsContext.tsx",
    "src/contexts/TransitionConfigContext.tsx",

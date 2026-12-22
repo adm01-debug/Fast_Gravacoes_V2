@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
+  "commit": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
   "branch": "main",
-  "data_commit": "2026-12-22T16:37:57Z",
+  "data_commit": "2026-12-22T17:42:11Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4a29bff",
+    "data": "2026-12-22",
+    "assunto": "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)"
+   },
    {
     "sha": "f5d8d05",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "3056d79",
     "data": "2026-12-17",
     "assunto": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)"
-   },
-   {
-    "sha": "ddf87e9",
-    "data": "2026-12-17",
-    "assunto": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 547,
+  "arquivos_mudados_7d": 550,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -204,7 +204,7 @@
    },
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "deno.lock",
@@ -271,6 +271,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 7
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/check-login-lockout/index.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2670,
-  "arquivos_codigo": 1951,
-  "linhas_codigo": 301383,
+  "arquivos_total": 2672,
+  "arquivos_codigo": 1953,
+  "linhas_codigo": 301552,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 691,
+  "testes": 693,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -493,15 +493,15 @@
   },
   "src/components": {
    "arquivos": 628,
-   "linhas": 88139
+   "linhas": 88157
   },
   "src/constants": {
    "arquivos": 5,
    "linhas": 339
   },
   "src/contexts": {
-   "arquivos": 17,
-   "linhas": 1624
+   "arquivos": 18,
+   "linhas": 1725
   },
   "src/features": {
    "arquivos": 571,
@@ -544,8 +544,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 126,
-   "linhas": 12395
+   "arquivos": 127,
+   "linhas": 12445
   },
   "src/types": {
    "arquivos": 2,
@@ -675,7 +675,7 @@
   },
   {
    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-   "linhas": 624
+   "linhas": 633
   }
  ],
  "qualidade": {

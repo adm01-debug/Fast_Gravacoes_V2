@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
+  "sha": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 16:52 UTC",
-  "files_total": 2670,
-  "code_files": 2415,
-  "code_lines": 333580
+  "generated_at": "2026-12-22 18:10 UTC",
+  "files_total": 2672,
+  "code_files": 2417,
+  "code_lines": 333749
  },
  "version": "1.3.2",
- "facts_hash": "eec565ca6e61d329",
+ "facts_hash": "a723f6fe6230fdd1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1036,
-   ".ts": 829,
+   ".tsx": 1037,
+   ".ts": 830,
    ".sql": 460,
    ".mjs": 73,
    ".py": 13,
@@ -29629,7 +29629,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 339
+    "deps_count": 340
    },
    {
     "path": "",
@@ -29828,7 +29828,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 216
+    "deps_count": 217
    },
    {
     "path": "",
@@ -36862,7 +36862,7 @@
   {
    "module": "src/components",
    "files": 628,
-   "lines": 88139,
+   "lines": 88157,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37098,8 +37098,8 @@
   },
   {
    "module": "src/contexts",
-   "files": 17,
-   "lines": 1624,
+   "files": 18,
+   "lines": 1725,
    "tables": [
     "feature_flags"
    ],
@@ -37141,6 +37141,7 @@
    ],
    "file_list": [
     "src/contexts/BreadcrumbContext.tsx",
+    "src/contexts/ConfirmationContext.render.test.tsx",
     "src/contexts/ConfirmationContext.tsx",
     "src/contexts/DirtyFormContext.salvarESair.test.tsx",
     "src/contexts/DirtyFormContext.tsx",
@@ -39189,8 +39190,8 @@
   },
   {
    "module": "src/test",
-   "files": 127,
-   "lines": 12408,
+   "files": 128,
+   "lines": 12458,
    "tables": [
     "jobs",
     "login_audit",
@@ -72076,6 +72077,18 @@
     "name": "o banco conta como ocupante exatamente o mesmo conjunto do aplicativo"
    },
    {
+    "file": "src/contexts/ConfirmationContext.render.test.tsx",
+    "name": "ConfirmationContext"
+   },
+   {
+    "file": "src/contexts/ConfirmationContext.render.test.tsx",
+    "name": "desenha o diálogo e resolve a Promise ao confirmar"
+   },
+   {
+    "file": "src/contexts/ConfirmationContext.render.test.tsx",
+    "name": "resolve false ao cancelar"
+   },
+   {
     "file": "src/contexts/DirtyFormContext.salvarESair.test.tsx",
     "name": "guarda de formulário sujo — Salvar e sair (A.18.129)"
    },
@@ -84546,6 +84559,14 @@
    {
     "file": "src/test/sanitize.test.ts",
     "name": "strips tags, escapes HTML, removes control chars"
+   },
+   {
+    "file": "src/test/semWindowConfirm.test.ts",
+    "name": "dialogos de confirmacao (A.18.41)"
+   },
+   {
+    "file": "src/test/semWindowConfirm.test.ts",
+    "name": "nenhum componente usa window.confirm"
    },
    {
     "file": "src/test/simulationAggregation.test.ts",
@@ -113884,7 +113905,7 @@
   },
   "src/components/operator/FirstPieceModal.tsx": {
    "path": "src/components/operator/FirstPieceModal.tsx",
-   "lines": 219,
+   "lines": 228,
    "exports": [
     "function FirstPieceModal"
    ],
@@ -113985,7 +114006,7 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 624,
+   "lines": 633,
    "exports": [
     "function ProductionRegistrationModal"
    ],
@@ -118168,9 +118189,19 @@
     "useBreadcrumbLabel"
    ]
   },
+  "src/contexts/ConfirmationContext.render.test.tsx": {
+   "path": "src/contexts/ConfirmationContext.render.test.tsx",
+   "lines": 61,
+   "is_test": true,
+   "tests": [
+    "ConfirmationContext",
+    "desenha o diálogo e resolve a Promise ao confirmar",
+    "resolve false ao cancelar"
+   ]
+  },
   "src/contexts/ConfirmationContext.tsx": {
    "path": "src/contexts/ConfirmationContext.tsx",
-   "lines": 57,
+   "lines": 97,
    "exports": [
     "function ConfirmationProvider",
     "function useConfirmation"
@@ -143513,7 +143544,7 @@
   },
   "src/test/remocaoDeArquivoNoStorage.test.tsx": {
    "path": "src/test/remocaoDeArquivoNoStorage.test.tsx",
-   "lines": 176,
+   "lines": 188,
    "is_test": true,
    "tests": [
     "remocao de arquivo do Storage (foto e documento)",
@@ -143642,6 +143673,15 @@
     "removes control characters but keeps newlines and tabs",
     "sanitizeInput (full pipeline)",
     "strips tags, escapes HTML, removes control chars"
+   ]
+  },
+  "src/test/semWindowConfirm.test.ts": {
+   "path": "src/test/semWindowConfirm.test.ts",
+   "lines": 38,
+   "is_test": true,
+   "tests": [
+    "dialogos de confirmacao (A.18.41)",
+    "nenhum componente usa window.confirm"
    ]
   },
   "src/test/setup.ts": {
@@ -151466,10 +151506,25 @@
   }
  },
  "git": {
-  "sha": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
+  "sha": "4a29bffe7588d6f97589f5bc64e82d92ed1d2a27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4a29bff",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/operator/FirstPieceModal.tsx",
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/contexts/ConfirmationContext.render.test.tsx",
+     "src/contexts/ConfirmationContext.tsx",
+     "src/test/remocaoDeArquivoNoStorage.test.tsx",
+     "src/test/semWindowConfirm.test.ts"
+    ]
+   },
    {
     "sha": "f5d8d05",
     "date": "2026-12-22",
@@ -151962,31 +152017,12 @@
      "src/features/packaging/hooks/usePackagingTask.test.ts",
      "src/features/packaging/hooks/usePackagingTask.ts"
     ]
-   },
-   {
-    "sha": "bd2ffc8",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)",
-    "files": [
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-     "src/hooks/useManutencaoAutonoma.ts",
-     "src/lib/manutencaoAutonoma.test.ts",
-     "src/lib/manutencaoAutonoma.ts",
-     "src/pages/ManutencaoAutonomaPage.test.tsx",
-     "src/pages/ManutencaoAutonomaPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    12
+    13
    ],
    [
     "src/components/layout/MainLayout.tsx",
@@ -152045,23 +152081,23 @@
     2
    ],
    [
-    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-    2
-   ],
-   [
     "docs/operacoes/RUNBOOK.md",
     2
    ],
    [
-    "src/components/abc/ABCCatalogManagerDialog.tsx",
+    "src/components/operator/FirstPieceModal.tsx",
     1
    ],
    [
-    "src/components/abc/ABCCostPoolsCard.tsx",
+    "src/components/operator/ProductionRegistrationModal.tsx",
     1
    ],
    [
-    "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+    "src/contexts/ConfirmationContext.render.test.tsx",
+    1
+   ],
+   [
+    "src/contexts/ConfirmationContext.tsx",
     1
    ]
   ]
