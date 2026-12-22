@@ -23,6 +23,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PASTA_FUNCTIONS = join('supabase', 'functions');
 const OPENAPI = join('docs', 'operacoes', 'openapi-edge-functions.yaml');
 const REGISTRY = join('supabase', 'functions', 'REGISTRY.md');
+const BASELINE_SEM_TESTE = join('scripts', 'ci', 'edge-functions-sem-teste.json');
 
 const REGEX_PATH = /^\s{2}\/functions\/v1\/([A-Za-z0-9_-]+):\s*$/;
 const REGEX_LINHA_TABELA = /^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/;
@@ -68,6 +69,23 @@ export function functionsSemGuardaServe(raiz = RAIZ) {
     }
     const sobeServidor = /^\s*(?:await\s+)?(?:Deno\.serve|serve)\s*\(/m.test(texto);
     return sobeServidor && !texto.includes('import.meta.main');
+  });
+}
+
+/**
+ * Functions sem nenhum `*.test.ts` na propria pasta. O baseline
+ * (`scripts/ci/edge-functions-sem-teste.json`) congela a divida que ja existia:
+ * function nova fora dele sem teste reprova o CI, e function que ganhou teste
+ * precisa sair do baseline (o arquivo so encolhe).
+ */
+export function functionsSemTeste(raiz = RAIZ) {
+  const base = join(raiz, PASTA_FUNCTIONS);
+  return funcoesDoRepo(raiz).filter((nome) => {
+    try {
+      return !readdirSync(join(base, nome)).some((arquivo) => arquivo.endsWith('.test.ts'));
+    } catch {
+      return true;
+    }
   });
 }
 
@@ -131,8 +149,29 @@ export function conferir({
   registry,
   comTesteQueImporta = [],
   semGuardaServe = [],
+  semTeste = [],
+  baselineSemTeste = [],
 }) {
   const problemas = [];
+
+  for (const nome of semTeste) {
+    if (!baselineSemTeste.includes(nome)) {
+      problemas.push(
+        `${nome}: function sem nenhum *.test.ts em ${PASTA_FUNCTIONS}/${nome}/. Escreva o teste (padrao: index.test.ts importando o handler) ou, se for divida antiga, registre no baseline ${BASELINE_SEM_TESTE} com justificativa na PR.`,
+      );
+    }
+  }
+  for (const nome of baselineSemTeste) {
+    if (!funcoes.includes(nome)) {
+      problemas.push(
+        `${BASELINE_SEM_TESTE}: lista "${nome}", que nao existe mais em ${PASTA_FUNCTIONS}/. Remova a entrada.`,
+      );
+    } else if (!semTeste.includes(nome)) {
+      problemas.push(
+        `${BASELINE_SEM_TESTE}: "${nome}" agora tem teste. Remova a entrada para o baseline so encolher.`,
+      );
+    }
+  }
 
   for (const nome of faltando(funcoes, openapi)) {
     problemas.push(
@@ -170,13 +209,25 @@ export function verificar(raiz = RAIZ) {
   const registry = funcoesDoRegistry(readFileSync(join(raiz, REGISTRY), 'utf8'));
   const comTesteQueImporta = functionsComTesteQueImportaIndex(raiz);
   const semGuardaServe = functionsSemGuardaServe(raiz);
+  const semTeste = functionsSemTeste(raiz);
+  const baselineSemTeste = JSON.parse(readFileSync(join(raiz, BASELINE_SEM_TESTE), 'utf8'));
   return {
     funcoes,
     openapi,
     registry,
     comTesteQueImporta,
     semGuardaServe,
-    problemas: conferir({ funcoes, openapi, registry, comTesteQueImporta, semGuardaServe }),
+    semTeste,
+    baselineSemTeste,
+    problemas: conferir({
+      funcoes,
+      openapi,
+      registry,
+      comTesteQueImporta,
+      semGuardaServe,
+      semTeste,
+      baselineSemTeste,
+    }),
   };
 }
 

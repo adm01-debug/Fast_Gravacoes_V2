@@ -6,6 +6,7 @@ import {
   funcoesDoRegistry,
   functionsComTesteQueImportaIndex,
   functionsSemGuardaServe,
+  functionsSemTeste,
   verificar,
 } from './check-edge-functions-contract.mjs';
 
@@ -99,5 +100,48 @@ describe('guarda import.meta.main nos testes de edge function (A.22b.39)', () =>
     const testadas = functionsComTesteQueImportaIndex();
     assert.ok(testadas.includes('send-loss-risk-alert'));
     assert.ok(testadas.includes('check-login-lockout'));
+  });
+});
+
+describe('gate de cobertura: function nova exige teste (A.22b.39)', () => {
+  it('reprova function nova sem teste que nao esta no baseline', () => {
+    const problemas = conferir({
+      funcoes: ['create-operator', 'nova-sem-teste'],
+      openapi: ['create-operator', 'nova-sem-teste'],
+      registry: ['create-operator', 'nova-sem-teste'],
+      semTeste: ['create-operator', 'nova-sem-teste'],
+      baselineSemTeste: ['create-operator'],
+    });
+    assert.equal(problemas.length, 1);
+    assert.match(problemas[0], /nova-sem-teste.*sem nenhum \*\.test\.ts/);
+  });
+
+  it('aceita function sem teste que esta no baseline congelado', () => {
+    const problemas = conferir({
+      funcoes: ['create-operator', 'legado'],
+      openapi: ['create-operator', 'legado'],
+      registry: ['create-operator', 'legado'],
+      semTeste: ['legado'],
+      baselineSemTeste: ['legado'],
+    });
+    assert.deepEqual(problemas, []);
+  });
+
+  it('cobra a saida do baseline quando a function ganha teste', () => {
+    const problemas = conferir({
+      funcoes: ['create-operator', 'legado'],
+      openapi: ['create-operator', 'legado'],
+      registry: ['create-operator', 'legado'],
+      semTeste: [],
+      baselineSemTeste: ['legado'],
+    });
+    assert.equal(problemas.length, 1);
+    assert.match(problemas[0], /legado.*agora tem teste/);
+  });
+
+  it('o baseline do repositorio bate com a realidade e so tem divida antiga', () => {
+    const { semTeste, baselineSemTeste } = verificar();
+    assert.deepEqual([...baselineSemTeste].sort(), [...semTeste].sort());
+    assert.ok(semTeste.length < 30, `baseline grande demais: ${semTeste.length}`);
   });
 });
