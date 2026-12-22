@@ -118,7 +118,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
             <Separator />
 
             <div className="space-y-2">
-              <h3 className="font-medium text-sm">Versões anteriores</h4>
+              <h3 className="font-medium text-sm">Versões anteriores</h3>
 
               {versionsQuery.isLoading ? (
                 <div className="text-center py-6 text-muted-foreground text-sm">
@@ -180,7 +180,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
               <>
                 <Separator />
                 <div className="space-y-3">
-                  <h3 className="font-medium text-sm">Enviar nova versão</h4>
+                  <h3 className="font-medium text-sm">Enviar nova versão</h3>
                   <div className="space-y-2">
                     <Label htmlFor="document-version-file">Arquivo</Label>
                     <Input

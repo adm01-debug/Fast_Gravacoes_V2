@@ -255,7 +255,7 @@ const TechnicalKnowledgeBase = () => {
                   <Lightbulb className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground/30 mx-auto mb-4" />
                   <h2 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                     Escolha uma ficha na lista para visualizar
                   </p>

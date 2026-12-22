@@ -312,7 +312,7 @@ export default function MLPredictionsDashboard() {
                   <h2 className="font-medium mb-3 flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
                     Sobre o Modelo
-                  </h3>
+                  </h2>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>O modelo analisa:</p>
                     <ul className="list-disc list-inside space-y-1">

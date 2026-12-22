@@ -166,11 +166,11 @@ export function TypographySection() {
                     <p className="text-xs text-muted-foreground">text-2xl font-semibold</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/50 space-y-1">
-                    <h3 className="text-xl font-medium">Heading 4 - Card Title</h3>
+                    <h4 className="text-xl font-medium">Heading 4 - Card Title</h4>
                     <p className="text-xs text-muted-foreground">text-xl font-medium</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/50 space-y-1">
-                    <h4 className="text-lg font-medium">Heading 5 - Item Title</h4>
+                    <h5 className="text-lg font-medium">Heading 5 - Item Title</h5>
                     <p className="text-xs text-muted-foreground">text-lg font-medium</p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/50 space-y-1">
@@ -304,7 +304,7 @@ export function TypographySection() {
 
                   {/* Code Examples */}
                   <div className="space-y-3 pt-4 border-t border-border">
-                    <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+                    <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <CodeBlock
                         code={'<code className="px-1.5 py-0.5 rounded bg-muted text-primary text-sm font-mono">\n  .classe-exemplo\n</code>'}
