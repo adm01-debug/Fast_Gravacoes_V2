@@ -206,7 +206,8 @@ const Index = () => {
   const navigate = useNavigate();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= — link compartilhado abre nela.
+  const [activeTab, setActiveTab] = useTabParam<string>('overview', ABAS_INDEX);
 
   return (
     <MainLayout>
