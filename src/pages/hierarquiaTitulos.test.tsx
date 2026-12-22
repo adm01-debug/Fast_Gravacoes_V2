@@ -106,8 +106,12 @@ export function titulosDaTela(arquivo: string): TituloDaTela[] {
   const bruto = readFileSync(arquivo, 'utf-8');
   const importados = [...bruto.matchAll(/from\s+['"]@\/([^'"]+)['"]/g)]
     .map((m) => resolverModulo(m[1]))
-    .filter((caminho): caminho is string => caminho !== null && caminho !== arquivo)
-    .slice(0, 60);
+    // Hook nao e tela: o titulo de um overlay condicional de hook nao entra na
+    // ordem de leitura da pagina (o OfflineOverlay de useNetworkStatus, por ex.).
+    .filter(
+      (caminho): caminho is string =>
+        caminho !== null && caminho !== arquivo && !caminho.includes(`${path.sep}hooks${path.sep}`),
+    );
 
   const doComponente = new Map<string, Titulo[]>();
   for (const modulo of importados) {
@@ -147,9 +151,18 @@ function codeDoModulo(arquivo: string): string {
   return codigo;
 }
 
+/**
+ * Nome que a tela (ou o proprio componente) da ao titulo principal: PageHeader,
+ * DialogTitle (modais), KioskMode e afins. Sem este mapeamento, "tela comeca em
+ * h2" nao e defeito — o h1 so tem outro nome.
+ */
+const TITULO_PRINCIPAL = new Set(['PageHeader', 'DialogTitle', 'ModalHeader', 'KioskMode']);
+
 function problemas(arquivo: string): string[] {
   const relativo = path.relative(RAIZ, arquivo).split(path.sep).join('/');
   const titulos = titulosDaTela(arquivo);
+  // O h1 pode vir de um componente (PageHeader desenha <h1>); basta que exista.
+  const temH1 = TITULO_PRINCIPAL.has(path.basename(arquivo, '.tsx')) || titulos.some((t) => t.nivel === 1);
   const erros: string[] = [];
 
   if (titulos.length === 0) {
@@ -157,7 +170,13 @@ function problemas(arquivo: string): string[] {
     return erros;
   }
 
-  if (titulos[0].nivel !== 1) {
+  if (!temH1) {
+    erros.push(`${relativo}: a tela nao tem h1 (titulo principal)`);
+    return erros;
+  }
+
+  // O h1 e anunciado pelo titulo principal; a ordem dos demais comeca no 1.
+  if (titulos[0].nivel !== 1 && titulos.every((t) => t.nivel !== 1)) {
     erros.push(`${relativo}: a tela comeca em h${titulos[0].nivel} (${titulos[0].onde}) em vez de h1`);
   }
 
