@@ -37,9 +37,14 @@ e **Sentry** (telemetria/erros, quando `VITE_SENTRY_DSN` está configurado).
   #165) corta todos os vínculos (`user_roles.is_active = false`; sem papel ativo
   nenhuma policy libera nada). "Anonimizar dados pessoais" (`anonymize_user`,
   A.17.42, só admin + MFA, confirmação escrita) troca nome/telefone/foto de
-  `profiles` por marcador neutro e também corta o acesso. A conta em `auth.users`
-  (e-mail de login) NÃO é apagada por essas funções — a remoção definitiva é feita
-  no painel de Auth do Supabase (a API de Auth exige a service_role). `update-operator`
+  `profiles` por marcador neutro e também corta o acesso. A conta em `auth.users` (e-mail de login) também é neutralizada: a edge
+  function `delete-user-account` (service role no servidor, A.17.42/LGPD.3)
+  chama `anonymize_user` com o JWT do gestor e depois troca o e-mail de login
+  por `anonimizado+<id>@anonimizado.lgpd.invalid`, substitui `user_metadata`
+  por marcador neutro e bane a conta por 100 anos. A linha de Auth NÃO é
+  apagada porque `jobs`/`production_lots`/`audit_log` referenciam o id com
+  `ON DELETE CASCADE` — apagar levaria o histórico de produção junto (art. 16).
+  Com e-mail neutro + banimento o titular não entra mais e não é identificado. `update-operator`
   NÃO revoga acesso, só edita nome/telefone.
   NÃO apagar `jobs`/`production_lots` — rastreabilidade de produto é
   obrigação legal e sobreleva a eliminação (art. 16, LGPD).
