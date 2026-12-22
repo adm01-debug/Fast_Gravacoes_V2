@@ -10,7 +10,15 @@
 -- `operator` continua sem acesso.
 --
 -- Idempotente e sem DROP desnecessario: a policy existente passa a incluir o
--- coordenador na primeira execucao; nas seguintes o CREATE POLICY e pulado.
+-- coordenador e continua valendo nas execucoes seguintes; se ela nao existir
+-- (banco fora da linha do tempo), a policy nova e criada.
+--
+-- A expressao usa `app_private.has_role` com cast explicito porque
+-- 20260620000001_optimize_rls_select_auth_uid.sql:829 deixou a policy com
+-- `public.has_role(..., 'admin'|'manager')` sem qualificar o enum, e
+-- 20261127120000_isolate_public_has_role.sql revogou public.has_role de
+-- authenticated: sem este ALTER, o coordenador (e qualquer usuario do painel)
+-- depende de uma funcao que o papel authenticated nao pode executar.
 
 DO $$
 BEGIN
@@ -23,9 +31,9 @@ BEGIN
   ) THEN
     ALTER POLICY "Admins can view all alerts" ON public.kpi_alerts
       USING (
-        public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
-        OR public.has_role((SELECT auth.uid()), 'manager'::public.app_role)
-        OR public.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
+        app_private.has_role((SELECT auth.uid()), 'admin'::public.app_role)
+        OR app_private.has_role((SELECT auth.uid()), 'manager'::public.app_role)
+        OR app_private.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
       );
   END IF;
 END
@@ -45,9 +53,9 @@ BEGIN
     FOR SELECT
     TO authenticated
     USING (
-      public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
-      OR public.has_role((SELECT auth.uid()), 'manager'::public.app_role)
-      OR public.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
+      app_private.has_role((SELECT auth.uid()), 'admin'::public.app_role)
+      OR app_private.has_role((SELECT auth.uid()), 'manager'::public.app_role)
+      OR app_private.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
     );
   END IF;
 END
