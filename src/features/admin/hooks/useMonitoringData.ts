@@ -25,9 +25,10 @@ export interface MonitoringSnapshot {
   timeline: Array<{ hour: string; errors: number; slow: number; rls: number }>;
 }
 
-export function useMonitoringData(windowKey: MonitoringWindow) {
+export function useMonitoringData(windowKey: MonitoringWindow, enabled = true) {
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
+    enabled,
     refetchInterval: 30_000,
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();

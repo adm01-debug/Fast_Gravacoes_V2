@@ -61,9 +61,10 @@ export function percentile(values: number[], p: number): number | null {
 
 
 
-export function useCronHealthHistory(days = 7) {
+export function useCronHealthHistory(days = 7, enabled = true) {
   return useQuery<CronHealthTrend[]>({
     queryKey: ["cron-health-history", days],
+    enabled,
     refetchInterval: 300_000,
     retry: false,
     queryFn: async () => {

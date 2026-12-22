@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVirtualRows } from "@/hooks/useVirtualRows";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import { TableScroll } from "@/components/ui/table-scroll";
 import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -89,7 +90,9 @@ export default function SystemMonitoringPage() {
   const [thresholds, setThresholds] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
+  const documentVisible = useDocumentVisible();
+  // A.19.17: aba em segundo plano nao consulta o banco.
+  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey, documentVisible);
 
   // Etapa 154 (A.19.41): cada aba lista centenas de eventos da janela; so as
   // linhas visiveis viram DOM.
