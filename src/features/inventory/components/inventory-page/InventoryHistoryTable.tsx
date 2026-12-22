@@ -27,6 +27,9 @@ export function InventoryHistoryTable() {
   const { user } = useAuth();
   const { hasPermission } = useRBAC();
   const podeDesfazer = hasPermission('inventory:delete');
+  // A.5.6: o trigger de rollback so devolve o saldo para IN/OUT; ADJUST e
+  // recusado pelo banco e TRANSFER nao volta o item ao local antigo. Nesses
+  // dois casos o botao prometia uma restauracao que nao acontece.
 
   const filteredMovements = useMemo(() => {
     if (!movements) return [];
@@ -196,7 +199,7 @@ export function InventoryHistoryTable() {
                   {m.profiles?.full_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  {podeDesfazer && m.user_id === user?.id && (
+                  {podeDesfazer && m.user_id === user?.id && (m.type === 'IN' || m.type === 'OUT') && (
                     <Button
                       variant="ghost"
                       size="icon"
