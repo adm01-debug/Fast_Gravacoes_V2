@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
+  "sha": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 07:38 UTC",
-  "files_total": 2665,
-  "code_files": 2410,
-  "code_lines": 333346
+  "generated_at": "2026-12-22 07:53 UTC",
+  "files_total": 2667,
+  "code_files": 2412,
+  "code_lines": 333445
  },
  "version": "1.3.2",
- "facts_hash": "d2b25a73cd4cca6c",
+ "facts_hash": "67cbd6e31605852c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1035,
-   ".ts": 825,
+   ".ts": 827,
    ".sql": 460,
    ".mjs": 73,
    ".py": 13,
@@ -34125,7 +34125,10 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
-     "query_telemetry"
+     "query_telemetry",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "user_roles"
     ],
     "env": [
      "SUPABASE_ANON_KEY",
@@ -39378,8 +39381,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 110,
-   "lines": 20478,
+   "files": 112,
+   "lines": 20577,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39472,9 +39475,9 @@
     "validate_contract.ts: testBridge",
     "index.ts: auditDegradation",
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
+    "acesso.ts: DecisaoDeAcesso, decidirAcessoPorVinculo, TELEMETRIA_MAX_POR_JANELA, TELEMETRIA_JANELA_SEGUNDOS",
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
-    "index.ts: requestIdDoAlerta",
-    "index.ts: HandlerDeps, normalizarMensagens, handler"
+    "index.ts: requestIdDoAlerta"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -41624,6 +41627,7 @@
      "supabase/functions/cron-alert-email/index.ts",
      "supabase/functions/erp-api/index.ts",
      "supabase/functions/metrics-collector/index.ts",
+     "supabase/functions/query-telemetry/index.ts",
      "supabase/functions/send-email-report/index.ts",
      "supabase/functions/send-push-notification/index.ts",
      "supabase/functions/update-operator/index.ts"
@@ -58055,6 +58059,16 @@
     "file": "supabase/functions/ml-predictions/index.ts",
     "name": "MAX_BATCH_SIZE",
     "value": "10"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/acesso.ts",
+    "name": "TELEMETRIA_MAX_POR_JANELA",
+    "value": "60"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/acesso.ts",
+    "name": "TELEMETRIA_JANELA_SEGUNDOS",
+    "value": "60"
    },
    {
     "file": "supabase/functions/send-email-report/index.ts",
@@ -86332,6 +86346,22 @@
     "name": "severidade usa o vocabulario que a tela de seguranca renderiza"
    },
    {
+    "file": "supabase/functions/query-telemetry/index.test.ts",
+    "name": "decidirAcessoPorVinculo: usuario com vinculo ativo escreve"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/index.test.ts",
+    "name": "decidirAcessoPorVinculo: usuario sem nenhum vinculo ativo recebe 403"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/index.test.ts",
+    "name": "decidirAcessoPorVinculo: falha de leitura nega com 503 em vez de liberar"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/index.test.ts",
+    "name": "limite de volume da telemetria e 60 linhas por minuto por usuario"
+   },
+   {
     "file": "supabase/functions/send-email-report/index.test.ts",
     "name": "normalizarRelatorio: usa os totais somados pelo banco, nao o tamanho da lista lida"
    },
@@ -95705,6 +95735,10 @@
    {
     "file": "supabase/functions/ml-predictions/index.ts",
     "limit": "500"
+   },
+   {
+    "file": "supabase/functions/query-telemetry/index.ts",
+    "limit": "1"
    },
    {
     "file": "supabase/functions/send-email-report/index.ts",
@@ -147474,19 +147508,66 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/query-telemetry/acesso.ts": {
+   "path": "supabase/functions/query-telemetry/acesso.ts",
+   "lines": 30,
+   "exports": [
+    "type DecisaoDeAcesso",
+    "function decidirAcessoPorVinculo",
+    "const TELEMETRIA_MAX_POR_JANELA",
+    "const TELEMETRIA_JANELA_SEGUNDOS"
+   ],
+   "params": [
+    {
+     "name": "TELEMETRIA_MAX_POR_JANELA",
+     "value": "60"
+    },
+    {
+     "name": "TELEMETRIA_JANELA_SEGUNDOS",
+     "value": "60"
+    }
+   ],
+   "doc": "A.20.40: regras de acesso da escritora de telemetria, em modulo separado porque importar `index.ts` sobe o `serve()`."
+  },
+  "supabase/functions/query-telemetry/index.test.ts": {
+   "path": "supabase/functions/query-telemetry/index.test.ts",
+   "lines": 32,
+   "is_test": true,
+   "doc": "Nome `index.test.ts` porque o CI roda `supabase/functions/*/index.test.ts` (ci.yml, passo \"Run Edge Function contract tests\"). Importar `index.ts` subiria o `serve()`, entao o alvo e o modulo de acesso. `node:assert` em vez do std remoto: nao acrescenta dependencia ao deno.lock.",
+   "tests": [
+    "decidirAcessoPorVinculo: usuario com vinculo ativo escreve",
+    "decidirAcessoPorVinculo: usuario sem nenhum vinculo ativo recebe 403",
+    "decidirAcessoPorVinculo: falha de leitura nega com 503 em vez de liberar",
+    "limite de volume da telemetria e 60 linhas por minuto por usuario"
+   ]
+  },
   "supabase/functions/query-telemetry/index.ts": {
    "path": "supabase/functions/query-telemetry/index.ts",
-   "lines": 65,
+   "lines": 102,
    "tables": [
+    {
+     "table": "user_roles",
+     "op": "select"
+    },
     {
      "table": "query_telemetry",
      "op": "insert"
     }
    ],
+   "table_cols": {
+    "user_roles": [
+     "id",
+     "is_active",
+     "user_id"
+    ]
+   },
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "pagination": [
+    "1"
    ],
    "uses_service_role": true
   },
@@ -151303,10 +151384,21 @@
   }
  },
  "git": {
-  "sha": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
+  "sha": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3c2dcab",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)",
+    "files": [
+     "supabase/functions/query-telemetry/acesso.ts",
+     "supabase/functions/query-telemetry/index.test.ts",
+     "supabase/functions/query-telemetry/index.ts"
+    ]
+   },
    {
     "sha": "d8f33d6",
     "date": "2026-12-22",
@@ -151795,15 +151887,6 @@
      "src/features/admin/components/audit/TechnicalSheetAuditSection.tsx",
      "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
     ]
-   },
-   {
-    "sha": "3dce62d",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs(auditorias): corrige a causa do painel de telemetria vazio (#936)",
-    "files": [
-     "docs/auditorias/2026-12-17-orfaos-em-src.md"
-    ]
    }
   ],
   "hot_files": [
@@ -151856,6 +151939,18 @@
     2
    ],
    [
+    "supabase/functions/query-telemetry/acesso.ts",
+    1
+   ],
+   [
+    "supabase/functions/query-telemetry/index.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/query-telemetry/index.ts",
+    1
+   ],
+   [
     "src/components/abc/ABCActivitiesCard.tsx",
     1
    ],
@@ -151873,18 +151968,6 @@
    ],
    [
     "src/components/dashboard/AlertScheduleModal.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/EfficiencyAlertHistoryWidget.tsx",
-    1
-   ],
-   [
-    "src/components/design-system/sections/BadgesSection.tsx",
-    1
-   ],
-   [
-    "src/components/design-system/sections/ButtonsSection.tsx",
     1
    ]
   ]

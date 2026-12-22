@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 688,
+ "total": 689,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 659
+  "unit": 660
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 641
+   "arquivos": 642
   },
   {
    "padrao": "outro",
@@ -6746,6 +6746,16 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/query-telemetry/index.test.ts",
+   "tipo": "unit",
+   "linhas": 32,
+   "testa": [
+    "supabase/functions/query-telemetry/acesso.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/send-email-report/index.test.ts",
    "tipo": "unit",
    "linhas": 169,
@@ -7575,6 +7585,7 @@
   "supabase/functions/external-db-bridge/validate_contract.ts": 1,
   "supabase/functions/health-monitor/index.ts": 1,
   "supabase/functions/health-monitor/persistencia.ts": 1,
+  "supabase/functions/query-telemetry/acesso.ts": 1,
   "supabase/functions/send-email-report/relatorio.ts": 1,
   "supabase/functions/send-loss-risk-alert/index.ts": 1,
   "supabase/functions/technical-assistant/index.ts": 1,
@@ -7747,7 +7758,6 @@
    "ml-predictions",
    "new-device-alert",
    "pdf-generator",
-   "query-telemetry",
    "security-alert",
    "send-push-notification",
    "send-tpm-email",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d8f33d602e07daa31153511e4f13e4bebf3aa8e0",
+  "commit": "3c2dcab933a9f5906ae52e7035b9ff17f6695bfa",
   "branch": "main",
-  "data_commit": "2026-12-22T07:14:35Z",
+  "data_commit": "2026-12-22T07:46:03Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3c2dcab",
+    "data": "2026-12-22",
+    "assunto": "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)"
+   },
    {
     "sha": "d8f33d6",
     "data": "2026-12-22",
@@ -126,11 +131,6 @@
     "sha": "bd2ffc8",
     "data": "2026-12-17",
     "assunto": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)"
-   },
-   {
-    "sha": "b80be41",
-    "data": "2026-12-17",
-    "assunto": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -204,10 +204,6 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 11
    },
    {
@@ -215,7 +211,7 @@
     "mudancas": 10
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "package.json",
     "mudancas": 10
    },
    {
@@ -233,6 +229,10 @@
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/config.toml",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2665,
-  "arquivos_codigo": 1946,
-  "linhas_codigo": 301149,
+  "arquivos_total": 2667,
+  "arquivos_codigo": 1948,
+  "linhas_codigo": 301248,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 688,
+  "testes": 689,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -552,8 +552,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 110,
-   "linhas": 20478
+   "arquivos": 112,
+   "linhas": 20577
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

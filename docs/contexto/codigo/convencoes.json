@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (641)",
+   "co-localizado (*.test) (642)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)",
    "feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)",
    "fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)",
    "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)",
-   "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)",
-   "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)"
+   "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -19871,6 +19871,7 @@
     "cron-alert-email",
     "erp-api",
     "metrics-collector",
+    "query-telemetry",
     "send-email-report",
     "send-push-notification",
     "update-operator"

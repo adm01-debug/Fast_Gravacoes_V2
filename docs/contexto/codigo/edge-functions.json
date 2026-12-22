@@ -975,14 +975,15 @@
   {
    "nome": "query-telemetry",
    "entrada": "supabase/functions/query-telemetry/index.ts",
-   "arquivos": 1,
-   "linhas": 65,
+   "arquivos": 2,
+   "linhas": 132,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "query_telemetry"
+    "query_telemetry",
+    "user_roles"
    ],
    "rpcs": [],
    "env": [
@@ -996,7 +997,8 @@
    "usa_shared": [
     "cors.ts",
     "cronAuth.ts",
-    "queryTelemetryRules.ts"
+    "queryTelemetryRules.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/lib/queryTelemetry.ts"
@@ -1005,7 +1007,7 @@
    "chamada_por_sql_ou_cron": false,
    "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "security-alert",
