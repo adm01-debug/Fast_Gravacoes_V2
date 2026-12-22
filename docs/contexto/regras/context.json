@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
+  "sha": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 09:17 UTC",
-  "files_total": 2667,
-  "code_files": 2412,
-  "code_lines": 333445
+  "generated_at": "2026-12-22 12:13 UTC",
+  "files_total": 2669,
+  "code_files": 2414,
+  "code_lines": 333522
  },
  "version": "1.3.2",
- "facts_hash": "67cbd6e31605852c",
+ "facts_hash": "2573183d5247e9f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1035,
-   ".ts": 827,
+   ".ts": 829,
    ".sql": 460,
    ".mjs": 73,
    ".py": 13,
@@ -32835,7 +32835,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 313
+    "deps_count": 314
    },
    {
     "path": "",
@@ -37885,8 +37885,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 88,
-   "lines": 15198,
+   "files": 90,
+   "lines": 15240,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -37972,8 +37972,10 @@
     "@testing-library/user-event",
     "date-fns",
     "file-saver",
+    "fs",
     "jszip",
     "lucide-react",
+    "path",
     "react",
     "react-router-dom",
     "sonner",
@@ -38903,7 +38905,7 @@
   {
    "module": "src/pages",
    "files": 98,
-   "lines": 26846,
+   "lines": 26881,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -76064,6 +76066,30 @@
    {
     "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
     "name": "mantem um unico mapa com as chaves do CHECK do banco"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "A.4.83 — máquina da aba preditiva"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "respeita a máquina escolhida no seletor"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "cai para a primeira quando nada foi escolhido"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "cai para a primeira quando a escolhida saiu da lista"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "devolve undefined sem máquinas"
+   },
+   {
+    "file": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    "name": "a tela passa a máquina selecionada aos três cartões, não machines[0] fixo"
    },
    {
     "file": "src/features/notifications/components/InAppNotificationBell.test.tsx",
@@ -128796,6 +128822,27 @@
    ],
    "doc": "Tipos compartilhados entre o modal de execucao, a view do registro e as secoes de detalhe. Ficam aqui para que nenhum deles importe o arquivo do outro (etapa 120 do plano de QA: ciclos de importacao)."
   },
+  "src/features/maintenance/utils/maquinaPreditiva.test.ts": {
+   "path": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+   "lines": 32,
+   "is_test": true,
+   "tests": [
+    "A.4.83 — máquina da aba preditiva",
+    "respeita a máquina escolhida no seletor",
+    "cai para a primeira quando nada foi escolhido",
+    "cai para a primeira quando a escolhida saiu da lista",
+    "devolve undefined sem máquinas",
+    "a tela passa a máquina selecionada aos três cartões, não machines[0] fixo"
+   ]
+  },
+  "src/features/maintenance/utils/maquinaPreditiva.ts": {
+   "path": "src/features/maintenance/utils/maquinaPreditiva.ts",
+   "lines": 10,
+   "exports": [
+    "function resolverMaquinaPreditiva"
+   ],
+   "doc": "A.4.83: a aba preditiva do TPMDashboard mostrava sempre `machines[0]`. O seletor guarda o id escolhido; se a máquina sumir da lista (foi desativada ou a lista recarregou), a seleção cai para a primeira disponível."
+  },
   "src/features/notifications/index.ts": {
    "path": "src/features/notifications/index.ts",
    "lines": 24
@@ -141203,7 +141250,7 @@
   },
   "src/pages/TPMDashboard.tsx": {
    "path": "src/pages/TPMDashboard.tsx",
-   "lines": 520,
+   "lines": 555,
    "exports": [
     "function TPMDashboard"
    ],
@@ -151384,10 +151431,22 @@
   }
  },
  "git": {
-  "sha": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
+  "sha": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "30792ed",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+     "src/features/maintenance/utils/maquinaPreditiva.ts",
+     "src/pages/TPMDashboard.tsx"
+    ]
+   },
    {
     "sha": "ad98eca",
     "date": "2026-12-22",
@@ -151862,28 +151921,12 @@
      "src/features/maintenance/lib/severidadeTpm.test.ts",
      "src/features/maintenance/lib/severidadeTpm.ts"
     ]
-   },
-   {
-    "sha": "b241c64",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)",
-    "files": [
-     "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-     "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-     "src/features/analytics/hooks/useBackupFreshness.test.ts",
-     "src/features/analytics/hooks/useBackupFreshness.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/backup-scheduler/index.test.ts",
-     "supabase/functions/backup-scheduler/index.ts",
-     "supabase/functions/backup-scheduler/linhaDeLog.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    9
+    10
    ],
    [
     "src/components/layout/MainLayout.tsx",
@@ -151914,10 +151957,6 @@
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
     "docs/operacoes/RUNBOOK.md",
     2
    ],
@@ -151928,6 +151967,18 @@
    [
     "src/components/integrations/SyncSchedulePanel.tsx",
     2
+   ],
+   [
+    "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+    1
+   ],
+   [
+    "src/features/maintenance/utils/maquinaPreditiva.ts",
+    1
+   ],
+   [
+    "src/pages/TPMDashboard.tsx",
+    1
    ],
    [
     "docs/graphify/VALIDACAO.md",
@@ -151951,14 +152002,6 @@
    ],
    [
     "supabase/functions/query-telemetry/acesso.ts",
-    1
-   ],
-   [
-    "supabase/functions/query-telemetry/index.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/query-telemetry/index.ts",
     1
    ]
   ]

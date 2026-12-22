@@ -6982,7 +6982,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 111,
+   "usado_por": 112,
    "orfao": false
   },
   {
@@ -11324,7 +11324,7 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 520,
+   "linhas": 555,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

@@ -7597,6 +7597,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/empty-state.tsx",
+   "src/components/ui/select.tsx",
    "src/components/ui/sheet.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
@@ -7620,6 +7621,7 @@
    "src/features/maintenance/components/VirtualSensorPanel.tsx",
    "src/features/maintenance/hooks/types.ts",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/utils/maquinaPreditiva.ts",
    "src/features/notifications/index.ts",
    "src/hooks/use-modal-param.ts",
    "src/hooks/usePageTitle.ts"

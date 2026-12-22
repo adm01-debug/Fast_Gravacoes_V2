@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ad98eca385484888f3172e22dfcb1bb8a9b21e0d` (2026-12-22T09:05:13Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `30792ede15a7ac1cd7e3c5c631912b6902565dee` (2026-12-22T11:13:02Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1862), SQL (460), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1864), SQL (460), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2667 |
-| arquivos_codigo | 1948 |
-| linhas_codigo | 301248 |
+| arquivos_total | 2669 |
+| arquivos_codigo | 1950 |
+| linhas_codigo | 301325 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 146 |
 | migrations | 453 |
 | cron_jobs | 15 |
-| testes | 689 |
+| testes | 690 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (446), src/features (177), src/pages (57)
 - hooks: src/features (142), src/hooks (88), src/components (14)
 - servicos_logica: src/lib (75), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (642), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (643), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -103,7 +103,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 14 | 22 | 1 | 10 |
 | features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
-| features/maintenance | 0 | 0 | 62 | 41 | 5 | 37 |
+| features/maintenance | 0 | 0 | 63 | 41 | 5 | 37 |
 | features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
 | features/production | 0 | 0 | 30 | 34 | 1 | 26 |
@@ -269,15 +269,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12969 nós · 46433 arestas · 678 comunidades · grafo do commit `ad98eca3`
-- comunidades maiores: Card (423), Input (406), Badge (209), @tanstack/react-query (191), cn (190), vitest (178), public (159), ref_node_url (145), Skeleton (132), errorHandling.ts (130), Button (121), WeeklyCalendar.tsx (118)
+- 12973 nós · 46452 arestas · 638 comunidades · grafo do commit `30792ede`
+- comunidades maiores: Card (365), button.tsx (331), vitest (323), client.ts (234), errorHandling.ts (211), jobs/index.ts (175), DialogContent (166), ScrollArea (166), public (159), Button (145), WeeklyCalendar.tsx (141), Badge (140)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - src/components/jobs/JobDetailsModal.tsx (14)
 - deno.lock (11)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (10)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (11)
 - package.json (10)
 - src/components/layout/MainLayout.tsx (10)
 - src/integrations/supabase/types.ts (10)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-22 `30792ed` fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)
 - 2026-12-22 `ad98eca` docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)
 - 2026-12-22 `ab46d95` docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)
 - 2026-12-22 `3c2dcab` fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `5896c1e` feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)
 - 2026-12-18 `4ba363e` test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)
 - 2026-12-18 `b74acb7` feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)
-- 2026-12-18 `fc7b3bb` chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

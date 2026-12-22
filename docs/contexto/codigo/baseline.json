@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
+  "commit": "30792ede15a7ac1cd7e3c5c631912b6902565dee",
   "branch": "main",
-  "data_commit": "2026-12-22T09:05:13Z",
+  "data_commit": "2026-12-22T11:13:02Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "30792ed",
+    "data": "2026-12-22",
+    "assunto": "fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)"
+   },
    {
     "sha": "ad98eca",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "f017af0",
     "data": "2026-12-17",
     "assunto": "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)"
-   },
-   {
-    "sha": "138994c",
-    "data": "2026-12-17",
-    "assunto": "feat(busca): busca global no celular reaproveita CompactSearch (#944)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 552,
+  "arquivos_mudados_7d": 542,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 168
+    "mudancas": 170
    },
    {
     "pasta": "src/components/design-system",
@@ -208,7 +208,7 @@
    },
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "package.json",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2667,
-  "arquivos_codigo": 1948,
-  "linhas_codigo": 301248,
+  "arquivos_total": 2669,
+  "arquivos_codigo": 1950,
+  "linhas_codigo": 301325,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 689,
+  "testes": 690,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -504,8 +504,8 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 569,
-   "linhas": 82658
+   "arquivos": 571,
+   "linhas": 82700
   },
   "src/hooks": {
    "arquivos": 142,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26846
+   "linhas": 26881
   },
   "src/providers": {
    "arquivos": 2,

@@ -5485,9 +5485,9 @@
   },
   {
    "modulo": "features/maintenance",
-   "arquivos": 62,
-   "testes": 26,
-   "linhas": 11901,
+   "arquivos": 63,
+   "testes": 27,
+   "linhas": 11911,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7460,7 +7460,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 41,
-   "linhas": 21213,
+   "linhas": 21248,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

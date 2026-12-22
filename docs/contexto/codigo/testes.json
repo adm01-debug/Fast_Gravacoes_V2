@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 689,
+ "total": 690,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 660
+  "unit": 661
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 642
+   "arquivos": 643
   },
   {
    "padrao": "outro",
@@ -3470,6 +3470,16 @@
    "linhas": 46,
    "testa": [
     "src/features/maintenance/lib/severidadeTpm.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/utils/maquinaPreditiva.test.ts",
+   "tipo": "unit",
+   "linhas": 32,
+   "testa": [
+    "src/features/maintenance/utils/maquinaPreditiva.ts"
    ],
    "casos": 5,
    "suporte": false
@@ -7356,6 +7366,7 @@
   "src/features/maintenance/lib/executionDraft.ts": 1,
   "src/features/maintenance/lib/monitoramentoAtivo.ts": 1,
   "src/features/maintenance/lib/severidadeTpm.ts": 1,
+  "src/features/maintenance/utils/maquinaPreditiva.ts": 1,
   "src/features/notifications/components/InAppNotificationBell.tsx": 1,
   "src/features/notifications/components/VisualToasters.tsx": 1,
   "src/features/notifications/hooks/useNotificationPreferences.ts": 2,
