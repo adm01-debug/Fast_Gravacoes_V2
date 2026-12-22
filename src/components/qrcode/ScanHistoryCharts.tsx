@@ -1,8 +1,10 @@
-import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
+import { PieChart as PieChartIcon, BarChart3, ScanFace } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
 import { Eye, Play, Pause, CheckCircle2, RotateCcw } from "lucide-react";
 
+
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {
+  badge_checkin: { label: "Crachá lido", icon: ScanFace },
   view: { label: "Visualizou", icon: Eye },
   start: { label: "Iniciou", icon: Play },
   pause: { label: "Pausou", icon: Pause },
