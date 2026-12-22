@@ -33,9 +33,6 @@ import path from 'path';
 
 const RAIZ = path.resolve(__dirname, '../../src');
 
-/** Telas sem titulo de proposito (ex.: redireciona antes de renderizar). */
-const SEM_TITULO_PROPOSITAL = new Set<string>([]);
-
 const TITULO_PRINCIPAL = new Set(['PageHeader', 'CalendarHeader', 'BIHeader', 'KioskMode']);
 const TITULO_DE_MODAL = new Set(['DialogTitle', 'SheetTitle', 'AlertDialogTitle', 'ModalHeader']);
 const MARCADOR_TITULOS = new RegExp(
@@ -189,9 +186,7 @@ function problemas(arquivo: string): string[] {
   return erros;
 }
 
-const PAGINAS = arquivosTsx(path.join(RAIZ, 'pages')).filter(
-  (arquivo) => !SEM_TITULO_PROPOSITAL.has(path.relative(RAIZ, arquivo).split(path.sep).join('/')),
-);
+const PAGINAS = arquivosTsx(path.join(RAIZ, 'pages'));
 
 describe('A.18.70 - hierarquia de titulos nas telas', () => {
   it('encontra as telas do sistema (a trava nao pode passar vazia)', () => {

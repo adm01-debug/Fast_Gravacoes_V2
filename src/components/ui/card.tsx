@@ -114,7 +114,6 @@ type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className, as: Tag = 'h2', ...props }, ref) => (
-    // eslint-disable-next-line jsx-a11y/heading-has-content -- children são passados via {...props}
     <Tag ref={ref} className={cn("text-title text-2xl font-bold leading-none tracking-tight", className)} {...props} />
   ),
 );
