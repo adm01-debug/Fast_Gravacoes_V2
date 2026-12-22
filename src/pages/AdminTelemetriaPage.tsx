@@ -293,7 +293,7 @@ export default function AdminTelemetriaPage() {
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
               size="icon" 
-              className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
+              className={cn(realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >

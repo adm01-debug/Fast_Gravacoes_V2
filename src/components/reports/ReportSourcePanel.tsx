@@ -364,7 +364,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                                 aria-label={template.is_public
                                   ? `Deixar de compartilhar o template ${template.name}`
                                   : `Compartilhar o template ${template.name} com a equipe`}
-                                className={`h-7 w-7 shrink-0 ${template.is_public ? 'text-primary' : ''}`}
+                                className={`shrink-0 ${template.is_public ? 'text-primary' : ''}`}
                                 onClick={() => onToggleShareTemplate(template.id, !template.is_public)}
                               >
                                 <Share2 className="h-3 w-3" />
@@ -372,7 +372,8 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Renomear template ${template.name}`} className="shrink-0"
+                                aria-label={`Renomear template ${template.name}`}
+                                className="shrink-0"
                                 onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
                               >
                                 <Pencil className="h-3 w-3" />
@@ -380,7 +381,8 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Excluir template ${template.name}`} className="shrink-0 text-destructive hover:bg-destructive/10"
+                                aria-label={`Excluir template ${template.name}`}
+                                className="shrink-0 text-destructive hover:bg-destructive/10"
                                 onClick={() => onDeleteTemplate(template.id)}
                               >
                                 <Trash2 className="h-3 w-3" />

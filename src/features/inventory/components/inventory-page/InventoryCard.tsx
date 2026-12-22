@@ -148,7 +148,8 @@ export function InventoryCard({
             {onEdit && (
               <Button
                 variant="ghost"
-                size="icon" className="text-muted-foreground hover:text-primary"
+                size="icon"
+                className="text-muted-foreground hover:text-primary"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => onEdit(item)}
               >
@@ -159,7 +160,7 @@ export function InventoryCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
+                className={`${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active
                   ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'

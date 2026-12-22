@@ -450,7 +450,8 @@ export function ChatArea({
                       <PopoverTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="icon" className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          size="icon"
+                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
@@ -474,7 +475,7 @@ export function ChatArea({
                       aria-pressed={isListening}
                       aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
                       className={cn(
-                        "h-8 w-8 rounded-xl transition-all",
+                        "rounded-xl transition-all",
                         isListening
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
