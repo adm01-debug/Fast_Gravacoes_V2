@@ -204,6 +204,7 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.10"
-    }
+    },
+    "parse5": "^8.1.1"
   }
 }
