@@ -41,7 +41,7 @@ export function ReplacementParts({
               value={part.quantity}
               onChange={(e) => onUpdate(index, 'quantity', parseFloat(e.target.value) || 1)}
             />
-            <Button variant="ghost" size="icon" className="text-destructive self-end" onClick={() => onRemove(index)}>
+            <Button variant="ghost" size="icon" className="text-destructive self-end" onClick={() => onRemove(index)} aria-label="Remover peca">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>

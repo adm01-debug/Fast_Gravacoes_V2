@@ -102,7 +102,7 @@ export function PushNotificationPrompt({
                       size="icon"
                       className="h-6 w-6 -mt-1 -mr-2"
                       onClick={handleDismiss}
-                    >
+                     aria-label="Dispensar aviso de notificacoes">
                       <X className="w-4 h-4" />
                     </Button>
                   </div>

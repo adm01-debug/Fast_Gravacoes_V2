@@ -390,12 +390,12 @@ export default function LogisticsPage() {
                               size="icon"
                               className="group-hover:text-primary"
                               onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
-                            >
+                             aria-label="Abrir rastreio do envio">
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon">
+                                <Button variant="ghost" size="icon" aria-label="Mais acoes do envio">
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>

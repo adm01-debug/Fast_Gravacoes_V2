@@ -118,7 +118,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
                 size="icon"
                 className="absolute right-2 top-2 h-8 w-8"
                 onClick={handleSkip}
-              >
+               aria-label="Pular apresentacao">
                 <X className="h-4 w-4" />
               </Button>
 
