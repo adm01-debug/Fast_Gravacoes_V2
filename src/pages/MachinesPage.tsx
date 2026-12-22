@@ -81,6 +81,16 @@ export default function MachinesPage() {
   // a lista ja filtrada pela maquina citada.
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
+
+  // A.18.144: `?focus=<id>` vindo da busca abre a ficha da maquina (o
+  // destaque do cartao fica por conta do useDeepLinkFocus do MainLayout).
+  const focusMachineId = searchParams.get('focus');
+  const maquinaFocada = focusMachineId ? machines.find((m: DbMachine) => m.id === focusMachineId) ?? null : null;
+  const [maquinaAbertaPorLink, setMaquinaAbertaPorLink] = useState<string | null>(null);
+  if (maquinaFocada && maquinaFocada.id !== maquinaAbertaPorLink) {
+    setMaquinaAbertaPorLink(maquinaFocada.id);
+    setSelectedMachine(maquinaFocada);
+  }
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
