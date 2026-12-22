@@ -1,6 +1,6 @@
-import { PieChart as PieChartIcon, BarChart3, ScanFace } from "lucide-react";
+import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
-import { Eye, Play, Pause, CheckCircle2, RotateCcw } from "lucide-react";
+import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
 
 
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {

@@ -28,7 +28,6 @@ interface ScanHistoryProps {
   limit?: number;
 }
 
-
 const actionConfig: Record<string, { label: string; icon: typeof Play; color: string }> = {
   badge_checkin: { label: "Crachá lido", icon: ScanFace, color: "text-orange-400 bg-orange-500/20" },
   view: { label: "Visualizou", icon: Eye, color: "text-blue-400 bg-blue-500/20" },

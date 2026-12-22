@@ -69,13 +69,12 @@ interface ScannedLot {
 // A.8.59 / A.8.60 — o cracha gerado por OperatorQRBadgeDialog
 // (`{id: user_id, name, type:'operator_badge'}`) tambem era recusado como
 // "QR Code invalido". O leitor passa a identificar o operador e registrar a
-// leitura; `qr_scan_history.job_id` e NOT NULL, entao a leitura de cracha usa
-// um sentinela, que tambem marca o evento sem inventar uma OS.
-// A.8.60: o sentinela nao pode ser o UUID nulo — ele existe em `jobs`
-// (`id != COALESCE(NEW.id, '000...')`), entao a FK `qr_scan_history_job_id_fkey`
-// derrubava o insert e a leitura do cracha nunca chegava ao banco. O fim da
-// faixa de UUID (`ffff…`) nao colide com nenhum id gerado.
-export const BADGE_SCAN_JOB_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+// leitura; o cracha nao pertence a nenhuma OS.
+// A.8.60: qualquer sentinela de `job_id` quebrava o insert na FK
+// `qr_scan_history_job_id_fkey` (o UUID nulo nao existe em `jobs`). A migration
+// `20261222130000_a8_60_qr_scan_cracha_sem_os.sql` permite `job_id` nulo para
+// `action = 'badge_checkin'`, entao a leitura de cracha e gravada sem OS.
+const BADGE_SCAN_JOB_ID: string | null = null;
 interface ScannedOperator {
   userId: string;
   name: string;
@@ -103,13 +102,17 @@ export const QRScanner = () => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const recordScan = async (jobId: string, action: string) => {
-    if (!user?.id) return;
+  // A.8.60: devolve o resultado do insert para quem precisa saber se gravou.
+  const recordScan = async (jobId: string | null, action: string): Promise<{ error: unknown }> => {
+    if (!user?.id) return { error: new Error('Sessao sem usuario') };
     try {
       const deviceInfo = navigator.userAgent;
-      await recordQRScanOffline(jobId, user.id, action, deviceInfo);
+      // Offline devolve { error: null }; online devolve o resultado do insert.
+      const resultado = await recordQRScanOffline(jobId, user.id, action, deviceInfo) as { error?: unknown } | null | undefined;
+      return { error: resultado?.error ?? null };
     } catch (error) {
       logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
+      return { error };
     }
   };
 
@@ -186,6 +189,11 @@ export const QRScanner = () => {
           .select("role, is_active")
           .eq("user_id", operatorId);
         const vinculo = vinculos?.find((v) => v.is_active !== false) ?? vinculos?.[0] ?? null;
+        // Falha ao gravar a trilha nao pode esconder a identificacao:
+        // o cracha mostra o operador mesmo se o registro falhar. A.8.60: grava
+        // antes de exibir e so afirma "registrada" se o banco confirmou.
+        const registro = await recordScan(BADGE_SCAN_JOB_ID, "badge_checkin");
+        const leituraGravada = registro.error === null;
         setScannedOperator({
           userId: perfil.id,
           name: perfil.full_name ?? payload.name ?? "Operador",
@@ -194,10 +202,6 @@ export const QRScanner = () => {
           scannedAt: new Date().toISOString(),
           leituraGravada,
         });
-        // Falha ao gravar a trilha nao pode esconder a identificacao:
-        // o cracha mostra o operador mesmo se o registro falhar.
-        const registro = await recordScan(BADGE_SCAN_JOB_ID, "badge_checkin");
-        const leituraGravada = Boolean(registro && !('error' in registro && registro.error));
         scanFeedback.scanAccepted(`Operador ${perfil.full_name ?? ''} identificado!`.trim(), "Confirme as ações disponíveis na tela.");
         setIsLoading(false);
         return;

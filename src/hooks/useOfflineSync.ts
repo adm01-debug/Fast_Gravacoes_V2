@@ -748,7 +748,8 @@ export function useOfflineSync() {
 
   // Record QR scan offline
   const recordQRScanOffline = useCallback((
-    jobId: string,
+    // A.8.60: null em leituras sem OS (cracha do operador).
+    jobId: string | null,
     operatorId: string,
     action: string,
     deviceInfo?: string,

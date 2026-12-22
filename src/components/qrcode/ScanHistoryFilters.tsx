@@ -8,7 +8,6 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
 
-
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {
   badge_checkin: { label: "Crachá lido", icon: ScanFace },
   view: { label: "Visualizou", icon: Eye },

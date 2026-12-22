@@ -5,7 +5,6 @@ import { formatDistanceToNow, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
-
 const actionConfig: Record<string, { label: string; icon: typeof Play; color: string }> = {
   badge_checkin: { label: "Crachá lido", icon: ScanFace, color: "text-orange-400 bg-orange-500/20" },
   view: { label: "Visualizou", icon: Eye, color: "text-blue-400 bg-blue-500/20" },
