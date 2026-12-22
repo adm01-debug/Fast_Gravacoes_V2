@@ -66,8 +66,8 @@ export function RealtimeIndicator() {
           {!isConnected && status !== 'connecting' && (
             <Button
               variant="ghost"
-              size="icon"
-              className="h-6 w-6"
+              size="icon-xs"
+             
               onClick={reconnect}
               aria-label="Reconectar em tempo real"
               title="Reconectar"
