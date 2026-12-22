@@ -42,14 +42,15 @@ aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv li
 | Guard de env no boot | `src/lib/envGuard.ts` |
 | i18n | `src/i18n/index.ts`, `src/i18n/locales/` (ADR 0004) |
 | Edge Functions (Deno) | `supabase/functions/<nome>/`, helpers em `_shared/`; inventário em `README.md` e gatilhos em `REGISTRY.md` da mesma pasta |
-| Migrations (histórico, não estado) | `supabase/migrations/` (243 `.sql`) |
+| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql`) |
 | Matriz de ambientes / refs proibidos | `supabase/ENVIRONMENTS.md` |
-| Testes unitários | ao lado do código + `src/test/` (65 arquivos `*.test.ts*`); config em `vitest.config.ts` |
-| Testes E2E | `tests/e2e/*.spec.ts` (18) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
+| Testes unitários | ao lado do código + `src/test/` (588 arquivos `*.test.ts*`); config em `vitest.config.ts` |
+| Testes E2E | `tests/e2e/*.spec.ts` (22) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
 | Budgets de bundle | `bundle-budget.json` |
 | Baseline de `any` | `.any-baseline.json` (hoje 0) |
 
-Escala atual: 977 arquivos em `src/`, 35 pastas em `supabase/functions/` (34 functions + `_shared`).
+Escala atual: 1723 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
+Números contados em 2026-12-23; para o estado corrente use `docs/contexto/` (regenerado pelo `contexto.yml`).
 
 Dois esquemas de organização convivem — `src/features/<domínio>/` (barrel `index.ts`, importar de fora
 por `@/features/<dom>`; de dentro, caminho profundo, senão cria ciclo) e `src/components/<área>/`.
@@ -68,6 +69,15 @@ Respeite o esquema do módulo que você está tocando.
 | `ai-context/` | Produtor da fonte "código" do contexto (`gerar.mjs`, zero deps) |
 | `supabase_snapshot/` | Produtor da fonte "banco" (snapshot read-only do projeto oficial) |
 | `regras_negocio/` | Produtor da fonte "regras de negócio" + índice + `publish.sh` |
+| `inventario/` | Gera o inventário do estado real (`inventario/estado/`), entregue por PR semanal |
+| `audit/` | Auditoria estática de regras (`run.mjs`, `audit.unit.mjs`, `regras.json`, `excecoes.json`) |
+| `autofix.mjs` · `automation.mjs` · `automation.config.json` | Motor de automação local e contratos verificados por `automation-local.yml` |
+| `check-unused-baseline.mjs` | Ratchet de código morto (`noUnused*` está desligado no tsconfig) |
+| `check-trail-writes.mjs` · `check-navigation.mjs` · `check-contrast.mjs` | Guards de escrita de trilha, navegação e contraste |
+| `graphify-local.mjs` | Motor local do grafo (`automation graph`) — independente do `graphify.mjs` |
+| `job-triggers.mjs` | Inventário de gatilhos de jobs do banco |
+| `seed-users.test.mjs` · `rls-regression.test.mjs` · `*_test.mjs` | Testes dos scripts (`npm run test:scripts`) |
+| `sync/` · `maintenance/` · `rotina/` | Sincronização e rotinas operacionais |
 
 Automação nova vai em `scripts/<nome>/` com README — nunca dentro de `supabase/` nem de `src/`.
 

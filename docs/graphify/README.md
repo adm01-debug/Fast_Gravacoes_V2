@@ -181,5 +181,16 @@ separadamente para não introduzir processos ou conexões implícitos.
 - **Retirar a integração:** remova os scripts `graph:*`, o workflow dedicado e os
   blocos documentais. Não há migration de banco, pacote frontend ou serviço remoto a desfazer.
 
+## Motor local e `contexto.yml`
+
+Além do pipeline Python (`scripts/graphify/`, artefatos em `graphify-out/`), existe o **motor local**
+`scripts/graphify-local.mjs` (disparado por `automation graph`, artefatos em `graphify-local-out/`).
+São independentes: um não lê o snapshot do outro, e ambos são ignorados pelo Git.
+
+O workflow `contexto.yml` (job de código, passo "Grafo de código (graphify, opcional)") roda
+`uvx --from graphifyy[sql]==0.9.115 graphify update . --force` com cache de AST e copia o
+`GRAPH_REPORT.md` para `docs/contexto/codigo/` na branch `contexto`. É independente do snapshot
+versionado da `main` (`graphify-out/`).
+
 Veja [o plano de 50 etapas](../plano-graphify-50-etapas.md) e
 [as evidências desta entrega](VALIDACAO.md).
