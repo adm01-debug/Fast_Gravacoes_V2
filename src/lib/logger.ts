@@ -98,13 +98,49 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-async function loadCurrentUserId(supabase: {
+type LoggerAuthClient = {
   auth: {
     getSession: () => Promise<{
       data: { session: { user: { id: string } } | null };
     }>;
+    onAuthStateChange?: (
+      callback: (
+        event: string,
+        session: { user?: { id?: string } } | null
+      ) => void
+    ) => unknown;
   };
-}): Promise<string | null> {
+};
+
+let authListenerBound = false;
+
+// A.20.61: o id do usuário era carregado uma vez e nunca mais atualizado —
+// depois de um logout ou troca de conta, as linhas seguintes iam com o dono
+// antigo (e sumiam do painel de erros de quem estava logado). O listener de
+// auth mantém o carimbo em sincronia com a sessão atual.
+function bindAuthListener(supabase: LoggerAuthClient): void {
+  if (authListenerBound || typeof supabase.auth.onAuthStateChange !== 'function') {
+    return;
+  }
+  authListenerBound = true;
+  try {
+    supabase.auth.onAuthStateChange((event, session) => {
+      const userId = session?.user?.id ?? null;
+      if (event === 'SIGNED_OUT' || !userId) {
+        currentUserId = null;
+        userIdLoaded = false;
+        return;
+      }
+      currentUserId = userId;
+      userIdLoaded = true;
+    });
+  } catch {
+    // Sem listener de auth: o id continua sendo relido quando não há cache.
+  }
+}
+
+async function loadCurrentUserId(supabase: LoggerAuthClient): Promise<string | null> {
+  bindAuthListener(supabase);
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
