@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7853ba3c574b71aba0784e2a24ca8b20a499571c",
+  "commit": "f1062b7e630b31064dceae6956a5aabb011ea0db",
   "branch": "main",
-  "data_commit": "2026-12-21T22:58:41Z",
+  "data_commit": "2026-12-22T06:09:43Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f1062b7",
+    "data": "2026-12-22",
+    "assunto": "fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)"
+   },
    {
     "sha": "7853ba3",
     "data": "2026-12-21",
@@ -126,15 +131,10 @@
     "sha": "7f8c276",
     "data": "2026-12-17",
     "assunto": "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)"
-   },
-   {
-    "sha": "b241c64",
-    "data": "2026-12-17",
-    "assunto": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 476,
+  "arquivos_mudados_7d": 469,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 175
+    "mudancas": 174
    },
    {
     "pasta": "src/features/maintenance",
@@ -211,6 +211,10 @@
     "mudancas": 11
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/components/layout/MainLayout.tsx",
     "mudancas": 10
    },
@@ -228,10 +232,6 @@
    },
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 9
    },
    {
