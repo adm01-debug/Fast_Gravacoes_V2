@@ -7088,7 +7088,9 @@
    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
    "src/hooks/useManutencaoAutonoma.ts",
-   "src/lib/manutencaoAutonoma.ts"
+   "src/hooks/usePageTitle.ts",
+   "src/lib/manutencaoAutonoma.ts",
+   "src/lib/routeLabels.ts"
   ],
   "src/pages/MasterAPIPage.tsx": [
    "src/components/layout/MainLayout.tsx",

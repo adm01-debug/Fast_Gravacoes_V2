@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1870)",
+   "TypeScript (1872)",
    "SQL (460)",
    "Markdown (137)",
    "JavaScript (77)",
@@ -113,7 +113,7 @@
    "test:watch": "vitest",
    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
-  "dependencias": 72,
+  "dependencias": 71,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.120.0",
@@ -128,7 +128,6 @@
    "react": "^18.3.1",
    "react-day-picker": "^8.10.1",
    "react-dom": "^18.3.1",
-   "react-helmet-async": "^3.2.0",
    "react-hook-form": "^7.93.0",
    "react-i18next": "^18.0.3",
    "react-joyride": "^3.2.0",

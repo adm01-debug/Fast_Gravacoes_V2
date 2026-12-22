@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2710835245b28b3c1e21ae2ed2007585e5785ba8",
+  "commit": "4e667e205a65ab0397b48b578bbf832e4a30c5dc",
   "branch": "main",
-  "data_commit": "2026-12-22T22:33:17Z",
+  "data_commit": "2026-12-22T23:01:25Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4e667e2",
+    "data": "2026-12-22",
+    "assunto": "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)"
+   },
    {
     "sha": "2710835",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "d9b2752",
     "data": "2026-12-18",
     "assunto": "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)"
-   },
-   {
-    "sha": "02f8746",
-    "data": "2026-12-18",
-    "assunto": "feat(rls): gate grava o veredito em rls_test_results (#946)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 440,
+  "arquivos_mudados_7d": 451,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 64
+    "mudancas": 66
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -208,23 +208,23 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "package.json",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/components/layout/MainLayout.tsx",
     "mudancas": 11
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 11
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/components/layout/MainLayout.tsx",
-    "mudancas": 10
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2675,
-  "arquivos_codigo": 1956,
-  "linhas_codigo": 301944,
+  "arquivos_total": 2677,
+  "arquivos_codigo": 1958,
+  "linhas_codigo": 302085,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 696,
+  "testes": 698,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -492,8 +492,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 629,
-   "linhas": 88239
+   "arquivos": 630,
+   "linhas": 88330
   },
   "src/constants": {
    "arquivos": 5,
@@ -508,8 +508,8 @@
    "linhas": 82711
   },
   "src/hooks": {
-   "arquivos": 142,
-   "linhas": 15762
+   "arquivos": 143,
+   "linhas": 15833
   },
   "src/i18n": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26887
+   "linhas": 26866
   },
   "src/providers": {
    "arquivos": 2,

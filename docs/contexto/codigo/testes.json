@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 696,
+ "total": 698,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 667
+  "unit": 669
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 649
+   "arquivos": 651
   },
   {
    "padrao": "outro",
@@ -1248,6 +1248,16 @@
     "src/routes/routePaths.ts"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/navigation/SwipeIndicator.borda.test.tsx",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/components/navigation/SwipeIndicator.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -4258,6 +4268,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/hooks/use-swipe-gesture.borda.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/hooks/use-swipe-gesture.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/hooks/use-tab-param.test.tsx",
    "tipo": "unit",
    "linhas": 86,
@@ -4951,7 +4971,7 @@
   {
    "arquivo": "src/pages/AuthPage.mfaBlocked.test.tsx",
    "tipo": "unit",
-   "linhas": 200,
+   "linhas": 199,
    "testa": [
     "src/pages/AuthPage.tsx"
    ],
@@ -4961,7 +4981,7 @@
   {
    "arquivo": "src/pages/BIDashboard.error.test.tsx",
    "tipo": "unit",
-   "linhas": 74,
+   "linhas": 73,
    "testa": [
     "src/pages/BIDashboard.tsx"
    ],
@@ -4981,7 +5001,7 @@
   {
    "arquivo": "src/pages/DigitalTwin.whatif.test.tsx",
    "tipo": "unit",
-   "linhas": 52,
+   "linhas": 49,
    "testa": [
     "src/pages/DigitalTwin.tsx"
    ],
@@ -4991,7 +5011,7 @@
   {
    "arquivo": "src/pages/ExecutiveDashboard.goal.test.tsx",
    "tipo": "unit",
-   "linhas": 124,
+   "linhas": 123,
    "testa": [
     "src/pages/ExecutiveDashboard.tsx"
    ],
@@ -5019,7 +5039,7 @@
   {
    "arquivo": "src/pages/Index.quickActions.test.tsx",
    "tipo": "unit",
-   "linhas": 170,
+   "linhas": 167,
    "testa": [
     "src/pages/Index.tsx"
    ],
@@ -5029,7 +5049,7 @@
   {
    "arquivo": "src/pages/InventoryPage.test.tsx",
    "tipo": "unit",
-   "linhas": 402,
+   "linhas": 401,
    "testa": [
     "src/features/inventory/index.ts",
     "src/hooks/useDebounce.ts",
@@ -5062,7 +5082,7 @@
   {
    "arquivo": "src/pages/LogisticsPage.error.test.tsx",
    "tipo": "unit",
-   "linhas": 93,
+   "linhas": 92,
    "testa": [
     "src/pages/LogisticsPage.tsx"
    ],
@@ -5072,7 +5092,7 @@
   {
    "arquivo": "src/pages/LogisticsPage.test.tsx",
    "tipo": "unit",
-   "linhas": 180,
+   "linhas": 179,
    "testa": [
     "src/pages/LogisticsPage.tsx"
    ],
@@ -5093,7 +5113,7 @@
   {
    "arquivo": "src/pages/ManutencaoAutonomaPage.test.tsx",
    "tipo": "unit",
-   "linhas": 115,
+   "linhas": 114,
    "testa": [
     "src/pages/ManutencaoAutonomaPage.tsx"
    ],
@@ -5165,7 +5185,7 @@
   {
    "arquivo": "src/pages/OperatorProductivityPage.error.test.tsx",
    "tipo": "unit",
-   "linhas": 53,
+   "linhas": 52,
    "testa": [
     "src/pages/OperatorProductivityPage.tsx"
    ],
@@ -5267,7 +5287,7 @@
   {
    "arquivo": "src/pages/SPCDashboard.capability.test.tsx",
    "tipo": "unit",
-   "linhas": 234,
+   "linhas": 232,
    "testa": [
     "src/features/analytics/hooks/useSPC.ts",
     "src/pages/SPCDashboard.tsx"
@@ -5298,7 +5318,7 @@
   {
    "arquivo": "src/pages/TraceabilityPage.lote.test.tsx",
    "tipo": "unit",
-   "linhas": 208,
+   "linhas": 207,
    "testa": [
     "src/features/inventory/index.ts",
     "src/features/jobs/index.ts",
@@ -7209,7 +7229,7 @@
   "src/components/navigation/GlobalSearch.tsx": 1,
   "src/components/navigation/GlobalSearchBar.tsx": 1,
   "src/components/navigation/MobileQuickActions.tsx": 2,
-  "src/components/navigation/SwipeIndicator.tsx": 1,
+  "src/components/navigation/SwipeIndicator.tsx": 2,
   "src/components/navigation/TopProgressBar.tsx": 1,
   "src/components/navigation/commandStorage.ts": 1,
   "src/components/navigation/favoritesStorage.ts": 1,
@@ -7499,7 +7519,7 @@
   "src/hooks/use-pull-to-refresh.tsx": 1,
   "src/hooks/use-scan-feedback.ts": 1,
   "src/hooks/use-smart-back.ts": 1,
-  "src/hooks/use-swipe-gesture.tsx": 1,
+  "src/hooks/use-swipe-gesture.tsx": 2,
   "src/hooks/use-tab-param.ts": 1,
   "src/hooks/useABCCosts.ts": 1,
   "src/hooks/useAlertLimits.ts": 1,

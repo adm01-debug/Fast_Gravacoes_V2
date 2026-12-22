@@ -3521,7 +3521,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 371,
+   "linhas": 373,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -4331,7 +4331,7 @@
     "SwipeIndicator"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 116,
    "dominio": "components/navigation",
    "hooks_locais": [],
    "tabelas": [],
@@ -10753,10 +10753,11 @@
     "ManutencaoAutonomaPage"
    ],
    "export_default": "ManutencaoAutonomaPage",
-   "linhas": 146,
+   "linhas": 142,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
+    "usePageTitle",
     "useRBAC",
     "useRegistrosAutonomos"
    ],

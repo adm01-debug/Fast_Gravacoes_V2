@@ -5250,14 +5250,15 @@
    "hooks_exportados": [
     "useSwipeGesture"
    ],
-   "linhas": 192,
+   "linhas": 199,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useEffect",
-    "useMediaQuery"
+    "useMediaQuery",
+    "useState"
    ],
    "canais_realtime": [],
    "usado_por": 3,
@@ -5266,7 +5267,7 @@
     "src/components/layout/MainLayout.tsx",
     "src/components/navigation/SwipeIndicator.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/use-tab-param.ts",
@@ -6190,7 +6191,7 @@
     "useLocation"
    ],
    "canais_realtime": [],
-   "usado_por": 18,
+   "usado_por": 19,
    "usado_por_arquivos": [
     "src/components/layout/MainLayout.tsx",
     "src/pages/ABCCostingDashboard.tsx",
@@ -6202,6 +6203,7 @@
     "src/pages/Index.tsx",
     "src/pages/InventoryPage.tsx",
     "src/pages/MLPredictionsDashboard.tsx",
+    "src/pages/ManutencaoAutonomaPage.tsx",
     "src/pages/NotFound.tsx",
     "src/pages/OEEDashboard.tsx",
     "src/pages/OperatorsPage.tsx",

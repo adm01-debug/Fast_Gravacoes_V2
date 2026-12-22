@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (649)",
+   "co-localizado (*.test) (651)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)",
    "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)",
    "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
    "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)",
-   "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)",
-   "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)"
+   "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
