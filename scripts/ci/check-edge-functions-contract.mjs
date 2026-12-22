@@ -29,6 +29,48 @@ const REGEX_LINHA_TABELA = /^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/;
 const REGEX_SEPARADOR = /^\|[\s:|-]+\|$/;
 const REGEX_TITULO_TABELA = /^\|\s*Function\s*\|/i;
 
+/**
+ * Functions com algum `*.test.ts` que importa o proprio `index.ts`. O job
+ * "Edge Functions (Deno)" roda `supabase/functions/*&#47;*.test.ts`; ao
+ * importar, o `serve(...)` de modulo executa a menos que esteja atras de
+ * `import.meta.main`. Uma function dessa lista sem a guarda derrubava a suite
+ * inteira com `NotCapable: Requires net access`.
+ */
+export function functionsComTesteQueImportaIndex(raiz = RAIZ) {
+  const base = join(raiz, PASTA_FUNCTIONS);
+  return readdirSync(base)
+    .filter((nome) => !nome.startsWith('_') && !nome.startsWith('.'))
+    .filter((nome) => {
+      try {
+        return readdirSync(join(base, nome))
+          .filter((arquivo) => arquivo.endsWith('.test.ts'))
+          .some((arquivo) =>
+            /from\s+['"][^'"]*\/index\.ts['"]/.test(
+              readFileSync(join(base, nome, arquivo), 'utf8'),
+            ),
+          );
+      } catch {
+        return false;
+      }
+    })
+    .sort();
+}
+
+/** Functions que sobem o servidor fora da guarda `import.meta.main`. */
+export function functionsSemGuardaServe(raiz = RAIZ) {
+  const base = join(raiz, PASTA_FUNCTIONS);
+  return funcoesDoRepo(raiz).filter((nome) => {
+    let texto;
+    try {
+      texto = readFileSync(join(base, nome, 'index.ts'), 'utf8');
+    } catch {
+      return false;
+    }
+    const sobeServidor = /^\s*(?:await\s+)?(?:Deno\.serve|serve)\s*\(/m.test(texto);
+    return sobeServidor && !texto.includes('import.meta.main');
+  });
+}
+
 /** Pastas de function: tudo em `supabase/functions/` que nao comeca com `_`. */
 export function funcoesDoRepo(raiz = RAIZ) {
   const base = join(raiz, PASTA_FUNCTIONS);
@@ -83,7 +125,13 @@ function faltando(lista, referencia) {
  * Compara as tres fontes e devolve a lista de problemas (vazia = contrato em
  * dia). Cada problema diz o que falta, onde, e o que fazer.
  */
-export function conferir({ funcoes, openapi, registry }) {
+export function conferir({
+  funcoes,
+  openapi,
+  registry,
+  comTesteQueImporta = [],
+  semGuardaServe = [],
+}) {
   const problemas = [];
 
   for (const nome of faltando(funcoes, openapi)) {
@@ -101,6 +149,13 @@ export function conferir({ funcoes, openapi, registry }) {
       `${nome}: existe em ${PASTA_FUNCTIONS}/ mas nao tem linha na tabela de ${REGISTRY}. Registre quem chama (frontend, pg_cron, db-webhook, trigger, externo, interno) e como a entrada e validada.`,
     );
   }
+  for (const nome of comTesteQueImporta) {
+    if (semGuardaServe.includes(nome)) {
+      problemas.push(
+        `${nome}: ${PASTA_FUNCTIONS}/${nome}/um teste importa o index.ts, mas o serve() roda fora da guarda "import.meta.main". A CI importa esse teste e a suite inteira morre com NotCapable: Requires net access. Envolva a chamada de serve com if (import.meta.main) { ... }.`,
+      );
+    }
+  }
   for (const nome of faltando(registry, funcoes)) {
     problemas.push(
       `${REGISTRY}: lista "${nome}", que nao existe em ${PASTA_FUNCTIONS}/. Remova a linha ou recrie a function.`,
@@ -113,7 +168,16 @@ export function verificar(raiz = RAIZ) {
   const funcoes = funcoesDoRepo(raiz);
   const openapi = funcoesDoOpenapi(readFileSync(join(raiz, OPENAPI), 'utf8'));
   const registry = funcoesDoRegistry(readFileSync(join(raiz, REGISTRY), 'utf8'));
-  return { funcoes, openapi, registry, problemas: conferir({ funcoes, openapi, registry }) };
+  const comTesteQueImporta = functionsComTesteQueImportaIndex(raiz);
+  const semGuardaServe = functionsSemGuardaServe(raiz);
+  return {
+    funcoes,
+    openapi,
+    registry,
+    comTesteQueImporta,
+    semGuardaServe,
+    problemas: conferir({ funcoes, openapi, registry, comTesteQueImporta, semGuardaServe }),
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
