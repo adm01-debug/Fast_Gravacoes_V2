@@ -3,7 +3,6 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'pt-BR' } }),
@@ -87,13 +86,11 @@ import LogisticsPage from './LogisticsPage';
 
 const renderWithProviders = () =>
   render(
-    <HelmetProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </HelmetProvider>
   );
 
 describe('LogisticsPage - atalho "Marcar como Entregue" (F-010/Devin)', () => {
