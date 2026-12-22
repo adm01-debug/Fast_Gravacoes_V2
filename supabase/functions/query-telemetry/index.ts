@@ -3,7 +3,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 import { validarCorpoDeTelemetria } from "../_shared/queryTelemetryRules.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
+import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
@@ -77,15 +77,15 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   const body = await req.json().catch(() => null);
-  const validacao = validarCorpoDeTelemetria(body);
-  if (!validacao.ok || !validacao.valor) {
-    return new Response(JSON.stringify({ error: validacao.erro ?? "corpo invalido" }), {
+  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
+  if (decisao.status === 400) {
+    return new Response(JSON.stringify({ error: decisao.erro }), {
       status: 400,
       headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
-  const registro = { ...validacao.valor, user_id: userId };
+  const registro = decisao.registro;
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
