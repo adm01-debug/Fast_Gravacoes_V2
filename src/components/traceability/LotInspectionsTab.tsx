@@ -186,11 +186,12 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
 
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
-              <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="inspection-photos" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <Camera className="h-3.5 w-3.5" /> Evidências Fotográficas
               </Label>
               <input
                 ref={fileInputRef}
+                id="inspection-photos"
                 type="file"
                 accept="image/*"
                 multiple
