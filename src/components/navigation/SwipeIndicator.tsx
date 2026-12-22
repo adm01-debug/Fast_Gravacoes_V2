@@ -43,7 +43,7 @@ export function SwipeIndicator({
     if (atual === rotaAtualRef.current) return;
     const anterior = rotaAtualRef.current;
     rotaAtualRef.current = atual;
-    setDestino(anterior ? (ROUTE_LABELS[anterior] ?? 'Voltar') : 'Voltar');
+    setDestino(anterior ? (routeLabel(anterior) ?? 'Voltar') : 'Voltar');
   }, [location.pathname]);
 
   // A.18.61: pilha de rotas visitadas para nomear o destino do "Voltar".
