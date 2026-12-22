@@ -1,4 +1,7 @@
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
+
+const ABAS_INDEX = ['overview', 'jobs', 'machines', 'efficiency', 'intelligence', 'team', 'timeline', 'chat'] as const;
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -206,7 +209,8 @@ const Index = () => {
   const navigate = useNavigate();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= — link compartilhado abre nela.
+  const [activeTab, setActiveTab] = useTabParam<string>('overview', ABAS_INDEX);
 
   return (
     <MainLayout>

@@ -1,6 +1,9 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
 import { useState, useMemo } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
+
+const ABAS_PASSAGEM = ['current', 'pending', 'occurrences', 'history', 'templates'] as const;
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -61,7 +64,8 @@ const SHIFT_LABELS: Record<string, string> = {
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('current');
+  // A.18.46 (onda 2): a aba da passagem de turno fica em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<string>('current', ABAS_PASSAGEM);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');

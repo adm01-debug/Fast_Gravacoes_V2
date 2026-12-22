@@ -8,6 +8,7 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,6 +47,9 @@ const JOB_FIELDS = [
 ];
 
 const Bitrix24ConfigPage = () => {
+
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('mapping', ['bitrix-fields', 'history', 'mapping', 'values']);
   const [isLoading, setIsLoading] = useState(false);
   const [bitrixFields, setBitrixFields] = useState<Record<string, FieldInfo>>({});
   const [allMappings, setAllMappings] = useState<MappingRecord[]>([]);
@@ -147,7 +151,7 @@ const Bitrix24ConfigPage = () => {
 
         <Bitrix24SyncPanel />
 
-        <Tabs defaultValue="mapping" className="space-y-4">
+        <Tabs {...propriedadesAbas} className="space-y-4">
           <TabsList className="bg-muted/30 border border-border/50">
             <TabsTrigger value="mapping" className="gap-2"><Link2 className="h-4 w-4" />Mapeamento de Campos</TabsTrigger>
             <TabsTrigger value="values" className="gap-2"><Layers className="h-4 w-4" />Mapeamento de Valores</TabsTrigger>
