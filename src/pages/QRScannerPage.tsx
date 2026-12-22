@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useTabParam } from "@/hooks/use-tab-param";
+
+const ABAS_SCANNER = ["scanner", "history", "stats"] as const;
 import { MainLayout } from "@/components/layout/MainLayout";
 import { QRScanner } from "@/components/qrcode/QRScanner";
 import { ScanHistory } from "@/components/qrcode/ScanHistory";

@@ -1,4 +1,7 @@
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
+
+const ABAS_INDEX = ['overview', 'jobs', 'machines', 'efficiency', 'intelligence', 'team', 'timeline', 'chat'] as const;
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';

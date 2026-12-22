@@ -1,6 +1,9 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
 import { useState, useMemo } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
+
+const ABAS_PASSAGEM = ['current', 'pending', 'occurrences', 'history', 'templates'] as const;
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {

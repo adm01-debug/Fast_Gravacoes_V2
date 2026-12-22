@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +22,9 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 
+const ABAS_GAMIFICACAO = ['daily', 'weekly', 'monthly', 'rewards', 'history'] as const;
+
+
 const achievementIcons: Record<string, React.ElementType> = {
   trophy: Trophy,
   medal: Medal,
@@ -35,7 +39,19 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  // A.18.46 (onda 2): a aba vive em ?tab= — vale tanto para as abas de verdade
+  // (rewards | history) quanto para o seletor de periodo da aba Ranking.
+  const { aba: abaUrl, irParaAba } = useTabDefault('ranking', ABAS_GAMIFICACAO);
+  const activeTab: 'ranking' | 'rewards' | 'history' =
+    abaUrl === 'rewards' || abaUrl === 'history' ? abaUrl : 'ranking';
+  const setActiveTab = (next: 'ranking' | 'rewards' | 'history') => irParaAba(next);
+  // ?tab=daily|weekly|monthly abre a aba Ranking ja no periodo pedido; o ajuste
+  // e feito durante o render (padrao do React para estado derivado de prop/URL).
+  const [periodoDaUrl, setPeriodoDaUrl] = useState(abaUrl);
+  if (periodoDaUrl !== abaUrl) {
+    setPeriodoDaUrl(abaUrl);
+    if (abaUrl === 'daily' || abaUrl === 'weekly' || abaUrl === 'monthly') setPeriod(abaUrl);
+  }
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
