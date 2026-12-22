@@ -49,7 +49,7 @@
     "graph:diff": "node scripts/graphify.mjs diff",
     "graph:benchmark": "node scripts/graphify.mjs benchmark",
     "graph:test": "node scripts/graphify.mjs test",
-    "ci": "npm run quality:any && npm run build && npm run test:e2e",
+    "ci": "npm run lint -- --max-warnings 0 && npm run quality:gate && npm run build && npm run test:e2e",
     "inventario:rotas": "node scripts/inventario/gerar-rotas.mjs",
     "inventario:edges": "node scripts/inventario/gerar-repo.mjs",
     "inventario:banco": "node scripts/inventario/gerar-banco.mjs",

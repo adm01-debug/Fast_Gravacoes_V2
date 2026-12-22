@@ -78,7 +78,7 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 
 - **Path alias:** `@/` → `src/` (configured in `vite.config.ts`, `vitest.config.ts`, and tsconfig `paths`). Always use `@/...` imports.
 - **Validation:** Zod schemas (`src/schemas`, `src/lib/schemas`, per-feature `*.schema.ts`) with `react-hook-form` + `@hookform/resolvers`.
-- **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) and Zustand where used.
+- **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) — o `zustand` foi removido do `package.json` por não ter nenhum import em `src`.
 - **Styling:** Tailwind (`tailwind.config.ts`) + shadcn/ui; default theme is **dark** (`next-themes`, `defaultTheme="dark"`). Use `cn()` from `@/lib/utils` for class merging.
 - **i18n:** `i18next` / `react-i18next`, locales in `src/i18n/locales`. User-facing strings are Portuguese.
 - **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` estão **off** em `tsconfig.app.json:18-19` e `tsconfig.node.json:17-18` — a checagem de código morto é feita pelo gate `check-unused-baseline.mjs`). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
