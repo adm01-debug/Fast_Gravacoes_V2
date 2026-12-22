@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef61d15a35349be49a3e99c36fdd00a3f0740ba8",
+  "commit": "a6a030119a12cf325f7e3505d0a6c13602d60494",
   "branch": "main",
-  "data_commit": "2026-12-22T19:15:35Z",
+  "data_commit": "2026-12-22T19:45:17Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a6a0301",
+    "data": "2026-12-22",
+    "assunto": "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)"
+   },
    {
     "sha": "ef61d15",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "4f7f0a1",
     "data": "2026-12-17",
     "assunto": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)"
-   },
-   {
-    "sha": "96caf24",
-    "data": "2026-12-17",
-    "assunto": "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 557,
+  "arquivos_mudados_7d": 560,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 103
+    "mudancas": 104
    },
    {
     "pasta": "src/components/ui",
@@ -190,7 +190,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 64
+    "mudancas": 66
    },
    {
     "pasta": "src/components/navigation",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2674,
-  "arquivos_codigo": 1955,
-  "linhas_codigo": 301895,
+  "arquivos_total": 2675,
+  "arquivos_codigo": 1956,
+  "linhas_codigo": 301944,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 695,
+  "testes": 696,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -492,8 +492,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 628,
-   "linhas": 88191
+   "arquivos": 629,
+   "linhas": 88239
   },
   "src/constants": {
    "arquivos": 5,
@@ -505,7 +505,7 @@
   },
   "src/features": {
    "arquivos": 571,
-   "linhas": 82710
+   "linhas": 82711
   },
   "src/hooks": {
    "arquivos": 142,

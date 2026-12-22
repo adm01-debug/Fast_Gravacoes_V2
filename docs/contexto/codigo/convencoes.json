@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (648)",
+   "co-localizado (*.test) (649)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
    "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)",
    "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)",
    "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)",
-   "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)",
-   "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)"
+   "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

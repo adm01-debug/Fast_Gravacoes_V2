@@ -2106,7 +2106,7 @@
    "hooks_exportados": [
     "useAutoBufferPromotion"
    ],
-   "linhas": 76,
+   "linhas": 77,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],

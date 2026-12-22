@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 695,
+ "total": 696,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 666
+  "unit": 667
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 648
+   "arquivos": 649
   },
   {
    "padrao": "outro",
@@ -509,6 +509,16 @@
     "src/components/dashboard/AlertScheduleModal.tsx"
    ],
    "casos": 13,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/dashboard/BufferStatusWidget.alvoConfig.test.tsx",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "src/components/dashboard/BufferStatusWidget.tsx"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -7134,6 +7144,7 @@
   "src/components/calendar/QuickJobDrawer.tsx": 1,
   "src/components/calendar/quickJobSchema.ts": 1,
   "src/components/dashboard/AlertScheduleModal.tsx": 1,
+  "src/components/dashboard/BufferStatusWidget.tsx": 1,
   "src/components/dashboard/DashboardExport.tsx": 1,
   "src/components/dashboard/PredictiveAnalyticsWidget.tsx": 1,
   "src/components/dashboard/ResumeCard.tsx": 1,
