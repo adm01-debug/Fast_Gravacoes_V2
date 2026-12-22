@@ -302,7 +302,7 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
+        "status": "FUNCTIONS_FAILED"
       }
     ],
     "custom_hostname": null,
@@ -417,15 +417,15 @@
       },
       {
         "created_at": 1791379382183,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/cleanup-security-logs/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1797942393379,
+        "updated_at": 1797953517652,
         "verify_jwt": true,
-        "version": 591
+        "version": 592
       },
       {
         "created_at": 1791379380426,

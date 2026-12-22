@@ -13,7 +13,7 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | calculate-inventory-intelligence | calculate-inventory-intelligence | ACTIVE | 588 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-inventory-intelligence/index.ts |
 | calculate-rankings | calculate-rankings | ACTIVE | 592 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts |
 | check-login-lockout | check-login-lockout | ACTIVE | 595 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts |
-| cleanup-security-logs | cleanup-security-logs | ACTIVE | 591 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts |
+| cleanup-security-logs | cleanup-security-logs | ACTIVE | 592 | sim | file:///app/supabase/functions/cleanup-security-logs/index.ts |
 | create-operator | create-operator | ACTIVE | 591 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts |
 | cron-alert-email | cron-alert-email | ACTIVE | 585 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-alert-email/index.ts |
 | cron-cleanup | cron-cleanup | ACTIVE | 582 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-cleanup/index.ts |
