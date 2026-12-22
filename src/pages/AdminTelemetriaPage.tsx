@@ -296,7 +296,7 @@ export default function AdminTelemetriaPage() {
               size="icon" 
               className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
-              title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
+              title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"} aria-label={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
@@ -305,7 +305,7 @@ export default function AdminTelemetriaPage() {
               refetchQueries();
               refetchPerf();
               refetchErrors();
-            }}>
+            }} aria-label={'Atualizar telemetria'}>
               <RefreshCw className="h-4 w-4" />
             </Button>
             

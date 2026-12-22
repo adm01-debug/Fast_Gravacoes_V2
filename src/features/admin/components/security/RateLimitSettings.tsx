@@ -158,7 +158,7 @@ export function RateLimitSettings() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleEdit(setting)}
+                        onClick={() => handleEdit(setting)} aria-label={'Editar limite'}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -166,7 +166,7 @@ export function RateLimitSettings() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => setDeleteId(setting.id)}
+                        onClick={() => setDeleteId(setting.id)} aria-label={'Excluir limite'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -255,12 +255,13 @@ export function RateLimitSettings() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Regra Ativa</Label>
+                <Label htmlFor="rate-limit-active">Regra Ativa</Label>
                 <p className="text-sm text-muted-foreground">
                   Ativar esta regra de rate limiting
                 </p>
               </div>
               <Switch
+                id="rate-limit-active"
                 checked={formData.is_active}
                 onCheckedChange={(checked) =>
                   setFormData(prev => ({ ...prev, is_active: checked }))
