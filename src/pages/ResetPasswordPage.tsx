@@ -143,7 +143,7 @@ export default function ResetPasswordPage() {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30">
                 <Check className="h-8 w-8 text-green-600 dark:text-green-400" />
               </div>
-              <h2 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h2>
+              <h1 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h1>
               <p className="text-muted-foreground">
                 {t('auth.redirectingToLogin', 'Redirecionando para o login...')}
               </p>

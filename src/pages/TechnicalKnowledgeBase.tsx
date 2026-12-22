@@ -253,7 +253,7 @@ const TechnicalKnowledgeBase = () => {
               <Card className="glass-card border-border/50 h-full flex items-center justify-center">
                 <div className="text-center p-8">
                   <Lightbulb className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground/30 mx-auto mb-4" />
-                  <h3 className="text-base sm:text-lg font-medium text-muted-foreground">
+                  <h2 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
