@@ -23,6 +23,25 @@ export interface FuseSearchResult<T> {
   }>;
 }
 
+function createFuseInstance<T>(
+  items: T[],
+  keys: (keyof T | string)[],
+  customOptions?: Partial<UseFuseSearchOptions<T>>
+): Fuse<T> {
+  const fuseOptions: IFuseOptions<T> = {
+    threshold: customOptions?.threshold ?? 0.4,
+    distance: customOptions?.distance ?? 100,
+    minMatchCharLength: customOptions?.minMatchCharLength ?? 1,
+    includeScore: customOptions?.includeScore ?? true,
+    includeMatches: customOptions?.includeMatches ?? true,
+    ignoreLocation: customOptions?.ignoreLocation ?? true,
+    useExtendedSearch: customOptions?.useExtendedSearch ?? false,
+    findAllMatches: customOptions?.findAllMatches ?? true,
+    keys: keys as string[],
+  };
+  return new Fuse<T>(items, fuseOptions);
+}
+
 /**
  * Hook for fuzzy searching with Fuse.js
  *
@@ -51,61 +70,6 @@ export function useFuseSearch<T>(
   }, [fuse, searchTerm, items]);
 
   return results;
-}
-
-/**
- * Hook for fuzzy searching with detailed results (including score and matches)
- */
-export function useFuseSearchWithDetails<T>(
-  items: T[],
-  searchTerm: string,
-  options: UseFuseSearchOptions<T>
-): FuseSearchResult<T>[] {
-  const fuse = useMemo(
-    () => createFuseInstance<T>(items, options.keys, options),
-    [items, options]
-  );
-
-  const results = useMemo((): FuseSearchResult<T>[] => {
-    if (!searchTerm || searchTerm.trim() === '') {
-      return items.map(item => ({
-        item,
-        score: 0,
-        matches: undefined,
-      }));
-    }
-
-    const searchResults = fuse.search(searchTerm.trim());
-    return searchResults.map(result => ({
-      item: result.item,
-      score: result.score ?? 0,
-      matches: result.matches,
-    }));
-  }, [fuse, searchTerm, items]);
-
-  return results;
-}
-
-/**
- * Simple function to create a Fuse instance for one-time use
- */
-export function createFuseInstance<T>(
-  items: T[],
-  keys: (keyof T | string)[],
-  customOptions?: Partial<UseFuseSearchOptions<T>>
-): Fuse<T> {
-  const fuseOptions: IFuseOptions<T> = {
-    threshold: customOptions?.threshold ?? 0.4,
-    distance: customOptions?.distance ?? 100,
-    minMatchCharLength: customOptions?.minMatchCharLength ?? 1,
-    includeScore: customOptions?.includeScore ?? true,
-    includeMatches: customOptions?.includeMatches ?? true,
-    ignoreLocation: customOptions?.ignoreLocation ?? true,
-    useExtendedSearch: customOptions?.useExtendedSearch ?? false,
-    findAllMatches: customOptions?.findAllMatches ?? true,
-    keys: keys as string[],
-  };
-  return new Fuse<T>(items, fuseOptions);
 }
 
 /**
