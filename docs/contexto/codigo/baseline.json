@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
+  "commit": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
   "branch": "main",
-  "data_commit": "2026-12-22T15:31:09Z",
+  "data_commit": "2026-12-22T16:37:57Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f5d8d05",
+    "data": "2026-12-22",
+    "assunto": "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)"
+   },
    {
     "sha": "d5d4790",
     "data": "2026-12-22",
@@ -126,19 +131,14 @@
     "sha": "ddf87e9",
     "data": "2026-12-17",
     "assunto": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)"
-   },
-   {
-    "sha": "e9070cb",
-    "data": "2026-12-17",
-    "assunto": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 539,
+  "arquivos_mudados_7d": 547,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 221
+    "mudancas": 223
    },
    {
     "pasta": "src/features/admin",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 170
+    "mudancas": 173
    },
    {
     "pasta": "src/components/design-system",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "pasta": "src/features/jobs",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "pasta": "src/features/notifications",
@@ -178,11 +178,11 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 70
+    "mudancas": 72
    },
    {
     "pasta": "src/components/technical-assistant",
-    "mudancas": 69
+    "mudancas": 71
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -200,14 +200,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "deno.lock",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 11
    },
    {
@@ -223,15 +227,19 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
    },
    {
     "arquivo": "package-lock.json",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/settings/UserManagement.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 9
    },
    {
@@ -251,19 +259,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/settings/UserManagement.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 8
-   },
-   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 7
    },
    {
@@ -293,10 +297,6 @@
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2669,
-  "arquivos_codigo": 1950,
-  "linhas_codigo": 301345,
+  "arquivos_total": 2670,
+  "arquivos_codigo": 1951,
+  "linhas_codigo": 301383,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 690,
+  "testes": 691,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -492,8 +492,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 627,
-   "linhas": 88101
+   "arquivos": 628,
+   "linhas": 88139
   },
   "src/constants": {
    "arquivos": 5,

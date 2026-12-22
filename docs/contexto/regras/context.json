@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
+  "sha": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 15:32 UTC",
-  "files_total": 2669,
-  "code_files": 2414,
-  "code_lines": 333542
+  "generated_at": "2026-12-22 16:52 UTC",
+  "files_total": 2670,
+  "code_files": 2415,
+  "code_lines": 333580
  },
  "version": "1.3.2",
- "facts_hash": "eb125248f3dcce00",
+ "facts_hash": "eec565ca6e61d329",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1035,
+   ".tsx": 1036,
    ".ts": 829,
    ".sql": 460,
    ".mjs": 73,
@@ -35089,7 +35089,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 881,
+  "components_count": 882,
   "hooks": [
    {
     "name": "useContacts",
@@ -36861,8 +36861,8 @@
   },
   {
    "module": "src/components",
-   "files": 627,
-   "lines": 88101,
+   "files": 628,
+   "lines": 88139,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -71874,6 +71874,26 @@
    {
     "file": "src/components/ui/alvoDeToque.test.ts",
     "name": "a variante icon do Button tem pelo menos 44x44px"
+   },
+   {
+    "file": "src/components/ui/button.aria-busy.test.tsx",
+    "name": "Button - aria-busy automatico (A.18.74)"
+   },
+   {
+    "file": "src/components/ui/button.aria-busy.test.tsx",
+    "name": "marca aria-busy quando esta desabilitado durante o envio"
+   },
+   {
+    "file": "src/components/ui/button.aria-busy.test.tsx",
+    "name": "nao marca aria-busy quando o botao esta ativo"
+   },
+   {
+    "file": "src/components/ui/button.aria-busy.test.tsx",
+    "name": "respeita aria-busy explicito de quem chamou"
+   },
+   {
+    "file": "src/components/ui/button.aria-busy.test.tsx",
+    "name": "LoadingButton anuncia ocupado e mantem o rotulo durante o envio"
    },
    {
     "file": "src/components/ui/button.ocupado.test.tsx",
@@ -108254,7 +108274,7 @@
   },
   "src/components/calendar/QuickJobDrawer.guarda.test.tsx": {
    "path": "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
-   "lines": 104,
+   "lines": 107,
    "is_test": true,
    "tests": [
     "QuickJobDrawer - guarda de saida (A.18.43)",
@@ -117493,6 +117513,21 @@
   "src/components/ui/breadcrumb.tsx": {
    "path": "src/components/ui/breadcrumb.tsx",
    "lines": 91
+  },
+  "src/components/ui/button.aria-busy.test.tsx": {
+   "path": "src/components/ui/button.aria-busy.test.tsx",
+   "lines": 35,
+   "is_test": true,
+   "rule_comments": [
+    "A.18.74: botao bloqueado por envio em andamento deve se anunciar como"
+   ],
+   "tests": [
+    "Button - aria-busy automatico (A.18.74)",
+    "marca aria-busy quando esta desabilitado durante o envio",
+    "nao marca aria-busy quando o botao esta ativo",
+    "respeita aria-busy explicito de quem chamou",
+    "LoadingButton anuncia ocupado e mantem o rotulo durante o envio"
+   ]
   },
   "src/components/ui/button.ocupado.test.tsx": {
    "path": "src/components/ui/button.ocupado.test.tsx",
@@ -151431,10 +151466,39 @@
   }
  },
  "git": {
-  "sha": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
+  "sha": "f5d8d05fc56d0b5eb169244df2c1ace7f6049649",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f5d8d05",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/abc/ABCCatalogManagerDialog.tsx",
+     "src/components/abc/ABCCostPoolsCard.tsx",
+     "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/operator/PreProductionChecklist.tsx",
+     "src/components/settings/PasswordResetRequests.tsx",
+     "src/components/settings/UserManagement.tsx",
+     "src/components/shift/checklist-templates/TemplateForm.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/components/technical-assistant/ConversationSidebar.tsx",
+     "src/components/traceability/CreateLotModal.tsx",
+     "src/components/ui/button.aria-busy.test.tsx",
+     "src/features/analytics/components/executive/ExecutiveGoalDialog.tsx",
+     "src/features/analytics/components/spc/SPCCreateParameterModal.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/features/maintenance/components/TPMNotificationQueue.tsx",
+     "src/features/maintenance/components/TPMParameterAlerts.tsx",
+     "src/features/packaging/components/BulkReassignDialog.tsx",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
    {
     "sha": "d5d4790",
     "date": "2026-12-22",
@@ -151917,32 +151981,40 @@
      "src/pages/ManutencaoAutonomaPage.test.tsx",
      "src/pages/ManutencaoAutonomaPage.tsx"
     ]
-   },
-   {
-    "sha": "b80be41",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)",
-    "files": [
-     "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-     "src/components/integrations/Bitrix24SyncPanel.tsx",
-     "src/components/integrations/SyncSchedulePanel.test.tsx",
-     "src/components/integrations/SyncSchedulePanel.tsx",
-     "src/features/admin/hooks/useBitrix24Sync.ts",
-     "src/pages/Bitrix24ConfigPage.tsx",
-     "src/test/bitrix24ProviderConfigurado.test.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    11
+    12
    ],
    [
     "src/components/layout/MainLayout.tsx",
     3
+   ],
+   [
+    "src/components/jobs/JobDetailsModal.tsx",
+    2
+   ],
+   [
+    "src/components/settings/PasswordResetRequests.tsx",
+    2
+   ],
+   [
+    "src/components/settings/UserManagement.tsx",
+    2
+   ],
+   [
+    "src/components/technical-assistant/ConversationSidebar.tsx",
+    2
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    2
+   ],
+   [
+    "src/pages/NewJobPage.tsx",
+    2
    ],
    [
     "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
@@ -151981,39 +152053,15 @@
     2
    ],
    [
-    "src/components/integrations/SyncSchedulePanel.test.tsx",
-    2
-   ],
-   [
-    "src/components/integrations/SyncSchedulePanel.tsx",
-    2
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetMaterialCalculator.tsx",
+    "src/components/abc/ABCCatalogManagerDialog.tsx",
     1
    ],
    [
-    "src/components/operators/OperatorPerformanceTab.tsx",
+    "src/components/abc/ABCCostPoolsCard.tsx",
     1
    ],
    [
-    "src/components/settings/PricePerPieceCard.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/BINormalView.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/FuturisticBI.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/energy/EnergyChartTabs.tsx",
+    "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
     1
    ]
   ]
