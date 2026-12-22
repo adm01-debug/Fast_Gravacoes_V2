@@ -25,7 +25,14 @@ export function StoredEvidenceLink({ stored, bucket, children, className, downlo
   if (!stored) return null;
   if (!isHttpOrRootPath(resolved)) return <span className={className}>{children}</span>;
   return (
-    <a href={resolved} target="_blank" rel="noreferrer" className={className} download={download} aria-label={ariaLabel}>
+    <a
+      href={resolved}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+      download={download}
+      aria-label={ariaLabel}
+    >
       {children}
     </a>
   );
