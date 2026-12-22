@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d3e4ca7b70033671c987310314a01805f0c084df` (2026-12-22T18:44:20Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ef61d15a35349be49a3e99c36fdd00a3f0740ba8` (2026-12-22T19:15:35Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2674 |
 | arquivos_codigo | 1955 |
-| linhas_codigo | 301838 |
+| linhas_codigo | 301895 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,13 +269,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12995 nós · 46609 arestas · 675 comunidades · grafo do commit `d3e4ca7b`
-- comunidades maiores: button.tsx (253), vitest (223), analytics/index.ts (205), CardHeader (195), Button (183), @tanstack/react-query (179), date-fns (175), errorHandling.ts (167), LotDetailsModal.tsx (163), public (159), Badge (149), ref_path (144)
+- 12996 nós · 46612 arestas · 671 comunidades · grafo do commit `ef61d15a`
+- comunidades maiores: vitest (285), button.tsx (212), @tanstack/react-query (203), Skeleton (187), analytics/index.ts (184), ScrollArea (176), Button (175), react-router-dom (162), public (159), react (156), Badge (142), CardTitle (140)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (15)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (16)
 - src/components/jobs/JobDetailsModal.tsx (15)
 - deno.lock (11)
 - src/pages/NewJobPage.tsx (11)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-22 `ef61d15` feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)
 - 2026-12-22 `d3e4ca7` fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)
 - 2026-12-22 `4a29bff` fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)
 - 2026-12-22 `f5d8d05` feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `bf31a49` refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)
 - 2026-12-21 `33fec3c` fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)
 - 2026-12-21 `e3a6935` fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)
-- 2026-12-21 `613324b` feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

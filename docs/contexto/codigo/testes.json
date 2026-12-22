@@ -1243,11 +1243,11 @@
   {
    "arquivo": "src/components/navigation/SwipeIndicator.test.tsx",
    "tipo": "unit",
-   "linhas": 40,
+   "linhas": 56,
    "testa": [
     "src/components/navigation/SwipeIndicator.tsx"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -5871,11 +5871,11 @@
   {
    "arquivo": "src/test/gestoDeVoltarNaBorda.test.tsx",
    "tipo": "unit",
-   "linhas": 44,
+   "linhas": 64,
    "testa": [
     "src/hooks/use-swipe-gesture.tsx"
    ],
-   "casos": 3,
+   "casos": 5,
    "suporte": false
   },
   {

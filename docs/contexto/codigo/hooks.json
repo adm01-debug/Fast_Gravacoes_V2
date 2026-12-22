@@ -5250,7 +5250,7 @@
    "hooks_exportados": [
     "useSwipeGesture"
    ],
-   "linhas": 189,
+   "linhas": 192,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

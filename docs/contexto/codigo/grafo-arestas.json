@@ -2094,6 +2094,7 @@
   ],
   "src/components/navigation/SwipeIndicator.tsx": [
    "src/hooks/use-swipe-gesture.tsx",
+   "src/lib/routeLabels.ts",
    "src/lib/utils.ts"
   ],
   "src/components/navigation/routeHierarchy.ts": [
