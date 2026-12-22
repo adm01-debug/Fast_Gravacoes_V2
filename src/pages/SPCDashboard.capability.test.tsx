@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 import SPCDashboard from './SPCDashboard';
@@ -83,13 +82,11 @@ const MEDICOES = [1, 2, 3, 4, 5, 6].map(i => medicao(i, 10 + i * 0.01));
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
-    <HelmetProvider>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <SPCDashboard />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>
   );
 }
 
