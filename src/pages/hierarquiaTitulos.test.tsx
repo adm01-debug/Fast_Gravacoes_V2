@@ -5,6 +5,12 @@ import path from 'path';
 /**
  * A.18.70 — hierarquia de titulos (h1 -> h2 -> h3 sem pulos).
  *
+ * O que se mede e a TELA, nao o arquivo: um titulo que mora num componente
+ * pequeno e so aparece quando o componente e usado (o cartao de metrica de
+ * SystemMonitoringPage). Por isso a trava varre cada arquivo de tela e tambem
+ * os componentes que ele importa (uma camada de profundidade), e conta os
+ * titulos so dos componentes que a tela usa — nada de componentes mortos.
+ *
  * A varredura do axe (`tests/e2e/accessibility.spec.ts`) cobre 15 rotas e so
  * roda na `main`; as outras telas nao tinham nenhuma trava. Foi assim que
  * telas como LogisticsPage, MLPredictionsDashboard e ShiftHandoverPage ficaram
@@ -22,7 +28,9 @@ import path from 'path';
  * tem um h1 por estado e nunca dois na tela ao mesmo tempo.
  *
  * `<PageHeader>`, `<CalendarHeader>` e `<BIHeader>` desenham o h1 da pagina e
- * contam como h1.
+ * contam como h1. `<CardTitle>` desenha h2 (ou o nivel pedido em `as`): com o
+ * h3 fixo de antes, toda tela que abre com PageHeader e segue com um card
+ * pulava h1 -> h3.
  */
 
 const RAIZ = path.resolve(__dirname, '../../src');
@@ -57,19 +65,91 @@ type Titulo = { nivel: number; onde: string };
 function titulosDoArquivo(arquivo: string): Titulo[] {
   const codigo = semComentarios(readFileSync(arquivo, 'utf-8'));
   const titulos: Titulo[] = [];
-  const marcador = /<(h[1-6])\b|<(PageHeader|CalendarHeader|BIHeader)\b/g;
+  // CardTitle com `as="hN"` vale hN; sem `as`, vale h2. `<CardTitle><h1>`
+  // (titulo desenhado dentro do card) conta uma vez so, como o h1 interno.
+  const marcador =
+    /<(h[1-6])\b|<(PageHeader|CalendarHeader|BIHeader|CardTitle)\b(\s+as="(h[1-6])")?/g;
   let achado: RegExpExecArray | null;
   while ((achado = marcador.exec(codigo))) {
     const linha = codigo.slice(0, achado.index).split('\n').length;
-    const nivel = achado[1] ? Number(achado[1][1]) : 1;
+    const nivel = achado[1]
+      ? Number(achado[1][1])
+      : achado[2] === 'CardTitle'
+        ? achado[4]
+          ? Number(achado[4][1])
+          : 2
+        : 1;
     titulos.push({ nivel, onde: `${path.basename(arquivo)}:${linha}` });
   }
   return titulos;
 }
 
+export type TituloDaTela = Titulo & { arquivo: string };
+
+/** `@/components/ui/card` -> `src/components/ui/card.tsx` (ou `/index.tsx`). */
+function resolverModulo(importado: string): string | null {
+  const base = path.join(RAIZ, importado.replace(/^@\//, ''));
+  for (const sufixo of ['.tsx', '.ts', '/index.tsx', '/index.ts']) {
+    const candidato = base + sufixo;
+    try {
+      readFileSync(candidato);
+      return candidato;
+    } catch {
+      // segue para o proximo sufixo
+    }
+  }
+  return null;
+}
+
+/** Titulos do arquivo + dos componentes que ele importa, na ordem de leitura. */
+export function titulosDaTela(arquivo: string): TituloDaTela[] {
+  const bruto = readFileSync(arquivo, 'utf-8');
+  const importados = [...bruto.matchAll(/from\s+['"]@\/([^'"]+)['"]/g)]
+    .map((m) => resolverModulo(m[1]))
+    .filter((caminho): caminho is string => caminho !== null && caminho !== arquivo)
+    .slice(0, 60);
+
+  const doComponente = new Map<string, Titulo[]>();
+  for (const modulo of importados) {
+    doComponente.set(modulo, titulosDoArquivo(modulo));
+  }
+
+  const codigo = semComentarios(bruto);
+  const titulos: TituloDaTela[] = [];
+  const marcador = /<(h[1-6])\b|<([A-Z][A-Za-z0-9]*)\b/g;
+  let achado: RegExpExecArray | null;
+  while ((achado = marcador.exec(codigo))) {
+    const linha = codigo.slice(0, achado.index).split('\n').length;
+    const onde = `${path.basename(arquivo)}:${linha}`;
+    if (achado[1]) {
+      titulos.push({ nivel: Number(achado[1][1]), onde, arquivo });
+      continue;
+    }
+    const usado = importados.find((modulo) =>
+      (doComponente.get(modulo) ?? []).length > 0 &&
+      codeDoModulo(modulo).includes(`function ${achado![2]}(`),
+    );
+    if (usado) {
+      for (const titulo of doComponente.get(usado) ?? []) {
+        titulos.push({ ...titulo, onde: `${path.basename(usado)}:${titulo.onde.split(':')[1]}`, arquivo: usado });
+      }
+    }
+  }
+  return titulos;
+}
+
+const cacheCodigo = new Map<string, string>();
+function codeDoModulo(arquivo: string): string {
+  const emCache = cacheCodigo.get(arquivo);
+  if (emCache !== undefined) return emCache;
+  const codigo = readFileSync(arquivo, 'utf-8');
+  cacheCodigo.set(arquivo, codigo);
+  return codigo;
+}
+
 function problemas(arquivo: string): string[] {
   const relativo = path.relative(RAIZ, arquivo).split(path.sep).join('/');
-  const titulos = titulosDoArquivo(arquivo);
+  const titulos = titulosDaTela(arquivo);
   const erros: string[] = [];
 
   if (titulos.length === 0) {
@@ -104,6 +184,13 @@ describe('A.18.70 — hierarquia de titulos nas telas', () => {
   it('toda tela tem h1 e a ordem nao pula nivel', () => {
     const todos = PAGINAS.flatMap(problemas);
     expect(todos).toEqual([]);
+  });
+
+  it('CardTitle conta como h2 (ou como o nivel pedido em `as`)', () => {
+    const niveis = titulosDoArquivo(
+      path.join(RAIZ, 'test', 'fixtures', 'hierarquia-card-titulo.tsx'),
+    ).map((t) => t.nivel);
+    expect(niveis).toEqual([1, 2, 2, 3]);
   });
 
   it('detecta pulo de nivel e falta de h1', () => {

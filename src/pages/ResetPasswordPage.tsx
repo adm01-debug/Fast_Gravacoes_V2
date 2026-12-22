@@ -171,7 +171,7 @@ export default function ResetPasswordPage() {
             <KeyRound className="h-7 w-7 text-white" />
           </div>
           {/* A.18.38: CardTitle era h3; a pagina nao tinha h1. */}
-          <CardTitle><h1>{t('auth.resetPassword')}</h1></CardTitle>
+          <CardTitle as="h1">{t('auth.resetPassword')}</CardTitle>
           <CardDescription>
             {t('auth.enterNewPassword', 'Digite sua nova senha')}
           </CardDescription>
