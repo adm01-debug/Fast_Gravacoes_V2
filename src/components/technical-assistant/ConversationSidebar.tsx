@@ -150,10 +150,10 @@ export function ConversationSidebar({
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-medium truncate flex-1 leading-none">{conv.title}</p>
                               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button size="icon" variant="ghost" className="h-6 w-6" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
+                                <Button size="icon-xs" variant="ghost" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
                                   <Edit2 className="h-3 w-3" />
                                 </Button>
-                                <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
+                                <Button size="icon-xs" variant="ghost" className="text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
                                   <Trash2 className="h-3 w-3" />
                                 </Button>
                               </div>

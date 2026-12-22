@@ -199,8 +199,8 @@ export function InventoryHistoryTable() {
                   {podeDesfazer && m.user_id === user?.id && (
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
                     >
                       <History className="h-4 w-4" />
