@@ -33,6 +33,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { resolverMaquinaPreditiva } from '@/features/maintenance/utils/maquinaPreditiva';
 import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useModalParam } from '@/hooks/use-modal-param';
@@ -65,10 +66,7 @@ export default function TPMDashboard() {
   // A.4.83: a aba preditiva passava `machines[0]` fixo, então saúde, monitoramento
   // e sensores só falavam da primeira máquina da lista. O seletor escolhe qual.
   const [maquinaEscolhida, setMaquinaPreditiva] = useState<string>('');
-  const maquinaPreditiva = machines.some((m) => m.id === maquinaEscolhida)
-    ? maquinaEscolhida
-    : (machines[0]?.id ?? '');
-  const maquinaSelecionada = maquinaPreditiva || undefined;
+  const maquinaSelecionada = resolverMaquinaPreditiva(machines, maquinaEscolhida);
 
   // A.4.8: `?modal=execucao&execucao=<id do registro>` abre a execucao por link
   // (o checklist de um operador pode ser mandado no chat em vez de caçar no
@@ -436,7 +434,7 @@ export default function TPMDashboard() {
                   Escolha a máquina para ver a previsão de falha, o monitoramento ativo e as leituras de sensores dela.
                 </p>
               </div>
-              <Select value={maquinaPreditiva} onValueChange={setMaquinaPreditiva}>
+              <Select value={maquinaSelecionada} onValueChange={setMaquinaPreditiva}>
                 <SelectTrigger aria-label="Máquina da análise preditiva" className="w-[260px]" data-testid="predictive-machine-select">
                   <SelectValue placeholder="Selecione a máquina" />
                 </SelectTrigger>
@@ -451,11 +449,19 @@ export default function TPMDashboard() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
-                <PredictiveHealthCard machineId={maquinaSelecionada} />
-                <MonitoramentoAtivoCard machineId={maquinaSelecionada} />
+                {maquinaSelecionada ? (
+                  <>
+                    <PredictiveHealthCard machineId={maquinaSelecionada} />
+                    <MonitoramentoAtivoCard machineId={maquinaSelecionada} />
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Nenhuma máquina cadastrada para analisar.
+                  </p>
+                )}
               </div>
               <div className="lg:col-span-3">
-                <VirtualSensorPanel machineId={maquinaSelecionada} />
+                {maquinaSelecionada && <VirtualSensorPanel machineId={maquinaSelecionada} />}
               </div>
             </div>
           </TabsContent>
