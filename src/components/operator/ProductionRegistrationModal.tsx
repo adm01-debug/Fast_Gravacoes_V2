@@ -99,11 +99,11 @@ interface ProductionRegistrationModalProps {
 }
 
 export function ProductionRegistrationModal({
-  const { confirm } = useConfirmation();
   job,
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
