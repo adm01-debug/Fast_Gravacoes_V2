@@ -21,6 +21,7 @@ import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
 import { useJobDeepLink } from "@/hooks/useJobDeepLink";
+import { useHighlightAfterClose } from "@/hooks/use-highlight-after-close";
 // Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
 import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
@@ -47,6 +48,8 @@ export default function AlertsDashboard() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink(jobs);
   const activeJob = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+  // A.18.138: ao fechar o detalhe, o cartao de alerta de origem volta a receber foco e destaque.
+  useHighlightAfterClose(isJobModalOpen, activeJob?.id);
 
 
   const alertData = useMemo(() => {
