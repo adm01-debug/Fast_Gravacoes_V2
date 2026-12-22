@@ -378,7 +378,7 @@ export default function EnergyDashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <caption className="sr-only">Metas de energia por escopo</caption>
-                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">A??es</th></tr></thead>
+                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
                       <tr key={t.id} className="border-b border-border/50">
