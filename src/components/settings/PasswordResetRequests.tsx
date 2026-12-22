@@ -307,7 +307,7 @@ export function PasswordResetRequests() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>{t('auth.email', 'E-mail')}</Label>
+              <span className="text-sm font-medium leading-none">{t('auth.email', 'E-mail')}</span>
               <p className="text-sm font-medium">{selectedRequest?.user_email}</p>
             </div>
             <div className="space-y-2">
