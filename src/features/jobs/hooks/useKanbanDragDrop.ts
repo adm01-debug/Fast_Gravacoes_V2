@@ -129,7 +129,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
       // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
+      const movido = await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
       // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
@@ -141,7 +141,15 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
         jobsService
           .updateStatus(draggedJob.id, currentStatus, undefined, {
-            expectedUpdatedAt: null,
+            // A.18.75: a marca de versao do desfazer e a que o banco devolveu
+            // no movimento (updated_at novo). Antes ia um update cru sem
+            // carimbos e com expectedUpdatedAt nulo, que nada protegia.
+            expectedUpdatedAt: movido?.updated_at ?? null,
+            restore: {
+              actual_start_time: draggedJob.actual_start_time ?? null,
+              actual_end_time: draggedJob.actual_end_time ?? null,
+              operator_id: draggedJob.operator_id ?? null,
+            },
           })
           .then(() => {
             toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
