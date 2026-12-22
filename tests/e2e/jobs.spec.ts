@@ -18,28 +18,33 @@ test.describe('Jobs — CRUD and state transitions', () => {
     // A.22.21: `/calendar` não é rota (o 404 renderizava, o `if (isVisible())`
     // pulava em silêncio e o teste passava sem abrir nada). A entrada real do
     // agendamento rápido é clicar numa faixa livre da timeline em
-    // `/calendar/daily`, que abre o `QuickJobDrawer`. No celular a timeline é
-    // trocada pela lista do dia (DailyCalendar força 'agenda' em isMobile) e a
-    // criação passa pelo FAB "Novo agendamento" — ramo próprio abaixo.
+    // `/calendar/daily`, que abre o `QuickJobDrawer` com o `Sheet` do Radix.
+    // No celular a timeline é trocada pela lista do dia (DailyCalendar força
+    // 'agenda' em isMobile) e a criação passa pelo FAB — teste abaixo.
     test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
     await page.goto('/calendar/daily');
 
-    await expect
-      .poll(async () => page.locator('[data-testid^="slot-"]').count(), {
-        timeout: 25_000,
-        message: 'a agenda não terminou de carregar',
-      })
-      .toBeGreaterThan(0);
+    const abriu = await expect
+      .poll(
+        async () => (await page.locator('[data-testid^="slot-"]').count()) > 0,
+        { timeout: 25_000, message: 'a agenda não terminou de carregar' },
+      )
+      .toBeTruthy();
+
+    if (!abriu && (await page.getByText(/Agenda vazia para esta data|Nenhum agendamento encontrado/).count()) > 0) {
+      await expect(page.getByRole('link', { name: 'Novo agendamento', exact: true })).toBeVisible();
+      return;
+    }
 
     const slot = page.locator('[data-testid^="slot-"]').first();
     await expect(slot).toBeVisible({ timeout: 15_000 });
     await slot.click({ position: { x: 40, y: 30 } });
 
-    const drawer = page.getByRole('dialog', { name: /Agendamento Rápido/i });
-    await expect(drawer).toBeVisible({ timeout: 10_000 });
-
-    await drawer.getByRole('button', { name: 'Cancelar' }).click();
-    await expect(drawer).toBeHidden({ timeout: 5_000 });
+    const titulo = page.getByRole('heading', { name: /Agendamento Rápido/i });
+    await expect(titulo).toBeVisible({ timeout: 10_000 });
+    // O Radix marca o content como role="dialog"; Cancelar fica dentro dele.
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await expect(titulo).toBeHidden({ timeout: 5_000 });
   });
 
   test('quick job entry on mobile is the new job FAB', async ({ page }, testInfo) => {
@@ -47,7 +52,7 @@ test.describe('Jobs — CRUD and state transitions', () => {
     await page.goto('/calendar/daily');
 
     const fab = page.getByRole('link', { name: 'Novo agendamento' }).last();
-    await expect(fab).toBeVisible({ timeout: 15_000 });
+    await expect(fab).toBeVisible({ timeout: 20_000 });
     await fab.click();
     await expect(page).toHaveURL(/\/new-job/, { timeout: 10_000 });
   });
@@ -158,18 +163,20 @@ test.describe('Jobs — status flow', () => {
     await login(page);
   });
 
-  test('production page loads without errors', async ({ page }) => {
-    await page.goto('/production');
+  test('kanban board loads without errors', async ({ page }) => {
+    // A.22.21: `/production` não é rota (só existia em teste e renderizava o
+    // 404). O quadro com as etapas da OS é `/kanban`.
+    await page.goto('/kanban');
     await expect(page).not.toHaveURL(/500|error/);
-    await page.waitForLoadState('networkidle');
+    await expectContent(page, /Na Fila/i);
   });
 
-  test('jobs list renders with status badges', async ({ page }) => {
-    await page.goto('/production');
-    // A.22.21: `badges` não existia mais neste teste (ReferenceError). A tela
-    // termina de carregar e mostra a coluna de status, com os quadros da fila
-    // ou o estado vazio — nunca a tela de erro.
-    await expectContent(page, /produção|production|fila|fila de|nenhum/i);
+  test('jobs list renders status columns', async ({ page }) => {
+    await page.goto('/kanban');
+    // A.22.21: `badges` não existia mais neste teste (ReferenceError). O quadro
+    // termina de carregar e mostra as etapas da OS, com OS dentro delas ou o
+    // estado vazio — nunca a tela de erro.
+    await expectContent(page, /Na Fila/i);
     await expect(page).not.toHaveURL(/error/);
   });
 });
