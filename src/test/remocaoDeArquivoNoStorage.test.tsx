@@ -170,7 +170,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    fireEvent.click(await screen.findByRole('button', { name: 'Excluir foto' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Excluir foto do servidor/ }));
     await waitFor(() => expect(screen.queryByText('Excluir foto do servidor?')).toBeNull());
 
     expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
@@ -191,7 +191,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    fireEvent.click(await screen.findByRole('button', { name: 'Excluir foto' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Excluir foto do servidor/ }));
     await waitFor(() => expect(screen.queryByText('Excluir foto do servidor?')).toBeNull());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
