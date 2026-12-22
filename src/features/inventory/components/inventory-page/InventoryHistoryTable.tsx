@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { useInventory, useInventoryMovements } from '@/features/inventory/hooks/useInventory';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
+import { podeMostrarDesfazer } from './inventoryHistoryRollback';
 
 export function InventoryHistoryTable() {
   const campoUid = useId();
@@ -196,12 +197,13 @@ export function InventoryHistoryTable() {
                   {m.profiles?.full_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  {podeDesfazer && m.user_id === user?.id && (
+                  {podeMostrarDesfazer(m, podeDesfazer, user?.id) && (
                     <Button
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
+                      title="Desfazer movimentação"
                     >
                       <History className="h-4 w-4" />
                     </Button>
