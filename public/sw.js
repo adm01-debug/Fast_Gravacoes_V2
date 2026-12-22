@@ -109,7 +109,6 @@ async function syncData() {
 
 // Push Notifications
 self.addEventListener('push', (event) => {
-  
   let data = {
     title: 'Fast Grava',
     body: 'Nova notificação',
@@ -161,7 +160,6 @@ self.addEventListener('push', (event) => {
 
 // Notification click handler
 self.addEventListener('notificationclick', (event) => {
-  
   event.notification.close();
 
   if (event.action === 'dismiss') {
