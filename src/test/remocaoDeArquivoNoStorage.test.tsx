@@ -15,6 +15,11 @@ vi.mock('@/lib/storage', () => ({
   removeStoredFile: (...args: unknown[]) => removeStoredFile(...args),
 }));
 
+const confirmar = vi.fn();
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: (...args: unknown[]) => confirmar(...args) }),
+}));
+
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
 vi.mock('sonner', () => ({
@@ -99,7 +104,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     toastError.mockReset();
     toastSuccess.mockReset();
     toastDoHook.mockReset();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmar.mockReset();
+    confirmar.mockResolvedValue(true);
   });
 
   it('deleteDocument apaga o arquivo do balde antes de apagar a linha', async () => {
@@ -154,6 +160,10 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
 
+    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Excluir foto do servidor?',
+      variant: 'destructive',
+    }));
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
   });
