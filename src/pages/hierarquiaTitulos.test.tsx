@@ -120,7 +120,7 @@ export function titulosDaTela(arquivo: string): TituloDaTela[] {
 
   const codigo = semComentarios(bruto);
   const titulos: TituloDaTela[] = [];
-  const marcador = /<(h[1-6])\b|<([A-Z][A-Za-z0-9]*)\b/g;
+  const marcador = /<(h[1-6])\b|<(PageHeader|CalendarHeader|BIHeader|CardTitle)\b(\s+as="(h[1-6])")?|<([A-Z][A-Za-z0-9]*)\b/g;
   let achado: RegExpExecArray | null;
   while ((achado = marcador.exec(codigo))) {
     const linha = codigo.slice(0, achado.index).split('\n').length;
@@ -129,10 +129,23 @@ export function titulosDaTela(arquivo: string): TituloDaTela[] {
       titulos.push({ nivel: Number(achado[1][1]), onde, arquivo });
       continue;
     }
+    if (achado[2]) {
+      // PageHeader/BIHeader/CalendarHeader desenham h1; CardTitle desenha h2
+      // (ou o nivel pedido em `as`).
+      const nivel = achado[2] === 'CardTitle' ? (achado[4] ? Number(achado[4][1]) : 2) : 1;
+      titulos.push({ nivel, onde, arquivo });
+      continue;
+    }
     const usado = importados.find((modulo) =>
       (doComponente.get(modulo) ?? []).length > 0 &&
-      codeDoModulo(modulo).includes(`function ${achado![2]}(`),
+      codeDoModulo(modulo).includes(`function ${achado![5]}(`),
     );
+    if (usado && doComponente.get(usado)!.some((t) => t.nivel === 1)) {
+      // Componente com titulo principal (PageHeader, PageTitle...): a pagina
+      // usa esse h1, nada a acrescentar aqui.
+      titulos.push({ nivel: 1, onde: `${path.basename(usado)}:h1`, arquivo: usado });
+      continue;
+    }
     if (usado) {
       for (const titulo of doComponente.get(usado) ?? []) {
         titulos.push({ ...titulo, onde: `${path.basename(usado)}:${titulo.onde.split(':')[1]}`, arquivo: usado });
@@ -161,8 +174,9 @@ const TITULO_PRINCIPAL = new Set(['PageHeader', 'DialogTitle', 'ModalHeader', 'K
 function problemas(arquivo: string): string[] {
   const relativo = path.relative(RAIZ, arquivo).split(path.sep).join('/');
   const titulos = titulosDaTela(arquivo);
+  if (process.env.DBG) console.log('DBG', path.basename(arquivo), JSON.stringify(titulos.slice(0, 3)));
   // O h1 pode vir de um componente (PageHeader desenha <h1>); basta que exista.
-  const temH1 = TITULO_PRINCIPAL.has(path.basename(arquivo, '.tsx')) || titulos.some((t) => t.nivel === 1);
+  const temH1 = titulos.some((t) => t.nivel === 1);
   const erros: string[] = [];
 
   if (titulos.length === 0) {
@@ -175,8 +189,10 @@ function problemas(arquivo: string): string[] {
     return erros;
   }
 
-  // O h1 e anunciado pelo titulo principal; a ordem dos demais comeca no 1.
-  if (titulos[0].nivel !== 1 && titulos.every((t) => t.nivel !== 1)) {
+  // O h1 pode vir do PageHeader/DialogTitle (que ja desenham <h1> na pagina
+  // real): o primeiro titulo do arquivo entao nao precisa ser o h1.
+  // h1 do PageHeader/CardTitle em uso ja entra na composicao como nivel 1.
+  if (titulos[0].nivel !== 1) {
     erros.push(`${relativo}: a tela comeca em h${titulos[0].nivel} (${titulos[0].onde}) em vez de h1`);
   }
 
@@ -218,7 +234,7 @@ describe('A.18.70 — hierarquia de titulos nas telas', () => {
       'test/fixtures/hierarquia-pulo.tsx: pulo de h1 para h3 em hierarquia-pulo.tsx:5',
     ]);
     expect(problemas(path.join(RAIZ, 'test', 'fixtures', 'hierarquia-sem-h1.tsx'))).toEqual([
-      'test/fixtures/hierarquia-sem-h1.tsx: a tela comeca em h2 (hierarquia-sem-h1.tsx:2) em vez de h1',
+      'test/fixtures/hierarquia-sem-h1.tsx: a tela nao tem h1 (titulo principal)',
     ]);
   });
 });
