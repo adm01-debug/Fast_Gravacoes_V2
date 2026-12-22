@@ -249,8 +249,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
         <EmptyState
           variant="error"
           size="sm"
-          title="N?o foi poss?vel carregar as inspe??es"
-          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
+          title="Não foi possível carregar as inspeções"
+          description="A leitura falhou, então esta aba vazia não significa que o lote está sem inspeção. Nada foi alterado: tente novamente."
           action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
         />
       ) : inspections && inspections.length > 0 ? (
