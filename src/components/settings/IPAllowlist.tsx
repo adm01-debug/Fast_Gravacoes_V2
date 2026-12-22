@@ -189,12 +189,13 @@ export function IPAllowlist() {
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>IP Global</Label>
+                    <Label htmlFor="ip-global">IP Global</Label>
                     <p className="text-xs text-muted-foreground">
                       Aplicar para todos os usuários
                     </p>
                   </div>
                   <Switch
+                    id="ip-global"
                     checked={isGlobal}
                     onCheckedChange={setIsGlobal}
                   />
@@ -299,7 +300,7 @@ export function IPAllowlist() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => deleteIPMutation.mutate(entry.id)}
+                        onClick={() => deleteIPMutation.mutate(entry.id)} aria-label={'Remover IP da lista'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

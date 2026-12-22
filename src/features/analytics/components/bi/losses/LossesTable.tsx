@@ -41,7 +41,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
+                onClick={() => onExport('csv', 'Perdas_Por_Pedido')} aria-label={'Exportar CSV'}
               >
                 <FileSpreadsheet className="h-4 w-4" />
               </Button>
@@ -55,7 +55,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
+                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')} aria-label={'Exportar PDF'}
               >
                 <FileText className="h-4 w-4" />
               </Button>

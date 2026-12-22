@@ -355,7 +355,7 @@ export function CompactSearch({
           variant="ghost"
           size="icon"
           onClick={() => setIsExpanded(false)}
-          className="md:hidden"
+          className="md:hidden" aria-label={'Fechar busca'}
         >
           <X className="h-5 w-5" />
         </Button>
