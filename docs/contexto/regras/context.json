@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
+  "sha": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 08:44 UTC",
+  "generated_at": "2026-12-22 09:17 UTC",
   "files_total": 2667,
   "code_files": 2412,
   "code_lines": 333445
@@ -151384,10 +151384,19 @@
   }
  },
  "git": {
-  "sha": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
+  "sha": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ad98eca",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)",
+    "files": [
+     "docs/graphify/VALIDACAO.md"
+    ]
+   },
    {
     "sha": "ab46d95",
     "date": "2026-12-22",
@@ -151869,22 +151878,6 @@
      "supabase/functions/backup-scheduler/index.ts",
      "supabase/functions/backup-scheduler/linhaDeLog.ts"
     ]
-   },
-   {
-    "sha": "a5316b5",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)",
-    "files": [
-     "src/components/digital-twin/SupplyChainPanel.test.tsx",
-     "src/components/digital-twin/SupplyChainPanel.tsx",
-     "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-     "src/features/inventory/hooks/useInventory.test.ts",
-     "src/features/inventory/hooks/useInventory.ts",
-     "src/features/inventory/utils/diasDeEstoque.ts",
-     "src/lib/errorHandling.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -151937,6 +151930,10 @@
     2
    ],
    [
+    "docs/graphify/VALIDACAO.md",
+    1
+   ],
+   [
     "docs/AUTOMACAO_LOCAL.md",
     1
    ],
@@ -151962,10 +151959,6 @@
    ],
    [
     "supabase/functions/query-telemetry/index.ts",
-    1
-   ],
-   [
-    "src/components/abc/ABCActivitiesCard.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ab46d953c0e6ae9df8c3582a2e32d99fb1210c8b",
+  "commit": "ad98eca385484888f3172e22dfcb1bb8a9b21e0d",
   "branch": "main",
-  "data_commit": "2026-12-22T08:19:50Z",
+  "data_commit": "2026-12-22T09:05:13Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ad98eca",
+    "data": "2026-12-22",
+    "assunto": "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)"
+   },
    {
     "sha": "ab46d95",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "138994c",
     "data": "2026-12-17",
     "assunto": "feat(busca): busca global no celular reaproveita CompactSearch (#944)"
-   },
-   {
-    "sha": "206754f",
-    "data": "2026-12-17",
-    "assunto": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 551,
+  "arquivos_mudados_7d": 552,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
