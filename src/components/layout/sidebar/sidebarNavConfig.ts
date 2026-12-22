@@ -124,7 +124,6 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: 'Simulador de Stress', href: '/simulation', allowedRoles: STAFF_ONLY },
-  { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
 ];
