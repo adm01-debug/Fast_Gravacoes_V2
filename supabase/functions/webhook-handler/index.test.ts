@@ -77,9 +77,9 @@ Deno.test({
     const payload = {
       source: "external_system",
       event: "JOB_CREATED",
-      data: { id: "123", title: "New Deal" }
+      data: { id: "123", title: "Novo negocio" }
     };
-    await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
+    await testSignedContract(payload, 200, "Should accept valid external_system payload");
   }
 });
 
@@ -118,10 +118,10 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    // `external_system` exige `id` no `data`; payload sem id era aceito e so logado.
+    // `stripe` e a unica fonte com schema de `data`; payload sem `id` e recusado.
     const payload = {
-      source: "external_system",
-      event: "JOB_UPDATED",
+      source: "stripe",
+      event: "checkout.session.completed",
       data: { title: "Sem id" }
     };
     const { body } = await testSignedContract(payload, 400, "Should reject data without id");
@@ -168,7 +168,7 @@ Deno.test({
     const payload = {
       source: "external_system",
       event: "JOB_CREATED",
-      data: { id: "123", title: "New Deal" },
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
@@ -189,7 +189,7 @@ Deno.test({
     const payload = {
       source: "external_system",
       event: "JOB_CREATED",
-      data: { id: "123", title: "New Deal" },
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
