@@ -58,7 +58,10 @@ export function QuickJobDrawer({
     }
   });
 
-  usePersistFormDraft(watch, saveDraft);
+  useEffect(() => {
+    const desligar = watchForDraft(watch);
+    return desligar;
+  }, [watchForDraft, watch]);
 
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
