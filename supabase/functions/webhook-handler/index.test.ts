@@ -8,7 +8,7 @@ import { handler } from "./index.ts";
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
 export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  BITRIX24: WEBHOOK_TEST_SECRET,
+  EXTERNAL_SYSTEM: WEBHOOK_TEST_SECRET,
   STRIPE: WEBHOOK_TEST_SECRET,
 };
 
@@ -69,14 +69,14 @@ async function testSignedContract(
 // antes de chegar à validação de contrato. Os casos válidos existem para provar
 // que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
 Deno.test({
-  name: "webhook-handler: Valid bitrix24 payload",
+  name: "webhook-handler: valid external_system payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    Deno.env.set("WEBHOOK_SECRET_BITRIX24", WEBHOOK_TEST_SECRET);
+    Deno.env.set("WEBHOOK_SECRET_EXTERNAL_SYSTEM", WEBHOOK_TEST_SECRET);
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
+      source: "external_system",
+      event: "JOB_CREATED",
       data: { id: "123", title: "New Deal" }
     };
     await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
@@ -118,10 +118,10 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    // `bitrix24` exige `id` no `data`; payload sem id era aceito e só logado.
+    // `external_system` exige `id` no `data`; payload sem id era aceito e so logado.
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALUPDATE",
+      source: "external_system",
+      event: "JOB_UPDATED",
       data: { title: "Sem id" }
     };
     const { body } = await testSignedContract(payload, 400, "Should reject data without id");
@@ -135,7 +135,7 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24"
+      source: "external_system"
       // Missing event and data
     };
     const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
@@ -166,8 +166,8 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
+      source: "external_system",
+      event: "JOB_CREATED",
       data: { id: "123", title: "New Deal" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
@@ -187,8 +187,8 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
+      source: "external_system",
+      event: "JOB_CREATED",
       data: { id: "123", title: "New Deal" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
