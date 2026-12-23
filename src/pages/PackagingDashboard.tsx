@@ -1,5 +1,6 @@
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
+import { formatarNumero } from '@/lib/format';
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
@@ -229,9 +230,9 @@ export default function PackagingDashboard() {
                   t.assigned_to ?? '',
                   t.created_at,
                   t.started_at ?? '',
-                  sla.elapsedHours.toFixed(2),
-                  sla.slaHours.toFixed(2),
-                  Math.max(0, sla.elapsedHours - sla.slaHours).toFixed(2),
+                  formatarNumero(sla.elapsedHours, 2),
+                  formatarNumero(sla.slaHours, 2),
+                  formatarNumero(Math.max(0, sla.elapsedHours - sla.slaHours), 2),
                 ].map(escape).join(';'));
               }
               const csv = '\uFEFF' + lines.join('\n');
