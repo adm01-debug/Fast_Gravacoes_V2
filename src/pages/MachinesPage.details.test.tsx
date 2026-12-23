@@ -162,11 +162,14 @@ describe('MachinesPage → MachineDetailsModal', () => {
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
-    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
-    expect(offset(qr) + width(qr)).toBe(76);
-    // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
-    // usado dentro da faixa — sem buraco entre os dois.
+    // A.18.66: a variante `icon` do Button tem 44px (h-11 w-11) e o card não
+    // sobrescreve mais a largura — os botões ficam ancorados pelos offsets
+    // right-* (right-12 para o QR, right-20 para os detalhes).
+    expect(width(qr)).toBe(44);
+    expect(width(details)).toBe(44);
+    // O botão de detalhes fica à esquerda do QR sem sobrepor: right-24 (96px)
+    // menos right-12 + 44px de alvo deixa 4px de gap entre os dois.
+    expect(offset(details)).toBe(96);
     expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
   });
 
