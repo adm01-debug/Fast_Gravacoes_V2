@@ -284,6 +284,28 @@ async function main() {
     console.log('✅ Auditoria de OS: verify_audit_chain respondeu sem erro de gatilho.');
   }
 
+  // A.20.97: `exec_sql` é o helper do Supabase-MCP — SQL arbitrário com
+  // SECURITY DEFINER (owner postgres). Se `authenticated` puder chamá-lo via
+  // PostgREST, RLS e RBAC do sistema inteiro deixam de valer para qualquer
+  // usuário logado. Já aconteceu uma vez: a migration
+  // 20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql concede EXECUTE
+  // a `authenticated` num laço sobre pg_proc, sem lista de exceções, e devolveu
+  // o privilégio que 20260905120000_revoke_exec_sql_public_access.sql havia
+  // tirado. Esta sonda falha fechado: se o banco permitir a chamada, o gate
+  // fica vermelho antes de alguém explorar. Esperado: 42501 (sem privilégio).
+  // Qualquer outro erro (PGRST202: função ausente) também serve — nos dois
+  // casos o operador não executou SQL.
+  const { error: execSqlError } = await supabase.rpc('exec_sql', { sql: 'select 1' });
+  const execSqlBlocked = Boolean(execSqlError)
+    && (execSqlError.code === '42501' || execSqlError.code === 'PGRST202');
+  if (!execSqlBlocked) {
+    console.error('\n# ❌ Privilegio: FALHOU — o operador (authenticated) executou exec_sql via PostgREST.');
+    console.error('# exec_sql roda SQL livre como owner (SECURITY DEFINER) e anula RLS/RBAC. Veja supabase/migrations/20261223210000_a2097_exec_sql_sem_authenticated.sql.');
+    await supabase.auth.signOut({ scope: 'local' });
+    process.exit(1);
+  }
+  console.log('✅ Privilegio: exec_sql nao e executavel por authenticated.');
+
   const { error: insertError } = await supabase.from('technical_conversations').insert({
     user_id: foreignUserId,
   });
