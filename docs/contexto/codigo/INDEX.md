@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `28b68500c0c9625418144ed351433c57c47653ce` (2026-12-22T23:50:24Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78f3148f270fd6a47766a71dd94a32433dd0bb1f` (2026-12-23T13:19:53Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -23,7 +23,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - banco: Supabase
 - testes: vitest, playwright
 - ui: tailwind, radix/shadcn
-- estado: react-query, zustand
+- estado: react-query
 - gerenciador_pacotes: npm
 - node: n/d
 - python: n/d
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2677 |
 | arquivos_codigo | 1958 |
-| linhas_codigo | 302134 |
+| linhas_codigo | 302058 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -72,47 +72,47 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/abc | 0 | 0 | 8 | 13 | 0 | 8 |
 | components/accessibility | 0 | 0 | 5 | 5 | 0 | 0 |
 | components/alerts | 0 | 0 | 5 | 12 | 1 | 6 |
-| components/auth | 0 | 0 | 6 | 8 | 0 | 3 |
-| components/calendar | 0 | 0 | 18 | 26 | 1 | 10 |
+| components/auth | 0 | 0 | 6 | 7 | 0 | 3 |
+| components/calendar | 0 | 0 | 18 | 22 | 1 | 10 |
 | components/dashboard | 0 | 0 | 33 | 103 | 8 | 70 |
 | components/design-system | 0 | 0 | 71 | 38 | 2 | 17 |
 | components/digital-twin | 0 | 0 | 5 | 24 | 2 | 26 |
 | components/documents | 0 | 0 | 6 | 12 | 0 | 12 |
 | components/error | 0 | 0 | 5 | 1 | 0 | 1 |
 | components/integrations | 0 | 0 | 7 | 6 | 2 | 6 |
-| components/jobs | 0 | 0 | 13 | 61 | 3 | 38 |
+| components/jobs | 0 | 0 | 13 | 60 | 3 | 38 |
 | components/kanban | 0 | 0 | 6 | 25 | 2 | 16 |
 | components/knowledge | 0 | 0 | 24 | 25 | 1 | 20 |
-| components/layout | 0 | 0 | 12 | 69 | 3 | 28 |
+| components/layout | 0 | 0 | 12 | 65 | 3 | 28 |
 | components/machines | 0 | 0 | 14 | 29 | 4 | 26 |
 | components/ml | 0 | 0 | 5 | 9 | 1 | 5 |
-| components/navigation | 0 | 0 | 21 | 47 | 3 | 21 |
+| components/navigation | 0 | 0 | 21 | 41 | 3 | 21 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 6 |
 | components/operator | 0 | 0 | 9 | 12 | 2 | 12 |
-| components/operators | 0 | 0 | 29 | 24 | 3 | 20 |
+| components/operators | 0 | 0 | 29 | 23 | 3 | 20 |
 | components/planning | 0 | 0 | 7 | 23 | 1 | 14 |
 | components/qrcode | 0 | 0 | 12 | 13 | 0 | 9 |
-| components/settings | 0 | 0 | 24 | 56 | 8 | 25 |
-| components/shift | 0 | 0 | 10 | 27 | 3 | 18 |
+| components/settings | 0 | 0 | 24 | 52 | 8 | 25 |
+| components/shift | 0 | 0 | 10 | 25 | 3 | 18 |
 | components/technical-assistant | 0 | 0 | 12 | 20 | 1 | 23 |
 | components/traceability | 0 | 0 | 13 | 25 | 3 | 12 |
-| components/ui | 0 | 0 | 53 | 10 | 0 | 1 |
+| components/ui | 0 | 0 | 53 | 6 | 0 | 1 |
 | contexts | 0 | 0 | 12 | 34 | 1 | 12 |
 | features/admin | 0 | 0 | 75 | 75 | 4 | 51 |
 | features/analytics | 0 | 0 | 79 | 64 | 3 | 43 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
-| features/inventory | 0 | 0 | 14 | 22 | 1 | 10 |
+| features/inventory | 0 | 0 | 14 | 20 | 1 | 10 |
 | features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
 | features/maintenance | 0 | 0 | 63 | 41 | 5 | 37 |
 | features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
 | features/production | 0 | 0 | 30 | 34 | 1 | 26 |
-| hooks | 0 | 0 | 70 | 91 | 4 | 46 |
+| hooks | 0 | 0 | 70 | 85 | 4 | 46 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 11 | 4 | 0 | 12 |
 | lib | 0 | 0 | 71 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 317 | 23 | 132 |
+| pages | 72 | 56 | 57 | 312 | 23 | 132 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -269,16 +269,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13007 nós · 46677 arestas · 666 comunidades · grafo do commit `28b68500`
-- comunidades maiores: Card (331), vitest (298), Skeleton (224), Input (212), @tanstack/react-query (197), cn (181), TraceabilityPage.tsx (180), Badge (178), DialogContent (171), Button (164), public (159), lucide-react (136)
+- 12998 nós · 46662 arestas · 644 comunidades · grafo do commit `78f3148f`
+- comunidades maiores: Card (338), vitest (272), Skeleton (255), analytics/index.ts (224), button.tsx (200), cn (185), Label (171), @tanstack/react-query (166), public (159), ref_node_fs (141), showErrorToast (141), react-router-dom (140)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (18)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (19)
 - src/components/jobs/JobDetailsModal.tsx (15)
-- deno.lock (13)
-- package.json (12)
+- deno.lock (14)
+- package.json (13)
 - package-lock.json (11)
 - src/components/layout/MainLayout.tsx (11)
 - src/pages/NewJobPage.tsx (11)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-23 `78f3148` chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18
 - 2026-12-22 `28b6850` fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)
 - 2026-12-22 `4e667e2` fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)
 - 2026-12-22 `2710835` chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `ab46d95` docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)
 - 2026-12-22 `3c2dcab` fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)
 - 2026-12-22 `d8f33d6` feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)
-- 2026-12-22 `f1062b7` fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

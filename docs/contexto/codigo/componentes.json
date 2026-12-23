@@ -4236,7 +4236,7 @@
     "SearchResult"
    ],
    "export_default": null,
-   "linhas": 366,
+   "linhas": 369,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useSearchDebounce"
@@ -4252,7 +4252,7 @@
     "GlobalSearchBar"
    ],
    "export_default": null,
-   "linhas": 231,
+   "linhas": 235,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",

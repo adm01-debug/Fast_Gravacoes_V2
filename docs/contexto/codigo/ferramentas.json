@@ -27,8 +27,7 @@
    "radix/shadcn"
   ],
   "estado": [
-   "react-query",
-   "zustand"
+   "react-query"
   ],
   "gerenciador_pacotes": "npm",
   "node": null,
@@ -113,7 +112,7 @@
    "test:watch": "vitest",
    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
-  "dependencias": 71,
+  "dependencias": 70,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.120.0",
@@ -135,8 +134,7 @@
    "react-router-dom": "^7.18.7",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^4.6.7",
-   "zustand": "^5.1.0"
+   "zod": "^4.6.7"
   },
   "engines": null,
   "packageManager": "npm@11.17.0"

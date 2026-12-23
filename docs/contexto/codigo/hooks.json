@@ -4892,13 +4892,9 @@
    "hooks_exportados": [
     "useDevice",
     "useIsDesktop",
-    "useIsMobile",
-    "useIsTablet",
-    "useIsTouch",
-    "useOrientation",
-    "usePrefersReducedMotion"
+    "useIsMobile"
    ],
-   "linhas": 207,
+   "linhas": 188,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -5581,18 +5577,17 @@
    "arquivo": "src/hooks/useDebounce.ts",
    "hooks_exportados": [
     "useDebounce",
-    "useDebounceWithLoading",
     "useDebouncedCallback",
-    "useDebouncedState",
     "useSearchDebounce"
    ],
-   "linhas": 244,
+   "linhas": 208,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useDebounceWithLoading",
     "useEffect",
     "useMemo",
     "useRef",
@@ -5725,10 +5720,9 @@
   {
    "arquivo": "src/hooks/useFuseSearch.ts",
    "hooks_exportados": [
-    "useFuseSearch",
-    "useFuseSearchWithDetails"
+    "useFuseSearch"
    ],
-   "linhas": 151,
+   "linhas": 108,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

@@ -1191,11 +1191,11 @@
   {
    "arquivo": "src/components/navigation/GlobalSearch.skipLink.test.tsx",
    "tipo": "unit",
-   "linhas": 24,
+   "linhas": 41,
    "testa": [
     "src/components/navigation/GlobalSearch.tsx"
    ],
-   "casos": 1,
+   "casos": 2,
    "suporte": false
   },
   {

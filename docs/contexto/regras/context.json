@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "28b68500c0c9625418144ed351433c57c47653ce",
+  "sha": "78f3148f270fd6a47766a71dd94a32433dd0bb1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-23 00:16 UTC",
+  "generated_at": "2026-12-23 15:11 UTC",
   "files_total": 2677,
   "code_files": 2422,
-  "code_lines": 334331
+  "code_lines": 334255
  },
  "version": "1.3.2",
- "facts_hash": "c5e0453ff2c0d6ff",
+ "facts_hash": "c3cdfb692079237c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -79,11 +79,6 @@
    "zod": {
     "version": "^4.6.7",
     "role": "Validação de schemas (Zod)",
-    "in": "package.json"
-   },
-   "zustand": {
-    "version": "^5.1.0",
-    "role": "Estado Zustand",
     "in": "package.json"
    },
    "@playwright/test": {
@@ -36120,23 +36115,7 @@
     "file": "src/hooks/use-device.tsx"
    },
    {
-    "name": "useIsTablet",
-    "file": "src/hooks/use-device.tsx"
-   },
-   {
     "name": "useIsDesktop",
-    "file": "src/hooks/use-device.tsx"
-   },
-   {
-    "name": "useIsTouch",
-    "file": "src/hooks/use-device.tsx"
-   },
-   {
-    "name": "useOrientation",
-    "file": "src/hooks/use-device.tsx"
-   },
-   {
-    "name": "usePrefersReducedMotion",
     "file": "src/hooks/use-device.tsx"
    },
    {
@@ -36252,14 +36231,6 @@
     "file": "src/hooks/useDebounce.ts"
    },
    {
-    "name": "useDebouncedState",
-    "file": "src/hooks/useDebounce.ts"
-   },
-   {
-    "name": "useDebounceWithLoading",
-    "file": "src/hooks/useDebounce.ts"
-   },
-   {
     "name": "useSearchDebounce",
     "file": "src/hooks/useDebounce.ts"
    },
@@ -36293,10 +36264,6 @@
    },
    {
     "name": "useFuseSearch",
-    "file": "src/hooks/useFuseSearch.ts"
-   },
-   {
-    "name": "useFuseSearchWithDetails",
     "file": "src/hooks/useFuseSearch.ts"
    },
    {
@@ -36862,7 +36829,7 @@
   {
    "module": "src/components",
    "files": 630,
-   "lines": 88332,
+   "lines": 88356,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38472,7 +38439,7 @@
   {
    "module": "src/hooks",
    "files": 143,
-   "lines": 15833,
+   "lines": 15735,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38517,7 +38484,7 @@
     "scannerReturnPath.ts: SCANNER_PATH, scannerReturnPath, withScannerReturnLink",
     "use-back-navigation.ts: useBackNavigation",
     "use-deeplink-focus.ts: useDeepLinkFocus",
-    "use-device.tsx: DeviceInfo, useDevice, useIsMobile, useIsTablet, useIsDesktop, useIsTouch",
+    "use-device.tsx: DeviceInfo, useDevice, useIsMobile, useIsDesktop",
     "use-dirty-state-guard.ts: useDirtyStateGuard",
     "use-filter-params.ts: FiltroPadroes, useFilterParams",
     "use-focus-trap.tsx: FocusTrapOptions, useFocusTrap",
@@ -38544,12 +38511,12 @@
     "useCalendarPreferences.ts: useCalendarPreferences",
     "useClickOutside.ts: useClickOutside",
     "useDashboardLayout.ts: WidgetConfig, useDashboardLayout",
-    "useDebounce.ts: useDebounce, useDebouncedCallback, useDebouncedState, useDebounceWithLoading, useSearchDebounce",
+    "useDebounce.ts: useDebounce, useDebouncedCallback, useSearchDebounce",
     "useDeepLinkFlag.ts: useDeepLinkFlag",
     "useDeviceDetection.ts: useDeviceDetection",
     "useDocuments.ts: TechnicalDocument, DocumentVersion, useDocuments, useCreateDocumentVersion, useDocumentVersions",
     "useFormDraft.ts: FormDraftOptions, StoredFormDraft, useFormDraft, usePersistFormDraft",
-    "useFuseSearch.ts: UseFuseSearchOptions, FuseSearchResult, useFuseSearch, useFuseSearchWithDetails, createFuseInstance, highlightMatches",
+    "useFuseSearch.ts: UseFuseSearchOptions, useFuseSearch, highlightMatches",
     "useGamification.ts: Achievement, OperatorRanking, Reward, PendingRedemptionReward, PendingRedemption, useGamification",
     "useGestoVoltarPreferencia.ts: useGestoVoltarPreferencia",
     "useIdleTimeout.ts: UseIdleTimeoutOptions, useIdleTimeout",
@@ -38726,7 +38693,7 @@
   {
    "module": "src/lib",
    "files": 118,
-   "lines": 12378,
+   "lines": 12376,
    "tables": [
     "audit_log",
     "error_logs",
@@ -50201,6 +50168,10 @@
    {
     "file": "src/features/production/types/operator.schema.ts",
     "text": "a regra larga de `operatorSchema.phone` aceita número que ninguém consegue"
+   },
+   {
+    "file": "src/hooks/use-device.tsx",
+    "text": "A.18b.131: restaram apenas as conveniencias com consumidor real"
    },
    {
     "file": "src/hooks/use-operation-guard.ts",
@@ -70417,7 +70388,11 @@
    },
    {
     "file": "src/components/navigation/GlobalSearch.skipLink.test.tsx",
-    "name": "o campo da busca tem o id que o skip link procura"
+    "name": "o campo da busca usa o id recebido por prop"
+   },
+   {
+    "file": "src/components/navigation/GlobalSearch.skipLink.test.tsx",
+    "name": "sem a prop o campo nao rouba o id (duas instancias na tela)"
    },
    {
     "file": "src/components/navigation/GlobalSearchBar.test.tsx",
@@ -113471,16 +113446,18 @@
   },
   "src/components/navigation/GlobalSearch.skipLink.test.tsx": {
    "path": "src/components/navigation/GlobalSearch.skipLink.test.tsx",
-   "lines": 24,
+   "lines": 41,
    "is_test": true,
+   "doc": "O `DEFAULT_SKIP_LINKS` aponta \"Ir para busca\" para `#search-input`; sem esse id no campo real (GlobalSearchBar, a barra viva do cabecalho) o atalho levava a lugar nenhum. A.19.13.",
    "tests": [
     "GlobalSearch - alvo do atalho de busca",
-    "o campo da busca tem o id que o skip link procura"
+    "o campo da busca usa o id recebido por prop",
+    "sem a prop o campo nao rouba o id (duas instancias na tela)"
    ]
   },
   "src/components/navigation/GlobalSearch.tsx": {
    "path": "src/components/navigation/GlobalSearch.tsx",
-   "lines": 366,
+   "lines": 369,
    "exports": [
     "interface SearchResult",
     "function GlobalSearch",
@@ -113525,7 +113502,7 @@
   },
   "src/components/navigation/GlobalSearchBar.tsx": {
    "path": "src/components/navigation/GlobalSearchBar.tsx",
-   "lines": 231,
+   "lines": 235,
    "exports": [
     "function GlobalSearchBar"
    ],
@@ -133226,16 +133203,12 @@
   },
   "src/hooks/use-device.tsx": {
    "path": "src/hooks/use-device.tsx",
-   "lines": 207,
+   "lines": 188,
    "exports": [
     "interface DeviceInfo",
     "function useDevice",
     "function useIsMobile",
-    "function useIsTablet",
-    "function useIsDesktop",
-    "function useIsTouch",
-    "function useOrientation",
-    "function usePrefersReducedMotion"
+    "function useIsDesktop"
    ],
    "params": [
     {
@@ -133251,14 +133224,13 @@
      "value": "150"
     }
    ],
+   "rule_comments": [
+    "A.18b.131: restaram apenas as conveniencias com consumidor real"
+   ],
    "hooks": [
     "useDevice",
     "useIsMobile",
-    "useIsTablet",
-    "useIsDesktop",
-    "useIsTouch",
-    "useOrientation",
-    "usePrefersReducedMotion"
+    "useIsDesktop"
    ]
   },
   "src/hooks/use-dirty-state-guard.ts": {
@@ -133813,12 +133785,10 @@
   },
   "src/hooks/useDebounce.ts": {
    "path": "src/hooks/useDebounce.ts",
-   "lines": 244,
+   "lines": 208,
    "exports": [
     "function useDebounce",
     "function useDebouncedCallback",
-    "function useDebouncedState",
-    "function useDebounceWithLoading",
     "function useSearchDebounce"
    ],
    "rule_comments": [
@@ -133828,8 +133798,6 @@
    "hooks": [
     "useDebounce",
     "useDebouncedCallback",
-    "useDebouncedState",
-    "useDebounceWithLoading",
     "useSearchDebounce"
    ]
   },
@@ -134030,21 +133998,17 @@
   },
   "src/hooks/useFuseSearch.ts": {
    "path": "src/hooks/useFuseSearch.ts",
-   "lines": 151,
+   "lines": 108,
    "exports": [
     "interface UseFuseSearchOptions",
-    "interface FuseSearchResult",
     "function useFuseSearch",
-    "function useFuseSearchWithDetails",
-    "function createFuseInstance",
     "function highlightMatches"
    ],
    "rule_comments": [
     "@param options - Fuse.js options with required 'keys' field"
    ],
    "hooks": [
-    "useFuseSearch",
-    "useFuseSearchWithDetails"
+    "useFuseSearch"
    ]
   },
   "src/hooks/useGamification.celebration.test.tsx": {
@@ -138435,7 +138399,7 @@
   },
   "src/lib/rateLimiter.ts": {
    "path": "src/lib/rateLimiter.ts",
-   "lines": 76,
+   "lines": 74,
    "exports": [
     "class RateLimiter",
     "const apiLimiter",
@@ -151679,10 +151643,28 @@
   }
  },
  "git": {
-  "sha": "28b68500c0c9625418144ed351433c57c47653ce",
+  "sha": "78f3148f270fd6a47766a71dd94a32433dd0bb1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "78f3148",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18b.134) (#1153)",
+    "files": [
+     "deno.lock",
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "package.json",
+     "src/components/navigation/GlobalSearch.skipLink.test.tsx",
+     "src/components/navigation/GlobalSearch.tsx",
+     "src/components/navigation/GlobalSearchBar.tsx",
+     "src/hooks/use-device.tsx",
+     "src/hooks/useDebounce.ts",
+     "src/hooks/useFuseSearch.ts",
+     "src/lib/rateLimiter.ts"
+    ]
+   },
    {
     "sha": "28b6850",
     "date": "2026-12-22",
@@ -152215,23 +152197,20 @@
      "supabase/functions/approve-password-reset/index.ts",
      "supabase/functions/external-db-bridge/index.ts"
     ]
-   },
-   {
-    "sha": "9a621a0",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)",
-    "files": [
-     "src/components/operators/CreateOperatorModal.tsx",
-     "supabase/functions/create-operator/index.test.ts",
-     "supabase/functions/create-operator/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    17
+    18
+   ],
+   [
+    "deno.lock",
+    3
+   ],
+   [
+    "package.json",
+    3
    ],
    [
     "src/features/maintenance/components/TPMNotificationQueue.tsx",
@@ -152247,14 +152226,6 @@
    ],
    [
     "src/pages/AdminTelemetriaPage.tsx",
-    2
-   ],
-   [
-    "deno.lock",
-    2
-   ],
-   [
-    "package.json",
     2
    ],
    [

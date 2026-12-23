@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "28b68500c0c9625418144ed351433c57c47653ce",
+  "commit": "78f3148f270fd6a47766a71dd94a32433dd0bb1f",
   "branch": "main",
-  "data_commit": "2026-12-22T23:50:24Z",
+  "data_commit": "2026-12-23T13:19:53Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "78f3148",
+    "data": "2026-12-23",
+    "assunto": "chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18"
+   },
    {
     "sha": "28b6850",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "b74acb7",
     "data": "2026-12-18",
     "assunto": "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)"
-   },
-   {
-    "sha": "fc7b3bb",
-    "data": "2026-12-18",
-    "assunto": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 465,
+  "arquivos_mudados_7d": 421,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -185,22 +185,22 @@
     "mudancas": 71
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 67
+    "pasta": "src/components/navigation",
+    "mudancas": 69
    },
    {
     "pasta": "src/components/dashboard",
     "mudancas": 66
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "supabase/functions/_shared",
     "mudancas": 66
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -208,11 +208,11 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "package.json",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "package-lock.json",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2677,
   "arquivos_codigo": 1958,
-  "linhas_codigo": 302134,
+  "linhas_codigo": 302058,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 630,
-   "linhas": 88332
+   "linhas": 88356
   },
   "src/constants": {
    "arquivos": 5,
@@ -509,7 +509,7 @@
   },
   "src/hooks": {
    "arquivos": 143,
-   "linhas": 15833
+   "linhas": 15735
   },
   "src/i18n": {
    "arquivos": 1,
@@ -521,7 +521,7 @@
   },
   "src/lib": {
    "arquivos": 118,
-   "linhas": 12378
+   "linhas": 12376
   },
   "src/main.tsx": {
    "arquivos": 1,
