@@ -23,6 +23,10 @@ interface ExecutionRecordViewProps {
   isReopening?: boolean;
 }
 
+const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <label className={`block font-medium ${className}`}>{children}</label>
+);
+
 const ROTULOS_DE_CAMPO: Record<string, string> = {
   status: 'Status',
   notes: 'Observações',
