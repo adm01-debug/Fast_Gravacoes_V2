@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
 import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
-import { useFormDraft, usePersistFormDraft } from '@/hooks/useFormDraft';
+import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -42,7 +42,7 @@ export function QuickJobDrawer({
   // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
   // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
   // dia/horario escolhido no calendario, que e recalculado na abertura.
-  const { draft, saveDraft, clearDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
+  const { draft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
 
   const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),

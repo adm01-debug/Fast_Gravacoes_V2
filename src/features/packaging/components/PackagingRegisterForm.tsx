@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { packagingRegisterFormSchema, type PackagingRegisterForm, type PackagingRegisterFormInput } from '../types/packaging.schema';
-import { useFormDraft, usePersistFormDraft } from '@/hooks/useFormDraft';
+import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface Props {
   received: number;
@@ -29,7 +29,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
   const tiposDeEmbalagem = defaultPackageTypes?.length ? defaultPackageTypes : DEFAULT_TYPES;
   // A.18.122: a pesagem e feita com a balanca na mao; se a tela fechar antes de
   // registrar, o que ja foi digitado volta no proximo aparelho do mesmo usuario.
-  const { draft, saveDraft, clearDraft } = useFormDraft<PackagingRegisterFormInput>({ formId: 'packaging-register' });
+  const { draft, clearDraft, watchForDraft } = useFormDraft<PackagingRegisterFormInput>({ formId: 'packaging-register' });
   const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
@@ -45,8 +45,10 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
     },
   });
 
-  usePersistFormDraft(form.watch, saveDraft);
-
+  useEffect(() => {
+    const desligar = watchForDraft(form.watch);
+    return desligar;
+  }, [watchForDraft, form.watch]);
   // A lista do banco pode chegar depois do primeiro render: se o tipo escolhido
   // nao estiver mais nela, volta para o primeiro da lista.
   useEffect(() => {
