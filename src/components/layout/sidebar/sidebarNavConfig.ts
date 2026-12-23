@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
