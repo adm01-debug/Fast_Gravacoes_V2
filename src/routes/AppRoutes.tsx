@@ -40,7 +40,7 @@ const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
 const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
 const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
 const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
-const Bitrix24ConfigPage = lazyWithRetry(() => import("@/pages/Bitrix24ConfigPage"));
+const CrmPipelinePage = lazyWithRetry(() => import("@/pages/CrmPipelinePage"));
 const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
 const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
@@ -268,9 +268,11 @@ export function AnimatedRoutes() {
         <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} requiredPermission="gamification:read"><GamificationPage /></ProtectedPage>} />
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
+        {/* CRM */}
+        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="crm:read"><CrmPipelinePage /></ProtectedPage>} />
+
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
-        <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']} requiredPermission="bitrix:read"><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="security:read"><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />
