@@ -4,9 +4,15 @@ on:
   # Encadeado na CI: o deploy só parte de uma execução concluída do
   # "CI — Quality Gates" na main. Com `push: [main]` ele corria em paralelo ao
   # Quality Gate — foi assim que o commit 78f3148 aplicou migration em produção
-  # com a CI vermelha. Os jobs que tocam produção exigem
-  # `workflow_run.conclusion == 'success'` e os checkouts usam
-  # `workflow_run.head_sha` (vazio no dispatch → cai no ref padrão).
+  # com a CI vermelha. Os checkouts usam `workflow_run.head_sha` (vazio no
+  # dispatch → cai no ref padrão).
+  #
+  # Todo job exige `workflow_run.event == 'push'` ALÉM de
+  # `conclusion == 'success'`. Sem isso o filtro `branches: [main]` não basta:
+  # a CI também roda em `pull_request`, e ali `head_branch` é a branch de
+  # origem — um PR vindo de fork cuja branch se chame `main` passaria o filtro
+  # e este workflow, que tem os segredos de produção, faria checkout do código
+  # do fork. Com `event == 'push'`, o head_sha é sempre um commit já na main.
   workflow_run:
     workflows: ['CI — Quality Gates']
     types: [completed]
@@ -24,7 +30,7 @@ concurrency:
 jobs:
   security-scan:
     name: Security Scan
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -60,7 +66,7 @@ jobs:
 
   test:
     name: Unit Tests
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     # O gate completo (lint, tipos, baselines, testes) roda aqui: antes este job
     # rodava apenas `npm run test`, e um erro de lint ou de tipo chegava em
@@ -98,7 +104,7 @@ jobs:
 
   build:
     name: Build
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [security-scan, test]
@@ -139,7 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [security-scan, test]
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,7 +194,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [security-scan, test, validate-supabase]
-    if: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && github.ref == 'refs/heads/main' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -215,7 +221,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [security-scan, test, apply-migrations]
-    if: ${{ (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') && github.ref == 'refs/heads/main' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
