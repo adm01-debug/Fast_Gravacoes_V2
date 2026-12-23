@@ -174,7 +174,7 @@ export function PermissionManager() {
                   {ROLE_CONFIG[role].icon}
                 </div>
                 <div>
-                  <h4 className="font-medium">{ROLE_CONFIG[role].label}</h4>
+                  <h3 className="font-medium">{ROLE_CONFIG[role].label}</h3>
                   <p className="text-sm text-muted-foreground">
                     {permissions.length} de {AVAILABLE_PERMISSIONS.length} permissões ativas
                   </p>
