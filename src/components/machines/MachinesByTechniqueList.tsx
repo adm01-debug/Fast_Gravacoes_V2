@@ -107,7 +107,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Gerar QR Code da máquina ${machine.code}`}
-                                    className="absolute top-2 right-12 -top-1 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    className="absolute top-2 right-12 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onShowQR(machine);

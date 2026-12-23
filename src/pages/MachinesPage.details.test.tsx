@@ -167,9 +167,10 @@ describe('MachinesPage → MachineDetailsModal', () => {
     // right-* (right-12 para o QR, right-20 para os detalhes).
     expect(width(qr)).toBe(44);
     expect(width(details)).toBe(44);
-    // O botão de detalhes fica 32px (right-20 - right-12) à esquerda do QR:
-    // 44px de alvo + 4px de gap + 44px, alinhado à faixa de controles do card.
-    expect(offset(details) - (offset(qr) + width(qr))).toBe(28);
+    // O botão de detalhes fica à esquerda do QR sem sobrepor: right-24 (96px)
+    // menos right-12 + 44px de alvo deixa 4px de gap entre os dois.
+    expect(offset(details)).toBe(96);
+    expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
