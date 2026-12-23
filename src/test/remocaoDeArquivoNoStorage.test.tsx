@@ -56,13 +56,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 const toastDoHook = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: (...a: unknown[]) => toastDoHook(...a) }) }));
 
-// A.18b.42: a confirmacao da remocao saiu do `window.confirm` para o dialogo
-// do app; o teste controla a resposta pelo mock do contexto.
-const confirmMock = vi.fn();
-vi.mock('@/contexts/ConfirmationContext', () => ({
-  useConfirmation: () => ({ confirm: (...a: unknown[]) => confirmMock(...a), isOpen: false, options: null, resolve: null }),
-  ConfirmationProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
+// A.18b.42/A.18.41: a confirmacao da remocao usa o dialogo real do app
+// (`ConfirmationProvider`), nao o `window.confirm`; o teste clica no botao.
 
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.resolve({ isValid: true }) }));
 vi.mock('@/lib/imageCompression', () => ({
@@ -113,8 +108,6 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     toastError.mockReset();
     toastSuccess.mockReset();
     toastDoHook.mockReset();
-    confirmMock.mockReset();
-    confirmMock.mockResolvedValue(true);
   });
 
   it('deleteDocument apaga o arquivo do balde antes de apagar a linha', async () => {
