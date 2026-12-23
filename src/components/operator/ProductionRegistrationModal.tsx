@@ -122,7 +122,6 @@ export function ProductionRegistrationModal({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
@@ -209,9 +208,10 @@ export function ProductionRegistrationModal({
   const handleRemovePhoto = async (photo: string) => {
     if (
       !(await confirm({
-        title: 'Excluir esta foto?',
-        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
-        confirmLabel: 'Excluir foto',
+        title: 'Excluir permanentemente esta foto do servidor?',
+        description: 'A foto sai do servidor e não pode ser recuperada.',
+        confirmLabel: 'Excluir',
+        cancelLabel: 'Cancelar',
         variant: 'destructive',
       }))
     ) {
