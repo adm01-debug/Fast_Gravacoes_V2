@@ -26,10 +26,15 @@ export interface MonitoringSnapshot {
   timeline: Array<{ hour: string; errors: number; slow: number; rls: number }>;
 }
 
-export function useMonitoringData(windowKey: MonitoringWindow) {
+export function useMonitoringData(windowKey: MonitoringWindow, enabled = true) {
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
+<<<<<<< HEAD
     refetchInterval: () => intervaloAuto(30_000),
+=======
+    enabled,
+    refetchInterval: 30_000,
+>>>>>>> e644aab429 (fix(monitoramento): pausa polling dos quatro hooks com aba oculta (A.19.17))
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();
 

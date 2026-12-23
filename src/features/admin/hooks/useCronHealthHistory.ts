@@ -62,10 +62,15 @@ export function percentile(values: number[], p: number): number | null {
 
 
 
-export function useCronHealthHistory(days = 7) {
+export function useCronHealthHistory(days = 7, enabled = true) {
   return useQuery<CronHealthTrend[]>({
     queryKey: ["cron-health-history", days],
+<<<<<<< HEAD
     refetchInterval: () => intervaloAuto(300_000),
+=======
+    enabled,
+    refetchInterval: 300_000,
+>>>>>>> e644aab429 (fix(monitoramento): pausa polling dos quatro hooks com aba oculta (A.19.17))
     retry: false,
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();

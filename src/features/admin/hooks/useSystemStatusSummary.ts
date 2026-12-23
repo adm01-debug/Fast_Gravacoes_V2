@@ -56,10 +56,15 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
   return SEVERITY[edge] > SEVERITY[cron] ? edge : cron;
 }
 
-export function useSystemStatusSummary() {
+export function useSystemStatusSummary(enabled = true) {
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
+<<<<<<< HEAD
     refetchInterval: () => intervaloAuto(120_000),
+=======
+    enabled,
+    refetchInterval: 120_000,
+>>>>>>> e644aab429 (fix(monitoramento): pausa polling dos quatro hooks com aba oculta (A.19.17))
     retry: false,
     queryFn: async () => {
       const { data, error } = await (
