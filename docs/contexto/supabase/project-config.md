@@ -20,10 +20,10 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
-      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
+      "git_branch": "claude/feat-indicadores-360-261224-0010",
+      "id": "1ac8420f-09ef-4894-8135-6f71f5b48eb1",
       "is_default": false,
-      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "name": "claude/feat-indicadores-360-261224-0010",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
