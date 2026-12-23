@@ -2569,7 +2569,7 @@
     "Bitrix24SyncHistory"
    ],
    "export_default": null,
-   "linhas": 422,
+   "linhas": 423,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [],
@@ -9637,7 +9637,7 @@
     "TPMNotificationQueue"
    ],
    "export_default": null,
-   "linhas": 228,
+   "linhas": 229,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [
@@ -10280,7 +10280,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 636,
+   "linhas": 637,
    "dominio": "pages",
    "hooks_locais": [
     "useVirtualRows"

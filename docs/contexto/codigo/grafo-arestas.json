@@ -1151,6 +1151,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/select.tsx",
    "src/lib/edgeFunctionFetch.ts",
+   "src/lib/queryConfig.ts",
    "src/lib/recharts.ts"
   ],
   "src/components/integrations/Bitrix24SyncPanel.tsx": [
@@ -2899,7 +2900,8 @@
    "src/lib/queryConfig.ts"
   ],
   "src/components/settings/useSystemStatus.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/components/shift/AutoShiftSummary.tsx": [
    "src/components/ui/badge.tsx",
@@ -3786,17 +3788,21 @@
    "src/lib/errorHandling.ts"
   ],
   "src/features/admin/hooks/useCronHealth.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useCronHealthHistory.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/fetchAllRows.ts"
+   "src/lib/fetchAllRows.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useCronP95Daily.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useCspViolationReports.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useDashboardPresets.ts": [
    "src/integrations/supabase/client.ts",
@@ -3822,7 +3828,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useEdgeHealthHistory.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useErpApiKeys.ts": [
    "src/features/auth/index.ts",
@@ -3844,7 +3851,8 @@
    "src/lib/logger.ts"
   ],
   "src/features/admin/hooks/useMonitoringData.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useOrphanedDataDetection.ts": [
    "src/features/jobs/index.ts",
@@ -3862,10 +3870,12 @@
    "src/lib/realtimeChannel.ts"
   ],
   "src/features/admin/hooks/useSystemMetrics.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useSystemStatusSummary.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/admin/hooks/useWebhookLogs.ts": [
    "src/features/auth/index.ts",
@@ -4717,7 +4727,8 @@
    "src/lib/realtimeChannel.ts"
   ],
   "src/features/jobs/hooks/useJobsTruncation.ts": [
-   "src/features/jobs/services/jobsService.ts"
+   "src/features/jobs/services/jobsService.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/jobs/hooks/useKanbanDragDrop.ts": [
    "src/features/jobs/services/jobStateMachine.ts",
@@ -5136,7 +5147,8 @@
    "src/components/ui/progress.tsx",
    "src/components/ui/table.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/errorHandling.ts"
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/maintenance/components/TPMNotificationSettings.tsx": [
    "src/components/ui/badge.tsx",
@@ -5747,7 +5759,8 @@
   "src/features/packaging/hooks/usePackagingOverdueCount.ts": [
    "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/packaging/hooks/usePackagingQuality.ts": [
    "src/features/packaging/types/packaging.schema.ts",
@@ -5775,7 +5788,8 @@
   ],
   "src/features/packaging/hooks/usePackagingSlaServer.ts": [
    "src/features/packaging/hooks/usePackagingSettings.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/packaging/hooks/usePackagingTask.ts": [
    "src/features/packaging/services/packagingService.ts",
@@ -6528,6 +6542,7 @@
    "src/hooks/useVirtualRows.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts",
+   "src/lib/queryConfig.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/AlertsDashboard.tsx": [

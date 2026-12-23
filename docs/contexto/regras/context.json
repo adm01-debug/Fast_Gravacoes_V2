@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4e667e205a65ab0397b48b578bbf832e4a30c5dc",
+  "sha": "28b68500c0c9625418144ed351433c57c47653ce",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-22 23:03 UTC",
+  "generated_at": "2026-12-23 00:16 UTC",
   "files_total": 2677,
   "code_files": 2422,
-  "code_lines": 334282
+  "code_lines": 334331
  },
  "version": "1.3.2",
- "facts_hash": "ec20d82e00adff2b",
+ "facts_hash": "c5e0453ff2c0d6ff",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27590,7 +27590,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 123
+    "deps_count": 125
    },
    {
     "path": "",
@@ -27626,7 +27626,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 160
+    "deps_count": 161
    },
    {
     "path": "",
@@ -28355,7 +28355,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 186
+    "deps_count": 187
    },
    {
     "path": "",
@@ -28589,7 +28589,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 250
+    "deps_count": 251
    },
    {
     "path": "",
@@ -28927,7 +28927,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 171
+    "deps_count": 172
    },
    {
     "path": "",
@@ -29166,7 +29166,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 165
+    "deps_count": 166
    },
    {
     "path": "",
@@ -30511,7 +30511,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 172
+    "deps_count": 173
    },
    {
     "path": "",
@@ -30550,7 +30550,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 164
+    "deps_count": 165
    },
    {
     "path": "",
@@ -30588,7 +30588,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 159
    },
    {
     "path": "",
@@ -32105,7 +32105,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 182
+    "deps_count": 183
    },
    {
     "path": "",
@@ -32183,7 +32183,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "",
@@ -32274,7 +32274,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 170
+    "deps_count": 171
    },
    {
     "path": "",
@@ -32360,7 +32360,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 268
+    "deps_count": 269
    },
    {
     "path": "",
@@ -32604,7 +32604,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 156
    },
    {
     "path": "",
@@ -32644,7 +32644,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 141
+    "deps_count": 143
    },
    {
     "path": "",
@@ -32692,7 +32692,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "",
@@ -32729,7 +32729,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "",
@@ -36862,7 +36862,7 @@
   {
    "module": "src/components",
    "files": 630,
-   "lines": 88330,
+   "lines": 88332,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37163,7 +37163,7 @@
   {
    "module": "src/features/admin",
    "files": 116,
-   "lines": 15734,
+   "lines": 15742,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -37700,7 +37700,7 @@
   {
    "module": "src/features/jobs",
    "files": 66,
-   "lines": 7468,
+   "lines": 7469,
    "tables": [
     "archived_jobs",
     "first_piece_approvals",
@@ -37887,7 +37887,7 @@
   {
    "module": "src/features/maintenance",
    "files": 90,
-   "lines": 15240,
+   "lines": 15241,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -38196,7 +38196,7 @@
   {
    "module": "src/features/packaging",
    "files": 60,
-   "lines": 7116,
+   "lines": 7118,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -38726,7 +38726,7 @@
   {
    "module": "src/lib",
    "files": 118,
-   "lines": 12368,
+   "lines": 12378,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38906,7 +38906,7 @@
   {
    "module": "src/pages",
    "files": 98,
-   "lines": 26866,
+   "lines": 26867,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -39190,7 +39190,7 @@
   {
    "module": "src/test",
    "files": 128,
-   "lines": 12478,
+   "lines": 12502,
    "tables": [
     "jobs",
     "login_audit",
@@ -84088,6 +84088,18 @@
     "name": "a preferência é lida a cada decisão, não presa na criação do client"
    },
    {
+    "file": "src/test/queryConfig.test.ts",
+    "name": "intervaloAuto"
+   },
+   {
+    "file": "src/test/queryConfig.test.ts",
+    "name": "mantem a cadencia quando a atualizacao automatica esta ligada"
+   },
+   {
+    "file": "src/test/queryConfig.test.ts",
+    "name": "devolve falso (sem polling) quando o usuario desliga a atualizacao automatica"
+   },
+   {
     "file": "src/test/queryTelemetry.test.ts",
     "name": "descreverRequisicaoRest"
    },
@@ -110950,7 +110962,7 @@
   },
   "src/components/integrations/Bitrix24SyncHistory.tsx": {
    "path": "src/components/integrations/Bitrix24SyncHistory.tsx",
-   "lines": 422,
+   "lines": 423,
    "exports": [
     "const Bitrix24SyncHistory"
    ],
@@ -116355,7 +116367,7 @@
   },
   "src/components/settings/useSystemStatus.ts": {
    "path": "src/components/settings/useSystemStatus.ts",
-   "lines": 98,
+   "lines": 99,
    "exports": [
     "type CheckStatus",
     "interface HealthCheck",
@@ -119829,7 +119841,7 @@
   },
   "src/features/admin/hooks/useCronHealth.ts": {
    "path": "src/features/admin/hooks/useCronHealth.ts",
-   "lines": 57,
+   "lines": 58,
    "exports": [
     "const cronHealthRowSchema",
     "type CronHealthRow",
@@ -119878,7 +119890,7 @@
   },
   "src/features/admin/hooks/useCronHealthHistory.ts": {
    "path": "src/features/admin/hooks/useCronHealthHistory.ts",
-   "lines": 167,
+   "lines": 168,
    "exports": [
     "const cronHealthHistoryRowSchema",
     "type CronHealthHistoryRow",
@@ -119960,7 +119972,7 @@
   },
   "src/features/admin/hooks/useCronP95Daily.ts": {
    "path": "src/features/admin/hooks/useCronP95Daily.ts",
-   "lines": 101,
+   "lines": 102,
    "exports": [
     "const cronP95DailyRowSchema",
     "type CronP95DailyRow",
@@ -120050,7 +120062,7 @@
   },
   "src/features/admin/hooks/useCspViolationReports.ts": {
    "path": "src/features/admin/hooks/useCspViolationReports.ts",
-   "lines": 173,
+   "lines": 174,
    "exports": [
     "const cspReportSchema",
     "type CspReport",
@@ -120422,7 +120434,7 @@
   },
   "src/features/admin/hooks/useEdgeHealthHistory.ts": {
    "path": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-   "lines": 168,
+   "lines": 169,
    "exports": [
     "const edgeCheckStatusSchema",
     "type EdgeCheckStatus",
@@ -120812,7 +120824,7 @@
   },
   "src/features/admin/hooks/useMonitoringData.ts": {
    "path": "src/features/admin/hooks/useMonitoringData.ts",
-   "lines": 161,
+   "lines": 162,
    "exports": [
     "type MonitoringWindow",
     "interface MonitoringSnapshot",
@@ -121102,7 +121114,7 @@
   },
   "src/features/admin/hooks/useSystemMetrics.ts": {
    "path": "src/features/admin/hooks/useSystemMetrics.ts",
-   "lines": 94,
+   "lines": 95,
    "exports": [
     "const systemMetricsSnapshotSchema",
     "type SystemMetricsSnapshot",
@@ -121174,7 +121186,7 @@
   },
   "src/features/admin/hooks/useSystemStatusSummary.ts": {
    "path": "src/features/admin/hooks/useSystemStatusSummary.ts",
-   "lines": 78,
+   "lines": 79,
    "exports": [
     "const overallStatusSchema",
     "const systemStatusSummarySchema",
@@ -125408,7 +125420,7 @@
   },
   "src/features/jobs/hooks/useJobsTruncation.ts": {
    "path": "src/features/jobs/hooks/useJobsTruncation.ts",
-   "lines": 25,
+   "lines": 26,
    "exports": [
     "const JOBS_TRUNCATION_QUERY_KEY",
     "function useJobsTruncated"
@@ -127558,7 +127570,7 @@
   },
   "src/features/maintenance/components/TPMNotificationQueue.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationQueue.tsx",
-   "lines": 228,
+   "lines": 229,
    "exports": [
     "function TPMNotificationQueue"
    ],
@@ -131030,7 +131042,7 @@
   },
   "src/features/packaging/hooks/usePackagingOverdueCount.ts": {
    "path": "src/features/packaging/hooks/usePackagingOverdueCount.ts",
-   "lines": 45,
+   "lines": 46,
    "exports": [
     "function usePackagingOverdueCount"
    ],
@@ -131292,7 +131304,7 @@
   },
   "src/features/packaging/hooks/usePackagingSlaServer.ts": {
    "path": "src/features/packaging/hooks/usePackagingSlaServer.ts",
-   "lines": 66,
+   "lines": 67,
    "exports": [
     "interface ServerSla",
     "interface ServerSlaItem",
@@ -138320,7 +138332,7 @@
   },
   "src/lib/queryConfig.ts": {
    "path": "src/lib/queryConfig.ts",
-   "lines": 328,
+   "lines": 338,
    "exports": [
     "const STALE_TIMES",
     "const QUERY_KEYS",
@@ -138329,6 +138341,7 @@
     "function shouldRetry",
     "const AUTO_REFRESH_INTERVAL_MS",
     "function isAutoRefreshEnabled",
+    "function intervaloAuto",
     "const defaultQueryOptions",
     "function limparJanelaDeduplicacao",
     "function reportQueryError",
@@ -139276,7 +139289,7 @@
   },
   "src/pages/AdminTelemetriaPage.tsx": {
    "path": "src/pages/AdminTelemetriaPage.tsx",
-   "lines": 636,
+   "lines": 637,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -143473,7 +143486,7 @@
   },
   "src/test/queryConfig.test.ts": {
    "path": "src/test/queryConfig.test.ts",
-   "lines": 299,
+   "lines": 323,
    "is_test": true,
    "tests": [
     "calculateRetryDelay",
@@ -143518,7 +143531,10 @@
     "mantém ligada com JSON corrompido",
     "recarrega ao voltar o foco só quando a preferência está ligada",
     "aplica o intervalo global do client conforme a preferência",
-    "a preferência é lida a cada decisão, não presa na criação do client"
+    "a preferência é lida a cada decisão, não presa na criação do client",
+    "intervaloAuto",
+    "mantem a cadencia quando a atualizacao automatica esta ligada",
+    "devolve falso (sem polling) quando o usuario desliga a atualizacao automatica"
    ]
   },
   "src/test/queryTelemetry.test.ts": {
@@ -151663,10 +151679,36 @@
   }
  },
  "git": {
-  "sha": "4e667e205a65ab0397b48b578bbf832e4a30c5dc",
+  "sha": "28b68500c0c9625418144ed351433c57c47653ce",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "28b6850",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/integrations/Bitrix24SyncHistory.tsx",
+     "src/components/settings/useSystemStatus.ts",
+     "src/features/admin/hooks/useCronHealth.ts",
+     "src/features/admin/hooks/useCronHealthHistory.ts",
+     "src/features/admin/hooks/useCronP95Daily.ts",
+     "src/features/admin/hooks/useCspViolationReports.ts",
+     "src/features/admin/hooks/useEdgeHealthHistory.ts",
+     "src/features/admin/hooks/useMonitoringData.ts",
+     "src/features/admin/hooks/useSystemMetrics.ts",
+     "src/features/admin/hooks/useSystemStatusSummary.ts",
+     "src/features/jobs/hooks/useJobsTruncation.ts",
+     "src/features/maintenance/components/TPMNotificationQueue.tsx",
+     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
+     "src/features/packaging/hooks/usePackagingSlaServer.ts",
+     "src/lib/queryConfig.ts",
+     "src/pages/AdminTelemetriaPage.tsx",
+     "src/test/queryConfig.test.ts"
+    ]
+   },
    {
     "sha": "4e667e2",
     "date": "2026-12-22",
@@ -152184,21 +152226,16 @@
      "supabase/functions/create-operator/index.test.ts",
      "supabase/functions/create-operator/index.ts"
     ]
-   },
-   {
-    "sha": "3056d79",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)",
-    "files": [
-     "docs/operacoes/RUNBOOK.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    16
+    17
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    3
    ],
    [
     "package-lock.json",
@@ -152207,6 +152244,10 @@
    [
     "src/components/layout/MainLayout.tsx",
     3
+   ],
+   [
+    "src/pages/AdminTelemetriaPage.tsx",
+    2
    ],
    [
     "deno.lock",
@@ -152241,10 +152282,6 @@
     2
    ],
    [
-    "src/features/maintenance/components/TPMNotificationQueue.tsx",
-    2
-   ],
-   [
     "src/pages/NewJobPage.tsx",
     2
    ],
@@ -152270,10 +152307,6 @@
    ],
    [
     "src/pages/MonthlyCalendar.tsx",
-    2
-   ],
-   [
-    "tests/e2e/accessibility.spec.ts",
     2
    ]
   ]

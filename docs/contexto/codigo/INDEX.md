@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4e667e205a65ab0397b48b578bbf832e4a30c5dc` (2026-12-22T23:01:25Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `28b68500c0c9625418144ed351433c57c47653ce` (2026-12-22T23:50:24Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2677 |
 | arquivos_codigo | 1958 |
-| linhas_codigo | 302085 |
+| linhas_codigo | 302134 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -269,13 +269,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13006 nós · 46629 arestas · 618 comunidades · grafo do commit `4e667e20`
-- comunidades maiores: Card (495), Button (446), @testing-library/react (252), vitest (232), useAuth (215), WeeklyCalendar.tsx (171), Table (170), client.ts (167), ref_path (163), production/index.ts (159), public (159), Label (143)
+- 13007 nós · 46677 arestas · 666 comunidades · grafo do commit `28b68500`
+- comunidades maiores: Card (331), vitest (298), Skeleton (224), Input (212), @tanstack/react-query (197), cn (181), TraceabilityPage.tsx (180), Badge (178), DialogContent (171), Button (164), public (159), lucide-react (136)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (17)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (18)
 - src/components/jobs/JobDetailsModal.tsx (15)
 - deno.lock (13)
 - package.json (12)
@@ -286,9 +286,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/send-push-notification/index.ts (10)
 - src/components/settings/UserManagement.tsx (9)
 - src/components/technical-assistant/ChatArea.tsx (9)
-- supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
+- supabase/config.toml (8)
 - tests/e2e/jobs.spec.ts (8)
 
 ## Workflows
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-22 `28b6850` fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)
 - 2026-12-22 `4e667e2` fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)
 - 2026-12-22 `2710835` chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)
 - 2026-12-22 `a6a0301` fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `3c2dcab` fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)
 - 2026-12-22 `d8f33d6` feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)
 - 2026-12-22 `f1062b7` fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)
-- 2026-12-21 `7853ba3` refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)",
    "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)",
    "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)",
    "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
-   "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)",
-   "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)"
+   "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

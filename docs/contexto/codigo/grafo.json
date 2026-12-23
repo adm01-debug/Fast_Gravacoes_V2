@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1251,
- "arestas": 6025,
+ "arestas": 6040,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -69,6 +69,10 @@
    "importado_por": 64
   },
   {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 54
+  },
+  {
    "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 53
   },
@@ -110,10 +114,6 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 39
-  },
-  {
-   "arquivo": "src/lib/queryConfig.ts",
    "importado_por": 39
   },
   {

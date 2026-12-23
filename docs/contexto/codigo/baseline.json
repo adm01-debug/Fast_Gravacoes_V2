@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4e667e205a65ab0397b48b578bbf832e4a30c5dc",
+  "commit": "28b68500c0c9625418144ed351433c57c47653ce",
   "branch": "main",
-  "data_commit": "2026-12-22T23:01:25Z",
+  "data_commit": "2026-12-22T23:50:24Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "28b6850",
+    "data": "2026-12-22",
+    "assunto": "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)"
+   },
    {
     "sha": "4e667e2",
     "data": "2026-12-22",
@@ -126,15 +131,10 @@
     "sha": "fc7b3bb",
     "data": "2026-12-18",
     "assunto": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
-   },
-   {
-    "sha": "d9b2752",
-    "data": "2026-12-18",
-    "assunto": "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 451,
+  "arquivos_mudados_7d": 465,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,23 +142,23 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 178
+    "mudancas": 186
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 173
+    "mudancas": 174
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 128
+    "mudancas": 127
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 115
+    "mudancas": 117
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "pasta": "src/components/ui",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "pasta": "src/components/technical-assistant",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -243,16 +243,16 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 8
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
@@ -283,6 +283,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/KioskPage.tsx",
     "mudancas": 7
    },
@@ -292,10 +296,6 @@
    },
    {
     "arquivo": "src/pages/SPCDashboard.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 7
    }
   ],
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2677,
   "arquivos_codigo": 1958,
-  "linhas_codigo": 302085,
+  "linhas_codigo": 302134,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 630,
-   "linhas": 88330
+   "linhas": 88332
   },
   "src/constants": {
    "arquivos": 5,
@@ -505,7 +505,7 @@
   },
   "src/features": {
    "arquivos": 571,
-   "linhas": 82711
+   "linhas": 82723
   },
   "src/hooks": {
    "arquivos": 143,
@@ -521,7 +521,7 @@
   },
   "src/lib": {
    "arquivos": 118,
-   "linhas": 12368
+   "linhas": 12378
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26866
+   "linhas": 26867
   },
   "src/providers": {
    "arquivos": 2,
@@ -545,7 +545,7 @@
   },
   "src/test": {
    "arquivos": 127,
-   "linhas": 12465
+   "linhas": 12489
   },
   "src/types": {
    "arquivos": 2,
@@ -675,7 +675,7 @@
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 636
+   "linhas": 637
   }
  ],
  "qualidade": {

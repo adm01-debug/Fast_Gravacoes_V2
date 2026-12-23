@@ -207,7 +207,7 @@
     "useLastBackup",
     "useSystemHealth"
    ],
-   "linhas": 98,
+   "linhas": 99,
    "dominio": "components/settings",
    "tabelas": [
     "backup_logs",
@@ -863,7 +863,7 @@
    "hooks_exportados": [
     "useCronHealth"
    ],
-   "linhas": 57,
+   "linhas": 58,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
@@ -881,7 +881,7 @@
    "hooks_exportados": [
     "useCronHealthHistory"
    ],
-   "linhas": 167,
+   "linhas": 168,
    "dominio": "features/admin",
    "tabelas": [
     "cron_health_history"
@@ -901,7 +901,7 @@
    "hooks_exportados": [
     "useCronP95Daily"
    ],
-   "linhas": 101,
+   "linhas": 102,
    "dominio": "features/admin",
    "tabelas": [
     "cron_p95_daily"
@@ -921,7 +921,7 @@
    "hooks_exportados": [
     "useCspViolationReports"
    ],
-   "linhas": 173,
+   "linhas": 174,
    "dominio": "features/admin",
    "tabelas": [
     "csp_violation_reports"
@@ -1063,7 +1063,7 @@
    "hooks_exportados": [
     "useEdgeHealthHistory"
    ],
-   "linhas": 168,
+   "linhas": 169,
    "dominio": "features/admin",
    "tabelas": [
     "edge_health_history"
@@ -1217,7 +1217,7 @@
    "hooks_exportados": [
     "useMonitoringData"
    ],
-   "linhas": 161,
+   "linhas": 162,
    "dominio": "features/admin",
    "tabelas": [
     "error_logs",
@@ -1353,7 +1353,7 @@
    "hooks_exportados": [
     "useSystemMetrics"
    ],
-   "linhas": 94,
+   "linhas": 95,
    "dominio": "features/admin",
    "tabelas": [
     "system_metrics"
@@ -1376,7 +1376,7 @@
    "hooks_exportados": [
     "useSystemStatusSummary"
    ],
-   "linhas": 78,
+   "linhas": 79,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
@@ -2351,7 +2351,7 @@
    "hooks_exportados": [
     "useJobsTruncated"
    ],
-   "linhas": 25,
+   "linhas": 26,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -3582,7 +3582,7 @@
    "hooks_exportados": [
     "usePackagingOverdueCount"
    ],
-   "linhas": 45,
+   "linhas": 46,
    "dominio": "features/packaging",
    "tabelas": [
     "packaging_tasks"
@@ -3740,7 +3740,7 @@
    "hooks_exportados": [
     "usePackagingSlaServer"
    ],
-   "linhas": 66,
+   "linhas": 67,
    "dominio": "features/packaging",
    "tabelas": [],
    "rpcs": [

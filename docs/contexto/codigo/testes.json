@@ -6188,11 +6188,11 @@
   {
    "arquivo": "src/test/queryConfig.test.ts",
    "tipo": "unit",
-   "linhas": 299,
+   "linhas": 323,
    "testa": [
     "src/lib/queryConfig.ts"
    ],
-   "casos": 36,
+   "casos": 38,
    "suporte": false
   },
   {
