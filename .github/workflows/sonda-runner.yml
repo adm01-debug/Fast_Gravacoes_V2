@@ -1,5 +1,7 @@
 name: sonda runner
 on:
+  push:
+    branches: [ copilot/chore-sonda-runner-261223-2100 ]
   workflow_dispatch:
 jobs:
   latest:
