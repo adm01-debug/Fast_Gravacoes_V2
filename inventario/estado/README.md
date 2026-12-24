@@ -4,7 +4,7 @@ Pasta de **dados gerados por script**, não de relatórios escritos à mão. É 
 agentes para "o que existe hoje" no banco e no código. Se um número aqui divergir do que você mediu,
 regere o arquivo (comandos abaixo) em vez de corrigir à mão.
 
-Complementa a branch `contexto` (gerada a cada 10 min pelo `contexto.yml`), que é mais detalhada e
+Complementa a branch `contexto` (gerada a cada 30 min pelo `contexto.yml`, cron `3,33 * * * *`), que é mais detalhada e
 mais fresca. Este inventário existe para o que a `contexto` não dá: **tabela × uso no código**,
 **rota × papéis × tabelas/edges alcançadas** e **edge function × quem a chama**, num JSON pequeno,
 versionado na `main` e com histórico de PR semanal.
