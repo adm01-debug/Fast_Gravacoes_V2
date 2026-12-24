@@ -104,24 +104,14 @@ export function MachineFiltersBar({ filters, onApply }: MachineFiltersBarProps) 
               </span>
               <span className="flex items-center gap-1">
                 {!filtro.isDefault && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6"
-                    aria-label={`Marcar ${filtro.name} como padrão`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setAsDefault(filtro.id);
-                      toast.success(`"${filtro.name}" será aplicado ao abrir a tela`);
-                    }}
-                  >
+                  <Button variant="ghost" size="icon" aria-label={`Marcar ${filtro.name} como padrão`} onClick={(e) => { e.stopPropagation(); setAsDefault(filtro.id); toast.success(`"${filtro.name}" será aplicado ao abrir a tela`); }}>
                     <Star className="h-3 w-3" />
                   </Button>
                 )}
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-destructive"
+                  className="text-destructive"
                   aria-label={`Excluir filtro ${filtro.name}`}
                   onClick={(e) => {
                     e.stopPropagation();

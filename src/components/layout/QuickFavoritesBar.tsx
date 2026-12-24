@@ -413,7 +413,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
             variant="ghost"
             size="icon"
             aria-label="Editar favoritos"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
           </Button>

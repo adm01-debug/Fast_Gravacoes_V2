@@ -177,7 +177,7 @@ export function GlobalSearch({
               variant="ghost"
               size="icon"
               aria-label="Limpar busca"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+              className="absolute right-1 top-1/2 -translate-y-1/2"
               onClick={() => {
                 setQuery("");
                 setResults([]);
