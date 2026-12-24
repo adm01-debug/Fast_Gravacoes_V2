@@ -62,7 +62,7 @@ Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `d
 ### Feature modules vs. shared layers
 There are two parallel organizational schemes — respect the existing one when extending:
 
-- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
+- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `packaging`, `logistics`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
 - `src/components/<area>/` — large catalog of UI grouped by domain area; `src/components/ui/` is the shadcn/ui primitive layer (configured via `components.json`, alias `@/components/ui`).
 - `src/hooks/`, `src/contexts/`, `src/services/`, `src/lib/`, `src/schemas/`, `src/types/` — cross-cutting shared layers.
 
@@ -81,7 +81,7 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 - **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) and Zustand where used.
 - **Styling:** Tailwind (`tailwind.config.ts`) + shadcn/ui; default theme is **dark** (`next-themes`, `defaultTheme="dark"`). Use `cn()` from `@/lib/utils` for class merging.
 - **i18n:** `i18next` / `react-i18next`, locales in `src/i18n/locales`. User-facing strings are Portuguese.
-- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`, `noUnusedLocals/Parameters` on). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
+- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` estão **off** em `tsconfig.app.json:18-19` e `tsconfig.node.json:17-18` — a checagem de código morto é feita pelo gate `check-unused-baseline.mjs`). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
 - **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
 
 ## Git hooks (Husky)
@@ -90,4 +90,4 @@ Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitl
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): Resend, Twilio, Sentry DSN, Google keys. (`VITE_BITRIX_WEBHOOK_URL` foi removida: 0 ocorrências em `.env.example` e em `src`.) Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.

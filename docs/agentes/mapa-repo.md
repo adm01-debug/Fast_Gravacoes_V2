@@ -42,14 +42,14 @@ aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv li
 | Guard de env no boot | `src/lib/envGuard.ts` |
 | i18n | `src/i18n/index.ts`, `src/i18n/locales/` (ADR 0004) |
 | Edge Functions (Deno) | `supabase/functions/<nome>/`, helpers em `_shared/`; inventário em `README.md` e gatilhos em `REGISTRY.md` da mesma pasta |
-| Migrations (histórico, não estado) | `supabase/migrations/` (243 `.sql`) |
+| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql`) |
 | Matriz de ambientes / refs proibidos | `supabase/ENVIRONMENTS.md` |
-| Testes unitários | ao lado do código + `src/test/` (65 arquivos `*.test.ts*`); config em `vitest.config.ts` |
+| Testes unitários | ao lado do código + `src/test/` (601 arquivos `*.test.ts*` no total; 121 deles sob `src/test/`); config em `vitest.config.ts` |
 | Testes E2E | `tests/e2e/*.spec.ts` (18) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
 | Budgets de bundle | `bundle-budget.json` |
 | Baseline de `any` | `.any-baseline.json` (hoje 0) |
 
-Escala atual: 977 arquivos em `src/`, 35 pastas em `supabase/functions/` (34 functions + `_shared`).
+Escala atual: 1742 arquivos em `src/`, 35 pastas em `supabase/functions/` (34 functions + `_shared`).
 
 Dois esquemas de organização convivem — `src/features/<domínio>/` (barrel `index.ts`, importar de fora
 por `@/features/<dom>`; de dentro, caminho profundo, senão cria ciclo) e `src/components/<área>/`.

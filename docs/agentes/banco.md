@@ -33,7 +33,7 @@ qualquer operação** (`supabase/ENVIRONMENTS.md:24-25`).
 
 ## Estado real ≠ histórico do repo
 
-**Migration no repo é histórico, não estado.** São 243 arquivos em `supabase/migrations/`, parte deles
+**Migration no repo é histórico, não estado.** São 453 arquivos em `supabase/migrations/`, parte deles
 gerada pelo Lovable, e o banco também foi construído por outros canais (SQL Editor) — o arquivo existir
 não prova que o objeto existe.
 
@@ -56,7 +56,7 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 ## RLS
 
 1. **Meça no banco, não no grep.** `grep` em `supabase/migrations/` mede histórico: 170 ocorrências de
-   `USING true` por grep contra 4 policies realmente permissivas em 326 policies ativas / 137 tabelas
+   `USING true` por grep contra 4 policies realmente permissivas em 309 policies ativas / 130 tabelas (snapshot `inventario/estado/banco.json`, `medido_em` 2026-11-14T13:13:45Z)
    (`docs/estado/rls-inventario.md:3-11`, consulta de 2026-09-24 — reconfira no snapshot).
 2. **Padrão de autorização de fato**: função `SECURITY DEFINER`, `STABLE`, `SET search_path = public`,
    lendo `public.user_roles`. As funções reais mais usadas são `public.has_role(_user_id uuid, _role
