@@ -100,7 +100,7 @@ export default function MLPredictionsDashboard() {
           <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
+                <Button variant="outline" size="icon" aria-label="Configurações">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
