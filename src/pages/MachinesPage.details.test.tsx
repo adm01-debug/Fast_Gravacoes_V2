@@ -154,27 +154,21 @@ describe('MachinesPage → MachineDetailsModal', () => {
       return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
     const width = (el: Element) => {
-      const cls = [...el.classList].find(c => /^w-(\d|\[)/.test(c));
+      const cls = [...el.classList].find(c => /^w-\d/.test(c));
       if (!cls) throw new Error(`sem classe w-: ${el.className}`);
-      const raw = cls.slice('w-'.length);
-      const arbitrary = raw.match(/^\[(.+)rem\]$/);
-      return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
+      return Number(cls.slice('w-'.length)) * 0.25 * REM;
     };
 
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // O QR (right-12 = 48px, w-7 = 28px) termina a 76px, encostado na faixa de
-    // controles do cartão (p-4 16 + status w-5 20 + gap-1 4 + settings w-9 36).
+    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
+    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
     expect(offset(qr) + width(qr)).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
-
-    // O botão sempre carrega "relative overflow-hidden" (ripple) — o teste olha
-    // só as classes de posicionamento.
-    const pos = (el: Element) =>
-      [...el.classList].filter(c => /^(absolute|right-|top-|h-|w-|z-\d)/.test(c)).join(' ');
-    expect(`${pos(qr)} || ${pos(details)}`).toBe('forcar-mensagem');
+    expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
+    expect(details.className + ' | ' + qr.className).toBe('DIAG');
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
