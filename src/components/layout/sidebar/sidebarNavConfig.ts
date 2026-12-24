@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings, Handshake
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -37,6 +37,7 @@ export const navGroups: NavGroup[] = [
       { icon: LayoutGrid, label: 'Kanban', href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: 'Pendências', href: '/pending', allowedRoles: COORD_ONLY },
       { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
+      { icon: Handshake, label: ROUTE_LABELS['/crm'], href: '/crm', allowedRoles: STAFF_ONLY },
     ]
   },
   {
