@@ -153,6 +153,8 @@ describe('MachinesPage → MachineDetailsModal', () => {
       const arbitrary = raw.match(/^\[(.+)rem\]$/);
       return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
+    // A.18.66: o alvo de toque e 44px (h-11 w-11), mas a pastilha visivel dentro
+    // dele continua w-7 (28px) — e o que encosta na faixa de controles do cartao.
     const width = (el: Element) => {
       const cls = [...el.classList].find(c => /^w-\d/.test(c));
       if (!cls) throw new Error(`sem classe w-: ${el.className}`);
