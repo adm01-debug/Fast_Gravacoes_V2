@@ -176,3 +176,18 @@ pt-BR em 100% de datas/números exibidos ao usuário — forçar `'pt-BR'` nas 1
 | Variantes de `Button` | 17 | 4 (+ no máx. 1 exceção documentada) | 17 → 4–5 |
 | Pesos de fonte em uso | 5 | 4 | 5 → 4 |
 | Duração de transição | 5 | 2 (+ exceções documentadas) | 5 → 2 |
+
+## Complemento da rodada visual (2026-12-24)
+
+| Papel | Valor único | Onde se aplica |
+|---|---|---|
+| Título da página (h1) | 24px, `text-2xl font-bold tracking-tight`, com o nome da tela em `src/lib/routeLabels.ts` | todas as telas internas |
+| Título de card | 18px, `text-lg font-semibold leading-snug`; 14px em card de indicador | `CardTitle` |
+| Respiro do card | 24px, vindo só de `CardHeader`/`CardContent`; a classe de aparência não soma espaço | `Card` |
+| Margem lateral da página | só a do `MainLayout` (16px no celular, 32px a partir de 1024px) | páginas em `src/pages` |
+| Ícone + texto no botão | 8px, vindo do `Button`; ícone sem margem própria | `Button` |
+| Etiqueta | 1 linha; frase longa usa `whitespace-normal` explícito | `Badge` |
+| Abas no celular | 1 linha com rolagem horizontal | `TabsList` |
+| Trilha de navegação | 1 por tela, a do `MainLayout` | todas as telas internas |
+
+A marca "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" fica no menu, no login e nos impressos; não é título de tela.

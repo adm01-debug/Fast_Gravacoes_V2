@@ -1,6 +1,8 @@
 # AUDITORIA DE DESIGN — Fast Gravações V2
 
-> Gerado em 2026-12-23. Metodologia: leitura de código (grep/contagem real sobre `src/**/*.tsx`, 1731 arquivos, ~302 mil linhas) + grafo de contexto (`docs/contexto/codigo/INDEX.md`, branch `contexto`) + captura de tela via Playwright nas 4 rotas públicas, em produção (`https://fast-gravacoes-v2.vercel.app`), nas larguras 375×812, 1366×768 e 1920×1080. As 51 rotas protegidas por login não puderam ser renderizadas (sem credencial de teste no ambiente — ver regra do briefing) e foram auditadas só pelo código; estão marcadas **NÃO VERIFICADO VISUALMENTE** onde o achado dependeria de ver a tela renderizada.
+> Gerado em 2026-12-23 e **corrigido em 2026-12-24**. Metodologia: contagem no código (1.040 arquivos `.tsx`; 1.731 somando `.ts`) + índice `docs/contexto/codigo/INDEX.md` (branch `contexto`) + telas renderizadas em 375×812, 1366×768 e 1920×1080: as 4 públicas em produção (`https://fast-gravacoes-v2.vercel.app`) e as 51 internas localmente, com servidor simulado (dados inventados, sem senha, sem acesso à produção).
+>
+> **O que a primeira versão dizia errado:** que nenhuma quebra de design havia sido encontrada e que `/track` e `/install` estavam OK. Só 3 das 12 capturas públicas tinham sido abertas e nenhuma tela interna tinha sido vista. Onde este documento marca "NÃO VERIFICADO VISUALMENTE" em tela interna, vale a seção "Rodada visual" abaixo.
 
 ## Resumo para o dono
 
@@ -23,9 +25,37 @@ FAST GRAVAÇÕES é um sistema de gestão de produção (MES) para uma gráfica 
 | Layout / containers | 5 | 10 larguras de `max-w-*` distintas nos containers de página, sem padrão único |
 | Movimento | 5 | durações de 200/300/500/700/1000ms convivendo (meta: 150–250ms); só 19 arquivos referenciam `prefers-reduced-motion` |
 | Fontes | 6 | `Inter` (7 pesos) é carregada no `index.html` mas **não está declarada** em `tailwind.config.ts` (só `Outfit` e `JetBrains Mono`) — peso morto carregado sem necessidade aparente |
-| Espaços vazios / quebras (código) | NÃO VERIFICADO em 51/56 telas | só 4 rotas públicas puderam ser vistas renderizadas; evidências indiretas (container sem largura máxima única, telas sem tratamento de vazio) abaixo |
+| Espaços vazios / quebras | 3 | 125 defeitos vistos em captura e conferidos por segundo revisor nas 51 telas internas e 2 públicas; o quadro comum (menu e topo) tem 3 quebras presentes em todas as telas internas |
 
-### Os 10 piores problemas (por impacto × alcance)
+## Rodada visual (2026-12-24)
+
+Medidas automáticas a 1366×768 em 51 telas internas, com dados simulados:
+
+| Medida | Resultado |
+|---|---|
+| Textos exibidos abaixo de 12px | 3.755 de 7.560 (50%) |
+| Rolagem lateral da página | 0 telas (o excesso é **cortado**, não rola) |
+| Telas com dois `h1` | 46 de 51 (o logo do menu é um `h1`) |
+| Telas com o nome do sistema no lugar do título | 11 |
+| Tamanho do h1 da página | 24, 30, 36 e 48px convivendo |
+| Falhas de contraste (axe) | escuro 10 · claro 956 |
+| Controles sem nome para leitor de tela (axe) | 72, em 17 telas |
+
+O que explica a maior parte dos defeitos vistos (cada um tem etapa no `PLANO-150.md`):
+
+1. **Card com respiro em dobro** (48px por lado): `glass-card` soma `p-6` ao do `CardHeader`/`CardContent` — `src/index.css:775`, `src/components/ui/card.tsx:99,130`.
+2. **Título de card fixo em 24px**, ignorando o tamanho pedido pela tela — `src/components/ui/card.tsx:117`, `src/index.css:669`.
+3. **Barra de abas que não rola no celular**, com abas fora da tela — `src/components/ui/tabs.tsx:15`.
+4. **Quadro comum quebrado em todas as telas internas**: logo cortado em 21px (`AppSidebar.tsx`), botões fixos cobrindo a busca em 375px de largura (`MainLayout.tsx`) e a etiqueta do gesto "voltar" sempre acesa sobre o menu (`SwipeIndicator.tsx:102`).
+5. **Lupa borrada** em todo campo de busca — `src/components/ui/input.tsx:14`.
+6. **Nome do sistema como título**, em até 48px, em 11 telas.
+7. **Buracos na grade**: ≈1.500px vazios na coluna esquerda do Dashboard; três quartos da tela em `/digital-twin`; quase 900px em `/energy`.
+
+### Defeito funcional encontrado (fora do escopo de design)
+
+O botão flutuante do Assistente de IA entra em laço infinito ao carregar (React #301) e, no lugar dele, aparece uma faixa vertical "Erro em Assistente" de cerca de 200px à direita. Causa: `useTechnicalMessages` devolve uma lista vazia nova a cada render (`src/hooks/useTechnicalConversations.ts:151`) e `TechnicalAssistant.tsx:69-73` compara por identidade e atualiza o estado durante o render. Reproduzido localmente; **NÃO VERIFICADO em produção**.
+
+### Os 10 piores problemas da contagem de código (por impacto × alcance)
 
 1. **1.277 textos em 10–11px** (`text-[10px]`/`text-[11px]`) espalhados por 150+ arquivos, concentrados em painéis de trabalho (KPI, planejamento, manutenção, rastreabilidade) — abaixo do piso de legibilidade de 12px definido no PADRAO-ALVO. Evidência: `src/components/kanban/KanbanAIAdvisor.tsx` (28 ocorrências), `src/components/reports/ReportSourcePanel.tsx` (25), `src/components/technical-assistant/TechnicalTelemetryPanel.tsx` (24).
 2. **`Button` com 17 variantes, 7 nunca usadas fora da vitrine** (`premium`, `glow`, `subtle`, `gradient-subtle`, `gradient-intense`, `gradient-secondary`, `gradient-success` — `src/components/ui/button.tsx:44-113`). Isso quebra a regra "uma cor de ação primária": quem abre o arquivo não sabe qual botão usar para "ação principal".
@@ -150,26 +180,26 @@ Papéis (`enum app_role`, `src/routes/AppRoutes.tsx`, `ProtectedRoute`):
 | Alturas de controle em uso (`h-7`…`h-14`) | `h-8` 320 · `h-12` 206 · `h-10` 163 · `h-7` 120 · `h-9` 103 · `h-11` 34 · `h-14` 26 — **7 valores distintos** |
 | Padding de card/bloco em uso (`p-2`…`p-10`) | `p-4` 479 · `p-3` 427 · `p-2` 275 · `p-6` 151 · `p-8` 70 · `p-5` 11 · `p-10` 2 — **7 valores distintos** |
 | Larguras de container de página (`max-w-*`) | 10 valores distintos: `max-w-md`(13) `max-w-2xl`(8) `max-w-lg`(3) `max-w-3xl`(3) `max-w-xs`(2) `max-w-7xl`(2) `max-w-xl`(1) `max-w-sm`(1) `max-w-screen-2xl`(1) `max-w-4xl`(1) |
-| 1366×768: altura até o 1º dado útil | NÃO VERIFICADO VISUALMENTE (rotas protegidas) |
+| 1366×768: altura até o 1º dado útil | conteúdo começa ≈70px abaixo da barra do topo por espaço somado; ver etapas da trilha e da margem no `PLANO-150.md` |
 
 **Linha de base**: 4.089 / (4.089 + 1.281) = **76% dos usos de tamanho de texto dentro da escala nomeada**; os 24% restantes (1.281 ocorrências) são valor solto, 97% deles abaixo do piso de 12px.
 
 ### 2. Espaços vazios
 
-NÃO VERIFICADO VISUALMENTE em 51 das 56 telas (protegidas por login, sem credencial de teste no ambiente). Nas 4 rotas públicas renderizadas:
+Os vazios das telas internas estão nas Ondas 5 e 6 do `PLANO-150.md`, com medida. Nas rotas públicas:
 
 | Rota | 1366×768 | 1920×1080 |
 |---|---|---|
 | `/auth` | conteúdo ocupa a largura útil nos dois painéis (marca + formulário); sem área morta | painel esquerdo (marca) tem bastante respiro vertical abaixo dos 3 cartões de métrica — é respiro de vitrine, não vazio funcional; aceitável |
-| `/track` | OK, formulário de rastreio centralizado | OK |
-| `/install` | OK | OK |
+| `/track` | formulário no terço superior; texto dos campos cortado e botão antes do segundo campo no celular; ícones borrados | espaço livre abaixo do formulário, aceitável em página de tarefa única |
+| `/install` | benefícios (24px) maiores que o título do quadro; título em 3 linhas no celular | conteúdo além da primeira dobra não foi visto |
 | 404 (`/rota-inexistente-xyz`) | conteúdo centralizado, sem vazio | conteúdo centralizado, sem vazio |
 
 Evidência indireta de risco (código, não renderização): 10 larguras de `max-w-*` diferentes nos containers de página (ver item 1) sugerem que telas de formulário/detalhe não seguem uma largura máxima única — algumas podem ficar com conteúdo estreito sobrando tela grande, outras esticar demais. Precisa confirmação visual (plano aponta isso como item de verificação, não de correção cega).
 
 ### 3. Quebras de design
 
-NÃO VERIFICADO VISUALMENTE em 51 das 56 telas. Nas 4 rotas públicas, nas 3 larguras (375/1366/1920), sem conteúdo extremo real disponível (ambiente sem dados de teste): nenhuma quebra visível (sem rolagem horizontal, sem sobreposição, sem corte de texto) nos 4 fluxos capturados.
+Vistas nas 51 telas internas (servidor simulado) e nas 4 públicas. 39 etapas da Onda 1 do `PLANO-150.md` são quebras confirmadas em captura (corte, sobreposição ou texto fora do lugar). Conteúdo extremo real continua NÃO VERIFICADO.
 
 Risco de código (não confirmado visualmente): nenhum.
 
@@ -291,7 +321,7 @@ Tamanhos: ver item 1 (15 distintos: 9 nomeados + 6 arbitrários, considerando os
 
 ## FASE 2 — Na cadeira do usuário
 
-Percurso feito pelo código (estrutura de rotas, guards, componentes) — **NÃO VERIFICADO VISUALMENTE** para as 51 rotas protegidas; validado visualmente só para o fluxo público de login.
+Percurso feito pelo código (estrutura de rotas, guards, componentes) — as telas internas foram vistas paradas, com servidor simulado; o percurso com cliques e dados reais continua NÃO VERIFICADO.
 
 ### `/auth` (entrada de todo mundo, todo dia)
 
@@ -304,7 +334,7 @@ Achado: no rodapé do painel direito, há um link "Entrar com Google" com o mesm
 
 ### Demais tarefas frequentes (Kanban, fila, novo job, máquinas, KPIs)
 
-NÃO VERIFICADO VISUALMENTE. Pela estrutura de código (um `ProtectedRoute` + `Suspense` + skeleton por tipo de tela, navegação por `AppSidebar`/`Breadcrumbs` com item ativo, modais via `Dialog`/`AlertDialog`, estados vazios cobertos em 36/98 arquivos de página por um componente `EmptyState` dedicado), a arquitetura de navegação segue as heurísticas de Nielsen nos pontos verificáveis sem renderizar:
+Percurso com cliques NÃO VERIFICADO; os defeitos vistos em cada tela estão no `PLANO-150.md`. Pela estrutura de código (um `ProtectedRoute` + `Suspense` + skeleton por tipo de tela, navegação por `AppSidebar`/`Breadcrumbs` com item ativo, modais via `Dialog`/`AlertDialog`, estados vazios cobertos em 36/98 arquivos de página por um componente `EmptyState` dedicado), a arquitetura de navegação segue as heurísticas de Nielsen nos pontos verificáveis sem renderizar:
 
 - **Visibilidade do estado do sistema**: skeletons por tipo de tela existem (`src/components/loading/`) — 11 skeletons dedicados (Dashboard, Calendar, Kanban, List, KPI, Efficiency, Auth, Table, Form, Detail, Chat).
 - **Consistência e padrões**: navegação usa `Breadcrumbs` (65 arquivos) e um único componente de sidebar (`AppSidebar`).
@@ -317,9 +347,9 @@ NÃO VERIFICADO VISUALMENTE. Pela estrutura de código (um `ProtectedRoute` + `S
 
 | Fonte | Cobertura |
 |---|---|
-| Rotas (58) | 58/58 mapeadas pelo código; 4/58 vistas renderizadas (`/auth`, `/track`, `/install`, 404) |
-| Componentes compartilhados (`src/components/ui/`, 53 arquivos) | 53/53 localizados; auditoria quantitativa (Fase 1) cobre todo `src/**/*.tsx` (1731 arquivos), não só `ui/` |
-| Dimensões da Fase 1 (14) | 14/14 com número e evidência; 2 (espaços vazios, quebras) com cobertura visual parcial (só rotas públicas) |
+| Rotas (58, sendo 2 redirecionamentos) | 58/58 mapeadas pelo código; 51 internas e 4 públicas renderizadas. `/operators` não carregou com o dado simulado e `/logistics` só foi vista vazia |
+| Componentes compartilhados (`src/components/ui/`, 53 arquivos) | 53/53 localizados; auditoria quantitativa (Fase 1) cobre todo `src/**/*.tsx` (1.040 arquivos), não só `ui/` |
+| Dimensões da Fase 1 (14) | 14/14 com número e evidência; quebras e espaços vazios medidos em captura |
 
 ## Fora de escopo
 
@@ -328,7 +358,8 @@ NÃO VERIFICADO VISUALMENTE. Pela estrutura de código (um `ProtectedRoute` + `S
 
 ## Não verificado
 
-- 51 das 58 rotas, só por não haver credencial de teste no ambiente para autenticar e renderizar (regra explícita do briefing: não pedir senha). Ficam auditadas por código; qualquer achado de "espaço vazio" ou "quebra de design" nelas exige uma rodada com acesso autenticado (via Playwright + sessão real, ou screenshots que o dono anexe).
-- Contraste WCAG calculado par a par (exigiria resolver as variáveis HSL de tema claro/escuro e rodar o cálculo — não feito nesta rodada).
+- As telas internas com dados reais: as capturas usam servidor simulado. Abas internas, janelas de cadastro e menus abertos não foram capturados.
+- `/operators` (não carregou) e `/logistics` com conteúdo.
+- Contraste sobre fundos com transparência ou gradiente (o axe não calcula esses casos).
 - Cobertura item-a-item de `hover/focus/active/disabled/loading` nos 697 componentes (verificado por amostra nas primitivas `ui/`, não exaustivo).
 - Capitalização e duplicidade de termos (glossário comparativo completo).
