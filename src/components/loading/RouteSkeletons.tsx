@@ -6,10 +6,6 @@ import {
   ChartSkeleton,
   FormSkeleton,
   HeaderSkeleton,
-<<<<<<< HEAD
-=======
-  KanbanSkeleton,
->>>>>>> 71f8fb7006 (feat(loading): esqueletos com a forma de cada tela em todas as rotas (A.18.57))
   ListSkeleton,
   PageSkeleton,
   StatsCardSkeleton,
