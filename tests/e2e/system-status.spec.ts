@@ -58,6 +58,6 @@ test.describe('Status do sistema', () => {
     // O clique tem de mudar o período ativo: o botão "30d" fica marcado como
     // pressionado/selecionado. Antes não se verificava nada após o clique.
     await expect(periodButtons.first()).toBeVisible();
-    await expect(btn30).toHaveAttribute('aria-pressed', /true/i));
+    await expect(btn30).toHaveAttribute('aria-pressed', /true/i);
   });
 });
