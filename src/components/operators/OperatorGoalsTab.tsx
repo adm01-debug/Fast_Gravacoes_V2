@@ -171,7 +171,6 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7"
                         aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
                         onClick={() => setGoalToEdit(goal)}
                       >
@@ -180,8 +179,7 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        size="icon" className="text-destructive hover:text-destructive"
                         aria-label={`Remover meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
                         onClick={() => setGoalToDelete(goal)}
                       >
