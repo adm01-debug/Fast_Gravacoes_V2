@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bdd18223f62c24401928361438d765c45918ca58",
+  "commit": "25a10940d875905da2b456301bd0cdc8c5f2079a",
   "branch": "main",
-  "data_commit": "2026-12-24T16:04:27Z",
+  "data_commit": "2026-12-24T17:41:43Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "25a1094",
+    "data": "2026-12-24",
+    "assunto": "chore(bitrix24): resgate da #1172 + corrige o link do CRM (/crm -> /kanban) (#1177)"
+   },
    {
     "sha": "bdd1822",
     "data": "2026-12-24",
@@ -126,23 +131,18 @@
     "sha": "7853ba3",
     "data": "2026-12-21",
     "assunto": "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)"
-   },
-   {
-    "sha": "bf31a49",
-    "data": "2026-12-21",
-    "assunto": "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 361,
+  "arquivos_mudados_7d": 389,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 224
+    "mudancas": 225
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 186
+    "mudancas": 193
    },
    {
     "pasta": "src/features/maintenance",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 105
+    "mudancas": 108
    },
    {
     "pasta": "src/components/ui",
@@ -178,6 +178,10 @@
    },
    {
     "pasta": "src/components/settings",
+    "mudancas": 75
+   },
+   {
+    "pasta": "supabase/functions/_shared",
     "mudancas": 72
    },
    {
@@ -190,11 +194,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 67
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 66
+    "mudancas": 68
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -223,11 +223,15 @@
     "mudancas": 11
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 11
+   },
+   {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 11
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 10
    },
    {
@@ -243,12 +247,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/REGISTRY.md",
+    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 9
+    "arquivo": "supabase/config.toml",
+    "mudancas": 8
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
@@ -264,6 +268,14 @@
    },
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/dashboard/RecentJobsTable.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 7
    },
    {
@@ -285,18 +297,6 @@
    {
     "arquivo": "src/pages/DailyCalendar.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/MachinesPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/OperatorView.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -307,21 +307,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2680,
-  "arquivos_codigo": 1961,
-  "linhas_codigo": 303074,
-  "rotas": 58,
+  "arquivos_total": 2664,
+  "arquivos_codigo": 1944,
+  "linhas_codigo": 298450,
+  "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 76,
+  "itens_menu": 75,
   "modulos": 80,
-  "componentes": 698,
-  "hooks": 258,
-  "edge_functions": 38,
+  "componentes": 694,
+  "hooks": 257,
+  "edge_functions": 37,
   "tabelas": 146,
-  "migrations": 453,
+  "migrations": 454,
   "cron_jobs": 15,
-  "testes": 700,
+  "testes": 693,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -492,8 +492,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 632,
-   "linhas": 89149
+   "arquivos": 628,
+   "linhas": 88154
   },
   "src/constants": {
    "arquivos": 5,
@@ -504,8 +504,8 @@
    "linhas": 1725
   },
   "src/features": {
-   "arquivos": 571,
-   "linhas": 82716
+   "arquivos": 568,
+   "linhas": 82383
   },
   "src/hooks": {
    "arquivos": 144,
@@ -517,19 +517,19 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7123
+   "linhas": 7009
   },
   "src/lib": {
    "arquivos": 118,
-   "linhas": 12469
+   "linhas": 12459
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 98,
-   "linhas": 26861
+   "arquivos": 97,
+   "linhas": 26642
   },
   "src/providers": {
    "arquivos": 2,
@@ -537,23 +537,23 @@
   },
   "src/routes": {
    "arquivos": 4,
-   "linhas": 550
+   "linhas": 547
   },
   "src/schemas": {
    "arquivos": 3,
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 127,
-   "linhas": 12489
+   "arquivos": 124,
+   "linhas": 11679
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 112,
-   "linhas": 20577
+   "arquivos": 106,
+   "linhas": 18437
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -579,7 +579,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6989
+   "linhas": 6875
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -588,10 +588,6 @@
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "linhas": 2011
-  },
-  {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1516
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -676,6 +672,10 @@
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
    "linhas": 637
+  },
+  {
+   "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+   "linhas": 633
   }
  ],
  "qualidade": {
@@ -684,12 +684,12 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 120,
+  "eslint_disable": 116,
   "todos": 16,
-  "arquivos_acima_500_linhas": 52,
+  "arquivos_acima_500_linhas": 51,
   "fora_de_src": {
-   "any_regex": 224,
-   "console_log": 212,
+   "any_regex": 205,
+   "console_log": 186,
    "ts_ignore": 20,
    "eslint_disable": 11,
    "por_pasta": {
@@ -982,8 +982,8 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 64,
-     "console_log": 79,
+     "any_regex": 45,
+     "console_log": 53,
      "ts_ignore": 0,
      "eslint_disable": 1
     },
@@ -1121,7 +1121,7 @@
  "alertas": {
   "rotas_sem_arquivo": [],
   "rotas_nao_interpretadas": [
-   "src/routes/AppRoutes.tsx: 1 de 59 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}"
+   "src/routes/AppRoutes.tsx: 1 de 58 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}"
   ],
   "componentes_ambiguos": [],
   "menu_sem_destino": [

@@ -3,11 +3,11 @@
  "format_version": 2,
  "descricao": "Em cada url/vista, tabelas/rpcs/edges/hooks são TRANSITIVOS por import estático (import() não é seguido; um barrel index.ts puxa só os arquivos que exportam os nomes importados — namespace/default/dúvida puxam o barrel inteiro; o lazy da própria rota é a entrada). `diretos` tem só o arquivo da tela e os imports de 1º nível — comece por ele. `protegida` olha os wrappers do element e os layouts pais, nunca o nome da página.",
  "resumo": {
-  "urls": 58,
+  "urls": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 76,
-  "lazy": 121
+  "itens_menu": 75,
+  "lazy": 120
  },
  "urls": [
   {
@@ -238,7 +238,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "check-login-lockout"
@@ -251,7 +250,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 169,
+   "arquivos_puxados": 167,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -584,7 +583,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -596,7 +594,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 170,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -825,7 +823,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -837,7 +834,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 168,
+   "arquivos_puxados": 166,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1043,7 +1040,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -1055,7 +1051,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 144,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1418,7 +1414,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -1432,7 +1427,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 245,
+   "arquivos_puxados": 243,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1666,7 +1661,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -1678,7 +1672,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 152,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -1689,9 +1683,7 @@
     "rpcs": [
      "archive_jobs"
     ],
-    "edges": [
-     "bitrix24-sync"
-    ]
+    "edges": []
    }
   },
   {
@@ -1930,7 +1922,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "technical-assistant"
@@ -2180,7 +2171,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export"
@@ -2193,7 +2183,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 175,
+   "arquivos_puxados": 173,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -2505,7 +2495,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -2517,7 +2506,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 199,
+   "arquivos_puxados": 197,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -2890,7 +2879,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -2904,7 +2892,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 266,
+   "arquivos_puxados": 264,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3116,7 +3104,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -3128,7 +3115,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 151,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -3484,7 +3471,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -3498,7 +3484,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 240,
+   "arquivos_puxados": 238,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3718,7 +3704,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -3730,7 +3715,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 236,
+   "arquivos_puxados": 234,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -3991,7 +3976,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "ml-predictions"
@@ -4004,7 +3988,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 177,
+   "arquivos_puxados": 175,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4239,7 +4223,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -4251,7 +4234,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 167,
+   "arquivos_puxados": 165,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4517,7 +4500,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "check-login-lockout"
@@ -4530,7 +4512,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 190,
+   "arquivos_puxados": 188,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history",
@@ -4756,7 +4738,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -4768,7 +4749,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4989,7 +4970,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -5001,7 +4981,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 167,
+   "arquivos_puxados": 165,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -5230,7 +5210,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "check-login-lockout"
@@ -5243,7 +5222,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 151,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -5334,228 +5313,6 @@
     "tabelas": [],
     "rpcs": [],
     "edges": []
-   }
-  },
-  {
-   "protegida": true,
-   "wrappers": [
-    "ProtectedPage"
-   ],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/integrations/bitrix24",
-   "componente": "Bitrix24ConfigPage",
-   "arquivo": "src/pages/Bitrix24ConfigPage.tsx",
-   "definida_em": "src/routes/AppRoutes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useAlertCount",
-    "useAuth",
-    "useBackNavigation",
-    "useBitrix24Sync",
-    "useBreadcrumbContext",
-    "useBreadcrumbLabel",
-    "useCallback",
-    "useChart",
-    "useCommandEntities",
-    "useContext",
-    "useDeepLinkFocus",
-    "useDevice",
-    "useDirtyForm",
-    "useDirtyGuard",
-    "useDirtyStateGuard",
-    "useEffect",
-    "useFeatureFlags",
-    "useGestoVoltarPreferencia",
-    "useHapticFeedback",
-    "useId",
-    "useInventory",
-    "useInventoryMovements",
-    "useIsDesktop",
-    "useIsMobile",
-    "useKeyboardShortcuts",
-    "useLastVisitedRoute",
-    "useLayoutEffect",
-    "useLiveAnnounce",
-    "useLocation",
-    "useMediaQuery",
-    "useMemo",
-    "useModalParam",
-    "useMutation",
-    "useNavFeedback",
-    "useNavigate",
-    "useNavigationHotkeys",
-    "useNavigationType",
-    "useNetworkStatus",
-    "useNextTheme",
-    "useNotificationSettings",
-    "useNotifications",
-    "useNotificationsContext",
-    "useOfflineSync",
-    "useOfflineSyncContext",
-    "useOperatorDashboardData",
-    "useOperatorMachines",
-    "useOperators",
-    "useOptionalKeyboardShortcuts",
-    "useOptionalNotificationsContext",
-    "usePackagingOverdueCount",
-    "usePackagingSettings",
-    "usePackagingSettingsMutation",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
-    "usePageTitle",
-    "usePrefetchRoute",
-    "usePresenceChannel",
-    "useQueries",
-    "useQuery",
-    "useQueryClient",
-    "useRBAC",
-    "useRealtimeChannel",
-    "useReducedMotion",
-    "useRef",
-    "useRegisterShortcut",
-    "useRegisterShortcutList",
-    "useRipple",
-    "useRoutePrefetch",
-    "useSchedulingData",
-    "useSearchParams",
-    "useServiceWorkerUpdate",
-    "useSessionTimeout",
-    "useSincronizacaoEntreAbas",
-    "useSmartBack",
-    "useState",
-    "useSwipeGesture",
-    "useSyncExternalStore",
-    "useTechniquesData",
-    "useTheme",
-    "useThemeContext",
-    "useThemeSound",
-    "useToast",
-    "useTrackLastVisited",
-    "useTranslation",
-    "useUserPreferences",
-    "useUsuarioDeTeclado"
-   ],
-   "hooks_locais": [
-    "useAlertCount",
-    "useAuth",
-    "useBackNavigation",
-    "useBitrix24Sync",
-    "useBreadcrumbContext",
-    "useBreadcrumbLabel",
-    "useCommandEntities",
-    "useDeepLinkFocus",
-    "useDevice",
-    "useDirtyForm",
-    "useDirtyGuard",
-    "useDirtyStateGuard",
-    "useFeatureFlags",
-    "useGestoVoltarPreferencia",
-    "useHapticFeedback",
-    "useInventory",
-    "useInventoryMovements",
-    "useIsDesktop",
-    "useIsMobile",
-    "useKeyboardShortcuts",
-    "useLastVisitedRoute",
-    "useLiveAnnounce",
-    "useMediaQuery",
-    "useModalParam",
-    "useNavFeedback",
-    "useNavigationHotkeys",
-    "useNetworkStatus",
-    "useNotificationSettings",
-    "useNotifications",
-    "useNotificationsContext",
-    "useOfflineSync",
-    "useOfflineSyncContext",
-    "useOperatorDashboardData",
-    "useOperatorMachines",
-    "useOperators",
-    "useOptionalNotificationsContext",
-    "usePackagingOverdueCount",
-    "usePackagingSettings",
-    "usePackagingSettingsMutation",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
-    "usePageTitle",
-    "usePrefetchRoute",
-    "usePresenceChannel",
-    "useRBAC",
-    "useRealtimeChannel",
-    "useRegisterShortcut",
-    "useRegisterShortcutList",
-    "useRipple",
-    "useRoutePrefetch",
-    "useSchedulingData",
-    "useServiceWorkerUpdate",
-    "useSessionTimeout",
-    "useSincronizacaoEntreAbas",
-    "useSmartBack",
-    "useSwipeGesture",
-    "useTechniquesData",
-    "useThemeContext",
-    "useThemeSound",
-    "useToast",
-    "useTrackLastVisited",
-    "useUserPreferences"
-   ],
-   "tabelas": [
-    "archived_jobs",
-    "error_logs",
-    "feature_flags",
-    "inventory_items",
-    "inventory_movements",
-    "jobs",
-    "machine_health_metrics",
-    "machine_predictions",
-    "machines",
-    "maintenance_alerts",
-    "maintenance_records",
-    "maintenance_schedules",
-    "operator_machines",
-    "operator_status_audit",
-    "packaging_settings",
-    "packaging_sla_overrides",
-    "packaging_tasks",
-    "production_losses",
-    "production_lots",
-    "profiles",
-    "push_notifications",
-    "qr_scan_history",
-    "role_permissions",
-    "shipments",
-    "techniques",
-    "user_notification_settings",
-    "user_roles"
-   ],
-   "rpcs": [
-    "archive_jobs",
-    "remove_operator",
-    "transfer_inventory_items"
-   ],
-   "edges": [
-    "bitrix24-sync",
-    "calculate-inventory-intelligence",
-    "check-login-lockout"
-   ],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
-   "arquivos_puxados": 155,
-   "diretos": {
-    "tabelas": [],
-    "rpcs": [],
-    "edges": [
-     "bitrix24-sync"
-    ]
    }
   },
   {
@@ -5768,7 +5525,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -5780,7 +5536,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 171,
+   "arquivos_puxados": 169,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -6174,7 +5930,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -6188,7 +5943,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 274,
+   "arquivos_puxados": 272,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6202,9 +5957,7 @@
      "apply_job_sort_order",
      "archive_jobs"
     ],
-    "edges": [
-     "bitrix24-sync"
-    ]
+    "edges": []
    }
   },
   {
@@ -6322,7 +6075,6 @@
     "archive_jobs"
    ],
    "edges": [
-    "bitrix24-sync",
     "check-login-lockout",
     "image-optimizer"
    ],
@@ -6333,7 +6085,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 97,
+   "arquivos_puxados": 95,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -6600,7 +6352,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -6612,7 +6363,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 196,
+   "arquivos_puxados": 194,
    "diretos": {
     "tabelas": [
      "machines"
@@ -6860,7 +6611,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -6872,7 +6622,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 181,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -7115,7 +6865,6 @@
     "update_shipment_status"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -7127,7 +6876,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 159,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7416,7 +7165,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -7432,7 +7180,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 243,
+   "arquivos_puxados": 241,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7655,7 +7403,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -7667,7 +7414,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 153,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -7901,7 +7648,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -7913,7 +7659,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 159,
+   "arquivos_puxados": 157,
    "diretos": {
     "tabelas": [
      "autonomous_checklist_templates",
@@ -8128,7 +7874,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "erp-api"
@@ -8141,7 +7886,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 150,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "erp_api_keys"
@@ -8342,7 +8087,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -8354,7 +8098,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 144,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -8568,7 +8312,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "ml-predictions"
@@ -8581,7 +8324,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 166,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -8804,7 +8547,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "daily-maintenance-summary"
@@ -8817,7 +8559,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -9084,7 +8826,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "ml-predictions"
@@ -9097,7 +8838,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 195,
+   "arquivos_puxados": 193,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -9450,7 +9191,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -9465,7 +9205,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 241,
+   "arquivos_puxados": 239,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -9676,7 +9416,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -9688,7 +9427,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 147,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -9909,7 +9648,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -9921,7 +9659,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 169,
+   "arquivos_puxados": 167,
    "diretos": {
     "tabelas": [
      "operator_goals",
@@ -10197,7 +9935,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "create-operator",
@@ -10212,7 +9949,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 191,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -10496,7 +10233,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "image-optimizer"
@@ -10509,7 +10245,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 203,
+   "arquivos_puxados": 201,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -10971,7 +10707,6 @@
    ],
    "edges": [
     "auto-promote-jobs",
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
@@ -10985,7 +10720,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 250,
+   "arquivos_puxados": 248,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -11002,7 +10737,6 @@
     ],
     "edges": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "excel-export"
     ]
    }
@@ -11206,7 +10940,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "send-email-report"
@@ -11219,7 +10952,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 152,
    "diretos": {
     "tabelas": [
      "machines",
@@ -11485,7 +11218,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -11497,7 +11229,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 165,
+   "arquivos_puxados": 163,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -11784,7 +11516,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "security-alert",
@@ -11798,7 +11529,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 190,
+   "arquivos_puxados": 188,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -11844,8 +11575,6 @@
     "useAuth",
     "useAutoTheme",
     "useBackNavigation",
-    "useBitrix24Sync",
-    "useBitrixStatus",
     "useBlockIP",
     "useBlockedIPs",
     "useBlockedIPsHistory",
@@ -11973,8 +11702,6 @@
     "useAuth",
     "useAutoTheme",
     "useBackNavigation",
-    "useBitrix24Sync",
-    "useBitrixStatus",
     "useBlockIP",
     "useBlockedIPs",
     "useBlockedIPsHistory",
@@ -12072,7 +11799,6 @@
    "tabelas": [
     "archived_jobs",
     "backup_logs",
-    "bitrix24_oauth_tokens",
     "blocked_ips",
     "business_config",
     "erp_api_keys",
@@ -12128,7 +11854,6 @@
    "edges": [
     "admin-reset-mfa",
     "approve-password-reset",
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "create-operator",
@@ -12146,7 +11871,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 224,
+   "arquivos_puxados": 219,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -12399,7 +12124,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "image-optimizer",
@@ -12413,7 +12137,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 177,
+   "arquivos_puxados": 175,
    "diretos": {
     "tabelas": [
      "machines",
@@ -12613,7 +12337,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "webhook-handler"
@@ -12626,7 +12349,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 139,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -12848,7 +12571,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -12860,7 +12582,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -13063,7 +12785,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -13075,7 +12796,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 140,
+   "arquivos_puxados": 138,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -13365,7 +13086,6 @@
     "transfer_inventory_items"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "image-optimizer",
@@ -13382,7 +13102,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 242,
+   "arquivos_puxados": 240,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -13666,7 +13386,6 @@
     "verify_audit_chain"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "image-optimizer",
@@ -13680,7 +13399,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 191,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -14556,18 +14275,6 @@
    "resolve_para": "src/pages/AuditTrailPage.tsx"
   },
   {
-   "rotulo": "Bitrix24",
-   "destino": "/integrations/bitrix24",
-   "grupo": "Sistema",
-   "papeis": [
-    "admin",
-    "coordinator"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/Bitrix24ConfigPage.tsx"
-  },
-  {
    "rotulo": "Design System",
    "destino": "/design-system",
    "grupo": "Sistema",
@@ -14677,7 +14384,6 @@
   "BIAIInsights": "src/features/analytics/components/bi/BIAIInsights.tsx",
   "BIDashboard": "src/pages/BIDashboard.tsx",
   "BackButton": "src/components/navigation/BackButton.tsx",
-  "Bitrix24ConfigPage": "src/pages/Bitrix24ConfigPage.tsx",
   "BottleneckWidget": "src/components/dashboard/BottleneckWidget.tsx",
   "Breadcrumbs": "src/components/navigation/Breadcrumbs.tsx",
   "BufferPromotionStatus": "src/components/dashboard/BufferPromotionStatus.tsx",

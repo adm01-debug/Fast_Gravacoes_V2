@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdd18223f6` · branch `main` · 2026-12-24 16:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25a10940d8` · branch `main` · 2026-12-24 18:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-24T13:45:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-24T16:57:36Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -220,7 +220,7 @@
 | `TipoItem` (TS) | ok_nao_ok \| medida |  | `src/lib/manutencaoAutonoma.ts` |
 | `NavBackVia` (TS) | button \| swipe \| hotkey \| breadcrumb \| mobile-header |  | `src/lib/navTelemetry.ts` |
 | `OeeComponent` (TS) | availability \| performance \| quality |  | `src/lib/oeeScenario.ts` |
-| `SimulationSource` (TS) | bitrix24 \| stripe \| system \| unknown \| iot \| energy |  | `src/lib/simulation.ts` |
+| `SimulationSource` (TS) | external_system \| stripe \| system \| unknown \| iot \| energy |  | `src/lib/simulation.ts` |
 | `ReplayResult` (TS) | success \| retry \| conflict |  | `src/lib/offline/offlineQueue.ts` |
 | `TransitionPreset` (TS) | fade \| slide \| zoom \| flip \| parallax \| blur-slide \| none |  | `src/lib/transitions/index.ts` |
 | `TransitionEase` (TS) | linear \| easeIn \| easeOut \| easeInOut \| spring |  | `src/lib/transitions/index.ts` |
@@ -240,7 +240,6 @@
 | `LogLevel` (TS) | debug \| info \| warn \| error |  | `supabase/functions/_shared/logger.ts` |
 | `RateGuardBucket` (TS) | memory-global \| memory-ip \| per-ip \| global |  | `supabase/functions/_shared/publicRateGuard.ts` |
 | `SeveridadeDeConsulta` (TS) | normal \| slow \| very_slow \| error |  | `supabase/functions/_shared/queryTelemetryRules.ts` |
-| `STATUS_DE_JOB` (TS) | "queue", "ready", "scheduled", "production", "finished", "cancelled" |  | `supabase/functions/bitrix24-sync/schemas.ts` |
 | `TipoRelatorio` (TS) | daily \| weekly \| monthly \| custom |  | `supabase/functions/send-email-report/relatorio.ts` |
 | `SeveridadeTpm` (TS) | overdue \| warning \| info |  | `supabase/functions/tpm-notifications/agendamento.ts` |
 

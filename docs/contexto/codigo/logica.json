@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 232,
+   "usado_por": 231,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -511,7 +511,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6989,
+   "linhas": 6875,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -730,11 +730,10 @@
     "CircuitBreakerOptions",
     "CircuitOpenError",
     "CircuitState",
-    "bitrix24Circuit",
     "externalApiCircuit"
    ],
    "export_default": null,
-   "linhas": 191,
+   "linhas": 183,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -955,12 +954,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components/assistant",
-    "components/integrations",
-    "features/admin",
-    "features/jobs",
     "pages"
    ],
    "coberto_por_testes": 0,
@@ -1017,7 +1013,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 78,
+   "usado_por": 76,
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
@@ -2007,7 +2003,7 @@
     "routeModules"
    ],
    "export_default": null,
-   "linhas": 46,
+   "linhas": 45,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2112,9 +2108,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 47,
+   "usado_por": 46,
    "usado_por_modulos": [
-    "components/integrations",
     "components/jobs",
     "components/operator",
     "components/operators",
@@ -2279,11 +2274,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 41,
+   "usado_por": 40,
    "usado_por_modulos": [
     "components/abc",
     "components/dashboard",
-    "components/integrations",
     "components/jobs",
     "components/machines",
     "components/ml",
@@ -2364,7 +2358,7 @@
     "segmentLabel"
    ],
    "export_default": null,
-   "linhas": 129,
+   "linhas": 128,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2405,9 +2399,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_modulos": [
-    "components/integrations",
     "components/knowledge",
     "components/qrcode",
     "components/traceability",

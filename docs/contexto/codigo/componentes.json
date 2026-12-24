@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 698,
+ "total": 694,
  "orfaos": 9,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -2565,38 +2565,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/integrations/Bitrix24SyncHistory.tsx",
-   "exports": [
-    "Bitrix24SyncHistory"
-   ],
-   "export_default": null,
-   "linhas": 423,
-   "dominio": "components/integrations",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/integrations/Bitrix24SyncPanel.tsx",
-   "exports": [
-    "Bitrix24SyncPanel"
-   ],
-   "export_default": null,
-   "linhas": 246,
-   "dominio": "components/integrations",
-   "hooks_locais": [
-    "useBitrix24Sync"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 2,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/integrations/CadastrosEspelhoPanel.tsx",
    "exports": [
     "CadastrosEspelhoPanel",
@@ -2617,7 +2585,7 @@
     "IntegrationHub"
    ],
    "export_default": "IntegrationHub",
-   "linhas": 184,
+   "linhas": 154,
    "dominio": "components/integrations",
    "hooks_locais": [
     "useErpApiKeys"
@@ -2633,7 +2601,7 @@
     "SyncSchedulePanel"
    ],
    "export_default": null,
-   "linhas": 230,
+   "linhas": 229,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [
@@ -3540,7 +3508,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -4207,7 +4175,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 29,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -5663,10 +5631,9 @@
     "SettingsBackupTab"
    ],
    "export_default": null,
-   "linhas": 86,
+   "linhas": 82,
    "dominio": "components/settings",
    "hooks_locais": [
-    "useBitrixStatus",
     "useLastBackup",
     "useSystemHealth"
    ],
@@ -6394,7 +6361,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 30,
+   "usado_por": 29,
    "orfao": false
   },
   {
@@ -6410,7 +6377,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 24,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -6441,7 +6408,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 312,
+   "usado_por": 309,
    "orfao": false
   },
   {
@@ -6496,7 +6463,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 392,
+   "usado_por": 389,
    "orfao": false
   },
   {
@@ -6531,7 +6498,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 384,
+   "usado_por": 381,
    "orfao": false
   },
   {
@@ -6571,7 +6538,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -6690,7 +6657,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 98,
+   "usado_por": 97,
    "orfao": false
   },
   {
@@ -6799,7 +6766,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -6828,7 +6795,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 141,
+   "usado_por": 140,
    "orfao": false
   },
   {
@@ -6998,7 +6965,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 63,
+   "usado_por": 61,
    "orfao": false
   },
   {
@@ -7035,7 +7002,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 112,
+   "usado_por": 110,
    "orfao": false
   },
   {
@@ -7211,7 +7178,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 48,
    "orfao": false
   },
   {
@@ -8430,20 +8397,6 @@
    "hooks_locais": [
     "useABCCosts"
    ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
-   "exports": [
-    "Bitrix24MappingDialog"
-   ],
-   "export_default": null,
-   "linhas": 65,
-   "dominio": "features/analytics",
-   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -10452,24 +10405,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/pages/Bitrix24ConfigPage.tsx",
-   "exports": [
-    "Bitrix24ConfigPage"
-   ],
-   "export_default": "Bitrix24ConfigPage",
-   "linhas": 219,
-   "dominio": "pages",
-   "hooks_locais": [
-    "useToast"
-   ],
-   "tabelas": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
-   "usado_por": 2,
-   "orfao": false
-  },
-  {
    "arquivo": "src/pages/DailyCalendar.tsx",
    "exports": [
     "DailyCalendar"
@@ -11484,7 +11419,7 @@
     "AnimatedRoutes"
    ],
    "export_default": null,
-   "linhas": 329,
+   "linhas": 327,
    "dominio": "routes",
    "hooks_locais": [
     "useRoutePrefetch"

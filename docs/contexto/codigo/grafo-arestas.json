@@ -1144,24 +1144,6 @@
   "src/components/icons/TargetArrowIcon.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/integrations/Bitrix24SyncHistory.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/chart.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/select.tsx",
-   "src/lib/edgeFunctionFetch.ts",
-   "src/lib/queryConfig.ts",
-   "src/lib/recharts.ts"
-  ],
-  "src/components/integrations/Bitrix24SyncPanel.tsx": [
-   "src/components/ui/alert.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/features/admin/index.ts",
-   "src/lib/sanitize.ts"
-  ],
   "src/components/integrations/CadastrosEspelhoPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -1172,7 +1154,6 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/components/integrations/IntegrationHub.tsx": [
-   "src/components/integrations/Bitrix24SyncPanel.tsx",
    "src/components/integrations/CadastrosEspelhoPanel.tsx",
    "src/components/integrations/SyncSchedulePanel.tsx",
    "src/components/integrations/WebhooksPanel.tsx",
@@ -3783,11 +3764,6 @@
    "src/hooks/useABCCosts.ts",
    "src/lib/pdfExport.ts"
   ],
-  "src/features/admin/hooks/useBitrix24Sync.ts": [
-   "src/hooks/use-toast.ts",
-   "src/lib/edgeFunctionFetch.ts",
-   "src/lib/errorHandling.ts"
-  ],
   "src/features/admin/hooks/useBusinessConfig.ts": [
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
@@ -3891,7 +3867,6 @@
   "src/features/admin/index.ts": [
    "src/features/admin/hooks/useAuditTrail.ts",
    "src/features/admin/hooks/useBIExport.ts",
-   "src/features/admin/hooks/useBitrix24Sync.ts",
    "src/features/admin/hooks/useBusinessConfig.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
    "src/features/admin/hooks/useDataExport.ts",
@@ -3906,9 +3881,6 @@
   ],
   "src/features/admin/lib/insightsAuditoria.ts": [
    "src/lib/schemas/auditLog.ts"
-  ],
-  "src/features/admin/services/integrationsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
    "src/integrations/supabase/client.ts"
@@ -4095,13 +4067,6 @@
   ],
   "src/features/analytics/components/bi/types.ts": [
    "src/types/job.ts"
-  ],
-  "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx"
   ],
   "src/features/analytics/components/efficiency/BalancingTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -4871,7 +4836,6 @@
    "src/features/jobs/types/job.schema.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/edgeFunctionFetch.ts",
    "src/lib/fetchAllRows.ts",
    "src/lib/logger.ts",
    "src/lib/retryWithBackoff.ts",
@@ -6421,7 +6385,6 @@
    "src/pages/ArchivedJobsPage.tsx",
    "src/pages/AuthPage.tsx",
    "src/pages/BIDashboard.tsx",
-   "src/pages/Bitrix24ConfigPage.tsx",
    "src/pages/DailyCalendar.tsx",
    "src/pages/DesignSystemPage.tsx",
    "src/pages/DocumentsPage.tsx",
@@ -6653,23 +6616,6 @@
    "src/hooks/use-toast.ts",
    "src/lib/csvSafety.ts",
    "src/lib/format.ts"
-  ],
-  "src/pages/Bitrix24ConfigPage.tsx": [
-   "src/components/integrations/Bitrix24SyncHistory.tsx",
-   "src/components/integrations/Bitrix24SyncPanel.tsx",
-   "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/ui/alert-dialog.tsx",
-   "src/components/ui/alert.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/tabs.tsx",
-   "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
-   "src/hooks/use-toast.ts",
-   "src/lib/edgeFunctionFetch.ts",
-   "src/lib/errorHandling.ts"
   ],
   "src/pages/DailyCalendar.tsx": [
    "src/components/accessibility/index.tsx",
@@ -7829,7 +7775,6 @@
    "src/pages/AuditTrailPage.tsx",
    "src/pages/AuthPage.tsx",
    "src/pages/BIDashboard.tsx",
-   "src/pages/Bitrix24ConfigPage.tsx",
    "src/pages/DailyCalendar.tsx",
    "src/pages/DesignSystemPage.tsx",
    "src/pages/DigitalTwin.tsx",
@@ -7899,9 +7844,6 @@
   "supabase/functions/_shared/auth.ts": [
    "supabase/functions/_shared/secretEquals.ts"
   ],
-  "supabase/functions/_shared/bitrixWebhookAuth.ts": [
-   "supabase/functions/_shared/secretEquals.ts"
-  ],
   "supabase/functions/_shared/cronAuth.ts": [
    "supabase/functions/_shared/secretEquals.ts"
   ],
@@ -7934,15 +7876,6 @@
   "supabase/functions/backup-scheduler/index.ts": [
    "supabase/functions/_shared/cronAuth.ts",
    "supabase/functions/backup-scheduler/linhaDeLog.ts"
-  ],
-  "supabase/functions/bitrix24-sync/index.ts": [
-   "supabase/functions/_shared/auth.ts",
-   "supabase/functions/_shared/bitrixWebhookAuth.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/publicRateGuard.ts",
-   "supabase/functions/bitrix24-sync/pagination.ts",
-   "supabase/functions/bitrix24-sync/schemas.ts"
   ],
   "supabase/functions/calculate-inventory-intelligence/index.ts": [
    "supabase/functions/_shared/auth.ts",

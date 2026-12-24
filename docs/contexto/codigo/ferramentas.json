@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1875)",
-   "SQL (460)",
+   "TypeScript (1858)",
+   "SQL (461)",
    "Markdown (137)",
    "JavaScript (77)",
    "JSON (50)",
@@ -859,14 +859,6 @@
    "APP_URL",
    "APP_VERSION",
    "AUTH_HOOK_SECRET",
-   "BITRIX24_ACCESS_TOKEN",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
-   "BITRIX24_DOMAIN",
-   "BITRIX24_REFRESH_TOKEN",
-   "BITRIX24_WEBHOOK_SECRET",
-   "BITRIX24_WEBHOOK_TOKEN",
-   "BITRIX24_WEBHOOK_URL",
    "CRON_API_KEY",
    "CRON_SECRET",
    "CSP_REPORT_ALLOWED_HOSTS",
@@ -1039,13 +1031,6 @@
   ],
   "env_de_integracao": [
    "AUTH_HOOK_SECRET",
-   "BITRIX24_ACCESS_TOKEN",
-   "BITRIX24_CLIENT_ID",
-   "BITRIX24_CLIENT_SECRET",
-   "BITRIX24_REFRESH_TOKEN",
-   "BITRIX24_WEBHOOK_SECRET",
-   "BITRIX24_WEBHOOK_TOKEN",
-   "BITRIX24_WEBHOOK_URL",
    "CRON_API_KEY",
    "CRON_SECRET",
    "LOVABLE_API_KEY",
@@ -1059,7 +1044,6 @@
   ],
   "webhooks_recebidos": [
    "auth-hooks-password-verification",
-   "bitrix24-sync",
    "csp-report"
   ],
   "realtime": []
@@ -1125,7 +1109,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 51,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/*",
    "/auth",
@@ -1507,13 +1491,6 @@
      "admin",
      "coordinator",
      "manager"
-    ]
-   },
-   {
-    "rotulo": "Bitrix24",
-    "papeis": [
-     "admin",
-     "coordinator"
     ]
    },
    {

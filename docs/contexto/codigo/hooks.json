@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 258,
+ "total": 257,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -203,15 +203,13 @@
   {
    "arquivo": "src/components/settings/useSystemStatus.ts",
    "hooks_exportados": [
-    "useBitrixStatus",
     "useLastBackup",
     "useSystemHealth"
    ],
-   "linhas": 99,
+   "linhas": 67,
    "dominio": "components/settings",
    "tabelas": [
-    "backup_logs",
-    "bitrix24_oauth_tokens"
+    "backup_logs"
    ],
    "rpcs": [],
    "edges": [
@@ -791,31 +789,6 @@
    "hooks_internos": [
     "useABCCosts",
     "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/admin/index.ts"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useBitrix24Sync.ts",
-   "hooks_exportados": [
-    "useBitrix24Sync"
-   ],
-   "linhas": 217,
-   "dominio": "features/admin",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
-   "hooks_internos": [
-    "useCallback",
-    "useQueryClient",
-    "useState",
-    "useToast"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -5309,14 +5282,13 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 15,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/components/navigation/FavoritesManager.tsx",
     "src/components/settings/PricePerPieceCard.tsx",
     "src/components/settings/ShiftScheduleCard.tsx",
     "src/components/shift/CreateHandoverModal.tsx",
     "src/components/voice/VoiceCommands.tsx",
-    "src/features/admin/hooks/useBitrix24Sync.ts",
     "src/features/notifications/hooks/usePushNotifications.ts",
     "src/features/packaging/components/PackagingTaskDetail.tsx",
     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
@@ -5324,8 +5296,7 @@
     "src/hooks/useDocuments.ts",
     "src/hooks/useManutencaoAutonoma.ts",
     "src/hooks/useQuickFavorites.ts",
-    "src/pages/BIDashboard.tsx",
-    "src/pages/Bitrix24ConfigPage.tsx"
+    "src/pages/BIDashboard.tsx"
    ],
    "coberto_por_testes": 0
   },

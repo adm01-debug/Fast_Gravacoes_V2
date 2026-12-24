@@ -2,10 +2,9 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 38,
+ "total": 37,
  "verify_jwt_false": [
   "auth-hooks-password-verification",
-  "bitrix24-sync",
   "csp-report"
  ],
  "shared": [
@@ -13,8 +12,6 @@
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/authHookSignature.test.ts",
   "supabase/functions/_shared/authHookSignature.ts",
-  "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-  "supabase/functions/_shared/bitrixWebhookAuth.ts",
   "supabase/functions/_shared/capacidadeProducao.test.ts",
   "supabase/functions/_shared/capacidadeProducao.ts",
   "supabase/functions/_shared/checkStatus.ts",
@@ -214,55 +211,6 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
-   "testes": 1
-  },
-  {
-   "nome": "bitrix24-sync",
-   "entrada": "supabase/functions/bitrix24-sync/index.ts",
-   "arquivos": 3,
-   "linhas": 1839,
-   "verify_jwt": false,
-   "metodos": [],
-   "tabelas": [
-    "bitrix24_field_mappings",
-    "bitrix24_oauth_states",
-    "bitrix24_oauth_tokens",
-    "bitrix24_sync_history",
-    "jobs"
-   ],
-   "rpcs": [],
-   "env": [
-    "BITRIX24_ACCESS_TOKEN",
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "BITRIX24_REFRESH_TOKEN",
-    "BITRIX24_WEBHOOK_URL",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth.ts",
-    "bitrixWebhookAuth.ts",
-    "cors.ts",
-    "logger.ts",
-    "publicRateGuard.ts"
-   ],
-   "chamada_pelo_front": [
-    "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "src/features/admin/hooks/useBitrix24Sync.ts",
-    "src/features/admin/services/integrationsService.ts",
-    "src/features/jobs/services/jobsService.ts",
-    "src/pages/Bitrix24ConfigPage.tsx"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
    "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
@@ -686,7 +634,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 4,
-   "linhas": 601,
+   "linhas": 600,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1437,11 +1385,10 @@
    "nome": "webhook-handler",
    "entrada": "supabase/functions/webhook-handler/index.ts",
    "arquivos": 1,
-   "linhas": 224,
+   "linhas": 196,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
-    "bitrix24_sync_history",
     "webhook_logs"
    ],
    "rpcs": [],

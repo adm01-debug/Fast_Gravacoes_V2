@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1252,
- "arestas": 6052,
+ "nos": 1242,
+ "arestas": 6001,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 394
+   "importado_por": 391
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 385
+   "importado_por": 382
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 312
+   "importado_por": 309
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 278
+   "importado_por": 277
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,11 +26,11 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 148
+   "importado_por": 147
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 141
+   "importado_por": 140
   },
   {
    "arquivo": "src/features/auth/index.ts",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 112
+   "importado_por": 110
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 99
+   "importado_por": 98
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 83
+   "importado_por": 81
   },
   {
    "arquivo": "src/features/production/index.ts",
@@ -66,11 +66,7 @@
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 64
-  },
-  {
-   "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 54
+   "importado_por": 62
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -81,8 +77,12 @@
    "importado_por": 53
   },
   {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 53
+  },
+  {
    "arquivo": "src/components/layout/MainLayout.tsx",
-   "importado_por": 52
+   "importado_por": 51
   },
   {
    "arquivo": "src/lib/dateUtils.ts",
@@ -94,7 +94,7 @@
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
-   "importado_por": 49
+   "importado_por": 48
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -105,11 +105,11 @@
    "importado_por": 43
   },
   {
-   "arquivo": "src/lib/recharts.ts",
-   "importado_por": 41
+   "arquivo": "src/components/ui/code-block.tsx",
+   "importado_por": 40
   },
   {
-   "arquivo": "src/components/ui/code-block.tsx",
+   "arquivo": "src/lib/recharts.ts",
    "importado_por": 40
   },
   {
@@ -121,11 +121,11 @@
    "importado_por": 36
   },
   {
-   "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 35
+   "arquivo": "src/lib/realtimeChannel.ts",
+   "importado_por": 34
   },
   {
-   "arquivo": "src/lib/realtimeChannel.ts",
+   "arquivo": "supabase/functions/_shared/cors.ts",
    "importado_por": 34
   },
   {
@@ -134,19 +134,19 @@
   },
   {
    "arquivo": "supabase/functions/_shared/logger.ts",
-   "importado_por": 31
-  },
-  {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 30
   },
   {
-   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
+   "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 29
   },
   {
+   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
+   "importado_por": 28
+  },
+  {
    "arquivo": "src/features/admin/index.ts",
-   "importado_por": 27
+   "importado_por": 26
   },
   {
    "arquivo": "src/features/jobs/services/jobsService.ts",
@@ -161,7 +161,7 @@
    "importado_por": 25
   },
   {
-   "arquivo": "src/components/ui/alert.tsx",
+   "arquivo": "src/routes/routePaths.ts",
    "importado_por": 24
   }
  ],
@@ -169,7 +169,7 @@
   "total": 7,
   "maiores": [
    {
-    "tamanho": 44,
+    "tamanho": 43,
     "arquivos": [
      "src/components/layout/AppSidebar.tsx",
      "src/components/layout/MainLayout.tsx",
@@ -253,7 +253,6 @@
   "src/components/technical-assistant/BiometricSecurity.tsx",
   "src/components/ui/toaster.tsx",
   "src/contexts/PermissionsContext.tsx",
-  "src/features/admin/services/integrationsService.ts",
   "src/features/maintenance/hooks/index.ts",
   "src/features/notifications/components/NotificationCard.tsx",
   "src/features/production/services/maintenanceService.ts",

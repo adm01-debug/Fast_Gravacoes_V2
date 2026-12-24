@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdd18223f6` · branch `main` · 2026-12-24 16:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25a10940d8` · branch `main` · 2026-12-24 18:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-24T13:45:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-24T16:57:36Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-24T13:45:21Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-24T16:57:36Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -535,7 +535,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-24T13:45:21Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-24T16:57:36Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1727,7 +1727,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-24T13:45:21Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-24T16:57:36Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1974,7 +1974,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-24T13:45:21Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-24T16:57:36Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2124,12 +2124,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `pieces_produced` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx` |
 | `type` | `ping` | compara, escreve | `src/lib/kioskClaim.ts` |
 | `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
-| `type` | `priority` | compara, escreve | `src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `production_without_machine` | escreve | `src/features/admin/hooks/useOrphanedDataDetection.ts` |
 | `type` | `profit` | escreve | `src/components/abc/AIFinancialAdvisor.tsx` |
 | `type` | `promise` | compara | `src/features/notifications/components/ToastWithUndo.tsx` |
-| `type` | `pull` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
-| `type` | `push` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `type` | `qr_scan` | compara | `src/lib/offline/replayPendingAction.ts` |
 | `type` | `quality` | compara, escreve | `src/features/analytics/components/oee/HyperInsights.tsx`<br>`src/features/analytics/components/oee/OEERecommendations.tsx` |
 | `type` | `ranking_fechado` | escreve | `supabase/functions/calculate-rankings/index.ts` |
@@ -2155,7 +2152,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `stuck_jobs` | escreve | `supabase/functions/auto-promote-jobs/index.ts` |
 | `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>… +3 |
 | `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
-| `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
+| `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx` |
 | `type` | `text` | compara, escreve | `src/components/settings/SettingsImportTab.tsx`<br>`src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
 | `type` | `timeZoneName` | compara | `supabase/functions/_shared/dateBrt.ts` |
 | `type` | `timestamp` | compara, escreve | `src/components/settings/SettingsImportTab.tsx`<br>`src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
@@ -2169,7 +2166,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `warn` | compara | `vitest.config.ts` |
 | `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>… +8 |
 | `type` | `web-vital` | escreve | `src/lib/webVitals.ts` |
-| `type` | `webhook` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/dashboard/QuickActions.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/logistics/ShippingProviderModal.tsx`<br>`src/components/navigation/GlobalSearchBar.tsx`<br>… +5 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/lib/assistantReportPdf.ts`<br>`src/pages/TechnicalAssistantPage.tsx` |
@@ -2223,11 +2219,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `degraded` | compara | `supabase/functions/health-monitor/persistencia.ts` |
 | `status` | `delayed` | compara, escreve | `src/components/calendar/AgendaView.tsx`<br>`src/components/dashboard/AlertsWidget.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/KanbanMetricsBar.tsx`<br>… +20 |
 | `status` | `delivered` | compara | `src/components/logistics/EditShipmentModal.tsx`<br>`src/pages/LogisticsPage.tsx` |
-| `status` | `disconnected` | escreve | `src/components/integrations/IntegrationHub.tsx` |
 | `status` | `draft` | compara, escreve | `src/features/maintenance/components/TPMNotificationTemplates.tsx`<br>`src/hooks/technical-sheets/technicalSheetsTypes.ts` |
 | `status` | `duplicate` | compara | `supabase/functions/_shared/zapp-send.ts` |
 | `status` | `em_dia` | compara | `src/features/admin/components/monitoring/BackupFreshnessCard.tsx` |
-| `status` | `error` | compara | `src/components/error/RouteRetryButton.tsx`<br>`src/components/integrations/Bitrix24SyncHistory.tsx` |
+| `status` | `error` | compara | `src/components/error/RouteRetryButton.tsx` |
 | `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/admin/hooks/useEdgeHealthHistory.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +2 |
 | `status` | `failed` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/check-login-lockout/index.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `status` | `falhou` | compara | `src/components/integrations/WebhooksPanel.tsx` |
@@ -2250,7 +2245,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `open` | compara, escreve, filtra | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/components/shift/OccurrencesPanel.tsx`<br>`src/hooks/shift-handover/shiftHandoverTypes.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `overdue` | compara, escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | `status` | `packaging` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/features/packaging/services/packagingService.ts`<br>`src/pages/PackagingDashboard.tsx`<br>… +1 |
-| `status` | `partial` | compara, escreve | `src/components/integrations/Bitrix24SyncHistory.tsx`<br>`supabase/functions/webhook-handler/index.ts` |
 | `status` | `pass` | compara, escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/SettingsGeneralTab.tsx`<br>`src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/components/MaintenanceExecutionModal.tsx`<br>`src/features/maintenance/hooks/types.ts`<br>… +5 |
 | `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/dashboard/ResumeCard.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>… +10 |
 | `status` | `pendente` | compara, escreve, filtra | `src/components/integrations/WebhooksPanel.tsx`<br>`src/components/jobs/FirstPieceApprovalTab.tsx`<br>`src/features/jobs/hooks/useFirstPieceApproval.ts`<br>`supabase/functions/webhook-dispatch/index.ts` |
@@ -2275,7 +2269,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `sending` | escreve, filtra | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `sent` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/cron-alert-email/index.ts`<br>`supabase/functions/send-email-report/index.ts`<br>`supabase/functions/tpm-notifications/queueProcessor.ts` |
 | `status` | `string` | compara | `src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`src/features/analytics/hooks/useKPIs.ts`<br>`src/features/analytics/hooks/useLoadBalancing.ts`<br>`src/features/jobs/hooks/useSmartSequencing.ts` |
-| `status` | `success` | compara, escreve | `src/components/integrations/Bitrix24SyncHistory.tsx`<br>`src/features/maintenance/components/TPMNotificationLogs.tsx`<br>`supabase/functions/bitrix24-sync/index.ts`<br>`supabase/functions/check-login-lockout/index.ts`<br>`supabase/functions/tpm-notifications/queueProcessor.ts` |
+| `status` | `success` | compara, escreve | `src/features/maintenance/components/TPMNotificationLogs.tsx`<br>`supabase/functions/check-login-lockout/index.ts`<br>`supabase/functions/tpm-notifications/queueProcessor.ts` |
 | `status` | `unread` | escreve | `src/features/notifications/hooks/useNotifications.ts` |
 | `status` | `upcoming` | compara, escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | `status` | `verified` | compara, escreve | `src/components/settings/TwoFactorSetup.tsx`<br>`src/features/admin/components/security/MFASettings.tsx`<br>`src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts`<br>`src/features/auth/hooks/useMFA.ts` |
@@ -2283,7 +2277,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `warning` | compara | `src/components/operator/ProductionTimer.tsx`<br>`src/components/scheduling/CapacityHealthPanel.tsx`<br>`src/hooks/useTechniqueCapacityAlerts.ts` |
 | `state` | `closed` | escreve | `src/lib/circuitBreaker.ts` |
 | `state` | `connected` | compara, escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/useSystemStatus.ts` |
-| `state` | `disconnected` | escreve | `src/components/settings/useSystemStatus.ts` |
 | `state` | `error` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `state` | `half_open` | compara | `src/lib/circuitBreaker.ts` |
 | `state` | `idle` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
@@ -2293,7 +2286,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `state` | `retrying` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `state` | `success` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `state` | `suspended` | compara | `src/components/layout/QuickFavoritesBar.tsx`<br>`src/features/notifications/hooks/useNotificationSounds.ts`<br>`src/lib/soundFeedback.ts` |
-| `state` | `unknown` | escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/useSystemStatus.ts` |
+| `state` | `unknown` | escreve | `src/components/settings/SettingsBackupTab.tsx` |
 | `login_status` | `failed` | filtra | `src/features/admin/hooks/useMonitoringData.ts` |
 | `sheet_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 
@@ -2367,7 +2360,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TipoItem | ok_nao_ok \| medida | `src/lib/manutencaoAutonoma.ts` |
 | NavBackVia | button \| swipe \| hotkey \| breadcrumb \| mobile-header | `src/lib/navTelemetry.ts` |
 | OeeComponent | availability \| performance \| quality | `src/lib/oeeScenario.ts` |
-| SimulationSource | bitrix24 \| stripe \| system \| unknown \| iot \| energy | `src/lib/simulation.ts` |
+| SimulationSource | external_system \| stripe \| system \| unknown \| iot \| energy | `src/lib/simulation.ts` |
 | ReplayResult | success \| retry \| conflict | `src/lib/offline/offlineQueue.ts` |
 | TransitionPreset | fade \| slide \| zoom \| flip \| parallax \| blur-slide \| none | `src/lib/transitions/index.ts` |
 | TransitionEase | linear \| easeIn \| easeOut \| easeInOut \| spring | `src/lib/transitions/index.ts` |
@@ -2387,7 +2380,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | LogLevel | debug \| info \| warn \| error | `supabase/functions/_shared/logger.ts` |
 | RateGuardBucket | memory-global \| memory-ip \| per-ip \| global | `supabase/functions/_shared/publicRateGuard.ts` |
 | SeveridadeDeConsulta | normal \| slow \| very_slow \| error | `supabase/functions/_shared/queryTelemetryRules.ts` |
-| STATUS_DE_JOB | "queue", "ready", "scheduled", "production", "finished", "cancelled" | `supabase/functions/bitrix24-sync/schemas.ts` |
 | TipoRelatorio | daily \| weekly \| monthly \| custom | `supabase/functions/send-email-report/relatorio.ts` |
 | SeveridadeTpm | overdue \| warning \| info | `supabase/functions/tpm-notifications/agendamento.ts` |
 
@@ -2675,7 +2667,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **WebhookSourceSchema** (`supabase/functions/_shared/contracts.ts`, z.enum):
   ```ts
-  ["bitrix24", "stripe", "external_system"]
+  ["stripe", "external_system"]
   ```
 - **WebhookPayloadSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
@@ -2709,10 +2701,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **ERPListResponseSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
   { data: z.array(z.any()), total: z.number().nonnegative(), limit: z.number().positive(), offset: z.number().nonnegative(), }
-  ```
-- **bitrix24DataSchema** (`supabase/functions/_shared/validation.ts`, z.object):
-  ```ts
-  { id: z.union([z.string(), z.number()]), title: z.string().optional(), status: z.string().optional(), }
   ```
 - **stripeDataSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
@@ -2755,35 +2743,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   { user_id: z.string().uuid('user_id inválido').optional(), title: z.string().trim().min(1, 'Título é obrigatório').max(120, 'Título muito longo'), body: z.string().trim().min(1, 'Mensagem é obrigatória').max(500, 'Mensagem muito longa'), icon: z.string().trim().max(500, 'Ícone muito longo').optional(), data: z.record(z.string(), z.unknown()) .refine((d) => JSON.stringify(d).length <= 2048, 'data muito grande (máx. 2 KB)') .optional(), broadcast: z.boolean().optional(), }
   ```
   - Regras cruzadas (refine): “data muito grande (máx. 2 KB)”
-- **uuidSchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.string):
-  ```ts
-  
-  ```
-- **PushBodySchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object):
-  ```ts
-  { jobId: uuidSchema, status: z.enum(STATUS_DE_JOB), }
-  ```
-- **PullQuerySchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object):
-  ```ts
-  { categoryId: z.string().trim().min(1).max(64).optional(), }
-  ```
-- **HistoryQuerySchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object):
-  ```ts
-  { limit: z.coerce.number().int().min(1).max(200).default(20), }
-  ```
-- **SaveMappingBodySchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object):
-  ```ts
-  { mapping_type: z.string().trim().min(1).max(64), source_key: z.string().trim().min(1).max(128), target_key: z.string().trim().min(1).max(128), priority: z.coerce.number().int().min(0).max(1000).default(0), }
-  ```
-- **DeleteMappingBodySchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object, encadeia refine):
-  ```ts
-  { id: z.string().trim().min(1).max(64).optional(), mapping_type: z.string().trim().min(1).max(64).optional(), source_key: z.string().trim().min(1).max(128).optional(), target_key: z.string().trim().min(1).max(128).optional(), }
-  ```
-  - Regras cruzadas (refine): “Missing id or (mapping_type, source_key, target_key)”
-- **BitrixWebhookPayloadSchema** (`supabase/functions/bitrix24-sync/schemas.ts`, z.object):
-  ```ts
-  { event: z.string().trim().min(1).max(64), data: z.record(z.string(), z.any()).optional(), }
-  ```
 - **cspReportSchema** (`supabase/functions/csp-report/index.ts`, z.object):
   ```ts
   { "csp-report": z.object({ "document-uri": z.string().max(2048).optional(), referrer: z.string().max(2048).optional(), "violated-directive": z.string().max(512).optional(), "effective-directive": z.string().max(512).optional(), "original-policy": z.string().max(4096).optional(), "blocked-uri": z.union([z.string().max(2048), z.number()]).optional(), "source-file": z.string().max(2048).optional(), "line-number": z.number().optional(), "column-number": z.number().optional(), "status-code": z.number().optional(), disposition: z.enum(["enforce", "report", "reporting"]).optional(), "script-sample": z.string().max(1024).optional(), }), }
@@ -3281,11 +3240,7 @@ _nenhum item encontrado_
   ```
 - **validateWebhookData(source: string, data: unknown)** — `supabase/functions/_shared/validation.ts`
   ```
-  if (source === "bitrix24") { const parsed = bitrix24DataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } if (source === "stripe") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };
-  ```
-- **generateOAuthState(supabase: any)** — `supabase/functions/bitrix24-sync/index.ts`
-  ```
-  const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …
+  if (source === "stripe") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };
   ```
 - **validateApiKey(req: Request, supabase: any)** — `supabase/functions/erp-api/index.ts`
   ```
@@ -3508,8 +3463,6 @@ _nenhum item encontrado_
 | `VISIBLE_ROWS` | `12` | `src/features/admin/components/security/CspViolationsPanel.tsx` |
 | `CONTEXT` | `'useAuditSideModules'` | `src/features/admin/hooks/useAuditSideModules.ts` |
 | `CONTEXT` | `'useAuditTrail'` | `src/features/admin/hooks/useAuditTrail.ts` |
-| `MAX_RETRIES` | `3` | `src/features/admin/hooks/useBitrix24Sync.ts` |
-| `RETRY_DELAY_MS` | `1000` | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | `CRON_FAILURE_ALERT_THRESHOLD` | `3` | `src/features/admin/hooks/useCronHealth.ts` |
 | `MIN_SAMPLES` | `3` | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | `MAX_EXPORT_ROWS` | `10000` | `src/features/admin/hooks/useDataExport.ts` |
@@ -3636,10 +3589,6 @@ _nenhum item encontrado_
 | `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
 | `MAX_PAGES` | `20` | `supabase/functions/backup-scheduler/index.ts` |
-| `RATE_PER_IP_MAX` | `120` | `supabase/functions/bitrix24-sync/index.ts` |
-| `CACHE_TTL_MS` | `60` | `supabase/functions/bitrix24-sync/index.ts` |
-| `BITRIX_MAX_PAGES` | `40` | `supabase/functions/bitrix24-sync/pagination.ts` |
-| `BITRIX_PAGE_DELAY_MS` | `250` | `supabase/functions/bitrix24-sync/pagination.ts` |
 | `MAX_FAILED_ATTEMPTS` | `5` | `supabase/functions/check-login-lockout/index.ts` |
 | `DEDUPE_HOURS` | `6` | `supabase/functions/cron-alert-email/index.ts` |
 | `STALE_DEDUPE_HOURS` | `12` | `supabase/functions/cron-alert-email/index.ts` |
@@ -3690,7 +3639,6 @@ _nenhum item encontrado_
 | `const simulateLoading = () => { setIsLoading(true); setTimeout(() => setIsLoading(false), 2000); };` | `src/components/design-system/sections/loading/ButtonLoadingSection.tsx` |
 | `setTimeout(() => setter(false), 1800);` | `src/components/design-system/sections/loading/LoadersSection.tsx` |
 | `setTimeout(() => setConfetti(prev => prev.filter(p => p.id < id \|\| p.id >= id + 40)), 1600);` | `src/components/design-system/sections/overview/OverviewStatCard.tsx` |
-| `const date = startOfDay(subDays(new Date(), 13 - i));` | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `const limit = period === 'all' ? null : new Date().getTime() - Number(period) * 24 * 60 * 60 * 1000;` | `src/components/ml/MLPredictionAccuracyPanel.tsx` |
 | `const limite = agora - JANELA_TENDENCIA_HORAS * 60 * 60 * 1000;` | `src/components/ml/riskTrend.ts` |
 | `window.setTimeout(() => setCopiado(false), 2000);` | `src/components/navigation/CopyViewLinkButton.tsx` |
@@ -3829,9 +3777,6 @@ _nenhum item encontrado_
 | `const corte = new Date(agora.getTime() - janelaDias * 24 * 60 * 60 * 1000);` | `supabase/functions/_shared/capacidadeProducao.ts` |
 | `const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
-| `.lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());` | `supabase/functions/bitrix24-sync/index.ts` |
-| `const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
-| `if (isNaN(tsNum) \|\| Date.now() - tsNum > 15 * 60 * 1000) return false;` | `supabase/functions/bitrix24-sync/index.ts` |
 | `const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);` | `supabase/functions/cleanup-security-logs/index.ts` |
 | `const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);` | `supabase/functions/cleanup-security-logs/index.ts` |
 | `const dedupeSince = new Date(Date.now() - DEDUPE_HOURS * 60 * 60 * 1000).toISOString();` | `supabase/functions/cron-alert-email/index.ts` |
@@ -3899,7 +3844,6 @@ _nenhum item encontrado_
 | 1000 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 500 | `src/features/admin/hooks/useWebhookLogs.ts` |
-| 50 | `src/features/admin/services/integrationsService.ts` |
 | 1 | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | 10 | `src/features/analytics/hooks/useEnergy.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
@@ -3934,7 +3878,6 @@ _nenhum item encontrado_
 | 30 | `src/pages/NotificationsPage.tsx` |
 | 10 | `src/pages/ReportBuilderPage.tsx` |
 | 500 | `supabase/functions/auto-promote-jobs/index.ts` |
-| 1 | `supabase/functions/bitrix24-sync/index.ts` |
 | 1 | `supabase/functions/calculate-rankings/index.ts` |
 | 1 | `supabase/functions/check-login-lockout/index.ts` |
 | 1000 | `supabase/functions/cron-alert-email/index.ts` |
@@ -4091,8 +4034,6 @@ _nenhum item encontrado_
 |                className= | `src/components/digital-twin/SupplyChainPanel.tsx` |
 |  className= | `src/components/documents/DocumentUploadModal.tsx` |
 | useFeedback must be used within a FeedbackProvider | `src/components/feedback/FeedbackProvider.tsx` |
-| A integração não devolveu a lista de sincronizações. | `src/components/integrations/Bitrix24SyncHistory.tsx` |
-| ; import { sanitizeUrl } from  | `src/components/integrations/Bitrix24SyncPanel.tsx` |
 | Espelho atualizado com ${ok} registro(s). ${falhas.length} origem(ns) não responderam:  | `src/components/integrations/CadastrosEspelhoPanel.tsx` |
 | Não foi possível disparar a sincronização. | `src/components/integrations/SyncSchedulePanel.tsx` |
 | Não foi possível remover o agendamento. | `src/components/integrations/SyncSchedulePanel.tsx` |
@@ -4228,11 +4169,6 @@ _nenhum item encontrado_
 | Nenhum alerta foi atualizado. Recarregue a página e tente novamente. | `src/features/admin/components/security/SecurityAlertsPanel.tsx` |
 | Falha ao gerar exportação. | `src/features/admin/hooks/useBIExport.ts` |
 | Nenhum dado encontrado para exportar. | `src/features/admin/hooks/useBIExport.ts` |
-| Erro ao limpar tokens | `src/features/admin/hooks/useBitrix24Sync.ts` |
-| Erro ao verificar OAuth | `src/features/admin/hooks/useBitrix24Sync.ts` |
-| Erro de conexão | `src/features/admin/hooks/useBitrix24Sync.ts` |
-| Erro na sincronização | `src/features/admin/hooks/useBitrix24Sync.ts` |
-| Token expirado | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Sessão expirada. Faça login novamente. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Not authenticated | `src/features/admin/hooks/useDashboardPresets.ts` |
@@ -4253,7 +4189,14 @@ _nenhum item encontrado_
 | Não foi possível liberar o bloqueio:  | `src/features/admin/hooks/useLoginLockouts.ts` |
 | registro de bloqueio nao encontrado | `src/features/admin/hooks/useLoginLockouts.ts` |
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| … +499 linhas — lista completa em `context.json` | |
+| Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
+| IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
+| .  * Sem esta superficie a tabela  | `src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx` |
+| ; import { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from  | `src/features/analytics/components/oee/PredictiveAlerts.tsx` |
+| Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| … +479 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4381,7 +4324,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4780 testes em 673 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4695 testes em 666 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4392,8 +4335,7 @@ _nenhum item encontrado_
 | `src/lib/offlineStorage.test.ts` | 42 | offlineStorage · generic CRUD against an object store · put/get round-trips a record · get returns undefined for a key that was never stored … |
 | `src/test/erpApiContracts.test.ts` | 41 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 41 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
-| `src/test/bitrix24Pagination.test.ts` | 37 | fetchAllBitrixPages · importa todas as paginas, nao so a primeira (120 negocios em 3 paginas) · reenvia em start o deslocamento que a API devolveu em next · uma unica pagina faz uma unica chamada … |
-| `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
+| `src/test/webhookSimulation.test.ts` | 36 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
 | `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `src/features/inventory/hooks/useInventory.test.ts` | 33 | useInventoryMovements · não consulta quando não há usuário autenticado · busca todas as movimentações ordenadas por data quando nenhum item é informado · filtra movimentações por item_id quando um itemId é informado … |
 | `scripts/autofix.test.mjs` | 30 | getter na desestruturação permanece avaliado e entra na fila manual · iterador e valor padrão de desestruturação ficam na fila manual · incremento, coerção e nome computado não são tratados como puros · inicializador que é chamada fica na fila manual: a chamada pode ter efeito … |
@@ -4469,7 +4411,6 @@ _nenhum item encontrado_
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx` | 12 | AutonomousChecklistTemplatesManager · operador não vê o cadastro, como as policies de INSERT/UPDATE exigem · máquina sem modelo mostra o estado vazio, não uma lista falsa · enquanto carrega não afirma que a máquina está sem modelo … |
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
-| `src/test/bitrix24ProviderConfigurado.test.ts` | 12 | getAuthorizationUrl · devolve string vazia sem BITRIX24_DOMAIN · devolve string vazia sem BITRIX24_CLIENT_ID · nunca devolve URL com  … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 11 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/settings/SettingsStatusTabs.test.tsx` | 11 | SettingsGeneralTab — status real · mostra verificacao quando desatualizado · mostra o resultado real do health-check · nunca afirma conexao quando o health-check falha … |
@@ -4525,7 +4466,6 @@ _nenhum item encontrado_
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
 | `scripts/ci/check-realtime-publication.test.mjs` | 8 | check-realtime-publication (etapa 298) · acha as tabelas que o app assina de verdade · passa quando todas as assinaturas estao publicadas · reprova assinatura sem publicacao (a falha de 26 de 27 mortas) … |
 | `src/components/digital-twin/SupplyChainPanel.test.tsx` | 8 | SupplyChainPanel — estoque crítico · avisa quando a leitura do estoque falha, sem fingir cadeia saudável · ordena pelo déficit contra o mínimo, não pelo estoque absoluto · não exibe fornecedor, ETA nem percentual inventados … |
-| `src/components/integrations/Bitrix24SyncPanel.test.tsx` | 8 | Bitrix24SyncPanel sem configuração · mostra  · desabilita testar, importar e reautorizar · não anuncia sincronização automática em nenhum estado … |
 | `src/components/integrations/SyncSchedulePanel.test.tsx` | 8 | SyncSchedulePanel — sistemas que dao para agendar · oferece o espelho de cadastros · nao oferece mais o nome legado  · agenda o espelho com a integracao que a funcao do banco aceita … |
 | `src/components/kiosk/kioskIndicators.test.ts` | 8 | ritmoDaOs · sem quantidade, prazo ou início não afirma nada · data inválida não vira  · metade do tempo com metade das peças está no ritmo … |
 | `src/components/navigation/favoritesStorage.test.ts` | 8 | favoritesStorage · separa a lista por usuario · grava e le apenas a lista do usuario informado · migra a chave antiga sem dono na primeira leitura … |
@@ -4546,11 +4486,9 @@ _nenhum item encontrado_
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |
 | `src/pages/NewJobPage.steps.test.tsx` | 8 | NewJobPage - etapas (A.18.131, A.18.132) · bloqueia o avanco e anuncia o primeiro erro · leva o foco ao primeiro campo invalido · nao deixa pular para etapa ainda nao validada … |
-| `src/test/bitrix24SyncWriteErrors.test.ts` | 8 | bitrix24-sync nao conta gravacao falhada como sincronizada · pull: insert com erro vai para errors, nao para synced · pull: update com erro vai para errors, nao para synced · pull: um negocio invalido nao interrompe a importacao dos outros … |
 | `src/test/cspReportEnvelope.test.ts` | 8 | csp-report/index.ts — nenhuma resposta de erro fora do envelope · importa e usa o helper jsonError de _shared/auth.ts · nao sobrou nenhum JSON.stringify({ error: ... }) na function · nenhuma resposta de erro e montada a mao (new Response com status >= 400) … |
 | `src/test/i18nRuntime.test.ts` | 8 | i18n runtime (i18next 27 / react-i18next 18) · resolve traducao padrao pt-BR · interpola variaveis · troca de idioma em runtime … |
 | `src/test/routePathMaps.test.ts` | 8 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente · menus e rotas apontam para o que existe (etapa 299) … |
-| `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | 8 | aceita o segredo correto no cabeçalho · recusa chamada sem segredo com 401 · recusa segredo errado no cabeçalho com 401 · aceita o segredo correto em ?token= — único canal do webhook do Bitrix … |
 | `supabase/functions/_shared/capacidadeProducao.test.ts` | 8 | fila soma as unidades pendentes por tecnica, nunca negativo · capacidade usa o historico de jobs finalizados: unidades por dia com producao · dias de fila arredonda para cima e zera quando nao ha fila · historico fora da janela nao conta e deixa a tecnica em estimativa … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
 | `supabase/functions/admin-reset-mfa/index.test.ts` | 8 | admin em aal2 reseta o MFA de outro usuario · coordinator e manager tambem resetam · operator nao reseta (403 PAPEL_INSUFICIENTE) · sem papel nenhum nao reseta … |
@@ -4604,10 +4542,8 @@ _nenhum item encontrado_
 | `src/test/curvaAbc.test.ts` | 7 | curva ABC de estoque · classifica os cortes de Pareto em 80% e 95% · ordena por valor consumido e acumula o percentual · item sem saída no período entra como C e nao some da lista … |
 | `src/test/gestoVoltarPreferencia.test.ts` | 7 | A.18b.7 ? preferencia do gesto de voltar · sem valor salvo, o gesto fica ligado (ninguem perde a funcao) · salvar desligado persiste e ler devolve false · quem esta com a tela aberta recebe o aviso na hora … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
-| `src/test/syncCadastrosExecucao.test.ts` | 7 | registro da execucao do sync de cadastros · erp-api usa o nome de argumento que a funcao declara · erp-api nao descarta a falha ao registrar a execucao · endpoint do botao  … |
 | `src/test/vigiaAcessoNegadoAuditLogMigration.test.ts` | 7 | G15b — o vigia de acesso negado sai de audit_log · a migration existe e derruba o gatilho em public.audit_log · o drop e idempotente e guardado por to_regclass · nao mexe no gatilho de user_roles, que continua valendo … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
-| `supabase/functions/bitrix24-sync/schemas.test.ts` | 7 | push exige uuid e status da lista · history limita o teto de linhas e cai no default · save-mapping exige os tres campos e trima · delete-mapping aceita id ou o trio completo … |
 | `supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts` | 7 | lista negra libera pais sem regra (antes bloqueava) · lista branca barra pais sem regra · pais marcado como bloqueado cai nos dois modos · motivo da regra tem prioridade sobre o texto padrao … |
 | `supabase/functions/create-operator/index.test.ts` | 7 | e-mail ja cadastrado: codigo email_exists vira 409 · e-mail ja cadastrado: status 422 basta, mesmo sem codigo · e-mail ja cadastrado: mensagem em ingles basta · Auth fora do ar (5xx) vira 502, nao  … |
 | `supabase/functions/tpm-notifications/queueProcessor.test.ts` | 7 | email sem RESEND_API_KEY nao entrega e nao marca sucesso · whatsapp nao tem provedor: falha explicita em vez de falso sucesso · destinatario invalido nao chega ao provedor · envia o e-mail com o destino e o assunto do payload … |
@@ -4617,7 +4553,6 @@ _nenhum item encontrado_
 | `scripts/seed-users.test.mjs` | 6 | falha fechado sem token, sem ref ou com ref fora da lista · trava de produção vale mesmo com espaço ou maiúscula no ref · todos criados ou já existentes: sai 0 · qualquer usuário com erro faz o seed sair 1 … |
 | `src/components/digital-twin/MaintenanceAlertsPanel.test.tsx` | 6 | MaintenanceAlertsPanel — painel real do gêmeo digital (etapa 171) · lista o alerta em aberto com máquina, tipo e data · leva ao TPM quando há alerta · não oferece o atalho do TPM quando não há alerta … |
 | `src/components/error/RouteErrorBoundary.test.tsx` | 6 | RouteErrorBoundary (A.18.51) · mostra a tela normal quando nada quebrou · troca a tela quebrada por aviso com Voltar e Tentar de novo sem derrubar o app · mudar de rota limpa o erro da rota anterior … |
-| `src/components/integrations/Bitrix24SyncHistory.test.tsx` | 6 | Bitrix24SyncHistory — falha da integração não vira estado vazio · mostra o erro da edge function quando a resposta é 403 · mostra o status HTTP quando o corpo do erro não é JSON · mantém o estado vazio quando a resposta é 200 sem registros … |
 | `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
 | `src/components/jobs/JobInstructionsTab.documentos.test.tsx` | 6 | JobInstructionsTab — arquivos técnicos · avisa da falha em vez de esconder a seção de arquivos · o botão de tentar de novo relê a lista · sem documento e sem erro, não mostra a seção nem o aviso … |
 | `src/components/knowledge/editor/ReferenceImageField.test.tsx` | 6 | ReferenceImageField · envia a imagem para o balde privado e grava o caminho do objeto · mostra o caminho gravado por URL assinada · aceita URL externa antiga sem pedir assinatura … |
@@ -4685,7 +4620,15 @@ _nenhum item encontrado_
 | `src/test/realtimePublication.test.ts` | 6 | publicação de tempo real (etapa 298) · toda tabela assinada pelo código tem migration que a publica · a migration da etapa 298 publica password_reset_requests e as 6 feitas pela UI · a checagem reprova tabela assinada sem publicação … |
 | `src/test/remocaoDeArquivoNoStorage.test.tsx` | 6 | remocao de arquivo do Storage (foto e documento) · deleteDocument apaga o arquivo do balde antes de apagar a linha · deleteDocument nao apaga a linha nem diz sucesso quando o arquivo fica no servidor · deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro) … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
-| … +373 linhas — lista completa em `context.json` | | |
+| `src/test/syncCadastrosExecucao.test.ts` | 6 | registro da execucao do sync de cadastros · erp-api usa o nome de argumento que a funcao declara · erp-api nao descarta a falha ao registrar a execucao · endpoint do botao  … |
+| `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
+| `scripts/check-navigation.test.mjs` | 5 | check-navigation · reprova rota protegida sem entrada no menu · aprova quando a rota tem entrada no menu ou esta na lista de excecoes · reprova destino de navegacao sem rota … |
+| `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
+| `src/components/abc/ABCActivityRatesCard.test.tsx` | 5 | ABCActivityRatesCard · sem pool de custo não grava e mantém o editor aberto · taxa vazia mostra erro, não grava e mantém o editor aberto · taxa zero é gravada … |
+| `src/components/documents/DocumentUploadModal.test.tsx` | 5 | DocumentUploadModal · aceita os formatos que o balde aceita e nao oferece doc/docx · recusa arquivo acima de 20 MB antes de tentar o envio · recusa formato fora da lista do balde … |
+| `src/components/documents/DocumentVersionModal.test.tsx` | 5 | DocumentVersionModal · mostra a versão atual do documento e não envia sem arquivo · recusa arquivo de formato não aceito pelo balde · envia a versão com as notas de mudança … |
+| `src/components/error/GlobalErrorBoundary.test.tsx` | 5 | GlobalErrorBoundary · envia o erro ao caminho único de telemetria e grava em error_logs · classifica telemetria/postgrest como falha de infraestrutura · classifica realtime como falha de sincronização … |
+| … +366 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4712,7 +4655,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/admin/hooks/useSecurityEvents.ts` |
-| `invoke(` | `src/features/admin/services/integrationsService.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -4878,7 +4820,6 @@ _nenhum item encontrado_
 | Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)). | `src/components/settings/UserManagement.tsx` |
 | elevado, aplica rate limit e cria Auth + perfil + papel. | `src/components/settings/UserManagement.tsx` |
 | Convite cria acesso com papel (inclusive manager): mesma regra da edição. | `src/components/settings/UserManagement.tsx` |
-| * Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service | `src/components/settings/useSystemStatus.ts` |
 | o caminho do objeto, nunca a URL assinada (ela expira). | `src/components/shift/OccurrencesPanel.tsx` |
 | A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */} | `src/components/shortcuts/KeyboardShortcuts.tsx` |
 | num efeito proprio e o registro depende apenas de teclas/descricao/categoria. | `src/components/shortcuts/KeyboardShortcuts.tsx` |
@@ -5088,4 +5029,5 @@ _nenhum item encontrado_
 | * Nível de cada insumo: quanto do estoque cobre o mínimo definido. | `src/features/production/lib/studioConsumables.ts` |
 | Abaixo do mínimo = aviso (level reflete a proporção, 0 a 100). | `src/features/production/lib/studioConsumables.ts` |
 | Sem mínimo definido, o "cheio" é o próprio estoque atual: mostra 100% | `src/features/production/lib/studioConsumables.ts` |
-| … +249 linhas — lista completa em `context.json` | |
+| em vez de inventar um limite. | `src/features/production/lib/studioConsumables.ts` |
+| … +238 linhas — lista completa em `context.json` | |

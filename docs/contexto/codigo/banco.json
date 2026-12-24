@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 453,
+ "migrations": 454,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2239,29 +2239,13 @@
    "indices": [],
    "fks": [],
    "criada_em": "20251213161533_f8bdeca4-e767-44bf-b980-b5e4138b6150.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "id": "string",
-    "is_active": "boolean",
-    "mapping_type": "string",
-    "priority": "number",
-    "source_key": "string",
-    "target_key": "string",
-    "updated_at": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
-   "usada_no_front": 1,
-   "usada_em_edges": [
-    "bitrix24-sync"
-   ],
+   "usada_no_front": 0,
+   "usada_em_edges": [],
    "triggers": [
     "update_bitrix24_field_mappings_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "bitrix24_oauth_states": {
    "colunas": {
@@ -2292,21 +2276,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261028223000_bitrix_oauth_states.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "state": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "bitrix24-sync"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "bitrix24_oauth_tokens": {
    "colunas": {
@@ -2365,27 +2339,13 @@
    "indices": [],
    "fks": [],
    "criada_em": "20251213154910_d0453ca8-9e41-41c7-9aa8-d98d15ae8f33.sql",
-   "colunas_types": {
-    "access_token": "string",
-    "created_at": "string",
-    "expires_at": "string",
-    "id": "string",
-    "refresh_token": "string",
-    "updated_at": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
-   "usada_no_front": 1,
-   "usada_em_edges": [
-    "bitrix24-sync"
-   ],
+   "usada_no_front": 0,
+   "usada_em_edges": [],
    "triggers": [
     "update_bitrix24_oauth_tokens_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "bitrix24_sync_history": {
    "colunas": {
@@ -2495,30 +2455,11 @@
    ],
    "fks": [],
    "criada_em": "20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql",
-   "colunas_types": {
-    "completed_at": "string | null",
-    "details": "Json | null",
-    "error_message": "string | null",
-    "id": "string",
-    "jobs_failed": "number | null",
-    "jobs_synced": "number | null",
-    "started_at": "string",
-    "status": "string",
-    "sync_type": "string",
-    "triggered_by": "string | null"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
-   "usada_no_front": 1,
-   "usada_em_edges": [
-    "bitrix24-sync",
-    "webhook-handler"
-   ],
+   "usada_no_front": 0,
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "blocked_ips": {
    "colunas": {
@@ -6509,7 +6450,6 @@
    "usada_no_front": 28,
    "usada_em_edges": [
     "auto-promote-jobs",
-    "bitrix24-sync",
     "calculate-rankings",
     "erp-api",
     "metrics-collector",

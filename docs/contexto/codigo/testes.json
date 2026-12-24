@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 700,
+ "total": 693,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 671
+  "unit": 664
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 653
+   "arquivos": 646
   },
   {
    "padrao": "outro",
@@ -691,29 +691,9 @@
    "suporte": false
   },
   {
-   "arquivo": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-   "tipo": "unit",
-   "linhas": 127,
-   "testa": [
-    "src/components/integrations/Bitrix24SyncHistory.tsx"
-   ],
-   "casos": 5,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-   "tipo": "unit",
-   "linhas": 122,
-   "testa": [
-    "src/components/integrations/Bitrix24SyncPanel.tsx"
-   ],
-   "casos": 6,
-   "suporte": false
-  },
-  {
    "arquivo": "src/components/integrations/IntegrationHub.test.tsx",
    "tipo": "unit",
-   "linhas": 76,
+   "linhas": 72,
    "testa": [
     "src/components/integrations/IntegrationHub.tsx"
    ],
@@ -1534,7 +1514,7 @@
   {
    "arquivo": "src/components/settings/SettingsStatusTabs.test.tsx",
    "tipo": "unit",
-   "linhas": 134,
+   "linhas": 129,
    "testa": [
     "src/components/settings/SettingsBackupTab.tsx",
     "src/components/settings/SettingsGeneralTab.tsx"
@@ -5348,7 +5328,7 @@
   {
    "arquivo": "src/routes/AppRoutes.permissions.test.ts",
    "tipo": "unit",
-   "linhas": 112,
+   "linhas": 111,
    "testa": [
     "src/features/auth/permissions.ts"
    ],
@@ -5513,42 +5493,6 @@
     "src/features/analytics/lib/biJobEfficiency.ts"
    ],
    "casos": 3,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/test/bitrix24Pagination.test.ts",
-   "tipo": "unit",
-   "linhas": 409,
-   "testa": [
-    "supabase/functions/bitrix24-sync/pagination.ts"
-   ],
-   "casos": 31,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/test/bitrix24ProviderConfigurado.test.ts",
-   "tipo": "unit",
-   "linhas": 129,
-   "testa": [],
-   "casos": 10,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/test/bitrix24SyncHistoryErro.test.tsx",
-   "tipo": "unit",
-   "linhas": 78,
-   "testa": [
-    "src/components/integrations/Bitrix24SyncHistory.tsx"
-   ],
-   "casos": 3,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/test/bitrix24SyncWriteErrors.test.ts",
-   "tipo": "unit",
-   "linhas": 233,
-   "testa": [],
-   "casos": 7,
    "suporte": false
   },
   {
@@ -6335,7 +6279,7 @@
   {
    "arquivo": "src/test/rotasAdministrativas.test.ts",
    "tipo": "unit",
-   "linhas": 47,
+   "linhas": 46,
    "testa": [],
    "casos": 2,
    "suporte": false
@@ -6409,13 +6353,21 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/syncCadastrosExecucao.test.ts",
    "tipo": "unit",
-   "linhas": 56,
+   "linhas": 52,
    "testa": [
     "src/components/integrations/syncEndpoints.ts"
    ],
-   "casos": 5,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6519,11 +6471,11 @@
   {
    "arquivo": "src/test/webhookSimulation.test.ts",
    "tipo": "unit",
-   "linhas": 279,
+   "linhas": 286,
    "testa": [
     "supabase/functions/_shared/contracts.ts"
    ],
-   "casos": 25,
+   "casos": 26,
    "suporte": false
   },
   {
@@ -6552,16 +6504,6 @@
     "supabase/functions/_shared/authHookSignature.ts"
    ],
    "casos": 9,
-   "suporte": false
-  },
-  {
-   "arquivo": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-   "tipo": "unit",
-   "linhas": 128,
-   "testa": [
-    "supabase/functions/_shared/bitrixWebhookAuth.ts"
-   ],
-   "casos": 8,
    "suporte": false
   },
   {
@@ -6731,16 +6673,6 @@
     "supabase/functions/backup-scheduler/linhaDeLog.ts"
    ],
    "casos": 4,
-   "suporte": false
-  },
-  {
-   "arquivo": "supabase/functions/bitrix24-sync/schemas.test.ts",
-   "tipo": "unit",
-   "linhas": 76,
-   "testa": [
-    "supabase/functions/bitrix24-sync/schemas.ts"
-   ],
-   "casos": 7,
    "suporte": false
   },
   {
@@ -7199,8 +7131,6 @@
   "src/components/error/RouteErrorBoundary.tsx": 1,
   "src/components/error/StackTrace.tsx": 1,
   "src/components/error/boundaryTelemetry.ts": 2,
-  "src/components/integrations/Bitrix24SyncHistory.tsx": 2,
-  "src/components/integrations/Bitrix24SyncPanel.tsx": 1,
   "src/components/integrations/IntegrationHub.tsx": 1,
   "src/components/integrations/SyncSchedulePanel.tsx": 1,
   "src/components/integrations/syncEndpoints.ts": 1,
@@ -7664,7 +7594,6 @@
   "src/schemas/index.ts": 1,
   "supabase/functions/_shared/auth.ts": 2,
   "supabase/functions/_shared/authHookSignature.ts": 1,
-  "supabase/functions/_shared/bitrixWebhookAuth.ts": 1,
   "supabase/functions/_shared/capacidadeProducao.ts": 1,
   "supabase/functions/_shared/checkStatus.ts": 1,
   "supabase/functions/_shared/contracts.ts": 5,
@@ -7684,8 +7613,6 @@
   "supabase/functions/admin-reset-mfa/index.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,
   "supabase/functions/backup-scheduler/linhaDeLog.ts": 1,
-  "supabase/functions/bitrix24-sync/pagination.ts": 1,
-  "supabase/functions/bitrix24-sync/schemas.ts": 1,
   "supabase/functions/check-login-lockout/index.ts": 1,
   "supabase/functions/create-operator/index.ts": 1,
   "supabase/functions/cron-alert-email/index.ts": 1,
@@ -7708,7 +7635,6 @@
  "sem_teste": {
   "telas": [
    "src/pages/AlertsDashboard.tsx",
-   "src/pages/Bitrix24ConfigPage.tsx",
    "src/pages/DesignSystemPage.tsx",
    "src/pages/DocumentsPage.tsx",
    "src/pages/EfficiencyDashboard.tsx",
@@ -7747,7 +7673,6 @@
    "src/features/admin/hooks/useAuditSideModules.ts",
    "src/features/admin/hooks/useAuditTrail.ts",
    "src/features/admin/hooks/useBIExport.ts",
-   "src/features/admin/hooks/useBitrix24Sync.ts",
    "src/features/admin/hooks/useCronHealth.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
    "src/features/admin/hooks/useDashboardSettings.ts",

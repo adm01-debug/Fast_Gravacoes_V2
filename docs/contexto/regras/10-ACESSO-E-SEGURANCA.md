@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdd18223f6` · branch `main` · 2026-12-24 16:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25a10940d8` · branch `main` · 2026-12-24 18:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-24T13:45:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-24T16:57:36Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-24T13:45:21Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-24T16:57:36Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -200,7 +200,6 @@
 - `supabase/functions/auth-hooks-password-verification/index.ts`
 - `supabase/functions/auto-promote-jobs/index.ts`
 - `supabase/functions/backup-scheduler/index.ts`
-- `supabase/functions/bitrix24-sync/index.ts`
 - `supabase/functions/calculate-inventory-intelligence/index.ts`
 - `supabase/functions/calculate-rankings/index.ts`
 - `supabase/functions/check-login-lockout/index.ts`
@@ -328,6 +327,7 @@
 - `supabase/migrations/20261205130500_f063_agendar_cron_cleanup.sql`
 - `supabase/migrations/20261205141000_r8_cron_http_failure.sql`
 - `supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql`
+- `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
 - … +32 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
@@ -444,7 +444,6 @@
 
 ## Edge functions públicas (sem JWT — qualquer um chama)
 
-- `bitrix24-sync`
 - `auth-hooks-password-verification`
 - `csp-report`
 
@@ -473,7 +472,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select, delete | `sync_agendamentos` |
 | grant | authenticated | select, insert, update | `first_piece_approvals` |
 | grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_notification_templates_published`, `tpm_executions`, `technical_sheet_checklist_progress`, `technical_message_feedback` |
-| grant | authenticated, service_role | execute | `app_private.has_role`, `has_any_active_role`, `packaging_task_sla_status`, `get_cron_health`, `app_private.has_role`, `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `check_job_overlap`, `is_staff` … +12 |
+| grant | authenticated, service_role | execute | `app_private.has_role`, `has_any_active_role`, `packaging_task_sla_status`, `get_cron_health`, `app_private.has_role`, `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `check_job_overlap`, `is_staff` … +13 |
 | grant | authenticated, service_role | select | `cadastros_espelho` |
 | grant | postgres | all privileges | `cron` |
 | grant | postgres, service_role | execute | `log_technical_sheet_change`, `trigger_auto_promotion` |
@@ -501,7 +500,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated | truncate | `public`, `public` |
 | revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking`, `record_packaging_defect`, `assign_packaging_task`, `get_public_tracking`, `purge_old_logs` |
 | revoke | public | execute | `validate_stock_before_movement`, `log_job_status_change`, `check_and_notify_kpi_alert`, `audit_machine_changes`, `audit_job_changes`, `rollback_inventory_stock`, `audit_log_immutable`, `log_security_violation`, `compute_audit_hash`, `process_audit_log_hashing`, `calculate_audit_hash` |
-| revoke | public, anon | all | `app_private.has_role`, `app_private.has_role`, `apply_job_sort_order`, `jobs_production_report`, `deactivate_user`, `deactivate_user`, `resgatar_recompensa`, `listar_abnormalidades_autonomas`, `anonymize_user`, `export_user_data`, `agendar_sync` |
+| revoke | public, anon | all | `app_private.has_role`, `app_private.has_role`, `apply_job_sort_order`, `jobs_production_report`, `deactivate_user`, `deactivate_user`, `resgatar_recompensa`, `listar_abnormalidades_autonomas`, `anonymize_user`, `export_user_data`, `agendar_sync`, `agendar_sync` |
 | revoke | public, anon | execute | `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `trg_lot_movements_performed_by` |
 | revoke | public, anon, authenticated | all | `audit_profile_change`, `app_private.nome_da_funcao_na_url`, `audit_profile_change`, `app_private.nome_da_funcao_na_url`, `enfileirar_webhook`, `registrar_entrega_webhook`, `marcar_execucao_sync`, `tg_autonomous_touch_updated_at`, `fp_validar_registro_primeira_peca`, `fp_validar_decisao_primeira_peca`, `fp_exigir_aprovacao_para_concluir`, `fp_evento_primeira_peca`, `fast_evento_gravacao_concluida`, `fast_evento_manuseio_concluido`, `fast_evento_perda_registrada` … +1 |
 | revoke | public, anon, authenticated | execute | `has_role`, `archive_finished_jobs`, `archive_finished_jobs` |

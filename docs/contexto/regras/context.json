@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bdd18223f62c24401928361438d765c45918ca58",
+  "sha": "25a10940d875905da2b456301bd0cdc8c5f2079a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-24 16:41 UTC",
-  "files_total": 2682,
-  "code_files": 2425,
-  "code_lines": 335271
+  "generated_at": "2026-12-24 18:44 UTC",
+  "files_total": 2666,
+  "code_files": 2409,
+  "code_lines": 330794
  },
  "version": "1.3.2",
- "facts_hash": "27b0f26c38904a63",
+ "facts_hash": "19224ffb2579ffbc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,9 +290,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1043,
-   ".ts": 832,
-   ".sql": 460,
+   ".tsx": 1036,
+   ".ts": 822,
+   ".sql": 461,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -300,7 +300,6 @@
   "monorepo_packages": [],
   "supabase_config": {
    "functions_no_jwt": [
-    "bitrix24-sync",
     "auth-hooks-password-verification",
     "csp-report"
    ],
@@ -23614,6 +23613,7 @@
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
    "supabase/migrations/20261217190000_a2045_admin_dentro_das_policies_de_escrita.sql",
    "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
+   "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -26564,6 +26564,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "agendar_sync",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "agendar_sync",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
    }
   ],
   "raises": [
@@ -27731,7 +27747,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 395
+    "deps_count": 392
    },
    {
     "path": "",
@@ -27778,7 +27794,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 171
+    "deps_count": 170
    },
    {
     "path": "",
@@ -27851,7 +27867,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 241
+    "deps_count": 239
    },
    {
     "path": "",
@@ -27902,7 +27918,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 177
+    "deps_count": 174
    },
    {
     "path": "",
@@ -27953,7 +27969,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 177
+    "deps_count": 174
    },
    {
     "path": "",
@@ -28004,7 +28020,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 177
+    "deps_count": 174
    },
    {
     "path": "",
@@ -28087,7 +28103,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 259
+    "deps_count": 256
    },
    {
     "path": "",
@@ -28203,7 +28219,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 243
    },
    {
     "path": "",
@@ -28295,62 +28311,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 295
-   },
-   {
-    "path": "",
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "component": "Bitrix24ConfigPage",
-    "tables_transitive": [
-     "abc_job_costs",
-     "audit_log",
-     "blocked_ips",
-     "business_config",
-     "daily_summaries",
-     "dashboard_presets",
-     "efficiency_alert_history",
-     "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
-     "job_status_history",
-     "jobs",
-     "machine_event_audit",
-     "machine_health_metrics",
-     "machine_predictions",
-     "machines",
-     "maintenance_alerts",
-     "packaging_settings",
-     "packaging_sla_overrides",
-     "packaging_tasks",
-     "prediction_history",
-     "profiles",
-     "push_notifications",
-     "push_subscriptions",
-     "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
-     "role_permissions",
-     "security_events",
-     "techniques",
-     "user_notification_settings",
-     "user_roles"
-    ],
-    "invokes_transitive": [
-     "check-login-lockout",
-     "daily-maintenance-summary",
-     "excel-export",
-     "ml-predictions",
-     "new-device-alert",
-     "security-alert",
-     "send-push-notification",
-     "tpm-notification-test"
-    ],
-    "rpc_transitive": [
-     "verify_audit_chain"
-    ],
-    "deps_count": 188
+    "deps_count": 292
    },
    {
     "path": "",
@@ -28438,7 +28399,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 345
+    "deps_count": 343
    },
    {
     "path": "",
@@ -28547,7 +28508,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 405
+    "deps_count": 402
    },
    {
     "path": "",
@@ -28668,7 +28629,7 @@
      "replace_abc_job_costs",
      "verify_audit_chain"
     ],
-    "deps_count": 241
+    "deps_count": 239
    },
    {
     "path": "",
@@ -28742,7 +28703,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 191
    },
    {
     "path": "",
@@ -28882,7 +28843,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 281
+    "deps_count": 278
    },
    {
     "path": "",
@@ -28983,7 +28944,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 206
+    "deps_count": 204
    },
    {
     "path": "",
@@ -29072,7 +29033,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 271
+    "deps_count": 268
    },
    {
     "path": "",
@@ -29286,7 +29247,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 206
+    "deps_count": 205
    },
    {
     "path": "",
@@ -29365,7 +29326,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 255
+    "deps_count": 253
    },
    {
     "path": "",
@@ -29443,7 +29404,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 247
+    "deps_count": 245
    },
    {
     "path": "",
@@ -29536,7 +29497,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 280
    },
    {
     "path": "",
@@ -29624,7 +29585,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 341
+    "deps_count": 339
    },
    {
     "path": "",
@@ -29733,7 +29694,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 403
+    "deps_count": 400
    },
    {
     "path": "",
@@ -29823,7 +29784,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 217
+    "deps_count": 214
    },
    {
     "path": "",
@@ -30005,7 +29966,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 230
+    "deps_count": 229
    },
    {
     "path": "",
@@ -30145,7 +30106,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 240
+    "deps_count": 239
    },
    {
     "path": "",
@@ -30233,7 +30194,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 251
    },
    {
     "path": "",
@@ -30322,7 +30283,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 285
+    "deps_count": 283
    },
    {
     "path": "",
@@ -30428,7 +30389,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 329
+    "deps_count": 326
    },
    {
     "path": "",
@@ -30658,7 +30619,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 241
+    "deps_count": 239
    },
    {
     "path": "",
@@ -30733,7 +30694,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 226
+    "deps_count": 224
    },
    {
     "path": "",
@@ -30808,7 +30769,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 226
+    "deps_count": 224
    },
    {
     "path": "",
@@ -30899,7 +30860,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 275
+    "deps_count": 272
    },
    {
     "path": "",
@@ -31015,7 +30976,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 231
+    "deps_count": 230
    },
    {
     "path": "",
@@ -31111,7 +31072,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 336
+    "deps_count": 333
    },
    {
     "path": "",
@@ -31158,7 +31119,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 169
+    "deps_count": 168
    },
    {
     "path": "",
@@ -31233,7 +31194,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 238
+    "deps_count": 236
    },
    {
     "path": "",
@@ -31359,7 +31320,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 249
+    "deps_count": 248
    },
    {
     "path": "",
@@ -31446,7 +31407,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 304
+    "deps_count": 302
    },
    {
     "path": "",
@@ -31552,7 +31513,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 336
+    "deps_count": 333
    },
    {
     "path": "",
@@ -31618,7 +31579,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 239
+    "deps_count": 238
    },
    {
     "path": "",
@@ -31709,7 +31670,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 290
+    "deps_count": 287
    },
    {
     "path": "",
@@ -31767,7 +31728,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 230
+    "deps_count": 229
    },
    {
     "path": "",
@@ -31909,7 +31870,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 352
+    "deps_count": 348
    },
    {
     "path": "",
@@ -32019,7 +31980,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 402
+    "deps_count": 399
    },
    {
     "path": "",
@@ -32355,7 +32316,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 267
    },
    {
     "path": "",
@@ -32366,7 +32327,6 @@
      "archived_jobs",
      "audit_log",
      "backup_logs",
-     "bitrix24_oauth_tokens",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -32451,7 +32411,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 289
+    "deps_count": 286
    },
    {
     "path": "",
@@ -32561,7 +32521,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 228
+    "deps_count": 227
    },
    {
     "path": "",
@@ -32830,7 +32790,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 316
+    "deps_count": 315
    },
    {
     "path": "",
@@ -32976,7 +32936,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 244
+    "deps_count": 243
    },
    {
     "path": "",
@@ -33062,7 +33022,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 293
+    "deps_count": 291
    },
    {
     "path": "",
@@ -33135,7 +33095,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 257
+    "deps_count": 255
    },
    {
     "path": "",
@@ -33216,7 +33176,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 281
    },
    {
     "path": "",
@@ -33322,7 +33282,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 319
+    "deps_count": 316
    },
    {
     "path": "",
@@ -33415,7 +33375,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 255
    }
   ],
   "edge_functions": [
@@ -33545,51 +33505,6 @@
     "invokes": [],
     "doc": "",
     "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
-    "name": "bitrix24-sync",
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "methods": [
-     "POST?"
-    ],
-    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
-    "tables": [
-     "bitrix24_field_mappings",
-     "bitrix24_oauth_states",
-     "bitrix24_oauth_tokens",
-     "bitrix24_sync_history",
-     "jobs",
-     "rate_limit_logs",
-     "rate_limit_settings",
-     "user_roles"
-    ],
-    "env": [
-     "BITRIX24_ACCESS_TOKEN",
-     "BITRIX24_CLIENT_ID",
-     "BITRIX24_CLIENT_SECRET",
-     "BITRIX24_DOMAIN",
-     "BITRIX24_REFRESH_TOKEN",
-     "BITRIX24_WEBHOOK_URL",
-     "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [
-     "Bitrix24 API error (${method}): ${webhookFailure}",
-     "Bitrix24 API error: ${data.error} - ${data.error_description || ",
-     "Bitrix24 API error: ${response.status} - ${errorText}",
-     "Failed to persist OAuth state: ${error.message}",
-     "Job not found: ${jobId}",
-     "No valid Bitrix24 authentication configured. Please configure BITRIX24_WEBHOOK_URL or OAuth tokens.",
-     "SUPABASE_SERVICE_ROLE_KEY is not set",
-     "Token refresh failed"
-    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -34459,7 +34374,6 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
-     "bitrix24_sync_history",
      "rate_limit_logs",
      "rate_limit_settings",
      "webhook_logs"
@@ -35084,7 +34998,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 886,
+  "components_count": 881,
   "hooks": [
    {
     "name": "useContacts",
@@ -35136,10 +35050,6 @@
    },
    {
     "name": "useSystemHealth",
-    "file": "src/components/settings/useSystemStatus.ts"
-   },
-   {
-    "name": "useBitrixStatus",
     "file": "src/components/settings/useSystemStatus.ts"
    },
    {
@@ -35253,10 +35163,6 @@
    {
     "name": "useBIExport",
     "file": "src/features/admin/hooks/useBIExport.ts"
-   },
-   {
-    "name": "useBitrix24Sync",
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts"
    },
    {
     "name": "useBusinessConfig",
@@ -36828,11 +36734,10 @@
   },
   {
    "module": "src/components",
-   "files": 632,
-   "lines": 89149,
+   "files": 628,
+   "lines": 88154,
    "tables": [
     "backup_logs",
-    "bitrix24_oauth_tokens",
     "chat_messages",
     "error_logs",
     "inventory_items",
@@ -37129,13 +37034,11 @@
   },
   {
    "module": "src/features/admin",
-   "files": 116,
-   "lines": 15742,
+   "files": 114,
+   "lines": 15493,
    "tables": [
     "abc_job_costs",
     "audit_log",
-    "bitrix24_field_mappings",
-    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -37215,7 +37118,6 @@
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "SecurityAlertsPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
-    "useBitrix24Sync.ts: eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "useOrphanedDataDetection.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
     "useSavedFilters.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "auditEntities.ts: Entidades que public.audit_log realmente recebe, conferidas em origin/contexto:docs/contexto/supabase/triggers.md e nas tres unicas funcoes que inserem na tabela: - audit_trigger_func grava TG_TABLE_NAME (jobs, lot_components, lot_quality_inspections, packaging_defects, packaging_tasks, packaging_ta …"
@@ -37310,7 +37212,6 @@
     "src/features/admin/hooks/useAuditSideModules.ts",
     "src/features/admin/hooks/useAuditTrail.ts",
     "src/features/admin/hooks/useBIExport.ts",
-    "src/features/admin/hooks/useBitrix24Sync.ts",
     "src/features/admin/hooks/useBusinessConfig.test.ts",
     "src/features/admin/hooks/useBusinessConfig.ts",
     "src/features/admin/hooks/useCronHealth.ts",
@@ -37325,13 +37226,14 @@
     "src/features/admin/hooks/useDataExport.servidor.test.ts",
     "src/features/admin/hooks/useDataExport.ts",
     "src/features/admin/hooks/useDataImport.test.ts",
-    "src/features/admin/hooks/useDataImport.ts"
+    "src/features/admin/hooks/useDataImport.ts",
+    "src/features/admin/hooks/useDetailedAuditTrail.ts"
    ]
   },
   {
    "module": "src/features/analytics",
-   "files": 107,
-   "lines": 16500,
+   "files": 106,
+   "lines": 16435,
    "tables": [
     "backup_logs",
     "efficiency_alert_history",
@@ -37377,7 +37279,6 @@
     "KPIOverviewTab.tsx: KPIOverviewTabComponentProps, KPIOverviewTab",
     "PersistedKPIAlerts.tsx: PersistedKPIAlerts",
     "LossesTable.tsx: LossesTable",
-    "Bitrix24MappingDialog.tsx: Bitrix24MappingDialog",
     "BalancingTab.tsx: BalancingTab",
     "BottlenecksTab.tsx: BottlenecksTab",
     "HistoryTab.tsx: HistoryTab",
@@ -37393,7 +37294,8 @@
     "MaterialEfficiencyChart.tsx: MaterialEfficiencyChart",
     "OEEAuditPanel.tsx: OEEAuditPanel",
     "OEEBenchmarkTooltip.tsx: OEEBenchmarkTooltip",
-    "OEECalculationAudit.tsx: OEECalculationAudit"
+    "OEECalculationAudit.tsx: OEECalculationAudit",
+    "OEEGaugeCard.tsx: OEEGaugeCard"
    ],
    "docs": [
     "biJobEfficiency.ts: Rótulo usado quando a OS não tem produção registrada: nada a medir."
@@ -37454,7 +37356,6 @@
     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.test.tsx",
     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
     "src/features/analytics/components/bi/losses/LossesTable.tsx",
-    "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
     "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
     "src/features/analytics/components/efficiency/BalancingTab.tsx",
     "src/features/analytics/components/efficiency/BottlenecksTab.tsx",
@@ -37504,13 +37405,14 @@
     "src/features/analytics/hooks/useBackupFreshness.ts",
     "src/features/analytics/hooks/useBottleneckPrediction.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
-    "src/features/analytics/hooks/useEnergy.targets.test.ts"
+    "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "src/features/analytics/hooks/useEnergy.test.ts"
    ]
   },
   {
    "module": "src/features/auth",
    "files": 21,
-   "lines": 3891,
+   "lines": 3886,
    "tables": [
     "profiles",
     "role_permissions",
@@ -37667,7 +37569,7 @@
   {
    "module": "src/features/jobs",
    "files": 66,
-   "lines": 7469,
+   "lines": 7455,
    "tables": [
     "archived_jobs",
     "first_piece_approvals",
@@ -38670,7 +38572,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7123,
+   "lines": 7009,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -38695,7 +38597,7 @@
   {
    "module": "src/lib",
    "files": 118,
-   "lines": 12469,
+   "lines": 12459,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38711,7 +38613,7 @@
     "balanca.ts: ErroBalanca, BalancaError, OpcoesLeitura, extrairPeso, balancaDisponivel, lerPesoDaBalanca",
     "businessHours.ts: DEFAULT_OPERATING_HOURS, operatingWindowMinutes",
     "calendarExports.ts: exportElementToPdf, buildICalFeed, downloadICalFeed",
-    "circuitBreaker.ts: CircuitState, CircuitBreakerOptions, CircuitBreaker, CircuitOpenError, bitrix24Circuit, externalApiCircuit",
+    "circuitBreaker.ts: CircuitState, CircuitBreakerOptions, CircuitBreaker, CircuitOpenError, externalApiCircuit",
     "comandosDeVoz.ts: DestinoDeVoz, normalizarFala, resolverDestinoDeVoz, podeAcessarRota, acaoDeBusca, acaoDeCriarOrdem",
     "crashReporting.ts: CrashContext, foiReportado, reportException",
     "crossTabSync.ts: EscopoDeDados, publicarAtualizacao, assinarAtualizacoes, publicarSaidaDeSessao, assinarSaidaDeSessao, resetarCanalDeAbas",
@@ -38750,7 +38652,7 @@
     "alertThresholds.ts: Fonte unica de escrita de `alert-thresholds` no localStorage. A.3.16: o painel de alertas do Kanban gravava o objeto inteiro com apenas os limites de gargalo, apagando os demais limites configurados em Configuracoes (buffers, OEE, energia, carga estimada). Quem lia a chave depois recebia `undefined` …",
     "businessHours.ts: Janela operacional em minutos, lida de `business_config.operating_hours`. O fallback só vale enquanto a configuração não carregou: antes cada tela cravava o próprio número e a capacidade produtiva mudava de tela para tela quando a jornada real era outra.",
     "calendarExports.ts: Calendar export utilities — PDF (jsPDF + html2canvas) and iCal (.ics). E13 + E14.",
-    "circuitBreaker.ts: Circuit Breaker pattern for external service calls. Prevents cascading failures when external services (Bitrix24, etc.) are down. States: - CLOSED: normal operation, requests pass through - OPEN: service is down, requests fail fast without calling the service - HALF_OPEN: testing if service recovere …",
+    "circuitBreaker.ts: Circuit Breaker pattern for external service calls. Prevents cascading failures when external services (ERP, e-mail, etc.) are down. States: - CLOSED: normal operation, requests pass through - OPEN: service is down, requests fail fast without calling the service - HALF_OPEN: testing if service recov …",
     "crossTabSync.ts: A.10.13: cada aba tinha o proprio cache do React Query — marcar uma notificacao como lida na aba A deixava o badge \"3\" congelado na aba B ate alguem recarregar. BroadcastChannel resolve barato: quem muda dados avisa, as outras abas descartam o cache daquele escopo e buscam de novo.",
     "csvSafety.ts: Neutralizes CSV formula injection. When a cell's first character is one of `= + - @ \\t \\r`, spreadsheet apps (Excel, Google Sheets, LibreOffice) parse it as a formula, not literal text — e.g. `=HYPERLINK(\"http://evil\",\"x\")` executes when the file is opened. Any exported field can carry user-controll …"
    ],
@@ -38874,8 +38776,8 @@
   },
   {
    "module": "src/pages",
-   "files": 98,
-   "lines": 26861,
+   "files": 97,
+   "lines": 26642,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38898,7 +38800,6 @@
     "AuditTrailPage.tsx: AuditTrailPage",
     "AuthPage.tsx: AuthPage",
     "BIDashboard.tsx: BIDashboard",
-    "Bitrix24ConfigPage.tsx: Bitrix24ConfigPage",
     "DailyCalendar.tsx: DailyCalendar",
     "DesignSystemPage.tsx: DesignSystemPage",
     "DigitalTwin.tsx: DigitalTwin",
@@ -38930,15 +38831,16 @@
     "OperatorView.tsx: OperatorView",
     "OperatorsPage.tsx: OperatorsPage",
     "PackagingDashboard.tsx: PackagingDashboard",
-    "PackagingKioskPage.tsx: PackagingKioskPage"
+    "PackagingKioskPage.tsx: PackagingKioskPage",
+    "PendingQueue.tsx: PendingQueue"
    ],
    "docs": [
     "AuthPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "Bitrix24ConfigPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
     "DesignSystemPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "InstallAppPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "InventoryPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
-    "NewJobPage.tsx: eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime)."
+    "NewJobPage.tsx: eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
+    "OperatorHistoryPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
    ],
    "deps": [
     "@dnd-kit/core",
@@ -38999,7 +38901,6 @@
     "src/pages/AuthPage.tsx",
     "src/pages/BIDashboard.error.test.tsx",
     "src/pages/BIDashboard.tsx",
-    "src/pages/Bitrix24ConfigPage.tsx",
     "src/pages/DailyCalendar.loading.test.tsx",
     "src/pages/DailyCalendar.tsx",
     "src/pages/DesignSystemPage.tsx",
@@ -39063,7 +38964,8 @@
     "src/pages/ReportBuilderPage.compartilhar.test.tsx",
     "src/pages/ReportBuilderPage.tsx",
     "src/pages/ResetPasswordPage.strength.test.tsx",
-    "src/pages/ResetPasswordPage.tsx"
+    "src/pages/ResetPasswordPage.tsx",
+    "src/pages/SPCDashboard.capability.test.tsx"
    ]
   },
   {
@@ -39100,7 +39002,7 @@
   {
    "module": "src/routes",
    "files": 4,
-   "lines": 550,
+   "lines": 547,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AnimatedRoutes",
@@ -39158,8 +39060,8 @@
   },
   {
    "module": "src/test",
-   "files": 128,
-   "lines": 12502,
+   "files": 125,
+   "lines": 11692,
    "tables": [
     "jobs",
     "login_audit",
@@ -39174,11 +39076,11 @@
    ],
    "docs": [
     "assertNonNull.ts: Asserts that a value is neither null nor undefined and returns it, eliminating the need for non-null assertions (`!`) inside test files. Fails the current test with a clear message when the value is missing.",
-    "bitrix24Pagination.test.ts: Paginacao da importacao de negocios do Bitrix24 (etapa 126). Usa o modulo REAL da Edge Function — se a paginacao voltar a ler so a primeira pagina, estes testes quebram.",
-    "bitrix24ProviderConfigurado.test.ts: @vitest-environment node",
-    "bitrix24SyncWriteErrors.test.ts: @vitest-environment node (o jsdom troca o TextEncoder global e o esbuild usado abaixo recusa rodar nele)",
     "deno-modules.d.ts: Permite que tsc typecheque os schemas de supabase/functions/_shared/ quando importados por testes — em Deno o specifier é a URL; em Node/vitest o alias de vitest.config.ts redireciona para o pacote npm equivalente.",
-    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints."
+    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints.",
+    "exportRegression.test.ts: Regressão automatizada dos fluxos de exportação. Foco: correção do CSV gerado, escapamento, cabeçalhos, integração com DOM e validação de tipos (sem uso de `any`).",
+    "exportSimulation.test.ts: Simulação massiva de cenários de exportação (oeeExport + inventoryExport). Cobre: dados vazios, nulos, strings maliciosas (CSV injection / quotes / newlines), datas inválidas, unicode, volumes grandes, tipos desconhecidos, campos faltantes.",
+    "internalRoutinesContracts.test.ts: Contratos das rotinas internas de monitoramento. Cobre os dois defeitos que impediam o monitor de saude de gravar qualquer coisa e a coleta de metricas de contar o dia errado: - health-check responde healthy/degraded/unhealthy, mas a tabela edge_health_history tem CHECK ('pass','warn','fail'); - a c …"
    ],
    "deps": [
     "@\\/components\\",
@@ -39198,7 +39100,6 @@
     "react",
     "react-i18next",
     "react-router-dom",
-    "vite",
     "vitest",
     "zod"
    ],
@@ -39237,10 +39138,6 @@
     "src/test/avisosRankingTurno.test.ts",
     "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
-    "src/test/bitrix24Pagination.test.ts",
-    "src/test/bitrix24ProviderConfigurado.test.ts",
-    "src/test/bitrix24SyncHistoryErro.test.tsx",
-    "src/test/bitrix24SyncWriteErrors.test.ts",
     "src/test/botoesSemAcao.test.ts",
     "src/test/calendarioCarregando.test.tsx",
     "src/test/checklistParcialNaoLibera.test.tsx",
@@ -39301,7 +39198,11 @@
     "src/test/leituraFalada.test.ts",
     "src/test/loadStress.test.ts",
     "src/test/loginAuditWriter.test.ts",
-    "src/test/manifestPwa.test.ts"
+    "src/test/manifestPwa.test.ts",
+    "src/test/migrationsSemConcurrently.test.ts",
+    "src/test/navMetrics.test.ts",
+    "src/test/oeeCalculations.test.ts",
+    "src/test/offlineStorage.test.ts"
    ]
   },
   {
@@ -39352,16 +39253,12 @@
   },
   {
    "module": "supabase/functions",
-   "files": 112,
-   "lines": 20577,
+   "files": 106,
+   "lines": 18437,
    "tables": [
     "archived_jobs",
     "backup_logs",
     "backups",
-    "bitrix24_field_mappings",
-    "bitrix24_oauth_states",
-    "bitrix24_oauth_tokens",
-    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cadastros_espelho",
@@ -39411,7 +39308,6 @@
    "exports": [
     "auth.ts: AppRole, ELEVATED_ROLES, Aal, AuthContext, AuthResult, EnvelopeOptions",
     "authHookSignature.ts: VerificacaoResultado, verificarAssinaturaAuthHook, lerHeadersAssinatura",
-    "bitrixWebhookAuth.ts: BitrixWebhookAuthResult, BITRIX_WEBHOOK_SECRET_HEADER, BITRIX_WEBHOOK_SECRET_QUERY, verifyBitrixWebhookSecret",
     "capacidadeProducao.ts: STATUS_ENCERRADOS, TrabalhoDeCapacidade, TecnicaDeCapacidade, CapacidadeDaTecnica, ResultadoDaCapacidade, capacidadePorTecnica",
     "checkStatus.ts: CheckStatus, toCheckStatus",
     "contracts.ts: ErrorResponseSchema, WebhookSourceSchema, WebhookPayloadSchema, WebhookResponseSchema, ERP_TEXTO_CURTO, ERP_TEXTO_LONGO",
@@ -39428,14 +39324,12 @@
     "rateLimit.ts: RateLimitIdentity, RateLimitOptions, sanitizeIp, tooManyRequests, isRateLimitSaturated, checkRateLimit",
     "secretEquals.ts: secretEquals",
     "validate.ts: ParseContext, ParseResult, parseOrError",
-    "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
+    "validation.ts: stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload, approvePasswordResetSchema",
     "webpushEncrypt.ts: encryptPushPayload",
     "zapp-send.ts: LIMITE_TEXTO_WHATSAPP, PROJETO_NO_ZAPP, ZappDestino, ZappEnvioOpcoes, ZappEnvioResultado, telefoneWhatsApp",
     "index.ts: MotivoBloqueio, decidirReset",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
     "linhaDeLog.ts: DadosDaExecucao, LinhaDeLog, montarLinhaDeLog",
-    "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
-    "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
     "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
     "index.ts: classificarErroDoAuth",
     "index.ts: runCronAlertEmail",
@@ -39448,7 +39342,10 @@
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
     "acesso.ts: DecisaoDeAcesso, decidirAcessoPorVinculo, TELEMETRIA_MAX_POR_JANELA, TELEMETRIA_JANELA_SEGUNDOS",
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
-    "index.ts: requestIdDoAlerta"
+    "index.ts: requestIdDoAlerta",
+    "index.ts: HandlerDeps, normalizarMensagens, handler",
+    "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
+    "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -39472,8 +39369,6 @@
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/_shared/authHookSignature.test.ts",
     "supabase/functions/_shared/authHookSignature.ts",
-    "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "supabase/functions/_shared/bitrixWebhookAuth.ts",
     "supabase/functions/_shared/capacidadeProducao.test.ts",
     "supabase/functions/_shared/capacidadeProducao.ts",
     "supabase/functions/_shared/checkStatus.ts",
@@ -39516,10 +39411,6 @@
     "supabase/functions/backup-scheduler/index.test.ts",
     "supabase/functions/backup-scheduler/index.ts",
     "supabase/functions/backup-scheduler/linhaDeLog.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
-    "supabase/functions/bitrix24-sync/pagination.ts",
-    "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "supabase/functions/bitrix24-sync/schemas.ts",
     "supabase/functions/calculate-inventory-intelligence/index.ts",
     "supabase/functions/calculate-rankings/index.ts",
     "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
@@ -39547,13 +39438,19 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.test.ts",
-    "supabase/functions/health-monitor/index.ts"
+    "supabase/functions/health-monitor/index.ts",
+    "supabase/functions/health-monitor/persistencia.test.ts",
+    "supabase/functions/health-monitor/persistencia.ts",
+    "supabase/functions/image-optimizer/index.ts",
+    "supabase/functions/metrics-collector/index.ts",
+    "supabase/functions/ml-predictions/index.ts",
+    "supabase/functions/new-device-alert/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 453,
-   "lines": 31565,
+   "files": 454,
+   "lines": 31712,
    "tables": [
     "jobs",
     "profiles"
@@ -39801,51 +39698,6 @@
    "backups": {
     "ref": [
      "supabase/functions/backup-scheduler/index.ts"
-    ]
-   },
-   "bitrix24_field_mappings": {
-    "select": [
-     "src/features/admin/services/integrationsService.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "upsert": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "delete": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
-   },
-   "bitrix24_oauth_states": {
-    "delete": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "insert": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "select": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
-   },
-   "bitrix24_oauth_tokens": {
-    "select": [
-     "src/components/settings/useSystemStatus.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "delete": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "insert": [
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
-   },
-   "bitrix24_sync_history": {
-    "select": [
-     "src/features/admin/services/integrationsService.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
-    "insert": [
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/webhook-handler/index.ts"
     ]
    },
    "blocked_ips": {
@@ -40234,7 +40086,6 @@
      "src/features/jobs/services/jobsService.ts",
      "src/pages/ArchivedJobsPage.tsx",
      "src/pages/NewJobPage.tsx",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/erp-api/index.ts"
     ],
     "select": [
@@ -40263,7 +40114,6 @@
      "src/pages/NewJobPage.tsx",
      "src/pages/SettingsPage.tsx",
      "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/calculate-rankings/index.ts",
      "supabase/functions/erp-api/index.ts",
      "supabase/functions/metrics-collector/index.ts",
@@ -40283,7 +40133,6 @@
      "src/hooks/useOfflineSync.ts",
      "src/lib/offline/replayPendingAction.ts",
      "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/erp-api/index.ts"
     ],
     "delete": [
@@ -41701,20 +41550,6 @@
     "tables_backed_up",
     "truncated_tables"
    ],
-   "bitrix24_field_mappings": [
-    "is_active"
-   ],
-   "bitrix24_oauth_states": [
-    "state"
-   ],
-   "bitrix24_oauth_tokens": [
-    "expires_at",
-    "id"
-   ],
-   "bitrix24_sync_history": [
-    "details",
-    "sync_type"
-   ],
    "blocked_ips": [
     "expires_at",
     "id",
@@ -42481,30 +42316,6 @@
    "AUTOFIX_BRANCH": [
     "scripts/autofix/run.mjs"
    ],
-   "BITRIX24_ACCESS_TOKEN": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_CLIENT_ID": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_CLIENT_SECRET": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_DOMAIN": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_REFRESH_TOKEN": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
-   "BITRIX24_WEBHOOK_SECRET": [
-    "supabase/functions/_shared/bitrixWebhookAuth.ts"
-   ],
-   "BITRIX24_WEBHOOK_TOKEN": [
-    "supabase/functions/_shared/bitrixWebhookAuth.test.ts"
-   ],
-   "BITRIX24_WEBHOOK_URL": [
-    "supabase/functions/bitrix24-sync/index.ts"
-   ],
    "CI": [
     "playwright.config.ts",
     "scripts/check-unused-baseline.mjs"
@@ -42760,7 +42571,6 @@
     "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-inventory-intelligence/index.ts",
     "supabase/functions/calculate-rankings/index.ts",
     "supabase/functions/check-login-lockout/index.ts",
@@ -42811,7 +42621,6 @@
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/backup-scheduler/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-inventory-intelligence/index.ts",
     "supabase/functions/calculate-rankings/index.ts",
     "supabase/functions/check-login-lockout/index.ts",
@@ -42858,7 +42667,6 @@
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/backup-scheduler/index.ts",
-    "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-inventory-intelligence/index.ts",
     "supabase/functions/calculate-rankings/index.ts",
     "supabase/functions/check-login-lockout/index.ts",
@@ -43167,9 +42975,6 @@
    ],
    "auto-promote-jobs": [
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
-   ],
-   "bitrix24-sync": [
-    "src/features/admin/services/integrationsService.ts"
    ],
    "calculate-inventory-intelligence": [
     "src/features/inventory/hooks/useInventory.ts"
@@ -43541,6 +43346,10 @@
    "backups"
   ],
   "tables_only_in_schema": [
+   "bitrix24_field_mappings",
+   "bitrix24_oauth_states",
+   "bitrix24_oauth_tokens",
+   "bitrix24_sync_history",
    "cadastros_espelho_fontes",
    "machine_setting_profiles",
    "production_inks",
@@ -44169,7 +43978,7 @@
     "file": "supabase/functions/_shared/contracts.ts",
     "name": "WebhookSourceSchema",
     "kind": "enum",
-    "body": "[\"bitrix24\", \"stripe\", \"external_system\"]",
+    "body": "[\"stripe\", \"external_system\"]",
     "refines": [],
     "chain": []
    },
@@ -44238,14 +44047,6 @@
     "name": "ERPListResponseSchema",
     "kind": "object",
     "body": "{ data: z.array(z.any()), total: z.number().nonnegative(), limit: z.number().positive(), offset: z.number().nonnegative(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/validation.ts",
-    "name": "bitrix24DataSchema",
-    "kind": "object",
-    "body": "{ id: z.union([z.string(), z.number()]), title: z.string().optional(), status: z.string().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -44329,66 +44130,6 @@
     "refines": [
      "data muito grande (máx. 2 KB)"
     ],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "uuidSchema",
-    "kind": "string",
-    "body": "",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "PushBodySchema",
-    "kind": "object",
-    "body": "{ jobId: uuidSchema, status: z.enum(STATUS_DE_JOB), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "PullQuerySchema",
-    "kind": "object",
-    "body": "{ categoryId: z.string().trim().min(1).max(64).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "HistoryQuerySchema",
-    "kind": "object",
-    "body": "{ limit: z.coerce.number().int().min(1).max(200).default(20), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "SaveMappingBodySchema",
-    "kind": "object",
-    "body": "{ mapping_type: z.string().trim().min(1).max(64), source_key: z.string().trim().min(1).max(128), target_key: z.string().trim().min(1).max(128), priority: z.coerce.number().int().min(0).max(1000).default(0), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "DeleteMappingBodySchema",
-    "kind": "object",
-    "body": "{ id: z.string().trim().min(1).max(64).optional(), mapping_type: z.string().trim().min(1).max(64).optional(), source_key: z.string().trim().min(1).max(128).optional(), target_key: z.string().trim().min(1).max(128).optional(), }",
-    "refines": [
-     "Missing id or (mapping_type, source_key, target_key)"
-    ],
-    "chain": [
-     "refine"
-    ]
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "BitrixWebhookPayloadSchema",
-    "kind": "object",
-    "body": "{ event: z.string().trim().min(1).max(64), data: z.record(z.string(), z.any()).optional(), }",
-    "refines": [],
     "chain": []
    },
    {
@@ -45157,7 +44898,7 @@
    {
     "file": "src/lib/simulation.ts",
     "name": "SimulationSource",
-    "values": "bitrix24 | stripe | system | unknown | iot | energy"
+    "values": "external_system | stripe | system | unknown | iot | energy"
    },
    {
     "file": "src/lib/offline/offlineQueue.ts",
@@ -45253,11 +44994,6 @@
     "file": "supabase/functions/_shared/queryTelemetryRules.ts",
     "name": "SeveridadeDeConsulta",
     "values": "normal | slow | very_slow | error"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.ts",
-    "name": "STATUS_DE_JOB",
-    "values": "\"queue\", \"ready\", \"scheduled\", \"production\", \"finished\", \"cancelled\""
    },
    {
     "file": "supabase/functions/send-email-report/relatorio.ts",
@@ -45824,14 +45560,6 @@
     "msg": "useFeedback must be used within a FeedbackProvider"
    },
    {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "msg": "A integração não devolveu a lista de sincronizações."
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.tsx",
-    "msg": ";\nimport { sanitizeUrl } from "
-   },
-   {
     "file": "src/components/integrations/CadastrosEspelhoPanel.tsx",
     "msg": "Espelho atualizado com ${ok} registro(s). ${falhas.length} origem(ns) não responderam: "
    },
@@ -46370,26 +46098,6 @@
    {
     "file": "src/features/admin/hooks/useBIExport.ts",
     "msg": "Nenhum dado encontrado para exportar."
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "msg": "Erro ao limpar tokens"
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "msg": "Erro ao verificar OAuth"
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "msg": "Erro de conexão"
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "msg": "Erro na sincronização"
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "msg": "Token expirado"
    },
    {
     "file": "src/features/admin/hooks/useBusinessConfig.ts",
@@ -47676,26 +47384,6 @@
     "msg": "Nada para exportar"
    },
    {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "msg": "Campos obrigatórios"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "msg": "Erro ao carregar campos"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "msg": "Erro ao carregar mapeamentos"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "msg": "Erro ao remover"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "msg": "Erro ao salvar"
-   },
-   {
     "file": "src/pages/DailyCalendar.tsx",
     "msg": "Falha ao gerar PDF"
    },
@@ -47966,38 +47654,6 @@
    {
     "file": "supabase/functions/auth-hooks-password-verification/index.ts",
     "msg": "Unauthorized"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Bitrix24 API error (${method}): ${webhookFailure}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Bitrix24 API error: ${data.error} - ${data.error_description || "
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Bitrix24 API error: ${response.status} - ${errorText}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Failed to persist OAuth state: ${error.message}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Job not found: ${jobId}"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "No valid Bitrix24 authentication configured. Please configure BITRIX24_WEBHOOK_URL or OAuth tokens."
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "SUPABASE_SERVICE_ROLE_KEY is not set"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "msg": "Token refresh failed"
    },
    {
     "file": "supabase/functions/check-login-lockout/index.ts",
@@ -49314,10 +48970,6 @@
    {
     "file": "src/components/settings/UserManagement.tsx",
     "text": "Convite cria acesso com papel (inclusive manager): mesma regra da edição."
-   },
-   {
-    "file": "src/components/settings/useSystemStatus.ts",
-    "text": "* Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service"
    },
    {
     "file": "src/components/shift/OccurrencesPanel.tsx",
@@ -50656,18 +50308,6 @@
     "text": "// Premissa do plano: webhooks aceitam SOMENTE assinatura HMAC verificada sobre"
    },
    {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-    "text": "* POR QUE `?token=` É ACEITO (e não pode deixar de ser):"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-    "text": "no webhook de saída do Bitrix24 configura-se apenas a URL de destino — não há"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-    "text": "nenhum caminho de autenticação possível e todo negócio fechado no CRM"
-   },
-   {
     "file": "supabase/functions/_shared/capacidadeProducao.ts",
     "text": "politica de prazo de entrega). O Promo Gifts e o motor de prazo precisam"
    },
@@ -50814,34 +50454,6 @@
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "text": "limite fica bem acima do tamanho real de fila por tecnica para que"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "callback — um state capturado não pode ser reutilizado para trocar o code"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "de paginas seria um limite permanente — toda execucao releria as paginas"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "comeca onde o anterior parou, para o teto nao virar limite permanente."
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "que o negócio pode sobrescrever: cliente e produto ficam com a"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/pagination.ts",
-    "text": "* A API devolve no maximo 50 registros por chamada, sinaliza a pagina seguinte"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/pagination.ts",
-    "text": "existe porque quem consome estas paginas grava negocio por negocio: o laco"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/pagination.ts",
-    "text": "negocio, e e isso que consome o tempo da invocacao. O teto limita quantos"
    },
    {
     "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
@@ -57301,16 +56913,6 @@
     "value": "'useAuditTrail'"
    },
    {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "name": "MAX_RETRIES",
-    "value": "3"
-   },
-   {
-    "file": "src/features/admin/hooks/useBitrix24Sync.ts",
-    "name": "RETRY_DELAY_MS",
-    "value": "1000"
-   },
-   {
     "file": "src/features/admin/hooks/useCronHealth.ts",
     "name": "CRON_FAILURE_ALERT_THRESHOLD",
     "value": "3"
@@ -57939,26 +57541,6 @@
     "file": "supabase/functions/backup-scheduler/index.ts",
     "name": "MAX_PAGES",
     "value": "20"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "RATE_PER_IP_MAX",
-    "value": "120"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "CACHE_TTL_MS",
-    "value": "60"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/pagination.ts",
-    "name": "BITRIX_MAX_PAGES",
-    "value": "40"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/pagination.ts",
-    "name": "BITRIX_PAGE_DELAY_MS",
-    "value": "250"
    },
    {
     "file": "supabase/functions/check-login-lockout/index.ts",
@@ -59501,111 +59083,9 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "partial",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "partial",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "success",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "partial",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "pull",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "push",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "webhook",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "pull",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "push",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "field": "type",
-    "value": "webhook",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/integrations/IntegrationHub.tsx",
     "field": "status",
     "value": "connected",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/integrations/IntegrationHub.tsx",
-    "field": "status",
-    "value": "disconnected",
     "kind": "escreve"
    },
    {
@@ -60992,30 +60472,6 @@
     "file": "src/components/settings/useSystemStatus.ts",
     "field": "state",
     "value": "connected",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/settings/useSystemStatus.ts",
-    "field": "state",
-    "value": "unknown",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/settings/useSystemStatus.ts",
-    "field": "state",
-    "value": "disconnected",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/settings/useSystemStatus.ts",
-    "field": "state",
-    "value": "connected",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/settings/useSystemStatus.ts",
-    "field": "state",
-    "value": "disconnected",
     "kind": "escreve"
    },
    {
@@ -64631,24 +64087,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "field": "type",
-    "value": "technique",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "field": "type",
-    "value": "priority",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/Bitrix24ConfigPage.tsx",
-    "field": "type",
-    "value": "priority",
-    "kind": "compara"
-   },
-   {
     "file": "src/pages/GamificationPage.tsx",
     "field": "status",
     "value": "approved",
@@ -65561,12 +64999,6 @@
     "kind": "filtra"
    },
    {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "field": "status",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
     "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
     "field": "type",
     "value": "OUT",
@@ -66015,18 +65447,6 @@
     "field": "status",
     "value": "pendente",
     "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/webhook-handler/index.ts",
-    "field": "status",
-    "value": "partial",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/webhook-handler/index.ts",
-    "field": "status",
-    "value": "logged_only",
-    "kind": "escreve"
    },
    {
     "file": "supabase/functions/webhook-handler/index.ts",
@@ -66652,13 +66072,7 @@
     "file": "supabase/functions/_shared/validation.ts",
     "name": "validateWebhookData",
     "params": "source: string, data: unknown",
-    "body": "if (source === \"bitrix24\") { const parsed = bitrix24DataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } if (source === \"stripe\") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "name": "generateOAuthState",
-    "params": "supabase: any",
-    "body": "const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …"
+    "body": "if (source === \"stripe\") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };"
    },
    {
     "file": "supabase/functions/erp-api/index.ts",
@@ -66755,10 +66169,6 @@
    {
     "file": "src/components/design-system/sections/overview/OverviewStatCard.tsx",
     "line": "setTimeout(() => setConfetti(prev => prev.filter(p => p.id < id || p.id >= id + 40)), 1600);"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
-    "line": "const date = startOfDay(subDays(new Date(), 13 - i));"
    },
    {
     "file": "src/components/ml/MLPredictionAccuracyPanel.tsx",
@@ -67311,18 +66721,6 @@
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "line": "const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "line": ".lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "line": "const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "line": "if (isNaN(tsNum) || Date.now() - tsNum > 15 * 60 * 1000) return false;"
    },
    {
     "file": "supabase/functions/cleanup-security-logs/index.ts",
@@ -69457,62 +68855,6 @@
     "name": "nunca lanca quando a gravacao falha"
    },
    {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "Bitrix24SyncHistory — falha da integração não vira estado vazio"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "mostra o erro da edge function quando a resposta é 403"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "mostra o status HTTP quando o corpo do erro não é JSON"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "mantém o estado vazio quando a resposta é 200 sem registros"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "lista os registros quando a resposta é 200 com histórico"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-    "name": "mantém os registros já carregados quando o refetch falha"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "Bitrix24SyncPanel sem configuração"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "mostra "
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "desabilita testar, importar e reautorizar"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "não anuncia sincronização automática em nenhum estado"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "Bitrix24SyncPanel com configuração"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "mantém os botões quando a integração está configurada"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "não acusa falta de configuração quando a function responde sem o campo"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "desabilita "
-   },
-   {
     "file": "src/components/integrations/IntegrationHub.test.tsx",
     "name": "IntegrationHub — a tela nao promete o que nao entrega"
    },
@@ -71190,7 +70532,7 @@
    },
    {
     "file": "src/components/settings/SettingsStatusTabs.test.tsx",
-    "name": "nao mostra Bitrix como "
+    "name": "nao mostra status fixo de integracao sem checar"
    },
    {
     "file": "src/components/settings/SettingsStatusTabs.test.tsx",
@@ -81213,250 +80555,6 @@
     "name": "OS sem produção registrada não vale 100%"
    },
    {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "fetchAllBitrixPages"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "importa todas as paginas, nao so a primeira (120 negocios em 3 paginas)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "reenvia em start o deslocamento que a API devolveu em next"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "uma unica pagina faz uma unica chamada"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "para no teto de paginas e marca a importacao como incompleta"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "teto invalido cai no padrao em vez de nao paginar"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "next que nao avanca nao gira para sempre"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "pagina vazia encerra o laco"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "resposta sem result ou nula nao quebra a importacao"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "aceita total e next como texto, como o Bitrix24 as vezes devolve"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "sinalizacao de incompletude por qualquer causa de parada (furo 1)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "pagina vazia antes do total informado nao conta como completa"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "deslocamento que nao avanca nao conta como completa"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "lista que acaba antes do total informado nao conta como completa"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "leitura completa segue completa"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "teto de paginas continua incompleto"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "lista vazia de verdade (sem total) conta como completa"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "ponto de parada guardado (furo 2)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "devolve o deslocamento de retomada quando o teto corta a leitura"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "nao devolve retomada quando a lista acabou"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "retoma do deslocamento guardado em vez de reler as paginas iniciais"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "blocos encadeados cobrem a lista inteira: o teto deixa de ser permanente"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "o ultimo bloco fecha o ciclo e nao pede retomada"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "deslocamento travado tambem deixa retomada que avanca"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "status gravado no historico (furo 1)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "importacao incompleta sem erro de item nao grava success"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "%s tambem grava partial, nao success"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "importacao completa grava success"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "erro de item continua mandando no status"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "leitura do ponto de parada guardado (furo 2)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "retoma do nextStart gravado no historico"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "ciclo fechado recomeca do inicio da lista"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "historico de outra categoria nao serve de ponto de parada"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "details ausente ou invalido nao quebra a importacao"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "pausa entre paginas contra o limite do Bitrix24 (furo 4)"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "pausa entre as paginas, sem pausar depois da ultima"
-   },
-   {
-    "file": "src/test/bitrix24Pagination.test.ts",
-    "name": "uma pagina unica nao pausa"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "getAuthorizationUrl"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "devolve string vazia sem BITRIX24_DOMAIN"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "devolve string vazia sem BITRIX24_CLIENT_ID"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "nunca devolve URL com "
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "monta a URL do portal quando portal e client_id existem"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "providerConfigured no oauth-status"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false quando nenhum segredo existe"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true so com BITRIX24_WEBHOOK_URL"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true com o trio OAuth completo"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false com OAuth pela metade e sem webhook"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true com dominio e tokens de ambiente, sem client credentials"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false com tokens de ambiente e sem dominio"
-   },
-   {
-    "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
-    "name": "histórico de sincronização do Bitrix24 com a integração fora do ar"
-   },
-   {
-    "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
-    "name": "avisa a falha em vez de dizer que nunca houve sincronização"
-   },
-   {
-    "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
-    "name": "avisa a falha quando a resposta vem sem a lista de sincronizações"
-   },
-   {
-    "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
-    "name": "mantém o estado vazio quando a integração responde com histórico vazio"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "bitrix24-sync nao conta gravacao falhada como sincronizada"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "pull: insert com erro vai para errors, nao para synced"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "pull: update com erro vai para errors, nao para synced"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "pull: um negocio invalido nao interrompe a importacao dos outros"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "pull: gravacao sem erro continua contando como sincronizada"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "webhook: insert com erro devolve { error } para o historico cair em error"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "webhook: update com erro devolve { error }"
-   },
-   {
-    "file": "src/test/bitrix24SyncWriteErrors.test.ts",
-    "name": "webhook: gravacao sem erro continua devolvendo created/updated"
-   },
-   {
     "file": "src/test/botoesSemAcao.test.ts",
     "name": "botões sem ação (etapa 084)"
    },
@@ -84761,6 +83859,26 @@
     "name": "nao referencia a antiga tabela de apoio"
    },
    {
+    "file": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+    "name": "BX-01 — agenda de sync sem bitrix24"
+   },
+   {
+    "file": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+    "name": "troca o CHECK para erp e cadastros"
+   },
+   {
+    "file": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+    "name": "apaga os agendamentos da integracao removida"
+   },
+   {
+    "file": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+    "name": "desagenda os jobs do pg_cron que chamavam a edge removida"
+   },
+   {
+    "file": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+    "name": "o case da funcao nao roteia mais para bitrix24-sync"
+   },
+   {
     "file": "src/test/syncCadastrosExecucao.test.ts",
     "name": "registro da execucao do sync de cadastros"
    },
@@ -84775,10 +83893,6 @@
    {
     "file": "src/test/syncCadastrosExecucao.test.ts",
     "name": "endpoint do botao "
-   },
-   {
-    "file": "src/test/syncCadastrosExecucao.test.ts",
-    "name": "bitrix24 chama o pull da propria edge"
    },
    {
     "file": "src/test/syncCadastrosExecucao.test.ts",
@@ -85306,6 +84420,10 @@
    },
    {
     "file": "src/test/webhookSimulation.test.ts",
+    "name": "valid signature em stripe → 200 logged_only (stub)"
+   },
+   {
+    "file": "src/test/webhookSimulation.test.ts",
     "name": "missing signature, secret enforced → 401"
    },
    {
@@ -85455,38 +84573,6 @@
    {
     "file": "supabase/functions/_shared/authHookSignature.test.ts",
     "name": "aceita quando uma das multiplas assinaturas confere"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "aceita o segredo correto no cabeçalho"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "recusa chamada sem segredo com 401"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "recusa segredo errado no cabeçalho com 401"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "aceita o segredo correto em ?token= — único canal do webhook do Bitrix"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "recusa segredo errado em ?token= com 401"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "cabeçalho errado não cai no ?token= correto"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "ignora BITRIX24_WEBHOOK_TOKEN: só BITRIX24_WEBHOOK_SECRET autoriza"
-   },
-   {
-    "file": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-    "name": "falha fechada: sem o segredo configurado, recusa com 401"
    },
    {
     "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
@@ -86027,34 +85113,6 @@
    {
     "file": "supabase/functions/backup-scheduler/index.test.ts",
     "name": "montarLinhaDeLog: execução completa grava null (nenhuma tabela de fora)"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "push exige uuid e status da lista"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "history limita o teto de linhas e cai no default"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "save-mapping exige os tres campos e trima"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "delete-mapping aceita id ou o trio completo"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "webhook exige event e mantem campos extras"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "primeiroErro aponta o campo"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
-    "name": "statusForResult separa entrada invalida de falha de terceiro"
    },
    {
     "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
@@ -87242,10 +86300,6 @@
    },
    {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/features/admin/services/integrationsService.ts",
     "call": "invoke("
    },
    {
@@ -95760,10 +94814,6 @@
     "limit": "500"
    },
    {
-    "file": "src/features/admin/services/integrationsService.ts",
-    "limit": "50"
-   },
-   {
     "file": "src/features/analytics/hooks/useBackupFreshness.ts",
     "limit": "1"
    },
@@ -95898,10 +94948,6 @@
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "limit": "500"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "limit": "1"
    },
    {
     "file": "supabase/functions/calculate-rankings/index.ts",
@@ -96365,8 +95411,7 @@
      "technique": [
       "compara:src/components/calendar/CalendarTimeline.tsx",
       "escreve:src/components/calendar/CalendarTimeline.tsx",
-      "escreve:src/features/analytics/components/oee/OEERankingGap.tsx",
-      "escreve:src/pages/Bitrix24ConfigPage.tsx"
+      "escreve:src/features/analytics/components/oee/OEERankingGap.tsx"
      ],
      "started": [
       "escreve:src/components/dashboard/ActivityFeedWidget.tsx"
@@ -96495,15 +95540,6 @@
      "celebration": [
       "compara:src/components/feedback/FeedbackProvider.tsx",
       "escreve:src/components/feedback/FeedbackProvider.tsx"
-     ],
-     "pull": [
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx"
-     ],
-     "push": [
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx"
-     ],
-     "webhook": [
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx"
      ],
      "inventory": [
       "compara:src/components/qrcode/qrPayload.ts",
@@ -96859,10 +95895,6 @@
      "loadBalancing": [
       "compara:src/pages/AlertsDashboard.tsx",
       "escreve:src/pages/AlertsDashboard.tsx"
-     ],
-     "priority": [
-      "compara:src/pages/Bitrix24ConfigPage.tsx",
-      "escreve:src/pages/Bitrix24ConfigPage.tsx"
      ],
      "manual": [
       "escreve:src/pages/NewJobPage.tsx"
@@ -97348,26 +96380,10 @@
       "escreve:src/hooks/useDocuments.ts"
      ],
      "error": [
-      "compara:src/components/error/RouteRetryButton.tsx",
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx"
-     ],
-     "success": [
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx",
-      "compara:src/features/maintenance/components/TPMNotificationLogs.tsx",
-      "escreve:src/components/integrations/Bitrix24SyncHistory.tsx",
-      "escreve:supabase/functions/bitrix24-sync/index.ts",
-      "escreve:supabase/functions/check-login-lockout/index.ts",
-      "escreve:supabase/functions/tpm-notifications/queueProcessor.ts"
-     ],
-     "partial": [
-      "compara:src/components/integrations/Bitrix24SyncHistory.tsx",
-      "escreve:supabase/functions/webhook-handler/index.ts"
+      "compara:src/components/error/RouteRetryButton.tsx"
      ],
      "connected": [
       "compara:src/features/analytics/hooks/useRealtimeConnection.ts",
-      "escreve:src/components/integrations/IntegrationHub.tsx"
-     ],
-     "disconnected": [
       "escreve:src/components/integrations/IntegrationHub.tsx"
      ],
      "pendente": [
@@ -97583,6 +96599,11 @@
       "escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts",
       "filtra:src/features/maintenance/hooks/useTPMLifecycleMutations.ts"
      ],
+     "success": [
+      "compara:src/features/maintenance/components/TPMNotificationLogs.tsx",
+      "escreve:supabase/functions/check-login-lockout/index.ts",
+      "escreve:supabase/functions/tpm-notifications/queueProcessor.ts"
+     ],
      "provider_not_configured": [
       "compara:src/features/maintenance/components/TPMNotificationLogs.tsx",
       "escreve:supabase/functions/send-push-notification/index.ts"
@@ -97714,14 +96735,10 @@
       "compara:src/lib/soundFeedback.ts"
      ],
      "unknown": [
-      "escreve:src/components/settings/SettingsBackupTab.tsx",
-      "escreve:src/components/settings/useSystemStatus.ts"
+      "escreve:src/components/settings/SettingsBackupTab.tsx"
      ],
      "connected": [
       "compara:src/components/settings/SettingsBackupTab.tsx",
-      "escreve:src/components/settings/useSystemStatus.ts"
-     ],
-     "disconnected": [
       "escreve:src/components/settings/useSystemStatus.ts"
      ],
      "installed": [
@@ -99993,7 +99010,6 @@
    "supabase/functions/auth-hooks-password-verification/index.ts",
    "supabase/functions/auto-promote-jobs/index.ts",
    "supabase/functions/backup-scheduler/index.ts",
-   "supabase/functions/bitrix24-sync/index.ts",
    "supabase/functions/calculate-inventory-intelligence/index.ts",
    "supabase/functions/calculate-rankings/index.ts",
    "supabase/functions/check-login-lockout/index.ts",
@@ -100152,7 +99168,8 @@
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
-   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
+   "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -100266,7 +99283,6 @@
    "verify_audit_chain"
   ],
   "public_functions": [
-   "bitrix24-sync",
    "auth-hooks-password-verification",
    "csp-report"
   ],
@@ -103075,6 +102091,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "agendar_sync",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "agendar_sync",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
    }
   ],
   "guards": [
@@ -110977,143 +110009,6 @@
     "const TargetArrowIcon"
    ]
   },
-  "src/components/integrations/Bitrix24SyncHistory.test.tsx": {
-   "path": "src/components/integrations/Bitrix24SyncHistory.test.tsx",
-   "lines": 127,
-   "is_test": true,
-   "errors": [
-    "Unexpected token < in JSON"
-   ],
-   "tests": [
-    "Bitrix24SyncHistory — falha da integração não vira estado vazio",
-    "mostra o erro da edge function quando a resposta é 403",
-    "mostra o status HTTP quando o corpo do erro não é JSON",
-    "mantém o estado vazio quando a resposta é 200 sem registros",
-    "lista os registros quando a resposta é 200 com histórico",
-    "mantém os registros já carregados quando o refetch falha"
-   ]
-  },
-  "src/components/integrations/Bitrix24SyncHistory.tsx": {
-   "path": "src/components/integrations/Bitrix24SyncHistory.tsx",
-   "lines": 423,
-   "exports": [
-    "const Bitrix24SyncHistory"
-   ],
-   "errors": [
-    "A integração não devolveu a lista de sincronizações."
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "partial",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "partial",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "partial",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "pull",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "push",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "webhook",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "pull",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "push",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "webhook",
-     "kind": "compara"
-    }
-   ],
-   "temporal": [
-    "const date = startOfDay(subDays(new Date(), 13 - i));"
-   ]
-  },
-  "src/components/integrations/Bitrix24SyncPanel.test.tsx": {
-   "path": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-   "lines": 122,
-   "is_test": true,
-   "tests": [
-    "Bitrix24SyncPanel sem configuração",
-    "mostra ",
-    "desabilita testar, importar e reautorizar",
-    "não anuncia sincronização automática em nenhum estado",
-    "Bitrix24SyncPanel com configuração",
-    "mantém os botões quando a integração está configurada",
-    "não acusa falta de configuração quando a function responde sem o campo",
-    "desabilita "
-   ]
-  },
-  "src/components/integrations/Bitrix24SyncPanel.tsx": {
-   "path": "src/components/integrations/Bitrix24SyncPanel.tsx",
-   "lines": 246,
-   "exports": [
-    "const Bitrix24SyncPanel"
-   ],
-   "errors": [
-    ";\nimport { sanitizeUrl } from "
-   ],
-   "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
-  },
   "src/components/integrations/CadastrosEspelhoPanel.tsx": {
    "path": "src/components/integrations/CadastrosEspelhoPanel.tsx",
    "lines": 187,
@@ -111142,7 +110037,7 @@
   },
   "src/components/integrations/IntegrationHub.test.tsx": {
    "path": "src/components/integrations/IntegrationHub.test.tsx",
-   "lines": 76,
+   "lines": 72,
    "is_test": true,
    "tests": [
     "IntegrationHub — a tela nao promete o que nao entrega",
@@ -111154,7 +110049,7 @@
   },
   "src/components/integrations/IntegrationHub.tsx": {
    "path": "src/components/integrations/IntegrationHub.tsx",
-   "lines": 184,
+   "lines": 154,
    "exports": [
     "function IntegrationHub"
    ],
@@ -111162,11 +110057,6 @@
     {
      "field": "status",
      "value": "connected",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "disconnected",
      "kind": "escreve"
     }
    ]
@@ -111188,7 +110078,7 @@
   },
   "src/components/integrations/SyncSchedulePanel.tsx": {
    "path": "src/components/integrations/SyncSchedulePanel.tsx",
-   "lines": 230,
+   "lines": 229,
    "exports": [
     "function SyncSchedulePanel"
    ],
@@ -112801,7 +111691,7 @@
   },
   "src/components/layout/sidebar/sidebarNavConfig.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "lines": 167,
+   "lines": 166,
    "exports": [
     "const navGroups",
     "const adminNavItems",
@@ -115913,7 +114803,7 @@
   },
   "src/components/settings/SettingsBackupTab.tsx": {
    "path": "src/components/settings/SettingsBackupTab.tsx",
-   "lines": 86,
+   "lines": 82,
    "exports": [
     "function SettingsBackupTab"
    ],
@@ -116108,7 +114998,7 @@
   },
   "src/components/settings/SettingsStatusTabs.test.tsx": {
    "path": "src/components/settings/SettingsStatusTabs.test.tsx",
-   "lines": 134,
+   "lines": 129,
    "is_test": true,
    "tests": [
     "SettingsGeneralTab — status real",
@@ -116116,7 +115006,7 @@
     "mostra o resultado real do health-check",
     "nunca afirma conexao quando o health-check falha",
     "SettingsBackupTab — status real",
-    "nao mostra Bitrix como ",
+    "nao mostra status fixo de integracao sem checar",
     "mostra backup como conectado so quando ha registro",
     "sem registro diz que nao houve backup",
     "SettingsGeneralTab — limites de gargalo persistidos (A.9.44/A.9.61)",
@@ -116457,30 +115347,22 @@
   },
   "src/components/settings/useSystemStatus.ts": {
    "path": "src/components/settings/useSystemStatus.ts",
-   "lines": 99,
+   "lines": 67,
    "exports": [
     "type CheckStatus",
     "interface HealthCheck",
     "interface HealthReport",
     "function useSystemHealth",
     "interface IntegrationStatus",
-    "function useBitrixStatus",
     "function useLastBackup"
    ],
    "tables": [
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "select"
-    },
     {
      "table": "backup_logs",
      "op": "select"
     }
    ],
    "table_cols": {
-    "bitrix24_oauth_tokens": [
-     "expires_at"
-    ],
     "backup_logs": [
      "backup_id",
      "created_at",
@@ -116509,34 +115391,10 @@
      "field": "state",
      "value": "connected",
      "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "unknown",
-     "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "disconnected",
-     "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "connected",
-     "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "disconnected",
-     "kind": "escreve"
     }
-   ],
-   "rule_comments": [
-    "* Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service"
    ],
    "hooks": [
     "useSystemHealth",
-    "useBitrixStatus",
     "useLastBackup"
    ],
    "side_effects": [
@@ -118703,7 +117561,7 @@
   },
   "src/features/admin/index.ts": {
    "path": "src/features/admin/index.ts",
-   "lines": 15
+   "lines": 14
   },
   "src/features/admin/components/BusinessConfigCard.test.tsx": {
    "path": "src/features/admin/components/BusinessConfigCard.test.tsx",
@@ -119854,34 +118712,6 @@
    ],
    "temporal": [
     "const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };"
-   ]
-  },
-  "src/features/admin/hooks/useBitrix24Sync.ts": {
-   "path": "src/features/admin/hooks/useBitrix24Sync.ts",
-   "lines": 217,
-   "exports": [
-    "const useBitrix24Sync"
-   ],
-   "errors": [
-    "Erro ao limpar tokens",
-    "Erro ao verificar OAuth",
-    "Erro de conexão",
-    "Erro na sincronização",
-    "Token expirado"
-   ],
-   "params": [
-    {
-     "name": "MAX_RETRIES",
-     "value": "3"
-    },
-    {
-     "name": "RETRY_DELAY_MS",
-     "value": "1000"
-    }
-   ],
-   "doc": "eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
-   "hooks": [
-    "useBitrix24Sync"
    ]
   },
   "src/features/admin/hooks/useBusinessConfig.test.ts": {
@@ -121456,32 +120286,6 @@
     }
    ]
   },
-  "src/features/admin/services/integrationsService.ts": {
-   "path": "src/features/admin/services/integrationsService.ts",
-   "lines": 31,
-   "exports": [
-    "const IntegrationsService"
-   ],
-   "tables": [
-    {
-     "table": "bitrix24_sync_history",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "select"
-    }
-   ],
-   "invokes": [
-    "bitrix24-sync"
-   ],
-   "side_effects": [
-    "invoke("
-   ],
-   "pagination": [
-    "50"
-   ]
-  },
   "src/features/admin/services/reportsService.ts": {
    "path": "src/features/admin/services/reportsService.ts",
    "lines": 35,
@@ -121949,13 +120753,6 @@
    "lines": 220,
    "exports": [
     "function LossesTable"
-   ]
-  },
-  "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx": {
-   "path": "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
-   "lines": 65,
-   "exports": [
-    "function Bitrix24MappingDialog"
    ]
   },
   "src/features/analytics/components/efficiency/BalancingTab.test.tsx": {
@@ -123625,7 +122422,7 @@
   },
   "src/features/auth/permissions.ts": {
    "path": "src/features/auth/permissions.ts",
-   "lines": 264,
+   "lines": 259,
    "exports": [
     "type Permission",
     "const ROLE_PERMISSIONS",
@@ -126286,7 +125083,7 @@
   },
   "src/features/jobs/services/jobsService.ts": {
    "path": "src/features/jobs/services/jobsService.ts",
-   "lines": 500,
+   "lines": 486,
    "exports": [
     "interface Job",
     "class JobConflictError",
@@ -136708,7 +135505,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6989,
+   "lines": 6875,
    "exports": [
     "type Json",
     "type Database",
@@ -136909,13 +135706,12 @@
   },
   "src/lib/circuitBreaker.ts": {
    "path": "src/lib/circuitBreaker.ts",
-   "lines": 191,
+   "lines": 183,
    "exports": [
     "type CircuitState",
     "interface CircuitBreakerOptions",
     "class CircuitBreaker",
     "class CircuitOpenError",
-    "const bitrix24Circuit",
     "const externalApiCircuit"
    ],
    "errors": [
@@ -136954,7 +135750,7 @@
      "kind": "compara"
     }
    ],
-   "doc": "Circuit Breaker pattern for external service calls. Prevents cascading failures when external services (Bitrix24, etc.) are down. States: - CLOSED: normal operation, requests pass through - OPEN: service is down, requests fail fast without calling the service - HALF_OPEN: testing if service recovere …",
+   "doc": "Circuit Breaker pattern for external service calls. Prevents cascading failures when external services (ERP, e-mail, etc.) are down. States: - CLOSED: normal operation, requests pass through - OPEN: service is down, requests fail fast without calling the service - HALF_OPEN: testing if service recov …",
    "side_effects": [
     "notify"
    ]
@@ -138338,7 +137134,7 @@
   },
   "src/lib/prefetchRoutes.ts": {
    "path": "src/lib/prefetchRoutes.ts",
-   "lines": 46,
+   "lines": 45,
    "doc": "Maps de rota -> import dinamico usados pelo prefetch. Separado de `prefetch.ts` para que quem so precisa do mapa (ou das funcoes de prefetch) nao arraste todas as paginas e nao feche ciclo com elas (etapa 120 do plano de QA: ciclos de importacao). A.18b.3/A.18b.4: as chaves vem de ROUTE_PATHS. Antes …"
   },
   "src/lib/productionLotProgress.test.ts": {
@@ -138657,7 +137453,7 @@
   },
   "src/lib/routeLabels.ts": {
    "path": "src/lib/routeLabels.ts",
-   "lines": 129,
+   "lines": 128,
    "exports": [
     "const ROUTE_LABELS",
     "function segmentLabel",
@@ -138747,7 +137543,7 @@
    "enums": [
     {
      "name": "SimulationSource",
-     "values": "bitrix24 | stripe | system | unknown | iot | energy"
+     "values": "external_system | stripe | system | unknown | iot | energy"
     }
    ],
    "status_values": [
@@ -139748,38 +138544,6 @@
     "const endDate = subDays(dateRange.from, 1);",
     "try { return isWithinInterval(parseISO(j.created_at), { start: startOfDay(halfPeriod), end: endOfDay(subDays(dateRange.from, 1)) }); }"
    ]
-  },
-  "src/pages/Bitrix24ConfigPage.tsx": {
-   "path": "src/pages/Bitrix24ConfigPage.tsx",
-   "lines": 219,
-   "exports": [
-    "default Bitrix24ConfigPage"
-   ],
-   "errors": [
-    "Campos obrigatórios",
-    "Erro ao carregar campos",
-    "Erro ao carregar mapeamentos",
-    "Erro ao remover",
-    "Erro ao salvar"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "technique",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "priority",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "priority",
-     "kind": "compara"
-    }
-   ],
-   "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
   },
   "src/pages/DailyCalendar.loading.test.tsx": {
    "path": "src/pages/DailyCalendar.loading.test.tsx",
@@ -141814,7 +140578,7 @@
   },
   "src/routes/AppRoutes.permissions.test.ts": {
    "path": "src/routes/AppRoutes.permissions.test.ts",
-   "lines": 112,
+   "lines": 111,
    "is_test": true,
    "role_checks": [
     "papel"
@@ -141831,7 +140595,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 329,
+   "lines": 327,
    "exports": [
     "function AnimatedRoutes"
    ],
@@ -142193,127 +140957,6 @@
     "%s usa jobEfficiencyLabel",
     "%s não calcula eficiência por conta própria",
     "OS sem produção registrada não vale 100%"
-   ]
-  },
-  "src/test/bitrix24Pagination.test.ts": {
-   "path": "src/test/bitrix24Pagination.test.ts",
-   "lines": 409,
-   "is_test": true,
-   "params": [
-    {
-     "name": "PAGE_SIZE",
-     "value": "50"
-    }
-   ],
-   "doc": "Paginacao da importacao de negocios do Bitrix24 (etapa 126). Usa o modulo REAL da Edge Function — se a paginacao voltar a ler so a primeira pagina, estes testes quebram.",
-   "tests": [
-    "fetchAllBitrixPages",
-    "importa todas as paginas, nao so a primeira (120 negocios em 3 paginas)",
-    "reenvia em start o deslocamento que a API devolveu em next",
-    "uma unica pagina faz uma unica chamada",
-    "para no teto de paginas e marca a importacao como incompleta",
-    "teto invalido cai no padrao em vez de nao paginar",
-    "next que nao avanca nao gira para sempre",
-    "pagina vazia encerra o laco",
-    "resposta sem result ou nula nao quebra a importacao",
-    "aceita total e next como texto, como o Bitrix24 as vezes devolve",
-    "sinalizacao de incompletude por qualquer causa de parada (furo 1)",
-    "pagina vazia antes do total informado nao conta como completa",
-    "deslocamento que nao avanca nao conta como completa",
-    "lista que acaba antes do total informado nao conta como completa",
-    "leitura completa segue completa",
-    "teto de paginas continua incompleto",
-    "lista vazia de verdade (sem total) conta como completa",
-    "ponto de parada guardado (furo 2)",
-    "devolve o deslocamento de retomada quando o teto corta a leitura",
-    "nao devolve retomada quando a lista acabou",
-    "retoma do deslocamento guardado em vez de reler as paginas iniciais",
-    "blocos encadeados cobrem a lista inteira: o teto deixa de ser permanente",
-    "o ultimo bloco fecha o ciclo e nao pede retomada",
-    "deslocamento travado tambem deixa retomada que avanca",
-    "status gravado no historico (furo 1)",
-    "importacao incompleta sem erro de item nao grava success",
-    "%s tambem grava partial, nao success",
-    "importacao completa grava success",
-    "erro de item continua mandando no status",
-    "leitura do ponto de parada guardado (furo 2)",
-    "retoma do nextStart gravado no historico",
-    "ciclo fechado recomeca do inicio da lista",
-    "historico de outra categoria nao serve de ponto de parada",
-    "details ausente ou invalido nao quebra a importacao",
-    "pausa entre paginas contra o limite do Bitrix24 (furo 4)",
-    "pausa entre as paginas, sem pausar depois da ultima",
-    "uma pagina unica nao pausa"
-   ]
-  },
-  "src/test/bitrix24ProviderConfigurado.test.ts": {
-   "path": "src/test/bitrix24ProviderConfigurado.test.ts",
-   "lines": 129,
-   "is_test": true,
-   "errors": [
-    "fim da funcao ${name} nao encontrado",
-    "funcao ${name} nao encontrada em bitrix24-sync/index.ts",
-    "providerConfigured nao encontrado no resultado de oauth-status"
-   ],
-   "doc": "@vitest-environment node",
-   "tests": [
-    "getAuthorizationUrl",
-    "devolve string vazia sem BITRIX24_DOMAIN",
-    "devolve string vazia sem BITRIX24_CLIENT_ID",
-    "nunca devolve URL com ",
-    "monta a URL do portal quando portal e client_id existem",
-    "providerConfigured no oauth-status",
-    "e false quando nenhum segredo existe",
-    "e true so com BITRIX24_WEBHOOK_URL",
-    "e true com o trio OAuth completo",
-    "e false com OAuth pela metade e sem webhook",
-    "e true com dominio e tokens de ambiente, sem client credentials",
-    "e false com tokens de ambiente e sem dominio"
-   ]
-  },
-  "src/test/bitrix24SyncHistoryErro.test.tsx": {
-   "path": "src/test/bitrix24SyncHistoryErro.test.tsx",
-   "lines": 78,
-   "is_test": true,
-   "tests": [
-    "histórico de sincronização do Bitrix24 com a integração fora do ar",
-    "avisa a falha em vez de dizer que nunca houve sincronização",
-    "avisa a falha quando a resposta vem sem a lista de sincronizações",
-    "mantém o estado vazio quando a integração responde com histórico vazio"
-   ]
-  },
-  "src/test/bitrix24SyncWriteErrors.test.ts": {
-   "path": "src/test/bitrix24SyncWriteErrors.test.ts",
-   "lines": 233,
-   "is_test": true,
-   "errors": [
-    "fim da funcao ${name} nao encontrado",
-    "funcao ${name} nao encontrada em bitrix24-sync/index.ts",
-    "funcao ${name} nao encontrada em pagination.ts"
-   ],
-   "params": [
-    {
-     "name": "BITRIX_MAX_PAGES",
-     "value": "40"
-    },
-    {
-     "name": "BITRIX_PAGE_DELAY_MS",
-     "value": "250"
-    }
-   ],
-   "rule_comments": [
-    "nao pode ser importada direto no vitest. Para testar a logica REAL (e nao uma"
-   ],
-   "doc": "@vitest-environment node (o jsdom troca o TextEncoder global e o esbuild usado abaixo recusa rodar nele)",
-   "tests": [
-    "bitrix24-sync nao conta gravacao falhada como sincronizada",
-    "pull: insert com erro vai para errors, nao para synced",
-    "pull: update com erro vai para errors, nao para synced",
-    "pull: um negocio invalido nao interrompe a importacao dos outros",
-    "pull: gravacao sem erro continua contando como sincronizada",
-    "webhook: insert com erro devolve { error } para o historico cair em error",
-    "webhook: update com erro devolve { error }",
-    "webhook: gravacao sem erro continua devolvendo created/updated"
    ]
   },
   "src/test/botoesSemAcao.test.ts": {
@@ -143865,7 +142508,7 @@
   },
   "src/test/rotasAdministrativas.test.ts": {
    "path": "src/test/rotasAdministrativas.test.ts",
-   "lines": 47,
+   "lines": 46,
    "is_test": true,
    "errors": [
     "rota ${rota} nao encontrada em AppRoutes.tsx"
@@ -144013,9 +142656,21 @@
     "nao referencia a antiga tabela de apoio"
    ]
   },
+  "src/test/syncAgendaSemBitrix24Migration.test.ts": {
+   "path": "src/test/syncAgendaSemBitrix24Migration.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "tests": [
+    "BX-01 — agenda de sync sem bitrix24",
+    "troca o CHECK para erp e cadastros",
+    "apaga os agendamentos da integracao removida",
+    "desagenda os jobs do pg_cron que chamavam a edge removida",
+    "o case da funcao nao roteia mais para bitrix24-sync"
+   ]
+  },
   "src/test/syncCadastrosExecucao.test.ts": {
    "path": "src/test/syncCadastrosExecucao.test.ts",
-   "lines": 56,
+   "lines": 52,
    "is_test": true,
    "rpc": [
     "marcar_execucao_sync"
@@ -144025,7 +142680,6 @@
     "erp-api usa o nome de argumento que a funcao declara",
     "erp-api nao descarta a falha ao registrar a execucao",
     "endpoint do botao ",
-    "bitrix24 chama o pull da propria edge",
     "o lado do ERP chama o snapshot de cadastros, nao a raiz da API",
     "nenhuma tela chama a raiz da erp-api esperando que algo execute"
    ]
@@ -144239,7 +142893,7 @@
   },
   "src/test/webhookSimulation.test.ts": {
    "path": "src/test/webhookSimulation.test.ts",
-   "lines": 279,
+   "lines": 286,
    "is_test": true,
    "rule_comments": [
     "and the business logic of the webhook-handler Edge Function.",
@@ -144251,7 +142905,7 @@
     {
      "name": "validPayload",
      "params": "overrides: Partial<WebhookPayload> = {}",
-     "body": "return { source: 'bitrix24', event: 'DEAL_ADD', data: { id: '123', title: 'Test deal' }, timestamp: new Date().toISOString(), ...overrides, };"
+     "body": "return { source: 'external_system', event: 'JOB_CREATED', data: { id: '123', title: 'Test deal' }, timestamp: new Date().toISOString(), ...overrides, };"
     }
    ],
    "tests": [
@@ -144283,6 +142937,7 @@
     "Webhook — HMAC signature enforcement",
     "no signature, no secret → 401 (handler real exige secret configurado)",
     "valid signature, has secret → 200",
+    "valid signature em stripe → 200 logged_only (stub)",
     "missing signature, secret enforced → 401",
     "empty signature string, secret enforced → 401",
     "Webhook — response shape",
@@ -144612,47 +143267,6 @@
    ],
    "doc": "Verificação da assinatura dos Auth Hooks do Supabase (formato Standard Webhooks). O Supabase assina cada chamada de hook com HMAC-SHA256 sobre `${webhook-id}.${webhook-timestamp}.${corpo-bruto}` usando o segredo do hook. O segredo chega em `v1,whsec_<base64>`; a parte útil é o base64 depois de `whse …"
   },
-  "supabase/functions/_shared/bitrixWebhookAuth.test.ts": {
-   "path": "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-   "lines": 128,
-   "is_test": true,
-   "env": [
-    "BITRIX24_WEBHOOK_TOKEN"
-   ],
-   "rule_comments": [
-    "deixaria o webhook sem nenhuma forma de autenticar e todo negócio fechado no",
-    "Cabeçalho presente e errado não deve ser \"salvo\" pelo parâmetro: quem manda",
-    "segredo do Bitrix é único, então esse nome não pode mais abrir nem fechar nada."
-   ],
-   "tests": [
-    "aceita o segredo correto no cabeçalho",
-    "recusa chamada sem segredo com 401",
-    "recusa segredo errado no cabeçalho com 401",
-    "aceita o segredo correto em ?token= — único canal do webhook do Bitrix",
-    "recusa segredo errado em ?token= com 401",
-    "cabeçalho errado não cai no ?token= correto",
-    "ignora BITRIX24_WEBHOOK_TOKEN: só BITRIX24_WEBHOOK_SECRET autoriza",
-    "falha fechada: sem o segredo configurado, recusa com 401"
-   ]
-  },
-  "supabase/functions/_shared/bitrixWebhookAuth.ts": {
-   "path": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-   "lines": 58,
-   "exports": [
-    "interface BitrixWebhookAuthResult",
-    "const BITRIX_WEBHOOK_SECRET_HEADER",
-    "const BITRIX_WEBHOOK_SECRET_QUERY",
-    "function verifyBitrixWebhookSecret"
-   ],
-   "env": [
-    "BITRIX24_WEBHOOK_SECRET"
-   ],
-   "rule_comments": [
-    "* POR QUE `?token=` É ACEITO (e não pode deixar de ser):",
-    "no webhook de saída do Bitrix24 configura-se apenas a URL de destino — não há",
-    "nenhum caminho de autenticação possível e todo negócio fechado no CRM"
-   ]
-  },
   "supabase/functions/_shared/capacidadeProducao.test.ts": {
    "path": "supabase/functions/_shared/capacidadeProducao.test.ts",
    "lines": 138,
@@ -144769,7 +143383,7 @@
     {
      "name": "WebhookSourceSchema",
      "kind": "enum",
-     "body": "[\"bitrix24\", \"stripe\", \"external_system\"]",
+     "body": "[\"stripe\", \"external_system\"]",
      "refines": [],
      "chain": []
     },
@@ -145172,7 +143786,7 @@
    "rule_comments": [
     "── Furo 4: teto inconsultável não pode passar em silêncio ────────────────"
    ],
-   "doc": "Teto de volume da function pública `bitrix24-sync` (verify_jwt = false). Cada caso mede as MESMAS 300 requisições contra os dois códigos: ANTES — `checkRateLimit` com os argumentos do call-site anterior (`identity.ip` = x-forwarded-for cru), verbatim. DEPOIS — `guardPublicRequest` com os parâmetros …",
+   "doc": "Teto de volume das functions públicas (`csp-report`, verify_jwt = false). Cada caso mede as MESMAS 300 requisições contra os dois códigos: ANTES — `checkRateLimit` com os argumentos do call-site anterior (`identity.ip` = x-forwarded-for cru), verbatim. DEPOIS — `guardPublicRequest` com os parâmetros …",
    "tests": [
     "furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas",
     "furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª",
@@ -145414,9 +144028,8 @@
   },
   "supabase/functions/_shared/validation.ts": {
    "path": "supabase/functions/_shared/validation.ts",
-   "lines": 277,
+   "lines": 267,
    "exports": [
-    "const bitrix24DataSchema",
     "const stripeDataSchema",
     "type WebhookDataValidation",
     "function validateWebhookData",
@@ -145443,13 +144056,6 @@
     "function parseOrError"
    ],
    "zod": [
-    {
-     "name": "bitrix24DataSchema",
-     "kind": "object",
-     "body": "{ id: z.union([z.string(), z.number()]), title: z.string().optional(), status: z.string().optional(), }",
-     "refines": [],
-     "chain": []
-    },
     {
      "name": "stripeDataSchema",
      "kind": "object",
@@ -145533,7 +144139,7 @@
     {
      "name": "validateWebhookData",
      "params": "source: string, data: unknown",
-     "body": "if (source === \"bitrix24\") { const parsed = bitrix24DataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } if (source === \"stripe\") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };"
+     "body": "if (source === \"stripe\") { const parsed = stripeDataSchema.safeParse(data); return parsed.success ? { success: true } : falhaNoDados(parsed.error); } return { success: true };"
     }
    ]
   },
@@ -145976,306 +144582,6 @@
     "function montarLinhaDeLog"
    ],
    "doc": "Etapa 116 (revisão): a linha de `backup_logs` é a única memória do que a execução realmente copiou — o painel de monitoramento lê dali para dizer se a cópia saiu completa. `truncated_tables` nasceu para o teto de páginas, mas uma tabela que falhou (exceção na leitura ou erro de upload) também ficou …"
-  },
-  "supabase/functions/bitrix24-sync/index.ts": {
-   "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1516,
-   "tables": [
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "delete"
-    },
-    {
-     "table": "bitrix24_oauth_states",
-     "op": "delete"
-    },
-    {
-     "table": "bitrix24_oauth_states",
-     "op": "insert"
-    },
-    {
-     "table": "bitrix24_oauth_states",
-     "op": "delete,select"
-    },
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "delete"
-    },
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "insert"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_sync_history",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "insert"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "insert"
-    },
-    {
-     "table": "bitrix24_sync_history",
-     "op": "insert"
-    },
-    {
-     "table": "bitrix24_sync_history",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "upsert"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "delete"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_oauth_tokens",
-     "op": "delete"
-    }
-   ],
-   "table_cols": {
-    "bitrix24_oauth_tokens": [
-     "id"
-    ],
-    "bitrix24_oauth_states": [
-     "state"
-    ],
-    "bitrix24_field_mappings": [
-     "is_active"
-    ],
-    "bitrix24_sync_history": [
-     "details",
-     "sync_type"
-    ],
-    "jobs": [
-     "id",
-     "order_number",
-     "status"
-    ]
-   },
-   "env": [
-    "BITRIX24_ACCESS_TOKEN",
-    "BITRIX24_CLIENT_ID",
-    "BITRIX24_CLIENT_SECRET",
-    "BITRIX24_DOMAIN",
-    "BITRIX24_REFRESH_TOKEN",
-    "BITRIX24_WEBHOOK_URL",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "errors": [
-    "Bitrix24 API error (${method}): ${webhookFailure}",
-    "Bitrix24 API error: ${data.error} - ${data.error_description || ",
-    "Bitrix24 API error: ${response.status} - ${errorText}",
-    "Failed to persist OAuth state: ${error.message}",
-    "Job not found: ${jobId}",
-    "No valid Bitrix24 authentication configured. Please configure BITRIX24_WEBHOOK_URL or OAuth tokens.",
-    "SUPABASE_SERVICE_ROLE_KEY is not set",
-    "Token refresh failed"
-   ],
-   "params": [
-    {
-     "name": "RATE_PER_IP_MAX",
-     "value": "120"
-    },
-    {
-     "name": "CACHE_TTL_MS",
-     "value": "60"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "success",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "callback — um state capturado não pode ser reutilizado para trocar o code",
-    "de paginas seria um limite permanente — toda execucao releria as paginas",
-    "comeca onde o anterior parou, para o teto nao virar limite permanente.",
-    "que o negócio pode sobrescrever: cliente e produto ficam com a"
-   ],
-   "calc_fns": [
-    {
-     "name": "generateOAuthState",
-     "params": "supabase: any",
-     "body": "const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …"
-    }
-   ],
-   "temporal": [
-    ".lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());",
-    "const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;",
-    "if (isNaN(tsNum) || Date.now() - tsNum > 15 * 60 * 1000) return false;"
-   ],
-   "pagination": [
-    "1"
-   ],
-   "uses_service_role": true
-  },
-  "supabase/functions/bitrix24-sync/pagination.ts": {
-   "path": "supabase/functions/bitrix24-sync/pagination.ts",
-   "lines": 225,
-   "exports": [
-    "const BITRIX_MAX_PAGES",
-    "const BITRIX_PAGE_DELAY_MS",
-    "interface BitrixListPage",
-    "type BitrixStopReason",
-    "interface BitrixListResult",
-    "interface BitrixPaginationOptions",
-    "function fetchAllBitrixPages",
-    "function derivePullStatus",
-    "function resumeStartFromDetails"
-   ],
-   "params": [
-    {
-     "name": "BITRIX_MAX_PAGES",
-     "value": "40"
-    },
-    {
-     "name": "BITRIX_PAGE_DELAY_MS",
-     "value": "250"
-    }
-   ],
-   "rule_comments": [
-    "* A API devolve no maximo 50 registros por chamada, sinaliza a pagina seguinte",
-    "existe porque quem consome estas paginas grava negocio por negocio: o laco",
-    "negocio, e e isso que consome o tempo da invocacao. O teto limita quantos"
-   ],
-   "doc": "Paginacao das listas REST do Bitrix24 (crm.deal.list e afins). A API devolve no maximo 50 registros por chamada, sinaliza a pagina seguinte no campo `next` (deslocamento a reenviar em `start`) e informa no `total` quantos registros casam com o filtro. Sem o laco abaixo a importacao lia so a primeira …"
-  },
-  "supabase/functions/bitrix24-sync/schemas.test.ts": {
-   "path": "supabase/functions/bitrix24-sync/schemas.test.ts",
-   "lines": 76,
-   "is_test": true,
-   "tests": [
-    "push exige uuid e status da lista",
-    "history limita o teto de linhas e cai no default",
-    "save-mapping exige os tres campos e trima",
-    "delete-mapping aceita id ou o trio completo",
-    "webhook exige event e mantem campos extras",
-    "primeiroErro aponta o campo",
-    "statusForResult separa entrada invalida de falha de terceiro"
-   ]
-  },
-  "supabase/functions/bitrix24-sync/schemas.ts": {
-   "path": "supabase/functions/bitrix24-sync/schemas.ts",
-   "lines": 98,
-   "exports": [
-    "const uuidSchema",
-    "const STATUS_DE_JOB",
-    "const PushBodySchema",
-    "const PullQuerySchema",
-    "const HistoryQuerySchema",
-    "const SaveMappingBodySchema",
-    "const DeleteMappingBodySchema",
-    "const BitrixWebhookPayloadSchema",
-    "function primeiroErro",
-    "function statusForResult"
-   ],
-   "zod": [
-    {
-     "name": "uuidSchema",
-     "kind": "string",
-     "body": "",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "PushBodySchema",
-     "kind": "object",
-     "body": "{ jobId: uuidSchema, status: z.enum(STATUS_DE_JOB), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "PullQuerySchema",
-     "kind": "object",
-     "body": "{ categoryId: z.string().trim().min(1).max(64).optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "HistoryQuerySchema",
-     "kind": "object",
-     "body": "{ limit: z.coerce.number().int().min(1).max(200).default(20), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "SaveMappingBodySchema",
-     "kind": "object",
-     "body": "{ mapping_type: z.string().trim().min(1).max(64), source_key: z.string().trim().min(1).max(128), target_key: z.string().trim().min(1).max(128), priority: z.coerce.number().int().min(0).max(1000).default(0), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "DeleteMappingBodySchema",
-     "kind": "object",
-     "body": "{ id: z.string().trim().min(1).max(64).optional(), mapping_type: z.string().trim().min(1).max(64).optional(), source_key: z.string().trim().min(1).max(128).optional(), target_key: z.string().trim().min(1).max(128).optional(), }",
-     "refines": [
-      "Missing id or (mapping_type, source_key, target_key)"
-     ],
-     "chain": [
-      "refine"
-     ]
-    },
-    {
-     "name": "BitrixWebhookPayloadSchema",
-     "kind": "object",
-     "body": "{ event: z.string().trim().min(1).max(64), data: z.record(z.string(), z.any()).optional(), }",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "enums": [
-    {
-     "name": "STATUS_DE_JOB",
-     "values": "\"queue\", \"ready\", \"scheduled\", \"production\", \"finished\", \"cancelled\""
-    }
-   ]
   },
   "supabase/functions/calculate-inventory-intelligence/index.ts": {
    "path": "supabase/functions/calculate-inventory-intelligence/index.ts",
@@ -147381,7 +145687,7 @@
   },
   "supabase/functions/external-db-bridge/policy.ts": {
    "path": "supabase/functions/external-db-bridge/policy.ts",
-   "lines": 173,
+   "lines": 172,
    "exports": [
     "const ALLOWED_TABLES",
     "const WRITE_ACTIONS",
@@ -148989,7 +147295,7 @@
   },
   "supabase/functions/webhook-handler/index.ts": {
    "path": "supabase/functions/webhook-handler/index.ts",
-   "lines": 224,
+   "lines": 196,
    "exports": [
     "type WebhookDeps",
     "const handler"
@@ -148998,10 +147304,6 @@
     {
      "table": "webhook_logs",
      "op": "insert"
-    },
-    {
-     "table": "bitrix24_sync_history",
-     "op": "insert"
     }
    ],
    "env": [
@@ -149009,16 +147311,6 @@
     "SUPABASE_URL"
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "partial",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "logged_only",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "logged_only",
@@ -151250,6 +149542,11 @@
    "lines": 68,
    "uses_service_role": true
   },
+  "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql": {
+   "path": "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql",
+   "lines": 147,
+   "uses_service_role": true
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 244,
@@ -151775,10 +150072,86 @@
   }
  },
  "git": {
-  "sha": "bdd18223f62c24401928361438d765c45918ca58",
+  "sha": "25a10940d875905da2b456301bd0cdc8c5f2079a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "25a1094",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "chore(bitrix24): resgate da #1172 + corrige o link do CRM (/crm -> /kanban) (#1177)",
+    "files": [
+     ".any-baseline.json",
+     "src/components/dashboard/RecentJobsTable.tsx",
+     "src/components/integrations/Bitrix24SyncHistory.test.tsx",
+     "src/components/integrations/Bitrix24SyncHistory.tsx",
+     "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+     "src/components/integrations/Bitrix24SyncPanel.tsx",
+     "src/components/integrations/IntegrationHub.test.tsx",
+     "src/components/integrations/IntegrationHub.tsx",
+     "src/components/integrations/SyncSchedulePanel.test.tsx",
+     "src/components/integrations/SyncSchedulePanel.tsx",
+     "src/components/integrations/syncEndpoints.ts",
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/components/settings/SettingsBackupTab.tsx",
+     "src/components/settings/SettingsStatusTabs.test.tsx",
+     "src/components/settings/useSystemStatus.ts",
+     "src/features/admin/components/integrations/WebhookLogsPanel.test.tsx",
+     "src/features/admin/components/security/PermissionManager.tsx",
+     "src/features/admin/components/security/PermissionMatrix.tsx",
+     "src/features/admin/hooks/useBitrix24Sync.ts",
+     "src/features/admin/hooks/useWebhookLogs.test.ts",
+     "src/features/admin/index.ts",
+     "src/features/admin/services/integrationsService.ts",
+     "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
+     "src/features/auth/permissions.ts",
+     "src/features/jobs/hooks/useKanbanDragDrop.test.tsx",
+     "src/features/jobs/hooks/useKanbanDragDrop.ts",
+     "src/features/jobs/services/jobsService.ts",
+     "src/hooks/technical-sheets/productionParams.ts",
+     "src/i18n/locales/en-US.json",
+     "src/i18n/locales/es-ES.json",
+     "src/i18n/locales/pt-BR.json",
+     "src/integrations/supabase/types.ts",
+     "src/lib/circuitBreaker.ts",
+     "src/lib/navHierarchy.ts",
+     "src/lib/prefetchRoutes.ts",
+     "src/lib/routeLabels.ts",
+     "src/lib/simulation.ts",
+     "src/pages/Bitrix24ConfigPage.tsx",
+     "src/routes/AppRoutes.permissions.test.ts",
+     "src/routes/AppRoutes.tsx",
+     "src/test/bitrix24Pagination.test.ts",
+     "src/test/bitrix24ProviderConfigurado.test.ts",
+     "src/test/bitrix24SyncHistoryErro.test.tsx",
+     "src/test/bitrix24SyncWriteErrors.test.ts",
+     "src/test/loadStress.test.ts",
+     "src/test/rotasAdministrativas.test.ts",
+     "src/test/simulationAggregation.test.ts",
+     "src/test/syncAgendaSemBitrix24Migration.test.ts",
+     "src/test/syncCadastrosExecucao.test.ts",
+     "src/test/webhookFuzz.test.ts",
+     "src/test/webhookSimulation.test.ts",
+     "supabase/config.toml",
+     "supabase/functions/README.md",
+     "supabase/functions/REGISTRY.md",
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
+     "supabase/functions/_shared/bitrixWebhookAuth.ts",
+     "supabase/functions/_shared/contracts.ts",
+     "supabase/functions/_shared/publicRateGuard.test.ts",
+     "supabase/functions/_shared/validation.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/bitrix24-sync/pagination.ts",
+     "supabase/functions/bitrix24-sync/schemas.test.ts",
+     "supabase/functions/bitrix24-sync/schemas.ts",
+     "supabase/functions/external-db-bridge/policy.ts",
+     "supabase/functions/webhook-handler/index.test.ts",
+     "supabase/functions/webhook-handler/index.ts",
+     "supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql"
+    ]
+   },
    {
     "sha": "bdd1822",
     "date": "2026-12-24",
@@ -152356,27 +150729,24 @@
      "docs/auditorias/atualizacao-2026-12-14/itens.csv",
      "src/components/layout/MainLayout.tsx"
     ]
-   },
-   {
-    "sha": "5896c1e",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "src/components/layout/MainLayout.tsx",
-     "src/test/ordemDomCabecalho.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    17
+    16
    ],
    [
     "package-lock.json",
     4
+   ],
+   [
+    "src/components/dashboard/RecentJobsTable.tsx",
+    3
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    3
    ],
    [
     "docs/agentes/mapa-repo.md",
@@ -152399,11 +150769,19 @@
     3
    ],
    [
-    "src/components/layout/MainLayout.tsx",
-    3
+    "src/components/integrations/Bitrix24SyncHistory.tsx",
+    2
    ],
    [
-    "src/routes/AppRoutes.tsx",
+    "src/components/settings/useSystemStatus.ts",
+    2
+   ],
+   [
+    "src/features/admin/components/security/PermissionManager.tsx",
+    2
+   ],
+   [
+    "src/features/admin/components/security/PermissionMatrix.tsx",
     2
    ],
    [
@@ -152432,22 +150810,6 @@
    ],
    [
     "docs/plano-mestre-10-10.md",
-    2
-   ],
-   [
-    "inventario/estado/README.md",
-    2
-   ],
-   [
-    "src/pages/SystemMonitoringPage.tsx",
-    2
-   ],
-   [
-    "src/pages/TPMDashboard.tsx",
-    2
-   ],
-   [
-    "src/components/dashboard/RecentJobsTable.tsx",
     2
    ]
   ]

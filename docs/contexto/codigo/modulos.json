@@ -238,9 +238,7 @@
     "useUpdateJobStatus"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "error_logs",
@@ -492,9 +490,7 @@
     "useUpdateJobStatus"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "error_logs",
@@ -774,7 +770,6 @@
    "hooks_definidos": [],
    "edges": [
     "auto-promote-jobs",
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "excel-export",
@@ -972,7 +967,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence"
    ],
    "tabelas": [
@@ -1077,7 +1071,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "ml-predictions"
    ],
    "tabelas": [
@@ -1354,29 +1347,25 @@
   },
   {
    "modulo": "components/integrations",
-   "arquivos": 7,
-   "testes": 4,
-   "linhas": 1570,
+   "arquivos": 5,
+   "testes": 2,
+   "linhas": 870,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 6,
+   "componentes": 4,
    "hooks_locais": [
     "useAuth",
-    "useBitrix24Sync",
     "useErpApiKeys",
     "useRBAC",
-    "useRipple",
-    "useToast"
+    "useRipple"
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "webhook-dispatch"
    ],
    "tabelas": [
     "erp_api_keys",
-    "error_logs",
     "role_permissions",
     "sync_agendamentos",
     "webhook_deliveries",
@@ -1390,8 +1379,6 @@
    "buckets": [],
    "canais_realtime": [],
    "env": [
-    "DEV",
-    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -1402,7 +1389,6 @@
    ],
    "diretos": {
     "edges": [
-     "bitrix24-sync",
      "webhook-dispatch"
     ],
     "tabelas": [
@@ -1427,7 +1413,6 @@
    ],
    "pacotes_externos": [
     "@tanstack/react-query",
-    "date-fns",
     "lucide-react",
     "react-router-dom",
     "sonner"
@@ -1567,7 +1552,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "excel-export",
     "pdf-generator"
    ],
@@ -1707,7 +1691,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence"
    ],
    "tabelas": [
@@ -1929,7 +1912,7 @@
    "modulo": "components/layout",
    "arquivos": 12,
    "testes": 5,
-   "linhas": 2428,
+   "linhas": 2427,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2003,7 +1986,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -2180,9 +2162,7 @@
     "useUpdateJobStatus"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "error_logs",
@@ -2280,7 +2260,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "excel-export",
     "ml-predictions",
     "pdf-generator"
@@ -2518,7 +2497,6 @@
     "useCommandEntities"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout"
    ],
@@ -2742,7 +2720,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "image-optimizer"
    ],
    "tabelas": [
@@ -2841,7 +2818,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "create-operator",
     "update-operator"
    ],
@@ -2954,9 +2930,7 @@
     "useUpdateJobStatus"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "business_config",
@@ -3331,7 +3305,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "excel-export",
     "pdf-generator"
    ],
@@ -3420,7 +3393,7 @@
    "modulo": "components/settings",
    "arquivos": 24,
    "testes": 9,
-   "linhas": 4630,
+   "linhas": 4594,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3430,7 +3403,6 @@
     "useArchivedJobs",
     "useAuth",
     "useAutoTheme",
-    "useBitrixStatus",
     "useBlockIP",
     "useBlockedIPs",
     "useBlockedIPsHistory",
@@ -3480,14 +3452,12 @@
     "useUserPreferences"
    ],
    "hooks_definidos": [
-    "useBitrixStatus",
     "useLastBackup",
     "useSystemHealth"
    ],
    "edges": [
     "admin-reset-mfa",
     "approve-password-reset",
-    "bitrix24-sync",
     "create-operator",
     "health-check",
     "security-alert",
@@ -3497,7 +3467,6 @@
    "tabelas": [
     "archived_jobs",
     "backup_logs",
-    "bitrix24_oauth_tokens",
     "blocked_ips",
     "business_config",
     "error_logs",
@@ -3550,7 +3519,6 @@
     ],
     "tabelas": [
      "backup_logs",
-     "bitrix24_oauth_tokens",
      "ip_allowlist",
      "login_audit",
      "password_reset_requests",
@@ -3632,7 +3600,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "image-optimizer",
     "send-push-notification"
    ],
@@ -3802,9 +3769,7 @@
     "useVoiceFeedback"
    ],
    "hooks_definidos": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "error_logs",
@@ -3917,7 +3882,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "image-optimizer",
     "security-alert"
    ],
@@ -4367,9 +4331,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 75,
+   "arquivos": 73,
    "testes": 41,
-   "linhas": 11437,
+   "linhas": 11188,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4440,7 +4404,6 @@
     "useSystemMetrics",
     "useSystemStatusSummary",
     "useTechniques",
-    "useToast",
     "useToggleCountryRule",
     "useUnblockIP",
     "useUpdateGeoSettings",
@@ -4457,7 +4420,6 @@
     "useAuditTrail",
     "useEntityAuditTrail",
     "useBIExport",
-    "useBitrix24Sync",
     "useBusinessConfig",
     "useCronHealth",
     "useCronHealthHistory",
@@ -4501,7 +4463,6 @@
     "useWebhookLogs"
    ],
    "edges": [
-    "bitrix24-sync",
     "excel-export",
     "security-alert",
     "send-push-notification"
@@ -4514,8 +4475,6 @@
     "archived_jobs",
     "audit_log",
     "backup_logs",
-    "bitrix24_field_mappings",
-    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -4582,15 +4541,12 @@
    ],
    "diretos": {
     "edges": [
-     "bitrix24-sync",
      "excel-export",
      "security-alert"
     ],
     "tabelas": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "cron_health_history",
@@ -4677,13 +4633,13 @@
   },
   {
    "modulo": "features/analytics",
-   "arquivos": 79,
+   "arquivos": 78,
    "testes": 28,
-   "linhas": 13959,
+   "linhas": 13894,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 59,
+   "componentes": 58,
    "hooks_locais": [
     "useABCActivityMutations",
     "useABCCalculations",
@@ -4780,7 +4736,6 @@
     "useSPCParameters"
    ],
    "edges": [
-    "bitrix24-sync",
     "ml-predictions",
     "pdf-generator"
    ],
@@ -4932,7 +4887,7 @@
    "modulo": "features/auth",
    "arquivos": 13,
    "testes": 8,
-   "linhas": 2078,
+   "linhas": 2073,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5200,7 +5155,7 @@
    "modulo": "features/jobs",
    "arquivos": 40,
    "testes": 26,
-   "linhas": 4243,
+   "linhas": 4229,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5290,7 +5245,6 @@
    ],
    "edges": [
     "auto-promote-jobs",
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "pdf-generator"
    ],
@@ -5339,7 +5293,6 @@
    "diretos": {
     "edges": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "pdf-generator"
     ],
     "tabelas": [
@@ -5749,7 +5702,6 @@
     "useWebPushNotifications"
    ],
    "edges": [
-    "bitrix24-sync",
     "check-login-lockout",
     "daily-maintenance-summary",
     "ml-predictions",
@@ -5915,7 +5867,6 @@
     "useSoundFeedback"
    ],
    "edges": [
-    "bitrix24-sync",
     "image-optimizer"
    ],
    "tabelas": [
@@ -6078,9 +6029,7 @@
     "usePerformanceMetrics",
     "useProductionLosses"
    ],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "tabelas": [
     "archived_jobs",
     "business_config",
@@ -6400,7 +6349,6 @@
     "useVirtualRows"
    ],
    "edges": [
-    "bitrix24-sync",
     "calculate-rankings",
     "new-device-alert",
     "send-push-notification"
@@ -7013,7 +6961,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 7084,
+   "linhas": 6970,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7088,7 +7036,7 @@
    "modulo": "lib",
    "arquivos": 71,
    "testes": 41,
-   "linhas": 7776,
+   "linhas": 7766,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7115,7 +7063,6 @@
     "useStoredFileUrl"
    ],
    "edges": [
-    "bitrix24-sync",
     "image-optimizer",
     "query-telemetry",
     "webhook-handler"
@@ -7421,9 +7368,9 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 57,
+   "arquivos": 56,
    "testes": 41,
-   "linhas": 21243,
+   "linhas": 21024,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -7489,7 +7436,6 @@
     "Calendário Mensal",
     "Pendências",
     "Audit Trail",
-    "Bitrix24",
     "Design System",
     "Master API Hub",
     "Monitoramento",
@@ -7521,7 +7467,6 @@
     "/executive",
     "/gamification",
     "/install",
-    "/integrations/bitrix24",
     "/inventory",
     "/kanban",
     "/kiosk",
@@ -7557,7 +7502,7 @@
     "/track"
    ],
    "rotas_http": [],
-   "componentes": 57,
+   "componentes": 56,
    "hooks_locais": [
     "useABCActivityMutations",
     "useABCCalculations",
@@ -7584,8 +7529,6 @@
     "useBIExport",
     "useBackNavigation",
     "useBackupFreshness",
-    "useBitrix24Sync",
-    "useBitrixStatus",
     "useBlockIP",
     "useBlockedIPs",
     "useBlockedIPsHistory",
@@ -7877,7 +7820,6 @@
     "admin-reset-mfa",
     "approve-password-reset",
     "auto-promote-jobs",
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "check-login-lockout",
@@ -7908,7 +7850,6 @@
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
     "backup_logs",
-    "bitrix24_oauth_tokens",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -8094,7 +8035,6 @@
    ],
    "diretos": {
     "edges": [
-     "bitrix24-sync",
      "erp-api",
      "technical-assistant"
     ],
@@ -8297,7 +8237,6 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "new-device-alert",
@@ -8393,7 +8332,7 @@
    "modulo": "routes",
    "arquivos": 2,
    "testes": 2,
-   "linhas": 401,
+   "linhas": 399,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8507,7 +8446,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 127,
+   "testes": 124,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

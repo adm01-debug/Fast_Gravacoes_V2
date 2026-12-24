@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bdd18223f62c24401928361438d765c45918ca58` (2026-12-24T16:04:27Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `25a10940d875905da2b456301bd0cdc8c5f2079a` (2026-12-24T17:41:43Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1875), SQL (460), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1858), SQL (461), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2680 |
-| arquivos_codigo | 1961 |
-| linhas_codigo | 303074 |
-| rotas | 58 |
+| arquivos_total | 2664 |
+| arquivos_codigo | 1944 |
+| linhas_codigo | 298450 |
+| rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
-| itens_menu | 76 |
+| itens_menu | 75 |
 | modulos | 80 |
-| componentes | 698 |
-| hooks | 258 |
-| edge_functions | 38 |
+| componentes | 694 |
+| hooks | 257 |
+| edge_functions | 37 |
 | tabelas | 146 |
-| migrations | 453 |
+| migrations | 454 |
 | cron_jobs | 15 |
-| testes | 700 |
+| testes | 693 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
 
 ## Onde ficam as coisas
-- telas: src/pages (56)
-- componentes: src/components (447), src/features (177), src/pages (57)
-- hooks: src/features (142), src/hooks (88), src/components (14)
+- telas: src/pages (55)
+- componentes: src/components (445), src/features (176), src/pages (56)
+- hooks: src/features (141), src/hooks (88), src/components (14)
 - servicos_logica: src/lib (75), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (653), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (646), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -71,49 +71,49 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | components/abc | 0 | 0 | 8 | 13 | 0 | 8 |
 | components/accessibility | 0 | 0 | 5 | 5 | 0 | 0 |
-| components/alerts | 0 | 0 | 5 | 12 | 1 | 6 |
+| components/alerts | 0 | 0 | 5 | 12 | 0 | 6 |
 | components/auth | 0 | 0 | 6 | 7 | 0 | 3 |
-| components/calendar | 0 | 0 | 18 | 22 | 1 | 10 |
-| components/dashboard | 0 | 0 | 33 | 104 | 8 | 70 |
-| components/design-system | 0 | 0 | 71 | 38 | 2 | 17 |
-| components/digital-twin | 0 | 0 | 5 | 24 | 2 | 26 |
+| components/calendar | 0 | 0 | 18 | 22 | 0 | 10 |
+| components/dashboard | 0 | 0 | 33 | 104 | 7 | 70 |
+| components/design-system | 0 | 0 | 71 | 38 | 1 | 17 |
+| components/digital-twin | 0 | 0 | 5 | 24 | 1 | 26 |
 | components/documents | 0 | 0 | 6 | 12 | 0 | 12 |
 | components/error | 0 | 0 | 5 | 1 | 0 | 1 |
-| components/integrations | 0 | 0 | 7 | 6 | 2 | 6 |
-| components/jobs | 0 | 0 | 13 | 60 | 3 | 38 |
-| components/kanban | 0 | 0 | 6 | 25 | 2 | 16 |
+| components/integrations | 0 | 0 | 5 | 4 | 1 | 5 |
+| components/jobs | 0 | 0 | 13 | 60 | 2 | 38 |
+| components/kanban | 0 | 0 | 6 | 25 | 1 | 16 |
 | components/knowledge | 0 | 0 | 24 | 25 | 1 | 20 |
-| components/layout | 0 | 0 | 12 | 65 | 3 | 28 |
+| components/layout | 0 | 0 | 12 | 65 | 2 | 28 |
 | components/loading | 0 | 0 | 5 | 0 | 0 | 0 |
-| components/machines | 0 | 0 | 14 | 29 | 4 | 26 |
+| components/machines | 0 | 0 | 14 | 29 | 3 | 26 |
 | components/ml | 0 | 0 | 5 | 9 | 1 | 5 |
-| components/navigation | 0 | 0 | 21 | 41 | 3 | 21 |
+| components/navigation | 0 | 0 | 21 | 41 | 2 | 21 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 6 |
-| components/operator | 0 | 0 | 9 | 12 | 2 | 12 |
-| components/operators | 0 | 0 | 29 | 23 | 3 | 20 |
-| components/planning | 0 | 0 | 7 | 23 | 1 | 14 |
+| components/operator | 0 | 0 | 9 | 12 | 1 | 12 |
+| components/operators | 0 | 0 | 29 | 23 | 2 | 20 |
+| components/planning | 0 | 0 | 7 | 23 | 0 | 14 |
 | components/qrcode | 0 | 0 | 12 | 13 | 0 | 9 |
-| components/settings | 0 | 0 | 24 | 52 | 8 | 25 |
-| components/shift | 0 | 0 | 10 | 25 | 3 | 18 |
-| components/technical-assistant | 0 | 0 | 12 | 20 | 1 | 23 |
-| components/traceability | 0 | 0 | 13 | 25 | 3 | 12 |
+| components/settings | 0 | 0 | 24 | 51 | 7 | 24 |
+| components/shift | 0 | 0 | 10 | 25 | 2 | 18 |
+| components/technical-assistant | 0 | 0 | 12 | 20 | 0 | 23 |
+| components/traceability | 0 | 0 | 13 | 25 | 2 | 12 |
 | components/ui | 0 | 0 | 53 | 6 | 0 | 1 |
 | contexts | 0 | 0 | 12 | 34 | 1 | 12 |
-| features/admin | 0 | 0 | 75 | 75 | 4 | 51 |
-| features/analytics | 0 | 0 | 79 | 74 | 3 | 43 |
+| features/admin | 0 | 0 | 73 | 74 | 3 | 49 |
+| features/analytics | 0 | 0 | 78 | 74 | 2 | 43 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 14 | 20 | 1 | 10 |
-| features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
+| features/jobs | 0 | 0 | 40 | 44 | 3 | 21 |
 | features/maintenance | 0 | 0 | 63 | 41 | 5 | 37 |
-| features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
-| features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
-| features/production | 0 | 0 | 30 | 34 | 1 | 26 |
-| hooks | 0 | 0 | 70 | 85 | 4 | 46 |
+| features/notifications | 0 | 0 | 31 | 48 | 6 | 25 |
+| features/packaging | 0 | 0 | 41 | 28 | 1 | 20 |
+| features/production | 0 | 0 | 30 | 34 | 0 | 26 |
+| hooks | 0 | 0 | 70 | 85 | 3 | 46 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 11 | 4 | 0 | 12 |
-| lib | 0 | 0 | 71 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 312 | 23 | 132 |
+| lib | 0 | 0 | 71 | 14 | 3 | 23 |
+| pages | 71 | 55 | 56 | 310 | 22 | 131 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -139,7 +139,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/executive` [tela] → src/pages/ExecutiveDashboard.tsx (protegida)
 - `/gamification` [tela] → src/pages/GamificationPage.tsx (protegida)
 - `/install` [tela] → src/pages/InstallAppPage.tsx
-- `/integrations/bitrix24` [tela] → src/pages/Bitrix24ConfigPage.tsx (protegida)
 - `/inventory` [tela] → src/pages/InventoryPage.tsx (protegida)
 - `/kanban` [tela] → src/pages/KanbanBoard.tsx (protegida)
 - `/kiosk` [tela] → src/pages/KioskPage.tsx (protegida)
@@ -187,7 +186,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `auth-hooks-password-verification` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `auto-promote-jobs` — tabelas: business_config, jobs, push_notifications, techniques, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
 - `backup-scheduler` — tabelas: backup_logs, backups; chamada por 0 arquivo(s) do front, por SQL/cron
-- `bitrix24-sync` (verify_jwt=false) — tabelas: bitrix24_field_mappings, bitrix24_oauth_states, bitrix24_oauth_tokens, bitrix24_sync_history, jobs; chamada por 5 arquivo(s) do front
 - `calculate-inventory-intelligence` — tabelas: inventory_items, inventory_movements; chamada por 1 arquivo(s) do front, por SQL/cron
 - `calculate-rankings` — tabelas: jobs, operator_achievements, operator_machines, operator_rankings, push_notifications; chamada por 1 arquivo(s) do front, por SQL/cron
 - `check-login-lockout` — tabelas: blocked_ips, geo_blocking_rules, geo_blocking_settings, ip_allowlist, login_audit, login_lockouts, security_events; chamada por 1 arquivo(s) do front
@@ -219,7 +217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `update-operator` — tabelas: profiles, user_roles; chamada por 1 arquivo(s) do front
 - `validate-login-ip` — tabelas: ip_allowlist, login_audit; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `webhook-dispatch` — tabelas: webhook_deliveries, webhook_endpoints; chamada por 1 arquivo(s) do front
-- `webhook-handler` — tabelas: bitrix24_sync_history, webhook_logs; chamada por 1 arquivo(s) do front
+- `webhook-handler` — tabelas: webhook_logs; chamada por 1 arquivo(s) do front
 
 ## Cron jobs (pg_cron / vercel)
 - `archive-finished-jobs-daily` 7 4 * * * (20261128130000_f038_arquivar_os_concluida.sql)
@@ -241,18 +239,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Integrações externas
 - SDKs: Resend, Sentry, Supabase, i18next, react-query, zod
 - hosts mais citados: api.resend.com, ai.gateway.lovable.dev, api.ipify.org, api.pwnedpasswords.com, api.supabase.com, exemplo.com, fast-gravacoes-v2.vercel.app, ipapi.co, ipwho.is, local.invalid, production-photos.invalid, storage.invalid
-- webhooks recebidos: auth-hooks-password-verification, bitrix24-sync, csp-report
-- env de integração (só nomes): AUTH_HOOK_SECRET, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, SUPABASE_ACCESS_TOKEN, VITE_ALERT_WEBHOOK_URL, VITE_SENTRY_DSN, WEBHOOK_API_KEY
+- webhooks recebidos: auth-hooks-password-verification, csp-report
+- env de integração (só nomes): AUTH_HOOK_SECRET, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, SUPABASE_ACCESS_TOKEN, VITE_ALERT_WEBHOOK_URL, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
 - papéis no código: coordinator (29), manager (13), admin (10), operator (8), user (7), assistant (5), system (2), owner (1), spectator (1), string (1)
 - enums de papel: app_role: coordinator|operator|manager|admin
-- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 51 · públicas: /*, /auth, /install, /reset-password, /track
+- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 50 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 0
-- rotas_nao_interpretadas: 1 — ex.: src/routes/AppRoutes.tsx: 1 de 59 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}
+- rotas_nao_interpretadas: 1 — ex.: src/routes/AppRoutes.tsx: 1 de 58 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}
 - componentes_ambiguos: 0
 - menu_sem_destino: 3 — ex.: Estoque indisponível -> aviso-estoque, Novo Job -> new-job, Ordens e máquinas indisponíveis -> aviso-producao
 - edges_orfas: 1 — ex.: validate-login-ip
@@ -270,8 +268,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13053 nós · 47093 arestas · 651 comunidades · grafo do commit `bdd18223`
-- comunidades maiores: Card (354), vitest (288), react (219), Badge (213), Label (198), @tanstack/react-query (195), cn (169), ResponsiveContainer (164), ScrollArea (162), public (159), WeeklyCalendar.tsx (145), lucide-react (142)
+- 12912 nós · 46644 arestas · 651 comunidades · grafo do commit `25a10940`
+- comunidades maiores: Card (323), Button (244), vitest (219), Label (213), cn (203), @tanstack/react-query (201), ScrollArea (195), public (170), lucide-react (162), ref_path (151), production/index.ts (142), Input (139)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), useAuth() (src/features/auth/hooks/useAuth.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -282,15 +280,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (13)
 - package-lock.json (12)
 - src/components/layout/MainLayout.tsx (11)
+- src/integrations/supabase/types.ts (11)
 - src/pages/NewJobPage.tsx (11)
-- src/integrations/supabase/types.ts (10)
+- supabase/functions/REGISTRY.md (10)
 - supabase/functions/send-push-notification/index.ts (10)
 - src/components/settings/UserManagement.tsx (9)
 - src/components/technical-assistant/ChatArea.tsx (9)
-- supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
+- supabase/config.toml (8)
 - tests/e2e/jobs.spec.ts (8)
-- .github/workflows/ci.yml (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -403,6 +401,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-24 `25a1094` chore(bitrix24): resgate da #1172 + corrige o link do CRM (/crm -> /kanban) (#1177)
 - 2026-12-24 `bdd1822` fix(nav): corta loop de voltar A<->B no historico de navegacao (A.18.127) (#1101)
 - 2026-12-24 `b360486` docs: corrige contagens, workflows e referencias desatualizadas do a24 (#1184)
 - 2026-12-24 `ca31823` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#1012)
@@ -417,7 +416,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `a6a0301` fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)
 - 2026-12-22 `ef61d15` feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)
 - 2026-12-22 `d3e4ca7` fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)
-- 2026-12-22 `4a29bff` fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
