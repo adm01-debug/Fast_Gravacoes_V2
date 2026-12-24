@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "60b691cb2b19dd9ffafed18835417c80ad4e1035",
+  "commit": "73c9d60e66715ebbf3129ac3abd4de1da5a8aa49",
   "branch": "main",
-  "data_commit": "2026-12-24T05:12:22Z",
+  "data_commit": "2026-12-24T08:17:11Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "73c9d60",
+    "data": "2026-12-24",
+    "assunto": "docs: corrige as contagens e caminhos desatualizados do bloco A.24 (#1200)"
+   },
    {
     "sha": "60b691c",
     "data": "2026-12-24",
@@ -126,15 +131,10 @@
     "sha": "613324b",
     "data": "2026-12-21",
     "assunto": "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)"
-   },
-   {
-    "sha": "cf2ba81",
-    "data": "2026-12-18",
-    "assunto": "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 430,
+  "arquivos_mudados_7d": 436,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -251,10 +251,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 8
-   },
-   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
    },
@@ -296,6 +292,10 @@
    },
    {
     "arquivo": "src/pages/MachinesPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/OperatorView.tsx",
     "mudancas": 7
    }
   ],
