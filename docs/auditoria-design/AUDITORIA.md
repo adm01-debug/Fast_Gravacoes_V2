@@ -25,7 +25,7 @@ FAST GRAVAÇÕES é um sistema de gestão de produção (MES) para uma gráfica 
 | Layout / containers | 5 | 10 larguras de `max-w-*` distintas nos containers de página, sem padrão único |
 | Movimento | 5 | durações de 200/300/500/700/1000ms convivendo (meta: 150–250ms); só 19 arquivos referenciam `prefers-reduced-motion` |
 | Fontes | 6 | `Inter` (7 pesos) é carregada no `index.html` mas **não está declarada** em `tailwind.config.ts` (só `Outfit` e `JetBrains Mono`) — peso morto carregado sem necessidade aparente |
-| Espaços vazios / quebras | 3 | 125 defeitos vistos em captura e conferidos por segundo revisor nas 51 telas internas e 2 públicas; o quadro comum (menu e topo) tem 3 quebras presentes em todas as telas internas |
+| Espaços vazios / quebras | 3 | 126 defeitos vistos em captura e conferidos por segundo revisor nas 51 telas internas e 2 públicas; o quadro comum (menu e topo) tem 3 quebras presentes em todas as telas internas |
 
 ## Rodada visual (2026-12-24)
 
