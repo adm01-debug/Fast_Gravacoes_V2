@@ -186,13 +186,14 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
 
-      - name: Run unit tests with coverage
+      # Quem reprova por cobertura baixa é o vitest: `coverage.thresholds` em
+      # vitest.config.ts faz `vitest run --coverage` sair com código != 0. O
+      # passo "Enforce coverage thresholds" que vinha logo abaixo eram dois
+      # `echo`: anunciava imposição e não impunha nada — ficaria verde até com
+      # o bloco `thresholds` apagado do config. Removido, e o nome deste passo
+      # passa a dizer quem impõe, que é o único aqui capaz de reprovar.
+      - name: Run unit tests with coverage (o vitest impõe os thresholds)
         run: npm run test:coverage -- --reporter=verbose --reporter=json --outputFile=test-results.json
-
-      - name: Enforce coverage thresholds
-        run: |
-          echo "Coverage thresholds enforced: lines≥34%, functions≥27%, branches≥26%, statements≥32% (vitest.config.ts)"
-          echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
         if: always()
@@ -624,7 +625,7 @@ jobs:
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
-      db_down: ${{ steps.banco.outputs.db_down }}
+      db_down: ${{ steps.rls.outputs.db_down }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -658,6 +659,7 @@ jobs:
           fi
 
       - name: Run RLS regression check
+        id: rls
         if: steps.rls-prereq.outputs.enabled == 'true'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -667,23 +669,22 @@ jobs:
           # Alimenta public.rls_test_results, lida pelo painel de testes de RLS.
           # Sem o secret o gate continua valido, so nao grava o veredito.
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
+        # Sem `| tee`: o step não declara `shell:` e o padrão do runner é
+        # `bash -e {0}`, sem pipefail — o status do pipe era o do `tee` (0), ou
+        # seja, o gate passava mesmo com o script vermelho. Agora vale o status
+        # do node. `RLS_DB_DOWN_OUTPUT` é o canal por onde o script declara
+        # "banco fora do ar" (`db_down=true`), que vira output deste step.
+        run: RLS_DB_DOWN_OUTPUT="$GITHUB_OUTPUT" node scripts/rls-regression.mjs
 
-      # O job de resumo roda em outro workspace, então o arquivo acima nunca
-      # chega lá: a exceção de "banco fora do ar" do `quality-gate` era código
-      # morto (`-f rls-regression.out` no resumo) e toda PR caía com o Supabase
-      # em 5xx. A classificação acontece aqui, onde o arquivo existe, e viaja
-      # como output do job.
-      - name: Classify failure source
-        id: banco
-        if: always() && steps.rls-prereq.outputs.enabled == 'true'
+      # "Banco fora do ar" é decidido pelo próprio script (ele é quem vê o
+      # status HTTP) e sai como output estruturado do step acima. A
+      # classificação anterior era `grep` de substring na saída: qualquer linha
+      # que contivesse "fetch failed" — inclusive a mensagem de um erro de
+      # policy — virava perdão do gate.
+      - name: Report unavailable database
+        if: always() && steps.rls.outputs.db_down == 'true'
         run: |
-          if [ -f rls-regression.out ] && grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
-            echo "db_down=true" >> "$GITHUB_OUTPUT"
-            echo "## ⚠️ RLS Regression não rodou: banco indisponível (5xx)" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "db_down=false" >> "$GITHUB_OUTPUT"
-          fi
+          echo "## ⚠️ RLS Regression não rodou: banco indisponível (5xx)" >> "$GITHUB_STEP_SUMMARY"
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed
@@ -737,12 +738,19 @@ jobs:
             fi
             if [ "$status" = "success" ]; then
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
-            elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
-              # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
-              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
+            elif [ "$status" = "skipped" ]; then
+              # `skipped` é o job cujo `if:` não se aplica a esta run (o RLS
+              # fora de PR/main, por exemplo): nada deixou de ser verificado por
+              # acidente, então não reprova.
+              echo "⏭️ $gate: skipped (condição do job não se aplica a esta run)" >> $GITHUB_STEP_SUMMARY
             else
+              # `cancelled` e `abandoned` (o resultado que o GitHub dá ao job
+              # que nunca chegou a iniciar numa run cancelada por concorrência)
+              # passam a reprovar. O texto antigo — "a run nova é quem decide" —
+              # descreve a run nova, mas o efeito era deixar ESTE SHA com o
+              # check obrigatório verde sem nada ter rodado: em 2c2c629d o
+              # portão fechou `success` com os 15 jobs `cancelled`. Cancelado é
+              # NÃO VERIFICADO, e não verificado não é aprovado.
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
             fi

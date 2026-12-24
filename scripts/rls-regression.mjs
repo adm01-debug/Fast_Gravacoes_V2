@@ -48,7 +48,7 @@
  * linha em produção, o que o gate evita por design.
  */
 import { createClient } from '@supabase/supabase-js';
-import { realpathSync } from 'node:fs';
+import { appendFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 // Conta admin mais antiga do banco canônico (uoujzvpecohinketylud), obtida
@@ -148,6 +148,35 @@ function describe(error) {
   return error?.status ? `corpo de erro vazio (status ${error.status})` : 'sem usuário retornado';
 }
 
+// Status que significam "o Supabase não respondeu" — 502/503/504 do projeto e
+// 520-524/530 da borda Cloudflare à frente dele —, nunca "a RLS mudou".
+const STATUS_BANCO_FORA = new Set([502, 503, 504, 520, 521, 522, 523, 524, 530]);
+
+export function bancoIndisponivel(error) {
+  if (!error) return false;
+  if (STATUS_BANCO_FORA.has(Number(error.status))) return true;
+  if (error.name === 'AuthRetryableFetchError') return true;
+  return /fetch failed|ECONNREFUSED|ENOTFOUND|ETIMEDOUT/.test(String(error.message ?? ''));
+}
+
+// O `quality-gate` perdoa a falha deste gate quando o banco está fora do ar,
+// mas quem sabe disso é este script: ele é o único que vê o status HTTP. Até
+// aqui o workflow adivinhava por `grep` de substring na saída — qualquer linha
+// contendo "fetch failed" virava perdão. Agora o veredito sai por um canal
+// explícito: o CI aponta RLS_DB_DOWN_OUTPUT para o $GITHUB_OUTPUT do step, e
+// `db_down=true` vira output do job. Sem a variável (uso local, testes) nada é
+// escrito.
+function sinalizarBancoIndisponivel(error) {
+  if (!bancoIndisponivel(error)) return;
+  console.error('# RLS regression: Supabase indisponível (5xx/erro de rede) — a RLS não chegou a ser verificada.');
+  const canal = process.env.RLS_DB_DOWN_OUTPUT;
+  if (canal) appendFileSync(canal, 'db_down=true\n');
+}
+
+// Último erro de login visto por signInWithRetry(): a função devolve `null`
+// para o chamador (contrato testado), então o motivo viaja por aqui.
+let ultimoErroDeLogin = null;
+
 // 6 tentativas com backoff exponencial (5s,10s,20s,40s,60s) absorvem a
 // janela fria do Auth do Supabase: medido direto contra producao, as 3
 // primeiras chamadas de um periodo frio levam 43s/59s/46s e devolvem
@@ -170,6 +199,7 @@ export async function signInWithRetry(signIn, { attempts = 6, delayMs = (n) => M
     }
   }
   console.error(`\n# RLS regression: login do operador E2E falhou após ${attempts} tentativas: ${describe(last)}`);
+  ultimoErroDeLogin = last;
   return null;
 }
 
@@ -221,6 +251,7 @@ async function main() {
   }));
 
   if (!authData) {
+    sinalizarBancoIndisponivel(ultimoErroDeLogin);
     process.exit(1);
   }
 
@@ -307,6 +338,7 @@ async function main() {
   }
 
   if (insertError.code !== '42501') {
+    sinalizarBancoIndisponivel(insertError);
     console.error(`\n# RLS regression: inconclusivo — esperava rejeição por RLS (42501), recebi "${insertError.code}": ${insertError.message}`);
     console.error('# 23503 (FK violation) não se aplica aqui: user_id não tem FK — códigos diferentes de 42501 indicam outra falha (policy removida, schema cache, rede).');
     process.exit(1);
@@ -336,6 +368,7 @@ const isDirect = (() => {
 })();
 if (isDirect) {
   main().catch((err) => {
+    sinalizarBancoIndisponivel(err);
     console.error('\n# RLS regression: erro inesperado', err);
     process.exit(1);
   });

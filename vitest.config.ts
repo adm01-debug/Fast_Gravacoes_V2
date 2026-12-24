@@ -75,13 +75,15 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
       thresholds: {
-        // Ratchet travado ~1pt abaixo do medido em 01/10/2026
-        // (35.4 lines / 33.5 stmts / 28.7 funcs / 27.2 branches).
-        // Só subir, nunca descer.
-        lines: 34,
-        functions: 27,
-        branches: 26,
-        statements: 32,
+        // Ratchet travado ~1pt abaixo do medido em 24/12/2026, com a suíte
+        // inteira (`vitest run --coverage`): 59.51 lines / 56.22 stmts /
+        // 48.76 funcs / 48.93 branches. O ratchet anterior era de 01/10/2026
+        // e estava ~25pt abaixo do real — um quarto da cobertura podia sumir
+        // sem o portão piscar. Só subir, nunca descer.
+        lines: 58,
+        functions: 47,
+        branches: 47,
+        statements: 55,
       },
       exclude: [
         '**/node_modules/**',
