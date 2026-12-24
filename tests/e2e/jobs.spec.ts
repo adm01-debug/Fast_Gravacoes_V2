@@ -15,23 +15,35 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('quick job drawer opens and closes', async ({ page }) => {
-    await page.goto('/calendar');
+    // A.22b.25: este teste ia para `/calendar` (rota inexistente — só
+    // /calendar/daily|weekly|monthly existem), então o 404 renderizava, os dois
+    // `if (isVisible())` pulavam em silêncio e o teste passava sem abrir nada.
+    // Agora a rota é a real e a ausência do botão é falha, não skip.
+    await page.goto('/calendar/daily');
 
-    // Look for FAB or new job button
-    const addBtn = page.locator('button').filter({ hasText: /novo job|add job|\+/i }).first();
-    if (await addBtn.isVisible()) {
-      await addBtn.click();
-      // Drawer or dialog should open
-      await expect(page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first()).toBeVisible({ timeout: 5_000 });
+    const addBtn = page
+      .locator('button')
+      .filter({ hasText: /novo job|add job|nova gravação/i })
+      .first();
+    await expect(addBtn).toBeVisible({ timeout: 10_000 });
+    await addBtn.click();
 
-      // Close it
-      const closeBtn = page.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
-      if (await closeBtn.isVisible()) {
-        await closeBtn.click();
-      } else {
-        await page.keyboard.press('Escape');
-      }
+    // O drawer/diálogo tem de abrir de fato.
+    await expect(
+      page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first(),
+    ).toBeVisible({ timeout: 5_000 });
+
+    // Fechar é obrigatório: botão de cancelar/fechar, ou Escape como fallback.
+    const closeBtn = page.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
+    if (await closeBtn.isVisible().catch(() => false)) {
+      await closeBtn.click();
+    } else {
+      await page.keyboard.press('Escape');
     }
+    // Confirma que realmente fechou — antes não havia verificação nenhuma.
+    await expect(
+      page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first(),
+    ).toBeHidden({ timeout: 5_000 });
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {

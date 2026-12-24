@@ -50,12 +50,10 @@ test.describe('Dashboard de KPIs', () => {
     await expect(periodButton).toBeVisible({ timeout: 10_000 });
 
     await periodButton.click();
-    // A UI tem de responder ao clique: o menu de opções abre (role=menu/listbox)
-    // ou o próprio botão muda de rótulo. Hoje a asserção falha se nada acontecer.
-    const menu = page.locator('[role="menu"], [role="listbox"]').first();
-    const rotuloMudou = page
-      .locator('button')
-      .filter({ hasText: /per[íi]odo|hoje|7 dias|30 dias|semana|m[êe]s/i });
-    await expect(menu.or(rotuloMudou.first())).toBeVisible({ timeout: 5_000 });
+    // KPIDashboard.tsx:249-252 — o clique abre o DropdownMenu com as opções reais.
+    // Antes o teste só esperava 500 ms e dava uma asserção sem `await`.
+    await expect(
+      page.getByRole('menuitem', { name: /últimos 7 dias/i }),
+    ).toBeVisible({ timeout: 5_000 });
   });
 });
