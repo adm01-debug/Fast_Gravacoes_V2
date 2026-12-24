@@ -173,7 +173,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
     // O botão sempre carrega "relative overflow-hidden" (ripple) — o teste olha
     // só as classes de posicionamento.
     const pos = (el: Element) =>
-      [...el.classList].filter(c => /^(absolute|right-|top-|h-|w-|opacity-|transition-opacity|rounded-full|z-10)$|^-?(absolute|right-|top-|h-|w-)/.test(c)).join(' ');
+      [...el.classList].filter(c => /^(absolute|right-|top-|h-|w-|z-\d)/.test(c)).join(' ');
     expect(`${pos(qr)} || ${pos(details)}`).toBe('forcar-mensagem');
   });
 
