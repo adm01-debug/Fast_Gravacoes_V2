@@ -21,9 +21,18 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
+import { checkRateLimit, tooManyRequests } from "../_shared/rateLimit.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
+
+// A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
+// ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
+// compressão do navegador, um arquivo por foto que falhou no aparelho) e trava
+// quem tenta transformar a função em serviço de processamento de imagem.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 function inteiroEntre(valor: string | null, min: number, max: number, padrao: number): number {
   const n = Number(valor);
@@ -49,6 +58,22 @@ Deno.serve(async (req) => {
     corsHeaders: cors,
   });
   if (!auth.ok) return auth.response;
+
+  // A.16.50/A.16.59: limite por usuário autenticado — a CPU é gasta por
+  // requisição, então o teto é sobre quem consome, não sobre o IP do NAT.
+  const supabaseAdmin = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  const limited = await checkRateLimit(supabaseAdmin, {
+    endpoint: "image-optimizer",
+    identity: { userId: auth.user?.id ?? null, ip: req.headers.get("x-forwarded-for") },
+    max: RATE_LIMIT_MAX,
+    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+    corsHeaders: cors,
+    requestId,
+  });
+  if (limited) return limited;
 
   const tipo = (req.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
   if (!TIPOS.has(tipo)) {
