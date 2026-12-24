@@ -703,6 +703,28 @@ jobs:
     needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
     if: always()
     steps:
+      # GUARD: cancelar a run NAO pode virar gate verde. So existe "sucessora
+      # legitima" se um run MAIS NOVO do mesmo ref existir de fato. Sem isso,
+      # um cancelamento (concorrencia, priorizacao de fila, cancelamento manual)
+      # produzia `Quality Gate ✅ = success` com os jobs todos `cancelled` —
+      # check obrigatorio verde sem nenhum teste ter rodado. Medido em
+      # 24/12/2026: 35 dos 40 runs concluidos nesse dia estavam nesse estado.
+      - name: Detectar run sucessora
+        id: sucessora
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          atual=${{ github.run_id }}
+          mais_novo=$(gh run list --workflow ci.yml --branch "${{ github.ref_name }}" \
+            --limit 40 --json databaseId --jq "[.[].databaseId|select(. > $atual)]|length" 2>/dev/null || echo 0)
+          if [ "${mais_novo:-0}" -gt 0 ]; then
+            echo "sucessora=true" >> "$GITHUB_OUTPUT"
+            echo "Existe run mais nova ($mais_novo) neste ref — cancelamento legitimo."
+          else
+            echo "sucessora=false" >> "$GITHUB_OUTPUT"
+            echo "NAO existe run mais nova neste ref — cancelamento NAO e sucessao."
+          fi
+
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
@@ -739,9 +761,16 @@ jobs:
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
             elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
               # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
-              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
+              # iniciaram quando a run é cancelada/substituída por concorrência.
+              # Mas isso só vale como "sucessora decide" se uma sucessora EXISTE
+              # (passo anterior). Sem sucessora, cancelado = NAO VERIFICADO =
+              # gate vermelho: o check obrigatorio nao pode dar passe livre.
+              if [ "${{ steps.sucessora.outputs.sucessora }}" = "true" ]; then
+                echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
+              else
+                echo "❌ $gate: $status — o gate nao rodou e nao ha run sucessora; NAO VERIFICADO" >> $GITHUB_STEP_SUMMARY
+                FAILED=1
+              fi
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
