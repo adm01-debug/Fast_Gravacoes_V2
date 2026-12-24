@@ -166,10 +166,13 @@ describe('MachinesPage → MachineDetailsModal', () => {
 
     // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
     // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
-    expect(offset(qr) + width(qr)).toBe(76);
+    // A.18.66: o alvo de toque e h-11 w-11 (44px), mas a pastilha que o usuario
+    // ve continua w-7 (28px), centrada: 8px de folga de cada lado. O cartao e
+    // 16px mais fundo, entao o alvo do QR comeca 16px antes do fim da faixa.
+    expect(offset(qr) + 8 + 28).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
-    expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
+    expect(offset(details) - (offset(qr) + 8 + 28)).toBe(4);
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
