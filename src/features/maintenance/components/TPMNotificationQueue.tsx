@@ -208,7 +208,8 @@ export function TPMNotificationQueue() {
                     {item.status === 'failed' && (
                       <Button
                         variant="ghost"
-                        size="icon" className="text-primary"
+                        size="icon"
+                        className="h-8 w-8 text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
                         title="Tentar novamente"
                       >

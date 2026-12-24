@@ -269,6 +269,7 @@ export default function SPCDashboard() {
                           <Button
                             size="icon"
                             variant="ghost"
+                            className="h-7 w-7"
                             aria-label={`Editar parâmetro ${param.name}`}
                             onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}
                           >

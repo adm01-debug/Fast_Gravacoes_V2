@@ -129,7 +129,7 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon" variant="ghost" onClick={() => handleSave(pool.id)} aria-label="Salvar">
+                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleSave(pool.id)}>
                         <Save className="h-4 w-4" />
                       </Button>
                     </div>
@@ -138,13 +138,14 @@ export function ABCCostPoolsCard({
                       <span className="font-semibold text-sm">
                         {Number(pool.monthly_budget).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </span>
-                      <Button size="icon" variant="ghost" onClick={() => handleEdit(pool)} aria-label="Editar">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleEdit(pool)}>
                         <Edit2 className="h-3 w-3" />
                       </Button>
                       {onDeactivatePool && (
                         <LoadingButton
                           size="icon"
-                          variant="ghost" className="text-destructive"
+                          variant="ghost"
+                          className="h-7 w-7 text-destructive"
                           aria-label={`Desativar pool ${pool.name}`}
                           isLoading={isSaving}
                           onClick={() => setPoolParaDesativar(pool)}

@@ -363,7 +363,7 @@ export function ChecklistManager() {
                           onChange={(e) => updateItem(index, { description: e.target.value })}
                         />
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => removeItem(index)} className="text-destructive hover:text-destructive hover:bg-destructive/10" aria-label="Remover item do checklist">
+                      <Button variant="ghost" size="icon" onClick={() => removeItem(index)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
