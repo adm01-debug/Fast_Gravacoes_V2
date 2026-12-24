@@ -1,4 +1,4 @@
-name: sonda-runner
+name: sonda runner
 on:
   workflow_dispatch:
 jobs:
