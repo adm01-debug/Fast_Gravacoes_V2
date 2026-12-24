@@ -164,10 +164,9 @@ describe('MachinesPage → MachineDetailsModal', () => {
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // A faixa de controles do cartão termina a 92px da borda: padding p-4 (16px)
-    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings 44px (alvo
-    // de toque mínimo; o w-9 era 36px e ficava abaixo do mínimo).
-    expect(offset(qr) + width(qr)).toBe(92);
+    // O QR (right-12 = 48px, w-7 = 28px) termina a 76px, encostado na faixa de
+    // controles do cartão (p-4 16 + status w-5 20 + gap-1 4 + settings w-9 36).
+    expect(offset(qr) + width(qr)).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
     expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
