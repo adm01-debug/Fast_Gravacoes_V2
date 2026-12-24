@@ -169,6 +169,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
     expect(offset(qr) + width(qr)).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
+    console.log('DIAG', JSON.stringify({qrOff:offset(qr),qrW:width(qr),detOff:offset(details),detW:width(details),qrCls:qr.className,detCls:details.className}));
     expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
   });
 
