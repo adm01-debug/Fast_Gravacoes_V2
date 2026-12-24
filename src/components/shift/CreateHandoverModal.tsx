@@ -378,7 +378,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       size="icon"
                       className="opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleRemoveItem(index)}
-                    >
+                     aria-label="Excluir">
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
