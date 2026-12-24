@@ -154,17 +154,20 @@ describe('MachinesPage → MachineDetailsModal', () => {
       return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
     const width = (el: Element) => {
-      const cls = [...el.classList].find(c => /^w-\d/.test(c));
+      const cls = [...el.classList].find(c => /^w-(\d|\[)/.test(c));
       if (!cls) throw new Error(`sem classe w-: ${el.className}`);
-      return Number(cls.slice('w-'.length)) * 0.25 * REM;
+      const raw = cls.slice('w-'.length);
+      const arbitrary = raw.match(/^\[(.+)rem\]$/);
+      return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
 
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
-    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
-    expect(offset(qr) + width(qr)).toBe(76);
+    // A faixa de controles do cartão termina a 92px da borda: padding p-4 (16px)
+    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings 44px (alvo
+    // de toque mínimo; o w-9 era 36px e ficava abaixo do mínimo).
+    expect(offset(qr) + width(qr)).toBe(92);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
     expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
