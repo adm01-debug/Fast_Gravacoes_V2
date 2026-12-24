@@ -76,7 +76,7 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 
 - **Path alias:** `@/` → `src/` (configured in `vite.config.ts`, `vitest.config.ts`, and tsconfig `paths`). Always use `@/...` imports.
 - **Validation:** Zod schemas (`src/schemas`, `src/lib/schemas`, per-feature `*.schema.ts`) with `react-hook-form` + `@hookform/resolvers`.
-- **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`). `zustand` está nas dependências mas não tem nenhum import em `src/`: não introduza estado global novo por ele.
+- **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) — the project does not use Zustand.
 - **Styling:** Tailwind (`tailwind.config.ts`) + shadcn/ui; default theme is **dark** (`next-themes`, `defaultTheme="dark"`). Use `cn()` from `@/lib/utils` for class merging.
 - **i18n:** `i18next` / `react-i18next`, locales in `src/i18n/locales`. User-facing strings are Portuguese.
 - **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` estão **off** em `tsconfig.app.json:18-19` e `tsconfig.node.json:17-18` — a checagem de código morto é feita pelo gate `check-unused-baseline.mjs`). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.- **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
@@ -87,4 +87,4 @@ Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitl
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Demais variáveis públicas em `.env.example` (`VITE_SENTRY_DSN`, `VITE_ALERT_WEBHOOK_URL`, `VITE_VAPID_PUBLIC_KEY`, `VITE_KIOSK_EXIT_PIN`). Nenhuma variável `VITE_*` de Bitrix é lida pelo frontend — a integração é server-side (`BITRIX24_*` na Edge Function). Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): Resend, Twilio, Sentry DSN, Google keys. Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.

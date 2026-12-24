@@ -1,8 +1,8 @@
 # Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2
 
-> **HISTÓRICO — não use como estado atual.** Relatório de 20/05/2026. O estado real (código, banco,
-> regras) está na branch `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Pendências
-> ativas: `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
+> **Documento histórico (2026-05-20).** Números e achados abaixo valem para aquela data; não use como
+> estado corrente. Para o estado atual, consulte a branch `contexto` (`docs/contexto/`) e
+> `docs/auditorias/atualizacao-2026-12-14/`.
 
 **Data:** 2026-05-20  
 
