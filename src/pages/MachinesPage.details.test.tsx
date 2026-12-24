@@ -172,7 +172,10 @@ describe('MachinesPage → MachineDetailsModal', () => {
     expect(offset(qr) + 8 + 28).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
-    expect(offset(details) - (offset(qr) + 8 + 28)).toBe(4);
+    // Os alvos de 44px ficam a 48px um do outro e a pastilha de 28px fica
+    // centrada: sobram 4px de gap visivel + 4px de folga de cada lado = 12px
+    // entre as bordas dos alvos.
+    expect(offset(details) - (offset(qr) + 44)).toBe(12);
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
