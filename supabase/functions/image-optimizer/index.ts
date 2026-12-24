@@ -21,7 +21,7 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
-import { checkRateLimit, tooManyRequests } from "../_shared/rateLimit.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -61,19 +61,23 @@ Deno.serve(async (req) => {
 
   // A.16.50/A.16.59: limite por usuário autenticado — a CPU é gasta por
   // requisição, então o teto é sobre quem consome, não sobre o IP do NAT.
-  const supabaseAdmin = createClient(
+  const rateClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
-  const limited = await checkRateLimit(supabaseAdmin, {
+  const rateLimited = await checkRateLimit(rateClient, {
     endpoint: "image-optimizer",
-    identity: { userId: auth.user?.id ?? null, ip: req.headers.get("x-forwarded-for") },
+    identity: {
+      userId: auth.ctx.userId,
+      email: auth.ctx.email,
+      ip: req.headers.get("x-forwarded-for"),
+    },
     max: RATE_LIMIT_MAX,
     windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
     corsHeaders: cors,
     requestId,
   });
-  if (limited) return limited;
+  if (rateLimited) return rateLimited;
 
   const tipo = (req.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
   if (!TIPOS.has(tipo)) {
