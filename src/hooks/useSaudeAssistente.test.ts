@@ -15,8 +15,15 @@ const resposta = (status: number, corpo: unknown) => ({
 });
 
 describe('useSaudeAssistente', () => {
-  beforeEach(() => edgeFunctionFetch.mockReset());
-  afterEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    // mockReset limpa a implementacao; sem default o mock devolve undefined e
+    // a rejeicao pendente do teste anterior vaza como unhandled rejection.
+    edgeFunctionFetch.mockReset();
+    edgeFunctionFetch.mockResolvedValue(resposta(200, { ok: true, provedor_configurado: true }));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('reporta operacional quando a edge responde 200 com provedor configurado', async () => {
     edgeFunctionFetch.mockResolvedValue(resposta(200, { ok: true, provedor_configurado: true }));

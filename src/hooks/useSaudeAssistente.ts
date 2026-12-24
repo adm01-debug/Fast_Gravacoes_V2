@@ -32,11 +32,9 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
   }, []);
 
   useEffect(() => {
-    let vivo = true;
     const rodar = () => {
-      verificar().catch(() => {
-        if (vivo) setSaude('indisponivel');
-      });
+      // verificar() ja trata erro e nunca rejeita; o catch aqui e so cinto.
+      void verificar().catch(() => setSaude('indisponivel'));
     };
     rodar();
     const id = setInterval(rodar, intervaloMs);
@@ -45,7 +43,6 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     };
     document.addEventListener('visibilitychange', aoVoltar);
     return () => {
-      vivo = false;
       clearInterval(id);
       document.removeEventListener('visibilitychange', aoVoltar);
     };
