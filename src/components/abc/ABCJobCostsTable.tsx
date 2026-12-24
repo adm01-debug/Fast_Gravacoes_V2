@@ -87,7 +87,7 @@ export function ABCJobCostsTable({
                         variant="ghost"
                         size="icon"
                         onClick={() => onRecalculate(summary.job_id)}
-                      >
+                       aria-label="Atualizar">
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     </TableCell>

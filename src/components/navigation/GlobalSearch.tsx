@@ -358,7 +358,7 @@ export function CompactSearch({
           size="icon"
           onClick={() => setIsExpanded(false)}
           className="md:hidden"
-        >
+         aria-label="Ação">
           <X className="h-5 w-5" />
         </Button>
       </div>

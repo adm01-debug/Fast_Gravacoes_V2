@@ -54,7 +54,7 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
               variant="outline"
               size="icon"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-            >
+             aria-label="Mês anterior">
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="font-medium min-w-[140px] text-center">
@@ -64,7 +64,7 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
               variant="outline"
               size="icon"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-            >
+             aria-label="Próximo mês">
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

@@ -44,7 +44,7 @@ export function DailySummaryCard() {
               size="icon"
               onClick={manualRefresh}
               disabled={isLoading}
-            >
+             aria-label="Atualizar">
               <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
           </div>
