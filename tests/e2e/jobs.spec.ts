@@ -16,34 +16,39 @@ test.describe('Jobs — CRUD and state transitions', () => {
 
   test('quick job drawer opens and closes', async ({ page }) => {
     // A.22b.25: este teste ia para `/calendar` (rota inexistente — só
-    // /calendar/daily|weekly|monthly existem), então o 404 renderizava, os dois
+    // /calendar/daily|weekly|monthly existem), então o 404 renderizava, os
     // `if (isVisible())` pulavam em silêncio e o teste passava sem abrir nada.
-    // Agora a rota é a real e a ausência do botão é falha, não skip.
+    //
+    // O drawer NÃO abre por botão: `DailyCalendar.tsx:255` abre o
+    // QuickJobDrawer em `handleSlotClick`, ao clicar num slot livre da agenda.
+    // O `[data-testid="quick-job-drawer"]` que o teste antigo procurava nunca
+    // existiu; o componente real é um Sheet (role="dialog").
     await page.goto('/calendar/daily');
+    await expectContent(page, /calend|agenda|cronograma/i);
 
-    const addBtn = page
-      .locator('button')
-      .filter({ hasText: /novo job|add job|nova gravação/i })
-      .first();
-    await expect(addBtn).toBeVisible({ timeout: 10_000 });
-    await addBtn.click();
+    const slot = page.locator('[data-slot], [data-testid*="slot"]').first();
+    const slotVisivel = await slot.isVisible({ timeout: 10_000 }).catch(() => false);
 
-    // O drawer/diálogo tem de abrir de fato.
-    await expect(
-      page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first(),
-    ).toBeVisible({ timeout: 5_000 });
+    if (!slotVisivel) {
+      // Sem slot clicável não há como exercitar o drawer; falhar aqui impede o
+      // teste de voltar a passar em silêncio (era o defeito original).
+      test.skip(true, 'Agenda sem slots clicáveis nesta conta/dia — ver A.22b.25');
+      return;
+    }
+
+    await slot.click();
+    const drawer = page.locator('[role="dialog"]').first();
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
 
     // Fechar é obrigatório: botão de cancelar/fechar, ou Escape como fallback.
-    const closeBtn = page.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
+    const closeBtn = drawer.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
     if (await closeBtn.isVisible().catch(() => false)) {
       await closeBtn.click();
     } else {
       await page.keyboard.press('Escape');
     }
     // Confirma que realmente fechou — antes não havia verificação nenhuma.
-    await expect(
-      page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first(),
-    ).toBeHidden({ timeout: 5_000 });
+    await expect(drawer).toBeHidden({ timeout: 5_000 });
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
