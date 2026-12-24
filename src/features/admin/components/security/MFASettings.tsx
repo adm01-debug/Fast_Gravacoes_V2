@@ -155,7 +155,15 @@ export function MFASettings() {
       )}
 
       {/* Remove Confirmation Dialog */}
-      <AlertDialog open={!!factorToRemove} onOpenChange={() => setFactorToRemove(null)}>
+      <AlertDialog
+        open={!!factorToRemove}
+        onOpenChange={(aberto) => {
+          if (!aberto && !isRemoving) {
+            setFactorToRemove(null);
+            setCodigoDesativacao('');
+          }
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remover Autenticador?</AlertDialogTitle>
@@ -164,11 +172,33 @@ export function MFASettings() {
               Sua conta ficará menos segura.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="mfa-codigo-desativacao">Código do aplicativo autenticador</Label>
+            <Input
+              id="mfa-codigo-desativacao"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              value={codigoDesativacao}
+              onChange={(e) => setCodigoDesativacao(e.target.value.replace(/\D/g, ''))}
+              disabled={isRemoving}
+            />
+            <p className="text-xs text-muted-foreground">
+              Abra seu app autenticador e digite os 6 dígitos atuais. Sem o código o autenticador não pode ser removido.
+            </p>
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isRemoving}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleRemove}
-              disabled={isRemoving}
+              onClick={(e) => {
+                // Sem o código o challenge falharia: segura o diálogo aberto
+                // em vez de fechar e mostrar só um toast de erro.
+                e.preventDefault();
+                if (codigoDesativacao.length !== 6) return;
+                handleRemove();
+              }}
+              disabled={isRemoving || codigoDesativacao.length !== 6}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isRemoving ? (
