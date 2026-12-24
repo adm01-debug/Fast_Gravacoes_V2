@@ -78,8 +78,8 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 1. Nome: `<timestamp 14 dígitos>_<slug>.sql` em `supabase/migrations/`. SQL fora de `migrations/`
    (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele.
 2. Fluxo único: arquivo na branch → PR → merge em `main` → `deploy.yml` roda
-   `supabase db push --project-ref … --yes` (`deploy.yml:170`) e só depois `supabase functions deploy`
-   (`:221`). Nunca aplique DDL de branch aberta nem pelo painel.
+   `supabase db push --include-all --remote="$SUPABASE_PROJECT_ID" --yes` (`deploy.yml:190`) e só depois
+   `supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes` (`deploy.yml:247`). Nunca aplique DDL de branch aberta nem pelo painel.
 3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não
    mergeie sozinho.
 4. **Forward-only**: nunca edite migration já aplicada; rollback é migration nova que desfaz. Nunca
