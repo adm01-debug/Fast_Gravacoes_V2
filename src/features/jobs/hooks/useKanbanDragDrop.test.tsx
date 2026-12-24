@@ -4,7 +4,7 @@ import { renderHook, act } from '@testing-library/react';
 // N61: o app ja tinha o toast "Desfazer" completo (ToastContainer +
 // toast.undo, montado via AppProviders -> ProductDesignProvider) e nenhum
 // ponto do sistema o usava. Arrastar a OS entre colunas no Kanban mexe no
-// status de producao e sincroniza o Bitrix24, entao precisa de desfazer.
+// status de producao, entao precisa de desfazer.
 const { updateStatus, undo, success } = vi.hoisted(() => ({
   updateStatus: vi.fn(),
   undo: vi.fn(),
