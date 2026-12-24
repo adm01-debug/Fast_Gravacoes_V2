@@ -39,7 +39,6 @@ Gates após a correção:
 | NPM audit | `npm audit --audit-level=high` | 🟨 2 moderadas (`react-router`/`react-router-dom`, CVE-2025-68470 bypass + injeção via `deserializeErrors`) — era 5 moderadas na baseline; fix exige `--force` (breaking, para `react-router-dom@7.18.4`), não aplicado às cegas |
 | `npm ci` | OK | Corrigido 2026-12-12: `npm ci --legacy-peer-deps --no-fund` (comando usado por `ci.yml`) instala do zero. O `npm ci` cru continua recusando por conflito de peer `react-day-picker@8` x `date-fns@4` (nao e lockfile dessincronizado); nenhum passo pede o comando cru |
 | Deno check | `deno check` | ✅ coberto pelo CI: o workflow `ci.yml` tem o job/passo **Edge Functions (Deno)**, que roda o check das functions em `main` a cada PR. Localmente continua `NAO_VERIFICADO` (sem binário `deno` nesta máquina) — a garantia é a do CI |
-
 Sem acesso ao banco canônico nem a runtime nesta sessão — Blocos B–J (schema/RLS, TPM
 transacional, Edge Functions conectadas, i18n, performance de bundle, PWA, cobertura de testes,
 CI/CD/observabilidade) **não foram reauditados**; permanecem no estado do último registro de

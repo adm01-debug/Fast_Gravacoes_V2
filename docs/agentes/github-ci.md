@@ -80,7 +80,6 @@ Duas armadilhas de leitura do gate:
 | `branch-hygiene-audit.yml` | cron `56 7 * * 1` (segunda) + dispatch | Audita branches velhas/paradas e reporta |
 | `settings-guard.yml` | cron `15 7 * * *` + dispatch | Confere branch protection e campos de merge do repositório (sai `::warning::` NÃO VERIFICÁVEL sem `SETTINGS_GUARD_TOKEN`) |
 | `inventario-estado-semanal.yml` | cron semanal + dispatch | Regenera os relatórios de estado/inventário |
-
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_ALERT_WEBHOOK_URL`, `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_TOTP_SECRET`, `E2E_OPERATOR_EMAIL`,

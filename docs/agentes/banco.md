@@ -33,8 +33,7 @@ qualquer operação** (`supabase/ENVIRONMENTS.md:24-25`).
 
 ## Estado real ≠ histórico do repo
 
-**Migration no repo é histórico, não estado.** São 453 arquivos em `supabase/migrations/` (2026-12-22), parte deles
-gerada pelo Lovable, e o banco também foi construído por outros canais (SQL Editor) — o arquivo existir
+**Migration no repo é histórico, não estado.** São 453 arquivos em `supabase/migrations/` (2026-12-31), parte delesgerada pelo Lovable, e o banco também foi construído por outros canais (SQL Editor) — o arquivo existir
 não prova que o objeto existe.
 
 O estado real está na branch gerada **`contexto`**, em `docs/contexto/supabase/` (snapshot de catálogo:
@@ -58,8 +57,7 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 1. **Meça no banco, não no grep.** `grep` em `supabase/migrations/` mede histórico: 170 ocorrências de
    `USING true` por grep contra poucas policies realmente permissivas. Números atuais: **419 policies em 145
    tabelas**, em `docs/contexto/supabase/README.md` (branch `contexto`, snapshot de 2026-12-22). Reconfira
-   sempre no snapshot — os números envelhecem em dias.
-2. **Padrão de autorização de fato**: função `SECURITY DEFINER`, `STABLE`, `SET search_path = public`,
+   sempre no snapshot — os números envelhecem em dias.2. **Padrão de autorização de fato**: função `SECURITY DEFINER`, `STABLE`, `SET search_path = public`,
    lendo `public.user_roles`. As funções reais mais usadas são `public.has_role(_user_id uuid, _role
    app_role)` e `public.has_any_active_role()`; `get_user_role(_user_id uuid)` aparece menos.
    `is_admin`/`has_permission` **não existem** nas migrations. Papéis: enum `public.app_role`
@@ -80,8 +78,7 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
    (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele.
 2. Fluxo único: arquivo na branch → PR → merge em `main` → `deploy.yml` roda o passo **"Aplicar migrations
    (db push)"** (`supabase db push --include-all --remote=… --yes`) e só depois o passo **"Deploy das Edge
-   Functions"** (`supabase functions deploy`). Nunca aplique DDL de branch aberta nem pelo painel.
-3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não
+   Functions"** (`supabase functions deploy`). Nunca aplique DDL de branch aberta nem pelo painel.3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não
    mergeie sozinho.
 4. **Forward-only**: nunca edite migration já aplicada; rollback é migration nova que desfaz. Nunca
    `db reset` em produção (`docs/operacoes/RUNBOOK.md:53-56`).

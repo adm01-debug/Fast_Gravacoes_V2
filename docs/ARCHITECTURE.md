@@ -216,7 +216,6 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
 419 policies em 145 tabelas do banco canônico (snapshot `contexto`, 2026-12-22). Os números vivem no
 snapshot e mudam: confira em `docs/contexto/supabase/README.md` (branch `contexto`) antes de citar.
-
 ### Helpers `SECURITY DEFINER` canônicos
 
 Toda policy nova deve reutilizar um destes em vez de reescrever a lógica de papel inline:
