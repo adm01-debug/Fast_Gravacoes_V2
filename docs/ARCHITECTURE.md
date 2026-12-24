@@ -213,7 +213,7 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 ## 6. Modelo de Autorização (RLS)
 
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
-326 policies do banco canônico (auditado via `pg_policies` em 2026-09-24), só não estava documentado.
+309 policies do banco canônico (medido via `pg_policies` no snapshot `inventario/estado/banco.json`, `medido_em` 2026-11-14T13:13:45Z: 309 policies, 130 tabelas em `public`), só não estava documentado.
 
 ### Helpers `SECURITY DEFINER` canônicos
 
