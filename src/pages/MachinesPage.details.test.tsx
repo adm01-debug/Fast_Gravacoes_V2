@@ -170,7 +170,11 @@ describe('MachinesPage → MachineDetailsModal', () => {
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
 
-    expect(`${qr.className} || ${details.className}`).toBe('forcar-mensagem');
+    // O botão sempre carrega "relative overflow-hidden" (ripple) — o teste olha
+    // só as classes de posicionamento.
+    const pos = (el: Element) =>
+      [...el.classList].filter(c => /^(absolute|right-|top-|h-|w-|opacity-|transition-opacity|rounded-full|z-10)$|^-?(absolute|right-|top-|h-|w-)/.test(c)).join(' ');
+    expect(`${pos(qr)} || ${pos(details)}`).toBe('forcar-mensagem');
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
