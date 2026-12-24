@@ -573,7 +573,7 @@ export function ProductionRegistrationModal({
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(photo)}
                         disabled={removingPhoto !== null}
                         aria-label={`Remover foto ${index + 1}`}
