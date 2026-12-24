@@ -330,7 +330,7 @@ export function CompactSearch({
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => setIsExpanded(true)}
+        onClick={() = aria-label="Buscar"> setIsExpanded(true)}
         className="md:hidden"
         aria-label="Abrir busca"
       >
@@ -356,7 +356,7 @@ export function CompactSearch({
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setIsExpanded(false)}
+          onClick={() = aria-label="Ação"> setIsExpanded(false)}
           className="md:hidden"
         >
           <X className="h-5 w-5" />

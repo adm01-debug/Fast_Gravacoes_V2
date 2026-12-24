@@ -139,7 +139,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={(e) => {
+                  onClick={(e) = aria-label="Ação"> {
                     e.stopPropagation();
                     setFile(null);
                   }}

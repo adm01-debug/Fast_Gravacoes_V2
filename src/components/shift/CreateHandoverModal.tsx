@@ -376,7 +376,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       type="button"
                       variant="ghost"
                       size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => handleRemoveItem(index)}
+                      onClick={() = aria-label="Ação"> handleRemoveItem(index)}
                     >
                       <X className="h-3 w-3" />
                     </Button>

@@ -197,7 +197,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setShowHistory((v) => !v)}
+                onClick={() = aria-label="Ação"> setShowHistory((v) => !v)}
                 title="Conversas anteriores"
                 aria-label="Conversas anteriores"
               >
@@ -206,13 +206,13 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => { setNovaConversa(true); setConversationId(null); setMessages([]); }}
+                onClick={() = aria-label="Adicionar"> { setNovaConversa(true); setConversationId(null); setMessages([]); }}
                 title="Nova conversa"
                 aria-label="Nova conversa"
               >
                 <Plus className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={onClose}>
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Ação">
                 <X className="h-4 w-4" />
               </Button>
             </div>

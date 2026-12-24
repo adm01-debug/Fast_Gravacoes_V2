@@ -226,7 +226,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                         type="button"
                         variant="destructive"
                         size="icon" className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(index)}
+                        onClick={() = aria-label="Excluir"> handleRemovePhoto(index)}
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>

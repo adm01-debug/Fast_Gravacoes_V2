@@ -378,7 +378,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 className="grid grid-cols-2 gap-4 p-4 bg-black/60 border border-primary/30 rounded-2xl relative overflow-hidden group/result shadow-2xl"
               >
                 <div className="absolute top-0 right-0 p-2 opacity-30 group-hover/result:opacity-100 transition-opacity">
-                  <Button variant="ghost" size="icon" className="hover:bg-white/10" onClick={() => setSimulationResult(null)}>
+                  <Button variant="ghost" size="icon" className="hover:bg-white/10" onClick={() = aria-label="Ação"> setSimulationResult(null)}>
                     <RefreshCcw className="h-3 w-3" />
                   </Button>
                 </div>

@@ -79,7 +79,7 @@ export function FuturisticStatCard({
                     <Button
                       variant="ghost"
                       size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) = aria-label="Baixar"> e.stopPropagation()}
                     >
                       <Download className="h-3 w-3" />
                     </Button>
