@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4fa33209a3811c7213349153280dcf3b5c0c9f95",
+  "sha": "60b691cb2b19dd9ffafed18835417c80ad4e1035",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-24 04:37 UTC",
+  "generated_at": "2026-12-24 06:35 UTC",
   "files_total": 2680,
   "code_files": 2425,
-  "code_lines": 335159
+  "code_lines": 335123
  },
  "version": "1.3.2",
- "facts_hash": "1012a7257690f87d",
+ "facts_hash": "e2a0e89103574558",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27778,7 +27778,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 170
+    "deps_count": 171
    },
    {
     "path": "",
@@ -27851,7 +27851,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 240
+    "deps_count": 241
    },
    {
     "path": "",
@@ -28203,7 +28203,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 246
+    "deps_count": 245
    },
    {
     "path": "",
@@ -28295,7 +28295,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 294
+    "deps_count": 295
    },
    {
     "path": "",
@@ -28547,7 +28547,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 404
+    "deps_count": 405
    },
    {
     "path": "",
@@ -30940,7 +30940,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 146
+    "deps_count": 147
    },
    {
     "path": "",
@@ -31015,7 +31015,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 230
+    "deps_count": 231
    },
    {
     "path": "",
@@ -31111,7 +31111,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 334
+    "deps_count": 336
    },
    {
     "path": "",
@@ -32639,7 +32639,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 144
+    "deps_count": 148
    },
    {
     "path": "",
@@ -32687,7 +32687,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 180
+    "deps_count": 184
    },
    {
     "path": "",
@@ -32830,7 +32830,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 315
+    "deps_count": 316
    },
    {
     "path": "",
@@ -37331,7 +37331,7 @@
   {
    "module": "src/features/analytics",
    "files": 107,
-   "lines": 16507,
+   "lines": 16500,
    "tables": [
     "backup_logs",
     "efficiency_alert_history",
@@ -38875,7 +38875,7 @@
   {
    "module": "src/pages",
    "files": 98,
-   "lines": 26890,
+   "lines": 26861,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -121597,7 +121597,7 @@
   },
   "src/features/analytics/components/bi/BIHeader.tsx": {
    "path": "src/features/analytics/components/bi/BIHeader.tsx",
-   "lines": 53,
+   "lines": 46,
    "exports": [
     "function BIHeader"
    ]
@@ -139508,7 +139508,7 @@
   },
   "src/pages/ArchivedJobsPage.tsx": {
    "path": "src/pages/ArchivedJobsPage.tsx",
-   "lines": 214,
+   "lines": 206,
    "exports": [
     "function ArchivedJobsPage"
    ],
@@ -139654,7 +139654,7 @@
   },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 402,
+   "lines": 400,
    "exports": [
     "function BIDashboard"
    ],
@@ -139800,7 +139800,7 @@
   },
   "src/pages/DesignSystemPage.tsx": {
    "path": "src/pages/DesignSystemPage.tsx",
-   "lines": 279,
+   "lines": 274,
    "exports": [
     "function DesignSystemPage"
    ],
@@ -140682,7 +140682,7 @@
   },
   "src/pages/NotificationsPage.tsx": {
    "path": "src/pages/NotificationsPage.tsx",
-   "lines": 262,
+   "lines": 260,
    "exports": [
     "default NotificationsPage"
    ],
@@ -141540,7 +141540,7 @@
   },
   "src/pages/SystemMonitoringPage.tsx": {
    "path": "src/pages/SystemMonitoringPage.tsx",
-   "lines": 523,
+   "lines": 522,
    "exports": [
     "function SystemMonitoringPage"
    ],
@@ -141561,7 +141561,7 @@
   },
   "src/pages/TPMDashboard.tsx": {
    "path": "src/pages/TPMDashboard.tsx",
-   "lines": 555,
+   "lines": 544,
    "exports": [
     "function TPMDashboard"
    ],
@@ -151756,10 +151756,26 @@
   }
  },
  "git": {
-  "sha": "4fa33209a3811c7213349153280dcf3b5c0c9f95",
+  "sha": "60b691cb2b19dd9ffafed18835417c80ad4e1035",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "60b691c",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)",
+    "files": [
+     "src/components/layout/PageHeader.tsx",
+     "src/features/analytics/components/bi/BIHeader.tsx",
+     "src/pages/ArchivedJobsPage.tsx",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/DesignSystemPage.tsx",
+     "src/pages/NotificationsPage.tsx",
+     "src/pages/SystemMonitoringPage.tsx",
+     "src/pages/TPMDashboard.tsx"
+    ]
+   },
    {
     "sha": "4fa3320",
     "date": "2026-12-23",
@@ -152314,22 +152330,16 @@
      "src/pages/ArchivedJobsPage.tsx",
      "src/pages/InventoryPage.tsx"
     ]
-   },
-   {
-    "sha": "02f8746",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(rls): gate grava o veredito em rls_test_results (#946)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "scripts/rls-regression.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
     20
+   ],
+   [
+    "src/pages/BIDashboard.tsx",
+    3
    ],
    [
     "deno.lock",
@@ -152350,6 +152360,18 @@
    [
     "src/components/layout/MainLayout.tsx",
     3
+   ],
+   [
+    "src/pages/ArchivedJobsPage.tsx",
+    2
+   ],
+   [
+    "src/pages/SystemMonitoringPage.tsx",
+    2
+   ],
+   [
+    "src/pages/TPMDashboard.tsx",
+    2
    ],
    [
     "src/components/dashboard/RecentJobsTable.tsx",
@@ -152389,22 +152411,6 @@
    ],
    [
     "src/pages/SPCDashboard.capability.test.tsx",
-    2
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
-    2
-   ],
-   [
-    "src/components/settings/PasswordResetRequests.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/ConversationSidebar.tsx",
-    2
-   ],
-   [
-    "src/pages/NewJobPage.tsx",
     2
    ]
   ]

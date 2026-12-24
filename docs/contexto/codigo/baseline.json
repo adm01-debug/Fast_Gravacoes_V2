@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4fa33209a3811c7213349153280dcf3b5c0c9f95",
+  "commit": "60b691cb2b19dd9ffafed18835417c80ad4e1035",
   "branch": "main",
-  "data_commit": "2026-12-23T23:59:54-03:00",
+  "data_commit": "2026-12-24T05:12:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "60b691c",
+    "data": "2026-12-24",
+    "assunto": "resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)"
+   },
    {
     "sha": "4fa3320",
     "data": "2026-12-23",
@@ -126,19 +131,14 @@
     "sha": "cf2ba81",
     "data": "2026-12-18",
     "assunto": "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)"
-   },
-   {
-    "sha": "5896c1e",
-    "data": "2026-12-18",
-    "assunto": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 428,
+  "arquivos_mudados_7d": 430,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 223
+    "mudancas": 224
    },
    {
     "pasta": "src/features/admin",
@@ -309,7 +309,7 @@
  "contagens": {
   "arquivos_total": 2680,
   "arquivos_codigo": 1961,
-  "linhas_codigo": 302962,
+  "linhas_codigo": 302926,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -505,7 +505,7 @@
   },
   "src/features": {
    "arquivos": 571,
-   "linhas": 82723
+   "linhas": 82716
   },
   "src/hooks": {
    "arquivos": 144,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26890
+   "linhas": 26861
   },
   "src/providers": {
    "arquivos": 2,

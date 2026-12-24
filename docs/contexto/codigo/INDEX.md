@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fa33209a3811c7213349153280dcf3b5c0c9f95` (2026-12-23T23:59:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `60b691cb2b19dd9ffafed18835417c80ad4e1035` (2026-12-24T05:12:22Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2680 |
 | arquivos_codigo | 1961 |
-| linhas_codigo | 302962 |
+| linhas_codigo | 302926 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -100,7 +100,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/ui | 0 | 0 | 53 | 6 | 0 | 1 |
 | contexts | 0 | 0 | 12 | 34 | 1 | 12 |
 | features/admin | 0 | 0 | 75 | 75 | 4 | 51 |
-| features/analytics | 0 | 0 | 79 | 64 | 3 | 43 |
+| features/analytics | 0 | 0 | 79 | 74 | 3 | 43 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 14 | 20 | 1 | 10 |
 | features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
@@ -270,8 +270,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13049 nós · 47081 arestas · 669 comunidades · grafo do commit `4fa33209`
-- comunidades maiores: Label (270), Badge (254), button.tsx (247), vitest (243), CardHeader (240), analytics/index.ts (218), Card (210), react (188), client.ts (186), ref_path (165), public (159), react-router-dom (145)
+- 13049 nós · 47084 arestas · 672 comunidades · grafo do commit `60b691cb`
+- comunidades maiores: Card (299), cn (265), vitest (232), Button (229), Input (225), analytics/index.ts (217), useAuth (216), @tanstack/react-query (196), button.tsx (172), auth/index.ts (159), public (159), react-router-dom (147)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), useAuth() (src/features/auth/hooks/useAuth.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -403,6 +403,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-24 `60b691c` resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)
 - 2026-12-23 `4fa3320` fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)
 - 2026-12-23 `0b701fb` feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)
 - 2026-12-23 `78f3148` chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18
@@ -417,7 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `d5d4790` fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)
 - 2026-12-22 `30792ed` fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)
 - 2026-12-22 `ad98eca` docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)
-- 2026-12-22 `ab46d95` docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

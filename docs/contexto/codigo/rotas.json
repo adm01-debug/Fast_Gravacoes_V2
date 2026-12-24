@@ -622,6 +622,8 @@
     "useAuth",
     "useBackNavigation",
     "useBackupFreshness",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useCallback",
     "useCommandEntities",
     "useContext",
@@ -653,6 +655,7 @@
     "useModalParam",
     "useMonitoringData",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -713,6 +716,8 @@
     "useAuth",
     "useBackNavigation",
     "useBackupFreshness",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
     "useCommandEntities",
     "useCronHealth",
     "useCronHealthHistory",
@@ -736,6 +741,7 @@
     "useMediaQuery",
     "useModalParam",
     "useMonitoringData",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -831,7 +837,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 164,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1672,7 +1678,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 153,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -2511,7 +2517,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 198,
+   "arquivos_puxados": 199,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -8811,7 +8817,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -13376,7 +13382,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 241,
+   "arquivos_puxados": 242,
    "diretos": {
     "tabelas": [
      "jobs",

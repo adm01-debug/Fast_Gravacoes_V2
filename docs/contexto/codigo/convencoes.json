@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)",
    "fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)",
    "feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)",
    "chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18b.134) (#1153)",
-   "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)",
-   "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)"
+   "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

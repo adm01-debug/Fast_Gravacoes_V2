@@ -3943,6 +3943,7 @@
    "src/components/ui/button.tsx"
   ],
   "src/features/analytics/components/bi/BIHeader.tsx": [
+   "src/components/layout/PageHeader.tsx",
    "src/components/navigation/FavoritesManager.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/label.tsx",
@@ -6574,8 +6575,8 @@
   ],
   "src/pages/ArchivedJobsPage.tsx": [
    "src/components/layout/MainLayout.tsx",
+   "src/components/layout/PageHeader.tsx",
    "src/components/mobile/SwipeActions.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -6635,7 +6636,6 @@
   ],
   "src/pages/BIDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/empty-state.tsx",
    "src/constants/biConstants.ts",
    "src/features/analytics/components/bi/BIComparisonView.tsx",
@@ -6733,7 +6733,7 @@
    "src/components/design-system/sections/TooltipsSection.tsx",
    "src/components/design-system/sections/TypographySection.tsx",
    "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
+   "src/components/layout/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/switch.tsx",
@@ -7201,7 +7201,7 @@
   ],
   "src/pages/NotificationsPage.tsx": [
    "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
+   "src/components/layout/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -7609,6 +7609,7 @@
   ],
   "src/pages/SystemMonitoringPage.tsx": [
    "src/components/layout/MainLayout.tsx",
+   "src/components/layout/PageHeader.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -7641,7 +7642,7 @@
   ],
   "src/pages/TPMDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
+   "src/components/layout/PageHeader.tsx",
    "src/components/navigation/FavoritesManager.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

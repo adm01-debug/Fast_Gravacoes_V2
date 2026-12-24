@@ -3575,7 +3575,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -4207,7 +4207,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 34,
+   "usado_por": 29,
    "orfao": false
   },
   {
@@ -8173,7 +8173,7 @@
     "BIHeader"
    ],
    "export_default": null,
-   "linhas": 53,
+   "linhas": 46,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -10375,7 +10375,7 @@
     "ArchivedJobsPage"
    ],
    "export_default": "ArchivedJobsPage",
-   "linhas": 214,
+   "linhas": 206,
    "dominio": "pages",
    "hooks_locais": [
     "useAnuncioDeCarga",
@@ -10436,7 +10436,7 @@
     "BIDashboard"
    ],
    "export_default": "BIDashboard",
-   "linhas": 402,
+   "linhas": 400,
    "dominio": "pages",
    "hooks_locais": [
     "useKPIs",
@@ -10500,7 +10500,7 @@
     "DesignSystemPage"
    ],
    "export_default": "DesignSystemPage",
-   "linhas": 279,
+   "linhas": 274,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -10939,7 +10939,7 @@
     "NotificationsPage"
    ],
    "export_default": "NotificationsPage",
-   "linhas": 262,
+   "linhas": 260,
    "dominio": "pages",
    "hooks_locais": [
     "useDailySummaryNotifications",
@@ -11308,7 +11308,7 @@
     "SystemMonitoringPage"
    ],
    "export_default": "SystemMonitoringPage",
-   "linhas": 523,
+   "linhas": 522,
    "dominio": "pages",
    "hooks_locais": [
     "useMonitoringData",
@@ -11384,7 +11384,7 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 555,
+   "linhas": 544,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

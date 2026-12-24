@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1252,
- "arestas": 6051,
+ "arestas": 6052,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -125,10 +125,6 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
-   "importado_por": 34
-  },
-  {
    "arquivo": "src/lib/realtimeChannel.ts",
    "importado_por": 34
   },
@@ -143,6 +139,10 @@
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 30
+  },
+  {
+   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
+   "importado_por": 29
   },
   {
    "arquivo": "src/features/admin/index.ts",
@@ -305,14 +305,14 @@
    "importado_por": 24
   },
   {
+   "modulo": "features/analytics",
+   "depende_de": 16,
+   "importado_por": 15
+  },
+  {
    "modulo": "features/admin",
    "depende_de": 11,
    "importado_por": 19
-  },
-  {
-   "modulo": "features/analytics",
-   "depende_de": 15,
-   "importado_por": 15
   },
   {
    "modulo": "features/production",
@@ -322,7 +322,7 @@
   {
    "modulo": "components/layout",
    "depende_de": 20,
-   "importado_por": 4
+   "importado_por": 5
   },
   {
    "modulo": "features/notifications",
