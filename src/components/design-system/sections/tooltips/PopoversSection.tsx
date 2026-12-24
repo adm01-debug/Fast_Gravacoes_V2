@@ -43,7 +43,7 @@ export function PopoversSection() {
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Ações</h3>
             <div className="flex flex-wrap gap-4">
-              <Popover><PopoverTrigger asChild><Button variant="outline" size="icon"><MoreHorizontal className="h-5 w-5" /></Button></PopoverTrigger>
+              <Popover><PopoverTrigger asChild><Button variant="outline" size="icon" aria-label="Mais opcoes"><MoreHorizontal className="h-5 w-5" /></Button></PopoverTrigger>
                 <PopoverContent className="w-48 p-1"><div className="space-y-1"><Button variant="ghost" className="w-full justify-start gap-2 h-9"><Edit className="h-4 w-4" /> Editar</Button><Button variant="ghost" className="w-full justify-start gap-2 h-9"><Copy className="h-4 w-4" /> Duplicar</Button><Button variant="ghost" className="w-full justify-start gap-2 h-9"><Share2 className="h-4 w-4" /> Compartilhar</Button><div className="h-px bg-border my-1" /><Button variant="ghost" className="w-full justify-start gap-2 h-9 text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /> Excluir</Button></div></PopoverContent>
               </Popover>
               <Popover><PopoverTrigger asChild><Button variant="secondary"><Filter className="h-4 w-4 mr-2" />Filtros</Button></PopoverTrigger>
