@@ -270,6 +270,15 @@ jobs:
         # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
         # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
         # teste; nenhum desses testes toca servico real.
+        #
+        # O glob era `*/index.test.ts` e deixava de fora 10 arquivos de teste
+        # por function com outro nome (decidirGeobloqueio, cadeiaDeAlerta,
+        # rotinas, auth, policy, validate_contract, persistencia,
+        # requestIdDoAlerta, agendamento, queueProcessor): existiam no repo e
+        # nenhum job os executava. O loop abaixo pega `*/*.test.ts` e pula
+        # `_shared/`, que ja roda no passo anterior com --allow-read estreito.
+        # Os E2E de external-db-bridge continuam `ignore` por falta de
+        # VITE_SUPABASE_URL aqui — este passo nao bate em servico real.
         env:
           SUPABASE_URL: http://127.0.0.1:54321
           SUPABASE_ANON_KEY: test-anon-key
@@ -277,9 +286,14 @@ jobs:
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
         run: |
+          FILES=""
+          for f in supabase/functions/*/*.test.ts; do
+            case "$f" in supabase/functions/_shared/*) continue;; esac
+            FILES="$FILES $f"
+          done
           deno test --frozen --allow-env --allow-read=supabase/functions \
             --allow-net=0.0.0.0:8000 \
-            supabase/functions/*/index.test.ts
+            $FILES
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)

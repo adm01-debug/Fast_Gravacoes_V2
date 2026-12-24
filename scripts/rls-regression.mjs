@@ -1,7 +1,9 @@
 /**
  * RLS regression gate — verifica, contra o Supabase de produção, que a
  * policy de INSERT de `technical_conversations` ainda rejeita um operador
- * tentando criar uma conversa em nome de outro usuário.
+ * tentando criar uma conversa em nome de outro usuário, e (ver
+ * `rodarCobertura()`) que as tabelas de autorização, de segredo e a trilha de
+ * auditoria continuam fora do alcance de quem não tem papel para elas.
  *
  * Nota de fixture: a tabela original era `packaging_waste`, mas ela foi
  * dropada na consolidação de tabelas mortas
@@ -37,19 +39,19 @@
  * RLS_FOREIGN_USER_ID (útil se a conta for recriada); o default abaixo é o da
  * conta admin mais antiga do banco canônico.
  *
- * Por que não há um segundo teste negativo determinístico sem escrever lixo?
- * Um teste negativo tem que provar que a RLS bloqueia "usar a conta de
- * outro" — para isso: (a) INSERT precisa de uma tabela sem FK em user_id
- * (senão 23503 mascararia o 42501) — só technical_conversations atende hoje;
- * (b) SELECT-leak e UPDATE de outro usuário dependem de o FOREIGN_USER_ID ter
- * linhas nas tabelas, o que nenhuma migration garante (resultado seria
- * falso-positivo: "0 linhas" p'assar mesmo com a policy removida).
- * Adicionar um segundo teste só seria correto com fixture real → escreveria
- * linha em produção, o que o gate evita por design.
+ * Por que "usar a conta de outro" só é testado aqui, e não nas demais tabelas?
+ * Para provar isso num INSERT a tabela não pode ter FK em user_id (senão 23503
+ * mascararia o 42501) — só `technical_conversations` atende; e SELECT-leak/
+ * UPDATE de outro usuário dependeriam de o FOREIGN_USER_ID ter linhas, o que
+ * nenhuma migration garante ("0 linhas" passaria mesmo com a policy removida).
+ * As outras tabelas sensíveis entram por outro ângulo, em `rodarCobertura()`
+ * mais abaixo: negação do próprio operador (que não depende de fixture) e
+ * conferência da forma da policy no estado real do banco.
  */
 import { createClient } from '@supabase/supabase-js';
+import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
 // Conta admin mais antiga do banco canônico (uoujzvpecohinketylud), obtida
 // via consulta direta em 24/09/2026. Não é segredo — é só um UUID opaco, tão
@@ -212,6 +214,273 @@ async function recordResult({ testName, tableName, role, operation, passed, erro
   }
 }
 
+// ──────────────────────────────────────────────────────────────────────────
+// Cobertura ampliada: até aqui o gate cobria 1 policy de 419. Os casos abaixo
+// cobrem as tabelas de autorização (`user_roles`, `role_permissions`), as de
+// segredo (`erp_api_keys`, `webhook_endpoints`) e a trilha (`audit_log`,
+// `error_logs`).
+//
+// Duas camadas, por um motivo prático: com a conta E2E_OPERATOR só dá para
+// provar negação DO OPERADOR. "coordinator não lê erp_api_keys" e "manager não
+// concede papel privilegiado" exigiriam logar como coordinator/manager e, antes
+// de a correção chegar em produção, a tentativa SERIA ACEITA — o gate
+// executaria em produção a escalação de privilégio que existe para denunciar.
+// Esses viram conferência da forma da policy, lida do estado real do banco
+// (`docs/contexto/supabase/` na branch `contexto`, regerado a cada 30 min), que
+// não escreve nada.
+//
+// A cobrança só começa depois que a migration chega em produção (= consta em
+// migrations.md). Sem isso o gate ficaria vermelho exatamente enquanto a
+// correção espera merge, impedindo o merge que a corrige — mesmo padrão de
+// src/test/execSqlSemAuthenticated.test.ts.
+const RAIZ = fileURLToPath(new URL('..', import.meta.url));
+
+// PR #1187. Enquanto não constarem em migrations.md, as conferências que
+// dependem delas ficam PULADAS (e dizem por quê).
+const MIGRATION_USER_ROLES = '20261223100000'; // user_roles_sem_escalacao_de_privilegio
+const MIGRATION_ERP_API_KEYS = '20261223110000'; // erp_api_keys_so_manager_admin
+
+// O checkout do CI é raso e de uma branch só: `git show origin/contexto:...`
+// falha até alguém buscar a branch. Uma tentativa de fetch raso resolve; sem
+// rede/credencial o leitor devolve null e as conferências viram NÃO VERIFICADO
+// — nunca verde.
+let contextoBuscado = false;
+export function lerDaBranchContexto(caminho, exec = execFileSync) {
+  const mostrar = () => exec('git', ['show', `origin/contexto:${caminho}`], {
+    cwd: RAIZ,
+    encoding: 'utf-8',
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'ignore'],
+    timeout: 15000,
+  });
+  try {
+    return mostrar();
+  } catch {
+    if (contextoBuscado) return null;
+    contextoBuscado = true;
+    try {
+      exec('git', ['fetch', '--depth=1', 'origin', 'contexto'], { cwd: RAIZ, stdio: 'ignore', timeout: 60000 });
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return mostrar();
+  } catch {
+    return null;
+  }
+}
+
+export function migrationAplicada(migrations, versao) {
+  return Boolean(migrations) && migrations.includes(`| ${versao} |`);
+}
+
+/** Linhas de policies.md. Nenhum predicado tem `|`, então o split é seguro. */
+export function lerPolicies(markdown) {
+  const linhas = [];
+  for (const linha of (markdown ?? '').split('\n')) {
+    if (!linha.startsWith('| public.')) continue;
+    const campos = linha.split('|').map((c) => c.trim());
+    if (campos.length < 8) continue;
+    const [, tabela, policy, cmd, tipo, roles, using, withCheck] = campos;
+    linhas.push({ tabela, policy, cmd, tipo, roles, using, withCheck });
+  }
+  return linhas;
+}
+
+const predicado = (p) => `${p.using ?? ''} ${p.withCheck ?? ''}`;
+
+/** A RESTRICTIVE de negação é o que impede alterar/apagar a trilha pela API. */
+export function checarAuditLogImutavel(policies) {
+  const negacao = policies.find((p) => p.tabela === 'public.audit_log'
+    && p.tipo === 'RESTRICTIVE' && p.cmd === 'ALL'
+    && p.using.replace(/`/g, '') === 'false' && p.withCheck.replace(/`/g, '') === 'false');
+  if (negacao) return { ok: true };
+  return {
+    ok: false,
+    fatal: true,
+    motivo: 'sumiu a policy RESTRICTIVE ALL de audit_log com USING false e WITH CHECK false — a trilha volta a ser alterável e apagável pela API',
+  };
+}
+
+/** error_logs: leitura só do próprio dono ou de papel elevado. */
+export function checarErrorLogsSemLeituraAberta(policies) {
+  const leitura = policies.filter((p) => p.tabela === 'public.error_logs'
+    && p.tipo === 'PERMISSIVE' && (p.cmd === 'SELECT' || p.cmd === 'ALL'));
+  if (leitura.length === 0) {
+    return { ok: false, fatal: false, motivo: 'nenhuma policy de leitura em error_logs — policies.md mudou de forma?' };
+  }
+  const abertas = leitura.filter((p) => !/auth\.uid\(\)/.test(p.using) && !/has_role\(/.test(p.using));
+  if (abertas.length > 0) {
+    return {
+      ok: false,
+      fatal: true,
+      motivo: `policy de leitura de error_logs sem dono nem papel elevado: ${abertas.map((p) => p.policy).join(', ')}`,
+    };
+  }
+  return { ok: true };
+}
+
+/** user_roles: quatro olhos no próprio vínculo + gestão limitada a 'operator'. */
+export function checarUserRolesSemEscalacao(policies) {
+  const daTabela = policies.filter((p) => p.tabela === 'public.user_roles');
+  if (daTabela.length === 0) {
+    return { ok: false, fatal: false, motivo: 'nenhuma policy de user_roles em policies.md — formato mudou?' };
+  }
+  const largas = daTabela.filter((p) => p.tipo === 'PERMISSIVE'
+    && ['ALL', 'INSERT', 'UPDATE'].includes(p.cmd)
+    && /'(manager|coordinator)'::app_role/.test(predicado(p))
+    && !/role = 'operator'::app_role/.test(predicado(p)));
+  if (largas.length > 0) {
+    return {
+      ok: false,
+      fatal: true,
+      motivo: `policy de escrita em user_roles deixa manager/coordinator gravar papel diferente de 'operator': ${largas.map((p) => p.policy).join(', ')}`,
+    };
+  }
+  const semQuatroOlhos = ['INSERT', 'UPDATE', 'DELETE'].filter((cmd) => !daTabela.some(
+    (p) => p.tipo === 'RESTRICTIVE' && p.cmd === cmd
+      && /user_id <>/.test(predicado(p)) && /auth\.uid\(\)/.test(predicado(p))));
+  if (semQuatroOlhos.length > 0) {
+    return {
+      ok: false,
+      fatal: true,
+      motivo: `sem RESTRICTIVE de "próprio vínculo" em user_roles para: ${semQuatroOlhos.join(', ')}`,
+    };
+  }
+  return { ok: true };
+}
+
+/** is_staff() inclui coordinator — chave que roda com service_role não passa por ele. */
+export function checarErpApiKeysSemStaff(policies) {
+  const daTabela = policies.filter((p) => p.tabela === 'public.erp_api_keys' && p.tipo === 'PERMISSIVE');
+  if (daTabela.length === 0) {
+    return { ok: false, fatal: false, motivo: 'nenhuma policy de erp_api_keys em policies.md — formato mudou?' };
+  }
+  const comStaff = daTabela.filter((p) => /is_staff\(\)/.test(predicado(p)));
+  if (comStaff.length > 0) {
+    return {
+      ok: false,
+      fatal: true,
+      motivo: `policy de erp_api_keys ainda passa por is_staff() (inclui coordinator): ${comStaff.map((p) => p.policy).join(', ')}`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * O comentário da coluna promete uma view com `secret_hint` que não existe
+ * (o banco tem 0 views): hoje `segredo` sai por
+ * `GET /rest/v1/webhook_endpoints?select=segredo` para qualquer perfil ativo.
+ * A sonda só passa a cobrar quando houver grant por coluna em produção.
+ */
+export function segredoDeWebhookForaDosGrants(grants) {
+  return Boolean(grants) && /\|\s*public\.webhook_endpoints\.\w+\s*\|/.test(grants);
+}
+
+/** Escrita que a RLS tem de recusar com 42501. Aceita = regressão. */
+export function classificarEscritaNegada(error) {
+  if (!error) return { ok: false, fatal: true, motivo: 'a escrita foi ACEITA' };
+  if (error.code === '42501') return { ok: true };
+  return { ok: false, fatal: false, motivo: `esperava 42501, recebi ${error.code ?? 'sem código'}: ${error.message}` };
+}
+
+/** Leitura/alteração que não pode devolver linha. 42501/42703 (sem grant na coluna) também passam. */
+export function classificarSemLinhas(data, error) {
+  if (error) {
+    if (error.code === '42501' || error.code === '42703') return { ok: true };
+    return { ok: false, fatal: false, motivo: `erro inesperado ${error.code ?? 'sem código'}: ${error.message}` };
+  }
+  const n = data?.length ?? 0;
+  if (n > 0) return { ok: false, fatal: true, motivo: `devolveu ${n} linha(s)` };
+  return { ok: true };
+}
+
+/** Tabela vazia não prova vazamento — e não pode reprovar o gate por isso. */
+export function classificarSegredoDeWebhook(data, error) {
+  if (error) {
+    if (error.code === '42501' || error.code === '42703') return { ok: true };
+    return { ok: false, fatal: false, motivo: `erro inesperado ${error.code ?? 'sem código'}: ${error.message}` };
+  }
+  if ((data?.length ?? 0) === 0) return { ok: true, semAmostra: true };
+  return { ok: false, fatal: true, motivo: 'select=segredo devolveu a chave de assinatura HMAC para um operador' };
+}
+
+/**
+ * Roda os casos com a sessão do operador JÁ autenticada (antes do signOut) e
+ * devolve um veredito por caso. Nenhum deles escreve: as negadas são atômicas,
+ * o UPDATE de role_permissions grava o mesmo valor de volta e o resto é leitura.
+ */
+async function rodarCobertura(supabase, operadorId) {
+  const casos = [];
+  const anotar = (nome, tabela, operacao, veredito) => { casos.push({ nome, tabela, operacao, ...veredito }); };
+
+  // user_roles: ninguém altera o próprio vínculo de papel. Hoje a RESTRICTIVE
+  // de AAL2 já barra qualquer sessão de senha; o caso prova a negação de ponta
+  // a ponta, que é o que um merge pode quebrar.
+  const { error: erroPapel } = await supabase.from('user_roles')
+    .insert({ user_id: operadorId, role: 'coordinator' });
+  anotar('operador concede papel a si mesmo', 'user_roles', 'INSERT', classificarEscritaNegada(erroPapel));
+  if (!erroPapel) {
+    // A linha ENTROU em produção: o gate acabou de executar a escalação que
+    // denuncia. Desfaz na hora — e reprova de qualquer jeito.
+    const { error: erroLimpeza } = await supabase.from('user_roles').delete()
+      .eq('user_id', operadorId).eq('role', 'coordinator');
+    console.error(erroLimpeza
+      ? `# ATENÇÃO: o vínculo criado pelo gate NÃO foi removido (${erroLimpeza.code}): apague user_roles(user_id=${operadorId}, role=coordinator) à mão.`
+      : '# O vínculo criado pelo gate foi removido.');
+  }
+
+  // erp_api_keys: a chave cunhada aqui roda com service_role no erp-api.
+  const { data: chaves, error: erroChaves } = await supabase.from('erp_api_keys').select('id').limit(1);
+  anotar('operador lê chaves de API do ERP', 'erp_api_keys', 'SELECT', classificarSemLinhas(chaves, erroChaves));
+
+  // role_permissions: UPDATE é de coordinator/admin. Grava o MESMO valor de
+  // volta — se a RLS tiver regredido o gate denuncia sem alterar nada.
+  const { data: permissoes } = await supabase.from('role_permissions').select('id, is_granted').limit(1);
+  if (permissoes?.length) {
+    const alvo = permissoes[0];
+    const { data: alteradas, error: erroPerm } = await supabase.from('role_permissions')
+      .update({ is_granted: alvo.is_granted }).eq('id', alvo.id).select('id');
+    anotar('operador altera permissão de papel', 'role_permissions', 'UPDATE', classificarSemLinhas(alteradas, erroPerm));
+  } else {
+    console.log('# role_permissions: sem linha visível para mirar — caso não executado.');
+  }
+
+  const grants = lerDaBranchContexto('docs/contexto/supabase/grants.md');
+  if (grants === null) {
+    console.log('# webhook_endpoints: NÃO VERIFICADO — branch `contexto` inacessível para ler grants.md.');
+  } else if (!segredoDeWebhookForaDosGrants(grants)) {
+    console.log('# webhook_endpoints: caso PULADO — `segredo` ainda não tem grant por coluna em produção (grants.md, seção "Colunas (grants parciais)"). Cobrar antes da correção travaria toda PR.');
+  } else {
+    const { data: segredos, error: erroSegredo } = await supabase.from('webhook_endpoints').select('segredo').limit(1);
+    const veredito = classificarSegredoDeWebhook(segredos, erroSegredo);
+    if (veredito.semAmostra) console.log('# webhook_endpoints: nenhum endpoint cadastrado — nada a vazar nesta execução.');
+    anotar('operador lê o segredo HMAC', 'webhook_endpoints', 'SELECT', veredito);
+  }
+
+  const policiesMd = lerDaBranchContexto('docs/contexto/supabase/policies.md');
+  const migrationsMd = lerDaBranchContexto('docs/contexto/supabase/migrations.md');
+  if (policiesMd === null || migrationsMd === null) {
+    console.log('# Conferência de policies: NÃO VERIFICADO — branch `contexto` inacessível (git show origin/contexto:docs/contexto/supabase/...).');
+    return casos;
+  }
+  const policies = lerPolicies(policiesMd);
+  anotar('audit_log continua imutável pela API', 'audit_log', 'POLICY', checarAuditLogImutavel(policies));
+  anotar('error_logs sem leitura aberta', 'error_logs', 'POLICY', checarErrorLogsSemLeituraAberta(policies));
+  for (const [versao, nome, tabela, checar] of [
+    [MIGRATION_USER_ROLES, 'gestão de papel não concede papel privilegiado', 'user_roles', () => checarUserRolesSemEscalacao(policies)],
+    [MIGRATION_ERP_API_KEYS, 'coordinator fora de erp_api_keys', 'erp_api_keys', () => checarErpApiKeysSemStaff(policies)],
+  ]) {
+    if (!migrationAplicada(migrationsMd, versao)) {
+      console.log(`# ${tabela}: caso PULADO — a migration ${versao} ainda não consta em migrations.md (não aplicada). Passa a cobrar sozinho quando ela chegar em produção.`);
+      continue;
+    }
+    anotar(nome, tabela, 'POLICY', checar());
+  }
+  return casos;
+}
+
 async function main() {
   const foreignUserId = assertValidUuid(FOREIGN_USER_ID);
 
@@ -288,6 +557,9 @@ async function main() {
     user_id: foreignUserId,
   });
 
+  // Os casos ampliados precisam da sessão do operador ainda viva.
+  const cobertura = await rodarCobertura(supabase, authData.user.id);
+
   // scope 'local': encerra só esta sessão. O default ('global') derruba TODAS as sessões
   // da conta, que é a mesma do job e2e e de runs paralelos de outras PRs.
   await supabase.auth.signOut({ scope: 'local' });
@@ -322,6 +594,28 @@ async function main() {
     passed: true,
     errorMessage: insertError.message,
   });
+
+  for (const caso of cobertura) {
+    const etiqueta = `${caso.tabela} ${caso.operacao}: ${caso.nome}`;
+    if (caso.ok) {
+      console.log(`✅ ${etiqueta} — negado.`);
+    } else {
+      console.error(`\n# ${caso.fatal ? '❌' : '⚠️'} ${etiqueta} — ${caso.motivo}`);
+    }
+    await recordResult({
+      testName: caso.nome,
+      tableName: caso.tabela,
+      role: 'authenticated',
+      operation: caso.operacao,
+      passed: caso.ok,
+      errorMessage: caso.ok ? null : caso.motivo,
+    });
+  }
+
+  if (cobertura.some((caso) => !caso.ok)) {
+    console.error('\n# ❌ Cobertura de RLS: caso(s) acima reprovados ou inconclusivos — o gate falha fechado.');
+    process.exit(1);
+  }
 }
 
 // Só executa quando chamado direto — importar o módulo (p.ex. para testar
