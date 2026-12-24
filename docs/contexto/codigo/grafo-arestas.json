@@ -1788,6 +1788,11 @@
   "src/components/loading/LoadingSpinner.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/components/loading/RouteSkeletons.tsx": [
+   "src/components/loading/SkeletonLibrary.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/lib/utils.ts"
+  ],
   "src/components/loading/SkeletonLibrary.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -1796,6 +1801,7 @@
   "src/components/loading/index.ts": [
    "src/components/loading/ContentTransition.tsx",
    "src/components/loading/LoadingSpinner.tsx",
+   "src/components/loading/RouteSkeletons.tsx",
    "src/components/loading/SkeletonLibrary.tsx",
    "src/components/ui/skeleton.tsx"
   ],
@@ -7807,6 +7813,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/error/RouteErrorBoundary.tsx",
    "src/components/layout/PageTransition.tsx",
+   "src/components/loading/RouteSkeletons.tsx",
    "src/components/loading/index.ts",
    "src/components/navigation/ScrollRestoration.tsx",
    "src/features/auth/index.ts",

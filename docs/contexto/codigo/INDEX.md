@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0b701fb224da8708bca81806ab9a04d3c0e71ffd` (2026-12-23T21:03:30Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fa33209a3811c7213349153280dcf3b5c0c9f95` (2026-12-23T23:59:54-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1873), SQL (460), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1875), SQL (460), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2678 |
-| arquivos_codigo | 1959 |
-| linhas_codigo | 302192 |
+| arquivos_total | 2680 |
+| arquivos_codigo | 1961 |
+| linhas_codigo | 302962 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 76 |
 | modulos | 80 |
-| componentes | 697 |
+| componentes | 698 |
 | hooks | 258 |
 | edge_functions | 38 |
 | tabelas | 146 |
 | migrations | 453 |
 | cron_jobs | 15 |
-| testes | 699 |
+| testes | 700 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
-- componentes: src/components (446), src/features (177), src/pages (57)
+- componentes: src/components (447), src/features (177), src/pages (57)
 - hooks: src/features (142), src/hooks (88), src/components (14)
 - servicos_logica: src/lib (75), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (652), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (653), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -84,6 +84,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/kanban | 0 | 0 | 6 | 25 | 2 | 16 |
 | components/knowledge | 0 | 0 | 24 | 25 | 1 | 20 |
 | components/layout | 0 | 0 | 12 | 65 | 3 | 28 |
+| components/loading | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/machines | 0 | 0 | 14 | 29 | 4 | 26 |
 | components/ml | 0 | 0 | 5 | 9 | 1 | 5 |
 | components/navigation | 0 | 0 | 21 | 41 | 3 | 21 |
@@ -269,13 +270,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13003 nós · 46693 arestas · 666 comunidades · grafo do commit `0b701fb2`
-- comunidades maiores: react (501), @tanstack/react-query (328), Card (324), lucide-react (243), Input (231), Button (224), errorHandling.ts (222), analytics/index.ts (207), DialogContent (184), public (159), ScrollArea (149), LotDetailsModal.tsx (142)
-- símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
+- 13049 nós · 47081 arestas · 669 comunidades · grafo do commit `4fa33209`
+- comunidades maiores: Label (270), Badge (254), button.tsx (247), vitest (243), CardHeader (240), analytics/index.ts (218), Card (210), react (188), client.ts (186), ref_path (165), public (159), react-router-dom (145)
+- símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), useAuth() (src/features/auth/hooks/useAuth.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (20)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (21)
 - src/components/jobs/JobDetailsModal.tsx (15)
 - deno.lock (14)
 - package.json (13)
@@ -402,6 +403,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-23 `4fa3320` fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)
 - 2026-12-23 `0b701fb` feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)
 - 2026-12-23 `78f3148` chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18
 - 2026-12-22 `28b6850` fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)
@@ -416,7 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `30792ed` fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)
 - 2026-12-22 `ad98eca` docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)
 - 2026-12-22 `ab46d95` docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)
-- 2026-12-22 `3c2dcab` fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

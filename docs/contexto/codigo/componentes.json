@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 697,
+ "total": 698,
  "orfaos": 9,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -3728,6 +3728,55 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/loading/RouteSkeletons.tsx",
+   "exports": [
+    "ABCCostingDashboardSkeleton",
+    "AdminTelemetriaSkeleton",
+    "AlertsDashboardSkeleton",
+    "AuditTrailSkeleton",
+    "BIDashboardSkeleton",
+    "DesignSystemSkeleton",
+    "DigitalTwinSkeleton",
+    "EnergyDashboardSkeleton",
+    "ExecutiveDashboardSkeleton",
+    "GamificationSkeleton",
+    "HomeDashboardSkeleton",
+    "InventoryPageSkeleton",
+    "KPIDashboardSkeleton",
+    "KioskPageSkeleton",
+    "MLPredictionsSkeleton",
+    "MachinesPageSkeleton",
+    "ManutencaoAutonomaSkeleton",
+    "MasterAPISkeleton",
+    "NotificationsPageSkeleton",
+    "OEEDashboardSkeleton",
+    "OperatorProductivitySkeleton",
+    "OperatorViewSkeleton",
+    "OperatorsPageSkeleton",
+    "PackagingDashboardSkeleton",
+    "PackagingKioskSkeleton",
+    "PendingQueueSkeleton",
+    "PublicTrackingSkeleton",
+    "ReportBuilderSkeleton",
+    "SPCDashboardSkeleton",
+    "ScannerPageSkeleton",
+    "SecurityDashboardSkeleton",
+    "ShiftHandoverSkeleton",
+    "SimulationSkeleton",
+    "SystemMonitoringSkeleton",
+    "SystemStatusSkeleton",
+    "TPMDashboardSkeleton"
+   ],
+   "export_default": null,
+   "linhas": 619,
+   "dominio": "components/loading",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/loading/SkeletonLibrary.tsx",
    "exports": [
     "AuthPageSkeleton",
@@ -3762,7 +3811,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -7037,7 +7086,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 100,
+   "usado_por": 101,
    "orfao": false
   },
   {
@@ -11435,7 +11484,7 @@
     "AnimatedRoutes"
    ],
    "export_default": null,
-   "linhas": 294,
+   "linhas": 329,
    "dominio": "routes",
    "hooks_locais": [
     "useRoutePrefetch"

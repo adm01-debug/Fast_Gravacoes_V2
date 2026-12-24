@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0b701fb224da8708bca81806ab9a04d3c0e71ffd",
+  "sha": "4fa33209a3811c7213349153280dcf3b5c0c9f95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-24 00:37 UTC",
-  "files_total": 2678,
-  "code_files": 2423,
-  "code_lines": 334389
+  "generated_at": "2026-12-24 04:37 UTC",
+  "files_total": 2680,
+  "code_files": 2425,
+  "code_lines": 335159
  },
  "version": "1.3.2",
- "facts_hash": "d543124dcea891cc",
+ "facts_hash": "1012a7257690f87d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,7 +290,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1041,
+   ".tsx": 1043,
    ".ts": 832,
    ".sql": 460,
    ".mjs": 73,
@@ -27512,7 +27512,7 @@
     "rpc_transitive": [
      "replace_abc_job_costs"
     ],
-    "deps_count": 147
+    "deps_count": 148
    },
    {
     "path": "",
@@ -27555,7 +27555,7 @@
     "rpc_transitive": [
      "replace_abc_job_costs"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "",
@@ -27585,7 +27585,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 125
+    "deps_count": 126
    },
    {
     "path": "",
@@ -27621,7 +27621,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 161
+    "deps_count": 162
    },
    {
     "path": "",
@@ -27731,7 +27731,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 394
+    "deps_count": 395
    },
    {
     "path": "",
@@ -27778,7 +27778,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 169
+    "deps_count": 170
    },
    {
     "path": "",
@@ -27851,7 +27851,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 239
+    "deps_count": 240
    },
    {
     "path": "",
@@ -27902,7 +27902,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -27953,7 +27953,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -28004,7 +28004,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -28087,7 +28087,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 258
+    "deps_count": 259
    },
    {
     "path": "",
@@ -28203,7 +28203,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 246
    },
    {
     "path": "",
@@ -28295,7 +28295,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 293
+    "deps_count": 294
    },
    {
     "path": "",
@@ -28350,7 +28350,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 187
+    "deps_count": 188
    },
    {
     "path": "",
@@ -28438,7 +28438,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 344
+    "deps_count": 345
    },
    {
     "path": "",
@@ -28547,7 +28547,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 403
+    "deps_count": 404
    },
    {
     "path": "",
@@ -28584,7 +28584,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 251
+    "deps_count": 252
    },
    {
     "path": "",
@@ -28668,7 +28668,7 @@
      "replace_abc_job_costs",
      "verify_audit_chain"
     ],
-    "deps_count": 240
+    "deps_count": 241
    },
    {
     "path": "",
@@ -28742,7 +28742,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 191
+    "deps_count": 192
    },
    {
     "path": "",
@@ -28789,7 +28789,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "",
@@ -28882,7 +28882,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 281
    },
    {
     "path": "",
@@ -28922,7 +28922,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 172
+    "deps_count": 173
    },
    {
     "path": "",
@@ -28983,7 +28983,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 205
+    "deps_count": 206
    },
    {
     "path": "",
@@ -29072,7 +29072,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "",
@@ -29111,7 +29111,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "",
@@ -29161,7 +29161,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 166
+    "deps_count": 167
    },
    {
     "path": "",
@@ -29218,7 +29218,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "",
@@ -29286,7 +29286,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 205
+    "deps_count": 206
    },
    {
     "path": "",
@@ -29365,7 +29365,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 254
+    "deps_count": 255
    },
    {
     "path": "",
@@ -29443,7 +29443,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 246
+    "deps_count": 247
    },
    {
     "path": "",
@@ -29536,7 +29536,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 282
+    "deps_count": 283
    },
    {
     "path": "",
@@ -29624,7 +29624,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 340
+    "deps_count": 341
    },
    {
     "path": "",
@@ -29733,7 +29733,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 402
+    "deps_count": 403
    },
    {
     "path": "",
@@ -29879,7 +29879,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 190
+    "deps_count": 191
    },
    {
     "path": "",
@@ -29935,7 +29935,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 190
+    "deps_count": 191
    },
    {
     "path": "",
@@ -30005,7 +30005,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 229
+    "deps_count": 230
    },
    {
     "path": "",
@@ -30036,7 +30036,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 159
    },
    {
     "path": "",
@@ -30067,7 +30067,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 159
    },
    {
     "path": "",
@@ -30145,7 +30145,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 239
+    "deps_count": 240
    },
    {
     "path": "",
@@ -30233,7 +30233,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 253
+    "deps_count": 254
    },
    {
     "path": "",
@@ -30322,7 +30322,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 284
+    "deps_count": 285
    },
    {
     "path": "",
@@ -30428,7 +30428,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 328
+    "deps_count": 329
    },
    {
     "path": "",
@@ -30461,7 +30461,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 141
+    "deps_count": 142
    },
    {
     "path": "",
@@ -30506,7 +30506,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 173
+    "deps_count": 174
    },
    {
     "path": "",
@@ -30545,7 +30545,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 165
+    "deps_count": 166
    },
    {
     "path": "",
@@ -30583,7 +30583,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 159
+    "deps_count": 160
    },
    {
     "path": "",
@@ -30658,7 +30658,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 240
+    "deps_count": 241
    },
    {
     "path": "",
@@ -30733,7 +30733,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -30808,7 +30808,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -30899,7 +30899,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 274
+    "deps_count": 275
    },
    {
     "path": "",
@@ -30940,7 +30940,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 145
+    "deps_count": 146
    },
    {
     "path": "",
@@ -31015,7 +31015,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 229
+    "deps_count": 230
    },
    {
     "path": "",
@@ -31111,7 +31111,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 333
+    "deps_count": 334
    },
    {
     "path": "",
@@ -31158,7 +31158,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 168
+    "deps_count": 169
    },
    {
     "path": "",
@@ -31233,7 +31233,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 237
+    "deps_count": 238
    },
    {
     "path": "",
@@ -31281,7 +31281,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "",
@@ -31359,7 +31359,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 249
    },
    {
     "path": "",
@@ -31446,7 +31446,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 303
+    "deps_count": 304
    },
    {
     "path": "",
@@ -31552,7 +31552,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 335
+    "deps_count": 336
    },
    {
     "path": "",
@@ -31618,7 +31618,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "",
@@ -31709,7 +31709,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 289
+    "deps_count": 290
    },
    {
     "path": "",
@@ -31767,7 +31767,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 229
+    "deps_count": 230
    },
    {
     "path": "",
@@ -31909,7 +31909,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 351
+    "deps_count": 352
    },
    {
     "path": "",
@@ -32019,7 +32019,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 401
+    "deps_count": 402
    },
    {
     "path": "",
@@ -32061,7 +32061,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 148
+    "deps_count": 149
    },
    {
     "path": "",
@@ -32100,7 +32100,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "",
@@ -32134,7 +32134,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "",
@@ -32178,7 +32178,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 170
+    "deps_count": 171
    },
    {
     "path": "",
@@ -32228,7 +32228,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "",
@@ -32269,7 +32269,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 171
+    "deps_count": 172
    },
    {
     "path": "",
@@ -32355,7 +32355,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 269
+    "deps_count": 270
    },
    {
     "path": "",
@@ -32451,7 +32451,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 288
+    "deps_count": 289
    },
    {
     "path": "",
@@ -32499,7 +32499,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 188
+    "deps_count": 189
    },
    {
     "path": "",
@@ -32561,7 +32561,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 227
+    "deps_count": 228
    },
    {
     "path": "",
@@ -32599,7 +32599,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 156
+    "deps_count": 157
    },
    {
     "path": "",
@@ -32639,7 +32639,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 143
+    "deps_count": 144
    },
    {
     "path": "",
@@ -32687,7 +32687,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "",
@@ -32724,7 +32724,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 154
+    "deps_count": 155
    },
    {
     "path": "",
@@ -32830,7 +32830,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 314
+    "deps_count": 315
    },
    {
     "path": "",
@@ -32898,7 +32898,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -32976,7 +32976,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 243
+    "deps_count": 244
    },
    {
     "path": "",
@@ -33062,7 +33062,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 292
+    "deps_count": 293
    },
    {
     "path": "",
@@ -33135,7 +33135,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 257
    },
    {
     "path": "",
@@ -33216,7 +33216,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 282
+    "deps_count": 283
    },
    {
     "path": "",
@@ -33322,7 +33322,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 318
+    "deps_count": 319
    },
    {
     "path": "",
@@ -33415,7 +33415,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 255
+    "deps_count": 256
    }
   ],
   "edge_functions": [
@@ -35084,7 +35084,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 884,
+  "components_count": 886,
   "hooks": [
    {
     "name": "useContacts",
@@ -36828,8 +36828,8 @@
   },
   {
    "module": "src/components",
-   "files": 630,
-   "lines": 88414,
+   "files": 632,
+   "lines": 89149,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -39100,7 +39100,7 @@
   {
    "module": "src/routes",
    "files": 4,
-   "lines": 515,
+   "lines": 550,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AnimatedRoutes",
@@ -70199,6 +70199,26 @@
    {
     "file": "src/components/loading/pageSkeletons.test.tsx",
     "name": "o esqueleto de formulario mostra campos"
+   },
+   {
+    "file": "src/components/loading/routeSkeletons.test.tsx",
+    "name": "Esqueletos com a forma de cada tela (A.18.57)"
+   },
+   {
+    "file": "src/components/loading/routeSkeletons.test.tsx",
+    "name": "%s renderiza blocos de carregamento"
+   },
+   {
+    "file": "src/components/loading/routeSkeletons.test.tsx",
+    "name": "nenhuma rota de AppRoutes usa esqueleto genérico"
+   },
+   {
+    "file": "src/components/loading/routeSkeletons.test.tsx",
+    "name": "o esqueleto de fila mostra os cartoes da grade de pendencias"
+   },
+   {
+    "file": "src/components/loading/routeSkeletons.test.tsx",
+    "name": "o esqueleto de OEE mostra malha de graficos"
    },
    {
     "file": "src/components/logistics/CreateShipmentModal.test.tsx",
@@ -112815,6 +112835,48 @@
     "delay: i * 0.15,"
    ]
   },
+  "src/components/loading/RouteSkeletons.tsx": {
+   "path": "src/components/loading/RouteSkeletons.tsx",
+   "lines": 619,
+   "exports": [
+    "const DesignSystemSkeleton",
+    "const PublicTrackingSkeleton",
+    "const HomeDashboardSkeleton",
+    "const PendingQueueSkeleton",
+    "const AlertsDashboardSkeleton",
+    "const PackagingDashboardSkeleton",
+    "const PackagingKioskSkeleton",
+    "const KPIDashboardSkeleton",
+    "const OEEDashboardSkeleton",
+    "const SPCDashboardSkeleton",
+    "const ExecutiveDashboardSkeleton",
+    "const BIDashboardSkeleton",
+    "const ReportBuilderSkeleton",
+    "const ABCCostingDashboardSkeleton",
+    "const TPMDashboardSkeleton",
+    "const ManutencaoAutonomaSkeleton",
+    "const MLPredictionsSkeleton",
+    "const DigitalTwinSkeleton",
+    "const OperatorViewSkeleton",
+    "const OperatorsPageSkeleton",
+    "const OperatorProductivitySkeleton",
+    "const MachinesPageSkeleton",
+    "const EnergyDashboardSkeleton",
+    "const InventoryPageSkeleton",
+    "const ScannerPageSkeleton",
+    "const ShiftHandoverSkeleton",
+    "const GamificationSkeleton",
+    "const NotificationsPageSkeleton",
+    "const SecurityDashboardSkeleton",
+    "const AuditTrailSkeleton",
+    "const MasterAPISkeleton",
+    "const AdminTelemetriaSkeleton",
+    "const SystemMonitoringSkeleton",
+    "const SystemStatusSkeleton",
+    "const SimulationSkeleton",
+    "const KioskPageSkeleton"
+   ]
+  },
   "src/components/loading/SkeletonLibrary.tsx": {
    "path": "src/components/loading/SkeletonLibrary.tsx",
    "lines": 569,
@@ -112855,7 +112917,7 @@
   },
   "src/components/loading/index.ts": {
    "path": "src/components/loading/index.ts",
-   "lines": 58,
+   "lines": 98,
    "doc": "============= LOADING SYSTEM - CENTRALIZED EXPORTS ============="
   },
   "src/components/loading/pageSkeletons.test.tsx": {
@@ -112867,6 +112929,18 @@
     "renderiza o esqueleto de %s sem erro",
     "o esqueleto de conversa mostra blocos de mensagem",
     "o esqueleto de formulario mostra campos"
+   ]
+  },
+  "src/components/loading/routeSkeletons.test.tsx": {
+   "path": "src/components/loading/routeSkeletons.test.tsx",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "Esqueletos com a forma de cada tela (A.18.57)",
+    "%s renderiza blocos de carregamento",
+    "nenhuma rota de AppRoutes usa esqueleto genérico",
+    "o esqueleto de fila mostra os cartoes da grade de pendencias",
+    "o esqueleto de OEE mostra malha de graficos"
    ]
   },
   "src/components/logistics/CreateShipmentModal.test.tsx": {
@@ -141738,7 +141812,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 294,
+   "lines": 329,
    "exports": [
     "function AnimatedRoutes"
    ],
@@ -151682,10 +151756,23 @@
   }
  },
  "git": {
-  "sha": "0b701fb224da8708bca81806ab9a04d3c0e71ffd",
+  "sha": "4fa33209a3811c7213349153280dcf3b5c0c9f95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4fa3320",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "src/components/loading/RouteSkeletons.tsx",
+     "src/components/loading/index.ts",
+     "src/components/loading/routeSkeletons.test.tsx",
+     "src/routes/AppRoutes.tsx"
+    ]
+   },
    {
     "sha": "0b701fb",
     "date": "2026-12-23",
@@ -152237,24 +152324,12 @@
      ".github/workflows/ci.yml",
      "scripts/rls-regression.mjs"
     ]
-   },
-   {
-    "sha": "4f7f0a1",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)",
-    "files": [
-     "src/hooks/abc/useABCMutations.test.ts",
-     "src/hooks/abc/useABCMutations.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    19
+    20
    ],
    [
     "deno.lock",
