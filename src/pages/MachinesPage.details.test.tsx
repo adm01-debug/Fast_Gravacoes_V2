@@ -167,6 +167,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
     // A faixa de controles do cartão termina a 92px da borda: padding p-4 (16px)
     // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings 44px (alvo
     // de toque mínimo; o w-9 era 36px e ficava abaixo do mínimo).
+    console.log('DIAG qr', offset(qr), width(qr), offset(details), width(details));
     expect(offset(qr) + width(qr)).toBe(92);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
