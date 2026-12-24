@@ -1119,12 +1119,14 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInfiniteQuery",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
     "useIsMobile",
     "useJobDeepLink",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -1262,11 +1264,13 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
     "useIsMobile",
     "useJobDeepLink",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -1422,7 +1426,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 242,
+   "arquivos_puxados": 245,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -2582,6 +2586,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInfiniteQuery",
     "useInventory",
     "useInventoryMovements",
@@ -2728,6 +2733,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
@@ -2892,7 +2898,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 264,
+   "arquivos_puxados": 266,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3185,6 +3191,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInfiniteQuery",
     "useInventory",
     "useInventoryMovements",
@@ -3326,6 +3333,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
@@ -3484,7 +3492,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 238,
+   "arquivos_puxados": 240,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -5851,6 +5859,7 @@
     "useIsDesktop",
     "useIsMobile",
     "useJobInventoryCheck",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -6008,6 +6017,7 @@
     "useIsDesktop",
     "useIsMobile",
     "useJobInventoryCheck",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -6172,7 +6182,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 273,
+   "arquivos_puxados": 274,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -9152,6 +9162,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInfiniteQuery",
     "useInventory",
     "useInventoryMovements",
@@ -9290,6 +9301,7 @@
     "useFilaPrimeiraPeca",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
@@ -9447,7 +9459,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 239,
+   "arquivos_puxados": 241,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -10653,6 +10665,7 @@
     "useFuseSearch",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInfiniteQuery",
     "useInventory",
     "useInventoryMovements",
@@ -10800,6 +10813,7 @@
     "useFuseSearch",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
+    "useHighlightAfterClose",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
@@ -10965,7 +10979,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 248,
+   "arquivos_puxados": 250,
    "diretos": {
     "tabelas": [
      "archived_jobs",

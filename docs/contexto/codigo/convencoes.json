@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (651)",
+   "co-localizado (*.test) (652)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)",
    "chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18b.134) (#1153)",
    "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)",
    "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)",
-   "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)",
-   "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)"
+   "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

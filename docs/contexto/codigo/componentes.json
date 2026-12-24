@@ -461,7 +461,7 @@
     "AgendaView"
    ],
    "export_default": null,
-   "linhas": 300,
+   "linhas": 302,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useIsMobile"
@@ -623,7 +623,7 @@
     "JobBlock"
    ],
    "export_default": null,
-   "linhas": 107,
+   "linhas": 108,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useHapticFeedback"
@@ -1187,10 +1187,11 @@
     "RecentJobsTable"
    ],
    "export_default": null,
-   "linhas": 188,
+   "linhas": 194,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useHighlightAfterClose",
+    "useJobNavigation",
     "useOperatorDashboardData"
    ],
    "tabelas": [],
@@ -5391,10 +5392,11 @@
     "StuckJobsPanel"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 113,
    "dominio": "components/scheduling",
    "hooks_locais": [
     "useHighlightAfterClose",
+    "useJobNavigation",
     "useStuckJobsDetection"
    ],
    "tabelas": [],
@@ -10300,12 +10302,14 @@
     "AlertsDashboard"
    ],
    "export_default": "AlertsDashboard",
-   "linhas": 194,
+   "linhas": 202,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
     "useEfficiencyNotifications",
+    "useHighlightAfterClose",
     "useJobDeepLink",
+    "useJobNavigation",
     "useLoadBalancing",
     "useOrphanedDataDetection",
     "useSchedulingData",
@@ -10422,13 +10426,14 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 459,
+   "linhas": 462,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
     "useDevice",
+    "useHighlightAfterClose",
     "useJobNavigation",
     "useMachineUtilization",
     "useSchedulingConflicts",
@@ -10630,12 +10635,13 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 732,
+   "linhas": 735,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",
     "useDeepLinkFlag",
     "useFuseSearch",
+    "useHighlightAfterClose",
     "useKanbanDragDrop",
     "useSchedulingData"
    ],
@@ -10995,11 +11001,12 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 260,
+   "linhas": 263,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useBreadcrumbLabel",
+    "useHighlightAfterClose",
     "useJobNavigation",
     "useOfflineSyncContext",
     "useOperatorDashboardData",
@@ -11058,13 +11065,14 @@
     "PendingQueue"
    ],
    "export_default": "PendingQueue",
-   "linhas": 763,
+   "linhas": 766,
    "dominio": "pages",
    "hooks_locais": [
     "useAutoBufferPromotion",
     "useDataExport",
     "useDebounce",
     "useFuseSearch",
+    "useHighlightAfterClose",
     "useIsDesktop",
     "useLoadBalancingWithActions",
     "usePaginatedJobs",
@@ -11373,12 +11381,13 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 585,
+   "linhas": 588,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
+    "useHighlightAfterClose",
     "useJobNavigation",
     "useSchedulingConflicts",
     "useSchedulingData",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "78f3148f270fd6a47766a71dd94a32433dd0bb1f",
+  "commit": "0b701fb224da8708bca81806ab9a04d3c0e71ffd",
   "branch": "main",
-  "data_commit": "2026-12-23T13:19:53Z",
+  "data_commit": "2026-12-23T21:03:30Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0b701fb",
+    "data": "2026-12-23",
+    "assunto": "feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)"
+   },
    {
     "sha": "78f3148",
     "data": "2026-12-23",
@@ -126,15 +131,10 @@
     "sha": "4ba363e",
     "data": "2026-12-18",
     "assunto": "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)"
-   },
-   {
-    "sha": "b74acb7",
-    "data": "2026-12-18",
-    "assunto": "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 421,
+  "arquivos_mudados_7d": 429,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -190,7 +190,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -287,15 +287,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/DailyCalendar.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/KioskPage.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "src/pages/MachinesPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/SPCDashboard.tsx",
     "mudancas": 7
    }
   ],
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2677,
-  "arquivos_codigo": 1958,
-  "linhas_codigo": 302058,
+  "arquivos_total": 2678,
+  "arquivos_codigo": 1959,
+  "linhas_codigo": 302192,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 453,
   "cron_jobs": 15,
-  "testes": 698,
+  "testes": 699,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -493,7 +493,7 @@
   },
   "src/components": {
    "arquivos": 630,
-   "linhas": 88356
+   "linhas": 88414
   },
   "src/constants": {
    "arquivos": 5,
@@ -508,8 +508,8 @@
    "linhas": 82723
   },
   "src/hooks": {
-   "arquivos": 143,
-   "linhas": 15735
+   "arquivos": 144,
+   "linhas": 15788
   },
   "src/i18n": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/pages": {
    "arquivos": 98,
-   "linhas": 26867
+   "linhas": 26890
   },
   "src/providers": {
    "arquivos": 2,
@@ -635,7 +635,7 @@
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 763
+   "linhas": 766
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",
@@ -647,7 +647,7 @@
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 732
+   "linhas": 735
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",

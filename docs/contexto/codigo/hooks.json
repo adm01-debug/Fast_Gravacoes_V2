@@ -5031,10 +5031,16 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/dashboard/RecentJobsTable.tsx",
-    "src/components/scheduling/StuckJobsPanel.tsx"
+    "src/components/scheduling/StuckJobsPanel.tsx",
+    "src/pages/AlertsDashboard.tsx",
+    "src/pages/DailyCalendar.tsx",
+    "src/pages/KanbanBoard.tsx",
+    "src/pages/OperatorView.tsx",
+    "src/pages/PendingQueue.tsx",
+    "src/pages/WeeklyCalendar.tsx"
    ],
    "coberto_por_testes": 1
   },

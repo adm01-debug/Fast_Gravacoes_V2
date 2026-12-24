@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 698,
+ "total": 699,
  "suporte_total": 9,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 669
+  "unit": 670
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 651
+   "arquivos": 652
   },
   {
    "padrao": "outro",
@@ -1494,11 +1494,11 @@
   {
    "arquivo": "src/components/scheduling/StuckJobsPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 97,
+   "linhas": 141,
    "testa": [
     "src/components/scheduling/StuckJobsPanel.tsx"
    ],
-   "casos": 5,
+   "casos": 6,
    "suporte": false
   },
   {
@@ -4194,6 +4194,14 @@
     "src/hooks/use-haptic-feedback.tsx"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/hooks/use-highlight-after-close.destinos.test.tsx",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {
