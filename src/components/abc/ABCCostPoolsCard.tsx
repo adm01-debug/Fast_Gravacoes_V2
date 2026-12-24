@@ -129,7 +129,7 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon" variant="ghost" onClick={() = aria-label="Salvar"> handleSave(pool.id)}>
+                      <Button size="icon" variant="ghost" onClick={() => handleSave(pool.id)}>
                         <Save className="h-4 w-4" />
                       </Button>
                     </div>
@@ -138,7 +138,7 @@ export function ABCCostPoolsCard({
                       <span className="font-semibold text-sm">
                         {Number(pool.monthly_budget).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </span>
-                      <Button size="icon" variant="ghost" onClick={() = aria-label="Editar"> handleEdit(pool)}>
+                      <Button size="icon" variant="ghost" onClick={() => handleEdit(pool)}>
                         <Edit2 className="h-3 w-3" />
                       </Button>
                       {onDeactivatePool && (

@@ -375,7 +375,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={() = aria-label="Excluir"> {
+                  onClick={() => {
                     const newList = formData.quality_checklist.filter((_, i) => i !== index);
                     setFormData({ ...formData, quality_checklist: newList });
                   }}
@@ -462,7 +462,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
-                  onClick={() = aria-label="Excluir"> {
+                  onClick={() => {
                     const newList = formData.consumables.filter((_, i) => i !== index);
                     setFormData({ ...formData, consumables: newList });
                   }}

@@ -116,7 +116,8 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
               <Button
                 variant="ghost"
                 size="icon" className="absolute right-2 top-2"
-                onClick={handleSkip} aria-label="Ação">
+                onClick={handleSkip}
+              >
                 <X className="h-4 w-4" />
               </Button>
 

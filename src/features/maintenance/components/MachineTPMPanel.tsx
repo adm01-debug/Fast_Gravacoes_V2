@@ -88,7 +88,7 @@ export function MachineTPMPanel({ machineId, onStartMaintenance, onOpenCreateSch
                 Próximas Manutenções
               </div>
               {onOpenCreateSchedule && (
-                <Button variant="ghost" size="icon" onClick={onOpenCreateSchedule} aria-label="Adicionar">
+                <Button variant="ghost" size="icon" onClick={onOpenCreateSchedule}>
                   <Plus className="h-4 w-4" />
                 </Button>
               )}
@@ -108,7 +108,7 @@ export function MachineTPMPanel({ machineId, onStartMaintenance, onOpenCreateSch
                     <div className="flex items-center gap-2">
                       {getStatusBadge(schedule)}
                       {onStartMaintenance && (
-                        <Button size="icon" variant="ghost" onClick={() = aria-label="Manutenção"> onStartMaintenance(schedule.id)}>
+                        <Button size="icon" variant="ghost" onClick={() => onStartMaintenance(schedule.id)}>
                           <Wrench className="h-3 w-3" />
                         </Button>
                       )}
