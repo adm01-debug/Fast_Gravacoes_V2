@@ -5224,7 +5224,7 @@
    "hooks_exportados": [
     "useSmartBack"
    ],
-   "linhas": 47,
+   "linhas": 61,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73c9d60e66` · branch `main` · 2026-12-24 13:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bdd18223f6` · branch `main` · 2026-12-24 16:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-24T09:10:47Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-24T13:45:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-24T09:10:47Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-24T13:45:21Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -535,7 +535,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-24T09:10:47Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-24T13:45:21Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1727,7 +1727,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-24T09:10:47Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-24T13:45:21Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1974,7 +1974,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-24T09:10:47Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-24T13:45:21Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4381,7 +4381,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4777 testes em 673 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4780 testes em 673 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4539,6 +4539,7 @@ _nenhum item encontrado_
 | `src/features/notifications/hooks/useTPMNotifications.test.ts` | 8 | useTPMNotifications.sendTestNotification · pede o envio de teste real pela ponte autenticada, com canal e destinatários · whatsapp sem provedor falha explícito em vez de fingir envio · sucesso real do provedor marca o teste como entregue … |
 | `src/features/packaging/components/PackagingChecklistItemsManager.test.tsx` | 8 | PackagingChecklistItemsManager · não envia item sem texto e avisa o usuário · cria item obrigatório e ativo com o texto digitado · edita o item existente ao clicar na linha, mandando o id … |
 | `src/hooks/use-modal-param.test.tsx` | 8 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
+| `src/hooks/use-smart-back.test.tsx` | 8 | useSmartBack · reporta canGoBack=false em deep-link (primeira entrada  · vai para o fallback quando não há entrada interna · usa fallbackTo customizado quando não há entrada interna … |
 | `src/hooks/useJobDeepLink.test.tsx` | 8 | useJobDeepLink (A.18.125) · abre a OS indicada na URL · ignora id sem modal=job e id inexistente · escreve e apaga os parametros na URL … |
 | `src/hooks/abc/useABCCatalogMutations.test.ts` | 8 | useABCCatalogMutations · cria atividade ativa com o direcionador escolhido · renomeia e troca o direcionador da atividade escolhida · desativa atividade por is_active em vez de apagar o histórico de custo … |
 | `src/lib/balanca.test.ts` | 8 | extrairPeso · le o formato Toledo com kg e espacos · le o formato Filizola com virgula decimal · ignora o zero de estabilidade e pega o primeiro peso valido … |
@@ -4684,7 +4685,6 @@ _nenhum item encontrado_
 | `src/test/realtimePublication.test.ts` | 6 | publicação de tempo real (etapa 298) · toda tabela assinada pelo código tem migration que a publica · a migration da etapa 298 publica password_reset_requests e as 6 feitas pela UI · a checagem reprova tabela assinada sem publicação … |
 | `src/test/remocaoDeArquivoNoStorage.test.tsx` | 6 | remocao de arquivo do Storage (foto e documento) · deleteDocument apaga o arquivo do balde antes de apagar a linha · deleteDocument nao apaga a linha nem diz sucesso quando o arquivo fica no servidor · deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro) … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
-| `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
 | … +373 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

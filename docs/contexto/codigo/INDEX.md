@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `73c9d60e66715ebbf3129ac3abd4de1da5a8aa49` (2026-12-24T08:17:11Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bdd18223f62c24401928361438d765c45918ca58` (2026-12-24T16:04:27Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2680 |
 | arquivos_codigo | 1961 |
-| linhas_codigo | 302926 |
+| linhas_codigo | 303074 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -270,17 +270,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 13049 nós · 47084 arestas · 672 comunidades · grafo do commit `73c9d60e`
-- comunidades maiores: Card (299), cn (265), vitest (232), Button (229), Input (225), analytics/index.ts (217), useAuth (216), @tanstack/react-query (196), button.tsx (172), auth/index.ts (159), public (159), react-router-dom (147)
+- 13053 nós · 47093 arestas · 651 comunidades · grafo do commit `bdd18223`
+- comunidades maiores: Card (354), vitest (288), react (219), Badge (213), Label (198), @tanstack/react-query (195), cn (169), ResponsiveContainer (164), ScrollArea (162), public (159), WeeklyCalendar.tsx (145), lucide-react (142)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), useAuth() (src/features/auth/hooks/useAuth.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/auditorias/atualizacao-2026-12-14/itens.csv (21)
+- docs/auditorias/atualizacao-2026-12-14/itens.csv (22)
 - src/components/jobs/JobDetailsModal.tsx (15)
 - deno.lock (14)
 - package.json (13)
-- package-lock.json (11)
+- package-lock.json (12)
 - src/components/layout/MainLayout.tsx (11)
 - src/pages/NewJobPage.tsx (11)
 - src/integrations/supabase/types.ts (10)
@@ -377,17 +377,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (18 linhas)
-- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (156 linhas)
-- `ANALISE_TECNICA_SISTEMA.md` — Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2 (840 linhas)
+- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (157 linhas)
+- `ANALISE_TECNICA_SISTEMA.md` — Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2 (844 linhas)
 - `AUDITORIA_CORRECOES_2026-05-29.md` — Auditoria Técnica — Correções Aplicadas (159 linhas)
 - `AUDITORIA_EXAUSTIVA_2026-07-18.md` — Auditoria Exaustiva & Remediação — FAST GRAVAÇÕES ES v2 (178 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_REVIEW_FINDINGS.md` — Code Review — fast-grava-es-v2 (53 linhas)
-- `ESTADO_ATUAL.md` — ESTADO ATUAL — FAST GRAVAÇÕES ES v2 (459 linhas)
+- `ESTADO_ATUAL.md` — ESTADO ATUAL — FAST GRAVAÇÕES ES v2 (462 linhas)
 - `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (69 linhas)
 - `README.md` — FAST Gravações - Sistema de Gestão Industrial (53 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI — Inventário e correção dos workflows (2026-10-28) (87 linhas)
-- `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (269 linhas)
+- `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (275 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Fast_Gravacoes_V2 (110 linhas)
 - `docs/ECOSSISTEMA-PROMO.md` — Ecossistema Promo Brindes — papel de cada sistema e os handoffs entre eles (186 linhas)
 - `docs/QA_AUDIT_2026-06-14.md` — QA Audit — FAST GRAVAÇÕES ES v2 (142 linhas)
@@ -396,13 +396,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-50-etapas-260924.md` — Plano de correções e melhorias em 50 etapas — FAST GRAVAÇÕES ES v2 (763 linhas)
 - `docs/plano-50-etapas-consolidacao.md` — Plano de consolidação em 50 etapas — FAST GRAVAÇÕES ES v2 (819 linhas)
 - `docs/plano-graphify-50-etapas.md` — Plano de implementação Graphify — 50 etapas (647 linhas)
-- `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
+- `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (830 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
 - subpastas de docs/: docs/estado (33), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/auditorias (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1), docs/integracoes (1)
 
 
 ## Últimos commits
+- 2026-12-24 `bdd1822` fix(nav): corta loop de voltar A<->B no historico de navegacao (A.18.127) (#1101)
+- 2026-12-24 `b360486` docs: corrige contagens, workflows e referencias desatualizadas do a24 (#1184)
+- 2026-12-24 `ca31823` chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#1012)
 - 2026-12-24 `73c9d60` docs: corrige as contagens e caminhos desatualizados do bloco A.24 (#1200)
 - 2026-12-24 `60b691c` resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)
 - 2026-12-23 `4fa3320` fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)
@@ -415,9 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `ef61d15` feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)
 - 2026-12-22 `d3e4ca7` fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)
 - 2026-12-22 `4a29bff` fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)
-- 2026-12-22 `f5d8d05` feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)
-- 2026-12-22 `d5d4790` fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)
-- 2026-12-22 `30792ed` fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

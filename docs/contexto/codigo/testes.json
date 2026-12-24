@@ -4277,12 +4277,12 @@
   {
    "arquivo": "src/hooks/use-smart-back.test.tsx",
    "tipo": "unit",
-   "linhas": 78,
+   "linhas": 119,
    "testa": [
     "src/hooks/use-smart-back.ts",
     "src/lib/navHistory.ts"
    ],
-   "casos": 4,
+   "casos": 7,
    "suporte": false
   },
   {

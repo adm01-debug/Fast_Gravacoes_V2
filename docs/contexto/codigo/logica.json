@@ -1577,6 +1577,8 @@
    "arquivo": "src/lib/navHistory.ts",
    "camada": "lib",
    "exports": [
+    "CorteDeLoopDeVoltar",
+    "cortarLoopDeVoltar",
     "internalDepth",
     "popDirectionFor",
     "recordLocation",
@@ -1584,7 +1586,7 @@
     "subscribeNavHistory"
    ],
    "export_default": null,
-   "linhas": 115,
+   "linhas": 208,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

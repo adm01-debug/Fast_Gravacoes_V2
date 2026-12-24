@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(nav): corta loop de voltar A<->B no historico de navegacao (A.18.127) (#1101)",
+   "docs: corrige contagens, workflows e referencias desatualizadas do a24 (#1184)",
+   "chore: versiona o grafo do Graphify no GitHub (padrão do ecossistema) (#1012)",
    "docs: corrige as contagens e caminhos desatualizados do bloco A.24 (#1200)",
-   "resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)",
-   "fix(lint): remove import nao usado de KanbanSkeleton que travava o Quality Gate (#1194)",
-   "feat(ui): anterior/proximo no detalhe da OS e foco de volta ao cartao (A.18.137, A.18.138) (#1160)",
-   "chore(deps): remove exports sem consumidor em use-device/useDebounce/useFuseSearch e zustand (A.18b.131, A.18b.133, A.18b.134) (#1153)"
+   "resgate: fix(ui): remove PageHeader duplicado no Design System e libera wrap das acoes (#1196)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
