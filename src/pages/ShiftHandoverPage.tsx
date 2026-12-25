@@ -56,14 +56,10 @@ const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secon
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-<<<<<<< HEAD
-  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
-  const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
-=======
   // A.8.72: o turno passou a sair da configuracao editavel em Configuracoes.
   const { schedule, labels: SHIFT_TYPE_LABELS } = useShiftSchedule();
-  const [activeTab, setActiveTab] = useState('current');
->>>>>>> 0e5fa9e6d5 (fix(turnos): turno configurado passa a valer no resumo, na passagem e no dashboard (A.8.72))
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
