@@ -1,21 +1,12 @@
 # Edge Functions — inventário de autenticação
 
-<<<<<<< ours
-32 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`: o report-uri do CSP
-chega sem Bearer; ela se protege no handler — justificativa no config.toml e
-na linha dela abaixo). Esta tabela documenta a **camada 2** — a
-=======
-38 functions em `supabase/functions/` (o 39º diretório, `_shared`, é biblioteca,
-não function). Todas rodam com `verify_jwt = true`
-(declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report`, `bitrix24-sync` e
-`auth-hooks-password-verification` (`verify_jwt = false`: o report-uri do CSP,
-o callback OAuth do Bitrix e o hook de senha chamado pelo servidor de Auth
-chegam sem Bearer; cada uma se protege no handler — justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
->>>>>>> theirs
+o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
+`auth-hooks-password-verification` (o hook de senha é chamado pelo servidor de
+Auth), `eventos-inbox` e `eventos-despachante` (chamadas pelo barramento
+interno). Cada uma se protege no handler — justificativa no config.toml e na
+linha dela abaixo. Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -83,7 +74,7 @@ Classificação:
 
 ## Sobre `verify_jwt = false`
 
-Só três functions rodam com `verify_jwt = false` (todas na lista de exceções
+Só quatro functions rodam com `verify_jwt = false` (todas na lista de exceções
 do topo). Todas as demais — `user`, `user+role`, `cron` e `user-or-cron` —
 são chamadas com um JWT válido: o da sessão do usuário, ou a service-role key
 acompanhada do `CRON_SECRET` como segundo fator. Manter `true` em todas
