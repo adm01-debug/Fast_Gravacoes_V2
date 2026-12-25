@@ -10,9 +10,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { logger } from "./lib/logger";
 import {
-  assinaturaDoEvento,
-  criarTetoPorSessao,
-  limparEvento,
+  criarFiltroDeEvento,
   limparSpan,
   limparTrilha,
   mascararValor,
@@ -35,7 +33,6 @@ const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 const SENTRY_ENABLED = Boolean(SENTRY_DSN) && import.meta.env.PROD;
 
 if (SENTRY_ENABLED) {
-  const cabeNoTeto = criarTetoPorSessao();
   Sentry.init({
     dsn: SENTRY_DSN,
     environment: (import.meta.env.VITE_APP_ENV as string) || "production",
@@ -65,11 +62,7 @@ if (SENTRY_ENABLED) {
       stackFrameVariables: false,
     },
     beforeBreadcrumb: limparTrilha,
-    beforeSend(event) {
-      const limpo = limparEvento(event);
-      // Teto por aba: a cota de erros do plano é de todos os sistemas somados.
-      return cabeNoTeto(assinaturaDoEvento(limpo)) ? limpo : null;
-    },
+    beforeSend: criarFiltroDeEvento(),
     beforeSendSpan: limparSpan,
     beforeSendMetric(metric) {
       metric.attributes = mascararValor(metric.attributes) as typeof metric.attributes;
