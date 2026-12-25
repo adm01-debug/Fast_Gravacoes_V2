@@ -24,7 +24,12 @@ npm run test           # Vitest unit tests (single run)
 npm run test:watch     # Vitest watch mode
 npm run test:coverage  # Vitest with v8 coverage
 npm run test:e2e       # Playwright e2e (auto-runs `npm run preview` as webServer)
+<<<<<<< HEAD
 npm run ci             # quality:any && build && test:e2e (package.json:52)```
+=======
+npm run ci             # quality:any (baseline de `any`) + build + e2e
+```
+>>>>>>> f8ce3e1c49 (chore(docs): comando `npm run ci` do guia de arquitetura (A.24.18))
 
 Run a single unit test file or test:
 ```bash
