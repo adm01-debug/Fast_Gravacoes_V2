@@ -49,7 +49,7 @@ async function postAssinado(corpo: unknown, segredo = SEGREDO) {
 Deno.test("recebedor: evento assinado e gravado e responde 202", async () => {
   const { handler, recebidos } = handlerCom();
   const resposta = await handler(await postAssinado(EVENTO));
-  assertStrict(resposta.status, 202);
+  assertStrict(resposta.status, 200);
   assertEquals(await resposta.json(), { ok: true, repetido: false });
   assertEquals(recebidos.length, 1);
 });
@@ -58,7 +58,7 @@ Deno.test("recebedor: evento repetido responde repetido=true sem falhar", async 
   const { caixa } = caixaFalsa(false);
   const handler = criarHandlerRecebedor({ segredos: [SEGREDO], caixa, logErro: () => {} });
   const resposta = await handler(await postAssinado(EVENTO));
-  assertStrict(resposta.status, 202);
+  assertStrict(resposta.status, 200);
   assertEquals(await resposta.json(), { ok: true, repetido: true });
 });
 

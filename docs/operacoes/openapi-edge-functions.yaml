@@ -18,8 +18,8 @@ security:
     post:
       summary: >-
         Recebedor generico do barramento interno de eventos. Grava o evento em
-        `evento_inbox` sem duplicar (chave de idempotencia) e responde 202 quando
-        aceita. Chamado pelos sistemas do ecossistema (Champions, Gifts, Design,
+        `evento_inbox` sem duplicar (chave de idempotencia) e responde 200 quando
+        aceita, com `repetido` indicando se o evento ja existia. Chamado pelos sistemas do ecossistema (Champions, Gifts, Design,
         Estoki), nao pelo frontend.
       description: >-
         verify_jwt=false no gateway: a autenticacao e a assinatura HMAC do
@@ -30,7 +30,7 @@ security:
         `PROMO_EVENTOS_ENVELOPE` = v1 (padrao) | v2 (cobra `correlacao_id`).
       security: [{ webhookSignature: [] }]
       responses:
-        '202': { description: Evento aceito e gravado em `evento_inbox` }
+        '200': { description: 'JSON { ok, repetido } — evento aceito; repetido=true quando a idempotencia barrou a duplicata' }
         '400': { description: Envelope invalido ou contrato violado }
         '401': { $ref: '#/components/responses/Unauthorized' }
   /functions/v1/eventos-despachante:
