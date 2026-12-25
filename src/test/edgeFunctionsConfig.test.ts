@@ -107,12 +107,17 @@ describe('supabase/functions/README.md — inventario bate com o disco', () => {
 
   it('as excecoes de verify_jwt = false no topo sao exatamente as do config.toml', () => {
     const semJwt = pastasDeFunction().filter((nome) => verifyJwtDe(nome) === 'false');
-    expect(semJwt.sort()).toEqual(['auth-hooks-password-verification', 'bitrix24-sync', 'csp-report']);
+    expect(semJwt.sort()).toEqual([
+      'auth-hooks-password-verification',
+      'csp-report',
+      'eventos-despachante',
+      'eventos-inbox',
+    ]);
     const topo = README.slice(0, README.indexOf('## Sobre `verify_jwt = false`'));
     for (const nome of semJwt) {
       expect(topo, `${nome} nao citada no topo do README`).toContain('`' + nome + '`');
     }
-    expect(topo).toMatch(/exceto `csp-report`, `bitrix24-sync` e\s+`auth-hooks-password-verification`/);
+    expect(topo).toMatch(/exceto quatro:/);
   });
 });
 
