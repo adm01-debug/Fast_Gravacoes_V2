@@ -32,18 +32,11 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
   }, []);
 
   useEffect(() => {
-<<<<<<< HEAD
     let vivo = true;
     const rodar = () => {
-      // verificar() ja trata erro e nunca rejeita; o catch aqui e so cinto.
-      void verificar().catch(() => {
+      verificar().catch(() => {
         if (vivo) setSaude('indisponivel');
       });
-=======
-    const rodar = () => {
-      // verificar() ja trata erro e nunca rejeita; o catch aqui e so cinto.
-      void verificar().catch(() => setSaude('indisponivel'));
->>>>>>> 5183cb051e (fix(assistente): status do painel reflete a saude real da IA (A.11.19, A.11.47, A.11.48))
     };
     rodar();
     const id = setInterval(rodar, intervaloMs);
