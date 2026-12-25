@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
@@ -13,6 +12,7 @@ import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
 import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyPanel';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -87,7 +87,6 @@ export default function MLPredictionsDashboard() {
   return (
     <MainLayout>
       <div className="space-y-6">
-<<<<<<< HEAD
         <Breadcrumbs />
 
         {/* Header */}
@@ -122,36 +121,6 @@ export default function MLPredictionsDashboard() {
             </Button>
           </div>
         </div>
-=======
-        {/* A.18.35: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="ML Preditivo"
-          description="Previsões de manutenção preditiva e análise de risco das máquinas"
-          actions={
-            <>
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" aria-label="Configurações de notificações de previsão">
-                    <Settings className="h-4 w-4" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-                  <MLNotificationSettings />
-                </SheetContent>
-              </Sheet>
-              <Button
-                onClick={() => generatePredictions.mutate(undefined)}
-                disabled={generatePredictions.isPending}
-                className="gap-2"
-              >
-                <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
-                {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
-              </Button>
-            </>
-          }
-        />
->>>>>>> e92eee7a00 (docs(edge): contrato das functions travado no CI e PageHeader nos dois dashboards)
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
