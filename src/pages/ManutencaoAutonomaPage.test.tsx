@@ -69,13 +69,19 @@ import ManutencaoAutonomaPage from './ManutencaoAutonomaPage';
 function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <MemoryRouter>
         <QueryClientProvider client={client}>
           <ManutencaoAutonomaPage />
         </QueryClientProvider>
       </MemoryRouter>
+<<<<<<< HEAD
     </>,
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 }
 

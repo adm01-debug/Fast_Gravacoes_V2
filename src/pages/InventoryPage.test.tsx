@@ -80,13 +80,19 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+<<<<<<< HEAD
       <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+<<<<<<< HEAD
       </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -125,13 +131,19 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+<<<<<<< HEAD
       <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+<<<<<<< HEAD
       </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     );
 
     await waitFor(() => {
@@ -155,13 +167,19 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+<<<<<<< HEAD
       <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+<<<<<<< HEAD
       </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -217,13 +235,19 @@ describe('InventoryPage - edição de item (etapa 281)', () => {
   });
 
   const renderPage = () => render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
+<<<<<<< HEAD
     </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
   beforeEach(() => {
@@ -318,13 +342,19 @@ describe('InventoryPage - cadastro e edicao de material', () => {
   });
 
   const renderPage = () => render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
+<<<<<<< HEAD
     </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
   beforeEach(() => {

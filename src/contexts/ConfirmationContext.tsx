@@ -54,6 +54,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     [confirm, isOpen, options, handleResolve],
   );
 
+<<<<<<< HEAD
   // A.18.41: o provider guardava a pergunta e nao desenhava nada. Quem chamava
   // `confirm()` (Kanban, OS, energia, tecnicas, packaging) ficava com a
   // Promise pendurada para sempre — a exclusao nunca acontecia. O dialogo
@@ -68,16 +69,46 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
             {options?.description && (
               <AlertDialogDescription>{options.description}</AlertDialogDescription>
             )}
+=======
+  // A.18.41: o provider guardava o pedido e ninguém o desenhava — todo
+  // `confirm()` ficava pendente para sempre, e as ações sensíveis (excluir OS,
+  // desligar leitura de energia, remover técnica) nunca executavam. O diálogo
+  // agora é montado aqui, uma vez, e resolve o pedido como o chamador espera.
+  const destino = options?.variant === 'destructive';
+
+  return (
+    <ConfirmationContext.Provider value={value}>
+      {children}
+      <AlertDialog
+        open={isOpen}
+        onOpenChange={(aberto) => {
+          if (!aberto) handleResolve(false);
+        }}
+      >
+        <AlertDialogContent
+          onEscapeKeyDown={() => handleResolve(false)}
+          data-testid="confirmacao-app"
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>{options?.title}</AlertDialogTitle>
+            {options?.description ? (
+              <AlertDialogDescription>{options.description}</AlertDialogDescription>
+            ) : null}
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => handleResolve(false)}>
               {options?.cancelLabel ?? 'Cancelar'}
             </AlertDialogCancel>
             <AlertDialogAction
+<<<<<<< HEAD
               className={cn(
                 options?.variant === 'destructive' &&
                   buttonVariants({ variant: 'destructive' }),
               )}
+=======
+              className={cn(destino && buttonVariants({ variant: 'destructive' }))}
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
               onClick={() => handleResolve(true)}
             >
               {options?.confirmLabel ?? 'Confirmar'}
