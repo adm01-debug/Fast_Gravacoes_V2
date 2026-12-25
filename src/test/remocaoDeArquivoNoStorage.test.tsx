@@ -15,7 +15,7 @@ vi.mock('@/lib/storage', () => ({
   removeStoredFile: (...args: unknown[]) => removeStoredFile(...args),
 }));
 
-const confirmar = vi.fn();
+const confirmar = vi.hoisted(() => vi.fn());
 vi.mock('@/contexts/ConfirmationContext', () => ({
   useConfirmation: () => ({ confirm: async (...args: unknown[]) => confirmar(...args) }),
 }));
@@ -103,6 +103,8 @@ async function enviarFoto(rotuloBotao: RegExp) {
 
 describe('remocao de arquivo do Storage (foto e documento)', () => {
   beforeEach(() => {
+    confirmar.mockReset();
+    confirmar.mockResolvedValue(true);
     removeStoredFile.mockReset();
     removeStoredFile.mockResolvedValue(true);
     leituraFileUrl.mockReset();
