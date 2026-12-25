@@ -19,9 +19,16 @@ on:
 permissions:
   contents: read
 
+# Na main NAO cancela: o deploy.yml nasce de uma execucao da CI com
+# `conclusion == 'success'` e `event == 'push'`. Com cancel-in-progress, cada
+# merge novo matava a CI do merge anterior e o deploy nunca nascia — medido em
+# 25/12/2026: 19 dos 19 runs de push na main terminaram `cancelled` e nenhum
+# `success`. A PR #1229 trouxe este fix; ele foi incorporado aqui para nao
+# depender de duas PRs disputando o mesmo arquivo.
+# Fora da main cancelar segue correto: varios pushes na mesma PR.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
@@ -409,6 +416,11 @@ jobs:
     name: E2E reuse guard
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # So faz sentido em push na main: o `if` do proprio passo exige
+    # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
+    # Sem esta guarda ele gastava runner em toda PR (11 jobs por run em vez de
+    # 10) e so segurava a fila de 110 PRs.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # Falha aqui (checkout, rate limit da API) nao pode pular a suite: o job
     # fica verde e o output vazio mantem skip=false, entao o E2E roda.
     continue-on-error: true
@@ -462,6 +474,10 @@ jobs:
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
+    # Rodava em toda PR como `skipped` (o `if` abaixo exige main) e, mesmo
+    # pulado, ocupava slot de runner na fila. O guarda no nivel do job evita o
+    # agendamento; o `if` de baixo continua igual para nao mudar o comportamento
+    # em main.
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
