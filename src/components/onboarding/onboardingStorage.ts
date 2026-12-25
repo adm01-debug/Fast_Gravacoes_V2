@@ -5,6 +5,8 @@
  * reiniciar o tour (ex.: Configurações) não arrastar `react-joyride` para o
  * próprio chunk.
  */
+import { resetFlowOnboarding } from './FlowOnboarding';
+
 export const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
 
 /**
@@ -35,5 +37,7 @@ export const restartOnboarding = (userId?: string | null) => {
   } catch {
     /* ignore */
   }
+  // A.18.139: "Refazer tour" tambem traz de volta as dicas de fluxo.
+  resetFlowOnboarding(undefined, userId === undefined ? undefined : userId ?? 'anon');
   window.dispatchEvent(new CustomEvent('onboarding:restart'));
 };
