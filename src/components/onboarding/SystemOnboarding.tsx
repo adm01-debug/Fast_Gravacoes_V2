@@ -8,8 +8,13 @@ import { useLocation } from 'react-router-dom';
 import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { ROUTE_PATHS } from '@/routes/routePaths';
 
-const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
+import {
+  STORAGE_KEY_PREFIX,
+  storageKey,
+  markOnboardingCompleted,
+} from './onboardingStorage';
 
+<<<<<<< HEAD
 /**
  * Chave por usuário: cada pessoa tem seu próprio estado de tour concluído.
  * Usuário nulo cai na chave compartilhada (`onboarding_completed_v1`).
@@ -42,6 +47,9 @@ export const restartOnboarding = (userId?: string | null) => {
   resetFlowOnboarding(undefined, userId === undefined ? undefined : userId ?? 'anon');
   window.dispatchEvent(new CustomEvent('onboarding:restart'));
 };
+=======
+export { markOnboardingCompleted, restartOnboarding } from './onboardingStorage';
+>>>>>>> 0f02e1db30 (fix(onboarding): separa estado do tour para nao carregar joyride em configuracoes (A.19.39))
 
 interface ContextTip {
   title: string;
