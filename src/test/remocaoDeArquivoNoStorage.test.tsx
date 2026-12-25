@@ -17,7 +17,7 @@ vi.mock('@/lib/storage', () => ({
 
 const confirmar = vi.fn();
 vi.mock('@/contexts/ConfirmationContext', () => ({
-  useConfirmation: () => ({ confirm: (...args: unknown[]) => confirmar(...args) }),
+  useConfirmation: () => ({ confirm: async (...args: unknown[]) => confirmar(...args) }),
 }));
 
 const toastError = vi.fn();
