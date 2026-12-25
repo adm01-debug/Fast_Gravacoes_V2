@@ -11,7 +11,8 @@ em `crm_negocios`, dentro do Supabase, com RLS e RBAC próprios.
 
 ## 2. Inventário do que dependia do Bitrix24
 
-Medido com `git grep -l -i bitrix -- src/ supabase/ docs/` → **87 arquivos** na main.
+Medido com `git grep -l -i bitrix` na main: **50 arquivos** em `src/`, **35** em
+`supabase/` e **41** em `docs/` — 126 no total.
 
 | Camada | Item | Situação |
 | --- | --- | --- |
@@ -40,8 +41,9 @@ Medido com `git grep -l -i bitrix -- src/ supabase/ docs/` → **87 arquivos** n
   Bitrix era automação de terceiro.
 - **RLS**: 4 policies (`leitura`, `criacao`, `atualizacao`, `exclusao`) + GRANT na mesma
   migration.
-- **Rota** `AppRoutes.tsx:307` → `/crm`, protegida por `requiredPermission="crm:read"` e
-  `allowedRoles={['coordinator','manager']}`.
+- ⚠️ **Rota** `/crm` (`AppRoutes.tsx:307` na branch da entrega) protegida por `requiredPermission="crm:read"` e
+  `allowedRoles={['coordinator','manager']}`. Na main ainda **não existe**: entra junto
+  com a #1002. Até lá o `IntegrationHub` continua apontando para `/kanban`.
 - **Regras de negócio** em `crmService.ts`: transições de estágio validadas
   (`TRANSICOES_PERMITIDAS`), geração de OS com rollback se o vínculo falhar, bloqueio de
   edição/exclusão quando já existe OS, espelho `status ↔ estagio`.
