@@ -288,11 +288,7 @@ export default function LogisticsPage() {
           </Card>
         </div>
 
-<<<<<<< HEAD
         <Tabs {...propriedadesAbas} className="space-y-6">
-=======
-        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasLogistica)} className="space-y-6">
->>>>>>> 9311c2eeb8 (feat(nav): aba de operadores e logistica passa a viver na URL (A.18.45))
           <TabsList className="bg-muted/50 p-1 border border-border/50">
             <TabsTrigger value="list" className="gap-2">
               <Activity className="h-4 w-4" />

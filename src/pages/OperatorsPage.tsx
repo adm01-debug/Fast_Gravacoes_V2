@@ -197,11 +197,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-<<<<<<< HEAD
         <Tabs {...propriedadesAbas} className="space-y-6">
-=======
-        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasOperadores)} className="space-y-6">
->>>>>>> 9311c2eeb8 (feat(nav): aba de operadores e logistica passa a viver na URL (A.18.45))
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
