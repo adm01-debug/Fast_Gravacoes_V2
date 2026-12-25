@@ -65,7 +65,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/audit': 'Auditoria',
   '/digital-twin': 'Gêmeo Digital',
   '/inventory': 'Estoque',
-  '/master-api': 'Master API Hub',
+  '/master-api': 'API Mestre',
   '/mfa-enrollment': 'Configurar MFA',
   '/packaging': 'Embalagem',
   '/packaging/kiosk': 'Quiosque de Embalagem',
