@@ -63,6 +63,8 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-dispatch | db-trigger (enfileira em `webhook_deliveries`) + frontend (botão "Testar" de `WebhooksPanel`) + pg_cron | `20261205152000_int01_webhooks_com_entrega_real.sql`, `20261216133000_fast17_primeira_peca_e_eventos.sql` | `requireUserOrCronSecret`; assina o corpo com HMAC-SHA256 do segredo do endpoint (`X-Fast-Signature`) |
+| eventos-inbox | interno (barramento do ecossistema: Champions, Gifts, Design, Estoki, Fator X) | — (contrato em `_shared/promo-tarefas/eventos.ts`) | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, modos estrito/transicao) + `PROMO_EVENTOS_CONTRATO` + `PROMO_EVENTOS_ENVELOPE` |
+| eventos-despachante | pg_cron (pg_net, a cada minuto) | `20261216133000_fast17_primeira_peca_e_eventos.sql` | `x-cron-secret` conferido por `eventos_cron_valido` contra o Vault (`promo_eventos_cron_secret`); segredo por destino em `evento_destinos.segredo_env` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel
