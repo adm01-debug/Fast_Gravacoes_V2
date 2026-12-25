@@ -91,7 +91,6 @@ export default function LogisticsPage() {
   const [providerModalOpen, setProviderModalOpen] = useState(false);
   // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
   // aba certa e o Voltar devolver a aba anterior.
-  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasLogistica>('list', ['list', 'costs', 'audit', 'providers'] as const);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;

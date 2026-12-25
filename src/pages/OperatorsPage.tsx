@@ -83,7 +83,6 @@ export default function OperatorsPage() {
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
   // aba certa e o Voltar devolver a aba anterior.
-  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasOperadores>('list', ['list', 'matrix', 'ranking'] as const);
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
