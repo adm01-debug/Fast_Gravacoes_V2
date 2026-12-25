@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
