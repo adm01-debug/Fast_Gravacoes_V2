@@ -178,8 +178,9 @@ jobs:
     # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
     # e a conta tem apenas 3 jobs simultaneos, entao a fila por PR chegava a 58
     # min de espera para ~18 min de trabalho real. Um job = um install.
-    # O resultado continua bloqueando o merge: o Quality Gate (unico check
-    # obrigatorio na protecao da main) inclui `tests` no `needs`.
+    # O resultado continua bloqueando o merge: o Quality Gate inclui `tests`
+    # no `needs`, e `tests` tambem alimenta o check obrigatorio
+    # "Contratos da automação local" (job `automation-contracts` abaixo).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -193,6 +194,16 @@ jobs:
       # the runner has the same type-resolution graph as local validation.
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
+
+      # Automação local (workflow automation-local.yml, fundido aqui): rodava em
+      # workflow separado com o proprio `npm ci`, dobrando o consumo de runners
+      # para o mesmo lockfile. Continua sendo check obrigatorio da main pelo job
+      # `automation-contracts`, que consome o resultado deste.
+      - name: Valida perfis, aliases e encadeamentos da automação local
+        run: node scripts/automation.mjs doctor --static
+
+      - name: Executa suites registradas de automação
+        run: node scripts/automation.mjs test
 
       - name: Run unit tests with coverage
         run: npm run test:coverage -- --reporter=verbose --reporter=json --outputFile=test-results.json
