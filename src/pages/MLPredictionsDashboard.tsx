@@ -87,42 +87,6 @@ export default function MLPredictionsDashboard() {
   return (
     <MainLayout>
       <div className="space-y-6">
-<<<<<<< HEAD
-        <Breadcrumbs />
-
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3 uppercase">
-              <Brain className="h-8 w-8 text-primary" />
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
-            </h1>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
-            </p>
-          </div>
-          <div className="flex gap-3">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Configurações">
-                  <Settings className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-                <MLNotificationSettings />
-              </SheetContent>
-            </Sheet>
-            <Button
-              onClick={() => generatePredictions.mutate(undefined)}
-              disabled={generatePredictions.isPending}
-              className="gap-2"
-            >
-              <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
-              {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
-            </Button>
-          </div>
-        </div>
-=======
         {/* A.18.35: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
         <PageHeader
           showBreadcrumbs={false}
@@ -151,7 +115,6 @@ export default function MLPredictionsDashboard() {
             </>
           }
         />
->>>>>>> e92eee7a00 (docs(edge): contrato das functions travado no CI e PageHeader nos dois dashboards)
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">

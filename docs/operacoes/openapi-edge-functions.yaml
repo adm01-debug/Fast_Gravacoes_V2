@@ -4,13 +4,10 @@ info:
   version: "1.0.0"
   description: >-
     Contrato das 38 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
-<<<<<<< HEAD
     Fonte da contagem: pastas em supabase/functions/ (exceto _shared) e
     supabase/functions/REGISTRY.md.
-=======
     O check `scripts/ci/check-edge-functions-contract.mjs` reprova quando a
     lista de pastas em `supabase/functions/` divergir dos paths daqui.
->>>>>>> e92eee7a00 (docs(edge): contrato das functions travado no CI e PageHeader nos dois dashboards)
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
@@ -59,21 +56,15 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-<<<<<<< HEAD
-        JWT de usuário Supabase (verify_jwt=true em todas, exceto as três abaixo,
-        declaradas em `supabase/config.toml`). Várias functions rejeitam antes de
-        chegar no handler quando o JWT falta.
-        - `csp-report` — recebe relatório de navegador, sem sessão.
-        - `bitrix24-sync` — o callback OAuth do Bitrix chega do navegador sem Bearer;
-          protege-se por action (webhook exige `BITRIX24_WEBHOOK_SECRET`).
-        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
-          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
-=======
-        JWT de usuário Supabase (verify_jwt=true na maioria; exceto csp-report,
-        auth-hooks-password-verification, eventos-inbox e eventos-despachante —
+        JWT de usuário Supabase (verify_jwt=true na maioria; exceto `csp-report`,
+        `auth-hooks-password-verification`, `eventos-inbox` e `eventos-despachante` —
         ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
         handler quando o JWT falta.
->>>>>>> e92eee7a00 (docs(edge): contrato das functions travado no CI e PageHeader nos dois dashboards)
+        - `csp-report` — recebe relatório de navegador, sem sessão.
+        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
+          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
+        - `eventos-inbox` / `eventos-despachante` — barramento interno, autenticado
+          por segredo de serviço, não por JWT de usuário.
     cronSecret:
       type: apiKey
       in: header
