@@ -48,9 +48,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -229,7 +227,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
+          description="Controle de insumos, tintas, telas e solventes"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
