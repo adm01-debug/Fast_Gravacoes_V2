@@ -19,9 +19,16 @@ on:
 permissions:
   contents: read
 
+# Na main NAO cancela: o deploy.yml nasce de uma execucao da CI com
+# `conclusion == 'success'` e `event == 'push'`. Com cancel-in-progress, cada
+# merge novo matava a CI do merge anterior e o deploy nunca nascia — medido em
+# 25/12/2026: 19 dos 19 runs de push na main terminaram `cancelled` e nenhum
+# `success`. A PR #1229 trouxe este fix; ele foi incorporado aqui para nao
+# depender de duas PRs disputando o mesmo arquivo.
+# Fora da main cancelar segue correto: varios pushes na mesma PR.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
