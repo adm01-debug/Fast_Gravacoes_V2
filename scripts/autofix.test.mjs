@@ -10,8 +10,9 @@ import { runUnused } from './autofix/unused.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tsRoot = resolve(root, 'node_modules/typescript');
 const read = (p) => readFileSync(p, 'utf8');
+// Limites fixos: sem eles a rotina se pula sozinha num runner pequeno ou ocupado e o teste falha sem motivo.
 const run = (cmd, args, cwd, env = {}) => spawnSync(cmd, args, {
-  cwd, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 60000,
+  cwd, env: { ...process.env, FG_MAX_LOAD: '1000', FG_MIN_MEM_GB: '0.1', ...env }, encoding: 'utf8', timeout: 60000,
 });
 const git = (cwd, ...args) => {
   const r = run('git', args, cwd);
