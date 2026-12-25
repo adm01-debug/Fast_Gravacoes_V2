@@ -122,7 +122,6 @@ export function ProductionRegistrationModal({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 

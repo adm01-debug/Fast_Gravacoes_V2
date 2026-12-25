@@ -44,7 +44,6 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   const [isUploading, setIsUploading] = useState(false);
   const [removendo, setRemovendo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { confirm } = useConfirmation();
   // Comparacao com `>` fora das props: `>=` dentro de atributo JSX corta a
   // leitura das props seguintes pela varredura de botoes (etapa 084).
   const fotoNoLimite = fotos.length > MAX_FOTOS - 1;

@@ -17,11 +17,15 @@ vi.mock('@/lib/storage', () => ({
 
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
+const toastBase = vi.fn();
 vi.mock('sonner', () => ({
-  toast: {
+  toast: Object.assign((...a: unknown[]) => toastBase(...a), {
     success: (...a: unknown[]) => toastSuccess(...a),
     error: (...a: unknown[]) => toastError(...a),
-  },
+    warning: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const leituraFileUrl = vi.fn();
@@ -133,7 +137,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     });
 
     expect(delecaoDaLinha).not.toHaveBeenCalled();
-    expect(toastDoHook).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'Documento removido!' }));
+    expect(toastBase).not.toHaveBeenCalledWith('Documento removido!');
   });
 
   it('deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro)', async () => {
