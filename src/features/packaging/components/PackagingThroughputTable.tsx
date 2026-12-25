@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Trophy as TrophyIcon, Users as UsersIcon, Download as DownloadIcon } from 'lucide-react';
 import { usePackagingThroughput, type OperatorThroughput } from '../hooks/usePackagingThroughput';
+import { formatarNumero } from '@/lib/format';
 
 interface Props {
   days?: number;
@@ -27,7 +28,7 @@ function toCsv(rows: OperatorThroughput[]): string {
     op.piecesApproved,
     op.piecesRejected,
     op.avgCycleMinutes !== null ? op.avgCycleMinutes.toFixed(1) : '',
-    (op.rejectionRate * 100).toFixed(2),
+    formatarNumero(op.rejectionRate * 100, 2),
   ].join(','));
   return [header.join(','), ...lines].join('\n');
 }

@@ -13,30 +13,11 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import type { ShiftSchedule, ShiftKey } from '@/hooks/shift-handover/shiftSchedule';
-import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
+import { janelaDoTurno } from './autoShiftWindow';
 
 // A.8.71 — o resumo do turno usava 07/14/22 enquanto a passagem de turno
 // (fonte canonica, shiftHandoverTypes.ts:80-91) usa 06/14/22. Quem entrava
 // as 06:00 via o resumo ainda dizendo "Turno Manha" do dia anterior.
-// A.8.72: a janela do turno tambem passou a sair de `business_config.shift_schedule`.
-// Antes eram 06/14/22 fixos aqui, entao um turno editado em Configuracoes
-// continuava sendo resumido com os horarios de fabrica.
-export function janelaDoTurno(now: Date, schedule: ShiftSchedule) {
-  const tipo: ShiftKey = currentShift(schedule, now);
-  const { start: startHour, end: endHour, label } = schedule[tipo];
-  const start = new Date(now);
-  const end = new Date(now);
-  start.setHours(startHour, 0, 0, 0);
-  end.setHours(endHour, 0, 0, 0);
-  // Turno noite comeca antes da meia-noite e termina no dia seguinte.
-  if (endHour < startHour) {
-    if (now.getHours() < endHour) start.setDate(start.getDate() - 1);
-    else end.setDate(end.getDate() + 1);
-  }
-  return { tipo, label: `Turno ${label}`, start, end };
-}
-
 export function AutoShiftSummary() {
   const { jobs, machines, isLoading } = useOperatorDashboardData();
   const { techniques } = useSchedulingData();
