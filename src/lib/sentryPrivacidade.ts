@@ -22,9 +22,11 @@ const PADROES: Array<[RegExp, string]> = [
     /(\/storage\/v1\/(?:object|render\/image)\/(?:(?:upload\/sign|sign|public|authenticated)\/)?[^/\s?#]+\/)[^\s?#"')]+/g,
     '$1[arquivo]',
   ],
+  // Rota pública de rastreio: o código no caminho abre os dados da entrega.
+  [/(\/rastrear\/)[^\s/?#"')]+/g, '$1[codigo]'],
   // Token JWT (sessão do Supabase) — nunca pode sair.
   [/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '[token]'],
-  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'],
+  [/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/g, '[email]'],
   // Detalhe de erro do Postgres: `Key (nome)=(Maria da Silva) already exists`.
   // O valor entre parênteses é dado de cadastro, qualquer que seja a coluna.
   [/\)=\([^)]{1,200}\)/g, ')=([valor])'],
@@ -35,6 +37,9 @@ const PADROES: Array<[RegExp, string]> = [
   [/\+?\b55[\s.-]?\(?[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
   // Telefone brasileiro: +55, DDD e 8 ou 9 dígitos.
   [/(?:\+?55\s?)?\(?\b[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
+  // Query string (ou fragmento com parâmetros) de endereço citado em texto
+  // livre. Fica por último: as máscaras acima juntam o que tem espaço.
+  [/[?&#][\w.%-]{1,60}=[^\s"<>]*/g, ''],
 ];
 
 /** Troca e-mail, CPF, telefone, token e valor de chave do Postgres por marcadores. */
@@ -45,6 +50,8 @@ export function mascararTexto(texto: string): string {
 }
 
 const PROFUNDIDADE_MAXIMA = 6;
+/** Campos cujo valor é segredo, qualquer que seja o formato. */
+const CHAVES_SECRETAS = /token|senha|password|passwd|secret|authorization|cookie|api[-_]?key/i;
 
 /**
  * Aplica `mascararTexto` em todo texto de um valor qualquer. Abaixo da
@@ -57,7 +64,7 @@ export function mascararValor(valor: unknown, profundidade = 0): unknown {
   if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1));
   const saida: Record<string, unknown> = {};
   for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) {
-    saida[chave] = mascararValor(item, profundidade + 1);
+    saida[chave] = CHAVES_SECRETAS.test(chave) ? '[oculto]' : mascararValor(item, profundidade + 1);
   }
   return saida;
 }
@@ -77,25 +84,31 @@ const ATRIBUTOS_DESCARTADOS = /(^|\.)(query|fragment|referer)$/;
 /** Atributos de span que carregam um endereço. */
 const ATRIBUTOS_DE_ENDERECO = /(^|\.)(url|full|target|route|path|name|description)$|url/i;
 
+/** Dados de usuário em atributo de span: só o id sai. */
+const ATRIBUTOS_DE_PESSOA = /(^|\.)user\.(?!id$)/;
+
+function limparAtributo(chave: string, valor: unknown): unknown {
+  if (typeof valor !== 'string') return mascararValor(valor);
+  // Primeiro o rótulo de tela: cortar a query antes deixaria metade dele.
+  const texto = semTextoDeTela(valor);
+  return mascararTexto(
+    ATRIBUTOS_DE_ENDERECO.test(chave) ? texto.replace(/[?#]\S*/g, '') : texto,
+  );
+}
+
 /**
- * Limpa um span de desempenho antes do envio: tira a query string do nome e dos
- * atributos de endereço e passa a máscara no resto. Spans não passam pelo
+ * Limpa um span de desempenho antes do envio: tira rótulo de tela, dados de
+ * usuário e a query string do nome e dos atributos, e passa a máscara no resto. Spans não passam pelo
  * `beforeSend` dos erros, então precisam de limpeza própria.
  */
 export function limparSpan<T extends { name: string; attributes: Record<string, unknown> }>(
   span: T,
 ): T {
-  span.name = mascararTexto(span.name.replace(/[?#]\S*/g, ''));
+  span.name = mascararTexto(semTextoDeTela(span.name).replace(/[?#]\S*/g, ''));
   const atributos: Record<string, unknown> = {};
   for (const [chave, valor] of Object.entries(span.attributes ?? {})) {
-    if (ATRIBUTOS_DESCARTADOS.test(chave)) continue;
-    if (typeof valor === 'string') {
-      atributos[chave] = mascararTexto(
-        ATRIBUTOS_DE_ENDERECO.test(chave) ? valor.replace(/[?#]\S*/g, '') : valor,
-      );
-    } else {
-      atributos[chave] = mascararValor(valor);
-    }
+    if (ATRIBUTOS_DESCARTADOS.test(chave) || ATRIBUTOS_DE_PESSOA.test(chave)) continue;
+    atributos[chave] = limparAtributo(chave, valor);
   }
   span.attributes = atributos as T['attributes'];
   return span;
@@ -130,31 +143,51 @@ export function limparTrilha(trilha: Breadcrumb): Breadcrumb | null {
   return trilha;
 }
 
+type Excecao = NonNullable<NonNullable<ErrorEvent['exception']>['values']>[number];
+
+function limparExcecao(excecao: Excecao): void {
+  if (typeof excecao.value === 'string') excecao.value = mascararTexto(excecao.value);
+  if (excecao.mechanism?.data) {
+    excecao.mechanism.data = mascararValor(excecao.mechanism.data) as typeof excecao.mechanism.data;
+  }
+}
+
+/** Da requisição saem só o endereço sem query e o navegador. */
+function limparRequisicao({ url, headers }: NonNullable<ErrorEvent['request']>) {
+  const agente = headers?.['User-Agent'];
+  return {
+    ...(url ? { url: mascararTexto(semQueryString(url)) } : {}),
+    ...(agente ? { headers: { 'User-Agent': agente } } : {}),
+  };
+}
+
+/**
+ * Objeto lançado como erro vai inteiro em `extra.__serialized__`: só o código e
+ * a mensagem saem.
+ */
+function limparExtra(extra: Record<string, unknown>): Record<string, unknown> {
+  const { __serialized__: bruto, ...resto } = extra;
+  const saida = mascararValor(resto) as Record<string, unknown>;
+  if (bruto && typeof bruto === 'object') {
+    const { code, message } = bruto as { code?: unknown; message?: unknown };
+    saida.__serialized__ = mascararValor({ code, message });
+  }
+  return saida;
+}
+
 /** Limpa um evento de erro ou mensagem, no lugar, antes do envio. */
 export function limparEvento(evento: ErrorEvent): ErrorEvent {
   if (typeof evento.message === 'string') evento.message = mascararTexto(evento.message);
   if (typeof evento.transaction === 'string') evento.transaction = mascararTexto(evento.transaction);
-  for (const excecao of evento.exception?.values ?? []) {
-    if (typeof excecao.value === 'string') excecao.value = mascararTexto(excecao.value);
-    if (excecao.mechanism?.data) {
-      excecao.mechanism.data = mascararValor(excecao.mechanism.data) as typeof excecao.mechanism.data;
-    }
-  }
-  if (evento.extra) evento.extra = mascararValor(evento.extra) as typeof evento.extra;
+  for (const excecao of evento.exception?.values ?? []) limparExcecao(excecao);
+  if (evento.extra) evento.extra = limparExtra(evento.extra);
   if (evento.contexts) evento.contexts = mascararValor(evento.contexts) as typeof evento.contexts;
   if (evento.tags) evento.tags = mascararValor(evento.tags) as typeof evento.tags;
   if (evento.breadcrumbs) {
     evento.breadcrumbs = evento.breadcrumbs.flatMap((trilha) => limparTrilha(trilha) ?? []);
   }
   if (evento.user) evento.user = evento.user.id === undefined ? {} : { id: evento.user.id };
-  if (evento.request) {
-    const { url, headers } = evento.request;
-    const agente = headers?.['User-Agent'];
-    evento.request = {
-      ...(url ? { url: mascararTexto(semQueryString(url)) } : {}),
-      ...(agente ? { headers: { 'User-Agent': agente } } : {}),
-    };
-  }
+  if (evento.request) evento.request = limparRequisicao(evento.request);
   return evento;
 }
 
@@ -204,5 +237,17 @@ export function criarTetoPorSessao(
     repeticoes.set(assinatura, vezes + 1);
     enviadosNaJanela += 1;
     return true;
+  };
+}
+
+/**
+ * `beforeSend` completo: limpa e aplica o teto por aba, tanto a exceções quanto
+ * a mensagens (`captureMessage`). A cota de erros do plano é de todos os
+ * sistemas somados.
+ */
+export function criarFiltroDeEvento(cabe = criarTetoPorSessao()) {
+  return (evento: ErrorEvent): ErrorEvent | null => {
+    const limpo = limparEvento(evento);
+    return cabe(assinaturaDoEvento(limpo)) ? limpo : null;
   };
 }
