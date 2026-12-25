@@ -3,7 +3,6 @@ import { Joyride as JoyrideBase, Step, STATUS, type Styles } from 'react-joyride
 const Joyride = JoyrideBase as unknown as ComponentType<Record<string, unknown>>;
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
-import { resetFlowOnboarding } from './FlowOnboarding';
 import { useLocation } from 'react-router-dom';
 import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { ROUTE_PATHS } from '@/routes/routePaths';
