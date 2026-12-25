@@ -17,11 +17,15 @@ vi.mock('@/lib/storage', () => ({
 
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
+const toastBase = vi.fn();
 vi.mock('sonner', () => ({
-  toast: {
+  toast: Object.assign((...a: unknown[]) => toastBase(...a), {
     success: (...a: unknown[]) => toastSuccess(...a),
     error: (...a: unknown[]) => toastError(...a),
-  },
+    warning: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const leituraFileUrl = vi.fn();
@@ -56,13 +60,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 const toastDoHook = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: (...a: unknown[]) => toastDoHook(...a) }) }));
 
-// A.18b.42: a confirmacao da remocao saiu do `window.confirm` para o dialogo
-// do app; o teste controla a resposta pelo mock do contexto.
-const confirmMock = vi.fn();
-vi.mock('@/contexts/ConfirmationContext', () => ({
-  useConfirmation: () => ({ confirm: (...a: unknown[]) => confirmMock(...a), isOpen: false, options: null, resolve: null }),
-  ConfirmationProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
+// A.18b.42/A.18.41: a confirmacao da remocao usa o dialogo real do app
+// (`ConfirmationProvider`), nao o `window.confirm`; o teste clica no botao.
 
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.resolve({ isValid: true }) }));
 vi.mock('@/lib/imageCompression', () => ({
@@ -82,10 +81,16 @@ vi.mock('@/features/jobs', () => ({
 
 import { useDocuments } from '@/hooks/useDocuments';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  // A.18.41: a confirmacao da lixeira passou a ser o dialogo do sistema.
+  return (
+    <QueryClientProvider client={client}>
+      <ConfirmationProvider>{children}</ConfirmationProvider>
+    </QueryClientProvider>
+  );
 }
 
 /** Envia uma foto pelo input escondido e devolve a lixeira da miniatura. */
@@ -107,8 +112,6 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     toastError.mockReset();
     toastSuccess.mockReset();
     toastDoHook.mockReset();
-    confirmMock.mockReset();
-    confirmMock.mockResolvedValue(true);
   });
 
   it('deleteDocument apaga o arquivo do balde antes de apagar a linha', async () => {
@@ -134,7 +137,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     });
 
     expect(delecaoDaLinha).not.toHaveBeenCalled();
-    expect(toastDoHook).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'Documento removido!' }));
+    expect(toastBase).not.toHaveBeenCalledWith('Documento removido!');
   });
 
   it('deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro)', async () => {
@@ -162,6 +165,9 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
@@ -176,6 +182,9 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
