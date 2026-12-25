@@ -355,6 +355,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-check-promo-tarefas",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Cópia do adm01-debug/promo-tarefas (vendor-sync): reprova edição local de supabase/functions/_shared/promo-tarefas, eventos-inbox, eventos-despachante e supabase/promo-tarefas contra o .promo-tarefas.lock. Execução manual; ainda não ligado a workflow. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-cfb6af160a6179d3",
       "kind": "legacy",
       "files": [
