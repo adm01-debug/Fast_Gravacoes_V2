@@ -111,6 +111,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     delecaoDaLinha.mockReset();
     toastError.mockReset();
     toastSuccess.mockReset();
+    toastBase.mockReset();
     toastDoHook.mockReset();
   });
 
