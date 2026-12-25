@@ -43,7 +43,6 @@ import { useReauth } from '@/contexts/ReauthContext';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
-type AbasOperadores = 'list' | 'matrix' | 'ranking';
 export default function OperatorsPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);

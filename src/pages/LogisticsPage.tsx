@@ -63,7 +63,6 @@ const getStatusConfig = (t: (key: string) => string) => ({
   cancelled: { label: t('logistics.status.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: AlertTriangle },
 }) as const;
 
-type AbasLogistica = 'list' | 'costs' | 'audit' | 'providers';
 export default function LogisticsPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('list', ['list', 'costs', 'audit', 'providers']);
