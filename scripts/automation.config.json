@@ -1423,9 +1423,9 @@
   ],
   "ci": [
     {
-      "file": ".github/workflows/automation-local.yml",
+      "file": ".github/workflows/ci.yml",
       "events": [
-        "PR"
+        "pull_request"
       ],
       "command": "node scripts/automation.mjs test"
     }
