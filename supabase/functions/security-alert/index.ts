@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { limitarDetalhes } from './detalhes.ts';
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -140,7 +141,9 @@ Deno.serve(async (req) => {
         user_email: jwtIdentity?.email ?? payload.user_email ?? null,
         ip_address: payload.ip_address ?? null,
         user_agent: payload.user_agent ?? null,
-        details,
+        // `actor_source` diz se o autor veio da sessão ou foi declarado por
+        // quem tem o segredo de cron; fica por último para não ser forjado.
+        details: { ...limitarDetalhes(details), actor_source: jwtIdentity ? 'jwt' : 'cron' },
       })
       .select()
       .single();
