@@ -83,14 +83,6 @@ export async function handler(req: Request): Promise<Response> {
     if (rateLimited) return rateLimited;
   }
 
-<<<<<<< HEAD
-  const body = await req.json().catch(() => null);
-  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
-  if (decisao.status === 400) {
-    return new Response(JSON.stringify({ error: decisao.erro }), {
-      status: 400,
-      headers: { ...cors, "Content-Type": "application/json" },
-=======
   // `validarCorpoDeTelemetria` continua sem zod (o mesmo arquivo entra no bundle
   // do navegador), mas a RESPOSTA agora e a do formato unico: v1 por padrao
   // (400 + `{error}`, que e o que o instrumentador ja recebia) e v2 por
@@ -118,19 +110,16 @@ export async function handler(req: Request): Promise<Response> {
       campos: [campoInvalido(validacao.campo ?? "body", "invalid", mensagem)],
       ctx: ctxContrato,
       mensagemLegada: mensagem,
->>>>>>> 55db43616e20ed867dd75a68d8ac9237a122dd56
     });
   }
 
-  const registro = decisao.registro;
+  const registro = { ...validacao.valor, user_id: userId };
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
     return new Response(JSON.stringify({ error: "Falha ao registrar telemetria" }), {
       status: 500,
       headers: { ...cors, "Content-Type": "application/json" },
-    });
-  }
 
   return new Response(JSON.stringify({ registered: true, severity: registro.severity }), {
     status: 202,
