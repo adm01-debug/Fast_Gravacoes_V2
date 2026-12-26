@@ -9,7 +9,7 @@ const DB_VERSION = 1;
 
 export interface PendingAction {
   id: string;
-  type: 'update_job' | 'register_production' | 'qr_scan' | 'create_lot' | 'record_maintenance';
+  type: 'update_job' | 'register_production' | 'qr_scan';
   payload: Record<string, unknown>;
   createdAt: string;
   retryCount: number;

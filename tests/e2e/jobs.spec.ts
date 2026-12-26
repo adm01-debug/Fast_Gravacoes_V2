@@ -157,20 +157,19 @@ test.describe('Jobs — status flow', () => {
     await login(page);
   });
 
-  test('production page loads without errors', async ({ page }) => {
-    await page.goto('/production');
+  test('kanban board loads without errors', async ({ page }) => {
+    // A.22.21: `/production` não é rota (só aparecia neste arquivo e renderizava
+    // o 404, então o teste passava sem carregar a tela). O quadro de OS é /kanban.
+    await page.goto('/kanban');
     await expect(page).not.toHaveURL(/500|error/);
-    await page.waitForLoadState('networkidle');
+    await expectContent(page, /Na Fila/i);
   });
 
-  test('jobs list renders with status badges', async ({ page }) => {
-    await page.goto('/production');
-    // Status badges should be visible
-    const badges = page.locator('[data-testid*="status"], .badge, span').filter({
-      hasText: /fila|queue|produção|production|finalizado|finished/i,
-    });
-    // Se houver dados, o primeiro badge precisa estar visivel; base vazia nao pode quebrar o teste.
-    if (await badges.count() > 0) await expect(badges.first()).toBeVisible();
+  test('jobs list renders status columns', async ({ page }) => {
+    await page.goto('/kanban');
+    // A.22.21: a checagem usava `if (await badges.count() > 0)`, que passava sem
+    // validar nada. O quadro termina de carregar e mostra as etapas da OS.
+    await expectContent(page, /Na Fila/i);
     await expect(page).not.toHaveURL(/error/);
   });
 });
