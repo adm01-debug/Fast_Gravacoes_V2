@@ -37,18 +37,19 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
-| csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
+| csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | `cspReportSchema` (strip); recusa em 422 no formato único |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
-| erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
+| erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts`; recusa versionada (v1 = a de sempre, v2 = 422 do formato único) |
 | excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | `excelExportSchema` (allowlist de tabela + regex de `columns`) |
-| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
+| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `validateBridgeRequest` (aponta o campo); recusa v1 = 400 `{error}`, v2 = 422 do formato único |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
+| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `imageOptimizerQuerySchema` (parâmetros de query; o corpo é binário) |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | `newDeviceAlertSchema` |
 | pdf-generator | frontend | `src/` | `pdfGeneratorSchema` |
+| query-telemetry | `src/lib/queryTelemetry.ts` (fire-and-forget do instrumentador) | sessão válida com vínculo ativo em `user_roles`; 60 linhas/min por usuário | `validarCorpoDeTelemetria` (sem zod: o arquivo entra no bundle do navegador); recusa v1 = 400 `{error}`, v2 = 422 do formato único |
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | `securityAlertSchema` (enum de evento/severidade + campos de `notification_test` e `geo_blocked`) |
 | send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | `sendEmailReportSchema` (tipo, e-mails, datas ISO e intervalo); teto de 25 destinatários segue no handler, só fora do cron |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |

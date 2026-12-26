@@ -126,6 +126,31 @@ export function campo(field: string, code: string, message: string): CampoInvali
   return { field, code, message };
 }
 
+/**
+ * Campos a partir de mensagens de um validador que NÃO usa zod — as do kit
+ * `promo-tarefas` (`"payload.cliente: obrigatorio e ausente"`) e as dos
+ * validadores próprios do `query-telemetry` e do `external-db-bridge`.
+ *
+ * Divide no primeiro `": "`: o que vem antes é o campo, o que vem depois é a
+ * mensagem. Sem `": "`, a mensagem inteira fica em `body` — é o caso de uma
+ * recusa que não aponta para campo nenhum.
+ */
+export function camposDeTextos(mensagens: readonly string[], code = "invalid"): CampoInvalido[] {
+  const vistos = new Set<string>();
+  const campos: CampoInvalido[] = [];
+  for (const bruta of mensagens) {
+    const texto = String(bruta);
+    const corte = texto.indexOf(": ");
+    const field = corte > 0 ? texto.slice(0, corte) : CAMPO_RAIZ;
+    const message = corte > 0 ? texto.slice(corte + 2) : texto;
+    const chave = `${field}\u0000${message}`;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    campos.push({ field, code, message });
+  }
+  return campos;
+}
+
 export type ResolucaoDeVersao =
   | { versao: ContractVersion; pedida: boolean }
   | { versao: null; valorRecebido: string };
