@@ -2,6 +2,16 @@
 
 Levantamento feito lendo o código desta `main` e rodando build, testes e guards nesta
 sessão. Cada item cita a evidência; o que não foi medido está marcado **NÃO VERIFICADO**
+
+> **Correção de contagem (a maior deste relatório).** As versões anteriores falavam em "97
+> páginas". **São 56.** O 97 vinha de `ls src/pages/*.tsx`, que conta junto os **40 arquivos
+> `*.test.tsx`** que moram na mesma pasta. Confere com as 56 páginas de rota do
+> `AppRoutes.tsx` (57 ocorrências de `lazyWithRetry`, sendo uma o `import`). Todo número
+> derivado daquele `ls` estava contaminado e foi recalculado sobre as 56 reais: título por
+> rota 18 (não "18 de 97"), `isLoading` 41 (eu dizia 71), estado vazio 45 (eu dizia 57),
+> estado de erro 16 (eu dizia 14). **Consequência boa:** a medição de 8f/8k cobriu as 56 de
+> 56 páginas de rota — 53 montaram, 3 exigem parâmetro de rota —, e não "56 de 97" como o
+> próprio relatório deixava entender.
 com o motivo. Ordem = impacto, não gravidade teórica.
 
 ## O que já está resolvido (não repetir o diagnóstico)
@@ -63,10 +73,10 @@ desenvolvimento servido em produção.
 **Correção:** condicionar a rota a `import.meta.env.DEV`, ou movê-la para um app
 separado. Diff de 3 linhas.
 
-### 4. Sem título por rota em 79 das 97 páginas
+### 4. Sem título por rota em 38 das 56 páginas
 
-`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só 18 dos 97 arquivos de
-`src/pages/` o chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
+`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só **18 das 56** páginas de rota o
+chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
 ("FAST GRAVAÇÕES | Qualidade + Velocidade") — então aba, histórico do navegador e
 anúncio do leitor de tela dizem a mesma coisa em qualquer tela. Para quem navega por
 teclado e leitor de tela, trocar de página não anuncia onde chegou.
@@ -195,7 +205,7 @@ medição em navegador deste relatório é a primeira do repositório.
 ### 8e. Primitivas medidas no navegador: nenhum conteúdo inalcançável
 
 Montei um harness descartável (rota temporária, já removida — não está em nenhum commit)
-com as primitivas que as 97 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
+com as primitivas que as 56 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
 `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Badge`, `Card`, `Alert`,
 `Progress`, `Tabs`, `Breadcrumb` e uma `Table` de 8 colunas. Medido em 320, 390 e 768px:
 
@@ -215,7 +225,7 @@ sem ancestral rolável.
 **Conclusão medida: não há perda de conteúdo em celular.** O que há é o item 8 (aviso
 cortado, que escapa dessa lógica por ser `position: fixed`) e o 8b (alvo de toque).
 
-**NÃO VERIFICADO:** as 97 telas montadas com dados reais. Medi `/auth` e as primitivas de
+**NÃO VERIFICADO (resolvido em 8k):** as telas montadas com dados. Medi `/auth` e as primitivas de
 que todas são feitas; as telas em si exigem sessão no Supabase de produção, que é só
 leitura para mim, e o host nem está liberado na rede deste contêiner.
 
@@ -307,7 +317,7 @@ acontece, leva tudo, e o vizinho de cima não levaria.
 
 ### 8i. O que não consegui medir, e por quê
 
-Tentei medir as 97 telas **com dados**, interceptando o REST do Supabase no navegador e
+Tentei medir as 56 telas **com dados**, interceptando o REST do Supabase no navegador e
 sintetizando linhas a partir do próprio `select=` que o `supabase-js` manda. Não se sustenta,
 e registro o fracasso em vez de apresentar o número:
 
@@ -392,14 +402,15 @@ com os mesmos valores), então contagem, ordenação e variedade de texto não f
 3 das 56 não montaram, por exigirem parâmetro de rota; papel fixo em `admin`. O que está
 medido é **largura e alcance**, e para isso a largura do texto sintético é representativa.
 
-### 9. Estado de erro tratado em 14 das 97 páginas
+### 9. Estado de erro tratado em 16 das 56 páginas
 
-Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
-mas só **14** tratam erro (`isError` ou `error &&`). O TanStack Query devolve erro em
+Em `src/pages/*.tsx`, descontados os 40 arquivos `*.test.tsx`: **41 das 56** tratam
+`isLoading`, **45** têm estado vazio ("Nenhum…"), mas só **16** tratam erro (`isError` ou
+`error &&`). O TanStack Query devolve erro em
 toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia como se não
 houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
 
-**Correção:** o mesmo componente de erro usado nas 14, aplicado às telas de dado crítico
+**Correção:** o mesmo componente de erro usado nas 16, aplicado às telas de dado crítico
 primeiro (fila, calendário, OEE).
 
 **Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
