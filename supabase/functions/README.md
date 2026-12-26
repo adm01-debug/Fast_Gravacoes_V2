@@ -151,8 +151,28 @@ faltava: `tpm-notifications` transformava JSON ilegível em `{}` e rodava a fila
 inteira como se fosse o cron, e `recipient_ids` fora de array no
 `tpm-notification-test` quebrava o `.filter` e virava 500 em vez de 400.
 
+Terceira rodada — os que ainda respondiam falha de validação em formato próprio.
+Depois dela **toda** falha de validação do projeto sai no mesmo formato na v2
+(`422` + `code`/`message`/`fields`):
+
+| Endpoint | Como ficou |
+| --- | --- |
+| `csp-report` | schema saiu do `index.ts` para `cspReportSchema` (testável) e a recusa passou a `422` no formato único — a v2 é o padrão aqui porque quem chama é o navegador, que não lê o corpo |
+| `image-optimizer` | o corpo é binário; o que faltava validar eram os parâmetros de query, que um `inteiroEntre` local clampava em silêncio (`?quality=abc` virava 82). Agora `imageOptimizerQuerySchema` recusa com `422` |
+| `query-telemetry` | `queryTelemetryRules.ts` **não pode** importar zod (entra no bundle do navegador), então cada recusa passou a dizer `campo` e a resposta virou a do formato único: v1 por padrão, v2 por header |
+| `external-db-bridge` | idem via `validateBridgeRequest`, que agora devolve `campo`; de quebra, corpo ilegível não vira mais 500 (`req.json()` estava sem `catch`) |
+| `eventos-inbox` / kit `promo-tarefas` | o `422` já existia com `{erro, detalhes}`; ganhou `codigo`, `mensagem` e `campos` **sem remover** nada — quem consome essa malha são outros sistemas (Champions, Gifts, Design, Estoki) |
+| `erp-api` | ganhou o versionamento: a v1 (padrão) é byte a byte a de antes, porque quem chama é o ERP do cliente; `x-contract-version: 2` devolve o `422` do formato único |
+
+`camposDeTextos` faz a ponte dos validadores que não usam zod: quebra
+`"payload.cliente: obrigatorio e ausente"` em campo e mensagem.
+
+`webhook-dispatch` não entra nessa lista porque não lê corpo de entrada — ele é
+o emissor da malha de webhooks, não um receptor.
+
 Testes: `_shared/contractError.test.ts` (campo ausente, tipo errado, valor
 vazio, enum, formato, teto, chave extra, caminho aninhado e de array, shape de
 cada versão), `_shared/validationEndpoints.test.ts` (os quatro casos por
-endpoint migrado, mais a mensagem da v1 campo a campo) e `webhook-handler/index.test.ts`
+endpoint migrado, mais a mensagem da v1 campo a campo), `_shared/formatoUnicoRestantes.test.ts`
+(os cinco acima mais o versionamento do `erp-api`) e `webhook-handler/index.test.ts`
 (as duas versões lado a lado no endpoint real).
