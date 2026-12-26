@@ -27,7 +27,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 |---|---|---|---|
 | admin-reset-mfa | frontend (admin, AAL2) | `src/components/settings/UserManagement.tsx` invoke | `adminResetMfaSchema` (id OU e-mail) |
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
-| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
+| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) + `authHookPasswordVerificationSchema` |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | `autoPromoteJobsSchema` (`.strict()`) |
 | backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
 | calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
@@ -49,14 +49,14 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | `newDeviceAlertSchema` |
 | pdf-generator | frontend | `src/` | `pdfGeneratorSchema` |
-| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
-| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
+| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | `securityAlertSchema` (enum de evento/severidade + campos de `notification_test` e `geo_blocked`) |
+| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | `sendEmailReportSchema` (tipo, e-mails, datas ISO e intervalo); teto de 25 destinatários segue no handler, só fora do cron |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
-| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
+| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | `tpmNotificationsSchema` (ação, destinatário e máquina do teste) |
+| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + `tpmNotificationTestSchema` (canal, máquina e `recipient_ids`); chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
