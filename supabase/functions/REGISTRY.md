@@ -6,6 +6,8 @@ ser considerada "órfã" com segurança — algumas são chamadas por fora do c�
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
 
 Complementa `README.md` (inventário da camada 2 de autenticação).
+`scripts/ci/check-edge-functions-contract.mjs` compara esta tabela com as pastas
+de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 ## Legenda de gatilho
 
@@ -25,7 +27,11 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
+<<<<<<< HEAD
 | admin-reset-mfa | frontend (admin, AAL2) | `src/components/settings/UserManagement.tsx` | própria (papel admin/coordinator/manager + chamador em `aal2`) |
+=======
+| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` | corpo `{userId}` ou `{email}`; `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
+>>>>>>> origin/main
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
@@ -49,7 +55,11 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
+<<<<<<< HEAD
 | query-telemetry | frontend (`src/lib/queryTelemetry.ts`, fire-and-forget) | `src/` | `validarCorpoDeTelemetria` (`_shared/queryTelemetryRules.ts`) |
+=======
+| query-telemetry | frontend (`src/lib/queryTelemetry.ts`) + interno (`external-db-bridge`, só consultas lentas ou com erro) | `src/lib/queryTelemetry.ts` | `validarCorpoDeTelemetria`; sessão da Promo ou `CRON_SECRET`; grava com service_role (INSERT do navegador removido na BD-12) |
+>>>>>>> origin/main
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
 | send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
@@ -59,8 +69,15 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
+<<<<<<< HEAD
 | validate-login-ip | **órfã** — nunca ligada ao login; cron-only (`requireCronSecret` fail-closed, A.21.2) | — | `validateIPRequestSchema` |
 | webhook-dispatch | frontend (botão "Testar" do `WebhooksPanel`); sem cron versionado — a fila `webhook_deliveries` é alimentada por trigger (`enfileirar_webhook`) | `src/components/integrations/WebhooksPanel.tsx` | `_shared` (`requireUserOrCronSecret`) |
+=======
+| validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
+| webhook-dispatch | db-trigger (enfileira em `webhook_deliveries`) + frontend (botão "Testar" de `WebhooksPanel`) + pg_cron | `20261205152000_int01_webhooks_com_entrega_real.sql`, `20261216133000_fast17_primeira_peca_e_eventos.sql` | `requireUserOrCronSecret`; assina o corpo com HMAC-SHA256 do segredo do endpoint (`X-Fast-Signature`) |
+| eventos-inbox | interno (barramento do ecossistema: Champions, Gifts, Design, Estoki, Fator X) | — (contrato em `_shared/promo-tarefas/eventos.ts`) | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, modos estrito/transicao) + `PROMO_EVENTOS_CONTRATO` + `PROMO_EVENTOS_ENVELOPE` |
+| eventos-despachante | pg_cron (pg_net, a cada minuto) | `20261216133000_fast17_primeira_peca_e_eventos.sql` | `x-cron-secret` conferido por `eventos_cron_valido` contra o Vault (`promo_eventos_cron_secret`); segredo por destino em `evento_destinos.segredo_env` |
+>>>>>>> origin/main
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel
