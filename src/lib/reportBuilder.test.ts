@@ -8,11 +8,17 @@ const MIGRATION_STATUS_JOBS = 'supabase/migrations/20261223170000_prazo_despacho
 
 function statusAceitos(): string[] {
   const sql = readFileSync(path.join(RAIZ, MIGRATION_STATUS_JOBS), 'utf8');
-  const check = sql.match(/CHECK \(status IN \(([\s\S]+?)\)\)/);
+  // A migration atual grava o CHECK como `status = ANY (ARRAY[...])`; a forma
+  // anterior usava `status IN (...)`. Aceitar as duas evita quebrar o teste a
+  // cada reescrita equivalente da constraint.
+  const check =
+    sql.match(/CHECK \(status = ANY \(ARRAY\[([\s\S]+?)\]\)\)/) ??
+    sql.match(/CHECK \(status IN \(([\s\S]+?)\)\)/);
   expect(check).not.toBeNull();
 
   return (check?.[1] ?? '')
     .replace(/--[^\n]*/g, '')
+    .replace(/::text/g, '')
     .split(',')
     .map((valor) => valor.trim().replace(/'/g, ''))
     .filter(Boolean);
