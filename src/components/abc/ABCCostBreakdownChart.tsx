@@ -53,7 +53,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
         dominantBaseline="central"
         className="text-xs font-medium"
       >
-        {`${(percent * 100).toFixed(0)}%`}
+        {`${((percent ?? 0) * 100).toFixed(0)}%`}
       </text>
     );
   };
