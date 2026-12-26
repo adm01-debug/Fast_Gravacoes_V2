@@ -1,6 +1,10 @@
 # Edge Functions — inventário de autenticação
 
+<<<<<<< HEAD
+40 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+=======
 39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+>>>>>>> origin/main
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
 o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
 `auth-hooks-password-verification` (o hook de senha e chamado pelo servidor de
@@ -81,7 +85,6 @@ tráfego sem JWT algum, antes mesmo do código da function rodar — reduz
 superfície de ataque comparado a depender só da camada 2. Uma mudança para
 `false` em qualquer uma exige teste contra o projeto Supabase canônico (não
 apenas leitura de código) antes de aplicar.
-
 
 ## Contrato de erro de validação (`_shared/contractError.ts`)
 
