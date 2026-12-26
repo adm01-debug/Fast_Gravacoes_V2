@@ -264,6 +264,32 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
       onlineManager.setOnline(true);
     }
   });
+
+  // A consulta e compartilhada entre as instancias: a reconsulta disparada por
+  // um componente filho nao pode derrubar o que o gate da rota ja tinha lido.
+  it('reconsulta que falha nao troca as permissoes do banco pelo mapa estatico', async () => {
+    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
+    mockSupabaseResult([{ permission: 'jobs:create' }]);
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    const gate = renderHook(() => useRBAC(), { wrapper });
+    await waitFor(() => {
+      expect(gate.result.current.permissions).toEqual(['jobs:create']);
+    });
+
+    mockSupabaseResult(null, new Error('Failed to fetch'));
+    const filho = renderHook(() => useRBAC(), { wrapper });
+    await waitFor(() => {
+      expect(mockFrom).toHaveBeenCalledTimes(2);
+      expect(client.isFetching()).toBe(0);
+    });
+
+    expect(gate.result.current.permissions).toEqual(['jobs:create']);
+    expect(filho.result.current.permissions).toEqual(['jobs:create']);
+  });
 });
 
 

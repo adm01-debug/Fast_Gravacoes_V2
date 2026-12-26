@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { OperatorProductivityMetrics } from '@/features/production';
 
-const { filtros } = vi.hoisted(() => ({ filtros: [] as string[] }));
+const { filtros, ordens } = vi.hoisted(() => ({
+  filtros: [] as string[],
+  ordens: [] as unknown[][],
+}));
 
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/integrations/supabase/client', () => ({
@@ -23,7 +26,10 @@ vi.mock('@/integrations/supabase/client', () => ({
           filtros.push(coluna);
           return chain;
         },
-        order: () => chain,
+        order: (...args: unknown[]) => {
+          ordens.push(args);
+          return chain;
+        },
         limit: () => Promise.resolve({ data: [{ efficiency_rate: '97' }], error: null }),
       };
       return chain;
@@ -59,5 +65,7 @@ describe('OperatorProductivityCard — recorde pessoal', () => {
 
     expect(await screen.findByText('Recorde: 97%')).toBeInTheDocument();
     expect(filtros).toEqual(['operator_id', 'ranking_type']);
+    // Sem a ordem decrescente o limit(1) traria o pior resultado como recorde.
+    expect(ordens).toEqual([['efficiency_rate', { ascending: false, nullsFirst: false }]]);
   });
 });
