@@ -47,6 +47,26 @@ Deno.serve(async (req) => {
   });
   if (!auth.ok) return auth.response;
 
+  // A.16.50/A.16.59: limite por usuário autenticado — a CPU é gasta por
+  // requisição, então o teto é sobre quem consome, não sobre o IP do NAT.
+  const rateClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  const rateLimited = await checkRateLimit(rateClient, {
+    endpoint: "image-optimizer",
+    identity: {
+      userId: auth.ctx.userId,
+      email: auth.ctx.email,
+      ip: req.headers.get("x-forwarded-for"),
+    },
+    max: RATE_LIMIT_MAX,
+    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+    corsHeaders: cors,
+    requestId,
+  });
+  if (rateLimited) return rateLimited;
+
   const tipo = (req.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
   if (!TIPOS.has(tipo)) {
     return jsonError("UNSUPPORTED_MEDIA_TYPE", "Envie image/jpeg ou image/png.", {
