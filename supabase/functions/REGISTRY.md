@@ -34,7 +34,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | `calculateRankingsSchema` |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
 | cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC; reagendado sem chave no comando em `20261215170000`) | — | própria |
-| create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
+| create-operator | frontend (admin, AAL2) | `src/` | `createOperatorSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | `cspReportSchema` (strip); recusa em 422 no formato único |
@@ -58,7 +58,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
 | tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | `tpmNotificationsSchema` (ação, destinatário e máquina do teste) |
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + `tpmNotificationTestSchema` (canal, máquina e `recipient_ids`); chama `tpm-notifications` com `CRON_SECRET` |
-| update-operator | frontend (admin) | `src/` | própria |
+| update-operator | frontend (admin) | `src/` | `updateOperatorSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
