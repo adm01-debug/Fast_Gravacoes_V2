@@ -244,6 +244,16 @@ test('sync com árvore limpa avança até upstream', (t) => {
   assert.equal(git(dir, 'rev-parse', 'HEAD'), git(upstream, 'rev-parse', 'HEAD'));
 });
 
+// `rotina.mjs:55` pula a rotina e sai com 0 quando a maquina esta ocupada
+// (`MemAvailable` abaixo de FG_MIN_MEM_GB, padrao 3 GB, ou carga acima do numero
+// de nucleos). No runner do GitHub isso acontece, entao os testes que conferem o
+// codigo de saida da rotina recebiam 0 em vez de 1 e reprovavam so na CI — com
+// 'PULADA: maquina ocupada' no relatorio, nunca o caminho que eles testam.
+// Localmente passavam porque sobra memoria. As duas variaveis existem no proprio
+// script para este fim: aqui elas desligam o guard para que o teste exercite o
+// fluxo, nao o ambiente do runner.
+const SEM_GUARDA_DE_MAQUINA = { FG_MIN_MEM_GB: '0.001', FG_MAX_LOAD: '100000' };
+
 function routineFixture(t) {
   const dir = fixture(t);
   const home = mkdtempSync(join(tmpdir(), 'fast-routine-'));
@@ -267,7 +277,7 @@ console.log('[audit] 0 achados');
 test('rotina retorna falha de auditoria ao agendador e não cria branch de correção', (t) => {
   const { dir, home } = routineFixture(t);
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
+    { ...SEM_GUARDA_DE_MAQUINA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md')), /auditoria falhou/i);
   assert.equal(git(dir, 'branch', '--list', 'autofix/auto-*'), '');
@@ -277,7 +287,7 @@ test('rotina retorna regressão de teste ao agendador sem commit de correção',
   const { dir, home } = routineFixture(t);
   const head = git(dir, 'rev-parse', 'HEAD');
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_TEST_AFTER: '1' });
+    { ...SEM_GUARDA_DE_MAQUINA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_TEST_AFTER: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md')), /FALHOU/);
   assert.equal(git(dir, 'branch', '--list', 'autofix/auto-*'), '');
@@ -374,7 +384,7 @@ test('rotina roda de novo no mesmo dia depois que a branch automática foi integ
   const hoje = new Date().toLocaleDateString('sv-SE');
   git(dir, 'branch', `autofix/auto-${hoje}`);   // integrada: aponta para a própria main
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts') });
+    { ...SEM_GUARDA_DE_MAQUINA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts') });
   const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
   assert.doesNotMatch(r.stdout + r.stderr + report, /reutilização recusada/);
   assert.doesNotMatch(report, /NÃO aplicado/);
@@ -385,7 +395,7 @@ test('rotina respeita FG_REPO fora do caminho padrao', (t) => {
   const { dir, home } = routineFixture(t);
   rmSync(join(home, 'projetos/Fast_Gravacoes_V2'));
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { FG_HOME: home, FG_REPO: dir, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
+    { ...SEM_GUARDA_DE_MAQUINA, FG_HOME: home, FG_REPO: dir, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
   assert.match(report, /auditoria falhou/i);
