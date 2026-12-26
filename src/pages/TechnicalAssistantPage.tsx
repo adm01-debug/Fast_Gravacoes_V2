@@ -107,7 +107,12 @@ const TechnicalAssistantPage = () => {
         ...(diagnostico ? { modo: 'diagnostico' } : {}),
       }),
     });
-    if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
+    if (!resp.ok || !resp.body) {
+      // A.11.47: a mensagem da edge ("sem provedor de IA") se perdia atras de
+      // um texto generico. Propaga o que a funcao disse, sem vazar detalhe tecnico.
+      const corpo = (await resp.json().catch(() => ({}))) as { error?: string };
+      throw new Error(corpo.error || "Falha ao conectar com o assistente");
+    }
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
@@ -171,17 +176,43 @@ const TechnicalAssistantPage = () => {
         diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch {
-      toast.error("Erro no processamento");
+    } catch (erro) {
+      // A.11.47: o catch engolia a causa e mostrava "Erro no processamento",
+      // entao "sem chave do provedor" nao chegava ao usuario nem ao suporte.
+      const detalhe = erro instanceof Error ? erro.message : "";
+      toast.error(
+        detalhe.includes("IA")
+          ? detalhe
+          : "Erro no processamento. O assistente pode estar sem resposta; tente novamente em instantes.",
+      );
     } finally { 
       setIsStreaming(false); 
     }
   };
 
   const { isOnline } = useNetworkStatus();
-  const { saude } = useSaudeAssistente();
-  const iaFora = isOnline && (saude === 'sem-provedor' || saude === 'indisponivel');
-  const statusOk = isOnline && !iaFora;
+  // A.11.47/A.11.48: status do assistente vem do health real da edge, nao do
+  // simples fato de o navegador ter rede.
+  const { saude: saudeAssistente } = useSaudeAssistente();
+  const assistenteOk = isOnline && saudeAssistente === 'operacional';
+  const rotuloStatusAssistente = !isOnline
+    ? "Status: Offline"
+    : saudeAssistente === 'verificando'
+      ? "Status: Verificando"
+      : saudeAssistente === 'sem-provedor'
+        ? "IA Indisponível"
+        : assistenteOk
+          ? "Status: Online"
+          : "Status: Instável";
+  const detalheStatusAssistente = !isOnline
+    ? "Sem conexão com o servidor"
+    : saudeAssistente === 'verificando'
+      ? "Checando o assistente"
+      : saudeAssistente === 'sem-provedor'
+        ? "Provedor de IA não configurado"
+        : assistenteOk
+          ? "Sincronizado com SPC"
+          : "Assistente sem resposta";
 
   return (
     <MainLayout>
@@ -194,14 +225,16 @@ const TechnicalAssistantPage = () => {
         <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", statusOk ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
-              {iaFora ? "Status: IA indisponível" : isOnline ? "Status: Online" : "Status: Offline"}
+            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", assistenteOk ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
+              {rotuloStatusAssistente}
             </Badge>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", statusOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              {/* A.11.47: o texto diz so o que foi medido: rede do navegador e
-                  resposta do assistente (useSaudeAssistente). */}
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{saude === 'sem-provedor' && isOnline ? "Provedor de IA não configurado" : iaFora ? "Assistente sem resposta" : isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
+              <span className={cn("w-2 h-2 rounded-full", assistenteOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
+              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
+                  sem checar nada. O texto agora diz so o que o navegador sabe:
+                  se ha conexao de rede. A.11.48: e quando ha rede, diz tambem
+                  se o assistente respondeu de fato. */}
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{detalheStatusAssistente}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -273,6 +306,7 @@ const TechnicalAssistantPage = () => {
             onNewConversation={handleNewConversation}
             isCreating={createConversation.isPending}
             suggestions={techniqueSuggestions}
+            saudeAssistente={saudeAssistente}
             />
           </div>
 
