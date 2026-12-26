@@ -1,7 +1,7 @@
 import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, TrendingUp } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from '@/lib/recharts';
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type ValueType } from '@/lib/recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
@@ -117,7 +117,7 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                     <Tooltip
-                      formatter={(value: number, name: string) => [
+                      formatter={(value: ValueType, name: string) => [
                         `${value.toFixed(1)}%`,
                         name === 'prevEfficiency' ? 'Eficiência (Ant.)' : 'Eficiência'
                       ]}

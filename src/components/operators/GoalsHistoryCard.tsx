@@ -47,8 +47,7 @@ import {
   CartesianGrid,
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
-  Legend,
-} from '@/lib/recharts';
+  Legend, type ValueType } from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
   goals: OperatorGoal[];
@@ -388,7 +387,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px',
                         }}
-                        formatter={(value: number, name: string) => [
+                        formatter={(value: ValueType, name: string) => [
                           value,
                           name === 'achieved' ? 'Atingidas' : 'Não atingidas'
                         ]}

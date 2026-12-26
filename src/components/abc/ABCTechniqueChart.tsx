@@ -1,6 +1,6 @@
 import { BarChart3 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, type ValueType } from '@/lib/recharts';
 import { TechniqueCostSummary } from '@/hooks/useABCCosts';
 import { formatarMoeda } from "@/lib/format";
 
@@ -63,7 +63,7 @@ export function ABCTechniqueChart({ data }: ABCTechniqueChartProps) {
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px',
                 }}
-                formatter={(value: number, name: string) => {
+                formatter={(value: ValueType, name: string) => {
                   if (name === 'custo_unitario') {
                     return [value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), 'Custo Unitário'];
                   }

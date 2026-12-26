@@ -9,8 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
-  ReferenceLine
-} from '@/lib/recharts';
+  ReferenceLine, type ValueType } from '@/lib/recharts';
 import { TechniqueOEE } from '@/features/production';
 import { ChevronRight } from 'lucide-react';
 
@@ -61,7 +60,7 @@ export const OEETechniqueComparison = memo(function OEETechniqueComparison({ tec
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px'
                 }}
-                formatter={(value: number) => {
+                formatter={(value: ValueType) => {
                   return [`${value.toFixed(1)}%`, 'OEE'];
                 }}
                 labelFormatter={(label, payload) => {

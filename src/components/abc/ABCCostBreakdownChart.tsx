@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from '@/lib/recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, type ValueType } from '@/lib/recharts';
 import { ABCCostPool, ABCJobCost } from '@/hooks/useABCCosts';
 
 interface ABCCostBreakdownChartProps {
@@ -99,7 +99,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: number) => [
+                  formatter={(value: ValueType) => [
                     value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
                     'Custo'
                   ]}
