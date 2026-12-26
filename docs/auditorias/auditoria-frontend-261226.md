@@ -509,6 +509,48 @@ primeiro (fila, calendário, OEE).
 **Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
 É o pior dos três estados para errar nesse sistema.
 
+### 10. Nome acessível: 6 controles mudos em 2.821, e 18 que dependem do placeholder
+
+Medi o nome acessível de **todo controle interativo visível das 53 telas** — 2.821 no total —
+aplicando o algoritmo da especificação na ordem certa: `aria-labelledby`, `aria-label`,
+`<label for>`, `<label>` como ancestral, conteúdo de texto, `alt` de imagem interna, `title`.
+
+**Duas réguas erradas minhas antes desta, ambas descartadas.** A primeira não checava
+`label[for]` para botões e acusou 19 controles; a segunda contou `placeholder` como ausência de
+nome e acusou 24. O Chrome **usa o placeholder como nome** quando não há outro, então aquilo não
+era mudez. Só o número abaixo vale.
+
+**A. Sem nome nenhum: 6 controles, em 4 telas.** O grave:
+
+| Onde | O quê |
+| --- | --- |
+| `TraceabilityPage.tsx:499` | caixa **"selecionar todos"** da tabela de lotes |
+| `TraceabilityPage.tsx:519` | caixa de seleção **de cada lote** |
+| `ShiftHandoverPage` | um campo de texto |
+| `SimulationDashboard` | um campo numérico (`w-16`) |
+
+As de rastreabilidade são as que importam: quem usa leitor de tela ouve "caixa de seleção, não
+marcada" sem saber **qual lote**, e logo depois aciona uma operação em lote sobre o que
+selecionou. Correção: `aria-label={`Selecionar lote ${lot.lot_code}`}` na linha 519 e
+`aria-label="Selecionar todos os lotes"` na 499. A sexta ocorrência é na `DesignSystemPage`, que
+é página de desenvolvimento.
+
+**B. Nome só pelo placeholder: 18 campos em 16 telas.** Não é falha de 4.1.2 — o nome existe —
+mas é frágil: o placeholder **some quando a pessoa começa a digitar**, então quem usa leitor de
+tela perde a referência no meio do preenchimento, e quem tem dificuldade de memória de trabalho
+também. Exemplo rastreado: `CalendarFilters.tsx:106`, o campo "Buscar OS, cliente, produto…".
+Correção: `aria-label` com o mesmo texto do placeholder, que não custa layout nenhum.
+
+**C. O que está certo, e vale registrar:** **2.815 de 2.821** controles têm nome (99,8%);
+**zero** imagem sem `alt` nas 53 telas; **nenhuma** tela sem `h1`. Isto não é um projeto
+descuidado em acessibilidade — é um projeto com seis buracos pontuais.
+
+**Também medido, e são defeitos de estrutura, não de nome:** 6 telas pulam nível de título
+(`Index` e `BIDashboard` h1→h3, `EnergyDashboard` h2→h4, `KioskPage` h1→h3,
+`SystemMonitoringPage` h2→h5, `ArchivedJobsPage` h1→h3) e **48 das 53 têm mais de um `h1`** —
+36 páginas trazem `<h1>` próprio e o cabeçalho da tela acrescenta outro. Para quem navega pela
+lista de títulos do leitor de tela, o esboço do documento fica sem raiz única.
+
 ## Riscos
 
 - **315 chunks em `dist/assets` (15 MB no total).** Nenhum budget de performance no CI:
