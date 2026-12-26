@@ -1,5 +1,5 @@
 import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis, asNumber } from "@/lib/recharts";
 import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
 
 

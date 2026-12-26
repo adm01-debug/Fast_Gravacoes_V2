@@ -48,6 +48,7 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Legend,
+  asNumber,
 } from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
