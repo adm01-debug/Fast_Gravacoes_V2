@@ -111,22 +111,73 @@ tratado na A.16.56) e `src/features/inventory/components/inventory-page/BatchQRL
 usuário — por isso não estão em "críticos". **NÃO VERIFICADO:** se o SVG do mermaid
 pode conter texto vindo da resposta do modelo sem passar por sanitização.
 
-### 8. 171 larguras fixas em pixels e 51 tabelas — responsividade em 320px não é testada
+### 8. Aviso (toast) cortado 16px em toda tela de celular — MEDIDO
 
-171 ocorrências de `min-w-[NNNpx]` / `w-[NNNpx]` em `src/**/*.tsx` (ex.:
-`src/components/jobs/JobTechnicalSheetLink.tsx:76` com `min-w-[220px]`) e 51 arquivos com
-`<table>`. Os breakpoints estão em uso de verdade — 794 `sm:`, 453 `md:`, 334 `lg:` — e o
-`viewport` está correto (`index.html:5`), então o layout **foi** pensado para telas
-pequenas. O que não existe é verificação: **nenhum teste de responsividade** em
-`src/test/` (nada com `respons`, `mobile` ou `viewport` no nome).
+`src/components/ui/sonner.tsx:54` monta o Toaster com `position="top-right"`, e o sonner
+usa `--width: 356px` com deslocamento de 24px. Medido no Chromium em `/auth`:
 
-**Correção:** um teste de viewport estreito nas 5 telas mais usadas do chão de fábrica
-(`PendingQueue`, `DailyCalendar`, `OEEDashboard`, `JobDetailsModal`, `UserManagement`),
-verificando que nenhum elemento estoura 320px. O Playwright já está instalado e o
-`test:e2e` já roda.
+| Viewport | `ol[data-sonner-toaster]` | Tela | Cortado |
+| --- | --- | --- | --- |
+| 320px | `x: 16`, `right: 336` | 320 | **16px** |
+| 390px | `x: 16`, `right: 406` | 390 | **16px** |
+| 768px | dentro da tela | 768 | 0 |
 
-**NÃO VERIFICADO:** se alguma dessas 171 larguras de fato quebra em 320px — para afirmar
-isso eu teria que abrir cada tela nesse viewport, e não abri.
+O corte é à direita, que é exatamente onde fica o botão "Close toast" (`closeButton` está
+ligado, `sonner.tsx:56`). Em celular o operador vê o aviso sem conseguir fechá-lo, e o
+final da mensagem fica fora da tela. Como o toast é o canal de erro de boa parte dos
+fluxos ("falha ao registrar produção", "sem conexão"), a mensagem que mais importa é a que
+chega cortada.
+
+**Correção:** `mobileOffset` e largura por media query no próprio `<Sonner>`; uma linha.
+
+### 8b. Caixas de seleção abaixo do mínimo de toque — MEDIDO
+
+WCAG 2.2 AA, critério 2.5.8, exige alvo de 24×24 px. Medido no navegador, na tela de
+login, com `getBoundingClientRect`:
+
+| Elemento | Medido | Origem | Alcance |
+| --- | --- | --- | --- |
+| `Checkbox` | **16×16** | `src/components/ui/checkbox.tsx:14` (`h-4 w-4`) | 24 arquivos |
+| `RadioGroupItem` | **16×16** | `src/components/ui/radio-group.tsx:23` (`h-4 w-4`) | toda a aplicação |
+| Botão de fechar aviso | **20×20** | sonner | todo aviso |
+| `Switch` | 24×44 | `src/components/ui/switch.tsx:12` (`h-6 w-11`) | **passa** |
+
+São os padrões do shadcn, nunca ajustados. O `Switch` passa; a caixa de seleção e o rádio
+não. Em chão de fábrica, com luva, 16px é alvo que erra.
+
+**Correção:** `h-5 w-5` no componente base, ou área de toque de 24px com `before:`
+mantendo o desenho de 16px. Um arquivo cada, vale para a aplicação inteira.
+
+### 8c. Larguras fixas: alarme falso meu, corrigido
+
+A versão anterior deste relatório dizia "171 larguras fixas em pixels, NÃO VERIFICADO se
+quebram em 320px". **Verifiquei, e não quebram.** O número vinha de um `grep` ingênuo, que
+contava `max-w-`, `min-w-` e classes com prefixo responsivo como se fossem largura fixa.
+
+Das 33 ocorrências de 360px para cima, conferidas uma a uma:
+
+- as de `min-w-` estão todas dentro de contêiner com rolagem — `CalendarTimeline.tsx:347`
+  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea`), `OEEMachineTable.tsx:193`
+  (`overflow-auto` + `role="region"` + `sm:min-w-full`), `RecentJobsTable.tsx:142`
+  (`overflow-x-auto`), `FactoryHeatmap.tsx:91` (`overflow-auto` e `tabIndex` quando
+  transborda, para rolar pelo teclado);
+- as dos diálogos são `sm:max-w-[...]`, ou seja, **máximo** a partir de `sm`; abaixo disso
+  herdam `w-full max-w-lg` do `DialogContent` (`src/components/ui/dialog.tsx:56`);
+- as duas de `AuthPage.tsx` são `w-[600px]` dentro de `hidden lg:flex` (desenho decorativo)
+  e `lg:w-[540px]`.
+
+Medição que fecha o assunto, no Chromium: em 320, 390 e 768px, `/auth` tem
+`scrollWidth == clientWidth` e **zero** elementos de layout fora da tela (os dois únicos
+achados são o toaster do item 8, que é `fixed` e não gera rolagem). Quem escreveu essas
+telas cuidou de tela pequena.
+
+O que continua faltando é verificação automática: **nenhum teste de viewport** em
+`src/test/` (nada com `respons`, `mobile` ou `viewport` no nome). O Playwright já está
+instalado e o `test:e2e` já roda — falta o teste que trava a regressão nas telas
+autenticadas, que não consegui medir por exigirem sessão.
+
+**NÃO VERIFICADO:** as 97 telas atrás de login. Medi `/auth` de verdade; as demais exigem
+sessão no Supabase de produção, que é só leitura para mim.
 
 ### 9. Estado de erro tratado em 14 das 97 páginas
 
