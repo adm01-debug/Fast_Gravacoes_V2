@@ -19,7 +19,7 @@ for (const [k, v] of Object.entries({
   E2E_OPERATOR_EMAIL: 'op@example.com',
   E2E_OPERATOR_PASSWORD: 'secret',
 })) process.env[k] = v;
-const { signInWithRetry, classifyAuditTriggerProbe } = await import('./rls-regression.mjs');
+const { signInWithRetry, classifyAuditTriggerProbe, classifyExecSqlProbe } = await import('./rls-regression.mjs');
 
 // Etapa 252: o caso que defende os gatilhos de auditoria de OS. Se outra
 // migration redefinir a funcao com o nome de coluna errado, o banco responde
@@ -155,6 +155,34 @@ test('signInWithRetry: mensagem real (não vazia) do auth-js passa com o status 
   assert.match(logs.join('\n'), /Invalid login credentials \(status 400\)/);
 });
 
+
+// A.20.97/A.20.98: exec_sql executavel por usuario logado foi a regressao real
+// (f236 devolveu o grant a authenticated e nenhum teste percebeu). O gate tem
+// que reprovar se o banco executar a RPC e passar quando o PostgREST barrar.
+test('sonda exec_sql: RPC executada (sem erro) reprova o gate', () => {
+  const r = classifyExecSqlProbe({ error: null, data: 1 });
+  assert.equal(r.ok, false);
+  assert.notEqual(r.inconclusivo, true);
+  assert.match(r.reason, /respondeu 200/);
+});
+
+test('sonda exec_sql: 42501 (sem EXECUTE) passa', () => {
+  const r = classifyExecSqlProbe({ error: { code: '42501', message: 'permission denied for function exec_sql' } });
+  assert.equal(r.ok, true);
+  assert.match(r.reason, /42501/);
+});
+
+test('sonda exec_sql: funcao fora do schema cache (PGRST202) passa', () => {
+  const r = classifyExecSqlProbe({ error: { code: 'PGRST202', message: 'Could not find the function' } });
+  assert.equal(r.ok, true);
+});
+
+test('sonda exec_sql: erro de rede/schema nao passa como verde', () => {
+  const r = classifyExecSqlProbe({ error: { code: 'PGRST000', message: 'Failed to fetch' } });
+  assert.equal(r.ok, false);
+  assert.equal(r.inconclusivo, true);
+});
+
 // ── subprocess: main() fim a fim com fetch mockado (GoTrue + PostgREST) ──
 const ENV_BASE = {
   VITE_SUPABASE_URL: 'https://x.supabase.co',
@@ -179,6 +207,11 @@ const AUDIT_OK = `if (u.includes('/rest/v1/rpc/verify_audit_chain')) return new 
 // 42501. Sem resposta própria o mock devolve undefined e o gate falha fechado.
 const EXEC_SQL_BLOCKED = `if (u.includes('/rest/v1/rpc/exec_sql')) return new Response(JSON.stringify({code:'42501',message:'permission denied for function exec_sql'}), {status:403, headers:{'Content-Type':'application/json'}});`;
 
+// A.20.98: exec_sql precisa ser barrado pelo PostgREST. Mock sem essa rota
+// faria o gate reprovar (corretamente) — as rotas abaixo cobrem os dois casos.
+const EXEC_SQL_REJECTED = `if (u.includes('/rest/v1/rpc/exec_sql')) return new Response(JSON.stringify({code:'42501',message:'permission denied for function exec_sql'}), {status:403});`;
+const EXEC_SQL_EXECUTED = `if (u.includes('/rest/v1/rpc/exec_sql')) return new Response(JSON.stringify(1), {status:200, headers:{'Content-Type':'application/json'}});`;
+
 function run(body, env = {}) {
   const r = spawnSync(process.execPath, ['--import', preload(body), SCRIPT], {
     encoding: 'utf8',
@@ -192,7 +225,11 @@ test('main(): GoTrue falha 2x com corpo vazio e volta a passar na 3ª — gate c
     if (u.includes('/auth/v1/token')) { if (n <= 2) return new Response('{}', {status:500}); ${AUTH_OK} }
     ${LOGOUT_OK}
     ${AUDIT_OK}
+<<<<<<< HEAD
     ${EXEC_SQL_BLOCKED}
+=======
+    ${EXEC_SQL_REJECTED}
+>>>>>>> origin/main
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
@@ -212,24 +249,52 @@ test('main(): login ok de primeira segue comportamento anterior (sem retry)', ()
     if (u.includes('/auth/v1/token')) { ${AUTH_OK} }
     ${LOGOUT_OK}
     ${AUDIT_OK}
+<<<<<<< HEAD
     ${EXEC_SQL_BLOCKED}
+=======
+    ${EXEC_SQL_REJECTED}
+>>>>>>> origin/main
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /tentativa 1\/6/);
 });
 
+<<<<<<< HEAD
 // A.20.97: a regressão foi exatamente esta — a migration f236 devolveu o
 // EXECUTE de exec_sql para authenticated num laço sobre pg_proc. O gate tem que
 // ficar vermelho quando o banco aceitar a chamada, senão a escalada de
 // privilégio passa despercebida por meses.
 test('main(): operador consegue chamar exec_sql e o gate falha fechado (A.20.97)', () => {
+=======
+test('main(): exec_sql executavel por usuario logado reprova o gate (A.20.97)', () => {
+>>>>>>> origin/main
   const r = run(`
     if (u.includes('/auth/v1/token')) { ${AUTH_OK} }
     ${LOGOUT_OK}
     ${AUDIT_OK}
+<<<<<<< HEAD
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /Privilegio: FALHOU — o operador \(authenticated\) executou exec_sql/);
+=======
+    ${EXEC_SQL_EXECUTED}
+    ${RLS_REJECTS}
+  `);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /exec_sql: FALHOU/);
+});
+
+test('main(): exec_sql barrado pelo PostgREST passa e o gate segue para a prova de RLS', () => {
+  const r = run(`
+    if (u.includes('/auth/v1/token')) { ${AUTH_OK} }
+    ${LOGOUT_OK}
+    ${AUDIT_OK}
+    ${EXEC_SQL_REJECTED}
+    ${RLS_REJECTS}
+  `);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /exec_sql: usuario logado barrado/);
+>>>>>>> origin/main
 });
