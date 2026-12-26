@@ -18,9 +18,9 @@ Vale registrar para não voltar como "problema" em auditoria futura:
   arquivos de `src/`.
 - **`<img>` sem `alt`: nenhum.** Contraste tem teste próprio que quebra `npm test`
   (`docs/agentes/acessibilidade.md`).
-- **Validação de entrada das Edge Functions.** 29 dos 29 endpoints que leem corpo ou
-  query têm schema; os 10 crons e o `webhook-dispatch` não têm superfície de entrada.
-  Único vazio: `technical-assistant` (abaixo).
+- **Validação de entrada das Edge Functions.** Os 29 endpoints que leem corpo ou query
+  têm schema Zod; os 10 crons e o `webhook-dispatch` não têm superfície de entrada. Toda
+  falha de validação sai em `422` no mesmo formato, com a v1 sob `x-contract-version: 1`.
 
 ## Problemas críticos
 
@@ -63,15 +63,21 @@ desenvolvimento servido em produção.
 **Correção:** condicionar a rota a `import.meta.env.DEV`, ou movê-la para um app
 separado. Diff de 3 linhas.
 
-### 4. `technical-assistant` é a única Edge Function que lê corpo sem validar
+### 4. Sem título por rota em 79 das 97 páginas
 
-`supabase/functions/technical-assistant/index.ts` lê `req.json()` e não tem schema —
-é o único vazio do inventário de 40 functions. **Não corrigido nesta sessão de
-propósito:** a PR [#1199](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/1199), de outro
-agente, está aberta e toca exatamente esse arquivo (conferido via `github_graphql` em
-26/12), e a regra 3 do Fluxo Git manda parar e avisar.
+`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só 18 dos 97 arquivos de
+`src/pages/` o chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
+("FAST GRAVAÇÕES | Qualidade + Velocidade") — então aba, histórico do navegador e
+anúncio do leitor de tela dizem a mesma coisa em qualquer tela. Para quem navega por
+teclado e leitor de tela, trocar de página não anuncia onde chegou.
 
-**Correção:** depois que a #1199 fechar, schema Zod + `parseOrError`, como os outros 28.
+**Correção:** `usePageTitle` nas páginas que faltam, com o nome que já está no menu
+(`src/components/layout/sidebar/sidebarNavConfig.ts`) — é uma linha por página, e o
+anúncio para leitor de tela já tem teste (`src/test/anuncioLeitorDeTela.test.tsx`).
+
+**Risco se não mexer:** acessibilidade de navegação, não estética. Não é SEO: o
+`robots.txt` bloqueia tudo fora de Googlebot/Bingbot/Twitterbot/facebookexternalhit, e o
+sistema é interno — página indexada não é o objetivo aqui.
 
 ## Melhorias
 
@@ -105,6 +111,36 @@ tratado na A.16.56) e `src/features/inventory/components/inventory-page/BatchQRL
 usuário — por isso não estão em "críticos". **NÃO VERIFICADO:** se o SVG do mermaid
 pode conter texto vindo da resposta do modelo sem passar por sanitização.
 
+### 8. 171 larguras fixas em pixels e 51 tabelas — responsividade em 320px não é testada
+
+171 ocorrências de `min-w-[NNNpx]` / `w-[NNNpx]` em `src/**/*.tsx` (ex.:
+`src/components/jobs/JobTechnicalSheetLink.tsx:76` com `min-w-[220px]`) e 51 arquivos com
+`<table>`. Os breakpoints estão em uso de verdade — 794 `sm:`, 453 `md:`, 334 `lg:` — e o
+`viewport` está correto (`index.html:5`), então o layout **foi** pensado para telas
+pequenas. O que não existe é verificação: **nenhum teste de responsividade** em
+`src/test/` (nada com `respons`, `mobile` ou `viewport` no nome).
+
+**Correção:** um teste de viewport estreito nas 5 telas mais usadas do chão de fábrica
+(`PendingQueue`, `DailyCalendar`, `OEEDashboard`, `JobDetailsModal`, `UserManagement`),
+verificando que nenhum elemento estoura 320px. O Playwright já está instalado e o
+`test:e2e` já roda.
+
+**NÃO VERIFICADO:** se alguma dessas 171 larguras de fato quebra em 320px — para afirmar
+isso eu teria que abrir cada tela nesse viewport, e não abri.
+
+### 9. Estado de erro tratado em 14 das 97 páginas
+
+Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
+mas só **14** tratam erro (`isError` ou `error &&`). O TanStack Query devolve erro em
+toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia como se não
+houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
+
+**Correção:** o mesmo componente de erro usado nas 14, aplicado às telas de dado crítico
+primeiro (fila, calendário, OEE).
+
+**Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
+É o pior dos três estados para errar nesse sistema.
+
 ## Riscos
 
 - **315 chunks em `dist/assets` (15 MB no total).** Nenhum budget de performance no CI:
@@ -116,3 +152,11 @@ pode conter texto vindo da resposta do modelo sem passar por sanitização.
   rodam lá — mais de 100 testes existentes que ninguém verifica a cada PR.
 - **Falha herdada na `main`:** 3 casos de `scripts/autofix.test.mjs` reprovam no runner
   e passam 33/33 localmente, travando a CI de toda PR nova.
+- **SPA sem renderização no servidor.** Não há `ssr` nem `prerender` no `vite.config.ts`
+  nem nos scripts. Para este sistema isso é escolha coerente (acesso autenticado, nada a
+  indexar), mas significa que o primeiro paint depende do JS baixar — o que torna os itens
+  1 a 3 desta lista mais caros do que pareceriam num site renderizado no servidor.
+- **`dangerouslySetInnerHTML` no SVG do mermaid.** `TechnicalArtifacts.tsx:70` injeta SVG
+  que o mermaid gerou a partir de texto vindo da resposta do modelo. A A.16.56 tratou o
+  caminho, mas **NÃO VERIFICADO** se o texto do modelo pode chegar ao SVG sem sanitização
+  — é o único dos três `dangerouslySetInnerHTML` cuja entrada não é 100% local.
