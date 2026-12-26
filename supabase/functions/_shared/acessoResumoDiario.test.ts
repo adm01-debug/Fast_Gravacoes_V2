@@ -1,7 +1,7 @@
 // AT.26: quem pode disparar o resumo diário. A sessão é injetada (offline).
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import type { UserClient } from '../_shared/auth.ts';
-import { autorizarResumo } from './acesso.ts';
+import type { UserClient } from './auth.ts';
+import { autorizarResumo } from '../daily-maintenance-summary/acesso.ts';
 
 const OPTS = { supabaseUrl: 'http://supabase.test', supabaseAnonKey: 'anon', corsHeaders: {} };
 const CRON = 'segredo-do-cron';
