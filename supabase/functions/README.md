@@ -124,8 +124,35 @@ mensagem da v1 preservada em `ctx.mensagemLegada` para a tela não mudar:
 `excel-export` e a de tipo do `pdf-generator` agora vivem só no schema — não há
 mais uma cópia no `index.ts`.
 
+Endpoints que passaram a validar por schema na segunda rodada, com o mesmo
+cuidado de não mudar o que o cliente já lê: `security-alert`,
+`send-email-report`, `tpm-notifications`, `tpm-notification-test` e
+`auth-hooks-password-verification`. Três deles não podiam simplesmente herdar o
+formato único:
+
+- `security-alert` e `send-email-report` tinham uma mensagem DIFERENTE por
+  campo (`Invalid event_type`, `Invalid severity`, `start_date must be a valid
+  ISO date string`...). Para a v1 continuar devolvendo exatamente a mesma,
+  `ctx.mensagemLegada` passou a aceitar uma função que recebe os campos
+  inválidos e escolhe o texto (`mensagemLegadaSecurityAlert`,
+  `mensagemLegadaSendEmailReport`); `ctx.mensagemJsonInvalida` faz o mesmo para
+  o corpo que nem é JSON.
+- `tpm-notification-test` responde pelo envelope `jsonError` do `_shared/auth.ts`
+  e o painel lê `error.code`/`error.message` (`useTpmNotificationTest.ts:91`),
+  por isso ele valida pelo schema mas responde pelos mesmos códigos de antes
+  (`invalid_channel`, `invalid_body`), agora com os campos em `error.details.fields`.
+- `auth-hooks-password-verification` segue o contrato do Supabase Auth Hook
+  (200 `{}` libera, 4xx em texto puro recusa), então usa só o schema. O buraco
+  que ele fechou: `bruto.user ?? bruto` aceitava corpo escalar e o login era
+  LIBERADO com 200 sem nenhum gate consultado.
+
+Dois bugs de validação corrigidos de passagem, por serem a causa direta do que
+faltava: `tpm-notifications` transformava JSON ilegível em `{}` e rodava a fila
+inteira como se fosse o cron, e `recipient_ids` fora de array no
+`tpm-notification-test` quebrava o `.filter` e virava 500 em vez de 400.
+
 Testes: `_shared/contractError.test.ts` (campo ausente, tipo errado, valor
 vazio, enum, formato, teto, chave extra, caminho aninhado e de array, shape de
 cada versão), `_shared/validationEndpoints.test.ts` (os quatro casos por
-endpoint migrado, mais a mensagem da v1) e `webhook-handler/index.test.ts`
+endpoint migrado, mais a mensagem da v1 campo a campo) e `webhook-handler/index.test.ts`
 (as duas versões lado a lado no endpoint real).
