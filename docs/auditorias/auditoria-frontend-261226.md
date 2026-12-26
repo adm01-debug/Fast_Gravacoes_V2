@@ -402,6 +402,99 @@ com os mesmos valores), então contagem, ordenação e variedade de texto não f
 3 das 56 não montaram, por exigirem parâmetro de rota; papel fixo em `admin`. O que está
 medido é **largura e alcance**, e para isso a largura do texto sintético é representativa.
 
+## Correções, em código
+
+Os cinco defeitos críticos deste relatório moram em quatro arquivos compartilhados. Abaixo o
+diff exato de cada um, como pedido. Nenhum está aplicado: estão aqui para você aprovar.
+
+### 8j → `src/components/ui/scroll-area.tsx:24` — devolve o eixo horizontal (62 usos)
+
+O Radix só habilita o eixo que tem barra, e só desenha a barra do eixo que transborda — então
+declarar as duas é seguro e não muda nada onde não há transbordo horizontal.
+
+```diff
+       </ScrollAreaPrimitive.Viewport>
+-      <ScrollBar />
++      <ScrollBar orientation="vertical" />
++      <ScrollBar orientation="horizontal" />
+       <ScrollAreaPrimitive.Corner />
+```
+
+A `ScrollBar` do arquivo já trata `orientation === "horizontal"` (linha 41), então não há nada
+a acrescentar no estilo.
+
+### 8f → `src/components/ui/tabs.tsx:15` — barra de abas rolável (53 usos)
+
+```diff
+     className={cn(
+-      "inline-flex h-12 items-center justify-center rounded-xl p-1 text-muted-foreground transition-all duration-300",
++      "inline-flex h-12 items-center justify-center rounded-xl p-1 text-muted-foreground transition-all duration-300",
++      "max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+       "bg-muted/60 backdrop-blur-md border border-border/20 shadow-inner",
+```
+
+`max-w-full` é o que faz a diferença: sem ele o `inline-flex` cresce até o conteúdo e o
+`overflow-x-auto` nunca tem o que rolar. As duas últimas classes escondem a barra sem tirar a
+rolagem — o gesto e a roda continuam funcionando.
+
+### 8h → `src/components/layout/MainLayout.tsx:303-368` — fronteira nos 4 widgets globais
+
+Mesmo padrão dos vizinhos (`section` + `compact`), um bloco por widget:
+
+```diff
+-        <Suspense fallback={EmptyFallback}>
+-          <NotificationIntegrator />
+-        </Suspense>
++        <SectionErrorBoundary section="Notificações" compact>
++          <Suspense fallback={EmptyFallback}>
++            <NotificationIntegrator />
++          </Suspense>
++        </SectionErrorBoundary>
+```
+
+Idem para `NetworkStatusIndicator` (303), `OfflineReadyIndicator` (306) e `SystemOnboarding`
+(366). O `SectionErrorBoundary` já está importado no arquivo.
+
+### 8b → `src/components/ui/checkbox.tsx:14` e `radio-group.tsx:23` — alvo de 24px
+
+Mantém o desenho de 16px e amplia só a área de toque, para não mexer no layout de 24 telas:
+
+```diff
+     className={cn(
+-      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background ...",
++      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background ...",
++      "relative before:absolute before:left-1/2 before:top-1/2 before:h-6 before:w-6",
++      "before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
+       className,
+     )}
+```
+
+E estenda a régua que já existe, em vez de criar outra — `src/components/ui/alvoDeToque.test.ts`
+hoje só cobre o `Button`:
+
+```diff
+-  it('a variante icon do Button tem pelo menos 44x44px', () => {
+-    const fonte = readFileSync(join(process.cwd(), 'src/components/ui/button.tsx'), 'utf8');
++  it.each([
++    ['src/components/ui/button.tsx', 'icon: "h-', 44],
++    ['src/components/ui/checkbox.tsx', 'before:h-', 24],
++    ['src/components/ui/radio-group.tsx', 'before:h-', 24],
++  ])('%s respeita o minimo de alvo de toque', (arquivo, marca, minimo) => {
++    const fonte = readFileSync(join(process.cwd(), arquivo), 'utf8');
+```
+
+### 8 → `src/components/ui/sonner.tsx:54` — aviso dentro da tela no celular
+
+```diff
+       position="top-right"
++      mobileOffset={{ top: '8px', right: '8px', left: '8px' }}
+       closeButton
+```
+
+O sonner aplica `mobileOffset` abaixo de 600px e passa a calcular a largura pela tela, em vez
+dos 356px fixos. Se a versão do sonner do projeto não tiver essa propriedade, o equivalente é
+`style={{ '--width': 'min(356px, calc(100vw - 32px))' }}` no mesmo componente.
+
 ### 9. Estado de erro tratado em 16 das 56 páginas
 
 Em `src/pages/*.tsx`, descontados os 40 arquivos `*.test.tsx`: **41 das 56** tratam
