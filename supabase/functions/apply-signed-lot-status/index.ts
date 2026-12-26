@@ -33,7 +33,7 @@ function getClientIp(req: Request): string | null {
   return req.headers.get("x-real-ip")?.trim() ?? null;
 }
 
-serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -149,4 +149,8 @@ serve(async (req) => {
     },
     { requestId, corsHeaders },
   );
-});
+}
+
+if (import.meta.main) {
+  serve(handler);
+}
