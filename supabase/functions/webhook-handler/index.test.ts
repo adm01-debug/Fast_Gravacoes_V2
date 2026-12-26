@@ -45,11 +45,14 @@ async function testSignedContract(
   payload: unknown,
   expectedStatus: number,
   description: string,
+  /** Versão de contrato a pedir; ausente = o padrão do projeto (v2). */
+  versao?: "1" | "2",
 ) {
   const body = JSON.stringify(payload);
   const source = (payload as { source: string }).source;
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (versao) headers["x-contract-version"] = versao;
   if (secret) headers["x-webhook-signature"] = await sign(secret, body);
 
   const resp = await handler(new Request("http://localhost:8000", {
@@ -108,8 +111,13 @@ Deno.test({
       event: "test",
       data: {}
     };
-    const { body } = await testSignedContract(payload, 400, "Should reject unknown source");
-    assertEquals(body.error, "Contract validation failed");
+    // Padrão do projeto: 422 no formato único, com o campo nomeado.
+    const { body } = await testSignedContract(payload, 422, "Should reject unknown source");
+    assertEquals(body.error.code, "VALIDATION_FAILED");
+    assertEquals((body.error.fields as Array<{ field: string }>).some((c) => c.field === "source"), true);
+    // E a v1, para quem a pede, segue igual ao que era.
+    const v1 = await testSignedContract(payload, 400, "v1 continua 400", "1");
+    assertEquals(v1.body.error, "Contract validation failed");
   }
 });
 
@@ -124,8 +132,10 @@ Deno.test({
       event: "checkout.session.completed",
       data: { title: "Sem id" }
     };
-    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
-    assertEquals(body.error, "Invalid data payload for source");
+    const { body } = await testSignedContract(payload, 422, "Should reject data without id");
+    assertEquals(body.error.message, "Invalid data payload for source");
+    const v1 = await testSignedContract(payload, 400, "v1 continua 400", "1");
+    assertEquals(v1.body.error, "Invalid data payload for source");
   }
 });
 
@@ -138,8 +148,13 @@ Deno.test({
       source: "external_system"
       // Missing event and data
     };
-    const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
-    assertEquals(body.error, "Contract validation failed");
+    const { body } = await testSignedContract(payload, 422, "Should reject missing required fields");
+    assertEquals(body.error.code, "VALIDATION_FAILED");
+    // Campo ausente sai como `required`, um por campo que faltou.
+    const faltando = (body.error.fields as Array<{ field: string; code: string }>)
+      .filter((c) => c.code === "required").map((c) => c.field);
+    assertEquals(faltando.includes("event"), true);
+    assertEquals(faltando.includes("data"), true);
   }
 });
 
@@ -154,9 +169,10 @@ Deno.test({
       headers: { "Content-Type": "application/json" }
     });
     const resp = await handler(req);
+    // Corpo que nem é JSON continua 400 (não é falha de campo), no envelope da v2.
     assertEquals(resp.status, 400);
     const body = await resp.json();
-    assertEquals(body.error, "Invalid JSON payload");
+    assertEquals(body.error.code, "INVALID_JSON");
   }
 });
 
@@ -291,15 +307,20 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
+    // O padrão passou a ser a v2, então "implícita" agora é 422; a v1 segue
+    // atendida byte a byte para quem a pedir, que é a retrocompatibilidade
+    // enquanto ela é descontinuada.
     const implicita = await postAssinado(SEM_EVENT_NEM_DATA);
     const explicita = await postAssinado(SEM_EVENT_NEM_DATA, { "x-contract-version": "1" });
-    assertEquals(implicita.status, 400);
+    assertEquals(implicita.status, 422);
     assertEquals(explicita.status, 400);
-    assertEquals(explicita.body.error, implicita.body.error);
-    assertEquals(JSON.stringify(explicita.body.details), JSON.stringify(implicita.body.details));
-    assertEquals("ok" in implicita.body, false);
-    // v1 responde, mas avisa que está a caminho da saída.
-    assertEquals(implicita.headers.get("Deprecation"), "true");
+    assertEquals(explicita.body.error, "Contract validation failed");
+    assertEquals(typeof explicita.body.details, "object");
+    assertEquals("ok" in explicita.body, false);
+    assertEquals(implicita.body.ok, false);
+    // v1 responde, mas avisa que está a caminho da saída; a v2 não.
+    assertEquals(explicita.headers.get("Deprecation"), "true");
+    assertEquals(implicita.headers.get("Deprecation"), null);
   },
 });
 
