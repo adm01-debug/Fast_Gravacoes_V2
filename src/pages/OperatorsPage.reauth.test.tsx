@@ -70,8 +70,8 @@ vi.mock('@/features/admin/hooks/useMfaStatus', () => ({
   useMfaStatus: () => ({ canRead: false, statusByUser: new Map(), isLoading: false, error: null }),
 }));
 
-// Cartao e modais pesados nao participam do teste: o alvo e o in?lucro
-// dos dialogos de confirmacao com a reautentica??o.
+// Cartão e modais pesados não participam do teste: o alvo é o caminho
+// dos diálogos de confirmação com a reautenticação.
 vi.mock('@/components/operators/OperatorCard', () => ({
   OperatorCard: ({ onRemove, onToggle }: { onRemove: () => void; onToggle: () => void }) => (
     <div>
@@ -98,7 +98,7 @@ beforeEach(() => {
   toggleActiveMock.mockReset();
 });
 
-describe('OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)', () => {
+describe('OperatorsPage - reautenticacao nas acoes sensiveis (A.15.5)', () => {
   it('remover operador passa pela reautenticacao antes de executar', async () => {
     let pendente: (() => void) | null = null;
     requireReauthMock.mockImplementation((_acao: string, cb: () => void) => {
@@ -144,7 +144,7 @@ describe('OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)', () => {
     });
   });
 
-  it('com reautenticacao recente a remo??o roda direto', async () => {
+  it('com reautenticacao recente a remocao roda direto', async () => {
     requireReauthMock.mockImplementation((_acao: string, cb: () => void) => cb());
 
     render(<OperatorsPage />);
