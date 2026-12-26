@@ -488,6 +488,17 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return auth.response;
     }
 
+    // A.11.47: a tela pergunta se há provedor de IA, sem chamada paga e antes
+    // do teto (não consome pergunta). Sempre 200: um 5xx abriria o disjuntor
+    // do cliente e bloquearia as perguntas.
+    if (new URL(req.url).searchParams.get("action") === "health") {
+      const provedorConfigurado = Boolean(Deno.env.get("LOVABLE_API_KEY"));
+      return new Response(
+        JSON.stringify({ ok: provedorConfigurado, provedor_configurado: provedorConfigurado }),
+        { status: 200, headers: { ...cors, "Content-Type": "application/json" } },
+      );
+    }
+
     // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
     // paga: 30 perguntas/hora por pessoa.
     const supabaseAdmin = deps.createAdminClient
