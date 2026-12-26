@@ -219,6 +219,61 @@ cortado, que escapa dessa lógica por ser `position: fixed`) e o 8b (alvo de toq
 que todas são feitas; as telas em si exigem sessão no Supabase de produção, que é só
 leitura para mim, e o host nem está liberado na rede deste contêiner.
 
+### 8f. CRÍTICO — 10 abas inalcançáveis no celular, em 8 telas
+
+Montei as 56 páginas de rota, uma a uma, num harness descartável (rota temporária e
+`AuthContext` falso com papel `admin`; tudo removido, fora de qualquer commit) e medi em
+320px. 53 montaram.
+
+**A `TabsList` não rola e o `<main>` corta.** `src/components/ui/tabs.tsx:15` é
+`inline-flex` sem `overflow-x` e sem quebra de linha; `src/components/layout/MainLayout.tsx:173`
+é `overflow-y-auto overflow-x-hidden`. Resultado: quando os rótulos somam mais que a tela,
+as abas da direita ficam **fora, sem rolagem e sem gesto que as alcance**. São 53
+`<TabsList>` no projeto e **nenhuma** com `overflow` na linha.
+
+Medido em 320px — 8 das 15 telas com abas:
+
+| Tela | Largura da barra | Abas **inalcançáveis** | Cortadas |
+| --- | --- | --- | --- |
+| `ShiftHandoverPage` | 632px | **Histórico, Templates** | Ocorrências (104px) |
+| `LogisticsPage` | 622px | **Auditoria, Transportadoras** | Análise de Custos (50px) |
+| `AuditTrailPage` | 540px | **Arquivadas** | Importação (118px) |
+| `InventoryPage` | 522px | **Histórico** | Curva ABC (116px) |
+| `OperatorsPage` | 513px | **Ranking Global** | Matrix de Polivalência (55px) |
+| `AdminTelemetriaPage` | 458px | **Logs de Erro** | Frontend Perf (10px) |
+| `MasterAPIPage` | 449px | — | API Health & Logs (156px) |
+| `SystemMonitoringPage` | 441px | **Logins falhos** | Queries lentas (41px) |
+
+Não é estética: a passagem de turno no celular **não chega em "Histórico" nem "Templates"**,
+e a logística não chega em "Transportadoras". A aba existe, responde a teclado, e o dedo
+nunca a alcança.
+
+**Correção — uma linha, vale para as 53 barras:** em `tabs.tsx:15`, trocar `inline-flex` por
+`inline-flex max-w-full overflow-x-auto` (com `scrollbar-none` se quiser esconder a barra),
+ou `flex-wrap` para quebrar em duas linhas. O projeto já tem o padrão pronto: o
+`use-overflowing` acrescenta `tabIndex` quando transborda, como em `table.tsx:19`, e
+resolveria o teclado junto.
+
+### 8g. Outras telas com conteúdo cortado em 320px
+
+Da mesma medição, 21 das 53 têm algum elemento-folha totalmente invisível. Separando o que é
+**chrome** (não depende de dado) do que é **esqueleto de carregamento**:
+
+- **Chrome, defeito real:** `NewJobPage` — o passo a passo perde "Nova OS · Etapa 1/3" (208px)
+  e "Revisar e confirmar" (365px); `SystemMonitoringPage` — botão "Queries lentas" fora da
+  tela; `DigitalTwin` — rótulos "Progresso da OP" e "Stress Térmico"; `ReportBuilderPage` —
+  o contador "9 SELECIONADAS"; `MfaEnrollmentPage` — o estado "Desativado"; `OperatorView` —
+  o título "Painel de …".
+- **Esqueleto, NÃO CONCLUSIVO:** `ExecutiveDashboard`, `ABCCostingDashboard`,
+  `OperatorProductivityPage` — os elementos largos eram `animate-pulse`, porque neste
+  contêiner o host do Supabase nem está liberado na rede e nenhum dado carrega. Com dado real
+  o layout pode ser outro; não afirmo.
+
+**Ressalvas honestas desta medição:** rodou com as consultas falhando (sem sessão e sem rede
+para o Supabase), então mede o layout do esqueleto e do estado de erro, não o da tela cheia
+de dados; 3 das 56 não montaram (exigem parâmetro de rota); e o papel foi fixado em `admin`,
+então telas que mudam por papel não foram vistas nas outras variações.
+
 ### 9. Estado de erro tratado em 14 das 97 páginas
 
 Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
