@@ -16,7 +16,6 @@ import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
 import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
-import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -63,11 +62,6 @@ export function QuickJobDrawer({
     }
   });
 
-  useEffect(() => {
-    const desligar = watchForDraft(watch);
-    return desligar;
-  }, [watchForDraft, watch]);
-
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
 
@@ -76,7 +70,6 @@ export function QuickJobDrawer({
   const descartar = useCallback(() => {
     limparRascunho();
     reset();
-    clearDraft();
     if (selectedMachineId) {
       const machine = machines.find(m => m.id === selectedMachineId);
       if (machine) {
@@ -89,7 +82,7 @@ export function QuickJobDrawer({
       setValue('start_time', inicio);
       setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
     }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines, clearDraft, limparRascunho]);
+  }, [reset, setValue, selectedMachineId, selectedTime, machines, limparRascunho]);
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: grava a cada alteracao e apaga quando nada foi digitado. O
