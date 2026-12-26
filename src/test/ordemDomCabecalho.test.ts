@@ -8,7 +8,7 @@ import path from 'path';
 const raiz = path.resolve(__dirname, '../..');
 const layout = readFileSync(path.join(raiz, 'src/components/layout/MainLayout.tsx'), 'utf8');
 
-describe('A.18.88 ? ordem de DOM do cabe?alho global', () => {
+describe('A.18.88 - ordem de DOM do cabecalho global', () => {
   it('o <header> da pagina vem antes das barras na ordem do DOM', () => {
     const mobile = layout.indexOf('Mobile/Tablet top bar');
     const desktop = layout.indexOf('Desktop top bar');
