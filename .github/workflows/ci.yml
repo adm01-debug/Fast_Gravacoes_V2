@@ -338,6 +338,13 @@ jobs:
           # hook (OfflineSyncContext.tsx) only here; real prod builds never
           # set this var, so the hook is compiled out of what ships.
           VITE_E2E_TEST_HOOKS: 'true'
+          # O repositorio virou privado em 25/12 e o runner passou a ter 8 GB
+          # (contra os 16 GB de antes). O `vite build` estourava com
+          # "Ineffective mark-compacts near heap limit / exit 134" no run
+          # 51850186476. Limitar V8 a 2 threads e fixar o heap reduz o pico;
+          # 6144 deixa folga operacional dentro dos 8 GB da maquina.
+          NODE_OPTIONS: --max-old-space-size=6144
+          UV_THREADPOOL_SIZE: '2'
         run: npm run build
 
       - name: Generate bundle report & enforce budgets
