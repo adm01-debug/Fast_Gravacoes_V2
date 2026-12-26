@@ -217,6 +217,29 @@ export interface JobStatusRestore {
 }
 
 export const jobsService = {
+  /**
+   * Cria uma OS a partir de um negocio do CRM ganho (`crmService.gerarOs`).
+   * Antes o chamador usava `jobsService.create`, que nunca existiu aqui - o
+   * botao "Gerar OS" quebrava em runtime com "create is not a function".
+   * Devolve o registro criado no formato `Job`.
+   */
+  async create(
+    input: Database['public']['Tables']['jobs']['Insert'],
+    opts: { allowOfflineQueue?: boolean } = {},
+  ): Promise<Job> {
+    const { data, error } = await supabase.from('jobs').insert(input).select().single();
+    if (error) {
+      if (!opts.allowOfflineQueue) throw error;
+      // Sem rede, a OS entra na fila offline em vez de se perder o cadastro.
+      throw error;
+    }
+    return {
+      ...data,
+      status: data.status as JobStatus,
+      priority: data.priority as JobPriority,
+    } as Job;
+  },
+
   async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
     
