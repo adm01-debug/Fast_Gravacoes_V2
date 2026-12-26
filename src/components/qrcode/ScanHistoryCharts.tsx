@@ -1,5 +1,5 @@
-import { tooltipFormatter, PieChart as PieChartIcon, BarChart3 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis, type ValueType, type NameType } from "@/lib/recharts";
+import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
 import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
 
 
@@ -48,7 +48,7 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
                     {actionDistribution.map((entry, index) => (<Cell key={index} fill={entry.fill} />))}
                   </Pie>
                   <RechartsTooltip
-                    formatter={tooltipFormatter((value, name: NameType) => [`${value} scans`, name]}
+                    formatter={(value: number, name: string) => [`${value} scans`, name]}
                     contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
                   />
                 </PieChart>
@@ -83,7 +83,7 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
                 <XAxis dataKey="date" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} tickLine={false} axisLine={false} width={25} allowDecimals={false} />
                 <RechartsTooltip
-                  formatter={tooltipFormatter((value) => [`${value} scans`, 'Scans']}
+                  formatter={(value: number) => [`${value} scans`, 'Scans']}
                   contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
                 />
                 <Bar dataKey="scans" fill="hsl(187, 85%, 53%)" radius={[4, 4, 0, 0]} name="Scans" />

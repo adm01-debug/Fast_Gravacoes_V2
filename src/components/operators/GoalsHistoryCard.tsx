@@ -1,4 +1,4 @@
-import { tooltipFormatter, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -47,7 +47,8 @@ import {
   CartesianGrid,
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
-  Legend, type ValueType, type NameType } from '@/lib/recharts';
+  Legend,
+} from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
   goals: OperatorGoal[];
@@ -387,7 +388,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px',
                         }}
-                        formatter={tooltipFormatter((value, name: NameType) => [
+                        formatter={(value: number, name: string) => [
                           value,
                           name === 'achieved' ? 'Atingidas' : 'Não atingidas'
                         ]}

@@ -1,4 +1,4 @@
-import { tooltipFormatter, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
@@ -11,7 +11,8 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  ReferenceLine, asNumber, type ValueType, type NameType } from '@/lib/recharts';
+  ReferenceLine
+} from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -127,14 +128,14 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px'
                 }}
-                formatter={tooltipFormatter((value, name: NameType) => {
+                formatter={(value: number, name: string) => {
                   const labels: Record<string, string> = {
                     oee: 'OEE',
                     availability: 'Disponibilidade',
                     performance: 'Performance',
                     quality: 'Qualidade'
                   };
-                  return [`${asNumber(value).toFixed(1)}%`, labels[name] || name];
+                  return [`${value.toFixed(1)}%`, labels[name] || name];
                 }}
                 labelFormatter={(label) => `Data: ${label}`}
               />

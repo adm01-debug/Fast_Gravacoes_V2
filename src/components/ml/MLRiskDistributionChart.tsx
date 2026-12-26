@@ -1,6 +1,6 @@
-import { tooltipFormatter, Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, type ValueType } from '@/lib/recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
 import type { MachinePrediction, PredictionHistory } from '@/features/analytics/hooks/useMLPredictions';
 import { calcularTendenciaRisco } from '@/components/ml/riskTrend';
 
@@ -88,7 +88,7 @@ export function MLRiskDistributionChart({ predictions, history }: MLRiskDistribu
                 border: '1px solid hsl(var(--border))',
                 borderRadius: '8px',
               }}
-              formatter={tooltipFormatter((value) => [`${value} máquinas`, 'Quantidade']}
+              formatter={(value: number) => [`${value} máquinas`, 'Quantidade']}
             />
             <Bar dataKey="count" radius={[4, 4, 0, 0]}>
               {riskRanges.map((entry, index) => (

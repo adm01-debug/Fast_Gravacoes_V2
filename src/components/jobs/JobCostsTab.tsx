@@ -1,4 +1,4 @@
-import { tooltipFormatter, useABCCosts } from '@/hooks/useABCCosts';
+import { useABCCosts } from '@/hooks/useABCCosts';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DollarSign, PieChart, TrendingDown, Layers } from 'lucide-react';
@@ -7,7 +7,7 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  Tooltip as RechartsTooltip, asNumber, type ValueType } from '@/lib/recharts';
+  Tooltip as RechartsTooltip } from '@/lib/recharts';
 
 interface JobCostsTabProps {
   jobId: string;
@@ -108,7 +108,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                   ))}
                 </Pie>
                 <RechartsTooltip
-                  formatter={tooltipFormatter((value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(asNumber(value))}
+                  formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
               </RechartsPieChart>
