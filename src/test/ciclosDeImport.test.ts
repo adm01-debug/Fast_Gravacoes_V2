@@ -5,12 +5,51 @@ import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
 /**
- * A.25.9 — ciclos de import em `src/` não podem aumentar. Só conta o que existe em
- * runtime: `import type`, `export type` e `import()` ficam de fora (não travam a carga).
- * Os tetos são a situação atual; quando um ciclo sair, baixe o número.
+ * A.25.9 — ciclos de import em `src/` não podem aumentar. `import type`, `export type` e
+ * `import()` ficam de fora (não travam a carga); todo outro import/export conta, mesmo que o
+ * nome importado seja só um tipo. A lista é a situação atual: cada ciclo encontrado tem de
+ * caber num destes grupos. Quando um arquivo sair do ciclo, tire-o daqui.
  */
-const TETO_DE_CICLOS = 3;
-const TETO_DE_ARQUIVOS_EM_CICLO = 32;
+const CICLOS_CONHECIDOS = [
+  [
+    'features/admin/hooks/useOrphanedDataDetection.ts',
+    'features/admin/index.ts',
+    'features/analytics/hooks/useBottleneckPrediction.ts',
+    'features/analytics/hooks/useLoadBalancing.ts',
+    'features/analytics/types/index.ts',
+    'features/jobs/hooks/useSchedulingConflicts.ts',
+    'features/jobs/hooks/useSmartSequencing.ts',
+    'features/jobs/hooks/useSmartSequencingWithActions.ts',
+    'features/jobs/index.ts',
+    'features/notifications/components/EfficiencyNotificationProvider.tsx',
+    'features/notifications/components/NotificationIntegrator.tsx',
+    'features/notifications/components/SmartAlertsWatcher.tsx',
+    'features/notifications/hooks/useEfficiencyNotifications.ts',
+    'features/notifications/hooks/useGoalAlerts.ts',
+    'features/notifications/index.ts',
+    'features/production/hooks/useMTBFMTTR.ts',
+    'features/production/hooks/useMachineUtilization.ts',
+    'features/production/hooks/useOEE.ts',
+    'features/production/hooks/useOEEAlerts.ts',
+    'features/production/hooks/useOperatorDashboardData.ts',
+    'features/production/hooks/useOperatorProductivity.ts',
+    'features/production/index.ts',
+    'features/production/services/oeeCalculations.ts',
+    'hooks/shift-handover/useShiftSchedule.ts',
+    'hooks/useSmartDelayAlerts.ts',
+    'hooks/useTechniqueCapacityAlerts.ts',
+  ],
+  [
+    'components/layout/sidebar/NavButton.tsx',
+    'components/layout/sidebar/NavGroupComponent.tsx',
+    'components/layout/sidebar/sidebarNavConfig.ts',
+  ],
+  [
+    'features/admin/hooks/useSecurityEvents.ts',
+    'features/auth/components/AuthProvider.tsx',
+    'features/auth/index.ts',
+  ],
+];
 
 const SRC = resolve(__dirname, '..');
 
@@ -99,9 +138,9 @@ describe('ciclos de import em src/', () => {
   it('não há ciclo novo nem arquivo novo dentro de ciclo', () => {
     const grafo = new Map(listar(SRC).map((arquivo) => [arquivo, dependencias(arquivo)]));
     expect(grafo.size).toBeGreaterThan(300);
-    const achados = ciclos(grafo);
-    const descricao = achados.map((c) => c.map((a) => relative(SRC, a)).join(', ')).join('\n');
-    expect(achados.length, descricao).toBeLessThanOrEqual(TETO_DE_CICLOS);
-    expect(achados.flat().length, descricao).toBeLessThanOrEqual(TETO_DE_ARQUIVOS_EM_CICLO);
+    const novos = ciclos(grafo)
+      .map((c) => c.map((a) => relative(SRC, a).split('\\').join('/')))
+      .filter((c) => !CICLOS_CONHECIDOS.some((grupo) => c.every((a) => grupo.includes(a))));
+    expect(novos).toEqual([]);
   });
 });

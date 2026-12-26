@@ -7,18 +7,18 @@ A tabela é grande e um `SELECT` pode estourar o `statement_timeout`: mantenha o
 
 **1. O que está gerando volume (últimos 7 dias).** `occurrences` é a contagem que `src/lib/logger.ts`
 agrupa na janela de 60 s; uma linha pode representar várias falhas. A linha com `resumo = true` repete
-o total da janela, por isso fica fora da soma de linhas novas.
+o total da janela, por isso fica fora da soma de linhas novas, mas entra em `maior_rajada`: quando a
+primeira linha já tinha sido gravada, o total só está nela.
 
 ```sql
 select coalesce(component_name, '(sem componente)') as componente,
        metadata->>'level' as nivel,
        left(regexp_replace(message, '[0-9a-f]{8}-[0-9a-f-]{27}|[0-9]+', '?', 'gi'), 100) as mensagem,
-       count(*) as linhas,
+       count(*) filter (where coalesce(metadata->>'resumo', 'false') <> 'true') as linhas,
        max((metadata->>'occurrences')::int) as maior_rajada,
        max(created_at) as ultima
 from public.error_logs
 where created_at >= now() - interval '7 days'
-  and coalesce(metadata->>'resumo', 'false') <> 'true'
 group by 1, 2, 3
 order by linhas desc
 limit 20;

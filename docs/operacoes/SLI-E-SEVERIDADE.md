@@ -8,15 +8,16 @@ As metas e os níveis abaixo são **proposta**: valem depois que o dono aprovar.
 |---|---|---|
 | Disponibilidade do backend | % de coletas `status = 'pass'` em `edge_health_history` (cron `health-monitor-every-5min`; retenção 30 dias) | ≥ 99,5 % no mês |
 | Latência do health check | p95 de `edge_health_history.latency_ms` | < 2 s |
-| Consultas lentas | linhas `warn`/`critical` em `query_telemetry` (retenção 14 dias) | sem crescimento semana a semana |
+| Consultas lentas | linhas `slow`/`very_slow` em `query_telemetry` (retenção 14 dias) | sem crescimento semana a semana |
 | Rotinas agendadas | jobs com falha ou silenciosos em `cron_health_history` / `cron-runs.md` | zero por mais de 2 h |
 | Erros do app | linhas novas em `error_logs` por dia (ver `DIAGNOSTICO-ERROR-LOGS.md`) | sem salto acima do dobro da média de 7 dias |
 | Backup | run diário de `db-backup.yml` com restauração verificada | 100 % dos dias; RPO ≤ 24 h, RTO ≤ 2 h |
 
 ## Onde olhar
 
-- `/admin/monitoring` (coordenação e gerência): violações de acesso, erros, consultas lentas e logins
-  falhos na janela escolhida.
+- `/admin/monitoring` (coordenação e gerência): violações de acesso, erros, logins falhos e saúde dos
+  crons. O cartão de consultas lentas não serve para o SLI: filtra `severity` `warn`/`critical`
+  (`useMonitoringData.ts`), e o app grava `slow`/`very_slow`/`error`.
 - `/admin/telemetria`: telemetria de consultas e erros.
 - Branch `contexto`: `cron-runs.md`, `stats.md`, `advisors.md`.
 
