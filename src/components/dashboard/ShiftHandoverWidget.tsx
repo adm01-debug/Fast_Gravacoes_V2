@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useShiftHandovers, useShiftPendingTasks, ShiftPendingTask } from '@/hooks/useShiftHandover';
 import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,6 +16,8 @@ export function ShiftHandoverWidget() {
   const navigate = useNavigate();
   // A.8.72: rotulo do turno vem da configuracao, como na tela de passagem.
   const { labels: shiftLabels } = useShiftSchedule();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const { data: handovers, isLoading: loadingHandovers } = useShiftHandovers({ limit: 1 });
   const { data: tasks, isLoading: loadingTasks } = useShiftPendingTasks();
 
@@ -49,7 +52,7 @@ export function ShiftHandoverWidget() {
             variant="ghost"
             size="sm"
             className="h-6 text-[10px] uppercase font-bold"
-            onClick={() => navigate('/shift-handover')}
+            onPointerDown={avancarImediato} onClick={() => navigate('/shift-handover')}
           >
             Ver Tudo
           </Button>
