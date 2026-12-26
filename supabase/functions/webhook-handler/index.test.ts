@@ -272,6 +272,61 @@ Deno.test({
     assertEquals(porCampo.event, "invalid_type");
     assertEquals(porCampo.data, "invalid_type");
   },
+
+]);
+
+// ── Versionamento de contrato (v1 legado / v2 com lista de campos) ─────────
+// Os testes acima travam a v1: status 400 e `{error, details, requestId}`. É o
+// que os provedores já consomem e continua sendo o padrão sem cabeçalho. Os
+// casos abaixo cobrem a v2 — 422 e envelope com `error.fields` — e provam que
+// as duas convivem enquanto a v1 não é desligada.
+
+async function postAssinado(payload: unknown, headersExtra: Record<string, string> = {}) {
+  const body = JSON.stringify(payload);
+  const source = (payload as { source?: string }).source ?? "external_system";
+  const secret = SECRETS[source.toUpperCase()];
+  const headers: Record<string, string> = { "Content-Type": "application/json", ...headersExtra };
+  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  const resp = await handler(new Request("http://localhost:8000", { method: "POST", body, headers }));
+  return { status: resp.status, headers: resp.headers, body: await resp.json() };
+}
+
+const SEM_EVENT_NEM_DATA = { source: "external_system" };
+
+Deno.test({
+  name: "webhook-handler: v2 devolve 422 com codigo, mensagem e lista de campos",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const r = await postAssinado(SEM_EVENT_NEM_DATA, { "x-contract-version": "2" });
+    assertEquals(r.status, 422);
+    assertEquals(r.body.ok, false);
+    assertEquals(r.body.error.code, "VALIDATION_FAILED");
+    assertEquals(typeof r.body.error.message, "string");
+    assertEquals(r.body.meta.contractVersion, 2);
+    assertEquals(r.headers.get("x-contract-version"), "2");
+    const campos = (r.body.error.fields as Array<{ field: string; code: string }>);
+    assertEquals(campos.map((c) => c.field).sort(), ["data", "event"]);
+    assertEquals(campos.every((c) => c.code === "required"), true);
+  },
+});
+
+Deno.test({
+  name: "webhook-handler: v2 separa tipo errado de campo ausente",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const r = await postAssinado(
+      { source: "external_system", event: 123, data: "nao e objeto" },
+      { "x-contract-version": "2" },
+    );
+    assertEquals(r.status, 422);
+    const porCampo = Object.fromEntries(
+      (r.body.error.fields as Array<{ field: string; code: string }>).map((c) => [c.field, c.code]),
+    );
+    assertEquals(porCampo.event, "invalid_type");
+    assertEquals(porCampo.data, "invalid_type");
+  },
 });
 
 Deno.test({

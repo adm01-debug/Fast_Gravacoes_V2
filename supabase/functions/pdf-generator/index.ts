@@ -87,10 +87,9 @@ Deno.serve(async (req) => {
       mensagemLegada: "Tipo de relatório inválido",
     });
     if (corpoPdf.response) return corpoPdf.response;
+		log.warn("validation.rejected", { contract: "corpo-pdf" });
     const { type, data, options } = corpoPdf.data;
-    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
-    const { type, data, options } = parsed.data;
 
     let textContent: Uint8Array;
 

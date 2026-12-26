@@ -25,9 +25,21 @@ import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractErro
 import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
+import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
+
+
+// A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
+// ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
+// compressão do navegador, um arquivo por foto que falhou no aparelho) e trava
+// quem tenta transformar a função em serviço de processamento de imagem.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
