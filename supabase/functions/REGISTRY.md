@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-38 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+39 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -27,11 +27,10 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
-<<<<<<< HEAD
-| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` | corpo `{userId}` ou `{email}`; `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
-=======
 | admin-reset-mfa | frontend (admin, AAL2) | `src/components/settings/UserManagement.tsx` invoke | `adminResetMfaSchema` (id OU e-mail) |
->>>>>>> 06a0206486c438ecf0e6a66fe708bbff5457855f
+=======
+| apply-signed-lot-status | frontend (`TraceabilityPage.tsx`, mudança de status de lote em massa) | `src/pages/TraceabilityPage.tsx` | zod própria + senha conferida no Auth e operação na RPC `apply_signed_lot_status_bulk` (papel ativo, transição válida, auditoria na mesma transação) |
+>>>>>>> 22d3d961c4c47d6016995dfbe48b1627af1b8e0a
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) + `authHookPasswordVerificationSchema` |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | `autoPromoteJobsSchema` (`.strict()`) |
@@ -53,19 +52,11 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 | image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `imageOptimizerQuerySchema` (parâmetros de query; o corpo é binário) |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
-<<<<<<< HEAD
-| new-device-alert | frontend (pós-login) | `src/` | própria |
-| pdf-generator | frontend | `src/` | própria |
-| query-telemetry | frontend (`src/lib/queryTelemetry.ts`) + interno (`external-db-bridge`, só consultas lentas ou com erro) | `src/lib/queryTelemetry.ts` | `validarCorpoDeTelemetria`; sessão da Promo ou `CRON_SECRET`; grava com service_role (INSERT do navegador removido na BD-12) |
-| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
-| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
-=======
 | new-device-alert | frontend (pós-login) | `src/` | `newDeviceAlertSchema` |
 | pdf-generator | frontend | `src/` | `pdfGeneratorSchema` |
 | query-telemetry | `src/lib/queryTelemetry.ts` (fire-and-forget do instrumentador) | sessão válida com vínculo ativo em `user_roles`; 60 linhas/min por usuário | `validarCorpoDeTelemetria` (sem zod: o arquivo entra no bundle do navegador); recusa v1 = 400 `{error}`, v2 = 422 do formato único |
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | `securityAlertSchema` (enum de evento/severidade + campos de `notification_test` e `geo_blocked`) |
 | send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | `sendEmailReportSchema` (tipo, e-mails, datas ISO e intervalo); teto de 25 destinatários segue no handler, só fora do cron |
->>>>>>> 06a0206486c438ecf0e6a66fe708bbff5457855f
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
