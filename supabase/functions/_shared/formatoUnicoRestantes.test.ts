@@ -18,7 +18,12 @@ import {
   camposDeZod,
   respostaDeContratoInvalido,
 } from "./contractError.ts";
-import { cspReportSchema, imageOptimizerQuerySchema } from "./validation.ts";
+import {
+  createOperatorSchema,
+  cspReportSchema,
+  imageOptimizerQuerySchema,
+  updateOperatorSchema,
+} from "./validation.ts";
 import { validarCorpoDeTelemetria } from "./queryTelemetryRules.ts";
 import { validateBridgeRequest } from "../external-db-bridge/policy.ts";
 import { conferirEnvelopeV2 } from "./promo-tarefas/envelope.ts";
@@ -342,4 +347,96 @@ Deno.test("erp-api: versão de contrato que não existe é recusada, não cai ca
   });
   assertEquals("versaoInvalida" in escolha, true);
   assertEquals((escolha as { versaoInvalida: string }).versaoInvalida, "9");
+});
+
+// ── create-operator / update-operator ─────────────────────────────────────
+
+Deno.test("operadores: pedido valido passa nos dois schemas", () => {
+  const criar = {
+    email: "op@exemplo.test",
+    password: "Senha#Forte123",
+    full_name: "Ana Souza",
+    phone: "11999990000",
+  };
+  assertEquals(createOperatorSchema.safeParse(criar).success, true);
+  assertEquals(
+    updateOperatorSchema.safeParse({
+      operator_id: "11111111-1111-4111-8111-111111111111",
+      full_name: "Ana Souza",
+    }).success,
+    true,
+  );
+});
+
+Deno.test("operadores: campo ausente, tipo incorreto e valor vazio saem nomeados", () => {
+  const semNada = createOperatorSchema.safeParse({});
+  assertEquals(semNada.success, false);
+  const faltando = camposDeZod(semNada.error!, {}).map((c) => `${c.field}:${c.code}`);
+  // Todos os obrigatorios aparecem como `required`, não só o primeiro.
+  assertEquals(faltando.includes("email:required"), true);
+  assertEquals(faltando.includes("password:required"), true);
+  assertEquals(faltando.includes("full_name:required"), true);
+
+  // Tipo incorreto.
+  const tipo = { email: 42, password: "Senha#Forte123", full_name: "Ana Souza" };
+  assertEquals(camposDeZod(createOperatorSchema.safeParse(tipo).error!, tipo)[0].field, "email");
+
+  // Valor vazio.
+  const vazio = { email: "", password: "", full_name: "" };
+  const campos = camposDeZod(createOperatorSchema.safeParse(vazio).error!, vazio).map((c) => c.field);
+  assertEquals(campos.includes("email"), true);
+  assertEquals(campos.includes("full_name"), true);
+
+  // `operator_id` fora do formato de UUID.
+  const uuidRuim = { operator_id: "nao-e-uuid", full_name: "Ana Souza" };
+  assertEquals(
+    camposDeZod(updateOperatorSchema.safeParse(uuidRuim).error!, uuidRuim)[0].field,
+    "operator_id",
+  );
+});
+
+// ── o padrao do projeto: 422 sem ninguem precisar pedir ───────────────────
+
+Deno.test("padrao do projeto: sem cabecalho a falha de validacao sai em 422", async () => {
+  const bruto = { operator_id: "nao-e-uuid", full_name: "Ana Souza" };
+  const campos = camposDeZod(updateOperatorSchema.safeParse(bruto).error!, bruto);
+
+  // Sem `contractVersion` no contexto e sem cabecalho no pedido.
+  const padrao = respostaDeContratoInvalido({ campos, ctx: { corsHeaders: CORS } });
+  assertEquals(padrao.status, 422);
+  const corpo = await padrao.json();
+  assertEquals(corpo.ok, false);
+  assertEquals(corpo.error.code, "VALIDATION_FAILED");
+  assertEquals(corpo.meta.contractVersion, 2);
+  // A v2 nao sai marcada como obsoleta; a v1 sim.
+  assertEquals(padrao.headers.get("Deprecation"), null);
+
+  const v1 = respostaDeContratoInvalido({
+    campos,
+    ctx: { corsHeaders: CORS, contractVersion: 1 },
+    mensagemLegada: "Corpo inválido",
+  });
+  assertEquals(v1.status, 400);
+  assertEquals((await v1.json()).error, "Corpo inválido");
+  assertEquals(v1.headers.get("Deprecation"), "true");
+});
+
+Deno.test("padrao do projeto: o erp-api e a unica excecao, e so sem cabecalho", async () => {
+  const v = await validateContract(ERPJobRequestSchema, JOB_TORTO);
+  const comum = (req: Request) =>
+    respostaDeContratoErp({
+      req,
+      details: (v as { details: unknown }).details,
+      message: "Invalid job data",
+      issues: (v as { issues: Parameters<typeof camposDeZod>[0] }).issues,
+      corpo: JOB_TORTO,
+      corsHeaders: CORS,
+    });
+
+  // Sem cabecalho o ERP continua recebendo a v1 — e o que ele ja le.
+  assertEquals("versao1" in comum(pedidoErp()), true);
+  // Pedindo a v2, recebe o 422 do formato unico.
+  const escolha = comum(pedidoErp("2"));
+  assertEquals("resposta" in escolha, true);
+  assertEquals((escolha as { resposta: Response }).resposta.status, 422);
 });
