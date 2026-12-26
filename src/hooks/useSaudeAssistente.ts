@@ -4,6 +4,7 @@ import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 export type SaudeAssistente = 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
 
 interface RespostaHealth {
+  ok?: boolean;
   provedor_configurado?: boolean;
 }
 
@@ -23,8 +24,14 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     try {
       const resp = await edgeFunctionFetch('technical-assistant?action=health');
       const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
-      if (typeof corpo.provedor_configurado === 'boolean') {
-        setSaude(corpo.provedor_configurado ? 'operacional' : 'sem-provedor');
+      // 503 + provedor_configurado=false e o "sem IA" explicito da edge; ok=false
+      // com 200 significa que ela respondeu porem nao esta saudavel.
+      if (corpo.provedor_configurado === false) {
+        setSaude('sem-provedor');
+      } else if (corpo.ok === false) {
+        setSaude('indisponivel');
+      } else if (typeof corpo.provedor_configurado === 'boolean') {
+        setSaude('operacional');
       } else if (resp.status === 400) {
         semHealth.current = true;
       } else if (resp.status >= 500) {
