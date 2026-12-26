@@ -274,6 +274,61 @@ para o Supabase), então mede o layout do esqueleto e do estado de erro, não o 
 de dados; 3 das 56 não montaram (exigem parâmetro de rota); e o papel foi fixado em `admin`,
 então telas que mudam por papel não foram vistas nas outras variações.
 
+### 8h. CRÍTICO — 4 widgets globais sem fronteira de erro derrubam a aplicação inteira
+
+Em `src/components/layout/MainLayout.tsx` a convenção existe e está aplicada pela metade:
+
+| Widget | Linha | `SectionErrorBoundary` |
+| --- | --- | --- |
+| `RealtimeIndicator` | 325-329 | sim (`section="Realtime"`) |
+| `MobileNavigation` | 343-347 | sim |
+| `MobileQuickActions` | 350-354 | sim |
+| `AssistantButton` | 357-361 | sim (`section="Assistente"`) |
+| `NetworkStatusIndicator` | 303-305 | **não** |
+| `OfflineReadyIndicator` | 306-308 | **não** |
+| `NotificationIntegrator` | 362-364 | **não** |
+| `SystemOnboarding` | 366-368 | **não** |
+
+Os quatro de baixo têm `<Suspense>`, que cobre carregamento, **não erro**. Qualquer `throw`
+dentro deles sobe até o `GlobalErrorBoundary` e troca a aplicação inteira pela tela "Algo deu
+errado" — enquanto o `AssistantButton`, três linhas acima, degrada sozinho.
+
+**Observei isso acontecer**, não deduzi: ao medir as telas com dados sintetizados, um campo de
+data que o `NotificationIntegrator` não esperava gerou `TypeError: Cannot read properties of
+undefined (reading 'split')` em `splitDateString` (`date-fns/parseISO`), e **a tela inteira
+virou "Algo deu errado"**, com o painel, a navegação e o conteúdo junto.
+
+**Correção:** envolver os quatro em `SectionErrorBoundary` como os vizinhos — o componente já
+existe e já é usado no mesmo arquivo, com `compact`. Quatro blocos de duas linhas.
+
+**NÃO VERIFICADO:** se esse `throw` acontece com os dados reais de produção. O gatilho que
+usei veio das minhas linhas sintéticas. O que está provado é o **raio de alcance**: quando
+acontece, leva tudo, e o vizinho de cima não levaria.
+
+### 8i. O que não consegui medir, e por quê
+
+Tentei medir as 97 telas **com dados**, interceptando o REST do Supabase no navegador e
+sintetizando linhas a partir do próprio `select=` que o `supabase-js` manda. Não se sustenta,
+e registro o fracasso em vez de apresentar o número:
+
+| Resultado | Telas |
+| --- | --- |
+| Montaram com dados sintéticos | 4 de 56 |
+| `Too many re-renders` (laço de renderização) | 25 |
+| `Cannot read properties of undefined (reading 'split')` (data) | 23 |
+| `Invalid time value` | 1 |
+
+A causa é minha, não do produto: linhas genéricas não têm como casar com os esquemas de 90+
+tabelas, e cada coluna ausente ou com tipo trocado quebra um `parseISO`, um `reduce` ou um
+`useEffect`. **Não afirmo nada sobre esses 49 erros** — não são defeito comprovado, são
+fixture errada. O único aproveitamento legítimo é o 8h: todos eles terminaram na tela "Algo
+deu errado", o que expõe o raio de alcance das fronteiras que faltam.
+
+Para medir de verdade com dados seria preciso um banco de teste com os esquemas reais. O
+Supabase de produção (`uoujzvpecohinketylud`) é só leitura para mim e o host nem está
+liberado na rede deste contêiner — então a medição com dados fica **em aberto**, e o que o
+relatório afirma sobre as telas vale para o esqueleto e o estado de erro, como diz o 8g.
+
 ### 9. Estado de erro tratado em 14 das 97 páginas
 
 Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
