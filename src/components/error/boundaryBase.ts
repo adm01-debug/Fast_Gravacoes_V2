@@ -11,8 +11,6 @@ export interface BoundaryBaseState {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
-  /** A.18.86: codigo exibido ao usuario e gravado em `error_logs`. */
-  codigoSuporte?: string;
 }
 
 export interface BoundaryBaseProps {
@@ -49,7 +47,7 @@ export abstract class ErrorBoundaryBase<P extends BoundaryBaseProps = BoundaryBa
   }
 
   protected resetar = (): void => {
-    this.setState({ hasError: false, error: null, errorInfo: null, codigoSuporte: undefined });
+    this.setState({ hasError: false, error: null, errorInfo: null });
   };
 
   protected guardarInfo(errorInfo: ErrorInfo): void {
