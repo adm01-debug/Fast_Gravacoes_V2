@@ -4,7 +4,6 @@ import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/features/auth";
 import { ReauthProvider } from "@/contexts/ReauthContext";
 import { EfficiencyNotificationProvider } from "@/features/notifications/components/EfficiencyNotificationProvider";
@@ -80,7 +79,6 @@ function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
 const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   ThemeContextProvider,
   TransitionConfigProvider,
-  TooltipProvider,
   UserPreferencesProvider,
   FeatureFlagsProvider,
   BreadcrumbProvider,
