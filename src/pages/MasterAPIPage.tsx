@@ -63,7 +63,7 @@ export default function MasterAPIPage() {
         {/* A.18.37: titulo e selo de chaves no PageHeader (o breadcrumb vem do MainLayout). */}
         <PageHeader
           showBreadcrumbs={false}
-          title="Master API Hub"
+          title="API Mestre"
           description="Conecte sua fábrica a qualquer ERP, CRM ou BI Externo"
           actions={
             <Badge
