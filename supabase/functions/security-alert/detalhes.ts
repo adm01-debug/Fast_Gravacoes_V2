@@ -27,3 +27,10 @@ export function limitarDetalhes(details: Record<string, unknown>): Record<string
   // Excesso de chaves (ou chaves gigantes): não há campo a preservar.
   return { truncado: true, bytes: original };
 }
+
+/**
+ * Token do `Authorization`. O GoTrue aceita `bearer` minúsculo: comparar só
+ * `Bearer ` deixava uma sessão passar no gate sem vincular o autor.
+ */
+export const tokenDoBearer = (header: string | null): string | null =>
+  /^bearer\s+(\S+)$/i.exec(header ?? '')?.[1] ?? null;

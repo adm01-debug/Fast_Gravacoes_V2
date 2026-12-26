@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { limitarDetalhes, MAX_DETAILS_BYTES } from './detalhes.ts';
+import { limitarDetalhes, MAX_DETAILS_BYTES, tokenDoBearer } from './detalhes.ts';
 
 const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
 
@@ -25,5 +25,12 @@ Deno.test('excesso de chaves também respeita o teto', () => {
 Deno.test('a origem do ator é gravada depois do details do chamador', async () => {
   // Se viesse antes do espalhamento, o chamador forjaria `actor_source`.
   const fonte = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
-  assert(fonte.includes("details: { ...limitarDetalhes(details), actor_source: jwtIdentity ? 'jwt' : 'cron' },"));
+  assert(/\.\.\.limitarDetalhes\(details\),\s+actor_source: jwtIdentity \? 'jwt' : requireCronSecret\(/.test(fonte));
+});
+
+Deno.test('o token é lido com bearer em qualquer caixa', () => {
+  assertEquals(tokenDoBearer('Bearer abc.def'), 'abc.def');
+  assertEquals(tokenDoBearer('bearer abc.def'), 'abc.def');
+  assertEquals(tokenDoBearer('Basic abc'), null);
+  assertEquals(tokenDoBearer(null), null);
 });
