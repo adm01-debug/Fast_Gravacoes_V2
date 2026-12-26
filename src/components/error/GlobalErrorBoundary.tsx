@@ -2,30 +2,16 @@ import { ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-<<<<<<< HEAD
-import { registrarErroNoBanco, reportarErroDeBoundary } from './boundaryTelemetry';
-import { ErrorBoundaryBase } from './boundaryBase';
-=======
 import i18n from '@/i18n';
 import { gerarCodigoDeSuporte, registrarErroNoBanco, reportarErroDeBoundary } from './boundaryTelemetry';
->>>>>>> origin/main
+import { ErrorBoundaryBase } from './boundaryBase';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
 }
 
-<<<<<<< HEAD
 export class GlobalErrorBoundary extends ErrorBoundaryBase<Props> {
-=======
-interface State {
-  hasError: boolean;
-  error: Error | null;
-  codigoSuporte?: string;
-}
-
-export class GlobalErrorBoundary extends Component<Props, State> {
->>>>>>> origin/main
   public static readonly displayName = 'GlobalErrorBoundary';
   protected readonly defaultNome = 'GlobalErrorBoundary';
 
