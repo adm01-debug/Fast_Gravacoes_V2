@@ -99,6 +99,12 @@ jobs:
         # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
         run: npm run quality:realtime
 
+      - name: Contrato das edge functions - OpenAPI e REGISTRY em dia
+        # A.24.59/A.24.43: function nova sem path no OpenAPI ou sem linha no
+        # REGISTRY (e path/linha apontando para function que nao existe) so
+        # aparecia na hora de integrar. O check compara as tres listas.
+        run: npm run quality:edge-contract
+
       # Etapa 137: scripts de CI sao codigo. Sem estes passos, um script
       # quebrado atravessava o pipeline verde: `quality:gate` ja os rodava
       # localmente, mas nenhum job do CI os executava.
