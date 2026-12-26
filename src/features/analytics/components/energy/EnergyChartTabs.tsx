@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
+  Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, asNumber
 } from '@/lib/recharts';
 import { formatarMoeda } from "@/lib/format";
 import { formatarNumero } from '@/lib/format';
@@ -59,7 +59,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <Tooltip
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
                   formatter={(value, name) => [name === 'consumption' ? `${asNumber(value).toFixed(1)} kWh` : formatarMoeda(asNumber(value)), name === 'consumption' ? 'Consumo' : 'Custo']}
-                  labelFormatter={(label) => format(new Date(label), 'dd/MM/yyyy')}
+                  labelFormatter={(label) => format(new Date(String(label)), 'dd/MM/yyyy')}
                 />
                 <Area yAxisId="left" type="monotone" dataKey="consumption" stroke="hsl(var(--primary))" fill="url(#colorConsumption)" strokeWidth={2} />
                 <Area yAxisId="right" type="monotone" dataKey="cost" stroke="hsl(var(--accent))" fill="url(#colorCost)" strokeWidth={2} />

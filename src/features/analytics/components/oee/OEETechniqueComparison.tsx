@@ -9,7 +9,8 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
-  ReferenceLine
+  ReferenceLine,
+  asNumber
 } from '@/lib/recharts';
 import { TechniqueOEE } from '@/features/production';
 import { ChevronRight } from 'lucide-react';
