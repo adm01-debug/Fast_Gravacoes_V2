@@ -1452,6 +1452,7 @@
       "reason": "Teste do baseline de export nao usado, roda com node --test; o dispatcher nao executa esta operacao."
     },
     {
+<<<<<<< HEAD
       "id": "legacy-check-ui-db-imports",
       "kind": "legacy",
       "files": [
@@ -1460,10 +1461,22 @@
       "manual": [
         "node",
         "scripts/check-ui-db-imports.mjs"
+=======
+      "id": "edge-functions-contract",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-edge-functions-contract.mjs",
+        "scripts/ci/check-edge-functions-contract.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-edge-functions-contract.mjs"
+>>>>>>> origin/main
       ],
       "triggers": [
         "manual"
       ],
+<<<<<<< HEAD
       "reason": "Ratchet de import do client Supabase na UI (AT.13); o dispatcher nao executa esta operacao."
     },
     {
@@ -1481,6 +1494,9 @@
         "manual"
       ],
       "reason": "Teste do ratchet de import do client na UI, roda com node --test; o dispatcher nao executa esta operacao."
+=======
+      "reason": "A.24.59/A.24.43: OpenAPI (docs/operacoes), REGISTRY (supabase/functions) e as pastas de supabase/functions precisam listar as mesmas functions. Chamado por package.json (quality:edge-contract) e pelo job lint do CI."
+>>>>>>> origin/main
     }
   ],
   "ci": [

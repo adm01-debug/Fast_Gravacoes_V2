@@ -106,6 +106,12 @@ jobs:
         # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
         run: npm run quality:realtime
 
+      - name: Contrato das edge functions - OpenAPI e REGISTRY em dia
+        # A.24.59/A.24.43: function nova sem path no OpenAPI ou sem linha no
+        # REGISTRY (e path/linha apontando para function que nao existe) so
+        # aparecia na hora de integrar. O check compara as tres listas.
+        run: npm run quality:edge-contract
+
       # Etapa 137: scripts de CI sao codigo. Sem estes passos, um script
       # quebrado atravessava o pipeline verde: `quality:gate` ja os rodava
       # localmente, mas nenhum job do CI os executava.
@@ -300,6 +306,10 @@ jobs:
         # incidente. O glob abaixo pega todo *.test.ts de primeiro nível em
         # supabase/functions/<function>/.
         run: |
+          # A.22.7/A.22.11/A.13.41: o glob era só */index.test.ts e 10 testes
+          # escritos (cadeiaDeAlerta, rotinas, persistencia, policy, schemas,
+          # decidirGeobloqueio, agendamento, queueProcessor, requestIdDoAlerta,
+          # validate_contract) nunca rodavam — falhavam em silêncio.
           deno test --frozen --allow-env --allow-read=supabase/functions \
             --allow-net=0.0.0.0:8000 \
             supabase/functions/*/*.test.ts
