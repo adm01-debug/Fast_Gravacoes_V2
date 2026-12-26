@@ -117,7 +117,15 @@ Duas regras que o formato **não** cobre de propósito:
 - Versão de contrato que não existe (`x-contract-version: 3`) é `400`
   `UNSUPPORTED_CONTRACT_VERSION`, não cai calada no padrão.
 
+Endpoints que validavam o corpo à mão e passaram a validar por schema, com a
+mensagem da v1 preservada em `ctx.mensagemLegada` para a tela não mudar:
+`admin-reset-mfa`, `auto-promote-jobs`, `calculate-rankings`,
+`new-device-alert`, `pdf-generator` e `excel-export`. A allowlist de tabela do
+`excel-export` e a de tipo do `pdf-generator` agora vivem só no schema — não há
+mais uma cópia no `index.ts`.
+
 Testes: `_shared/contractError.test.ts` (campo ausente, tipo errado, valor
 vazio, enum, formato, teto, chave extra, caminho aninhado e de array, shape de
-cada versão) e `webhook-handler/index.test.ts` (as duas versões lado a lado no
-endpoint real).
+cada versão), `_shared/validationEndpoints.test.ts` (os quatro casos por
+endpoint migrado, mais a mensagem da v1) e `webhook-handler/index.test.ts`
+(as duas versões lado a lado no endpoint real).

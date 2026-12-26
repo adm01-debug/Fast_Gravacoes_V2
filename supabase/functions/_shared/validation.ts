@@ -198,6 +198,122 @@ export const pushNotificationPayloadSchema = z.object({
 
 export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSchema>;
 
+/**
+ * Etapa de contratos — schemas dos endpoints que validavam o corpo à mão.
+ *
+ * Cada um reproduz a regra que já existia no `index.ts` (allowlist, campo
+ * obrigatório, default), agora como schema: o que muda é que o cliente passa a
+ * receber QUAL campo falhou e por quê, em vez de uma frase só. A mensagem da
+ * v1 é preservada por `ctx.mensagemLegada` em cada function, para a tela que
+ * mostra esse texto não mudar.
+ */
+
+/** `admin-reset-mfa`: id OU e-mail, nunca nenhum dos dois (index.ts:126). */
+export const adminResetMfaSchema = z.object({
+  userId: z.string().trim().min(1).max(64).optional(),
+  email: z.string().trim().toLowerCase().max(254).optional(),
+}).refine((c) => Boolean(c.userId) || Boolean(c.email), {
+  error: 'Informe o userId ou o e-mail do usuario.',
+  path: ['userId'],
+});
+
+export type AdminResetMfaPayload = z.infer<typeof adminResetMfaSchema>;
+
+/**
+ * `auto-promote-jobs`: corpo vazio = rebalancear tudo (cron e botão global);
+ * `techniqueId` presente só pode ser texto não-vazio. A function lia o corpo
+ * com `.catch(() => null)`, então JSON malformado virava "sem corpo" e
+ * disparava o rebalanceamento global calado — o comentário em index.ts:168
+ * prometia 400. Com `parseOrError` o malformado volta a ser 400.
+ */
+export const autoPromoteJobsSchema = z.object({
+  techniqueId: z.string().trim().min(1, 'techniqueId invalido').max(120).optional(),
+}).strict();
+
+export type AutoPromoteJobsPayload = z.infer<typeof autoPromoteJobsSchema>;
+
+/** `calculate-rankings`: default 'weekly' quando ausente (index.ts:147). */
+export const RANKING_TYPES = ['daily', 'weekly', 'monthly'] as const;
+
+export const calculateRankingsSchema = z.object({
+  ranking_type: z.enum(RANKING_TYPES, {
+    error: 'ranking_type inválido. Use: daily, weekly ou monthly',
+  }).default('weekly'),
+});
+
+export type CalculateRankingsPayload = z.infer<typeof calculateRankingsSchema>;
+
+/**
+ * `new-device-alert`: `device_fingerprint` era obrigatório de fato — ia direto
+ * para o `.eq()` (index.ts:82) e para o insert (index.ts:121) — e nunca era
+ * conferido: corpo sem ele gravava um dispositivo com fingerprint `undefined`.
+ * Os campos de identidade (`user_id`, `user_email`, `ip_address`) não entram
+ * aqui de propósito: vêm do JWT e do `x-forwarded-for`, nunca do corpo.
+ */
+export const newDeviceAlertSchema = z.object({
+  device_fingerprint: z.string().trim().min(1, 'device_fingerprint é obrigatório').max(256),
+  user_agent: z.string().max(512).optional(),
+  browser_name: z.string().max(120).optional(),
+  os_name: z.string().max(120).optional(),
+  device_type: z.string().max(60).optional(),
+  user_name: z.string().max(180).optional(),
+});
+
+export type NewDeviceAlertPayload = z.infer<typeof newDeviceAlertSchema>;
+
+/**
+ * `pdf-generator`: `type` na allowlist e `data` objeto. `options` era aceito,
+ * nunca lido (chegava como `_options`) — segue aceito e descartado, para não
+ * recusar um cliente que ainda o mande.
+ */
+export const PDF_REPORT_TYPES = ['job-report', 'quality-report', 'maintenance-report'] as const;
+
+export const pdfGeneratorSchema = z.object({
+  type: z.enum(PDF_REPORT_TYPES, { error: 'Tipo de relatório inválido' }),
+  data: z.record(z.string(), z.unknown()).optional(),
+  options: z.unknown().optional(),
+});
+
+export type PdfGeneratorPayload = z.infer<typeof pdfGeneratorSchema>;
+
+/**
+ * `excel-export`: tabela na allowlist e `columns` só com identificadores
+ * simples — a regex barra select de relação embutida ("*, user_roles(role)"),
+ * que pelo cliente de service role exfiltraria dado de junção.
+ * `filters` fica como registro: o VALOR não é validável aqui (depende da
+ * coluna) e segue indo por `.eq`/`.in` parametrizados.
+ */
+export const EXCEL_EXPORT_TABLES = [
+  'jobs',
+  'machines',
+  'techniques',
+  'maintenance_schedules',
+  'maintenance_records',
+  'production_lots',
+  'energy_consumption',
+  'spc_measurements',
+  'operator_rankings',
+  'shift_handovers',
+] as const;
+
+const IDENTIFICADOR_SIMPLES = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
+export const excelExportSchema = z.object({
+  table: z.enum(EXCEL_EXPORT_TABLES, { error: 'Tabela não permitida para exportação' }),
+  columns: z
+    .array(z.string().regex(IDENTIFICADOR_SIMPLES, "Parâmetro 'columns' inválido"))
+    .max(100)
+    .nullable()
+    .optional(),
+  // A CHAVE do filtro continua conferida no handler (index.ts:99), que já tem
+  // mensagem própria ("Chave de filtro inválida"); duplicar a regex aqui só
+  // criaria duas fontes para a mesma regra. O VALOR não é validável em
+  // contrato — depende da coluna — e segue por `.eq`/`.in` parametrizados.
+  filters: z.record(z.string(), z.unknown()).nullable().optional(),
+});
+
+export type ExcelExportPayload = z.infer<typeof excelExportSchema>;
+
 // --- Helper de validação (antigo `_shared/validate.ts`) ------------------
 // Fonte única de validação das Edge Functions: os schemas e o `parseOrError`
 // vivem juntos para não haver dois módulos com a mesma responsabilidade.
@@ -221,6 +337,13 @@ export interface ParseContext {
    * `Request`: v1, o legado (400 + `{error, details, requestId}`).
    */
   contractVersion?: ContractVersion;
+  /**
+   * Mensagem que a v1 devolve em `error`. Serve para um endpoint que já tinha
+   * mensagem própria ("Tabela não permitida para exportação") continuar
+   * devolvendo a mesma coisa ao migrar para o schema — a tela que mostra esse
+   * texto não muda. Ausente: "Validation failed".
+   */
+  mensagemLegada?: string;
 }
 
 export type ParseResult<T> =
@@ -270,8 +393,8 @@ export async function parseOrError<S extends ZodTypeAny>(
         campos: camposDeZod(result.error, raw),
         ctx: { ...ctx, contractVersion },
         // v1 continua devolvendo exatamente o que devolvia: "Validation failed"
-        // e o `format()` do zod em `details`.
-        mensagemLegada: "Validation failed",
+        // (ou a mensagem própria do endpoint) e o `format()` do zod em `details`.
+        mensagemLegada: ctx.mensagemLegada ?? "Validation failed",
         detailsLegado: result.error.format(),
       }),
     };
