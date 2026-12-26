@@ -10,3 +10,12 @@ declare module 'npm:zod' {
 declare module 'npm:zod@*' {
   export * from 'zod';
 }
+
+// `_shared/contractError.ts` lê `Deno.env` (RFC 9745, header Sunset). O módulo
+// é typechecado aqui via testes que importam `_shared/contracts.ts`; sob Node o
+// global não existe nos tipos, então declaramos o subconjunto que ele usa.
+declare const Deno: {
+  env: {
+    get(nome: string): string | undefined;
+  };
+};
