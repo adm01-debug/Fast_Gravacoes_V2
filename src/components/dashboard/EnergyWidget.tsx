@@ -10,7 +10,8 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer
+  ResponsiveContainer,
+  asNumber
 } from '@/lib/recharts';
 
 export function EnergyWidget() {

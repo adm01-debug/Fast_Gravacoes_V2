@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { TrendingUp as TrendingUpIcon } from 'lucide-react';
 import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
-  Legend, Line, Area, AreaChart,
+  Legend, Line, Area, AreaChart, asNumber,
 } from '@/lib/recharts';
 import { format } from 'date-fns';
 
