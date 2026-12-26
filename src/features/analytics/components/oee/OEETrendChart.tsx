@@ -128,7 +128,7 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px'
                 }}
-                formatter={(value: number, name: string) => {
+                formatter={(value, name) => {
                   const labels: Record<string, string> = {
                     oee: 'OEE',
                     availability: 'Disponibilidade',

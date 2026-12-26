@@ -117,8 +117,8 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                     <Tooltip
-                      formatter={(value: number, name: string) => [
-                        `${value.toFixed(1)}%`,
+                      formatter={(value, name) => [
+                        `${asNumber(value).toFixed(1)}%`,
                         name === 'prevEfficiency' ? 'Eficiência (Ant.)' : 'Eficiência'
                       ]}
                       contentStyle={{

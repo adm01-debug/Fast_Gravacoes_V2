@@ -134,7 +134,7 @@ export const OEELossesChart = memo(function OEELossesChart({
               <XAxis type="number" domain={[0, 100]} tickFormatter={v => `${v}%`} stroke="hsl(var(--muted-foreground))" fontSize={10} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 'bold' }} />
               <Tooltip
-                formatter={(value: number) => [`${Math.abs(value).toFixed(1)}%`]}
+                formatter={(value) => [`${Math.abs(asNumber(value)).toFixed(1)}%`]}
                 contentStyle={{
                   backgroundColor: 'rgba(0,0,0,0.8)',
                   backdropFilter: 'blur(10px)',
