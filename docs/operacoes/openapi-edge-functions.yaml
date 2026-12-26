@@ -345,6 +345,26 @@ paths:
         '401': { description: Bearer ausente/inválido }
         '403': { description: Papel fora de admin/manager, ou escrita pedida por manager }
 
+  /functions/v1/delete-user-account:
+    post:
+      summary: Eliminação de dados pessoais de um usuário (LGPD) — anonimiza e bane a conta (admin, aal2)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid, description: 'id do usuário alvo' }
+      responses:
+        '200': { description: '{ ok, emailAnonimizado, banidoAte }' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Papel fora de admin, ou aal abaixo de 2, ou alvo é o próprio chamador }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
   # ============ Manutenção / TPM ============
   /functions/v1/daily-maintenance-summary:
     post:
