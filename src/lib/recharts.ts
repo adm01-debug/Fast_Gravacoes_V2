@@ -36,3 +36,14 @@ export type { LegendPayload, LegendProps, NameType, ValueType, TooltipContentPro
 export type TooltipPayloadEntry = RechartsTooltipPayloadEntry;
 export type TooltipProps<TValue extends ValueType, TName extends NameType> =
   Recharts.TooltipProps<TValue, TName>;
+
+/**
+ * Valor de tooltip do Recharts v3 chega como `ValueType` (string | number |
+ * array). Formatters que fazem conta ou `.toFixed()` precisam de numero.
+ * Array usa o primeiro item; o que nao converte vira 0.
+ */
+export function asNumber(value: ValueType | undefined): number {
+  const bruto = Array.isArray(value) ? value[0] : value;
+  const n = typeof bruto === 'number' ? bruto : Number(bruto);
+  return Number.isFinite(n) ? n : 0;
+}

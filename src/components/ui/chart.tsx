@@ -91,7 +91,7 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  Omit<RechartsPrimitive.TooltipContentProps, "content"> &
+  Partial<Omit<RechartsPrimitive.TooltipContentProps, "content">> &
     React.ComponentProps<"div"> & {
       hideLabel?: boolean;
       hideIndicator?: boolean;

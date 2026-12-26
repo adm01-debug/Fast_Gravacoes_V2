@@ -1,5 +1,5 @@
 import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis, type ValueType } from "@/lib/recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis, type ValueType, type NameType } from "@/lib/recharts";
 import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
 
 
@@ -48,7 +48,7 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
                     {actionDistribution.map((entry, index) => (<Cell key={index} fill={entry.fill} />))}
                   </Pie>
                   <RechartsTooltip
-                    formatter={(value: ValueType, name: string) => [`${value} scans`, name]}
+                    formatter={(value: ValueType, name: NameType) => [`${value} scans`, name]}
                     contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
                   />
                 </PieChart>
