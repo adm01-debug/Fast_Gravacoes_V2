@@ -70,6 +70,11 @@ type LegacyFormatterResult = React.ReactNode | [React.ReactNode, React.ReactNode
 export function tooltipFormatter<TValue extends ValueType = ValueType, TName extends NameType = NameType>(
   fn: (value: TValue, name: TName) => LegacyFormatterResult,
 ) {
-  return (value: TValue, name: TName, _item: any, _index: number, _payload: any): LegacyFormatterResult =>
-    fn(value, name);
+  return (
+    value: TValue,
+    name: TName,
+    _item: unknown,
+    _index: number,
+    _payload: unknown,
+  ): LegacyFormatterResult => fn(value, name);
 }
