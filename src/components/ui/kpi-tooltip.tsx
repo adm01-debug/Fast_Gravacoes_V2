@@ -30,7 +30,11 @@ export function KPITooltip({
   const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-destructive' : 'text-muted-foreground';
 
   return (
+<<<<<<< HEAD
     <Tooltip delayDuration={300}>
+=======
+      <Tooltip delayDuration={300}>
+>>>>>>> origin/main
         <TooltipTrigger asChild>
           <div className={cn("cursor-help relative group", className)}>
             {children}

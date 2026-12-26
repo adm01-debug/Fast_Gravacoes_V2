@@ -58,7 +58,11 @@ export function BackButton({
   if (!visivel) return null;
 
   return (
+<<<<<<< HEAD
     <Tooltip delayDuration={400}>
+=======
+      <Tooltip>
+>>>>>>> origin/main
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
