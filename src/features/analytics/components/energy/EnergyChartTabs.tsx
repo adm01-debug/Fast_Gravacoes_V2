@@ -1,11 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { tooltipFormatter, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, type ValueType, type NameType } from '@/lib/recharts';
+  Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, asNumber, type ValueType, type NameType } from '@/lib/recharts';
 import { formatarMoeda } from "@/lib/format";
 import { formatarNumero } from '@/lib/format';
 
@@ -57,7 +57,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <YAxis yAxisId="right" orientation="right" className="text-xs fill-muted-foreground" />
                 <Tooltip
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                  formatter={(value: ValueType, name: NameType) => [name === 'consumption' ? `${value.toFixed(1)} kWh` : formatarMoeda(value), name === 'consumption' ? 'Consumo' : 'Custo']}
+                  formatter={tooltipFormatter((value, name: NameType) => [name === 'consumption' ? `${asNumber(value).toFixed(1)} kWh` : formatarMoeda(asNumber(value)), name === 'consumption' ? 'Consumo' : 'Custo']}
                   labelFormatter={(label) => format(new Date(label), 'dd/MM/yyyy')}
                 />
                 <Area yAxisId="left" type="monotone" dataKey="consumption" stroke="hsl(var(--primary))" fill="url(#colorConsumption)" strokeWidth={2} />
@@ -106,7 +106,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                   <Pie data={stats.consumptionByMachine.slice(0, 5)} dataKey="consumption" nameKey="machineName" cx="50%" cy="50%" outerRadius={100} label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}>
                     {stats.consumptionByMachine.slice(0, 5).map((_, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(value: ValueType) => [`${value.toFixed(1)} kWh`, 'Consumo']} />
+                  <Tooltip formatter={tooltipFormatter((value) => [`${asNumber(value).toFixed(1)} kWh`, 'Consumo']} />
                 </PieChart>
               </ResponsiveContainer>
             </CardContent>
@@ -145,7 +145,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
                 <XAxis dataKey="hour" tickFormatter={(v) => `${v}h`} className="text-xs fill-muted-foreground" />
                 <YAxis className="text-xs fill-muted-foreground" />
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={(value: ValueType) => [`${formatarNumero(value, 2)} kWh`, 'Média de Consumo']} labelFormatter={(label) => `${label}:00h`} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={tooltipFormatter((value) => [`${formatarNumero(value, 2)} kWh`, 'Média de Consumo']} labelFormatter={(label) => `${label}:00h`} />
                 <Bar dataKey="avgConsumption" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

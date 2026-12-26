@@ -1,4 +1,4 @@
-import { BIMetrics, BIJob } from './types';
+import { tooltipFormatter, BIMetrics, BIJob } from './types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import {
 import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, type ValueType } from '@/lib/recharts';
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, asNumber, type ValueType } from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { BIEmptyState } from './BIEmptyState';
@@ -348,7 +348,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                 <XAxis dataKey="date" tickFormatter={(value: string) => format(parseISO(value), 'dd/MM')} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
                 <YAxis domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} labelFormatter={(label: string) => format(parseISO(label), 'dd/MM/yyyy')} formatter={(value: ValueType) => [`${value.toFixed(1)}%`]} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} labelFormatter={(label: string) => format(parseISO(label), 'dd/MM/yyyy')} formatter={tooltipFormatter((value) => [`${asNumber(value).toFixed(1)}%`]} />
                 <Line type="monotone" dataKey="oee" stroke={CHART_COLORS.primary} strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.primary }} name="OEE" />
                 <Line type="monotone" dataKey="quality" stroke={CHART_COLORS.success} strokeWidth={2} strokeDasharray="5 5" dot={false} name="Qualidade" />
                 <Line type="monotone" dataKey={() => 85} stroke={CHART_COLORS.warning} strokeWidth={1} strokeDasharray="10 5" dot={false} name="Meta" />

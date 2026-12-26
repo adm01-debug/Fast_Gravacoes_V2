@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { tooltipFormatter, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   BarChart,
   Bar,
@@ -133,7 +133,7 @@ export const OEELossesChart = memo(function OEELossesChart({
               <XAxis type="number" domain={[0, 100]} tickFormatter={v => `${v}%`} stroke="hsl(var(--muted-foreground))" fontSize={10} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 'bold' }} />
               <Tooltip
-                formatter={(value: ValueType) => [`${Math.abs(value).toFixed(1)}%`]}
+                formatter={tooltipFormatter((value) => [`${Math.abs(value).toFixed(1)}%`]}
                 contentStyle={{
                   backgroundColor: 'rgba(0,0,0,0.8)',
                   backdropFilter: 'blur(10px)',

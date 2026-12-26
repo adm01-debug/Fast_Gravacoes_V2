@@ -1,4 +1,4 @@
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { tooltipFormatter, useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Zap, TrendingUp, TrendingDown } from 'lucide-react';
@@ -81,7 +81,7 @@ export function EnergyWidget() {
               <YAxis hide />
               <Tooltip
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '10px' }}
-                formatter={(value: ValueType) => [`${value} kWh`, 'Consumo']}
+                formatter={tooltipFormatter((value) => [`${value} kWh`, 'Consumo']}
               />
               <Area
                 type="monotone"

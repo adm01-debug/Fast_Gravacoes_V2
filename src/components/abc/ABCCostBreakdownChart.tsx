@@ -1,7 +1,7 @@
-import { memo, useMemo } from 'react';
+import { tooltipFormatter, memo, useMemo } from 'react';
 import { PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, type ValueType } from '@/lib/recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, asNumber, type ValueType } from '@/lib/recharts';
 import { ABCCostPool, ABCJobCost } from '@/hooks/useABCCosts';
 
 interface ABCCostBreakdownChartProps {
@@ -99,8 +99,8 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
-                  formatter={(value: ValueType) => [
-                    value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+                  formatter={tooltipFormatter((value) => [
+                    asNumber(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
                     'Custo'
                   ]}
                 />
@@ -124,7 +124,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
               {(data || []).map((d, i) => (
                 <tr key={`tab-${i}`} className="border-t border-white/5">
                   <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-                <td className="py-1 text-right">{d.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                <td className="py-1 text-right">{d.asNumber(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                 </tr>
               ))}
               </tbody>

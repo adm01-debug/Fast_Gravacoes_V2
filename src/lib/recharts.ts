@@ -1,3 +1,4 @@
+import type * as React from 'react';
 // Centralized Recharts entrypoint.
 //
 // Production builds previously split Recharts' ESM graph across route/vendor
@@ -46,4 +47,23 @@ export function asNumber(value: ValueType | undefined): number {
   const bruto = Array.isArray(value) ? value[0] : value;
   const n = typeof bruto === 'number' ? bruto : Number(bruto);
   return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Adaptador para o `formatter` do Tooltip do Recharts v3.
+ *
+ * No v2 bastava `(value, name) => ...`; no v3 o tipo `Formatter` exige os cinco
+ * parametros (value, name, item, index, payload) e devolve `TName` no 2o item da
+ * tupla. Este helper aceita o formato antigo — que e o que o codigo do projeto
+ * usa — e devolve a assinatura completa esperada pelo v3, sem mudar
+ * comportamento no tooltip.
+ */
+export function tooltipFormatter<TValue extends ValueType = ValueType>(
+  fn: (value: TValue | undefined, name?: NameType) => React.ReactNode | [React.ReactNode, React.ReactNode],
+): (value: TValue | undefined, name: NameType | undefined) => [React.ReactNode, NameType] | React.ReactNode {
+  return (value, name) => {
+    const r = fn(value, name);
+    if (Array.isArray(r)) return [r[0], (r[1] ?? name ?? '') as NameType];
+    return r;
+  };
 }
