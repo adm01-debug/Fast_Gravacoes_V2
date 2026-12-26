@@ -158,10 +158,11 @@ mandar `x-contract-version: 1` (ou `?contract_version=1`), e as respostas dela s
 `Deprecation: true` e, se `CONTRACT_V1_SUNSET` estiver configurado, com `Sunset` — é a
 compatibilidade retroativa enquanto ela é descontinuada.
 
-Uma exceção, declarada: o **`erp-api`** mantém a v1 quando o pedido não escolhe versão
-(`respostaDeContratoErp`, em `_shared/contracts.ts`), porque quem o chama é o ERP do
-cliente e o contrato dele está travado em `src/test/erpApiContracts.test.ts`. Com
-`x-contract-version: 2` ele devolve o `422` como todo o resto.
+**Sem exceção.** O `erp-api` também segue o padrão: o ERP do cliente que ainda lê o
+`400` manda `x-contract-version: 1` e recebe a resposta antiga byte a byte, com
+`Deprecation` e `Sunset`. O contrato dele está travado em
+`src/test/erpApiContracts.test.ts`; voltar atrás é uma linha em `respostaDeContratoErp`
+(`_shared/contracts.ts`).
 
 Corpo que nem é JSON **não** é falha de validação de campo: continua `400` nas duas
 versões, com `code: "INVALID_JSON"` na v2.
@@ -179,6 +180,7 @@ Depois dela **toda** falha de validação do projeto sai no mesmo formato na v2
 | `eventos-inbox` / kit `promo-tarefas` | o `422` já existia com `{erro, detalhes}`; ganhou `codigo`, `mensagem` e `campos` **sem remover** nada — quem consome essa malha são outros sistemas (Champions, Gifts, Design, Estoki) |
 | `erp-api` | ganhou o versionamento: a v1 (padrão) é byte a byte a de antes, porque quem chama é o ERP do cliente; `x-contract-version: 2` devolve o `422` do formato único |
 | `create-operator` / `update-operator` | respondiam `{error: <1ª mensagem do zod>}` em `400`; passaram ao formato único, com todos os campos nomeados em vez de só o primeiro |
+| `technical-assistant` | quatro `if` que conferiam tamanho e formato à mão viraram `technicalAssistantSchema`: mesmos limites (40 mensagens, 8.000 caracteres cada, 20.000 de conhecimento extra), mesma mensagem na v1, e `role` que o cliente não pode mandar (`system`, `tool`) agora é recusado no schema, com o campo apontado |
 
 `camposDeTextos` faz a ponte dos validadores que não usam zod: quebra
 `"payload.cliente: obrigatorio e ausente"` em campo e mensagem.
