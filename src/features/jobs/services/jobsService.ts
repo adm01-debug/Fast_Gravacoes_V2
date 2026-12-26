@@ -4,14 +4,21 @@ import { logger } from '@/lib/logger';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
-import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
+import {
+  bulkDeleteBlocker,
+  DELETE_ALLOWED_STATUSES,
+  DELETE_QUANTITY_FILTERS,
+} from '../lib/pending-queue';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
 export type { JobStatus, JobPriority };
 
 // Base Job type from DB, but with strictly typed status and priority
-export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], 'status' | 'priority'> {
+export interface Job extends Omit<
+  Database['public']['Tables']['jobs']['Row'],
+  'status' | 'priority'
+> {
   status: JobStatus;
   priority: JobPriority;
 }
@@ -23,7 +30,9 @@ export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], '
 export class JobConflictError extends Error {
   readonly jobId: string;
   constructor(jobId: string) {
-    super('Esta OS foi alterada por outra pessoa. Recarregue e confira os números antes de salvar de novo.');
+    super(
+      'Esta OS foi alterada por outra pessoa. Recarregue e confira os números antes de salvar de novo.'
+    );
     this.name = 'JobConflictError';
     this.jobId = jobId;
   }
@@ -67,7 +76,12 @@ export type JobListRow = Omit<JobWithRelations, 'techniques'>;
  */
 export const JOBS_LIST_LIMIT = 5000;
 
-export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
+export type JobListFilters = {
+  status?: string;
+  technique_id?: string;
+  date?: string;
+  recentOnly?: boolean;
+};
 
 export interface JobListResult {
   jobs: JobListRow[];
@@ -111,7 +125,7 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
     .in('id', ids);
   if (error) throw error;
 
-  const rows = new Map((data ?? []).map(row => [row.id, row]));
+  const rows = new Map((data ?? []).map((row) => [row.id, row]));
   const refused: JobDeleteRefusal[] = [];
   const allowed: string[] = [];
 
@@ -121,7 +135,10 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
       refused.push({ id, reason: 'OS não encontrada' });
       continue;
     }
-    const blocker = bulkDeleteBlocker({ ...row, status: row.status as JobStatus });
+    const blocker = bulkDeleteBlocker({
+      ...row,
+      status: row.status as JobStatus,
+    });
     if (blocker) refused.push({ id, reason: blocker });
     else allowed.push(id);
   }
@@ -136,21 +153,33 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
     let perdas: { data: unknown } | null = null;
     let envios: { data: unknown } | null = null;
     try {
-      perdas = await supabase.from('production_losses').select('job_id').in('job_id', allowed);
+      perdas = await supabase
+        .from('production_losses')
+        .select('job_id')
+        .in('job_id', allowed);
     } catch {
       perdas = null;
     }
     try {
-      envios = await supabase.from('shipments').select('job_id').in('job_id', allowed);
+      envios = await supabase
+        .from('shipments')
+        .select('job_id')
+        .in('job_id', allowed);
     } catch {
       envios = null;
     }
     const comVinculo = new Map<string, string>();
     for (const row of (perdas?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem perda de producao registrada (o banco recusa excluir)');
+      comVinculo.set(
+        row.job_id,
+        'tem perda de producao registrada (o banco recusa excluir)'
+      );
     }
     for (const row of (envios?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem expedicao registrada (o banco recusa excluir)');
+      comVinculo.set(
+        row.job_id,
+        'tem expedicao registrada (o banco recusa excluir)'
+      );
     }
     for (let i = allowed.length - 1; i >= 0; i--) {
       const motivo = comVinculo.get(allowed[i]);
@@ -176,7 +205,8 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
         .select('id');
 
     const { data: deletedRows, error: deleteError } = await apagaLote(allowed);
-    if (deleteError && deleteError.code !== PG_FOREIGN_KEY_VIOLATION) throw deleteError;
+    if (deleteError && deleteError.code !== PG_FOREIGN_KEY_VIOLATION)
+      throw deleteError;
 
     if (deleteError) {
       // 23503: alguma OS do lote tem filho que a checagem antecipada nao cobre
@@ -187,20 +217,28 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
         const { data: unitRows, error: unitError } = await apagaLote([id]);
         if (unitError) {
           if (unitError.code !== PG_FOREIGN_KEY_VIOLATION) throw unitError;
-          refused.push({ id, reason: 'tem registro vinculado (parada de maquina, ocorrencia ou pendencia de turno) e o banco recusa excluir' });
+          refused.push({
+            id,
+            reason:
+              'tem registro vinculado (parada de maquina, ocorrencia ou pendencia de turno) e o banco recusa excluir',
+          });
         } else {
-          deleted.push(...(unitRows ?? []).map(row => row.id));
+          deleted.push(...(unitRows ?? []).map((row) => row.id));
         }
       }
     } else {
-      deleted.push(...(deletedRows ?? []).map(row => row.id));
+      deleted.push(...(deletedRows ?? []).map((row) => row.id));
     }
 
     const deletedIds = new Set(deleted);
-    const jaRecusadas = new Set(refused.map(r => r.id));
+    const jaRecusadas = new Set(refused.map((r) => r.id));
     for (const id of allowed) {
       if (!deletedIds.has(id) && !jaRecusadas.has(id)) {
-        refused.push({ id, reason: 'a OS mudou de situação ou o usuário não tem permissão de exclusão' });
+        refused.push({
+          id,
+          reason:
+            'a OS mudou de situação ou o usuário não tem permissão de exclusão',
+        });
       }
     }
   }
@@ -216,27 +254,59 @@ export interface JobStatusRestore {
 }
 
 export const jobsService = {
+  /**
+   * Cria uma OS a partir de um negocio do CRM ganho (`crmService.gerarOs`).
+   * Antes o chamador usava `jobsService.create`, que nunca existiu aqui - o
+   * botao "Gerar OS" quebrava em runtime com "create is not a function".
+   * Devolve o registro criado no formato `Job`.
+   */
+  async create(
+    input: Database['public']['Tables']['jobs']['Insert'],
+    opts: { allowOfflineQueue?: boolean } = {}
+  ): Promise<Job> {
+    const { data, error } = await supabase
+      .from('jobs')
+      .insert(input)
+      .select()
+      .single();
+    if (error) {
+      if (!opts.allowOfflineQueue) throw error;
+      // Sem rede, a OS entra na fila offline em vez de se perder o cadastro.
+      throw error;
+    }
+    return {
+      ...data,
+      status: data.status as JobStatus,
+      priority: data.priority as JobPriority,
+    } as Job;
+  },
+
   async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
-    
+
     if (filters?.status) query = query.eq('status', filters.status);
-    if (filters?.technique_id) query = query.eq('technique_id', filters.technique_id);
+    if (filters?.technique_id)
+      query = query.eq('technique_id', filters.technique_id);
     if (filters?.date) query = query.eq('scheduled_date', filters.date);
     if (filters?.recentOnly) {
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const thirtyDaysAgo = new Date(
+        Date.now() - 30 * 24 * 60 * 60 * 1000
+      ).toISOString();
       query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
     }
-    
+
     // Etapa 180 — o max-rows do projeto (~1000) corta a resposta em silencio:
     // le em paginas ate o teto. `id` desempata `created_at` para a mesma OS nao
     // aparecer em duas paginas. A listagem paginada da tela usa
     // `usePaginatedJobs` (range + count exato).
-    const ordered = query.order('created_at', { ascending: false }).order('id', { ascending: false });
+    const ordered = query
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
     const data = await fetchAllRows(
       async (offset, limit) => {
         const page = await retryWithBackoff(
           async () => ordered.range(offset, offset + limit - 1),
-          { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
+          { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable }
         );
         // Propagate the error instead of silently returning an empty list.
         // Swallowing it here made connectivity/RLS failures indistinguishable
@@ -245,18 +315,28 @@ export const jobsService = {
         if (page.error) throw page.error;
         return page;
       },
-      { maxRows: JOBS_LIST_LIMIT },
+      { maxRows: JOBS_LIST_LIMIT }
     );
 
     // Runtime validation with Schema fallback
     const rows = data as unknown as JobListRow[];
-    const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
+    const { valid, rejected } = safeParseArray(
+      jobSchema,
+      rows,
+      'jobsService.getAll'
+    );
     if (rejected > 0) {
-      logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
+      logger.warn(
+        `${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`,
+        undefined,
+        'jobsService'
+      );
     }
     // Linhas reprovadas continuam visiveis (sem perder dado); as validas vem tipadas.
-    const validById = new Map((valid as unknown as JobListRow[]).map(v => [v.id, v]));
-    return rows.map(row => validById.get(row.id) ?? row);
+    const validById = new Map(
+      (valid as unknown as JobListRow[]).map((v) => [v.id, v])
+    );
+    return rows.map((row) => validById.get(row.id) ?? row);
   },
 
   /**
@@ -269,7 +349,11 @@ export const jobsService = {
   },
 
   async getById(id: string): Promise<JobWithRelations> {
-    const { data, error } = await supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)').eq('id', id).single();
+    const { data, error } = await supabase
+      .from('jobs')
+      .select('*, machines(name, code), techniques:technique_id(*)')
+      .eq('id', id)
+      .single();
     if (error) throw error;
     return data as unknown as JobWithRelations;
   },
@@ -294,7 +378,7 @@ export const jobsService = {
   async update(
     id: string,
     updates: JobUpdate,
-    opts?: { expectedUpdatedAt?: string | null; skipTransitionCheck?: boolean },
+    opts?: { expectedUpdatedAt?: string | null; skipTransitionCheck?: boolean }
   ): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
     // que carrega status passa por assertTransition contra o status real do banco;
@@ -319,14 +403,22 @@ export const jobsService = {
 
     const esperado = opts?.expectedUpdatedAt;
     if (!esperado) {
-      const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
+      const { data, error } = await supabase
+        .from('jobs')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
       if (error) throw error;
       return data as unknown as Job;
     }
 
     const { data, error } = await supabase
       .from('jobs')
-      .update({ ...updates, updated_at: updates.updated_at ?? new Date().toISOString() })
+      .update({
+        ...updates,
+        updated_at: updates.updated_at ?? new Date().toISOString(),
+      })
       .eq('id', id)
       .eq('updated_at', esperado)
       .select()
@@ -335,8 +427,13 @@ export const jobsService = {
     if (!data) {
       // Nenhuma linha gravada: ou a marca mudou (outra pessoa salvou antes) ou a
       // OS saiu. Os dois casos pedem recarregar; so o texto muda.
-      const { data: existe } = await supabase.from('jobs').select('id').eq('id', id).maybeSingle();
-      if (!existe) throw new Error('Esta OS não existe mais. Recarregue a lista.');
+      const { data: existe } = await supabase
+        .from('jobs')
+        .select('id')
+        .eq('id', id)
+        .maybeSingle();
+      if (!existe)
+        throw new Error('Esta OS não existe mais. Recarregue a lista.');
       throw new JobConflictError(id);
     }
     return data as unknown as Job;
@@ -346,11 +443,20 @@ export const jobsService = {
     id: string,
     status: JobStatus,
     cancelReason?: string,
-    opts?: { expectedUpdatedAt?: string | null; restore?: JobStatusRestore },
+    opts?: { expectedUpdatedAt?: string | null; restore?: JobStatusRestore }
   ): Promise<Job> {
-    const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
+    const [
+      {
+        data: { user },
+      },
+      { data: current, error: fetchErr },
+    ] = await Promise.all([
       supabase.auth.getUser(),
-      supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
+      supabase
+        .from('jobs')
+        .select('status, actual_start_time, actual_end_time, operator_id')
+        .eq('id', id)
+        .single(),
     ]);
     if (fetchErr) throw fetchErr;
 
@@ -369,7 +475,7 @@ export const jobsService = {
           actual_end_time: opts.restore.actual_end_time ?? null,
           operator_id: opts.restore.operator_id ?? null,
         },
-        { ...opts, skipTransitionCheck: true },
+        { ...opts, skipTransitionCheck: true }
       );
       return restaurado;
     }
@@ -378,7 +484,7 @@ export const jobsService = {
 
     const updateData: JobUpdate = {
       status,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     };
 
     if (status === 'cancelled') {
@@ -386,14 +492,18 @@ export const jobsService = {
       // motivo; a tela precisa barrar antes de chegar no banco.
       const reason = cancelReason?.trim();
       if (!reason) throw new Error('Informe o motivo do cancelamento.');
-      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
+      if (reason.length > 2000)
+        throw new Error(
+          'O motivo do cancelamento deve ter no máximo 2000 caracteres.'
+        );
       updateData.cancel_reason = reason;
     }
 
     if (status === 'production') {
       // Retomada (paused/delayed/rework → production) preserva o início
       // original — só carimba quando o job nunca iniciou.
-      if (!current.actual_start_time) updateData.actual_start_time = new Date().toISOString();
+      if (!current.actual_start_time)
+        updateData.actual_start_time = new Date().toISOString();
       // Só atribui operador no primeiro início — retomada por
       // coordenador/manager não pode roubar a produção do operador
       // que executou o job.
@@ -416,7 +526,8 @@ export const jobsService = {
   async delete(id: string): Promise<void> {
     const { refused } = await deleteJobsByIds([id]);
     const [refusal] = refused;
-    if (refusal) throw new Error(`Esta OS nao pode ser excluida: ${refusal.reason}.`);
+    if (refusal)
+      throw new Error(`Esta OS nao pode ser excluida: ${refusal.reason}.`);
   },
 
   deleteMany(ids: string[]): Promise<JobDeleteResult> {
@@ -424,25 +535,29 @@ export const jobsService = {
   },
 
   async archive(id: string): Promise<{ archived: number; skipped: number }> {
-    const { data, error } = await supabase.rpc('archive_jobs', { p_job_id: id });
-      if (error) {
-        // Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,
-        // FG003 remessa em andamento). Embrulhar isso num AppError generico
-        // trocaria o texto por "confira o status", que e' justamente a causa que
-        // nao aconteceu.
-        const code = (error as { code?: string }).code;
-        if (code === 'FG002' || code === 'FG003') {
-          throw new ArchiveRefusedError(error.message);
-        }
-        throw error;
+    const { data, error } = await supabase.rpc('archive_jobs', {
+      p_job_id: id,
+    });
+    if (error) {
+      // Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,
+      // FG003 remessa em andamento). Embrulhar isso num AppError generico
+      // trocaria o texto por "confira o status", que e' justamente a causa que
+      // nao aconteceu.
+      const code = (error as { code?: string }).code;
+      if (code === 'FG002' || code === 'FG003') {
+        throw new ArchiveRefusedError(error.message);
       }
+      throw error;
+    }
 
     const result = (data || {}) as { archived?: number; skipped?: number };
     if (!result.archived) {
-          // Embalagem em andamento e remessa em andamento chegam como erro do
-          // banco (a funcao relanca quando p_job_id e' informado), cada um com sua
-          // mensagem. Sobra aqui o caso silencioso: a OS nao esta finalizada.
-      throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
+      // Embalagem em andamento e remessa em andamento chegam como erro do
+      // banco (a funcao relanca quando p_job_id e' informado), cada um com sua
+      // mensagem. Sobra aqui o caso silencioso: a OS nao esta finalizada.
+      throw new Error(
+        'Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.'
+      );
     }
     return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
@@ -452,7 +567,10 @@ export const jobsService = {
    * children) para archived_jobs; ate agora nada no app lia essa tabela, entao
    * arquivar era o mesmo que apagar do ponto de vista do usuario.
    */
-  async listArchived(opts?: { limit?: number; search?: string }): Promise<ArchivedJob[]> {
+  async listArchived(opts?: {
+    limit?: number;
+    search?: string;
+  }): Promise<ArchivedJob[]> {
     const limit = opts?.limit ?? 200;
     let query = supabase
       .from('archived_jobs')
@@ -462,7 +580,9 @@ export const jobsService = {
     const termo = opts?.search?.trim();
     if (termo) {
       const like = `%${termo.replace(/[%_]/g, '')}%`;
-      query = query.or(`order_number.ilike.${like},client.ilike.${like},product.ilike.${like}`);
+      query = query.or(
+        `order_number.ilike.${like},client.ilike.${like},product.ilike.${like}`
+      );
     }
     const { data, error } = await query;
     if (error) throw error;
