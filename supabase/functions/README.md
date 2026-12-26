@@ -3,7 +3,11 @@
 39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
 o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
+<<<<<<< HEAD
 `auth-hooks-password-verification` (o hook de senha é chamado pelo servidor de
+=======
+`auth-hooks-password-verification` (o hook de senha e chamado pelo servidor de
+>>>>>>> origin/main
 Auth), `eventos-inbox` e `eventos-despachante` (chamadas pelo barramento
 interno). Cada uma se protege no handler — justificativa no config.toml e na
 linha dela abaixo. Esta tabela documenta a **camada 2** — a
