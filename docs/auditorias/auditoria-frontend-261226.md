@@ -142,11 +142,19 @@ login, com `getBoundingClientRect`:
 | Botão de fechar aviso | **20×20** | sonner | todo aviso |
 | `Switch` | 24×44 | `src/components/ui/switch.tsx:12` (`h-6 w-11`) | **passa** |
 
-São os padrões do shadcn, nunca ajustados. O `Switch` passa; a caixa de seleção e o rádio
-não. Em chão de fábrica, com luva, 16px é alvo que erra.
+Medi também as primitivas isoladas (ver 8e): 5 dos 21 alvos ficam abaixo de 24px — a caixa,
+os dois rádios e os dois links de trilha (`Breadcrumb`, 20px de altura) — e **16 dos 21**
+ficam abaixo de 44px.
 
-**Correção:** `h-5 w-5` no componente base, ou área de toque de 24px com `before:`
-mantendo o desenho de 16px. Um arquivo cada, vale para a aplicação inteira.
+O repositório **já tem essa régua**: `src/components/ui/alvoDeToque.test.ts` trava o tamanho
+`icon` do `Button` em 44×44, com a justificativa escrita no próprio teste ("usado em tablet
+no chão de fábrica, com luva"). Ou seja, o time conhece o problema e resolveu para os ~160
+botões; a caixa de seleção, o rádio e a trilha ficaram de fora da guarda. O `Switch`
+(24×44) passa.
+
+**Correção:** `h-5 w-5` no componente base (ou área de toque de 24px com `before:`
+mantendo o desenho de 16px) e **estender `alvoDeToque.test.ts`** para cobrir `checkbox.tsx`
+e `radio-group.tsx` — a guarda já existe, só não alcança esses dois.
 
 ### 8c. Larguras fixas: alarme falso meu, corrigido
 
@@ -171,13 +179,45 @@ Medição que fecha o assunto, no Chromium: em 320, 390 e 768px, `/auth` tem
 achados são o toaster do item 8, que é `fixed` e não gera rolagem). Quem escreveu essas
 telas cuidou de tela pequena.
 
-O que continua faltando é verificação automática: **nenhum teste de viewport** em
-`src/test/` (nada com `respons`, `mobile` ou `viewport` no nome). O Playwright já está
-instalado e o `test:e2e` já roda — falta o teste que trava a regressão nas telas
-autenticadas, que não consegui medir por exigirem sessão.
+### 8d. Segundo alarme falso meu: testes de responsividade existem
 
-**NÃO VERIFICADO:** as 97 telas atrás de login. Medi `/auth` de verdade; as demais exigem
-sessão no Supabase de produção, que é só leitura para mim.
+Eu também escrevi "nenhum teste de responsividade em `src/test/`". **Errado**: olhei só uma
+pasta. Há 11 arquivos de teste que tratam de tela pequena, ao lado dos componentes —
+`responsive-table.test.tsx` (coluna escondida no celular, cartão no lugar da tabela),
+`src/test/apoioCelular.test.tsx`, `useMediaQuery.test.tsx`,
+`OperatorView.pullToRefresh.test.tsx`, `scroll-area.test.tsx`,
+`ScrollableRegionFocusGuard.test.tsx`, `VisualToasters.test.tsx`.
+
+O que de fato não existe é medição de **geometria**: esses testes rodam em jsdom, que não
+calcula layout, então verificam classe e estrutura, nunca `getBoundingClientRect`. A
+medição em navegador deste relatório é a primeira do repositório.
+
+### 8e. Primitivas medidas no navegador: nenhum conteúdo inalcançável
+
+Montei um harness descartável (rota temporária, já removida — não está em nenhum commit)
+com as primitivas que as 97 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
+`Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Badge`, `Card`, `Alert`,
+`Progress`, `Tabs`, `Breadcrumb` e uma `Table` de 8 colunas. Medido em 320, 390 e 768px:
+
+| Viewport | Fora da viewport, mas com ancestral que rola | **Inalcançável** |
+| --- | --- | --- |
+| 320px | 15 | **0** |
+| 390px | 13 | **0** |
+| 768px | 1 | **0** |
+
+A `Table` de 8 colunas mede 657px e fica 353px fora da tela em 320px — e isso **está
+certo**: `src/components/ui/table.tsx:19` embrulha em `relative w-full overflow-auto` e,
+via `use-overflowing`, acrescenta `tabIndex={0}` quando transborda, então rola também pelo
+teclado. Verifiquei cada elemento fora da tela subindo a árvore atrás de um ancestral com
+`overflow-x: auto|scroll` que de fato role; **nenhum** caiu em `overflow: hidden` ou ficou
+sem ancestral rolável.
+
+**Conclusão medida: não há perda de conteúdo em celular.** O que há é o item 8 (aviso
+cortado, que escapa dessa lógica por ser `position: fixed`) e o 8b (alvo de toque).
+
+**NÃO VERIFICADO:** as 97 telas montadas com dados reais. Medi `/auth` e as primitivas de
+que todas são feitas; as telas em si exigem sessão no Supabase de produção, que é só
+leitura para mim, e o host nem está liberado na rede deste contêiner.
 
 ### 9. Estado de erro tratado em 14 das 97 páginas
 
