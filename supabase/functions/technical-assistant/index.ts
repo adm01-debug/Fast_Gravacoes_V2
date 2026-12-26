@@ -488,6 +488,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return auth.response;
     }
 
+<<<<<<< HEAD
     // A.11.47: a tela pergunta se há provedor de IA, sem chamada paga e antes
     // do teto (não consome pergunta). Sempre 200: um 5xx abriria o disjuntor
     // do cliente e bloquearia as perguntas.
@@ -496,6 +497,25 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return new Response(
         JSON.stringify({ ok: provedorConfigurado, provedor_configurado: provedorConfigurado }),
         { status: 200, headers: { ...cors, "Content-Type": "application/json" } },
+=======
+    // A.11.47/A.11.48: a tela mostrava "Sincronizado com SPC" so porque a rede
+    // do navegador respondia — a funcao podia estar sem provedor de IA e toda
+    // pergunta falhava em silencio. Este endpoint responde o estado real da
+    // funcao sem gastar chamada paga (nao toca o gateway).
+    if (new URL(req.url).searchParams.get("action") === "health") {
+      const provedorConfigurado = Boolean(Deno.env.get("LOVABLE_API_KEY"));
+      return new Response(
+        JSON.stringify({
+          ok: provedorConfigurado,
+          provedor: "lovable-ai",
+          provedor_configurado: provedorConfigurado,
+          checked_at: new Date().toISOString(),
+        }),
+        {
+          status: provedorConfigurado ? 200 : 503,
+          headers: { ...cors, "Content-Type": "application/json" },
+        }
+>>>>>>> origin/main
       );
     }
 
@@ -566,7 +586,16 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+      // A.11.47: 500 com texto tecnico virava "Erro no processamento" na tela.
+      // 503 nomeia a causa para o usuario e para o health check da UI.
+      log.error("provider.not_configured");
+      return new Response(
+        JSON.stringify({
+          error: "O assistente esta sem provedor de IA configurado. Avise o administrador.",
+          codigo: "PROVEDOR_NAO_CONFIGURADO",
+        }),
+        { status: 503, headers: { ...cors, "Content-Type": "application/json" } }
+      );
     }
 
     // Detectar técnica na última mensagem do usuário
