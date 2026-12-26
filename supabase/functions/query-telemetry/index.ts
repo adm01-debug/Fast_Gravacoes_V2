@@ -83,7 +83,6 @@ export async function handler(req: Request): Promise<Response> {
     if (rateLimited) return rateLimited;
   }
 
-<<<<<<< HEAD
   // `validarCorpoDeTelemetria` continua sem zod (o mesmo arquivo entra no bundle
   // do navegador), mas a RESPOSTA agora e a do formato unico: v1 por padrao
   // (400 + `{error}`, que e o que o instrumentador ja recebia) e v2 por
@@ -104,21 +103,12 @@ export async function handler(req: Request): Promise<Response> {
     }
   }
 
-  const validacao = validarCorpoDeTelemetria(body);
-  if (!validacao.ok || !validacao.valor) {
-    const mensagem = validacao.erro ?? "corpo invalido";
-    return respostaDeContratoInvalido({
-      campos: [campoInvalido(validacao.campo ?? "body", "invalid", mensagem)],
-      ctx: ctxContrato,
-      mensagemLegada: mensagem,
-=======
-  const body = await req.json().catch(() => null);
   const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
   if (decisao.status === 400) {
-    return new Response(JSON.stringify({ error: decisao.erro }), {
-      status: 400,
-      headers: { ...cors, "Content-Type": "application/json" },
->>>>>>> origin/main
+    return respostaDeContratoInvalido({
+      campos: [campoInvalido("body", "invalid", decisao.erro)],
+      ctx: ctxContrato,
+      mensagemLegada: decisao.erro,
     });
   }
 

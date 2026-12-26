@@ -4,14 +4,18 @@ import path from 'node:path';
 import { STATUS_OPTIONS } from './reportBuilder';
 
 const RAIZ = process.cwd();
-const MIGRATION_STATUS_JOBS = 'supabase/migrations/20260723125433_314d8f93-3261-4e54-88c8-c5111249a8dd.sql';
+const MIGRATION_STATUS_JOBS = 'supabase/migrations/20261223170000_prazo_despacho_e_esperas_validar_transicao_de_os_no_banco.sql';
 
 function statusAceitos(): string[] {
   const sql = readFileSync(path.join(RAIZ, MIGRATION_STATUS_JOBS), 'utf8');
-  const check = sql.match(/CHECK \(status IN \(([^)]+)\)\)/);
+  const check = sql.match(/CHECK \(status IN \(([\s\S]+?)\)\)/);
   expect(check).not.toBeNull();
 
-  return (check?.[1] ?? '').split(',').map((valor) => valor.trim().replace(/'/g, ''));
+  return (check?.[1] ?? '')
+    .replace(/--[^\n]*/g, '')
+    .split(',')
+    .map((valor) => valor.trim().replace(/'/g, ''))
+    .filter(Boolean);
 }
 
 describe('filtro de status dos relatórios', () => {
