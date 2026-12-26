@@ -120,6 +120,9 @@ export async function handler(req: Request): Promise<Response> {
     return new Response(JSON.stringify({ error: "Falha ao registrar telemetria" }), {
       status: 500,
       headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
+
 
   return new Response(JSON.stringify({ registered: true, severity: registro.severity }), {
     status: 202,
