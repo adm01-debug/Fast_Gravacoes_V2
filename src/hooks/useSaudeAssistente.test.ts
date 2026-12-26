@@ -55,6 +55,19 @@ describe('useSaudeAssistente', () => {
     unmount();
   });
 
+  it('nao consulta sem rede e refaz a consulta quando ela volta', async () => {
+    const rede = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    responder = resposta(200, { provedor_configurado: true });
+    const { result, unmount } = renderHook(() => useSaudeAssistente());
+    expect(chamadas).toHaveLength(0);
+    rede.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(result.current.saude).toBe('operacional'));
+    unmount();
+  });
+
   it('nao consulta com a aba escondida', async () => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     responder = resposta(200, { provedor_configurado: true });

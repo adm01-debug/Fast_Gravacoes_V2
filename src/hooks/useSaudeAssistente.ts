@@ -18,7 +18,8 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
   const semHealth = useRef(false);
 
   const verificar = useCallback(async () => {
-    if (semHealth.current || document.visibilityState === 'hidden') return;
+    const semConsulta = document.visibilityState === 'hidden' || !navigator.onLine;
+    if (semHealth.current || semConsulta) return;
     try {
       const resp = await edgeFunctionFetch('technical-assistant?action=health');
       const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
@@ -44,10 +45,12 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     rodar();
     const id = setInterval(rodar, intervaloMs);
     document.addEventListener('visibilitychange', rodar);
+    window.addEventListener('online', rodar);
     return () => {
       vivo = false;
       clearInterval(id);
       document.removeEventListener('visibilitychange', rodar);
+      window.removeEventListener('online', rodar);
     };
   }, [verificar, intervaloMs]);
 
