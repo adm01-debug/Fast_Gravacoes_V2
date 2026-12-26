@@ -6,7 +6,7 @@
 // `commands` novo a cada render, o hook recria o reconhecimento e chama stop()
 // logo apos start(). Os testes do botao entregam o resultado na instancia atual.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, renderHook, screen, fireEvent } from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useVoiceCommands, VoiceButton } from './VoiceCommands';
