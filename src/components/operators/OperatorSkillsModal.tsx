@@ -90,6 +90,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                 disabled={!canManageSkills || !selectedTechnique || isUpserting}
                 size="sm"
                 className="w-full h-9"
+                  aria-label={isUpserting ? 'Adicionando' : undefined}
               >
                 {isUpserting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
               </Button>
