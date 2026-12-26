@@ -108,7 +108,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                   ))}
                 </Pie>
                 <RechartsTooltip
-                  formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
+                  formatter={(value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(asNumber(value))}
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
               </RechartsPieChart>

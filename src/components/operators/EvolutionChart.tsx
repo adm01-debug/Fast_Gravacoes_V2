@@ -148,12 +148,12 @@ export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedO
               <YAxis domain={[0, 100]} className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
               <RechartsTooltip
                 contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                formatter={(value: string | number | (string | number)[], name: string) => {
+                formatter={(value, name) => {
                   if (value === null || value === undefined) return ['-', ''];
-                  if (name === 'efficiency') return [`${value}%`, 'Eficiência'];
-                  if (name === 'trend') return [`${value}%`, 'Tendência'];
-                  if (name === 'forecast') return [`${value}%`, 'Previsão'];
-                  return [value, name];
+                  if (name === 'efficiency') return [`${asNumber(value)}%`, 'Eficiência'];
+                  if (name === 'trend') return [`${asNumber(value)}%`, 'Tendência'];
+                  if (name === 'forecast') return [`${asNumber(value)}%`, 'Previsão'];
+                  return [`${value}`, name];
                 }}
                 labelFormatter={(label, payload) => {
                   const point = payload?.[0]?.payload;
