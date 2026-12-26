@@ -1,10 +1,10 @@
 # Edge Functions — inventário de autenticação
 
 <<<<<<< HEAD
-40 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
-=======
 39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
->>>>>>> origin/main
+=======
+40 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+>>>>>>> origin/claude/feat-contrato-erro-422-261225-2321
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
 o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
 `auth-hooks-password-verification` (o hook de senha e chamado pelo servidor de
