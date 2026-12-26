@@ -16,6 +16,14 @@
 -- enfileirador; o segredo continua fora do comando, lido de
 -- app_private.runtime_config no momento da execucao.
 --
+-- GUARDA (26/12/2026): `enfileirar_cron` entrou na 20261205141000 depois de ela ja estar
+-- aplicada, entao um banco que ja a tinha (producao) nao tem a funcao. Sem esta guarda as 16
+-- rotinas passariam a chamar uma funcao inexistente e parariam todas, em silencio. Regras:
+--   * sem a funcao, nada e convertido;
+--   * so converte rotina de corpo vazio e sem outro parametro: o enfileirador nao recebe
+--     corpo nem tempo limite, e os relatorios (diario, semanal, mensal) e o calculo de
+--     ranking (120 s) perderiam os deles.
+--
 -- Nenhum dado e apagado: so `cron.alter_job(command := ...)`. Rotinas que nao
 -- chamam edge function ficam intactas.
 
@@ -27,10 +35,16 @@ DECLARE
   v_novo  text;
   v_total integer := 0;
 BEGIN
+  IF to_regprocedure('app_private.enfileirar_cron(text,jsonb)') IS NULL THEN
+    RAISE NOTICE 'AT.50: app_private.enfileirar_cron nao existe neste banco; nenhuma rotina alterada';
+    RETURN;
+  END IF;
+
   FOR v_job IN
     SELECT jobid, command
       FROM cron.job
      WHERE command LIKE '%net.http_post%'
+       AND command ~ 'body\s*:=\s*''\{\}''::jsonb\s*\)\s*;?\s*$'
   LOOP
     -- Reconstroi o comando trocando so a chamada do pg_net: mesma URL, mesmos
     -- cabecalhos, corpo rotulado pelo enfileirador (que acrescenta o nome da
