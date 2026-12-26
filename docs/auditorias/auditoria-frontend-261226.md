@@ -165,7 +165,7 @@ contava `max-w-`, `min-w-` e classes com prefixo responsivo como se fossem largu
 Das 33 ocorrências de 360px para cima, conferidas uma a uma:
 
 - as de `min-w-` estão todas dentro de contêiner com rolagem — `CalendarTimeline.tsx:347`
-  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea`), `OEEMachineTable.tsx:193`
+  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea` — **e isto estava errado, ver 8j**), `OEEMachineTable.tsx:193`
   (`overflow-auto` + `role="region"` + `sm:min-w-full`), `RecentJobsTable.tsx:142`
   (`overflow-x-auto`), `FactoryHeatmap.tsx:91` (`overflow-auto` e `tabIndex` quando
   transborda, para rolar pelo teclado);
@@ -328,6 +328,69 @@ Para medir de verdade com dados seria preciso um banco de teste com os esquemas 
 Supabase de produção (`uoujzvpecohinketylud`) é só leitura para mim e o host nem está
 liberado na rede deste contêiner — então a medição com dados fica **em aberto**, e o que o
 relatório afirma sobre as telas vale para o esqueleto e o estado de erro, como diz o 8g.
+
+### 8j. CRÍTICO — `ScrollArea` nunca rola na horizontal, e ainda anula o scroll da `Table`
+
+**Correção de uma afirmação minha.** No 8c eu disse que `WeeklyCalendar.tsx:487` estava
+resolvido "porque está dentro de `ScrollArea`". **Não está.** Rastreei os ancestrais do
+elemento "quinta" no navegador:
+
+| Ancestral | `overflow-x` | `scrollWidth` | `clientWidth` |
+| --- | --- | --- | --- |
+| `div.min-w-[1000px]` | visible | 1000 | 1000 |
+| **viewport do Radix** (`h-full w-full rounded-[inherit]`) | **hidden** | **1000** | **49** |
+
+`src/components/ui/scroll-area.tsx:24` renderiza `<ScrollBar />` sem argumento, e o padrão do
+componente é `orientation = "vertical"` (linha 34). O Radix só habilita o eixo que tem barra:
+sem a horizontal, o viewport fica em `overflow-x: hidden`. São **62 `<ScrollArea>` no
+projeto e nenhuma com `orientation="horizontal"`**.
+
+**O agravante:** o viewport do Radix põe o filho em `display: table`, então o filho cresce até
+a largura do conteúdo. Com isso o embrulho `overflow-auto` que a própria `Table` traz
+(`table.tsx:19`) nunca enxerga transbordo e **nunca rola** — a `ScrollArea` desliga a proteção
+que a `Table` tinha sozinha.
+
+Dois casos medidos em 320px, com dados fiéis ao esquema:
+
+| Tela | Perdido | Onde |
+| --- | --- | --- |
+| `WeeklyCalendar` | colunas **quarta** (196px), **quinta** (325px) e o resto da semana | `WeeklyCalendar.tsx:486` |
+| `MasterAPIPage` | colunas **"Último uso"** (107px) e **"Ação"** (215px) da tabela de chaves do ERP | `ErpApiKeysPanel.tsx:147` |
+
+A coluna "Ação" é onde fica o botão de revogar chave: no celular, **a ação não existe**.
+
+**Correção — `scroll-area.tsx`, vale para as 62:** renderizar também
+`<ScrollBar orientation="horizontal" />` (o Radix só desenha a barra do eixo que transborda),
+ou passar a orientação por propriedade e ligá-la onde o conteúdo é largo. O `use-overflowing`
+que já está no arquivo (linha 13) resolve o teclado junto.
+
+### 8k. Medição com dados fiéis ao esquema: 27 de 53 telas perdem conteúdo
+
+Refiz a medição com fixtures geradas a partir do **esquema real**: baixei
+`docs/contexto/supabase/tables/public/*.md` da branch `contexto` (144 tabelas, 1.478 colunas) e
+`types-enums.md`, e sintetizei cada linha pelo tipo Postgres de cada coluna, com as relações
+embutidas que o `select=` pede. Isso resolveu o fracasso do 8i: de **4 telas** montadas, passou
+a **53 de 56**, 13 com dado visível.
+
+**27 das 53 têm pelo menos um elemento-folha totalmente invisível em 320px.** As de conteúdo
+nomeável, que é o que importa:
+
+| Tela | Perdido |
+| --- | --- |
+| `MasterAPIPage` | colunas "Último uso" e "Ação" (8j) |
+| `WeeklyCalendar` | metade da semana (8j) |
+| `BIDashboard` | coluna "Custo Est.", "PERDAS", "99.0% OK" |
+| `OperatorsPage` | aba "Ranking Global" (8f) |
+| `OperatorHistoryPage` | horário e técnica de cada registro do histórico |
+| `GamificationPage` | botão de período "Mês" |
+| `ShiftHandoverPage`, `LogisticsPage`, `AuditTrailPage`, `AdminTelemetriaPage` | abas (8f) |
+
+O restante são ícones (`path`, `circle`, `rect` de SVG) fora da borda — cosmético.
+
+**Ressalvas:** as fixtures acertam colunas e tipos, não o conteúdo de negócio (toda linha vem
+com os mesmos valores), então contagem, ordenação e variedade de texto não foram exercitadas;
+3 das 56 não montaram, por exigirem parâmetro de rota; papel fixo em `admin`. O que está
+medido é **largura e alcance**, e para isso a largura do texto sintético é representativa.
 
 ### 9. Estado de erro tratado em 14 das 97 páginas
 
