@@ -153,8 +153,15 @@ test.describe('Offline Syncing and Persistence', () => {
     await expect(page).toHaveTitle(/^Offline/);
 
     // De volta à rede, o app recarrega, lê a fila persistida e a esvazia.
+    // Contagem zero sozinha não prova nada (uma fila perdida também dá zero):
+    // a ação enfileirada antes da recarga tem de chegar ao servidor.
+    const reenvio = page.waitForRequest(
+      (req) => req.method() === 'PATCH' && req.url().includes('id=eq.e2e-offline-reload'),
+      { timeout: 30_000 },
+    );
     await context.setOffline(false);
     await page.reload();
+    await reenvio;
     await esperarGanchos();
     await expect.poll(pendentes, { timeout: 15_000 }).toBe(0);
   });
