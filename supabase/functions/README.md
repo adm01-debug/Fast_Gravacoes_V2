@@ -151,6 +151,21 @@ faltava: `tpm-notifications` transformava JSON ilegível em `{}` e rodava a fila
 inteira como se fosse o cron, e `recipient_ids` fora de array no
 `tpm-notification-test` quebrava o `.filter` e virava 500 em vez de 400.
 
+**O padrão do projeto é a v2.** `VERSAO_DE_CONTRATO_PADRAO` é `2`
+(`_shared/contractError.ts`): quem não escolhe versão recebe `422` com
+`code`/`message`/`fields`. A v1 (`400` + `{error, details}`) continua atendida para quem
+mandar `x-contract-version: 1` (ou `?contract_version=1`), e as respostas dela saem com
+`Deprecation: true` e, se `CONTRACT_V1_SUNSET` estiver configurado, com `Sunset` — é a
+compatibilidade retroativa enquanto ela é descontinuada.
+
+Uma exceção, declarada: o **`erp-api`** mantém a v1 quando o pedido não escolhe versão
+(`respostaDeContratoErp`, em `_shared/contracts.ts`), porque quem o chama é o ERP do
+cliente e o contrato dele está travado em `src/test/erpApiContracts.test.ts`. Com
+`x-contract-version: 2` ele devolve o `422` como todo o resto.
+
+Corpo que nem é JSON **não** é falha de validação de campo: continua `400` nas duas
+versões, com `code: "INVALID_JSON"` na v2.
+
 Terceira rodada — os que ainda respondiam falha de validação em formato próprio.
 Depois dela **toda** falha de validação do projeto sai no mesmo formato na v2
 (`422` + `code`/`message`/`fields`):
@@ -163,6 +178,7 @@ Depois dela **toda** falha de validação do projeto sai no mesmo formato na v2
 | `external-db-bridge` | idem via `validateBridgeRequest`, que agora devolve `campo`; de quebra, corpo ilegível não vira mais 500 (`req.json()` estava sem `catch`) |
 | `eventos-inbox` / kit `promo-tarefas` | o `422` já existia com `{erro, detalhes}`; ganhou `codigo`, `mensagem` e `campos` **sem remover** nada — quem consome essa malha são outros sistemas (Champions, Gifts, Design, Estoki) |
 | `erp-api` | ganhou o versionamento: a v1 (padrão) é byte a byte a de antes, porque quem chama é o ERP do cliente; `x-contract-version: 2` devolve o `422` do formato único |
+| `create-operator` / `update-operator` | respondiam `{error: <1ª mensagem do zod>}` em `400`; passaram ao formato único, com todos os campos nomeados em vez de só o primeiro |
 
 `camposDeTextos` faz a ponte dos validadores que não usam zod: quebra
 `"payload.cliente: obrigatorio e ausente"` em campo e mensagem.

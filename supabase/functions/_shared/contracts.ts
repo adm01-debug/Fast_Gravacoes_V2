@@ -120,9 +120,9 @@ export const ERPListResponseSchema = z.object({
 /**
  * Resposta de contrato inválido do `erp-api`, nas duas versões.
  *
- * A v1 (padrão) é byte a byte a de antes — `400` com `{error, message,
- * details}`, porque quem chama é o ERP do cliente e não dá para mudar o que ele
- * já lê. A v2, pedida em `x-contract-version: 2` (ou `?contract_version=2`),
+ * A v1 (padrão AQUI, ao contrário do resto do projeto) é byte a byte a de
+ * antes — `400` com `{error, message, details}`, porque quem chama é o ERP do
+ * cliente e não dá para mudar o que ele já lê. A v2, pedida em `x-contract-version: 2` (ou `?contract_version=2`),
  * devolve o formato único: `422` com `{ok:false, error:{code,message,fields}}`.
  *
  * Devolve `null` quando a versão pedida não existe — aí o chamador responde
@@ -141,7 +141,11 @@ export function respostaDeContratoErp(opts: {
 }): { versaoInvalida: string } | { resposta: Response } | { versao1: true } {
   const resolucao = resolverVersaoDeContrato(opts.req);
   if (resolucao.versao === null) return { versaoInvalida: resolucao.valorRecebido };
-  if (resolucao.versao === 1) return { versao1: true };
+  // `!pedida` entra aqui de propósito: o padrão do projeto passou a ser a v2
+  // (422), mas o `erp-api` é chamado pelo ERP do cliente, que não dá para
+  // mudar de um lado só. Aqui quem não escolhe versão continua na v1; a v2 sai
+  // para quem pedir `x-contract-version: 2`.
+  if (!resolucao.pedida || resolucao.versao === 1) return { versao1: true };
   return {
     resposta: respostaDeContratoInvalido({
       campos: camposDeZod(opts.issues, opts.corpo),
