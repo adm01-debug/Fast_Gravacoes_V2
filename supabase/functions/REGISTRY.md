@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-38 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+40 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -40,6 +40,7 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | `cspReportSchema` (strip); recusa em 422 no formato único |
+| delete-user-account | frontend (`UserManagement.tsx`, botão "Anonimizar" com confirmação digitada `ANONIMIZAR`) | `src/` | auth própria: `authenticate` + `requireRole(['admin'])` + aal2 + alvo ≠ chamador (`decidirEliminacao`); recusa em `{ ok:false, erro, codigo }` com 403/429 |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts`; recusa versionada (v1 = a de sempre, v2 = 422 do formato único) |
 | excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | `excelExportSchema` (allowlist de tabela + regex de `columns`) |
