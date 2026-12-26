@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
+import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
 // WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos
@@ -369,3 +370,32 @@ Deno.test({
     assertEquals((await resp.json()).meta.contractVersion, 2);
   },
 });
+// A.22b.74: contrato HTTP da function no harness generico.
+runContractSuite("webhook-handler", handler, [
+  {
+    nome: "POST com JSON invalido devolve 400",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
+    },
+  },
+  {
+    nome: "POST sem assinatura devolve 401",
+    montar: () =>
+      requestJson("POST", {
+        source: "bitrix24",
+        event: "ONCRMDEALADD",
+        data: { id: "123", title: "New Deal" },
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+    },
+  },
+]);
