@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { useProductionLosses } from '@/features/production';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,36 +27,38 @@ const LOSS_BADGE: Record<LossType, string> = {
   quality: 'border-destructive text-destructive',
 };
 
+const lossSchema = z.object({
+  quantity: z.string().refine((v) => Number.parseInt(v, 10) >= 1, 'Informe uma quantidade maior que zero.'),
+  loss_type: z.enum(['availability', 'performance', 'quality']),
+  notes: z.string(),
+});
+
+type LossValues = z.infer<typeof lossSchema>;
+
 interface JobLossesTabProps {
   jobId: string;
 }
 
 export function JobLossesTab({ jobId }: JobLossesTabProps) {
   const { losses, isLoading, recordLossAsync, isRecording } = useProductionLosses(jobId);
-  const [quantity, setQuantity] = useState('1');
-  const [lossType, setLossType] = useState<LossType>('performance');
-  const [notes, setNotes] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
+  const form = useForm<LossValues>({
+    resolver: zodResolver(lossSchema),
+    defaultValues: { quantity: '1', loss_type: 'performance', notes: '' },
+  });
+  const valores = useWatch({ control: form.control }) as LossValues;
+  const formError = form.formState.errors.quantity?.message;
 
   const total = (losses ?? []).reduce((acc, loss) => acc + (loss.quantity ?? 0), 0);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const parsed = Number.parseInt(quantity, 10);
-    if (!Number.isFinite(parsed) || parsed < 1) {
-      setFormError('Informe uma quantidade maior que zero.');
-      return;
-    }
-    setFormError(null);
+  const registrar = async ({ quantity, loss_type, notes }: LossValues) => {
     try {
       await recordLossAsync({
         job_id: jobId,
-        quantity: parsed,
-        loss_type: lossType,
+        quantity: Number.parseInt(quantity, 10),
+        loss_type,
         notes: notes.trim() ? notes.trim() : undefined,
       });
-      setQuantity('1');
-      setNotes('');
+      form.reset({ quantity: '1', loss_type, notes: '' });
     } catch {
       // O toast de erro e disparado pelo hook; o formulario permanece preenchido.
     }
@@ -68,7 +72,7 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
         </h4>
         <Card className="border-border/50 bg-secondary/10 shadow-none">
           <CardContent className="p-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={form.handleSubmit(registrar)} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="loss-quantity" className="text-xs">Peças perdidas</Label>
@@ -78,15 +82,15 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
                     min={1}
                     step={1}
                     inputMode="numeric"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
+                    value={valores.quantity}
+                    onChange={(e) => form.setValue('quantity', e.target.value)}
                     className="bg-background"
                     required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="loss-type" className="text-xs">Tipo de perda</Label>
-                  <Select value={lossType} onValueChange={(value) => setLossType(value as LossType)}>
+                  <Select value={valores.loss_type} onValueChange={(value) => form.setValue('loss_type', value as LossType)}>
                     <SelectTrigger id="loss-type" className="bg-background">
                       <SelectValue placeholder="Selecione o tipo" />
                     </SelectTrigger>
@@ -104,8 +108,8 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
                 <Label htmlFor="loss-notes" className="text-xs">Observações</Label>
                 <Textarea
                   id="loss-notes"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  value={valores.notes}
+                  onChange={(e) => form.setValue('notes', e.target.value)}
                   placeholder="Causa da perda, máquina, operador..."
                   className="bg-background min-h-[70px]"
                 />
