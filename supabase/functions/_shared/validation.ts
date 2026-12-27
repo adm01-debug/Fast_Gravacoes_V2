@@ -229,6 +229,18 @@ export type AdminResetMfaPayload = z.infer<typeof adminResetMfaSchema>;
  */
 export const autoPromoteJobsSchema = z.object({
   techniqueId: z.string().trim().min(1, 'techniqueId invalido').max(120).optional(),
+  /**
+   * AT.50: `app_private.enfileirar_cron` carimba o nome da funcao no CORPO do
+   * pedido (`body := jsonb_build_object('_cron_funcao', ...)`, ver
+   * 20261205141000_r8_cron_http_failure.sql:39-40), e a migration
+   * 20261219220000_at50 converte toda rotina com `net.http_post` para ela.
+   * Este e o unico schema `.strict()` do arquivo, entao era o unico endpoint
+   * que recusava o carimbo: sem declarar o campo, a rotina de fallback passa a
+   * receber 400 a cada 5 minutos e a fila de trabalhos para de rebalancear.
+   * Declarado aqui em vez de afrouxar o `.strict()`, que segue recusando
+   * qualquer outra chave (ex.: `technique_id`, nome errado).
+   */
+  _cron_funcao: z.string().trim().max(120).optional(),
 }).strict();
 
 export type AutoPromoteJobsPayload = z.infer<typeof autoPromoteJobsSchema>;
