@@ -20,6 +20,10 @@ describe('G18 — despacho de push pendente', () => {
   it('o banco chama a edge em mode=dispatch_pending com o segredo das rotinas', () => {
     expect(sqlAtual).toMatch(/\/send-push-notification\?mode=dispatch_pending/);
     expect(sqlAtual).toMatch(/'x-cron-secret', v_cron_secret/);
+    // Pelo enfileirador, e com a função no comando da rotina: é assim que o monitor vê a recusa.
+    expect(sqlAtual).toMatch(/PERFORM app_private\.enfileirar_cron\(/);
+    expect(sqlAtual).not.toMatch(/PERFORM net\.http_post/);
+    expect(sqlAtual).toMatch(/dispatch_pending_push\(\) \/\* \/functions\/v1\/send-push-notification \*\//);
     expect(sqlAtual).toMatch(/'Authorization', 'Bearer ' \|\| v_service_key/);
   });
 

@@ -255,7 +255,7 @@ async function despacharPendentes(
     .update({ status: "sending", sent_at: new Date().toISOString() })
     .in("id", candidatas.map((c: { id: string }) => c.id))
     .eq("status", "pending")
-    .select("id, user_id, title, body, icon, data");
+    .select("id, user_id, title, body, icon, data, mexido_pelo_app");
   if (claimError) throw claimError;
 
   const userIds = [...new Set((linhas ?? []).map((l: { user_id: string }) => l.user_id))];
@@ -305,6 +305,7 @@ async function despacharPendentes(
 
   for (const n of (linhas ?? []) as Array<{
     id: string; user_id: string; title: string; body: string; icon: string | null; data: unknown;
+    mexido_pelo_app: boolean;
   }>) {
     const textoAviso = textoDoAviso(n.title, n.body);
     const email = contatoPorUsuario.get(n.user_id);
@@ -325,9 +326,11 @@ async function despacharPendentes(
     // Grupo de trabalho: só quando o aviso marca `data.zapp_group` com o JID
     // (<digitos>@g.us). Uma mensagem por grupo e por execução, para o mesmo
     // assunto repetido em várias linhas não virar rajada no grupo.
+    // Aviso escrito ou alterado por usuario do app nunca vai para grupo, nem para o fixo: o
+    // texto dele sairia em nome do sistema. Quem marca `mexido_pelo_app` e o banco.
     const dados = (n.data ?? {}) as Record<string, unknown>;
     const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
-    const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
+    const gruposDoAviso = n.mexido_pelo_app !== false ? [] : grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
     for (const grupo of gruposDoAviso) {
       if (zappGrupos.has(grupo.chave)) continue;
       zappGrupos.add(grupo.chave);

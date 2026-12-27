@@ -10,14 +10,22 @@
 --   2. aviso que nao saiu em 6 horas vence ('expired') e nao vai mais para o celular. Seis horas e o
 --      intervalo em que o monitor repete o aviso se o problema continuar;
 --   3. a fila parada ate agora vence de uma vez, sem envio. Nada e apagado: os avisos continuam na
---      Central do app, com a data original, e quem ja leu continua com "lido".
+--      Central do app, com a data original, e quem ja leu continua com "lido";
+--   4. a chamada passa pelo enfileirador da 20261231215000, e o comando da rotina diz qual funcao
+--      ela chama: se o envio voltar a ser recusado, o monitor avisa, em vez de os avisos vencerem
+--      calados;
+--   5. `mexido_pelo_app`: o banco marca toda linha criada ou alterada por usuario do app, e a edge
+--      so manda para grupo do WhatsApp aviso que veio do sistema. Sem isso, um operador escreveria
+--      um aviso para si apontando um grupo, e o texto dele sairia para o grupo.
 --
 -- ORDEM: vale com a edge desta mesma entrega. Se a edge antiga ainda estiver no ar, segue o 401 de
 -- hoje, sem envio nenhum.
 --
 -- VOLTA:
---   1. reaplicar o CREATE FUNCTION da 20261209164000;
---   2. UPDATE public.push_notifications SET status = 'pending', error_message = NULL
+--   1. reaplicar o CREATE FUNCTION da 20261209164000; a coluna e o gatilho podem ficar;
+--   2. SELECT cron.alter_job(job_id := jobid, command := 'SELECT public.dispatch_pending_push()')
+--        FROM cron.job WHERE jobname = 'dispatch-pending-push-every-minute';
+--   3. UPDATE public.push_notifications SET status = 'pending', error_message = NULL
 --       WHERE status = 'expired' AND error_message = 'fila parada ate 27/12/2026: nao enviado ao celular';
 
 BEGIN;
@@ -77,7 +85,7 @@ BEGIN
     RETURN;
   END IF;
 
-  PERFORM net.http_post(
+  PERFORM app_private.enfileirar_cron(
     url := v_base_url || '/send-push-notification?mode=dispatch_pending',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
@@ -92,6 +100,48 @@ $$;
 
 REVOKE ALL ON FUNCTION public.dispatch_pending_push() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dispatch_pending_push() TO service_role;
+
+-- O monitor acha a rotina pelo nome da funcao que esta no comando. Aqui a chamada fica dentro da
+-- funcao do banco, entao o nome vai no comentario do comando.
+DO $$
+BEGIN
+  IF to_regclass('cron.job') IS NULL THEN
+    RETURN;   -- banco sem pg_cron (ensaio do zero na CI, banco local)
+  END IF;
+  PERFORM cron.alter_job(
+            job_id := j.jobid,
+            command := 'SELECT public.dispatch_pending_push() /* /functions/v1/send-push-notification */')
+     FROM cron.job j
+    WHERE j.jobname = 'dispatch-pending-push-every-minute';
+END
+$$;
+
+-- Quem escreveu o aviso? O papel da conexao diz: pela API do app e `authenticated` ou `anon`; o
+-- sistema grava como dono do banco ou service_role. O gatilho roda com o papel de quem escreve
+-- (SECURITY INVOKER de proposito) e o usuario nao consegue desmarcar.
+ALTER TABLE public.push_notifications ADD COLUMN IF NOT EXISTS mexido_pelo_app boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.push_notifications.mexido_pelo_app IS
+  'Linha criada ou alterada por usuario do app. Marcada pelo banco; aviso assim nao vai para grupo do WhatsApp.';
+
+CREATE OR REPLACE FUNCTION public.push_notifications_marca_quem_escreveu()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+BEGIN
+  IF current_user IN ('authenticated', 'anon') THEN
+    NEW.mexido_pelo_app := true;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.push_notifications_marca_quem_escreveu() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS push_notifications_marca_quem_escreveu ON public.push_notifications;
+CREATE TRIGGER push_notifications_marca_quem_escreveu
+  BEFORE INSERT OR UPDATE ON public.push_notifications
+  FOR EACH ROW EXECUTE FUNCTION public.push_notifications_marca_quem_escreveu();
 
 UPDATE public.push_notifications
    SET status = 'expired',
