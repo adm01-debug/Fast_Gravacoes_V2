@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { exportShiftReportPDF, type ShiftReportData } from './shiftReportPdf';
+import type { DbJob } from '@/features/jobs';
+import { makeJob, makeMachine, makeTechnique } from '@/test/factories';
 
 const { pdf } = vi.hoisted(() => ({
   pdf: {
@@ -29,27 +31,26 @@ vi.mock('jspdf-autotable', () => ({
   },
 }));
 
-const os = (over: Record<string, unknown>) =>
-  ({
+const os = (over: Partial<DbJob>): DbJob =>
+  makeJob({
     order_number: 'OS-1',
     client: 'ACME',
     product: 'Caneta',
-    technique_id: 't1',
     machine_id: 'm1',
     status: 'finished',
     quantity: 1500,
     produced_quantity: 1200,
     lost_pieces: 60,
     ...over,
-  }) as unknown as ShiftReportData['jobs'][number];
+  });
 
 const dados = (jobs: ShiftReportData['jobs']): ShiftReportData => ({
   shiftName: 'Manhã',
   shiftStart: new Date('2026-03-12T07:00:00'),
   shiftEnd: new Date('2026-03-12T15:00:00'),
   jobs,
-  machines: [{ id: 'm1', code: 'LAS-01' }] as unknown as ShiftReportData['machines'],
-  techniques: [{ id: 't1', short_name: 'Laser' }] as unknown as ShiftReportData['techniques'],
+  machines: [makeMachine({ code: 'LAS-01' })],
+  techniques: [makeTechnique()],
 });
 
 /** Valor impresso imediatamente antes do rótulo de cada caixa de indicador. */
