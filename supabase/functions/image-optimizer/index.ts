@@ -29,6 +29,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
 
+// Limite de taxa deste endpoint. A merge da `main` manteve o uso (linhas ~65-66)
+// e perdeu a declaracao, que vive aqui desde que o rate limit foi adicionado.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
