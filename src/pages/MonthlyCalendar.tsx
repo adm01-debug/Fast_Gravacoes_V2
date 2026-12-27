@@ -44,7 +44,14 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData();
+  const monthStart = startOfMonth(selectedDate);
+  const monthEnd = endOfMonth(selectedDate);
+  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
+  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData({
+    start: format(gridStart, 'yyyy-MM-dd'),
+    end: format(gridEnd, 'yyyy-MM-dd'),
+  });
   const {
     filters,
     updateFilter,
@@ -55,11 +62,6 @@ export default function MonthlyCalendar() {
   } = useCalendarFilters('monthly-calendar-filters-v1');
 
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'monthly' });
-
-  const monthStart = startOfMonth(selectedDate);
-  const monthEnd = endOfMonth(selectedDate);
-  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
-  const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
   const days = useMemo(() => {
     const arr: Date[] = [];
