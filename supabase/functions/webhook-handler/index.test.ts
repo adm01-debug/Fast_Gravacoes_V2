@@ -211,7 +211,7 @@ runContractSuite("webhook-handler", handler, [
     montar: () =>
       new Request("http://localhost:8000", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
         body: "isto nao e json",
       }),
     esperado: 400,
@@ -220,16 +220,30 @@ runContractSuite("webhook-handler", handler, [
     },
   },
   {
-    nome: "POST sem assinatura devolve 401",
+    nome: "POST sem assinatura devolve 401, mesmo com fonte desconhecida ou corpo ilegivel",
     montar: () =>
       requestJson("POST", {
-        source: "bitrix24",
-        event: "ONCRMDEALADD",
-        data: { id: "123", title: "New Deal" },
+        source: "fonte_que_nao_existe",
+        event: "x",
+        data: { id: "123" },
       }),
     esperado: 401,
     verificar: (_resp, corpo) => {
       assertEquals((corpo as { error?: string }).error, "Invalid signature");
+    },
+  },
+  {
+    nome: "assinatura errada devolve 401 sem dizer o que esta errado no aviso",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
+        body: JSON.stringify({ source: "stripe", data: { title: "sem evento e sem id" } }),
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+      assertEquals("details" in (corpo as Record<string, unknown>), false);
     },
   },
 ]);
