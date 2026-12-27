@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -44,9 +45,11 @@ vi.mock('@/features/jobs', () => ({
   }),
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(() => ({ insert: vi.fn(), delete: vi.fn(() => ({ eq: vi.fn() })) })) },
+const { rpc, from } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  from: vi.fn(() => ({ insert: vi.fn(), delete: vi.fn(() => ({ eq: vi.fn() })) })),
 }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from, rpc } }));
 
 import ArchivedJobsPage from './ArchivedJobsPage';
 
@@ -79,6 +82,8 @@ describe('ArchivedJobsPage', () => {
     estado.ativas = [];
     estado.erro = null;
     estado.carregando = false;
+    vi.clearAllMocks();
+    rpc.mockResolvedValue({ data: 'a1', error: null });
   });
 
   it('mostra a OS arquivada com a producao registrada', () => {
@@ -121,6 +126,30 @@ describe('ArchivedJobsPage', () => {
     // O botao "Restaurar" sempre aparece; o atalho de deslize e' o segundo,
     // montado pelo preset e escondido atras do cartao.
     expect(screen.getAllByText('Restaurar')).toHaveLength(2);
+  });
+
+  // AT.47: reinserir em jobs e apagar do arquivo em duas chamadas deixava a OS
+  // nas duas tabelas quando a segunda falhava.
+  it('restaurar passa pela RPC transacional, sem INSERT e DELETE separados', async () => {
+    estado.arquivadas = [UMA_OS];
+    renderizar();
+
+    await userEvent.click(screen.getByRole('button', { name: /restaurar/i }));
+
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('restaurar_job_arquivado', { p_job_id: 'a1' }));
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('erro na restauracao avisa e nao diz que a OS voltou', async () => {
+    const { toast } = await import('sonner');
+    rpc.mockResolvedValue({ data: null, error: { message: 'Seu perfil nao pode restaurar uma OS arquivada.' } });
+    estado.arquivadas = [UMA_OS];
+    renderizar();
+
+    await userEvent.click(screen.getByRole('button', { name: /restaurar/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('nao oferece deslizar quando o numero ja esta em uso por uma OS ativa', () => {
