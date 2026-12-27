@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { QUERY_KEYS } from '@/lib/queryConfig';
+import { QUERY_KEYS, AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { toast } from 'sonner';
 
 /**
@@ -67,6 +67,7 @@ export function useFilaPrimeiraPeca() {
       })[];
     },
     staleTime: 15_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
 

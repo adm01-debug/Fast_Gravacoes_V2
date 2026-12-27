@@ -26,10 +26,11 @@ function Fila() {
           <ScanEye className="h-4 w-4 text-warning" />
           Primeiras peças aguardando sua aprovação ({fila.length})
         </h2>
-        <ul className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+        <ul className="-mx-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto p-2">
           {fila.map((p) => (
             <li key={p.id}>
               <Link
+                replace
                 to={`${jobDeepLinkUrl(ROUTE_PATHS.kanban, p.job_id)}&jobTab=first-piece`}
                 className="flex min-h-11 flex-col justify-center rounded-md border bg-card px-3 py-1 text-xs hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
