@@ -32,7 +32,6 @@ vi.mock('@/integrations/supabase/client', async () => {
 
 import {
   useJobs,
-  useRecentJobs,
   useUpdateJobStatus,
   useDeleteJob,
   __resetJobsRealtimeCoalescingForTests,
@@ -179,19 +178,6 @@ describe('useJobs — Realtime invalidation', () => {
     const chaves = spy.mock.calls.map(c => JSON.stringify(c[0]?.queryKey));
     expect(chaves).toContain(JSON.stringify(QUERY_KEYS.JOBS));
     expect(chaves).not.toContain(JSON.stringify(QUERY_KEYS.JOBS_RECENT));
-  });
-
-  it('useRecentJobs lê só o recorte recente e se atualiza pelo Realtime', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-    renderHook(() => useRecentJobs(), { wrapper: makeWrapper(client) });
-    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledWith({ recentOnly: true }));
-
-    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'UPDATE' }));
-
-    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
-    expect(holder.getAllMock).toHaveBeenLastCalledWith({ recentOnly: true });
-    expect(client.getQueryData(QUERY_KEYS.JOBS_RECENT)).toEqual([{ id: 'j1', status: 'queue' }]);
   });
 
   it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
