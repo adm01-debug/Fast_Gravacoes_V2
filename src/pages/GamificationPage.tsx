@@ -231,7 +231,7 @@ export default function GamificationPage() {
                       <span className={balance < reward.cost_points ? 'text-destructive' : 'text-success'}>
                         {balance < reward.cost_points ? t('gamification.pointsNeeded', { points: (reward.cost_points - balance).toLocaleString() }) : t('gamification.sufficientBalance')}
                       </span>
-                      <span className="text-muted-foreground">{reward.stock ? t('gamification.stock', { stock: reward.stock }) : t('gamification.infiniteStock')}</span>
+                      <span className="text-muted-foreground">{reward.stock < 0 ? t('gamification.infiniteStock') : t('gamification.stock', { stock: reward.stock })}</span>
                     </div>
                   </CardContent>
                 </Card>
