@@ -8,6 +8,18 @@
  */
 import { z } from 'zod';
 
+/** Corpo recusado antes de sair do navegador; `message` é a primeira falha. */
+export class CorpoInvalidoError extends Error {}
+
+/**
+ * Valida o corpo antes do `functions.invoke`. Não devolve o resultado do parse
+ * de propósito: o que segue para a função é o corpo original.
+ */
+export function exigirContrato(schema: z.ZodType, corpo: unknown): void {
+  const resultado = schema.safeParse(corpo);
+  if (!resultado.success) throw new CorpoInvalidoError(resultado.error.issues[0].message);
+}
+
 /** `ml-predictions` */
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(['batch_analyze', 'single_machine']).default('batch_analyze'),
