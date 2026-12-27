@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import type { InventoryItem } from '@/features/inventory/hooks/useInventory';
+import type { InventoryItem } from '@/features/inventory';
 
 interface QRLabelModalProps {
   open: boolean;
@@ -47,7 +47,7 @@ export function QRLabelModal({ open, onOpenChange, item }: QRLabelModalProps) {
         </DialogHeader>
         <div className="flex flex-col items-center justify-center p-8 space-y-4">
           <div ref={printRef} className="p-6 bg-white rounded-xl border-2 border-black flex flex-col items-center">
-            <p className="text-[10px] font-black uppercase tracking-tighter mb-2 text-black">Propriedade: INDÚSTRIA 4.0</p>
+            <p className="text-xs font-black uppercase tracking-tighter mb-2 text-black">Propriedade: INDÚSTRIA 4.0</p>
             <QRCodeSVG
               value={JSON.stringify({ id: item.id, type: 'inventory', name: item.name })}
               size={180}
@@ -56,7 +56,7 @@ export function QRLabelModal({ open, onOpenChange, item }: QRLabelModalProps) {
             />
             <div className="mt-4 text-center">
               <p className="text-lg font-black text-black leading-none uppercase">{item.name}</p>
-              <p className="text-[10px] text-black/60 font-bold mt-1">ID: {item.id.substring(0, 8).toUpperCase()}</p>
+              <p className="text-xs text-black/60 font-bold mt-1">ID: {item.id.substring(0, 8).toUpperCase()}</p>
               <p className="text-[11px] font-black bg-black text-white px-2 py-0.5 rounded mt-2 inline-block">
                 LOC: {item.location || 'N/A'}
               </p>

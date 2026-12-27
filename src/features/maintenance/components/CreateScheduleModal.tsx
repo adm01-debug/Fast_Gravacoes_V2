@@ -1,9 +1,7 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useId } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +12,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MaintenanceType, MaintenanceSchedule } from '@/features/maintenance/hooks/useTPM';
 import { MaintenanceTypesManagerDialog } from './MaintenanceTypesManagerDialog';
 import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
+
+const scheduleFormSchema = z.object({
+  machine_id: z.string().min(1),
+  maintenance_type_id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string(),
+  interval_days: z.number().int().min(1),
+  next_due_at: z.string().min(1),
+  estimated_duration_minutes: z.number().int().min(5),
+});
+
+type ScheduleFormValues = z.infer<typeof scheduleFormSchema>;
+
+const formularioVazio = (machineId?: string): ScheduleFormValues => ({
+  machine_id: machineId || '',
+  maintenance_type_id: '',
+  name: '',
+  description: '',
+  interval_days: 30,
+  next_due_at: formatDateOnly(new Date()),
+  estimated_duration_minutes: 60,
+});
 
 interface CreateScheduleModalProps {
   machines: { id: string; name: string; code: string }[];
@@ -56,26 +76,24 @@ export function CreateScheduleModal({
   const open = propsOpen !== undefined ? propsOpen : internalOpen;
   const setOpen = propsOnOpenChange || setInternalOpen;
 
-  const [formData, setFormData] = useState({
-    machine_id: initialMachineId || '',
-    maintenance_type_id: '',
-    name: '',
-    description: '',
-    interval_days: 30,
-    next_due_at: formatDateOnly(new Date()),
-    estimated_duration_minutes: 60,
+  const form = useForm<ScheduleFormValues>({
+    resolver: zodResolver(scheduleFormSchema),
+    defaultValues: formularioVazio(initialMachineId),
   });
+  const formData = useWatch({ control: form.control }) as ScheduleFormValues;
+  const definir = <K extends keyof ScheduleFormValues>(campo: K, valor: ScheduleFormValues[K]) =>
+    form.setValue<keyof ScheduleFormValues>(campo, valor);
 
   useEffect(() => {
     if (initialMachineId) {
-      setFormData(prev => ({ ...prev, machine_id: initialMachineId }));
+      form.setValue('machine_id', initialMachineId);
     }
-  }, [initialMachineId]);
+  }, [initialMachineId, form]);
 
   // Em modo de edicao os campos vem do agendamento escolhido na lista.
   useEffect(() => {
     if (!schedule) return;
-    setFormData({
+    form.reset({
       machine_id: schedule.machine_id,
       maintenance_type_id: schedule.maintenance_type_id,
       name: schedule.name,
@@ -84,24 +102,14 @@ export function CreateScheduleModal({
       next_due_at: formatDateOnly(new Date(schedule.next_due_at)),
       estimated_duration_minutes: schedule.estimated_duration_minutes,
     });
-  }, [schedule]);
+  }, [schedule, form]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit({
-      ...formData,
-      next_due_at: (() => { const d = parseDateOnly(formData.next_due_at) ?? new Date(); d.setHours(23, 59, 59, 999); return d.toISOString(); })(),
-    });
+  const gravar = (valores: ScheduleFormValues) => {
+    const d = parseDateOnly(valores.next_due_at) ?? new Date();
+    d.setHours(23, 59, 59, 999);
+    onSubmit({ ...valores, next_due_at: d.toISOString() });
     setOpen(false);
-    setFormData({
-      machine_id: initialMachineId || '',
-      maintenance_type_id: '',
-      name: '',
-      description: '',
-      interval_days: 30,
-      next_due_at: formatDateOnly(new Date()),
-      estimated_duration_minutes: 60,
-    });
+    form.reset(formularioVazio(initialMachineId));
   };
 
   return (
@@ -125,12 +133,12 @@ export function CreateScheduleModal({
               : 'Configure os detalhes para o agendamento de uma nova manutenção preventiva.'}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={form.handleSubmit(gravar)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor={`${campoUid}-1`}>Máquina *</Label>
             <Select
               value={formData.machine_id}
-              onValueChange={(v) => setFormData(prev => ({ ...prev, machine_id: v }))}
+              onValueChange={(v) => definir('machine_id', v)}
             >
               <SelectTrigger id={`${campoUid}-1`}>
                 <SelectValue placeholder="Selecione a máquina" />
@@ -154,11 +162,8 @@ export function CreateScheduleModal({
               value={formData.maintenance_type_id}
               onValueChange={(v) => {
                 const type = maintenanceTypes.find(t => t.id === v);
-                setFormData(prev => ({
-                  ...prev,
-                  maintenance_type_id: v,
-                  interval_days: type?.default_interval_days || 30,
-                }));
+                definir('maintenance_type_id', v);
+                definir('interval_days', type?.default_interval_days || 30);
               }}
             >
               <SelectTrigger id={`${campoUid}-2`}>
@@ -184,7 +189,7 @@ export function CreateScheduleModal({
             <Label htmlFor={`${campoUid}-3`}>Nome da Manutenção *</Label>
             <Input id={`${campoUid}-3`}
               value={formData.name}
-              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              onChange={(e) => definir('name', e.target.value)}
               placeholder="Ex: Troca de óleo, Calibração mensal..."
               required
             />
@@ -194,7 +199,7 @@ export function CreateScheduleModal({
             <Label htmlFor={`${campoUid}-4`}>Descrição</Label>
             <Textarea id={`${campoUid}-4`}
               value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) => definir('description', e.target.value)}
               placeholder="Detalhes da manutenção..."
               rows={2}
             />
@@ -206,7 +211,7 @@ export function CreateScheduleModal({
               <Input id={`${campoUid}-5`}
                 type="date"
                 value={formData.next_due_at}
-                onChange={(e) => setFormData(prev => ({ ...prev, next_due_at: e.target.value }))}
+                onChange={(e) => definir('next_due_at', e.target.value)}
                 required
               />
             </div>
@@ -215,7 +220,7 @@ export function CreateScheduleModal({
               <Input id={`${campoUid}-6`}
                 type="number"
                 value={formData.interval_days}
-                onChange={(e) => setFormData(prev => ({ ...prev, interval_days: parseInt(e.target.value, 10) || 30 }))}
+                onChange={(e) => definir('interval_days', parseInt(e.target.value, 10) || 30)}
                 min={1}
               />
             </div>
@@ -226,7 +231,7 @@ export function CreateScheduleModal({
             <Input id={`${campoUid}-7`}
               type="number"
               value={formData.estimated_duration_minutes}
-              onChange={(e) => setFormData(prev => ({ ...prev, estimated_duration_minutes: parseInt(e.target.value, 10) || 60 }))}
+              onChange={(e) => definir('estimated_duration_minutes', parseInt(e.target.value, 10) || 60)}
               min={5}
             />
           </div>

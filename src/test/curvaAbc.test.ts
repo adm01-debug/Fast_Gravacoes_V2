@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calcularCurvaAbc, classificarAbc } from '@/features/inventory/utils/curvaAbc';
-import type { InventoryItem, InventoryMovement } from '@/features/inventory/hooks/useInventory';
+import { calcularCurvaAbc, classificarAbc } from '@/features/inventory';
+import type { InventoryItem, InventoryMovement } from '@/features/inventory';
 
 const AGORA = new Date('2026-12-06T12:00:00Z');
 

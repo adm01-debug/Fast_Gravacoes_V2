@@ -33,7 +33,7 @@ export function useTPMData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('maintenance_types')
-        .select('*')
+        .select('id, name, description, default_interval_days, color, created_at')
         .order('name');
       if (error) throw error;
       return data as MaintenanceType[];
@@ -128,21 +128,21 @@ export function useTPMData() {
 
       const { data: parts, error: partsError } = await supabase
         .from('tpm_execution_parts')
-        .select('*')
+        .select('id, execution_id, part_name, part_code, quantity, unit, cost, created_at')
         .eq('execution_id', recordId);
 
       if (partsError) throw partsError;
 
       const { data: supplies, error: suppliesError } = await supabase
         .from('tpm_execution_supplies')
-        .select('*')
+        .select('id, execution_id, name, quantity, alternative_used, original_recommended_id, created_at')
         .eq('execution_id', recordId);
 
       if (suppliesError) throw suppliesError;
 
       const { data: executionAlerts, error: alertsError } = await supabase
         .from('tpm_execution_alerts')
-        .select('*')
+        .select('id, execution_id, alert_type, parameter_name, expected_range, actual_value, severity, description, evidence_urls, resolved, created_at, is_critical')
         .eq('execution_id', recordId);
 
       if (alertsError) throw alertsError;
@@ -195,7 +195,7 @@ export function useTPMData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('machines')
-        .select('*')
+        .select('id, code, name, technique_id, is_active, created_at')
         .eq('is_active', true)
         .order('name');
       if (error) throw error;

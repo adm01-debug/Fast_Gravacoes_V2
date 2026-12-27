@@ -556,37 +556,37 @@ export function JobDetailsModal({
 
         <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
           <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
-            <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
-            <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="details" className="text-xs">{t('common.details')}</TabsTrigger>
+            <TabsTrigger value="instructions" className="flex items-center gap-1 text-xs">
               <FileText className="h-3 w-3" />
               {t('jobs.instructions')}
             </TabsTrigger>
-            <TabsTrigger value="quality" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="quality" className="flex items-center gap-1 text-xs">
               <Activity className="h-3 w-3" />
               {t('common.quality')}
             </TabsTrigger>
-            <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="losses" className="flex items-center gap-1 text-xs">
               <TrendingDown className="h-3 w-3" />
               Perdas
             </TabsTrigger>
-            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-xs">
               <ScanEye className="h-3 w-3" />
               Primeira peça
             </TabsTrigger>
-            <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="photos" className="flex items-center gap-1 text-xs">
               <Camera className="h-3 w-3" />
               {t('common.photos')}
               <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
             </TabsTrigger>
-            <TabsTrigger value="costs" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="costs" className="flex items-center gap-1 text-xs">
               <DollarSign className="h-3 w-3" />
               {t('common.costs')}
             </TabsTrigger>
-            <TabsTrigger value="traceability" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="traceability" className="flex items-center gap-1 text-xs">
               <Package className="h-3 w-3" />
               {t('common.tracking')}
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-1 text-[10px] sm:text-xs">
+            <TabsTrigger value="history" className="flex items-center gap-1 text-xs">
               <History className="h-3 w-3" />
               {t('common.history')}
             </TabsTrigger>

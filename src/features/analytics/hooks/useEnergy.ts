@@ -5,6 +5,7 @@ import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { useAlertLimits } from '@/hooks/useAlertLimits';
+import { queryKeys } from '@/lib/queryKeys';
 
 // A.9.107 / A.4.20: limiares de alerta gravados em Configuracoes > Alertas
 // (localStorage). O pico de energia configuravel era o unico sem leitor.
@@ -112,7 +113,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   // Fetch consumption data
   const consumptionQuery = useQuery({
-    queryKey: ['energy-consumption', start.toISOString(), end.toISOString()],
+    queryKey: queryKeys.energy.consumptionBetween(start.toISOString(), end.toISOString()),
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -130,7 +131,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   // Fetch previous month consumption for trend comparison
   const prevConsumptionQuery = useQuery({
-    queryKey: ['energy-consumption-prev', prevStart.toISOString(), prevEnd.toISOString()],
+    queryKey: queryKeys.energy.previousBetween(prevStart.toISOString(), prevEnd.toISOString()),
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -147,7 +148,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   // Fetch alerts
   const alertsQuery = useQuery({
-    queryKey: ['energy-alerts'],
+    queryKey: queryKeys.energy.alerts,
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -167,7 +168,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
   // FK para profiles, entao um embed do PostgREST cairia em PGRST200 e derrubaria
   // a query inteira: o nome vem de uma consulta separada juntada em memoria.
   const resolvedAlertsQuery = useQuery({
-    queryKey: ['energy-alerts-resolved'],
+    queryKey: queryKeys.energy.resolvedAlerts,
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -205,7 +206,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   // Fetch targets
   const targetsQuery = useQuery({
-    queryKey: ['energy-targets'],
+    queryKey: queryKeys.energy.targets,
     enabled,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -375,8 +376,8 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
-      queryClient.invalidateQueries({ queryKey: ['energy-alerts'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.consumption });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.alerts });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao registrar consumo');
@@ -410,7 +411,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.consumption });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao corrigir leitura');
@@ -432,7 +433,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.consumption });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao excluir leitura');
@@ -465,8 +466,8 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-alerts'] });
-      queryClient.invalidateQueries({ queryKey: ['energy-alerts-resolved'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.alerts });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.resolvedAlerts });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao resolver alerta de energia');
@@ -487,7 +488,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.targets });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao criar meta de energia');
@@ -516,7 +517,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.targets });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao alterar meta de energia');
@@ -536,7 +537,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.energy.targets });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao excluir meta de energia');

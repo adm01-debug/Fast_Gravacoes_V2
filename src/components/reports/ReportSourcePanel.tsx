@@ -125,20 +125,20 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
           <div className="lg:col-span-1 space-y-6">
             <Card className="glass-card">
               <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
-                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                 <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                    <Filter className="h-3 w-3 text-primary" />
                    Filtros Inteligentes
                  </CardTitle>
               </CardHeader>
               <CardContent className="pt-4 space-y-4">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
+                  <Label className="text-xs font-bold uppercase text-muted-foreground">Período de Dados</Label>
                   <DateRangePicker date={dateRange} setDate={onDateRangeChange} />
                 </div>
 
                 {STATUS_OPTIONS[selectedTable] && (
                   <div className="space-y-1.5">
-                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Label htmlFor={`${campoUid}-1`} className="text-xs font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
                     <Select value={selectedStatus} onValueChange={onStatusChange}>
                       <SelectTrigger id={`${campoUid}-1`} className="h-8 text-xs font-bold bg-background">
                         <SelectValue />
@@ -164,7 +164,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
             <Card className="glass-card">
               <CardHeader className="pb-3">
                  <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                   <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">1</span>
+                   <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">1</span>
                    Fonte de Dados
                  </CardTitle>
               </CardHeader>
@@ -198,7 +198,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
             <Card className="glass-card">
                <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
-                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                 <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                    <Zap className="h-3 w-3 text-primary" />
                    Templates Oficiais
                  </CardTitle>
@@ -249,7 +249,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
              <Card className="glass-card border-primary/20 bg-primary/5">
                 <CardHeader className="pb-3 border-b border-border/50">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                  <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                     <Save className="h-3 w-3 text-primary" />
                     Salvar Configuração
                   </CardTitle>
@@ -265,7 +265,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                      />
                    </div>
                    <Button
-                     className="w-full h-8 text-[10px] uppercase font-black"
+                     className="w-full h-8 text-xs uppercase font-black"
                      onClick={() => onSaveTemplate()}
                      disabled={!templateName || isSavingTemplate}
                    >
@@ -277,7 +277,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
              <Card className="glass-card">
                  <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
-                   <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
                      <ListRestart className="h-3 w-3 text-primary" />
                      Templates Salvos
                    </CardTitle>
@@ -294,7 +294,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 text-[10px] uppercase font-black"
+                          className="h-7 text-xs uppercase font-black"
                           onClick={onRetryTemplates}
                         >
                           Tentar de novo
@@ -344,11 +344,11 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                               <p className="text-xs font-bold truncate group-hover:text-primary transition-colors">{template.name}</p>
                               <p className="text-[11px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
                               {template.user_id !== currentUserId ? (
-                                <p className="text-[10px] text-primary uppercase font-bold">
+                                <p className="text-xs text-primary uppercase font-bold">
                                   Compartilhado por {template.owner_name ?? 'outro usuário'}
                                 </p>
                               ) : template.is_public ? (
-                                <p className="text-[10px] text-primary uppercase font-bold">Compartilhado com a equipe</p>
+                                <p className="text-xs text-primary uppercase font-bold">Compartilhado com a equipe</p>
                               ) : null}
                             </div>
                             <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
@@ -397,13 +397,13 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
              <Card className="glass-card border-indigo-500/20 bg-indigo-500/5">
                 <CardHeader className="pb-3 border-b border-indigo-500/10">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-indigo-600">
+                  <CardTitle className="text-xs font-black uppercase tracking-widest flex items-center gap-2 text-indigo-600">
                     <Mail className="h-3 w-3" />
                     Agendamento (SLA)
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
-                   <p className="text-[10px] text-muted-foreground">Configure o envio automático deste relatório para seu e-mail.</p>
+                   <p className="text-xs text-muted-foreground">Configure o envio automático deste relatório para seu e-mail.</p>
                    <Select value={frequencia} onValueChange={(v) => setFrequencia(v as FrequenciaAutomacao)}>
                      <SelectTrigger className="h-8 text-xs font-bold bg-background/50 border-indigo-500/20">
                        <SelectValue placeholder="Escolha a frequência" />
@@ -416,21 +416,21 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                    </Select>
                    <Button
                      variant="outline"
-                     className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600"
+                     className="w-full h-8 text-xs uppercase font-black border-indigo-500/20 text-indigo-600"
                      disabled={ativando}
                      onClick={() => { void handleAtivarAutomacao(); }}
                    >
                      {ativando ? 'Ativando...' : automacaoAtiva ? 'Reenviar Teste' : 'Ativar Automação'}
                    </Button>
                    {automacaoAtiva && (
-                     <p className="text-[10px] text-indigo-600 font-bold uppercase">Automação ativa para {userEmail}</p>
+                     <p className="text-xs text-indigo-600 font-bold uppercase">Automação ativa para {userEmail}</p>
                    )}
                 </CardContent>
              </Card>
 
              <Card className="glass-card border-warning/20 bg-warning/5">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-warning">Formato de Saída</CardTitle>
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-warning">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => onFormatChange(v)}>
