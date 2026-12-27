@@ -129,7 +129,6 @@ export async function handler(req: Request): Promise<Response> {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
-
 // So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
 // importa o modulo e nao pode abrir porta.
 if (import.meta.main) {

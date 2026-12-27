@@ -21,13 +21,17 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
+import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
+import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
 import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
+
 
 // A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
 // ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
