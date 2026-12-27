@@ -220,7 +220,6 @@ Deno.test({
   },
 });
 
-<<<<<<< HEAD
 // A.22b.74: contrato HTTP da function no harness generico.
 runContractSuite("webhook-handler", handler, [
   {
@@ -250,7 +249,7 @@ runContractSuite("webhook-handler", handler, [
     },
   },
 ]);
-=======
+
 // ── Versionamento de contrato (v1 legado / v2 com lista de campos) ─────────
 // Os testes acima travam a v1: status 400 e `{error, details, requestId}`. É o
 // que os provedores já consomem e continua sendo o padrão sem cabeçalho. Os
@@ -401,4 +400,3 @@ Deno.test({
     assertEquals((await resp.json()).meta.contractVersion, 2);
   },
 });
->>>>>>> 753b1cf848 (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
