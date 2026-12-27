@@ -58,13 +58,4 @@ export const queryKeys = {
       ['shift-occurrences', handoverId, filters] as const,
     checklistTemplates: ['checklist-templates'] as const,
   },
-
-  energy: {
-    consumption: ['energy-consumption'] as const,
-    consumptionBetween: (start: string, end: string) => ['energy-consumption', start, end] as const,
-    previousBetween: (start: string, end: string) => ['energy-consumption-prev', start, end] as const,
-    alerts: ['energy-alerts'] as const,
-    resolvedAlerts: ['energy-alerts-resolved'] as const,
-    targets: ['energy-targets'] as const,
-  },
 };

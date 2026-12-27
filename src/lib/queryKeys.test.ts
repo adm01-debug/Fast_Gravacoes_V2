@@ -58,14 +58,4 @@ describe('queryKeys', () => {
     expect(s.occurrencesOf('h', filtros)).toEqual(['shift-occurrences', 'h', filtros]);
     expect(s.checklistTemplates).toEqual(['checklist-templates']);
   });
-
-  it('energia', () => {
-    const e = queryKeys.energy;
-    expect(e.consumption).toEqual(['energy-consumption']);
-    expect(e.consumptionBetween('a', 'b')).toEqual(['energy-consumption', 'a', 'b']);
-    expect(e.previousBetween('a', 'b')).toEqual(['energy-consumption-prev', 'a', 'b']);
-    expect(e.alerts).toEqual(['energy-alerts']);
-    expect(e.resolvedAlerts).toEqual(['energy-alerts-resolved']);
-    expect(e.targets).toEqual(['energy-targets']);
-  });
 });
