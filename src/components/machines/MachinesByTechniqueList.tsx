@@ -52,14 +52,14 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                 style={{ backgroundColor: technique?.color || '#888' }}
                               />
                               <span>{technique?.name || 'Técnica Desconhecida'}</span>
-                              <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-widest">
+                              <Badge variant="secondary" className="text-xs uppercase font-bold tracking-widest">
                                 {(techMachines as DbMachine[]).length}
                               </Badge>
                             </CardTitle>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="text-[10px] uppercase font-bold tracking-tighter"
+                              className="text-xs uppercase font-bold tracking-tighter"
                               onClick={() => {
                                 const allSelected = (techMachines as DbMachine[]).every((m) => selectedMachines.has(m.id));
                                 onToggleGroup(techMachines as DbMachine[], allSelected);

@@ -458,13 +458,13 @@ export default function AdminTelemetriaPage() {
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="p-4 bg-muted/50 rounded-xl border">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Avisos de Console (Silent)</p>
+                        <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Avisos de Console (Silent)</p>
                         <p className="text-2xl font-black text-warning">
                           {errorRows.filter(e => e.metadata?.level === 'warn').length}
                         </p>
                       </div>
                       <div className="p-4 bg-muted/50 rounded-xl border">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Falhas Críticas UI</p>
+                        <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Falhas Críticas UI</p>
                         <p className="text-2xl font-black text-destructive">
                           {errorRows.filter(e => e.metadata?.level === 'critical').length}
                         </p>
@@ -485,7 +485,7 @@ export default function AdminTelemetriaPage() {
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
-                                  <p className="text-[10px] text-muted-foreground flex items-center gap-2">
+                                  <p className="text-xs text-muted-foreground flex items-center gap-2">
                                     <CalendarIcon className="h-3 w-3" />
                                     {format(new Date(p.created_at), 'dd/MM/yyyy HH:mm:ss')}
                                     <span className="text-primary/40">•</span>
@@ -500,7 +500,7 @@ export default function AdminTelemetriaPage() {
                                     {p.duration_ms.toFixed(1)}ms
                                   </p>
                                   {attrNum(p.attributes, 'reFetchCount') > 0 && (
-                                    <p className="text-[10px] font-bold text-primary">
+                                    <p className="text-xs font-bold text-primary">
                                       {attrNum(p.attributes, 'reFetchCount')} Re-fetches
                                     </p>
                                   )}
@@ -548,7 +548,7 @@ export default function AdminTelemetriaPage() {
                           <span className="text-sm">Traço mais lento</span>
                           <span className="font-bold font-mono">{perfSummary.slowestMs.toFixed(1)}ms</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground leading-tight pt-2">
+                        <p className="text-xs text-muted-foreground leading-tight pt-2">
                           Calculado sobre os traços de telemetry_traces no período selecionado. Web Vitals (LCP, CLS, INP) não são gravados no banco; seguem para o Sentry quando habilitado.
                         </p>
                       </>
@@ -587,7 +587,7 @@ export default function AdminTelemetriaPage() {
                               </div>
                               <div className="space-y-1">
                                 <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
-                                <p className="text-[10px] text-muted-foreground flex items-center gap-2">
+                                <p className="text-xs text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 
                                   <span className="text-muted-foreground/30">|</span>
@@ -602,13 +602,13 @@ export default function AdminTelemetriaPage() {
                           <div className="p-4 space-y-3">
                             {err.stack && (
                               <div className="bg-muted/30 p-3 rounded-lg border">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Stack Trace</p>
+                                <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-2">Stack Trace</p>
                                 <StackTrace text={err.stack} />
                               </div>
                             )}
-                            <div className="flex items-center justify-between text-[10px]">
+                            <div className="flex items-center justify-between text-xs">
                               <span className="font-mono text-muted-foreground truncate max-w-[300px]">{err.url}</span>
-                              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold" onClick={() => {
+                              <Button variant="link" size="sm" className="h-auto p-0 text-xs font-bold" onClick={() => {
                                 logger.info('Error log metadata inspected', err.metadata, 'AdminTelemetriaPage');
                                 toast.info('Metadata registrado nos logs para depuração');
                               }}>

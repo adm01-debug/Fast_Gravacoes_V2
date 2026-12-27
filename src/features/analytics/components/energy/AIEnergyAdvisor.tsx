@@ -74,7 +74,7 @@ export function AIEnergyAdvisor() {
               <BrainCircuit className="h-5 w-5 text-success animate-pulse" />
               Assistente de Energia (IA)
             </CardTitle>
-            <Badge variant="outline" className="text-[10px] uppercase font-bold border-success/30 text-success">Green Factor</Badge>
+            <Badge variant="outline" className="text-xs uppercase font-bold border-success/30 text-success">Green Factor</Badge>
           </div>
           <CardDescription>Inteligência artificial focada em eficiência energética e ESG</CardDescription>
         </CardHeader>
