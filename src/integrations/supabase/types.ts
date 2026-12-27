@@ -4906,6 +4906,9 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4924,6 +4927,9 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4942,6 +4948,9 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
@@ -6863,6 +6872,16 @@ export type Database = {
       archive_shipment: {
         Args: { p_shipment_id: string; p_archived: boolean }
         Returns: undefined
+      }
+      // AT.47: criacao de envio atomica (INSERT do envio + vinculo do job).
+      criar_envio: {
+        Args: { p_dados: Json }
+        Returns: Json
+      }
+      // AT.47: restauracao de OS arquivada atomica (INSERT em jobs + DELETE do arquivo).
+      restaurar_job_arquivado: {
+        Args: { p_job_id: string }
+        Returns: string
       }
       // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
       transfer_inventory_items: {
