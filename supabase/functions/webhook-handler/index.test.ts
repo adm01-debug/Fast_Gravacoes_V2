@@ -51,7 +51,8 @@ async function testSignedContract(
   const source = (payload as { source: string }).source;
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  // Fonte desconhecida nao tem segredo: vai com uma assinatura qualquer, senao para no 401.
+  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
 
   const resp = await handler(new Request("http://localhost:8000", {
     method: "POST",
@@ -152,7 +153,7 @@ Deno.test({
     const req = new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json", "x-webhook-signature": "00" }
     });
     const resp = await handler(req);
     assertEquals(resp.status, 400);
