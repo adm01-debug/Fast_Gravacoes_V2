@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
-import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
+import { diasDeCobertura } from '@/features/inventory';
 
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<

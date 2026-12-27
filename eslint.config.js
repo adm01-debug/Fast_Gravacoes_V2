@@ -21,6 +21,11 @@ const uiSemDominio = {
   regex: "^@/(features|pages)(/|$)",
   message: "src/components/ui é primitivo visual: não importa features nem telas.",
 };
+// A.22b.30 — de fora de features/inventory só se importa o barrel.
+const semInteriorDoEstoque = {
+  regex: "^@/features/inventory/(?!index$)",
+  message: "Importe o estoque por '@/features/inventory' (exponha no index.ts o que faltar).",
+};
 const semProprioBarrel = (feature) => ({
   regex: `^@/features/${feature}(/index)?$`,
   message: "Dentro da própria feature, importe o arquivo direto: o barrel próprio fecha ciclo.",
@@ -90,10 +95,11 @@ const restringirImports = (files, patterns) => ({
 });
 
 const fronteiras = [
-  restringirImports(["src/{components,hooks}/**/*.{ts,tsx}"], [semTelas]),
+  restringirImports(["src/**/*.{ts,tsx}"], [semInteriorDoEstoque]),
+  restringirImports(["src/{components,hooks}/**/*.{ts,tsx}"], [semTelas, semInteriorDoEstoque]),
   restringirImports(["src/components/ui/**/*.{ts,tsx}"], [uiSemDominio]),
   ...FEATURES.flatMap((feature) => {
-    const proprias = [semProprioBarrel(feature), semTelas];
+    const proprias = [semProprioBarrel(feature), semTelas, ...(feature === "inventory" ? [] : [semInteriorDoEstoque])];
     const baseline = (BASELINE_ENTRE_FEATURES[feature] ?? []).map((arquivo) => `src/features/${feature}/${arquivo}`);
     return [
       restringirImports([`src/features/${feature}/**/*.{ts,tsx}`], [semInteriorDeOutraFeature(feature), ...proprias]),
