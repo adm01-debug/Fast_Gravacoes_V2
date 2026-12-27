@@ -3,7 +3,7 @@ import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { EmptyState } from '@/components/ui/empty-state';
+import { QueryState } from '@/components/ui/query-state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -76,30 +76,26 @@ export default function GamificationPage() {
 
   // Etapa 080: a falha de leitura caia no render normal com ranking vazio,
   // zero conquista e saldo 0 — o operador lia isso como "perdi meus pontos".
-  if (error) {
+  if (error || isLoading) {
     return (
       <MainLayout>
         <div className="p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o ranking"
-            description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
+          <QueryState
+            error={error}
+            isLoading={isLoading}
+            errorTitle="Não foi possível carregar o ranking"
+            errorDescription="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
+            onRetry={() => void refetchAll()}
+            skeleton={
+              <div className="space-y-6">
+                <Skeleton className="h-10 w-64" />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <Skeleton className="h-96 lg:col-span-2" />
+                  <Skeleton className="h-96" />
+                </div>
+              </div>
+            }
           />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <MainLayout>
-        <div className="p-6 space-y-6">
-          <Skeleton className="h-10 w-64" />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-96 lg:col-span-2" />
-            <Skeleton className="h-96" />
-          </div>
         </div>
       </MainLayout>
     );
