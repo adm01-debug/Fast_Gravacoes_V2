@@ -167,7 +167,7 @@ Deno.test({
     const req = new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json", "x-webhook-signature": "00" } // sem ela, 401 antes de ler
     });
     const resp = await handler(req);
     // Corpo que nem é JSON continua 400 (não é falha de campo), no envelope da v2.
@@ -333,7 +333,7 @@ Deno.test({
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json", "x-contract-version": "2" },
+      headers: { "Content-Type": "application/json", "x-contract-version": "2", "x-webhook-signature": "00" },
     }));
     assertEquals(resp.status, 400);
     const body = await resp.json();
@@ -373,19 +373,15 @@ Deno.test({
 
 // A.22b.74: contrato HTTP da function no harness generico.
 //
-// Este bloco existe na `main` e a merge desta branch o perdeu — ficaram so os
-// imports `requestJson`/`runContractSuite` sem uso, que foi como o ratchet de
-// codigo morto denunciou a falta. Restaurado aqui, com o corpo de "JSON
-// invalido" ajustado ao contrato versionado: o status segue 400 nas duas
-// versoes (corpo malformado nao e falha de campo), mas a v2 leva a mensagem em
-// `error.message` e a v1, em `error`.
+// Corpo malformado nao e falha de campo: 400 nas duas versoes. A v2 leva a
+// mensagem em `error.message` e a v1, em `error`.
 runContractSuite("webhook-handler", handler, [
   {
     nome: "POST com JSON invalido devolve 400 no envelope v2",
     montar: () =>
       new Request("http://localhost:8000", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
         body: "isto nao e json",
       }),
     esperado: 400,
@@ -400,7 +396,7 @@ runContractSuite("webhook-handler", handler, [
     montar: () =>
       new Request("http://localhost:8000", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-contract-version": "1" },
+        headers: { "Content-Type": "application/json", "x-contract-version": "1", "x-webhook-signature": "00" },
         body: "isto nao e json",
       }),
     esperado: 400,
@@ -409,15 +405,11 @@ runContractSuite("webhook-handler", handler, [
     },
   },
   {
-    // Na `main` este caso mandava `source: "bitrix24"` e esperava 401, porque la
-    // a assinatura era conferida antes da validacao. Nesta branch a validacao vem
-    // primeiro, entao uma fonte fora do enum para em 422 e o caso deixaria de
-    // exercitar o que ele existe para exercitar: a assinatura. Por isso vai com
-    // `external_system`, que o `WebhookSourceSchema` aceita.
+    // Fonte invalida de proposito: sem assinatura, ninguem fica sabendo o que esta errado no aviso.
     nome: "POST sem assinatura devolve 401",
     montar: () =>
       requestJson("POST", {
-        source: "external_system",
+        source: "fonte-que-nao-existe",
         event: "JOB_CREATED",
         data: { id: "123", title: "New Deal" },
       }),
