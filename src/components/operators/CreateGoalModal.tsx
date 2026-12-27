@@ -47,8 +47,12 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
   });
   const formData = useWatch({ control: form.control }) as CreateGoalInput;
   const definir = <K extends keyof CreateGoalInput>(campo: K, valor: CreateGoalInput[K]) =>
-    form.setValue<keyof CreateGoalInput>(campo, valor, { shouldDirty: true });
-  const erroPeriodo = form.formState.errors.period_end?.message;
+    form.setValue<keyof CreateGoalInput>(campo, valor, {
+      shouldDirty: true,
+      shouldValidate: form.formState.isSubmitted,
+    });
+  const { errors } = form.formState;
+  const erroPeriodo = errors.period_start?.message ?? errors.period_end?.message;
 
   // A.18.43: meta preenchida pela metade era descartada ao sair da tela.
   const descartar = () => form.reset(inicial);

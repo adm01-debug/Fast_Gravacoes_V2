@@ -59,6 +59,23 @@ describe('formulários de meta do operador - validação', () => {
     expect(createGoal).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['Início', 'Informe o início do período.'],
+    ['Fim', 'Informe o fim do período.'],
+  ])('campo %s vazio avisa em português e não grava; preenchido, o aviso sai', async (campo, aviso) => {
+    render(<CreateGoalModal open onOpenChange={vi.fn()} defaultOperatorId="op-1" />);
+    const data = screen.getByLabelText(campo);
+
+    fireEvent.change(data, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar Meta' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(aviso);
+    expect(createGoal).not.toHaveBeenCalled();
+
+    fireEvent.change(data, { target: { value: campo === 'Fim' ? '2026-12-31' : '2026-12-01' } });
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
   it('não salva a edição com o fim antes do início', async () => {
     const meta = {
       id: 'meta-1',
