@@ -4,7 +4,7 @@
  * quando for incluída nesta lista.
  */
 export const COLUNAS_PERMITIDAS: Record<string, readonly string[]> = {
-  jobs: ['id', 'order_number', 'client', 'product', 'quantity', 'technique_id', 'machine_id', 'scheduled_date', 'start_time', 'end_time', 'estimated_duration', 'status', 'gravure_color', 'notes', 'actual_start_time', 'actual_end_time', 'lost_pieces', 'priority', 'created_at', 'updated_at', 'production_photos', 'produced_quantity', 'product_category_id', 'delay_reason', 'rework_reason', 'loss_category', 'sort_order', 'operator_id', 'shipment_id', 'shipping_status', 'parent_job_id', 'cancel_reason', 'external_ref', 'technical_sheet_id', 'priority_rank'],
+  jobs: ['id', 'order_number', 'client', 'product', 'quantity', 'technique_id', 'machine_id', 'scheduled_date', 'start_time', 'end_time', 'estimated_duration', 'status', 'gravure_color', 'notes', 'actual_start_time', 'actual_end_time', 'lost_pieces', 'priority', 'created_at', 'updated_at', 'production_photos', 'produced_quantity', 'product_category_id', 'delay_reason', 'rework_reason', 'loss_category', 'sort_order', 'operator_id', 'shipment_id', 'shipping_status', 'parent_job_id', 'cancel_reason', 'external_ref', 'technical_sheet_id', 'priority_rank', 'dispatch_deadline'],
   machines: ['id', 'code', 'name', 'technique_id', 'is_active', 'created_at'],
   techniques: ['id', 'name', 'short_name', 'color', 'setup_time', 'created_at', 'low_threshold', 'medium_threshold', 'high_threshold'],
   maintenance_schedules: ['id', 'machine_id', 'maintenance_type_id', 'name', 'description', 'interval_days', 'last_completed_at', 'next_due_at', 'estimated_duration_minutes', 'is_active', 'created_by', 'created_at', 'updated_at'],
