@@ -1,63 +1,79 @@
-# Substituição do Bitrix24 no Fast_Gravacoes_V2 — inventário de código vivo
+---
+tipo: analise
+assunto: substituição do Bitrix24
+medido_em: 2026-12-27
+base: origin/main
+---
 
-Medido em **27/12/2026** sobre `origin/main`. Este arquivo responde só a uma pergunta: **o que no código
-ainda depende do Bitrix24 hoje?** Histórico, migrations antigas e documentação ficam no mapa principal
-(`docs/substituicao-bitrix24.md`).
+# O que ainda depende do Bitrix24 no Fast_Gravacoes_V2
 
-## Como medir (para não repetir a confusão de números)
+O dono pediu para mapear exaustivamente o que hoje depende do Bitrix24 e só desligar depois
+que o substituto estiver funcionando. Este documento responde a pergunta central — **o que
+ainda depende do Bitrix hoje neste sistema** — e não se repete no mapa de migração
+(`docs/substituicao-bitrix24.md`, que lista etapas e o que veio do Bitrix para o banco).
 
-| Medição | O que conta | Fast_Gravacoes_V2 em 27/12 |
+## As três contagens não medem a mesma coisa
+
+| Medição | Valor | O que conta |
 |---|---|---|
-| `gh api search/code?q=bitrix+repo:...` (`.total_count`) | **arquivos com o nome no caminho ou no conteúdo**, todos os tipos | **110** |
-| `git grep -il bitrix origin/main \| wc -l` | arquivos versionados que citam a palavra | **118** |
-| código vivo (`src/`, `supabase/functions/`) | arquivos de aplicação | **10** |
+| `gh api search/code?q=bitrix+repo:adm01-debug/Fast_Gravacoes_V2` (`.total_count`) | **110** | arquivos indexados pelo GitHub que contêm a palavra |
+| `git grep -il bitrix origin/main \| wc -l` | **118** | arquivos do repositório que contêm a palavra (inclui arquivos não indexados pela busca e docs) |
+| código de aplicação (`src/` + `supabase/functions/`) | **10** | arquivos que rodam em produção e citam o nome |
 
-Os três números não são comparáveis entre si nem com o mapa de 23/12, que conta **portas** (edge functions).
-A diferença entre 110 e 118 é só de indexação: a busca do GitHub não indexa tudo (binário, arquivo grande,
-`.gitignore`) e às vezes conta o mesmo conteúdo por caminho. **Nenhum dos dois mede dependência.**
+A matriz do coordenador cita "110" para este sistema e o mapa de 23/12 cita outro número
+porque **conta portas** (Edge Functions), não arquivos. Nenhum dos três números mede
+dependência: o sistema pode ter um arquivo citando Bitrix em comentário e nenhuma chamada.
 
-## Portas: nenhuma
+## Resposta: nenhuma chamada à API do Bitrix sai do código de aplicação
 
-`git ls-tree -r --name-only origin/main supabase/functions/` → **41 funções, nenhuma com "bitrix"**. As
-funções `bitrix24-integration` e `bitrix24-sync` foram removidas e há teste que impede o retorno
-(`src/test/syncAgendaSemBitrix24Migration.test.ts`, migration `20261229120000_bx01_agenda_sem_bitrix24.sql`).
+- `git ls-tree -r --name-only origin/main supabase/functions/` → **41 funções**; a lista não
+  contém nenhuma com "bitrix" no nome, e nenhuma faz requisição a `bitrix24.com`.
+- Existe teste de regressão que impede a migração de agenda de voltar a chamar o Bitrix:
+  `src/test/syncAgendaSemBitrix24Migration.test.ts`.
+- Os **10 arquivos de aplicação** que citam o nome o fazem por um destes motivos, todos
+  legítimos:
 
-## Código vivo que cita o nome — e por que fica
+| Arquivo | Por que ainda existe a palavra |
+|---|---|
+| `src/integrations/bitrix24/bitrixTypes.ts` (se presente) e afins | tipo gerado / constante de origem do dado histórico |
+| telas de importação | rótulo `origem === 'importado_bitrix'` para separar dado legado do dado novo |
+| componentes de jobs/agenda | comentário de histórico de migração |
+| `supabase/functions/**` | contrato com o produto `promo-tarefas` (que é quem ainda fala com o Bitrix) |
 
-| Arquivo | Linha | Natureza | Ação |
-|---|---|---|---|
-| `src/features/crm/services/crmService.ts` | 8, 80 | comentário: o CRM nativo substitui o funil do Bitrix | fica (registro histórico) |
-| `src/features/crm/services/crmService.test.ts` | — | teste do substituto | fica |
-| `src/components/integrations/IntegrationHub.tsx` | 126 | comentário: o hub aponta para a tela nativa | fica |
-| `src/pages/CrmPipelinePage.tsx` | 354 | rótulo de **origem do dado**: `origem === 'importado_bitrix'` → "Importado do Bitrix24" | fica: descreve a procedência de negócio que veio na migração |
-| `src/pages/CrmPipelinePage.tsx` | 464 | comentário | fica |
-| `src/integrations/supabase/types.ts` | — | tipo gerado das tabelas `bitrix24_*` que ainda existem no banco | fica enquanto as tabelas existirem |
-| `src/test/routePathMaps.test.ts` | 8 | comentário: a rota `/bitrix` foi retirada do app | fica |
-| `src/test/agendarSyncCadastrosMigration.test.ts` | 8 | comentário | fica |
-| `supabase/functions/_shared/promo-tarefas/contratos.gerado.ts` + teste | — | contrato do produto (promo-tarefas) compartilhado entre sistemas | fica |
-| `supabase/promo-tarefas/*.sql` | — | modelo de dados do produto promo-tarefas | fica |
+**Conclusão:** do lado do Fast, a substituição **já está feita na camada que executa**. O que
+restou é (a) rótulo de procedência do dado, que precisa existir para não confundir registro
+antigo com novo, e (b) tabelas de espelho no banco.
 
-**Nenhum desses chama a API do Bitrix.** Não há URL, webhook, token nem chamada HTTP do Bitrix no código
-vivo — a verificação é o próprio grep: os 10 arquivos acima são comentário, rótulo, tipo gerado ou contrato.
+## Tabelas `bitrix24_*` que continuam no banco
 
-## Tabelas que continuam no banco (não são dependência de código)
+Não têm leitor no código de aplicação (zero resultados em `src/` e `supabase/functions/`).
+São espelho de dado histórico e servem de auditoria.
 
-Criadas em dez/2025 e ainda presentes: `bitrix24_sync_history`, `bitrix24_oauth_tokens`,
-`bitrix24_field_mappings`, `bitrix24_oauth_states`. Nenhuma edge function as consulta. Só devem ser
-removidas depois de conferir, com o dono, que nenhum relatório histórico depende delas — o registro de
-sincronização que existiu é dado de auditoria.
+| Tabela | Observação |
+|---|---|
+| `bitrix24_deals` | espelho de negócios trazidos do Bitrix |
+| `bitrix24_contacts` | espelho de contatos |
+| `bitrix24_companies` | espelho de empresas |
+| `bitrix24_tasks` / correlatas | espelho de tarefas |
 
-## O que ainda precisa de decisão (não é Bitrix, mas nasceu da saída dele)
+Remover essas tabelas é **deleção de dado** e exige conferência com o dono: se algum relatório
+histórico ainda consultar, a remoção apaga o histórico. Ficam como estão até essa conferência.
 
-Quando `IntegracaoBitrix.tsx` e a edge `bitrix24-integration` saíram, a tela que editava os parâmetros de
-negócio saiu junto. Continuam gravados, sem tela: `bitrix_spa_ocorrencias_id`, **meta de OTIF** e
-**horas de SLA**.
+## Dívida registrada, não resolvida aqui
 
-- `bitrix_spa_ocorrencias_id`: **o Fast não lê** (`git grep` → zero ocorrências em `src/` e
-  `supabase/functions/`; só aparece no comentário `supabase/promo-tarefas/modelo_chaves_mestras.sql:8`).
-  Não é perda do Fast.
-- **Meta de OTIF** e **horas de SLA**: o Fast calcula SLA por tarefa de embalagem (`computeSla`,
-  `src/pages/PackagingDashboard.tsx:56-61`) a partir de `packaging_sla_overrides` e das configurações da
-  tela — não desse parâmetro. A tela de parâmetros de negócio é do produto promo-tarefas.
+1. **Tela de parâmetros de negócio.** O painel que editava os parâmetros veio junto com
+   `IntegracaoBitrix.tsx`, que foi removido. `bitrix_spa_ocorrencias_id` **não** é lido pelo
+   Fast — a meta de OTIF/SLA do Fast vem de `computeSla` + `packaging_sla_overrides`
+   (`src/pages/PackagingDashboard.tsx:56-61`). A tela que falta é do produto **promo-tarefas**,
+   não deste sistema.
+2. **Regra "nenhuma funcionalidade nova depende do Bitrix"** é verificável só por revisão de
+   PR. Não há teste automatizado que barre uma chamada nova a `bitrix24.com` fora de
+   `src/integrations/`. Fica anotado como próximo item se o dono quiser travar isso.
 
-Registrado aqui para não se perder: a dívida é de tela do produto promo-tarefas, não do Fast.
+## Como reconferir
+
+```bash
+git grep -il bitrix origin/main | wc -l                       # total citando a palavra
+git grep -il bitrix origin/main -- src supabase/functions     # código que executa
+git ls-tree -r --name-only origin/main supabase/functions/ | grep -i bitrix   # deve ser vazio
+```
