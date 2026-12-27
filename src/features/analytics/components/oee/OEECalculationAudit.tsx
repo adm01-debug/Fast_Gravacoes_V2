@@ -29,7 +29,7 @@ export const OEECalculationAudit = memo(function OEECalculationAudit({ machine, 
         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-1">
           {label}
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger aria-label={`Como é calculado: ${label}`}>
               <HelpCircle className="h-3 w-3" />
             </TooltipTrigger>
             <TooltipContent className="max-w-[200px] text-[10px]">
