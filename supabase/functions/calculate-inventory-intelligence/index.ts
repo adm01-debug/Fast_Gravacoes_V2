@@ -5,11 +5,15 @@ import { authenticate, requireRole } from "../_shared/auth.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { assertMethod } from "../_shared/http.ts";
 import { computeStockCoverage } from "../_shared/inventoryIntelligence.ts";
 
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  const naoPermitido = assertMethod(req, ['POST'], getCorsHeaders(req));
+  if (naoPermitido) return naoPermitido;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const unauthorized = await requireUserOrCronSecret(req, {

@@ -16,6 +16,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { assertMethod } from '../_shared/http.ts';
 import { createLogger, getOrCreateRequestId } from '../_shared/logger.ts';
 
 const MAX_ENTREGAS_POR_RODADA = 25;
@@ -36,6 +37,9 @@ async function assinar(segredo: string, corpo: string): Promise<string> {
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  const naoPermitido = assertMethod(req, ['POST'], getCorsHeaders(req));
+  if (naoPermitido) return naoPermitido;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: 'webhook-dispatch', requestId });
