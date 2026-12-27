@@ -3968,7 +3968,7 @@ export type Database = {
           action: string
           device_info: string | null
           id: string
-          job_id: string
+          job_id: string | null
           notes: string | null
           operator_id: string
           scanned_at: string
@@ -3977,7 +3977,7 @@ export type Database = {
           action: string
           device_info?: string | null
           id?: string
-          job_id: string
+          job_id?: string | null
           notes?: string | null
           operator_id: string
           scanned_at?: string
@@ -3986,7 +3986,7 @@ export type Database = {
           action?: string
           device_info?: string | null
           id?: string
-          job_id?: string
+          job_id?: string | null
           notes?: string | null
           operator_id?: string
           scanned_at?: string
