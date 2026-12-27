@@ -165,11 +165,40 @@ describe('TraceabilityPage — criação de lote e etiqueta', () => {
     ['2.5', 'Quantidade deve ser um número inteiro'],
     ['1,000', 'Quantidade deve ser um número inteiro'],
     ['-3', 'Quantidade deve ser positiva'],
+    ['0.500', 'Quantidade deve ser um número inteiro'],
   ])('quantidade %s é recusada com aviso, sem gravar', async (digitado, aviso) => {
     const erro = vi.spyOn(toast, 'error');
     await preencherLote(digitado);
     expect(mutate).not.toHaveBeenCalled();
     expect(erro).toHaveBeenCalledWith(aviso);
+  });
+
+  // Quantidade recusada vira null no JSON do rascunho; o aviso tem de ser o de campo vazio.
+  it('rascunho sem quantidade válida volta vazio e avisa que ela falta', async () => {
+    localStorage.setItem(
+      'fg-form-draft:create-lot:v1:usuario-de-teste',
+      JSON.stringify({
+        values: {
+          lot_number: 'LOT-20261215-ABCD',
+          product_name: 'Caneca',
+          quantity: null,
+          job_id: '',
+          production_date: '2026-12-15',
+          expiration_date: '',
+          notes: '',
+        },
+        saved_at: '2026-12-15T10:00:00.000Z',
+      }),
+    );
+    const erro = vi.spyOn(toast, 'error');
+
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Novo Lote/i }));
+    await waitFor(() => expect(screen.getByText('Criar Novo Lote')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Criar Lote' }));
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(erro).toHaveBeenCalledWith('Quantidade deve ser positiva');
   });
 
   it('a ação de etiqueta na linha do lote abre o LotLabelPrint', async () => {
