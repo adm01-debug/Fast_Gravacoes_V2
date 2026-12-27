@@ -96,7 +96,7 @@ export const useProductionLibraryMutations = () => {
 
   const saveInk = useMutation({
     mutationFn: ({ id, values }: { id?: string; values: InkInput }) =>
-      gravar('production_inks', values as unknown as Record<string, unknown>, id),
+      gravar('production_inks', values, id),
     onSuccess: (_id, vars) => {
       queryClient.invalidateQueries({ queryKey: PRODUCTION_INKS_KEY });
       showSuccessToast(vars.id ? 'Tinta atualizada.' : 'Tinta cadastrada.');
@@ -116,7 +116,7 @@ export const useProductionLibraryMutations = () => {
 
   const saveProfile = useMutation({
     mutationFn: ({ id, values }: { id?: string; values: ProfileInput }) =>
-      gravar('machine_setting_profiles', values as unknown as Record<string, unknown>, id),
+      gravar('machine_setting_profiles', values, id),
     onSuccess: (_id, vars) => {
       queryClient.invalidateQueries({ queryKey: MACHINE_PROFILES_KEY });
       showSuccessToast(vars.id ? 'Configuração atualizada.' : 'Configuração cadastrada.');

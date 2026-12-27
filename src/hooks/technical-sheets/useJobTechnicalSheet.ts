@@ -48,7 +48,7 @@ export const useJobTechnicalSheet = (jobId: string | null | undefined) =>
       const sheet = await db.from('technical_sheets').select('*').eq('id', sheetId).maybeSingle();
       if (sheet.error) throw createAppError(sheet.error, { entity: 'technical_sheets', operation: 'fetch' });
       // Sem linha = a RLS do operador esconde ficha nao publicada.
-      return { sheetId, sheet: (sheet.data as unknown as TechnicalSheetWithParams | null) ?? null };
+      return { sheetId, sheet: (sheet.data as TechnicalSheetWithParams | null) ?? null };
     },
     enabled: !!jobId,
     staleTime: STALE_TIMES.DYNAMIC,
