@@ -1,3 +1,13 @@
+-- Era a 20261230140000, mesmo numero da barramento_kit_eventos_0201, que ja esta em producao:
+-- esta nunca chegaria ao banco e o deploy pararia em "duplicate key". Mudaram so o numero e o
+-- limite de espera. Enquanto ela nao entra, a tela /crm falha.
+-- Volta, sem perder o que for digitado na tela:
+--   DROP TRIGGER IF EXISTS crm_negocio_espelhar_status_da_os ON public.jobs;
+--   REVOKE ALL ON public.crm_negocios, public.crm_negocio_historico FROM authenticated;
+--
+-- Cria gatilho em jobs, tabela de uso constante: se nao conseguir a trava, desiste.
+SET lock_timeout = '5s';
+
 -- Substituicao do Bitrix24: CRM de negocios nativo.
 -- O Bitrix24 era o CRM onde os negocios nasciam e viravam OS (order_number BTX-*).
 -- Este modulo traz o funil para dentro do sistema: negocios com estagio, historico
@@ -259,3 +269,5 @@ DROP POLICY IF EXISTS "crm_negocio_historico_leitura" ON public.crm_negocio_hist
 CREATE POLICY "crm_negocio_historico_leitura"
   ON public.crm_negocio_historico FOR SELECT TO authenticated
   USING (public.has_permission('crm:read') OR public.has_permission('jobs:read'));
+
+RESET lock_timeout;
