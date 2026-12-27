@@ -16,7 +16,7 @@ import { authenticate, jsonError, jsonOk } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 
 export const statusDestinoSchema = z.enum(["consumed", "quarantine", "blocked", "active", "expired"]);
 
