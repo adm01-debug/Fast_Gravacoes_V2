@@ -1,5 +1,10 @@
 // A.22b.96 (A0013): o `supabase db push` ordena as migrations pelo prefixo de 14 dígitos e grava esse
+<<<<<<< HEAD
 // prefixo como versão. Nome fora do padrão é ignorado pela CLI; versão repetida quebra o deploy.
+=======
+// prefixo como versão. Nome fora do padrão é ignorado pela CLI; versão repetida quebra o deploy com
+// "duplicate key", e o dry-run não acusa (aconteceu em 26/12/2026 com dois pares na main).
+>>>>>>> origin/claude/fix-cron-enfileirador-261226-1835
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -22,5 +27,10 @@ describe('migrations: nome', () => {
           versoes.indexOf(versoes[i]) !== versoes.lastIndexOf(versoes[i])
       )
     ).toEqual([]);
+  });
+
+  it('nenhuma versão se repete', () => {
+    const versoes = arquivos.map((nome) => nome.slice(0, 14));
+    expect(versoes.filter((v, i) => versoes.indexOf(v) !== i)).toEqual([]);
   });
 });
