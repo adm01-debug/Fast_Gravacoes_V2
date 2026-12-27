@@ -10,7 +10,7 @@ import {
   respostaDeVersaoNaoSuportada,
 } from "../_shared/contractError.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
+import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
