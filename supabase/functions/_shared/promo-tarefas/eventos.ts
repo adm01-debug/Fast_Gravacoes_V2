@@ -7,6 +7,12 @@
  * todo recebedor recusa evento sem assinatura válida.
  */
 import { z, type ZodError } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import {
+  campo as campoInvalido,
+  camposDeTextos,
+  CODIGO_FALHA_VALIDACAO,
+  MENSAGEM_FALHA_VALIDACAO,
+} from '../contractError.ts';
 import { cabecalhosAssinados } from './assinatura.ts';
 import { registroDo, tiposRegistrados, validarContrato } from './contrato.ts';
 import {
@@ -278,6 +284,7 @@ export function lerModoContrato(valor: string | undefined): ModoContrato {
   return valor === 'avisar' || valor === 'exigir' ? valor : 'off';
 }
 
+<<<<<<< HEAD
 /**
  * Confere o corpo do evento contra o contrato registrado de `tipo@versao`,
  * no modo pedido. `null` = segue; Response = recusa 422 no formato único.
@@ -348,6 +355,15 @@ export function conferirVersaoDoEnvelope(opts: {
 export function registrarAvisos(log: LogErro, rotulo: string, avisos: AvisoDeDescontinuacao[], evento_id: string): void {
   for (const a of avisos) log(`${rotulo}: descontinuado`, a.alvo, evento_id, a.motivo ?? '');
 }
+=======
+/** Campo que cada recusa do envelope v2 aponta, para `campos` do formato unico. */
+const CAMPO_DO_ENVELOPE: Record<string, string> = {
+  correlacao_ausente: 'correlacao_id',
+  contrato_versao_ausente: 'versao',
+  ocorrido_em_ausente: 'ocorrido_em',
+  ids_ausentes: 'ids',
+};
+>>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 
 export function criarHandlerRecebedor(opts: {
   segredos: string[];
@@ -371,6 +387,7 @@ export function criarHandlerRecebedor(opts: {
     // Apelidos: aceita o nome curto do contrato antigo e grava o universal.
     r.envelope.ids = normalizarIds(r.envelope.ids);
     const correlacao = correlacaoDe(r.envelope);
+<<<<<<< HEAD
     const log = registradorDe(opts.logErro);
     const versao = conferirVersaoDoEnvelope({
       corpo: lido.corpo,
@@ -389,6 +406,61 @@ export function criarHandlerRecebedor(opts: {
       rotulo: 'eventos-inbox',
     });
     if (recusa) return comAvisos(recusa, avisos);
+=======
+    if ((opts.modoEnvelope ?? 'v1') === 'v2') {
+      const falta = conferirEnvelopeV2({ corpo: lido.corpo, ids: r.envelope.ids, correlacao_id: correlacao });
+      // `erro` e `detalhes` seguem iguais: quem consome esta malha e outro
+      // sistema (Champions, Gifts, Design, Estoki) e nenhum deles pode quebrar.
+      // `codigo`, `mensagem` e `campos` sao ADICIONADOS para que a recusa 422
+      // daqui tenha a mesma forma do resto das Edge Functions.
+      if (falta) {
+        return json({
+          erro: falta,
+          codigo: CODIGO_FALHA_VALIDACAO,
+          mensagem: MENSAGEM_FALHA_VALIDACAO,
+          campos: [campoInvalido(CAMPO_DO_ENVELOPE[falta] ?? 'body', falta, falta)],
+        }, 422);
+      }
+    }
+    // A correlação é metadado do envelope, não id de negócio: fica fora da
+    // conferência do contrato e entra em `ids` só na hora de gravar.
+    const modo = opts.modoContrato ?? 'off';
+    if (modo !== 'off') {
+      const log = registradorDe(opts.logErro);
+      const e = r.envelope;
+      let conferencia: { ok: boolean; erros: string[] } | null = null;
+      try {
+        conferencia = validarContrato(e.tipo, e.versao ?? 1, { ids: idsSemCorrelacao(e.ids), dados: e.dados });
+      } catch {
+        // Tipo (ou versao) que ninguem registrou: em `exigir` nao entra calado.
+        if (modo === 'exigir') {
+          return json({
+            erro: 'contrato_nao_registrado',
+            tipo: e.tipo,
+            versao: e.versao ?? 1,
+            codigo: 'CONTRACT_NOT_REGISTERED',
+            mensagem: 'Tipo ou versao de contrato nao registrado.',
+            campos: [campoInvalido('tipo', 'contrato_nao_registrado', `${e.tipo}@${e.versao ?? 1}`)],
+          }, 422);
+        }
+        log('eventos-inbox: contrato_nao_registrado', e.tipo, e.versao ?? 1, e.evento_id);
+      }
+      if (conferencia && !conferencia.ok) {
+        if (modo === 'exigir') {
+          return json({
+            erro: 'contrato_invalido',
+            tipo: e.tipo,
+            versao: e.versao ?? 1,
+            detalhes: conferencia.erros,
+            codigo: CODIGO_FALHA_VALIDACAO,
+            mensagem: MENSAGEM_FALHA_VALIDACAO,
+            campos: camposDeTextos(conferencia.erros, 'contrato_invalido'),
+          }, 422);
+        }
+        log('eventos-inbox: contrato_invalido', e.tipo, e.evento_id, conferencia.erros.join(' | '));
+      }
+    }
+>>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
     if (correlacao) r.envelope.ids = { ...r.envelope.ids, correlacao_id: correlacao };
     try {
       const novo = await opts.caixa.receber(r.envelope);
