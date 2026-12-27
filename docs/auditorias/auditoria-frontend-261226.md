@@ -2,8 +2,6 @@
 
 Levantamento feito lendo o código desta `main` e rodando build, testes e guards nesta
 sessão. Cada item cita a evidência; o que não foi medido está marcado **NÃO VERIFICADO**
-<<<<<<< HEAD
-=======
 
 > **Correção de contagem (a maior deste relatório).** As versões anteriores falavam em "97
 > páginas". **São 56.** O 97 vinha de `ls src/pages/*.tsx`, que conta junto os **40 arquivos
@@ -14,7 +12,6 @@ sessão. Cada item cita a evidência; o que não foi medido está marcado **NÃO
 > estado de erro 16 (eu dizia 14). **Consequência boa:** a medição de 8f/8k cobriu as 56 de
 > 56 páginas de rota — 53 montaram, 3 exigem parâmetro de rota —, e não "56 de 97" como o
 > próprio relatório deixava entender.
->>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 com o motivo. Ordem = impacto, não gravidade teórica.
 
 ## O que já está resolvido (não repetir o diagnóstico)
@@ -76,17 +73,10 @@ desenvolvimento servido em produção.
 **Correção:** condicionar a rota a `import.meta.env.DEV`, ou movê-la para um app
 separado. Diff de 3 linhas.
 
-<<<<<<< HEAD
-### 4. Sem título por rota em 79 das 97 páginas
-
-`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só 18 dos 97 arquivos de
-`src/pages/` o chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
-=======
 ### 4. Sem título por rota em 38 das 56 páginas
 
 `usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só **18 das 56** páginas de rota o
 chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
->>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 ("FAST GRAVAÇÕES | Qualidade + Velocidade") — então aba, histórico do navegador e
 anúncio do leitor de tela dizem a mesma coisa em qualquer tela. Para quem navega por
 teclado e leitor de tela, trocar de página não anuncia onde chegou.
@@ -131,33 +121,6 @@ tratado na A.16.56) e `src/features/inventory/components/inventory-page/BatchQRL
 usuário — por isso não estão em "críticos". **NÃO VERIFICADO:** se o SVG do mermaid
 pode conter texto vindo da resposta do modelo sem passar por sanitização.
 
-<<<<<<< HEAD
-### 8. 171 larguras fixas em pixels e 51 tabelas — responsividade em 320px não é testada
-
-171 ocorrências de `min-w-[NNNpx]` / `w-[NNNpx]` em `src/**/*.tsx` (ex.:
-`src/components/jobs/JobTechnicalSheetLink.tsx:76` com `min-w-[220px]`) e 51 arquivos com
-`<table>`. Os breakpoints estão em uso de verdade — 794 `sm:`, 453 `md:`, 334 `lg:` — e o
-`viewport` está correto (`index.html:5`), então o layout **foi** pensado para telas
-pequenas. O que não existe é verificação: **nenhum teste de responsividade** em
-`src/test/` (nada com `respons`, `mobile` ou `viewport` no nome).
-
-**Correção:** um teste de viewport estreito nas 5 telas mais usadas do chão de fábrica
-(`PendingQueue`, `DailyCalendar`, `OEEDashboard`, `JobDetailsModal`, `UserManagement`),
-verificando que nenhum elemento estoura 320px. O Playwright já está instalado e o
-`test:e2e` já roda.
-
-**NÃO VERIFICADO:** se alguma dessas 171 larguras de fato quebra em 320px — para afirmar
-isso eu teria que abrir cada tela nesse viewport, e não abri.
-
-### 9. Estado de erro tratado em 14 das 97 páginas
-
-Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
-mas só **14** tratam erro (`isError` ou `error &&`). O TanStack Query devolve erro em
-toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia como se não
-houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
-
-**Correção:** o mesmo componente de erro usado nas 14, aplicado às telas de dado crítico
-=======
 ### 8. Aviso (toast) cortado 16px em toda tela de celular — MEDIDO
 
 `src/components/ui/sonner.tsx:54` monta o Toaster com `position="top-right"`, e o sonner
@@ -541,14 +504,11 @@ toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia c
 houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
 
 **Correção:** o mesmo componente de erro usado nas 16, aplicado às telas de dado crítico
->>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 primeiro (fila, calendário, OEE).
 
 **Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
 É o pior dos três estados para errar nesse sistema.
 
-<<<<<<< HEAD
-=======
 ### 10. Nome acessível: 6 controles mudos em 2.821, e 18 que dependem do placeholder
 
 Medi o nome acessível de **todo controle interativo visível das 53 telas** — 2.821 no total —
@@ -591,7 +551,6 @@ descuidado em acessibilidade — é um projeto com seis buracos pontuais.
 36 páginas trazem `<h1>` próprio e o cabeçalho da tela acrescenta outro. Para quem navega pela
 lista de títulos do leitor de tela, o esboço do documento fica sem raiz única.
 
->>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 ## Riscos
 
 - **315 chunks em `dist/assets` (15 MB no total).** Nenhum budget de performance no CI:
