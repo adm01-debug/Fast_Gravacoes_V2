@@ -5,6 +5,93 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
+// ADR 0003: nestas tabelas, `.select()` sem teto é cortado no max-rows do
+// PostgREST sem erro nenhum, e o número da tela sai errado calado.
+const TABELAS_COM_TETO = new Set(["jobs", "maintenance_records", "audit_log", "inventory_items"]);
+const METODOS_COM_TETO = new Set(["range", "limit", "single", "maybeSingle"]);
+
+/** Métodos encadeados a partir de `no`: `no.a(x).b(y)` devolve a(x) e b(y). */
+function encadeados(no) {
+  const chamadas = [];
+  let atual = no;
+  while (atual.parent) {
+    const pai = atual.parent;
+    if (pai.type === "TSAsExpression" || pai.type === "TSNonNullExpression") {
+      atual = pai;
+    } else if (pai.type === "MemberExpression" && pai.object === atual && pai.parent.type === "CallExpression") {
+      chamadas.push({ nome: pai.property.name, args: pai.parent.arguments });
+      atual = pai.parent;
+    } else {
+      break;
+    }
+  }
+  return { chamadas, fim: atual };
+}
+
+/** `range`/`limit`/`single` ou filtro por id (a própria linha ou o registro pai). */
+function limita({ nome, args }) {
+  if (METODOS_COM_TETO.has(nome)) return true;
+  return (nome === "eq" || nome === "in") && /(^|_)id$/.test(String(args[0]?.value ?? ""));
+}
+
+/** Uso dentro de `if`/`switch`/ternário não garante teto em todo caminho. */
+function condicional(no) {
+  for (let atual = no; atual.parent; atual = atual.parent) {
+    if (/^(IfStatement|SwitchCase|ConditionalExpression|LogicalExpression)$/.test(atual.parent.type)) return true;
+    if (/Function/.test(atual.parent.type)) return false;
+  }
+  return false;
+}
+
+/** Identificador que recebe a expressão (`const q = …` ou `q = …`), se houver. */
+function destinoDe(expressao) {
+  const pai = expressao.parent;
+  const alvo =
+    pai.type === "VariableDeclarator" ? pai.id : pai.type === "AssignmentExpression" ? pai.left : null;
+  return alvo?.type === "Identifier" ? alvo : null;
+}
+
+/** A consulta guardada em variável (ou em outra derivada dela) recebe o teto depois? */
+function limitadaDepois(context, destino, visitadas = new Set()) {
+  let escopo = destino ? context.sourceCode.getScope(destino) : null;
+  while (escopo && !escopo.set.has(destino.name)) escopo = escopo.upper;
+  const variavel = escopo?.set.get(destino.name);
+  if (!variavel || visitadas.has(variavel)) return false;
+  visitadas.add(variavel);
+  return variavel.references.some(({ identifier }) => {
+    if (condicional(identifier)) return false;
+    const { chamadas, fim } = encadeados(identifier);
+    return chamadas.some(limita) || limitadaDepois(context, destinoDe(fim), visitadas);
+  });
+}
+
+const selectComTeto = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      semTeto:
+        "select em '{{tabela}}' sem teto: use fetchAllRows (.order + .range), .limit, .single, head:true ou filtro por id (ADR 0003).",
+    },
+  },
+  create(context) {
+    return {
+      "CallExpression[callee.property.name='select']"(no) {
+        const origem = no.callee.object;
+        if (origem.type !== "CallExpression" || origem.callee.property?.name !== "from") return;
+        const tabela = origem.arguments[0]?.value;
+        if (!TABELAS_COM_TETO.has(tabela)) return;
+
+        const soContagem = no.arguments[1]?.properties?.some((p) => p.key?.name === "head" && p.value.value === true);
+        const { chamadas, fim } = encadeados(no);
+        if (soContagem || chamadas.some(limita) || limitadaDepois(context, destinoDe(fim))) return;
+
+        context.report({ node: no, messageId: "semTeto", data: { tabela } });
+      },
+    };
+  },
+};
+
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
   {
@@ -87,6 +174,19 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/test/**",
+      "**/*.{test,spec}.{ts,tsx}",
+      // Exceções: arquivos em trabalho de outra PR; tirar daqui ao corrigir.
+      "src/components/digital-twin/FactoryFloorMap.tsx", // #1255, #1071
+      "src/features/admin/hooks/useDataExport.ts", // ramo fix-auditoria-servidor
+      "src/features/production/hooks/useOEE.ts", // #1204, #1247, #1250
+    ],
+    plugins: { local: { rules: { "select-com-teto": selectComTeto } } },
+    rules: { "local/select-com-teto": "error" },
   },
   {
     files: ["src/lib/logger.ts"],

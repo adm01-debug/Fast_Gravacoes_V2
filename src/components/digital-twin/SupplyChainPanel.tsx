@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
@@ -41,15 +42,16 @@ export function SupplyChainPanel() {
   const { data: items = [], isLoading, isError } = useQuery({
     queryKey: ['supply-chain-critical-items'],
     queryFn: async (): Promise<ItemCritico[]> => {
-      const { data, error } = await supabase
+      const query = supabase
         .from('inventory_items')
-        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active');
-
-      if (error) throw error;
+        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active')
+        .order('name')
+        .order('id');
+      const data = await fetchAllRows((offset, limit) => query.range(offset, offset + limit - 1));
 
       // Item desativado não é reposição pendente (o filtro fica aqui, e não
       // em `.eq`, porque a ordenação por déficit também é feita no cliente).
-      return (data || []).filter(item => item.is_active !== false);
+      return data.filter(item => item.is_active !== false);
     },
     enabled: Boolean(user?.id),
   });

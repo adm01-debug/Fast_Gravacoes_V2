@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { traduzirErroParaUsuario } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
@@ -76,14 +77,20 @@ export function useMTBFMTTR(periodDays: number = 90) {
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - periodDays);
 
-        const { data, error } = await supabase
+        const query = supabase
           .from('maintenance_records')
           .select('*')
           .gte('started_at', startDate.toISOString())
           .in('status', ['completed', 'approved'])
-          .order('started_at', { ascending: true });
+          .order('started_at', { ascending: true })
+          .order('id');
 
-        if (error) throw error;
+        const data = await fetchAllRows(async (offset, limit) => {
+          const page = await query.range(offset, offset + limit - 1);
+          // Lança o erro original: `traduzirErroParaUsuario` lê o `code` dele.
+          if (page.error) throw page.error;
+          return page;
+        });
         return data as MaintenanceRecord[];
       } catch (error) {
         throw traduzirErroParaUsuario(error, MTBF_ERROR_CONTEXT.records);
