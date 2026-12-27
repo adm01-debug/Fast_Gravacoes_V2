@@ -1,6 +1,6 @@
  
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine } from '@/features/jobs';
+import { useRecentJobs, useTechniques, DbJob, DbMachine } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useBusinessConfig } from '@/features/admin';
 import { format } from 'date-fns';
@@ -36,7 +36,7 @@ function clampPercentage(value: number): number {
 
 
 export function useLoadBalancing(targetDate?: Date) {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
