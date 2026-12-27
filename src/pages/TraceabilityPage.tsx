@@ -113,6 +113,8 @@ export default function TraceabilityPage() {
   const [newLot, setNewLot] = useState<NewLotState>(() => ({
     ...novoLoteEmBranco(),
     ...(rascunhoLote?.values ?? {}),
+    // Quantidade invalida vira NaN, que o JSON do rascunho devolve como null.
+    quantity: rascunhoLote?.values?.quantity ?? 0,
   }));
   const rascunhoLoteAvisado = useRef(false);
   const loteEnviando = useRef(false);

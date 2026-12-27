@@ -17,6 +17,11 @@ describe('assistente tecnico avisa quando perde a rede', () => {
     expect(pagina).toContain('Conexão com a internet ativa');
   });
 
+  it('mostra o estado real da IA, nao so o da rede', () => {
+    expect(pagina).toContain('useSaudeAssistente()');
+    expect(pagina).toContain('iaFora ? "Status: IA indisponível"');
+  });
+
   it('monta o OfflineOverlay com botao de tentar novamente', () => {
     expect(pagina).toContain('<OfflineOverlay />');
   });
