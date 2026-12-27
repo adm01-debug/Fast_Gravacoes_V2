@@ -22,7 +22,6 @@ const CATRACAS = [
       "src/features/production/services/operatorsService.ts",
       "src/hooks/abc/useABCData.ts",
       "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
-      "src/hooks/useGamification.ts",
     ],
   },
   {
@@ -34,7 +33,6 @@ const CATRACAS = [
       "src/components/operator/PreProductionChecklist.tsx",
       "src/hooks/shift-handover/useShiftHandoverQueries.ts",
       "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
-      "src/hooks/useGamification.ts",
     ],
   },
 ];
