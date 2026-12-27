@@ -93,7 +93,6 @@ Deno.test("auto-promote-jobs: campo a mais e recusado, nao ignorado", () => {
   assertEquals(codigos(autoPromoteJobsSchema, { technique_id: "laser" })["technique_id"], "unrecognized_key");
 });
 
-<<<<<<< HEAD
 Deno.test("auto-promote-jobs: aceita o carimbo que o cron poe no corpo", () => {
   // AT.50: `app_private.enfileirar_cron` manda
   // `{"_cron_funcao":"auto-promote-jobs"}` no corpo. Antes deste campo o
@@ -114,8 +113,6 @@ Deno.test("auto-promote-jobs: aceita o carimbo que o cron poe no corpo", () => {
   assertEquals(codigos(autoPromoteJobsSchema, { _cron_func: "x" })["_cron_func"], "unrecognized_key");
 });
 
-=======
->>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 Deno.test("auto-promote-jobs: corpo que nao e objeto aponta a raiz", () => {
   assertEquals(codigos(autoPromoteJobsSchema, [1, 2]).body, "invalid_type");
   assertEquals(codigos(autoPromoteJobsSchema, "texto").body, "invalid_type");
