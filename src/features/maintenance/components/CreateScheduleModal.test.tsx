@@ -41,6 +41,15 @@ describe('CreateScheduleModal - validação', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it.each(['machine_id', 'maintenance_type_id', 'name'])('não envia a edição com %s vazio', async (campo) => {
+    const onSubmit = montar({ schedule: { ...agendamento, [campo]: '' } as NonNullable<typeof agendamento> });
+
+    fireEvent.submit(screen.getByLabelText('Nome da Manutenção *').closest('form')!);
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('na edição envia o mesmo corpo, com o vencimento no fim do dia', async () => {
     const onSubmit = montar({ schedule: agendamento });
 
