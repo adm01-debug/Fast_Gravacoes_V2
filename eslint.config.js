@@ -24,6 +24,18 @@ const CATRACAS = [
       "src/hooks/useGamification.ts",
     ],
   },
+  {
+    // AT.80: `const { data } = await supabase...` sem `error` transforma falha em "vazio".
+    selector:
+      "VariableDeclarator:has(AwaitExpression Identifier[name='supabase']) > ObjectPattern:has(Property[key.name='data']):not(:has(Property[key.name='error']))",
+    message: "Leia também o `error` (ou use unwrap de @/lib/unwrap).",
+    files: [
+      "src/components/operator/PreProductionChecklist.tsx",
+      "src/hooks/shift-handover/useShiftHandoverQueries.ts",
+      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
+      "src/hooks/useGamification.ts",
+    ],
+  },
 ];
 
 const seletoresPorArquivo = new Map();

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { createAppError } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import {
   TechnicalSheet,
@@ -224,10 +225,12 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
       const userIds = [...new Set(rows.map((log) => log.user_id).filter((id): id is string => !!id))];
       let profileMap = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
       if (userIds.length > 0) {
-        const { data: profiles } = await supabase
+        const { data: profiles, error: profilesError } = await supabase
           .from('profiles')
           .select('id, full_name, avatar_url')
           .in('id', userIds);
+        // Nome de quem alterou é secundário: o histórico aparece mesmo sem ele.
+        if (profilesError) logger.warn('Falha ao buscar autores da auditoria', profilesError, 'useTechnicalSheetAudit');
         profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
       }
 
@@ -246,7 +249,8 @@ export const useTechnicalSheetFavorites = () => {
   return useQuery({
     queryKey: queryKeys.technicalSheets.favorites,
     queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError) logger.warn('Falha ao identificar o usuário dos favoritos', userError, 'useTechnicalSheetFavorites');
       if (!userData.user) return [];
 
       const { data, error } = await supabase

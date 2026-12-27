@@ -6,6 +6,8 @@ import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay 
 import { toast } from 'sonner';
 import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
+import { logger } from '@/lib/logger';
+import { unwrap } from '@/lib/unwrap';
 
 export interface Achievement {
   id: string;
@@ -117,10 +119,12 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         return await calculateRankingsLocally(periodStart, periodEnd, period);
       }
 
-      const { data: profiles } = await supabase
+      const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('id, full_name, avatar_url')
         .in('id', operatorIds);
+      // Nome é secundário: o ranking aparece com "Operador N".
+      if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
 
@@ -385,11 +389,13 @@ async function calculateRankingsLocally(
     .order('id');
   const jobs = await fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1));
 
-  const { data: assignments } = await supabase
-    .from('operator_machines')
-    .select('operator_id, machine_id');
+  // Sem o vínculo operador-máquina o ranking sairia vazio: a falha é da tela.
+  const assignments = unwrap(
+    await supabase.from('operator_machines').select('operator_id, machine_id'),
+  );
 
-  const { data: profiles } = await supabase.from('profiles').select('id, full_name, avatar_url');
+  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name, avatar_url');
+  if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
 
   // Build machine to operator map
   const machineToOperator: Record<string, string> = {};

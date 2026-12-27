@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ShiftHandover, ShiftChecklistItem, ShiftPendingTask, ShiftOccurrence, ChecklistTemplate } from './shiftHandoverTypes';
 import { queryKeys } from '@/lib/queryKeys';
+import { logger } from '@/lib/logger';
 
 export function useShiftHandovers(filters?: { date?: string; machineId?: string; status?: string; limit?: number }) {
   return useQuery({
@@ -18,7 +19,9 @@ export function useShiftHandovers(filters?: { date?: string; machineId?: string;
       const operatorIds = [...new Set(data.flatMap(h => [h.outgoing_operator_id, h.incoming_operator_id].filter(Boolean)))];
       let profileMap = new Map<string, { id: string; full_name: string | null }>();
       if (operatorIds.length > 0) {
-        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', operatorIds as string[]);
+        const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name').in('id', operatorIds as string[]);
+        // Nome é dado secundário: a passagem aparece mesmo sem ele.
+        if (profilesError) logger.warn('Falha ao buscar nomes dos operadores', profilesError, 'useShiftHandovers');
         profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
       }
 
@@ -43,7 +46,8 @@ export function useShiftHandover(id: string | null) {
       const operatorIds = [data.outgoing_operator_id, data.incoming_operator_id].filter((id): id is string => !!id);
       let profileMap = new Map<string, { id: string; full_name: string | null }>();
       if (operatorIds.length > 0) {
-        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', operatorIds);
+        const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name').in('id', operatorIds);
+        if (profilesError) logger.warn('Falha ao buscar nomes dos operadores', profilesError, 'useShiftHandover');
         profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
       }
 
