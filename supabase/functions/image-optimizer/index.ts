@@ -23,9 +23,17 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, jsonError } from "../_shared/auth.ts";
 import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
 import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
+
+// A.16.50/A.16.59: decodificar e recomprimir imagem e caro em CPU e a funcao
+// ficava sem limite algum. 40 por minuto cobre o uso real e trava quem tenta
+// transformar a funcao em servico de processamento de imagem.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -46,6 +54,26 @@ Deno.serve(async (req) => {
     corsHeaders: cors,
   });
   if (!auth.ok) return auth.response;
+
+  // A.16.50/A.16.59: limite por usuario autenticado - a CPU e gasta por
+  // requisicao, entao o teto e sobre quem consome, nao sobre o IP do NAT.
+  const rateClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  const rateLimited = await checkRateLimit(rateClient, {
+    endpoint: "image-optimizer",
+    identity: {
+      userId: auth.ctx.userId,
+      email: auth.ctx.email,
+      ip: req.headers.get("x-forwarded-for"),
+    },
+    max: RATE_LIMIT_MAX,
+    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+    corsHeaders: cors,
+    requestId,
+  });
+  if (rateLimited) return rateLimited;
 
   const tipo = (req.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
   if (!TIPOS.has(tipo)) {
