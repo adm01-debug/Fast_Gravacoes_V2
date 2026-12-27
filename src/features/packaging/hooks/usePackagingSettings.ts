@@ -1,17 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
+import type { PackagingSettings, PackagingSlaOverride } from '../types/sla';
 
-export interface PackagingSettings {
-  id: string;
-  package_types: string[];
-  defect_reasons: string[];
-  weight_unit: string;
-  sla_triage_hours: number;
-  sla_packaging_hours: number;
-  sla_total_hours: number;
-  warning_threshold_pct: number;
-}
+export type { PackagingSettings } from '../types/sla';
 
 const DEFAULTS: PackagingSettings = {
   id: '',
@@ -100,11 +92,11 @@ export interface SlaTaskInput {
 export function computeSla(
   task: SlaTaskInput,
   settings: PackagingSettings,
-  overrides?: import('./usePackagingSlaOverrides').PackagingSlaOverride[] | null,
+  overrides?: PackagingSlaOverride[] | null,
 ): SlaInfo {
   // N22: a regra "cliente+tecnica > cliente > tecnica > global" morava duplicada
   // aqui e em usePackagingSlaOverrides. Passou a ter uma unica implementacao em
-  // resolveEffectiveSlaSettings.ts (import tardio do tipo evita ciclo).
+  // resolveEffectiveSlaSettings.ts (os tipos ficam em ../types/sla para nao formar ciclo).
   if (overrides && overrides.length > 0 && task.jobs) {
     settings = resolveEffectiveSlaSettings(task.jobs, settings, overrides).settings;
   }
