@@ -39,13 +39,13 @@ export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabPro
                 <div className="p-4 bg-muted/50 rounded-xl border">
                   <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Avisos de Console (Silent)</p>
                   <p className="text-2xl font-black text-warning">
-                    {errorRows.filter(e => e.metadata?.level === 'warn').length}
+                    {errorRows.filter(e => attrStr(e.metadata, 'level') === 'warn').length}
                   </p>
                 </div>
                 <div className="p-4 bg-muted/50 rounded-xl border">
                   <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Falhas Críticas UI</p>
                   <p className="text-2xl font-black text-destructive">
-                    {errorRows.filter(e => e.metadata?.level === 'critical').length}
+                    {errorRows.filter(e => attrStr(e.metadata, 'level') === 'critical').length}
                   </p>
                 </div>
               </div>
@@ -66,7 +66,7 @@ export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabPro
                             </div>
                             <p className="text-xs text-muted-foreground flex items-center gap-2">
                               <CalendarIcon className="h-3 w-3" />
-                              {format(new Date(p.created_at), 'dd/MM/yyyy HH:mm:ss')}
+                              {format(new Date(p.created_at ?? 0), 'dd/MM/yyyy HH:mm:ss')}
                               <span className="text-primary/40">•</span>
                               {attrStr(p.attributes, 'url', '/')}
                             </p>
@@ -74,9 +74,9 @@ export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabPro
                           <div className="text-right">
                             <p className={cn(
                               "text-xl font-bold font-mono tracking-tighter",
-                              p.duration_ms > 100 ? "text-destructive" : p.duration_ms > 32 ? "text-warning" : "text-green-500"
+                              (p.duration_ms ?? 0) > 100 ? "text-destructive" : (p.duration_ms ?? 0) > 32 ? "text-warning" : "text-green-500"
                             )}>
-                              {p.duration_ms.toFixed(1)}ms
+                              {(p.duration_ms ?? 0).toFixed(1)}ms
                             </p>
                             {attrNum(p.attributes, 'reFetchCount') > 0 && (
                               <p className="text-xs font-bold text-primary">

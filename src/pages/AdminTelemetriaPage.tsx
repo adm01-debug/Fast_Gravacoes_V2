@@ -93,7 +93,7 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar traços de performance', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as PerformanceTrace[]) || [];
+      return data ?? [];
     },
     enabled: activeTab === "performance",
   });
@@ -114,7 +114,7 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar logs de erro', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as ErrorLog[]) || [];
+      return data ?? [];
     },
     enabled: activeTab === "errors",
     refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,

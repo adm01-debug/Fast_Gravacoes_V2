@@ -1,4 +1,5 @@
 /** Tipos e resumos do painel de telemetria (AdminTelemetriaPage). */
+import type { Json, Tables } from '@/integrations/supabase/types';
 
 export interface TelemetryRow {
   id: string;
@@ -16,31 +17,26 @@ export interface TelemetryRow {
   created_at: string;
 }
 
-export interface PerformanceTrace {
-  id: string;
-  name: string;
-  duration_ms: number;
-  service_name: string;
-  attributes: Record<string, unknown> | null;
-  created_at: string;
-}
+export type PerformanceTrace = Pick<
+  Tables<'telemetry_traces'>,
+  'id' | 'name' | 'duration_ms' | 'service_name' | 'attributes' | 'created_at'
+>;
 
-export interface ErrorLog {
-  id: string;
-  message: string;
-  stack: string | null;
-  component_name: string | null;
-  url: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string;
-}
+export type ErrorLog = Pick<
+  Tables<'error_logs'>,
+  'id' | 'message' | 'stack' | 'component_name' | 'url' | 'metadata' | 'created_at'
+>;
 
-export const attrStr = (attrs: Record<string, unknown> | null | undefined, key: string, fallback = ''): string => {
-  const v = attrs?.[key];
+/** `attributes` e `metadata` são JSON livre: só objeto tem campo para ler. */
+const campo = (json: Json | undefined, key: string): Json | undefined =>
+  json && typeof json === 'object' && !Array.isArray(json) ? json[key] : undefined;
+
+export const attrStr = (attrs: Json | undefined, key: string, fallback = ''): string => {
+  const v = campo(attrs, key);
   return v == null ? fallback : String(v);
 };
-export const attrNum = (attrs: Record<string, unknown> | null | undefined, key: string): number => {
-  const v = attrs?.[key];
+export const attrNum = (attrs: Json | undefined, key: string): number => {
+  const v = campo(attrs, key);
   return typeof v === 'number' ? v : Number(v) || 0;
 };
 

@@ -34,7 +34,7 @@ export function ErrorsTab({ errorRows }: { errorRows: ErrorLog[] }) {
                       <div className="flex items-start gap-3">
                         <div className={cn(
                           "p-2 rounded-lg",
-                          err.metadata?.level === 'critical' ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"
+                          attrStr(err.metadata, 'level') === 'critical' ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"
                         )}>
                           <AlertTriangle className="h-4 w-4" />
                         </div>
