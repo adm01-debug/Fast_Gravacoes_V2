@@ -229,6 +229,7 @@ export type AdminResetMfaPayload = z.infer<typeof adminResetMfaSchema>;
  */
 export const autoPromoteJobsSchema = z.object({
   techniqueId: z.string().trim().min(1, 'techniqueId invalido').max(120).optional(),
+<<<<<<< HEAD
   /**
    * AT.50: `app_private.enfileirar_cron` carimba o nome da funcao no CORPO do
    * pedido (`body := jsonb_build_object('_cron_funcao', ...)`, ver
@@ -241,6 +242,8 @@ export const autoPromoteJobsSchema = z.object({
    * qualquer outra chave (ex.: `technique_id`, nome errado).
    */
   _cron_funcao: z.string().trim().max(120).optional(),
+=======
+>>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 }).strict();
 
 export type AutoPromoteJobsPayload = z.infer<typeof autoPromoteJobsSchema>;

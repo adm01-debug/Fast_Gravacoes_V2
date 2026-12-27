@@ -3,7 +3,11 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+<<<<<<< HEAD
 import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
+=======
+import { parseOrError, pdfGeneratorSchema } from "../_shared/validation.ts";
+>>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -87,10 +91,14 @@ Deno.serve(async (req) => {
       mensagemLegada: "Tipo de relatório inválido",
     });
     if (corpoPdf.response) return corpoPdf.response;
+<<<<<<< HEAD
     const { type, data, options } = corpoPdf.data;
     type AllowedType = typeof PDF_REPORT_TYPES[number];
+=======
+		log.warn("validation.rejected", { contract: "corpo-pdf" });
+    const { type, data, options } = corpoPdf.data;
+>>>>>>> cd36c6d0bf (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
 
-    const { type, data, options } = parsed.data;
 
     let textContent: Uint8Array;
 
