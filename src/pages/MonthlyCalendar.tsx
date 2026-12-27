@@ -35,7 +35,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
+import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
 import { statusColors, statusLabels } from '@/components/calendar/types';
 import { JobStatus } from '@/types/scheduling';
 
@@ -48,10 +48,7 @@ export default function MonthlyCalendar() {
   const monthEnd = endOfMonth(selectedDate);
   const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
   const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
-  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData({
-    start: format(gridStart, 'yyyy-MM-dd'),
-    end: format(gridEnd, 'yyyy-MM-dd'),
-  });
+  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData({ start: formatDateOnly(gridStart), end: formatDateOnly(gridEnd) });
   const {
     filters,
     updateFilter,

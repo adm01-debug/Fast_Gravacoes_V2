@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -50,19 +51,120 @@ const catracas = [...seletoresPorArquivo].map(([file, seletores]) => ({
   rules: { "no-restricted-syntax": ["error", ...seletores] },
 }));
 
-// A.18b.97: features fechadas. Fora delas, só o barril `@/features/<nome>`.
+// A.22.72 / A.22b.29 / A.22b.30 / A.18b.97 — fronteiras entre features e camadas.
+// `no-restricted-imports` tem um dono só: este bloco. Em flat config o último bloco que casa com o
+// arquivo substitui as opções da regra, por isso cada bloco repete a lista completa do que vale
+// para aqueles arquivos.
+const FEATURES = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
+  .filter((item) => item.isDirectory())
+  .map((item) => item.name);
+
+// Features fechadas: fora delas, só o barril `@/features/<nome>` (vale também nos testes).
 const FEATURES_FECHADAS = ["inventory", "crm"];
-const fronteiras = (dona) => ({
-  "no-restricted-imports": [
-    "error",
-    {
-      patterns: FEATURES_FECHADAS.filter((f) => f !== dona).map((f) => ({
-        group: [`**/features/${f}/*`],
-        message: `Importe de @/features/${f}.`,
-      })),
-    },
-  ],
+const fechadas = (dona) =>
+  FEATURES_FECHADAS.filter((f) => f !== dona).map((f) => ({
+    group: [`**/features/${f}/*`],
+    message: `Importe de @/features/${f}.`,
+  }));
+
+const semTelas = {
+  regex: "^@/pages(/|$)",
+  message: "Componentes, hooks e features não importam telas de src/pages.",
+};
+const uiSemDominio = {
+  regex: "^@/(features|pages)(/|$)",
+  message: "src/components/ui é primitivo visual: não importa features nem telas.",
+};
+const semProprioBarrel = (feature) => ({
+  regex: `^@/features/${feature}(/index)?$`,
+  message: "Dentro da própria feature, importe o arquivo direto: o barrel próprio fecha ciclo.",
 });
+const semInteriorDeOutraFeature = (feature) => ({
+  regex: `^(@/features/|(\\.\\./){2,})(?!${feature}/)(${FEATURES.join("|")})/((components|constants|hooks|services|utils|lib|types)/|permissions$)`,
+  message: "Importe outra feature pelo barrel '@/features/<nome>', não por um arquivo interno.",
+});
+
+// Arquivos que já importavam o interior de outra feature quando a regra entrou.
+// A lista só encolhe: não acrescente arquivo, exponha no barrel da feature usada.
+const BASELINE_ENTRE_FEATURES = {
+  admin: [
+    "components/monitoring/BackupFreshnessCard.tsx",
+    "components/monitoring/CronEmailPreferenceCard.tsx",
+    "components/security/PushNotificationSettings.tsx",
+    "hooks/useOrphanedDataDetection.ts",
+    "hooks/useSecurityEvents.ts",
+  ],
+  analytics: [
+    "components/oee/HyperInsights.tsx",
+    "components/oee/OEEAuditPanel.tsx",
+    "components/oee/OEEBenchmarkTooltip.tsx",
+    "components/oee/OEEMachineTable.tsx",
+    "components/oee/OEEOverviewTab.tsx",
+    "components/oee/OEEStudiosTab.tsx",
+    "hooks/useBottleneckPrediction.ts",
+    "hooks/useEnergy.ts",
+    "lib/oeeReportExport.ts",
+  ],
+  auth: [
+    "components/AuthProvider.tsx",
+  ],
+  crm: [
+    "services/crmService.ts",
+  ],
+  inventory: [
+    "components/inventory-page/InventoryHistoryTable.tsx",
+  ],
+  jobs: [
+    "hooks/useAutoBufferPromotion.ts",
+    "hooks/useKanbanDragDrop.ts",
+    "hooks/useSchedulingConflicts.ts",
+    "hooks/useSchedulingData.ts",
+    "hooks/useSmartSequencingWithActions.ts",
+  ],
+  maintenance: [
+    "components/AutonomousChecklistTemplatesManager.tsx",
+    "components/MaintenanceExecutionModal.tsx",
+    "hooks/useSensorReadings.ts",
+  ],
+  notifications: [
+    "hooks/useEfficiencyNotifications.ts",
+    "hooks/useMLPredictionNotifications.ts",
+    "hooks/useNotifications.ts",
+    "hooks/useTPMNotifications.ts",
+  ],
+  production: [
+    "hooks/useOEE.ts",
+    "hooks/useOEEAlerts.ts",
+  ],
+};
+
+const regraDeImports = (files, patterns, ignores = []) => ({
+  files,
+  ignores,
+  rules: { "no-restricted-imports": ["error", { patterns }] },
+});
+// As demais fronteiras não valem em testes; estes ficam só com as features fechadas.
+const restringirImports = (files, patterns, dona) =>
+  regraDeImports(files, [...patterns, ...fechadas(dona)], ["**/*.{test,spec}.{ts,tsx}", "src/test/**"]);
+
+const fronteiras = [
+  regraDeImports(["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"], fechadas()),
+  ...FEATURES_FECHADAS.map((f) => regraDeImports([`src/features/${f}/**/*.{ts,tsx}`], fechadas(f))),
+  restringirImports(["src/{components,hooks}/**/*.{ts,tsx}"], [semTelas]),
+  restringirImports(["src/components/ui/**/*.{ts,tsx}"], [uiSemDominio]),
+  ...FEATURES.flatMap((feature) => {
+    const proprias = [semProprioBarrel(feature), semTelas];
+    const baseline = (BASELINE_ENTRE_FEATURES[feature] ?? []).map((arquivo) => `src/features/${feature}/${arquivo}`);
+    return [
+      restringirImports(
+        [`src/features/${feature}/**/*.{ts,tsx}`],
+        [semInteriorDeOutraFeature(feature), ...proprias],
+        feature,
+      ),
+      ...(baseline.length ? [restringirImports(baseline, proprias, feature)] : []),
+    ];
+  }),
+];
 
 // ADR 0003: nestas tabelas, `.select()` sem teto é cortado no max-rows do
 // PostgREST sem erro nenhum, e o número da tela sai errado calado.
@@ -150,6 +252,56 @@ const selectComTeto = {
     };
   },
 };
+
+// A.22b.69 — tamanho de tela: src/pages não passa de 300 linhas. As que já passavam ficam com o
+// teto no tamanho que tinham (ou no da PR então aberta que as alterava). A lista só encolhe:
+// não acrescente tela nem aumente teto, extraia componentes.
+const TETO_DAS_TELAS = {
+  AuthPage: 395,
+  BIDashboard: 398,
+  CrmPipelinePage: 683,
+  DailyCalendar: 461,
+  EnergyDashboard: 428,
+  ExecutiveDashboard: 360,
+  Index: 587,
+  InstallAppPage: 312,
+  InventoryPage: 510,
+  KPIDashboard: 502,
+  KanbanBoard: 746,
+  KioskPage: 348,
+  LogisticsPage: 673,
+  MLPredictionsDashboard: 334,
+  MachineComparisonPage: 380,
+  MachinesPage: 402,
+  MonthlyCalendar: 319,
+  NewJobPage: 785,
+  OEEDashboard: 798,
+  OperatorHistoryPage: 323,
+  OperatorsPage: 418,
+  PackagingDashboard: 419,
+  PendingQueue: 768,
+  PublicTrackingPage: 347,
+  ReportBuilderPage: 406,
+  SPCDashboard: 582,
+  SecurityDashboard: 319,
+  ShiftHandoverPage: 518,
+  SimulationDashboard: 331,
+  SystemMonitoringPage: 524,
+  TechnicalAssistantPage: 331,
+  TraceabilityPage: 589,
+  WeeklyCalendar: 587,
+};
+
+const limiteDeLinhas = (files, max) => ({
+  files,
+  ignores: ["**/*.{test,spec}.tsx"],
+  rules: { "max-lines": ["error", { max }] },
+});
+
+const tamanhoDasTelas = [
+  limiteDeLinhas(["src/pages/**/*.tsx"], 300),
+  ...Object.entries(TETO_DAS_TELAS).map(([tela, max]) => limiteDeLinhas([`src/pages/${tela}.tsx`], max)),
+];
 
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
@@ -300,8 +452,8 @@ export default tseslint.config(
       "react-refresh/only-export-components": "off",
     },
   },
-  { files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"], rules: fronteiras() },
-  ...FEATURES_FECHADAS.map((f) => ({ files: [`src/features/${f}/**/*.{ts,tsx}`], rules: fronteiras(f) })),
+  ...fronteiras,
+  ...tamanhoDasTelas,
   ...catracas,
 );
 
