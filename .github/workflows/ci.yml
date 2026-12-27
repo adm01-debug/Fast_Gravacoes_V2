@@ -720,6 +720,9 @@ jobs:
     runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 5
     needs: [tests]
+    # Sem isto, Tests vermelho deixava este job "pulado", e o GitHub aceita check obrigatório pulado
+    # como aprovado: a #1300 entrou assim em 27/12/2026.
+    if: always()
     steps:
       - name: Resultado da automação local (executada no job Tests)
         run: |
