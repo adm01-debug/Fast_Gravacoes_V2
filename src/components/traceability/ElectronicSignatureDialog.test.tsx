@@ -49,6 +49,17 @@ describe('ElectronicSignatureDialog (AT.28)', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it('motivo com menos de 5 caracteres (sem as pontas) nao chega ao servidor', async () => {
+    const onConfirm = vi.fn();
+    render(<ElectronicSignatureDialog open onOpenChange={() => {}} onConfirm={onConfirm} />);
+
+    preencher('senha-certa', '  ok    ');
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar e Assinar' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringContaining('mínimo de 5 caracteres')));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it('operacao nao aplicada nao fecha nem comemora', async () => {
     const onConfirm = vi
       .fn()

@@ -252,6 +252,44 @@ export function useTraceabilityMutations() {
     }
   });
 
+  // AT.28: troca de status so com assinatura eletronica (senha + motivo),
+  // validada e aplicada no servidor pela edge apply-signed-lot-status.
+  const signLotStatus = useMutation({
+    // O retry global de mutation reenviaria a senha e repetiria a assinatura.
+    retry: false,
+    mutationFn: async (data: { lotId: string; newStatus: string; password: string; reason: string }) => {
+      const resposta = await supabase.functions.invoke('apply-signed-lot-status', {
+        body: {
+          password: data.password,
+          reason: data.reason,
+          new_status: data.newStatus,
+          lot_ids: [data.lotId],
+        },
+      });
+
+      if (resposta.error) {
+        const contexto = (resposta.error as { context?: { json?: () => Promise<{ error?: { message?: string } | string }> } }).context;
+        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
+        const mensagem = typeof corpo?.error === 'string' ? corpo.error : corpo?.error?.message;
+        throw new Error(mensagem ?? resposta.error.message);
+      }
+
+      const envelope = resposta.data as
+        | { ok?: boolean; data?: { applied_ids?: string[]; aborted_ids?: string[] }; error?: { message?: string } }
+        | null;
+      if (envelope?.ok === false) {
+        throw new Error(envelope.error?.message ?? 'Não foi possível aplicar a operação assinada.');
+      }
+
+      const appliedIds = envelope?.data?.applied_ids ?? [];
+      const abortedIds = envelope?.data?.aborted_ids ?? [];
+      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+    }
+  });
+
   // A.6.5 — exclusao logica com trilha (deleted_at/deleted_by carimbados pelo
   // trigger trg_production_lots_audit). Exclusao fisica apagaria a genealogia.
   const deleteLot = useMutation({
@@ -493,6 +531,7 @@ export function useTraceabilityMutations() {
   return {
     createLot,
     updateLot,
+    signLotStatus,
     deleteLot,
     restoreLot,
     addComponent,
