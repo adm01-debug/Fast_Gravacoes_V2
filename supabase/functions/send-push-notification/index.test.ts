@@ -87,11 +87,33 @@ teste("sem CRON_SECRET configurado, recusa", async () => {
 teste("so pega aviso das ultimas 6 horas, e quem nao tem aparelho nao vira erro", async () => {
   const r = await chamar(
     pedido({ authorization: "Bearer chave-nova" }),
-    [{ id: "a1", user_id: "u1", title: "t", body: "b", icon: null, data: {} }],
+    [{ id: "a1", user_id: "u1", title: "t", body: "b", icon: null, data: {}, mexido_pelo_app: false }],
   );
   assertEquals(r.status, 200);
   assertEquals([r.corpo.claimed, r.corpo.sent, r.corpo.no_subscription], [1, 0, 1]);
   const leitura = r.chamadas.find((c) => c.metodo === "GET" && c.url.pathname.endsWith("/push_notifications"))!;
   const desde = Date.parse(leitura.url.searchParams.get("created_at")!.replace("gte.", ""));
   assert(Math.abs(Date.now() - desde - 6 * 3600_000) < 60_000);
+});
+
+teste("grupo do WhatsApp so recebe aviso do sistema: o que o usuario escreveu ou alterou nao sai", async () => {
+  Deno.env.set("ZAPP_API_URL", "https://zapp.test/functions/v1");
+  Deno.env.set("ZAPP_API_KEY", "chave-do-zapp");
+  Deno.env.set("ZAPP_GROUP_IDS", "120363000000000001@g.us");
+  try {
+    const aviso = (id: string, extra: Record<string, unknown>) =>
+      ({ id, user_id: "u1", title: id, body: "b", icon: null, data: { zapp_group: "120363000000000002@g.us" }, ...extra });
+    const grupos = async (fila: Array<Record<string, unknown>>) =>
+      (await chamar(pedido({ authorization: "Bearer chave-nova" }), fila)).chamadas
+        .filter((c) => c.url.host === "zapp.test").map((c) => c.corpo);
+    const doSistema = await grupos([aviso("do-sistema", { mexido_pelo_app: false })]);
+    assertEquals(doSistema.length, 1);
+    assert(doSistema[0].includes("120363000000000002@g.us"));
+    // Nem o grupo que ele aponta, nem o fixo; e linha sem a marca (banco antigo) tambem nao sai.
+    assertEquals(await grupos([aviso("do-usuario", { mexido_pelo_app: true })]), []);
+    assertEquals(await grupos([aviso("sem-grupo", { mexido_pelo_app: true, data: {} })]), []);
+    assertEquals(await grupos([aviso("sem-marca", {})]), []);
+  } finally {
+    for (const n of ["ZAPP_API_URL", "ZAPP_API_KEY", "ZAPP_GROUP_IDS"]) Deno.env.delete(n);
+  }
 });
