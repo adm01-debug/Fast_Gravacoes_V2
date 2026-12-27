@@ -76,7 +76,6 @@ Classificação:
 
 ## Sobre `verify_jwt = false`
 
-<<<<<<< HEAD
 Só quatro functions rodam com `verify_jwt = false` em `supabase/config.toml`,
 todas porque o chamador não carrega um JWT de usuário: `csp-report` (browser
 enviando report-uri), `auth-hooks-password-verification` (servidor de Auth do
@@ -94,17 +93,6 @@ gateway como primeiro filtro contra tráfego sem JWT algum, antes mesmo do
 código da function rodar — reduz superfície de ataque comparado a depender só
 da camada 2. Uma mudança para `false` em qualquer outra exige teste contra o
 projeto Supabase canônico (não apenas leitura de código) antes de aplicar.
-=======
-Nenhuma function acima precisa de `verify_jwt = false` hoje: as de `cron`/
-`user-or-cron` são chamadas com a service-role key (um JWT válido) mais o
-`CRON_SECRET` como segundo fator; as de `hmac`/`public-stub` são chamadas
-tipicamente com a anon key (também um JWT válido, é o que o client-side
-`supabase.functions.invoke()` envia por padrão quando não há sessão). Manter
-`true` em todas preserva a camada de gateway como primeiro filtro contra
-tráfego sem JWT algum, antes mesmo do código da function rodar — reduz
-superfície de ataque comparado a depender só da camada 2. Uma mudança para
-`false` em qualquer uma exige teste contra o projeto Supabase canônico (não
-apenas leitura de código) antes de aplicar.
 
 ## Contrato de erro de validação (`_shared/contractError.ts`)
 
@@ -222,4 +210,3 @@ cada versão), `_shared/validationEndpoints.test.ts` (os quatro casos por
 endpoint migrado, mais a mensagem da v1 campo a campo), `_shared/formatoUnicoRestantes.test.ts`
 (os cinco acima mais o versionamento do `erp-api`) e `webhook-handler/index.test.ts`
 (as duas versões lado a lado no endpoint real).
->>>>>>> 753b1cf848 (feat(contratos): formato unico de erro 422 com schemas zod e auditoria de UI medida)
