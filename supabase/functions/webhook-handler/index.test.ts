@@ -54,7 +54,8 @@ async function testSignedContract(
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (versao) headers["x-contract-version"] = versao;
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  // Fonte sem segredo: uma assinatura qualquer, para passar do 401 e chegar ao contrato.
+  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
 
   const resp = await handler(new Request("http://localhost:8000", {
     method: "POST",
@@ -231,7 +232,8 @@ async function postAssinado(payload: unknown, headersExtra: Record<string, strin
   const source = (payload as { source?: string }).source ?? "external_system";
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json", ...headersExtra };
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  // Fonte sem segredo: uma assinatura qualquer, para passar do 401 e chegar ao contrato.
+  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
   const resp = await handler(new Request("http://localhost:8000", { method: "POST", body, headers }));
   return { status: resp.status, headers: resp.headers, body: await resp.json() };
 }
