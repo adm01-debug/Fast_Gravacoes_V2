@@ -1,9 +1,97 @@
+import { readdirSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+
+// A.22.72 — fronteiras entre features e camadas, com `no-restricted-imports` do core.
+// Em flat config o último bloco que casa com o arquivo substitui as opções da regra: por isso
+// cada bloco repete a lista completa do que vale para aqueles arquivos. Testes ficam de fora.
+const FEATURES = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
+  .filter((item) => item.isDirectory())
+  .map((item) => item.name);
+
+const semTelas = {
+  regex: "^@/pages(/|$)",
+  message: "Componentes, hooks e features não importam telas de src/pages.",
+};
+const semInteriorDeOutraFeature = (feature) => ({
+  regex: `^(@/features/|(\\.\\./){2,})(?!${feature}/)(${FEATURES.join("|")})/(components|hooks|services|utils|lib|types)/`,
+  message: "Importe outra feature pelo barrel '@/features/<nome>', não por um arquivo interno.",
+});
+
+// Arquivos que já importavam o interior de outra feature quando a regra entrou.
+// A lista só encolhe: não acrescente arquivo, exponha no barrel da feature usada.
+const BASELINE_ENTRE_FEATURES = {
+  admin: [
+    "components/monitoring/BackupFreshnessCard.tsx",
+    "components/monitoring/CronEmailPreferenceCard.tsx",
+    "components/security/PushNotificationSettings.tsx",
+    "hooks/useOrphanedDataDetection.ts",
+    "hooks/useSecurityEvents.ts",
+  ],
+  analytics: [
+    "components/oee/HyperInsights.tsx",
+    "components/oee/OEEAuditPanel.tsx",
+    "components/oee/OEEBenchmarkTooltip.tsx",
+    "components/oee/OEEMachineTable.tsx",
+    "components/oee/OEEOverviewTab.tsx",
+    "components/oee/OEEStudiosTab.tsx",
+    "hooks/useBottleneckPrediction.ts",
+    "hooks/useEnergy.ts",
+    "lib/oeeReportExport.ts",
+  ],
+  auth: [
+    "components/AuthProvider.tsx",
+  ],
+  crm: [
+    "services/crmService.ts",
+  ],
+  inventory: [
+    "components/inventory-page/InventoryHistoryTable.tsx",
+  ],
+  jobs: [
+    "hooks/useAutoBufferPromotion.ts",
+    "hooks/useKanbanDragDrop.ts",
+    "hooks/useSchedulingConflicts.ts",
+    "hooks/useSchedulingData.ts",
+    "hooks/useSmartSequencingWithActions.ts",
+  ],
+  maintenance: [
+    "components/AutonomousChecklistTemplatesManager.tsx",
+    "components/MaintenanceExecutionModal.tsx",
+    "hooks/useSensorReadings.ts",
+  ],
+  notifications: [
+    "hooks/useEfficiencyNotifications.ts",
+    "hooks/useMLPredictionNotifications.ts",
+    "hooks/useNotifications.ts",
+    "hooks/useTPMNotifications.ts",
+  ],
+  production: [
+    "hooks/useOEEAlerts.ts",
+  ],
+};
+
+const restringirImports = (files, patterns) => ({
+  files,
+  ignores: ["**/*.{test,spec}.{ts,tsx}", "src/test/**"],
+  rules: { "no-restricted-imports": ["error", { patterns }] },
+});
+
+const fronteiras = [
+  restringirImports(["src/{components,hooks}/**/*.{ts,tsx}"], [semTelas]),
+  ...FEATURES.flatMap((feature) => {
+    const proprias = [semTelas];
+    const baseline = (BASELINE_ENTRE_FEATURES[feature] ?? []).map((arquivo) => `src/features/${feature}/${arquivo}`);
+    return [
+      restringirImports([`src/features/${feature}/**/*.{ts,tsx}`], [semInteriorDeOutraFeature(feature), ...proprias]),
+      ...(baseline.length ? [restringirImports(baseline, proprias)] : []),
+    ];
+  }),
+];
 
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
@@ -141,5 +229,6 @@ export default tseslint.config(
       "react-refresh/only-export-components": "off",
     },
   },
+  ...fronteiras,
 );
 
