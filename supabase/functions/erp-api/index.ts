@@ -4,6 +4,8 @@ import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
+  ERPJobResponseSchema,
+  ERPListResponseSchema,
   ERPLotRequestSchema,
   ERP_JOB_STATUS,
   dataIsoSchema,
@@ -266,7 +268,7 @@ serve(async (req: Request) => {
   try {
     switch (endpoint) {
       case 'jobs':
-        return await handleJobs(req, supabase, resourceId, url);
+        return await handleJobs(req, supabase, resourceId, url, log);
       case 'machines':
         return await handleMachines(req, supabase);
       case 'operators':
@@ -492,8 +494,30 @@ async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): P
   );
 }
 
-async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
+async function handleJobs(
+  req: Request,
+  supabase: any,
+  jobId: string | undefined,
+  url: URL,
+  log: ReturnType<typeof createLogger>,
+): Promise<Response> {
   const method = req.method;
+
+  // Etapa 44: confere a saída contra o contrato publicado. Divergência só vira
+  // log (caminho do campo, nunca o valor): o integrador recebe a resposta igual.
+  const responder = (
+    contrato: typeof ERPJobResponseSchema | typeof ERPListResponseSchema,
+    corpo: unknown,
+    status = 200,
+  ) => {
+    const conferido = contrato.safeParse(corpo);
+    if (!conferido.success) {
+      log.warn('resposta.fora_do_contrato', {
+        campos: conferido.error.issues.map((i) => `${i.path.join('.')}:${i.code}`),
+      });
+    }
+    return jsonResponse(req, corpo, status);
+  };
 
   if (method === 'GET') {
     // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
@@ -514,7 +538,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       if (!data) {
         return jsonResponse(req, { error: 'Not Found', message: `Job ${jobId} not found` }, 404);
       }
-      return jsonResponse(req, data);
+      return responder(ERPJobResponseSchema, data);
     }
 
     const status = url.searchParams.get('status');
@@ -551,7 +575,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
     const { data, error, count } = await query;
     if (error) throw error;
-    return jsonResponse(req, { data, total: count, limit, offset });
+    return responder(ERPListResponseSchema, { data, total: count, limit, offset });
   }
 
   // Resposta ao ERP com colunas explicitas. `select()` devolvia a linha
@@ -584,7 +608,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
         .eq('external_ref', externalRef)
         .maybeSingle();
       if (findError) throw findError;
-      if (existing) return jsonResponse(req, existing);
+      if (existing) return responder(ERPJobResponseSchema, existing);
 
       // OS arquivada saiu de jobs e voltaria a nascer como pedido novo: o ERP
       // reenvia enquanto o pedido nao estiver concluido do lado dele. A
@@ -596,7 +620,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
         .eq('external_ref', externalRef)
         .maybeSingle();
       if (archivedError) throw archivedError;
-      if (archived) return jsonResponse(req, archived);
+      if (archived) return responder(ERPJobResponseSchema, archived);
     }
 
     const { data, error } = await supabase
@@ -614,11 +638,11 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
                   .select(ERP_JOB_ECHO_COLUMNS)
           .eq('external_ref', externalRef)
           .maybeSingle();
-        if (raced) return jsonResponse(req, raced);
+        if (raced) return responder(ERPJobResponseSchema, raced);
       }
       throw error;
     }
-    return jsonResponse(req, data, 201);
+    return responder(ERPJobResponseSchema, data, 201);
   }
 
   if (method === 'PATCH' && jobId) {
@@ -646,7 +670,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       .single();
 
     if (error) throw error;
-    return jsonResponse(req, data);
+    return responder(ERPJobResponseSchema, data);
   }
 
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
