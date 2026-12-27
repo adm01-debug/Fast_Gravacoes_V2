@@ -80,14 +80,14 @@ export function __resetJobsRealtimeCoalescingForTests() {
   pendingClients.clear();
 }
 
-export function useJobs() {
+function useJobsList(queryKey: readonly string[], ler: () => ReturnType<typeof jobsService.getAll>) {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.JOBS,
+    queryKey,
     queryFn: async () => {
       try {
-        return await jobsService.getAll();
+        return await ler();
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
       }
@@ -109,6 +109,19 @@ export function useJobs() {
   });
 
   return query;
+}
+
+export function useJobs() {
+  return useJobsList(QUERY_KEYS.JOBS, () => jobsService.getAll());
+}
+
+/**
+ * OS não finalizadas (qualquer data) e as finalizadas dos últimos 30 dias — para
+ * quem só trabalha com o que está em aberto, sem o histórico disputar o teto de
+ * `getAll`. Mesma chave e formato de `useSchedulingData`: o cache é um só.
+ */
+export function useRecentJobs() {
+  return useJobsList(QUERY_KEYS.JOBS_RECENT, () => jobsService.getAll({ recentOnly: true }));
 }
 
 export function useUpdateJobStatus() {
@@ -208,7 +221,7 @@ export interface BufferTechniqueStatus {
 }
 
 export function useBufferStatus() {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
   const { data: techniques } = useTechniques();
 
   return useMemo(() => {

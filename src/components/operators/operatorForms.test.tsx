@@ -21,6 +21,9 @@ const montar = (tela: ReactNode) =>
 const digitar = (rotulo: string, value: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value } });
 
+// O contrato de `update-operator` (cliente e edge) só aceita UUID.
+const OPERADOR_ID = '11111111-1111-4111-8111-111111111111';
+
 describe('formulários de operador - validação', () => {
   beforeEach(() => {
     invoke.mockReset();
@@ -54,7 +57,7 @@ describe('formulários de operador - validação', () => {
   });
 
   it('não grava a edição com telefone inválido e, corrigido, envia o texto digitado', async () => {
-    const operador = { user_id: 'u1', full_name: 'Maria Silva', phone: '' } as unknown as Parameters<
+    const operador = { user_id: OPERADOR_ID, full_name: 'Maria Silva', phone: '' } as unknown as Parameters<
       typeof EditOperatorModal
     >[0]['operator'];
     montar(<EditOperatorModal operator={operador} open onOpenChange={vi.fn()} />);
@@ -68,7 +71,7 @@ describe('formulários de operador - validação', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar Alterações' }));
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
     expect(invoke).toHaveBeenCalledWith('update-operator', {
-      body: { operator_id: 'u1', full_name: 'Maria Silva', phone: '(11) 99999-9999' },
+      body: { operator_id: OPERADOR_ID, full_name: 'Maria Silva', phone: '(11) 99999-9999' },
     });
   });
 });
