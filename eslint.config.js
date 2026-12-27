@@ -38,6 +38,20 @@ const catracas = [...seletoresPorArquivo].map(([file, seletores]) => ({
   rules: { "no-restricted-syntax": ["error", ...seletores] },
 }));
 
+// A.18b.97: features fechadas. Fora delas, só o barril `@/features/<nome>`.
+const FEATURES_FECHADAS = ["inventory", "crm"];
+const fronteiras = (dona) => ({
+  "no-restricted-imports": [
+    "error",
+    {
+      patterns: FEATURES_FECHADAS.filter((f) => f !== dona).map((f) => ({
+        group: [`**/features/${f}/*`],
+        message: `Importe de @/features/${f}.`,
+      })),
+    },
+  ],
+});
+
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
   {
@@ -174,6 +188,8 @@ export default tseslint.config(
       "react-refresh/only-export-components": "off",
     },
   },
+  { files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"], rules: fronteiras() },
+  ...FEATURES_FECHADAS.map((f) => ({ files: [`src/features/${f}/**/*.{ts,tsx}`], rules: fronteiras(f) })),
   ...catracas,
 );
 

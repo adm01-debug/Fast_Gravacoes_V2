@@ -10,7 +10,7 @@ import { MaterialCalculator } from '@/components/knowledge/TechnicalSheetMateria
 import { VisualReference } from '@/components/knowledge/TechnicalSheetVisualReference';
 import { SheetProductionParamsCard } from '@/components/knowledge/SheetProductionParamsCard';
 import type { TechnicalSheet, TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip } from '@/hooks/technical-sheets/technicalSheetsTypes';
-import type { useInventory } from '@/features/inventory/hooks/useInventory';
+import type { useInventory } from '@/features/inventory';
 
 type InventoryItems = ReturnType<typeof useInventory>['items'];
 

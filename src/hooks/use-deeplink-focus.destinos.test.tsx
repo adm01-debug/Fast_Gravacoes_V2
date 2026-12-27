@@ -34,7 +34,7 @@ import type { DbJob, DbMachine } from '@/features/jobs';
 import { useDeepLinkFocus } from './use-deeplink-focus';
 import { DraggableJobCard } from '@/components/kanban/DraggableJobCard';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
-import { InventoryCard } from '@/features/inventory/components/inventory-page/InventoryCard';
+import { InventoryCard } from '@/features/inventory';
 
 function FocusHarness({ children }: { children: React.ReactNode }) {
   useDeepLinkFocus();
