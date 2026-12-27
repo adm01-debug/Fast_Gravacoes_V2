@@ -1,6 +1,8 @@
 // Testes do guarda do perimetro do GitHub. Roda com: node --test 'scripts/ci/*.unit.mjs'
-// Nao faz rede: cobre o baseline (contrato com o script) e a assinatura de causa (dedupe).
+// Nao faz rede: cobre o baseline (contrato com o script), a assinatura de causa (dedupe) e a
+// trava de banco, esta com o guard executado de verdade e o `fetch` trocado por um simulador.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -18,7 +20,7 @@ const { assinaturaDe } = await import('./github-settings-guard.mjs');
 test('baseline tem todas as secoes que o guard le', () => {
   for (const chave of [
     'medido_em', 'branch_protection_main', 'merge', 'actions', 'workflow_permissions',
-    'security_and_analysis', 'rulesets_count', 'environments',
+    'security_and_analysis', 'rulesets_count', 'rulesets_obrigatorios', 'environments',
   ]) {
     assert.ok(chave in baseline, `baseline sem a secao ${chave}`);
   }
@@ -128,4 +130,65 @@ test('assinaturaDe distingue valores que String() colapsaria (achado por auditor
 test('assinaturaDe nao depende de prosa de erro, run id nem timestamp', () => {
   const cego = (motivo) => [{ nome: 'branch protection', motivo, campos: ['403'] }];
   assert.equal(assinaturaDe([], cego('403 em /x: texto A')), assinaturaDe([], cego('403 em /x: texto B')));
+});
+
+/** A trava de banco como a API devolve no detalhe da regra, conforme o baseline. */
+function travaOk(extra = {}) {
+  const [exigida] = baseline.rulesets_obrigatorios;
+  return {
+    id: 7,
+    name: exigida.nome,
+    enforcement: 'active',
+    conditions: { ref_name: { include: exigida.ramos, exclude: [] } },
+    rules: [
+      {
+        type: 'required_status_checks',
+        parameters: { required_status_checks: exigida.verificacoes.map((context) => ({ context })) },
+      },
+    ],
+    ...extra,
+  };
+}
+
+/** Roda o guard com as regras dadas; todo o resto responde 403 (ponto cego), sem rede. */
+function rodarComRegras({ regras = [{ id: 7, name: travaOk().name }], trava = travaOk() } = {}) {
+  const simulador = `globalThis.fetch = async (url, opts = {}) => {
+    const p = new URL(String(url)).pathname;
+    const send = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } });
+    if ((opts.method ?? 'GET') !== 'GET') return send({ number: 1 }, 201);
+    if (p.endsWith('/rulesets')) return send(${JSON.stringify(regras)});
+    if (p.endsWith('/rulesets/7')) return send(${JSON.stringify(trava)});
+    if (p.includes('/issues')) return send([]);
+    return send({ message: 'Resource not accessible by integration' }, 403);
+  };`;
+  const res = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(simulador)}`, CAMINHO_GUARD], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, GITHUB_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '1' },
+  });
+  return { code: res.status, out: `${res.stdout}${res.stderr}` };
+}
+
+test('trava de banco: conferida quando existe, ligada, no ramo e com a verificacao', () => {
+  const r = rodarComRegras();
+  assert.match(r.out, /rulesets: OK/, r.out);
+});
+
+test('trava de banco: acusa quando some, e desligada, troca de ramo ou perde a verificacao', () => {
+  const casos = [
+    ['apagada', { regras: [{ id: 2, name: 'outra' }] }, ']'],
+    ['desligada', { trava: travaOk({ enforcement: 'disabled' }) }, '].situacao'],
+    ['outro ramo', { trava: travaOk({ conditions: { ref_name: { include: ['refs/heads/x'] } } }) }, '].ramos'],
+    ['sem a verificacao', { trava: travaOk({ rules: [] }) }, '].verificacoes'],
+  ];
+  for (const [nome, opts, fim] of casos) {
+    const r = rodarComRegras(opts);
+    assert.equal(r.code, 1, `${nome}\n${r.out}`);
+    assert.ok(r.out.includes(`rulesets["${travaOk().name}"${fim}`), `${nome}\n${r.out}`);
+  }
+});
+
+test('trava de banco: detalhe ilegivel nao conta como conferida', () => {
+  const r = rodarComRegras({ trava: {} });
+  assert.doesNotMatch(r.out, /rulesets: OK/);
+  assert.match(r.out, /rulesets: NAO VERIFICAVEL/);
 });
