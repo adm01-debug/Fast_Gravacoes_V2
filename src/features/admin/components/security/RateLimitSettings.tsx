@@ -23,6 +23,7 @@ import {
   Settings2
 } from 'lucide-react';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
+import { LIMITES_CONFIG, rateLimitSchema } from '@/lib/settingsLimits.schema';
 
 export function RateLimitSettings() {
   const { data: settings, isLoading } = useRateLimitSettings();
@@ -54,7 +55,18 @@ export function RateLimitSettings() {
     setShowDialog(true);
   };
 
+  // Erro por campo, recalculado a cada digitação; trava o envio.
+  const validacao = rateLimitSchema.safeParse(formData);
+  const erros = validacao.success ? {} : validacao.error.flatten().fieldErrors;
+  const erroDoCampo = (campo: keyof typeof erros) =>
+    erros[campo] && (
+      <p role="alert" className="text-xs text-destructive">
+        {erros[campo][0]}
+      </p>
+    );
+
   const handleSave = async () => {
+    if (!validacao.success) return;
     if (editingId) {
       await updateSetting.mutateAsync({ id: editingId, ...formData });
     } else {
@@ -192,6 +204,7 @@ export function RateLimitSettings() {
               <Label htmlFor="endpoint">Padrão do Endpoint</Label>
               <Input
                 id="endpoint"
+                maxLength={LIMITES_CONFIG.endpointMax}
                 placeholder="/auth/login ou * para todos"
                 value={formData.endpoint_pattern}
                 onChange={(e) => setFormData(prev => ({
@@ -199,6 +212,7 @@ export function RateLimitSettings() {
                   endpoint_pattern: e.target.value
                 }))}
               />
+              {erroDoCampo('endpoint_pattern')}
               <p className="text-xs text-muted-foreground">
                 Use * para wildcard (ex: /api/*)
               </p>
@@ -209,6 +223,7 @@ export function RateLimitSettings() {
                 <Label htmlFor="max_requests">Max Requisições</Label>
                 <Input
                   id="max_requests"
+                  max={LIMITES_CONFIG.requisicoesMax}
                   type="number"
                   min="1"
                   value={formData.max_requests}
@@ -217,12 +232,14 @@ export function RateLimitSettings() {
                     max_requests: parseInt(e.target.value, 10) || 1
                   }))}
                 />
+                {erroDoCampo('max_requests')}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="window">Janela (seg)</Label>
                 <Input
                   id="window"
+                  max={LIMITES_CONFIG.janelaSegundosMax}
                   type="number"
                   min="1"
                   value={formData.window_seconds}
@@ -231,12 +248,14 @@ export function RateLimitSettings() {
                     window_seconds: parseInt(e.target.value, 10) || 60
                   }))}
                 />
+                {erroDoCampo('window_seconds')}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="block">Bloqueio (min)</Label>
                 <Input
                   id="block"
+                  max={LIMITES_CONFIG.bloqueioMinutosMax}
                   type="number"
                   min="1"
                   value={formData.block_duration_minutes}
@@ -245,6 +264,7 @@ export function RateLimitSettings() {
                     block_duration_minutes: parseInt(e.target.value, 10) || 15
                   }))}
                 />
+                {erroDoCampo('block_duration_minutes')}
               </div>
             </div>
 
