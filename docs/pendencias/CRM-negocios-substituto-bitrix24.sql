@@ -1,12 +1,14 @@
--- Era a 20261230140000, mesmo numero da barramento_kit_eventos_0201, que ja esta em producao:
--- esta nunca chegaria ao banco e o deploy pararia em "duplicate key". Mudaram so o numero e o
--- limite de espera. Enquanto ela nao entra, a tela /crm falha.
--- Volta, sem perder o que for digitado na tela:
---   DROP TRIGGER IF EXISTS crm_negocio_espelhar_status_da_os ON public.jobs;
---   REVOKE ALL ON public.crm_negocios, public.crm_negocio_historico FROM authenticated;
+-- NAO APLICAR. Guardado para consulta, fora de supabase/migrations de proposito (27/12/2026).
 --
--- Cria gatilho em jobs, tabela de uso constante: se nao conseguir a trava, desiste.
-SET lock_timeout = '5s';
+-- Era a migration 20261230140000_crm_negocios_substituto_bitrix24 (#1218). Nunca chegou ao banco:
+-- tinha o numero da barramento_kit_eventos_0201 e travaria o deploy com "duplicate key".
+--
+-- Por que nao entra: o dono dos negocios e o Promo Champions. O Fast nao mantem um segundo cadastro.
+-- Alem disso, aqui excluir um negocio apaga o historico dele (ON DELETE CASCADE), e historico nao
+-- se apaga. A tela /crm mostra "Em preparacao" ate ler os negocios do Champions.
+--
+-- O que aproveitar quando a leitura chegar: a ligacao negocio -> O.S. (job_id) e o aviso de mudanca
+-- da O.S. na linha do tempo, que deve ir para o Champions pelo barramento, e nao para tabela daqui.
 
 -- Substituicao do Bitrix24: CRM de negocios nativo.
 -- O Bitrix24 era o CRM onde os negocios nasciam e viravam OS (order_number BTX-*).
@@ -269,5 +271,3 @@ DROP POLICY IF EXISTS "crm_negocio_historico_leitura" ON public.crm_negocio_hist
 CREATE POLICY "crm_negocio_historico_leitura"
   ON public.crm_negocio_historico FOR SELECT TO authenticated
   USING (public.has_permission('crm:read') OR public.has_permission('jobs:read'));
-
-RESET lock_timeout;
