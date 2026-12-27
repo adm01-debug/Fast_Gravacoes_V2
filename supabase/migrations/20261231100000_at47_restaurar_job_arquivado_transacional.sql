@@ -5,6 +5,32 @@
 -- "Restaurar" e um segundo clique batia no unique de jobs.order_number.
 -- Agora as duas escritas acontecem na mesma transacao: qualquer erro desfaz
 -- tudo e o historico continua intacto.
+--
+-- Nada se perde (regra do dono): o arquivo guarda em `children` tudo o que a OS tinha (etapas,
+-- remessas, fotos, perdas). Restaurar devolve a OS para jobs, mas nao essas linhas, e o DELETE
+-- levava o pacote embora. Agora o pacote inteiro vai antes para archived_jobs_restauradas.
+
+-- jobs ganhou esta coluna em 20261223170000 e o arquivo nao: a data-limite sumia ao arquivar.
+-- archive_jobs copia por nome, entao basta a coluna existir.
+ALTER TABLE public.archived_jobs ADD COLUMN IF NOT EXISTS dispatch_deadline date;
+
+CREATE TABLE IF NOT EXISTS public.archived_jobs_restauradas (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id uuid NOT NULL,
+  restaurada_em timestamptz NOT NULL DEFAULT now(),
+  restaurada_por uuid,
+  pacote jsonb NOT NULL
+);
+COMMENT ON TABLE public.archived_jobs_restauradas IS
+  'Copia inteira da linha de archived_jobs (com children) no momento em que a OS foi restaurada. So cresce.';
+CREATE INDEX IF NOT EXISTS idx_archived_jobs_restauradas_job ON public.archived_jobs_restauradas (job_id);
+ALTER TABLE public.archived_jobs_restauradas ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.archived_jobs_restauradas FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT ON public.archived_jobs_restauradas TO authenticated, service_role;
+DROP POLICY IF EXISTS "Staff le archived_jobs_restauradas" ON public.archived_jobs_restauradas;
+CREATE POLICY "Staff le archived_jobs_restauradas" ON public.archived_jobs_restauradas
+  FOR SELECT TO authenticated USING ((SELECT public.is_staff()));
+
 CREATE OR REPLACE FUNCTION public.restaurar_job_arquivado(p_job_id uuid)
 RETURNS uuid
 LANGUAGE plpgsql
@@ -67,6 +93,9 @@ BEGIN
     'INSERT INTO public.jobs (%s) SELECT %s FROM public.archived_jobs WHERE id = $1',
     v_colunas, v_colunas
   ) USING p_job_id;
+
+  INSERT INTO public.archived_jobs_restauradas (job_id, restaurada_por, pacote)
+  SELECT a.id, v_uid, to_jsonb(a) FROM public.archived_jobs a WHERE a.id = p_job_id;
 
   DELETE FROM public.archived_jobs WHERE id = p_job_id;
 
