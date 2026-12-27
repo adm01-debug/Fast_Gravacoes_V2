@@ -58,7 +58,7 @@ export function useFilaPrimeiraPeca() {
       const { data, error } = await supabase
         .from('first_piece_approvals')
         // O embed so carrega dado: o tipo gerado ja reconhece a FK do job_id.
-        .select('id, fotos, observacao, registrado_em, jobs(order_number, product, client, status)')
+        .select('id, job_id, fotos, observacao, registrado_em, jobs(order_number, product, client, status)')
         .eq('status', 'pendente')
         .order('registrado_em', { ascending: true });
       if (error) throw error;

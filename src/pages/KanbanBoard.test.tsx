@@ -82,6 +82,7 @@ vi.mock('@/components/planning/PlanningEfficiencyDashboard', () => ({ PlanningEf
 vi.mock('@/components/scheduling/StuckJobsPanel', () => ({ StuckJobsPanel: () => null }));
 vi.mock('@/components/scheduling/CapacityHealthPanel', () => ({ CapacityHealthPanel: () => null }));
 vi.mock('@/components/jobs/JobDetailsModal', () => ({ JobDetailsModal: () => null }));
+vi.mock('@/components/jobs/FirstPieceQueue', () => ({ FirstPieceQueue: () => null }));
 vi.mock('@/components/navigation/FavoritesManager', () => ({
   FavoriteButton: () => null,
   FavoritesDropdown: () => null,

@@ -44,6 +44,7 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
+import { FirstPieceQueue } from '@/components/jobs/FirstPieceQueue';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -531,6 +532,8 @@ export default function KanbanBoard() {
               {isFetchingJobs ? ' (atualizando...)' : ''}
             </p>
           ) : null}
+
+          <FirstPieceQueue />
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 
