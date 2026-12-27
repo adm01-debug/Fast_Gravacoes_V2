@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Confere o perimetro do GitHub deste repo contra o baseline versionado
- * (`github-settings-baseline.json`) e restaura o que sabe restaurar.
+ * (`github-settings-baseline.json`) e acusa a diferenca. Nunca escreve em configuracao.
  *
  * O baseline e a FOTO do que esta configurado hoje (medido pela API), nao um ideal:
  * divergencia = alguem mudou a configuracao. Endurecer a politica e outra tarefa, e
  * atualiza o baseline no mesmo PR.
  *
- * Regressao: restaura via PATCH (o que suporta) e abre/atualiza a issue
+ * Regressao: abre/atualiza a issue
  * [settings-guard]. Tudo OK: fecha a issue se estiver aberta.
  *
  * Campo que NAO da para ler e PONTO CEGO, nunca divergencia. Duas razoes concretas:
@@ -116,7 +116,7 @@ async function gh(method, path, body, overrideToken) {
   return res.json().catch(() => null);
 }
 // W11/W12: leituras administrativas usam o PAT fine-grained (administration:read);
-// escritas (issues, PATCH de restauracao) continuam com o GITHUB_TOKEN.
+// issues continuam com o GITHUB_TOKEN.
 // PAT recusado (401: expirou os 90 dias, foi revogado) nao derruba o guard: o resto do
 // run volta ao GITHUB_TOKEN — os campos administrativos reaparecem como NAO VERIFICAVEL,
 // que e o comportamento de antes do W12 — e o aviso pede a rotacao.
@@ -143,7 +143,6 @@ function fonteDaLeituraAdmin() {
 
 // ---------------------------------------------------------------- checagens
 // Cada checagem devolve { campo, esperado, encontrado } ou lança NaoVerificavel.
-// `restauravel` diz se o guard sabe desfazer a divergência sozinho.
 
 async function checarBranchProtection() {
   const protection = await ghAdmin('GET', `/repos/${OWNER}/${REPO_NAME}/branches/${BRANCH}/protection`);
@@ -166,14 +165,12 @@ async function checarBranchProtection() {
       campo: 'branch_protection_main.strict',
       esperado: esperado.strict,
       encontrado: checksDesligados ? 'required_status_checks desligado' : strict,
-      // Sem o bloco de checks o PATCH do sub-recurso nao tem o que atualizar.
-      restauravel: !checksDesligados,
     });
   }
 
   const enforceAdmins = protection?.enforce_admins?.enabled ?? null;
   if (enforceAdmins !== esperado.enforce_admins) {
-    divergencias.push({ campo: 'branch_protection_main.enforce_admins', esperado: esperado.enforce_admins, encontrado: enforceAdmins, restauravel: false });
+    divergencias.push({ campo: 'branch_protection_main.enforce_admins', esperado: esperado.enforce_admins, encontrado: enforceAdmins });
   }
 
   const contexts = checksDesligados ? [] : [...(checks.contexts ?? [])].sort(porCodigo);
@@ -183,18 +180,17 @@ async function checarBranchProtection() {
       campo: 'branch_protection_main.required_status_checks',
       esperado: esperados.join(', '),
       encontrado: contexts.join(', ') || '(nenhum)',
-      restauravel: false,
     });
   }
 
   const linearHistory = protection?.required_linear_history?.enabled ?? null;
   if (linearHistory !== (esperado.required_linear_history ?? null)) {
-    divergencias.push({ campo: 'branch_protection_main.required_linear_history', esperado: esperado.required_linear_history ?? null, encontrado: linearHistory, restauravel: false });
+    divergencias.push({ campo: 'branch_protection_main.required_linear_history', esperado: esperado.required_linear_history ?? null, encontrado: linearHistory });
   }
 
   const allowForcePushes = protection?.allow_force_pushes?.enabled ?? null;
   if (allowForcePushes !== (esperado.allow_force_pushes ?? null)) {
-    divergencias.push({ campo: 'branch_protection_main.allow_force_pushes', esperado: esperado.allow_force_pushes ?? null, encontrado: allowForcePushes, restauravel: false });
+    divergencias.push({ campo: 'branch_protection_main.allow_force_pushes', esperado: esperado.allow_force_pushes ?? null, encontrado: allowForcePushes });
   }
 
   return divergencias;
@@ -214,7 +210,7 @@ async function checarRepo() {
     }
     const encontrado = repo[campo];
     if (encontrado !== esperado) {
-      divergencias.push({ campo: `merge.${campo}`, esperado, encontrado, restauravel: campo === 'allow_auto_merge' });
+      divergencias.push({ campo: `merge.${campo}`, esperado, encontrado });
     }
   }
   if (ausentes.length === Object.keys(baseline.merge).length) {
@@ -229,7 +225,7 @@ async function checarRepo() {
     if (chave.startsWith('_')) continue; // skip JSON comment fields
     const encontrado = repo?.security_and_analysis?.[chave]?.status ?? null;
     if (encontrado !== valorEsperado) {
-      divergencias.push({ campo: `security_and_analysis.${chave}`, esperado: valorEsperado, encontrado, restauravel: false });
+      divergencias.push({ campo: `security_and_analysis.${chave}`, esperado: valorEsperado, encontrado });
     }
   }
   return divergencias;
@@ -241,7 +237,7 @@ async function checarActions() {
   for (const [campo, esperado] of Object.entries(baseline.actions)) {
     const encontrado = perms?.[campo] ?? null;
     if (encontrado !== esperado) {
-      divergencias.push({ campo: `actions.${campo}`, esperado, encontrado, restauravel: false });
+      divergencias.push({ campo: `actions.${campo}`, esperado, encontrado });
     }
   }
   return divergencias;
@@ -255,7 +251,7 @@ async function checarWorkflowPermissions() {
     if (campo.startsWith('_')) continue; // skip JSON comment fields
     const encontrado = perms?.[campo] ?? null;
     if (encontrado !== esperado) {
-      divergencias.push({ campo: `workflow_permissions.${campo}`, esperado, encontrado, restauravel: false });
+      divergencias.push({ campo: `workflow_permissions.${campo}`, esperado, encontrado });
     }
   }
   return divergencias;
@@ -279,66 +275,56 @@ async function checarSelectedActions() {
       campo: 'selected_actions.patterns_allowed',
       esperado: blPatterns.join(', '),
       encontrado: encontradosPatterns.join(', ') || '(nenhum)',
-      restauravel: false,
     });
   }
   const blVerified = baseline.selected_actions_verified_allowed ?? false;
   const encontradoVerified = sel?.verified_allowed ?? false;
   if (encontradoVerified !== blVerified) {
-    divergencias.push({ campo: 'selected_actions.verified_allowed', esperado: blVerified, encontrado: encontradoVerified, restauravel: false });
+    divergencias.push({ campo: 'selected_actions.verified_allowed', esperado: blVerified, encontrado: encontradoVerified });
   }
   const blGithubOwned = baseline.selected_actions_github_owned_allowed ?? false;
   const encontradoGithubOwned = sel?.github_owned_allowed ?? false;
   if (encontradoGithubOwned !== blGithubOwned) {
-    divergencias.push({ campo: 'selected_actions.github_owned_allowed', esperado: blGithubOwned, encontrado: encontradoGithubOwned, restauravel: false });
-  }
-  return divergencias;
-}
-
-/**
- * Regras que precisam existir pelo nome, ligadas, no ramo certo e com a verificacao dentro.
- * Contar so a quantidade nao acusaria alguem desligar a regra sem apaga-la.
- */
-async function conferirRulesetsObrigatorios(rulesets) {
-  const divergencias = [];
-  for (const exigida of baseline.rulesets_obrigatorios ?? []) {
-    const campo = `rulesets["${exigida.nome}"]`;
-    const resumo = rulesets.find((r) => r?.name === exigida.nome);
-    if (!resumo) {
-      divergencias.push({ campo, esperado: 'existe', encontrado: '(ausente)', restauravel: false });
-      continue;
-    }
-    // A lista da API nao traz ramos nem verificacoes: so o detalhe traz.
-    const caminho = `/repos/${OWNER}/${REPO_NAME}/rulesets/${resumo.id}`;
-    const regra = await ghAdmin('GET', caminho);
-    if (!regra || typeof regra !== 'object' || !regra.enforcement) {
-      throw new NaoVerificavel(caminho, 200, 'resposta sem o detalhe da regra');
-    }
-    const ramos = regra.conditions?.ref_name?.include ?? [];
-    const verificacoes = (regra.rules ?? [])
-      .flatMap((r) => r.parameters?.required_status_checks ?? [])
-      .map((v) => v.context);
-    if (regra.enforcement !== exigida.situacao) {
-      divergencias.push({ campo: `${campo}.situacao`, esperado: exigida.situacao, encontrado: regra.enforcement, restauravel: false });
-    }
-    for (const [nome, esperados, lidos] of [['ramos', exigida.ramos, ramos], ['verificacoes', exigida.verificacoes, verificacoes]]) {
-      if (!esperados.every((e) => lidos.includes(e))) {
-        divergencias.push({ campo: `${campo}.${nome}`, esperado: esperados.join(', '), encontrado: lidos.join(', ') || '(nenhum)', restauravel: false });
-      }
-    }
+    divergencias.push({ campo: 'selected_actions.github_owned_allowed', esperado: blGithubOwned, encontrado: encontradoGithubOwned });
   }
   return divergencias;
 }
 
 async function checarRulesets() {
-  const rulesets = await ghAdmin('GET', `/repos/${OWNER}/${REPO_NAME}/rulesets`);
-  const divergencias = [];
-  const esperado = baseline.rulesets_count ?? 0;
-  const encontrado = (rulesets ?? []).length;
-  if (encontrado !== esperado) {
-    divergencias.push({ campo: 'rulesets.count', esperado, encontrado, restauravel: false });
+  const lista = await ghAdmin('GET', `/repos/${OWNER}/${REPO_NAME}/rulesets`);
+  if (!Array.isArray(lista)) throw new NaoVerificavel('/rulesets', 200, 'resposta nao e uma lista de regras');
+  // Cada regra pelo nome, se esta ligada, em que ramo e o que exige: contar so a quantidade nao
+  // acusaria alguem desligar a regra sem apaga-la. A guarda so compara; nunca escreve em regra.
+  const regras = await Promise.all(lista.map((r) => ghAdmin('GET', `/repos/${OWNER}/${REPO_NAME}/rulesets/${r.id}`)));
+  const juntar = (itens, vazio) => [...(itens ?? [])].sort(porCodigo).join(', ') || vazio;
+  const retrato = (r) =>
+    `${r.situacao}; alvo ${r.alvo ?? 'branch'}; ramos ${juntar(r.ramos, 'nenhum')}; fora ${juntar(r.fora, 'nenhum')}; exige ${juntar(r.verificacoes, 'nada')}; pula ${juntar(r.pula, 'ninguem')}`;
+  const encontradas = new Map();
+  for (const r of regras) {
+    const visto = retrato({
+      situacao: r.enforcement,
+      alvo: r.target,
+      ramos: r.conditions?.ref_name?.include,
+      fora: r.conditions?.ref_name?.exclude,
+      verificacoes: (r.rules ?? [])
+        .flatMap((regra) => regra.parameters?.required_status_checks ?? [])
+        .map((v) => (v.integration_id ? `${v.context} (app ${v.integration_id})` : v.context)),
+      pula: (r.bypass_actors ?? []).map((p) => `${p.actor_type} ${p.actor_id}`),
+    });
+    // Duas regras com o mesmo nome nao podem se esconder uma atras da outra.
+    encontradas.set(r.name, encontradas.has(r.name) ? `${encontradas.get(r.name)} + ${visto}` : visto);
   }
-  return [...divergencias, ...(await conferirRulesetsObrigatorios(rulesets))];
+  const esperadas = new Map((baseline.rulesets ?? []).map((r) => [r.nome, retrato(r)]));
+  const divergencias = [...new Set([...esperadas.keys(), ...encontradas.keys()])].sort(porCodigo)
+    .filter((nome) => esperadas.get(nome) !== encontradas.get(nome))
+    .map((nome) => ({
+      campo: `rulesets.${nome}`, esperado: esperadas.get(nome) ?? '(regra fora do baseline)', encontrado: encontradas.get(nome) ?? '(ausente)',
+    }));
+  // O GitHub so mostra quem pode pular a regra a quem pode edita-la. Sem o campo, e ponto cego.
+  if (regras.some((r) => !Object.hasOwn(r, 'bypass_actors'))) {
+    return { divergencias, cego: '200 — quem pode pular a regra (bypass_actors) nao e exposto ao token', campos: ['bypass_actors'] };
+  }
+  return divergencias;
 }
 
 async function checarEnvironments() {
@@ -358,7 +344,6 @@ async function checarEnvironments() {
       campo: 'environments.faltando',
       esperado: faltando.join(', '),
       encontrado: '(ausente)',
-      restauravel: false,
     });
   }
   if (extrasVercel.length > 0) {
@@ -371,29 +356,9 @@ async function checarEnvironments() {
       campo: 'environments.extras_inesperados',
       esperado: '(nenhum além dos do baseline)',
       encontrado: extrasInesperados.join(', '),
-      restauravel: false,
     });
   }
   return divergencias;
-}
-
-// ---------------------------------------------------------------- restauração
-
-async function restaurar(campo) {
-  if (campo === 'branch_protection_main.strict') {
-    const protection = await gh('GET', `/repos/${OWNER}/${REPO_NAME}/branches/${BRANCH}/protection`);
-    const contexts = protection?.required_status_checks?.contexts ?? [];
-    await gh('PATCH', `/repos/${OWNER}/${REPO_NAME}/branches/${BRANCH}/protection/required_status_checks`, {
-      strict: baseline.branch_protection_main.strict,
-      contexts,
-    });
-    return `\`branch_protection_main.strict\` restaurado para \`${baseline.branch_protection_main.strict}\``;
-  }
-  if (campo === 'merge.allow_auto_merge') {
-    await gh('PATCH', `/repos/${OWNER}/${REPO_NAME}`, { allow_auto_merge: true });
-    return '`merge.allow_auto_merge` restaurado para `true`';
-  }
-  return null;
 }
 
 // ---------------------------------------------------------------- issue
@@ -454,14 +419,12 @@ async function registroMaisRecenteCom(issue, marcador) {
 
 /**
  * W05: dedupe por causa. Comenta de novo so se esta causa ainda nao foi registrada
- * na janela (6 h com divergencia real, 7 dias so com ponto cego) ou se houve
- * restauracao EFETIVA (que precisa ficar registrada sempre; tentativa que falhou
- * nao forca — senao um PATCH 403 recorrente comentaria a cada 6 h).
+ * na janela (6 h com divergencia real, 7 dias so com ponto cego).
  */
-async function abrirOuAtualizarIssue(body, { assinatura, janelaMs, forcar = false } = {}) {
+async function abrirOuAtualizarIssue(body, { assinatura, janelaMs } = {}) {
   const existing = await findIssue();
   if (existing) {
-    if (assinatura && !forcar) {
+    if (assinatura) {
       const registro = await registroMaisRecenteCom(existing, MARCADOR(assinatura));
       const idadeMs = registro?.created_at ? Date.now() - new Date(registro.created_at).getTime() : Infinity;
       if (registro && idadeMs < janelaMs) {
@@ -566,23 +529,6 @@ async function main() {
     return;
   }
 
-  // Restaura só o que o guard sabe restaurar; o resto vira alerta. Sucesso e falha
-  // ficam em listas separadas: so o sucesso forca comentario (Devin, PR #1920).
-  const restaurados = [];
-  const restauracoesEfetivas = [];
-  for (const d of divergencias.filter((x) => x.restauravel)) {
-    try {
-      const feito = await restaurar(d.campo);
-      if (feito) {
-        restaurados.push(feito);
-        restauracoesEfetivas.push(d.campo);
-        console.log(`Restaurado: ${semQuebra(d.campo)}`);
-      }
-    } catch (e) {
-      restaurados.push(`⚠️ falhou ao restaurar \`${d.campo}\`: ${e.message.split(':')[0]}`);
-    }
-  }
-
   const soCegos = divergencias.length === 0;
   const assinatura = assinaturaDe(divergencias, naoVerificaveis);
   const linhas = [
@@ -623,9 +569,6 @@ async function main() {
     );
   }
 
-  if (restaurados.length > 0) {
-    linhas.push('### Restaurações aplicadas', '', ...restaurados.map((r) => `- ${r}`), '');
-  }
 
   linhas.push(
     `Run: https://github.com/${REPO}/actions/runs/${process.env.GITHUB_RUN_ID ?? 'manual'}`,
@@ -635,7 +578,6 @@ async function main() {
   await abrirOuAtualizarIssue(linhas.join('\n'), {
     assinatura,
     janelaMs: soCegos ? SETE_DIAS_MS : SEIS_HORAS_MS,
-    forcar: restauracoesEfetivas.length > 0,
   });
 
   if (soCegos) {
