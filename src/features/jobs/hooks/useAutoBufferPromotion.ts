@@ -33,6 +33,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
     onSuccess: (data) => {
       if (data?.promoted?.length > 0) {
         queryClient.invalidateQueries({ queryKey: ['jobs'] });
+        queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
         if (showToasts) {
           const totalPromoted = data.promoted.reduce((sum: number, r: { count: number }) => sum + r.count, 0);
           toast.success(`${totalPromoted} job(s) promovido(s) automaticamente`, {
