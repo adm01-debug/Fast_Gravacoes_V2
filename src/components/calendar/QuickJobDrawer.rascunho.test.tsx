@@ -26,6 +26,7 @@ vi.mock('@/components/ui/sheet', () => ({
 }));
 vi.mock('@/components/ui/button', () => ({
   Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} />,
+  LoadingButton: ({ isLoading, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { isLoading?: boolean }) => <button disabled={Boolean(isLoading)} {...p} />,
 }));
 vi.mock('@/components/ui/input', () => ({
   Input: (p: React.InputHTMLAttributes<HTMLInputElement>) => <input {...p} />,
