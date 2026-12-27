@@ -50,6 +50,11 @@ const MATRIZ: Record<string, Regra> = {
     nota: 'O navegador envia o relatório CSP sem Authorization; há teto e dedupe.',
   },
   'daily-maintenance-summary': { classe: 'usuario ou cron' },
+  'delete-user-account': {
+    classe: 'sessao+papel',
+    papeis: ['admin'],
+    nota: 'O MFA (AAL2) é cobrado pela RPC anonymize_user, com o JWT do chamador.',
+  },
   'erp-api': {
     classe: 'sessao+papel',
     papeis: GESTAO,
