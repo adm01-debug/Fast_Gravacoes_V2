@@ -81,7 +81,7 @@ describe('SupplyChainPanel — estoque crítico', () => {
       expect(screen.getByText('Papel Transfer')).toBeInTheDocument();
     });
 
-    const nomes = Array.from(document.querySelectorAll('span.text-\\[10px\\].font-black')).map(
+    const nomes = Array.from(document.querySelectorAll('span.text-xs.font-black')).map(
       el => el.textContent
     );
     expect(nomes).toEqual(['Papel Transfer', 'Caneca Branca', 'Tinta Azul']);
