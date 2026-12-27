@@ -165,9 +165,14 @@ Exigi-lo nas proteções de branch é configuração externa pendente.
 
 `CLAUDE.md` e o corpo espelhado de `AGENTS.md` orientam consulta e atualização.
 Husky permanece com seu comportamento existente. Nas sessões na nuvem, `.claude/settings.json`
-liga dois hooks: `SessionStart` (`.claude/hooks/session-start.sh` instala o venv e gera o grafo
-em segundo plano) e `PreToolUse` (lembrete de consultar o grafo). Watcher e MCP seguem planejados
-separadamente para não introduzir processos ou conexões implícitos.
+liga o `SessionStart` (`.claude/hooks/session-start.sh` instala o venv e gera o grafo em segundo
+plano) e dois hooks `PreToolUse`: `graphify hook-guard search` (em `Bash` e `Grep`) e
+`graphify hook-guard read` (em `Read` e `Glob`). Quando há grafo, eles acrescentam uma sugestão de
+consultá-lo antes de buscar ou ler código; sem o executável do Graphify não fazem nada, e a
+configuração do repo não usa o modo `--strict` (nada é bloqueado).
+
+O servidor MCP do Graphify foi **descartado** (etapa 46 do plano): os comandos `graph:*` e os hooks
+acima já atendem, sem processo nem conexão a mais. O watcher também não será feito (etapa 44).
 
 ## Falhas e recuperação
 
