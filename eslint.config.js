@@ -31,7 +31,7 @@ const semProprioBarrel = (feature) => ({
   message: "Dentro da própria feature, importe o arquivo direto: o barrel próprio fecha ciclo.",
 });
 const semInteriorDeOutraFeature = (feature) => ({
-  regex: `^(@/features/|(\\.\\./){2,})(?!${feature}/)(${FEATURES.join("|")})/(components|hooks|services|utils|lib|types)/`,
+  regex: `^(@/features/|(\\.\\./){2,})(?!${feature}/)(${FEATURES.join("|")})/((components|constants|hooks|services|utils|lib|types)/|permissions$)`,
   message: "Importe outra feature pelo barrel '@/features/<nome>', não por um arquivo interno.",
 });
 
@@ -84,6 +84,7 @@ const BASELINE_ENTRE_FEATURES = {
     "hooks/useTPMNotifications.ts",
   ],
   production: [
+    "hooks/useOEE.ts",
     "hooks/useOEEAlerts.ts",
   ],
 };
