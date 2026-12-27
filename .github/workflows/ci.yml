@@ -233,6 +233,9 @@ jobs:
           echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
+        # Guardar o relatório não é verificação: com a cota de artefatos da conta cheia, este passo
+        # reprovava o trabalho depois de todos os testes passarem.
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
