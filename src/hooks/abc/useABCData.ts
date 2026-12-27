@@ -13,7 +13,7 @@ export function useABCData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('abc_activities')
-        .select('*')
+        .select('id, name, description, cost_driver, technique_id, is_active, created_at, updated_at')
         .eq('is_active', true)
         .order('name');
 
@@ -35,7 +35,7 @@ export function useABCData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('abc_cost_pools')
-        .select('*')
+        .select('id, name, description, pool_type, monthly_budget, is_active, created_at, updated_at')
         .eq('is_active', true)
         .order('name');
 
@@ -57,7 +57,7 @@ export function useABCData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('abc_activity_rates')
-        .select('*')
+        .select('id, activity_id, cost_pool_id, rate_per_unit, period_start, period_end, created_at, updated_at')
         .order('period_start', { ascending: false });
 
       if (error) {
@@ -78,7 +78,7 @@ export function useABCData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('abc_job_costs')
-        .select('*')
+        .select('id, job_id, activity_id, cost_pool_id, driver_quantity, unit_rate, total_cost, calculated_at, created_at')
         .order('calculated_at', { ascending: false });
 
       if (error) {
@@ -97,6 +97,8 @@ export function useABCData() {
   const { data: jobs = [], error: jobsError, refetch: refetchJobs } = useQuery({
     queryKey: ['jobs-for-abc'],
     queryFn: async () => {
+      // useABCMutations (#1255) tipa `jobs` com a linha inteira; recortar aqui quebra o tipo.
+      // eslint-disable-next-line no-restricted-syntax
       const { data, error } = await supabase
         .from('jobs')
         .select('*')
