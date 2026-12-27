@@ -6,7 +6,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
-// A.22.72 — fronteiras entre features e camadas, com `no-restricted-imports` do core.
+// A.22.72 / A.22b.29 — fronteiras entre features e camadas, com `no-restricted-imports` do core.
 // Em flat config o último bloco que casa com o arquivo substitui as opções da regra: por isso
 // cada bloco repete a lista completa do que vale para aqueles arquivos. Testes ficam de fora.
 const FEATURES = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
@@ -17,6 +17,14 @@ const semTelas = {
   regex: "^@/pages(/|$)",
   message: "Componentes, hooks e features não importam telas de src/pages.",
 };
+const uiSemDominio = {
+  regex: "^@/(features|pages)(/|$)",
+  message: "src/components/ui é primitivo visual: não importa features nem telas.",
+};
+const semProprioBarrel = (feature) => ({
+  regex: `^@/features/${feature}(/index)?$`,
+  message: "Dentro da própria feature, importe o arquivo direto: o barrel próprio fecha ciclo.",
+});
 const semInteriorDeOutraFeature = (feature) => ({
   regex: `^(@/features/|(\\.\\./){2,})(?!${feature}/)(${FEATURES.join("|")})/(components|hooks|services|utils|lib|types)/`,
   message: "Importe outra feature pelo barrel '@/features/<nome>', não por um arquivo interno.",
@@ -83,8 +91,9 @@ const restringirImports = (files, patterns) => ({
 
 const fronteiras = [
   restringirImports(["src/{components,hooks}/**/*.{ts,tsx}"], [semTelas]),
+  restringirImports(["src/components/ui/**/*.{ts,tsx}"], [uiSemDominio]),
   ...FEATURES.flatMap((feature) => {
-    const proprias = [semTelas];
+    const proprias = [semProprioBarrel(feature), semTelas];
     const baseline = (BASELINE_ENTRE_FEATURES[feature] ?? []).map((arquivo) => `src/features/${feature}/${arquivo}`);
     return [
       restringirImports([`src/features/${feature}/**/*.{ts,tsx}`], [semInteriorDeOutraFeature(feature), ...proprias]),
