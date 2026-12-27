@@ -3968,7 +3968,7 @@ export type Database = {
           action: string
           device_info: string | null
           id: string
-          job_id: string
+          job_id: string | null
           notes: string | null
           operator_id: string
           scanned_at: string
@@ -3977,7 +3977,7 @@ export type Database = {
           action: string
           device_info?: string | null
           id?: string
-          job_id: string
+          job_id?: string | null
           notes?: string | null
           operator_id: string
           scanned_at?: string
@@ -3986,7 +3986,7 @@ export type Database = {
           action?: string
           device_info?: string | null
           id?: string
-          job_id?: string
+          job_id?: string | null
           notes?: string | null
           operator_id?: string
           scanned_at?: string
@@ -4906,6 +4906,9 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4924,6 +4927,9 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4942,6 +4948,9 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
