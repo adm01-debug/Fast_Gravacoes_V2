@@ -210,7 +210,7 @@ function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<st
   if (versao === 1) {
     // RFC 9745: a v1 segue atendida, mas está marcada como a caminho da saída.
     base["Deprecation"] = "true";
-    const sunset = Deno.env.get("CONTRACT_V1_SUNSET");
+    const sunset = (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get("CONTRACT_V1_SUNSET");
     if (sunset) base["Sunset"] = sunset;
   }
   return base;
