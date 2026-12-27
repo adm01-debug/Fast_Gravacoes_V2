@@ -22,7 +22,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
