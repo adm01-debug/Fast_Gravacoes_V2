@@ -108,6 +108,56 @@ const fronteiras = [
   }),
 ];
 
+// A.22b.69 — tamanho de tela: src/pages não passa de 300 linhas. As que já passavam ficam com o
+// teto no tamanho que tinham (ou no da PR então aberta que as alterava). A lista só encolhe:
+// não acrescente tela nem aumente teto, extraia componentes.
+const TETO_DAS_TELAS = {
+  AuthPage: 395,
+  BIDashboard: 398,
+  CrmPipelinePage: 683,
+  DailyCalendar: 461,
+  EnergyDashboard: 428,
+  ExecutiveDashboard: 360,
+  Index: 587,
+  InstallAppPage: 312,
+  InventoryPage: 510,
+  KPIDashboard: 502,
+  KanbanBoard: 746,
+  KioskPage: 348,
+  LogisticsPage: 673,
+  MLPredictionsDashboard: 334,
+  MachineComparisonPage: 380,
+  MachinesPage: 402,
+  MonthlyCalendar: 319,
+  NewJobPage: 785,
+  OEEDashboard: 798,
+  OperatorHistoryPage: 323,
+  OperatorsPage: 418,
+  PackagingDashboard: 419,
+  PendingQueue: 768,
+  PublicTrackingPage: 347,
+  ReportBuilderPage: 406,
+  SPCDashboard: 582,
+  SecurityDashboard: 319,
+  ShiftHandoverPage: 518,
+  SimulationDashboard: 331,
+  SystemMonitoringPage: 524,
+  TechnicalAssistantPage: 331,
+  TraceabilityPage: 589,
+  WeeklyCalendar: 587,
+};
+
+const limiteDeLinhas = (files, max) => ({
+  files,
+  ignores: ["**/*.{test,spec}.tsx"],
+  rules: { "max-lines": ["error", { max }] },
+});
+
+const tamanhoDasTelas = [
+  limiteDeLinhas(["src/pages/**/*.tsx"], 300),
+  ...Object.entries(TETO_DAS_TELAS).map(([tela, max]) => limiteDeLinhas([`src/pages/${tela}.tsx`], max)),
+];
+
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
   {
@@ -245,5 +295,6 @@ export default tseslint.config(
     },
   },
   ...fronteiras,
+  ...tamanhoDasTelas,
 );
 
