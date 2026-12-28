@@ -28,6 +28,8 @@ const abcState: Record<string, unknown> = {
   createActivity: { mutate: vi.fn(), isPending: false },
   updateActivity: { mutate: vi.fn(), isPending: false },
   deactivateActivity: { mutate: vi.fn(), isPending: false },
+  abcSettings: { labor_hours_factor: 1.2 },
+  updateABCSettings: { mutate: vi.fn(), isPending: false },
 };
 
 vi.mock('@/hooks/useABCCosts', () => ({ useABCCosts: () => abcState }));
