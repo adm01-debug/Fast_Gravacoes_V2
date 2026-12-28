@@ -117,7 +117,7 @@
     "exceljs": "^4.4.0",
     "file-saver": "^2.0.5",
     "file-type": "^22.3.0",
-    "framer-motion": "^12.39.0",
+    "framer-motion": "^15.0.3",
     "fuse.js": "^7.5.0",
     "html2canvas": "^1.4.1",
     "html5-qrcode": "^2.3.9",
