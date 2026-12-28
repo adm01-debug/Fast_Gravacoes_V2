@@ -20,7 +20,7 @@ const { assinaturaDe } = await import('./github-settings-guard.mjs');
 test('baseline tem todas as secoes que o guard le', () => {
   for (const chave of [
     'medido_em', 'branch_protection_main', 'merge', 'actions', 'workflow_permissions',
-    'security_and_analysis', 'rulesets_count', 'rulesets_obrigatorios', 'environments',
+    'security_and_analysis', 'rulesets', 'environments',
   ]) {
     assert.ok(chave in baseline, `baseline sem a secao ${chave}`);
   }
@@ -37,7 +37,7 @@ test('branch_protection_main declara os campos comparados pelo guard', () => {
   // strict=false desde 2026-12-25: com 113 PRs abertas, cada merge invalidava as
   // outras e obrigava a refazer a bateria inteira. O check obrigatorio continua
   // exigindo a bateria do proprio commit; so a exigencia de "branch atualizada"
-  // saiu. O guard compara valor-a-valor, entao mudar aqui exige PATCH real no repo.
+  // saiu. O guard compara valor-a-valor, entao mudar aqui exige mudar tambem no GitHub. Revisar em 15/01/2027.
   if (bp.strict !== baseline.branch_protection_main.strict) {
     assert.fail('strict do baseline nao bate com o esperado');
   }
@@ -134,11 +134,13 @@ test('assinaturaDe nao depende de prosa de erro, run id nem timestamp', () => {
 
 /** A trava de banco como a API devolve no detalhe da regra, conforme o baseline. */
 function travaOk(extra = {}) {
-  const [exigida] = baseline.rulesets_obrigatorios;
+  const [exigida] = baseline.rulesets;
   return {
     id: 7,
     name: exigida.nome,
+    target: 'branch',
     enforcement: 'active',
+    bypass_actors: [],
     conditions: { ref_name: { include: exigida.ramos, exclude: [] } },
     rules: [
       {
@@ -151,13 +153,13 @@ function travaOk(extra = {}) {
 }
 
 /** Roda o guard com as regras dadas; todo o resto responde 403 (ponto cego), sem rede. */
-function rodarComRegras({ regras = [{ id: 7, name: travaOk().name }], trava = travaOk() } = {}) {
+function rodarComRegras(regras = [travaOk()]) {
   const simulador = `globalThis.fetch = async (url, opts = {}) => {
     const p = new URL(String(url)).pathname;
     const send = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } });
-    if ((opts.method ?? 'GET') !== 'GET') return send({ number: 1 }, 201);
+    if ((opts.method ?? 'GET') !== 'GET') { console.log('ESCRITA ' + opts.method + ' ' + p); return send({ number: 1 }, 201); }
     if (p.endsWith('/rulesets')) return send(${JSON.stringify(regras)});
-    if (p.endsWith('/rulesets/7')) return send(${JSON.stringify(trava)});
+    if (p.includes('/rulesets/')) return send(${JSON.stringify(regras)}.find((r) => p.endsWith('/' + r.id)));
     if (p.includes('/issues')) return send([]);
     return send({ message: 'Resource not accessible by integration' }, 403);
   };`;
@@ -173,22 +175,38 @@ test('trava de banco: conferida quando existe, ligada, no ramo e com a verificac
   assert.match(r.out, /rulesets: OK/, r.out);
 });
 
-test('trava de banco: acusa quando some, e desligada, troca de ramo ou perde a verificacao', () => {
-  const casos = [
-    ['apagada', { regras: [{ id: 2, name: 'outra' }] }, ']'],
-    ['desligada', { trava: travaOk({ enforcement: 'disabled' }) }, '].situacao'],
-    ['outro ramo', { trava: travaOk({ conditions: { ref_name: { include: ['refs/heads/x'] } } }) }, '].ramos'],
-    ['sem a verificacao', { trava: travaOk({ rules: [] }) }, '].verificacoes'],
-  ];
-  for (const [nome, opts, fim] of casos) {
-    const r = rodarComRegras(opts);
+test('trava de banco: acusa cada jeito de afrouxar a regra, e so escreve em issue', () => {
+  const APP = [{ type: 'required_status_checks', parameters: { required_status_checks: [{ context: 'Liberacao de banco', integration_id: 15368 }] } }];
+  const casos = {
+    'desligada': { enforcement: 'disabled' },
+    'outro ramo': { conditions: { ref_name: { include: ['refs/heads/x'] } } },
+    'exclui a main': { conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: ['refs/heads/main'] } } },
+    'vale para etiqueta, nao para ramo': { target: 'tag' },
+    'alguem pode pular': { bypass_actors: [{ actor_type: 'RepositoryRole', actor_id: 5 }] },
+    'sem a verificacao': { rules: [] },
+    'verificacao presa a um app': { rules: APP },
+  };
+  const acusa = (nome, regras) => {
+    const r = rodarComRegras(regras);
     assert.equal(r.code, 1, `${nome}\n${r.out}`);
-    assert.ok(r.out.includes(`rulesets["${travaOk().name}"${fim}`), `${nome}\n${r.out}`);
-  }
+    assert.ok(r.out.includes(`divergencia: rulesets.${travaOk().name} `), `${nome}\n${r.out}`);
+    const escritas = r.out.split('\n').filter((l) => l.startsWith('ESCRITA '));
+    assert.ok(escritas.length > 0 && escritas.every((l) => /\/(issues|labels)(\/|$)/.test(l)), escritas.join(' ; '));
+  };
+  for (const [nome, extra] of Object.entries(casos)) acusa(nome, [travaOk(extra)]);
+  acusa('apagada', []);
+  acusa('duas regras com o mesmo nome', [travaOk(), travaOk({ id: 8, enforcement: 'disabled' })]);
 });
 
-test('trava de banco: detalhe ilegivel nao conta como conferida', () => {
-  const r = rodarComRegras({ trava: {} });
-  assert.doesNotMatch(r.out, /rulesets: OK/);
-  assert.match(r.out, /rulesets: NAO VERIFICAVEL/);
+test('trava de banco: sem ver quem pode pular, avisa ponto cego', () => {
+  const { bypass_actors: _, ...semCampo } = travaOk();
+  const r = rodarComRegras([semCampo]);
+  assert.match(r.out, /rulesets: PARCIALMENTE VERIFICAVEL/);
+  assert.doesNotMatch(r.out, /divergencia:/);
+});
+
+test('o guard nao tem como escrever em configuracao do repositorio', () => {
+  const alvos = [...fonte.matchAll(/gh\('(?:PATCH|PUT|DELETE|POST)', `([^`]+)`/g)].map((m) => m[1]);
+  assert.ok(alvos.length > 0);
+  assert.deepEqual(alvos.filter((a) => !/\/(issues|labels)(\/|$)/.test(a)), []);
 });

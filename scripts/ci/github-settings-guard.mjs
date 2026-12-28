@@ -25,7 +25,7 @@
  * Opcional: secret `SETTINGS_GUARD_TOKEN` (PAT fine-grained, administration:read +
  * metadata:read, so este repo) elimina o ponto cego de branch protection. Sem o
  * secret o guard roda igual, com os campos administrativos como NAO VERIFICAVEL.
- * So a LEITURA usa esse token; issue e PATCH seguem com o GITHUB_TOKEN.
+ * So a LEITURA usa esse token; as issues seguem com o GITHUB_TOKEN.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
