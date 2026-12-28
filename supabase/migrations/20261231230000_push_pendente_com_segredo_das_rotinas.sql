@@ -110,7 +110,7 @@ BEGIN
   END IF;
   PERFORM cron.alter_job(
             job_id := j.jobid,
-            command := 'SELECT public.dispatch_pending_push() /* /functions/v1/send-push-notification */')
+            command := $c$SELECT public.dispatch_pending_push() /* functions_base_url() || '/send-push-notification' */$c$)
      FROM cron.job j
     WHERE j.jobname = 'dispatch-pending-push-every-minute';
 END

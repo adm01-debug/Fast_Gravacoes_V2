@@ -10,7 +10,24 @@ const arquivos = readdirSync(resolve(process.cwd(), 'supabase/migrations'));
 describe('migrations: nome', () => {
   it('todo arquivo segue AAAAMMDDHHMMSS_nome.sql', () => {
     expect(arquivos.length).toBeGreaterThan(0);
-    expect(arquivos.filter((nome) => !/^\d{14}_[\w-]+\.sql$/.test(nome))).toEqual([]);
+    expect(
+      arquivos.filter((nome) => !/^\d{14}_[\w-]+\.sql$/.test(nome))
+    ).toEqual([]);
+  });
+
+  it('nenhuma versão (prefixo de 14 dígitos) se repete', () => {
+    const versoes = arquivos.map((nome) => nome.slice(0, 14));
+    expect(
+      arquivos.filter(
+        (_, i) =>
+          versoes.indexOf(versoes[i]) !== versoes.lastIndexOf(versoes[i])
+      )
+    ).toEqual([]);
+  });
+
+  it('nenhuma versão se repete', () => {
+    const versoes = arquivos.map((nome) => nome.slice(0, 14));
+    expect(versoes.filter((v, i) => versoes.indexOf(v) !== i)).toEqual([]);
   });
 
   it('nenhuma versão se repete', () => {

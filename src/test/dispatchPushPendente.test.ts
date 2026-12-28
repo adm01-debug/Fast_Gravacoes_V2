@@ -23,7 +23,7 @@ describe('G18 — despacho de push pendente', () => {
     // Pelo enfileirador, e com a função no comando da rotina: é assim que o monitor vê a recusa.
     expect(sqlAtual).toMatch(/PERFORM app_private\.enfileirar_cron\(/);
     expect(sqlAtual).not.toMatch(/PERFORM net\.http_post/);
-    expect(sqlAtual).toMatch(/dispatch_pending_push\(\) \/\* \/functions\/v1\/send-push-notification \*\//);
+    expect(sqlAtual).toContain("dispatch_pending_push() /* functions_base_url() || '/send-push-notification' */");
     expect(sqlAtual).toMatch(/'Authorization', 'Bearer ' \|\| v_service_key/);
   });
 
