@@ -140,7 +140,7 @@
     "react-router-dom": "^7.18.7",
     "recharts": "^2.15.4",
     "remark-gfm": "^4.0.1",
-    "resend": "^2.1.0",
+    "resend": "^6.51.2",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
