@@ -115,10 +115,10 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
             <CardHeader className="relative pb-2">
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className="absolute right-2 top-2"
                 onClick={handleSkip}
-               aria-label="Ação">
+              >
                 <X className="h-4 w-4" />
               </Button>
 
