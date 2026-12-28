@@ -138,7 +138,7 @@ export function JobDetailsModal({
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
-  const [checklistAberto, setChecklistAberto] = useState(false);
+  const [checklistJobId, setChecklistJobId] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
@@ -198,7 +198,34 @@ export function JobDetailsModal({
     }
   }, [jobView, getMachineById]);
 
-  if (!jobView) return null;
+  // Sem `onStatusChange` (só o painel inicial passa), o detalhe grava direto.
+  const mudarStatus = async (id: string, status: DbJob['status']) => {
+    if (onStatusChange) {
+      onStatusChange(id, status);
+      return;
+    }
+    try {
+      await updateStatusMutation.mutateAsync({ jobId: id, status });
+      const aviso = t('jobs.statusUpdated', { status: t(`jobs.statuses.${status}`, { defaultValue: status }) });
+      toast.success(aviso);
+      anunciar.sucesso(aviso);
+    } catch {
+      // Erro exibido pelo handler da mutação
+    }
+  };
+
+  // Fica fora do `!jobView`: a tela aberta por link zera `job` ao fechar o
+  // detalhe, e o checklist tem de continuar na tela.
+  const checklist = (
+    <PreProductionChecklistModal
+      jobId={checklistJobId}
+      open={checklistJobId !== null}
+      onOpenChange={(aberto) => { if (!aberto) setChecklistJobId(null); }}
+      onComplete={(id) => void mudarStatus(id, 'production')}
+    />
+  );
+
+  if (!jobView) return checklist;
 
   const technique = getTechniqueById(jobView.technique_id);
   const machine = getMachineById(jobView.machine_id);
@@ -376,38 +403,31 @@ export function JobDetailsModal({
       void handleEspera(action);
       return;
     }
-    if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
-      setChecklistAberto(true);
+    if (action === 'start' && !['paused', 'delayed', 'rework'].includes(jobView.status)) {
+      setChecklistJobId(jobView.id);
       onOpenChange(false);
       return;
     }
-    if (onStatusChange) {
-      switch (action) {
-        case 'start':
-          onStatusChange(jobView.id, 'production');
-          break;
-        case 'pause':
-          onStatusChange(jobView.id, 'paused');
-          break;
-        case 'finish':
-          onStatusChange(jobView.id, 'finished');
-          break;
-        case 'rework':
-          onStatusChange(jobView.id, 'rework');
-          break;
-      }
+    switch (action) {
+      case 'start':
+        void mudarStatus(jobView.id, 'production');
+        break;
+      case 'pause':
+        void mudarStatus(jobView.id, 'paused');
+        break;
+      case 'finish':
+        void mudarStatus(jobView.id, 'finished');
+        break;
+      case 'rework':
+        void mudarStatus(jobView.id, 'rework');
+        break;
     }
     onOpenChange(false);
   };
 
   return (
     <>
-      <PreProductionChecklistModal
-        jobId={checklistAberto ? jobView.id : null}
-        open={checklistAberto}
-        onOpenChange={setChecklistAberto}
-        onComplete={(id) => onStatusChange?.(id, 'production')}
-      />
+      {checklist}
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
       {/* A.18.119: o foco inicial vai para o titulo da ordem, nao para o botao de fechar.
           O titulo nao e focavel por padrao, por isso tabIndex=-1. */}
@@ -761,7 +781,7 @@ export function JobDetailsModal({
                 <Separator className="bg-border/50" />
 
                 {/* Quick Actions */}
-                <JobQuickActions job={jobView} handleAction={handleAction} />
+                <JobQuickActions job={jobView} handleAction={handleAction} semFinalizar={!onStatusChange} />
               </>
             )}
           </TabsContent>
