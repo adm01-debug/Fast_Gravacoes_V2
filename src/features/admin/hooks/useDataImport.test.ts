@@ -16,6 +16,7 @@ import {
   type ImportColumn, type ImportColumnSpec,
 } from './useDataImport';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const LOT = '11111111-2222-3333-4444-555555555555';
 
@@ -129,6 +130,16 @@ describe('buildImportRecord — separador de milhar ambíguo é recusado, não a
     expect(erro(num('12,500', 'quantity_used'))).toContain('ambíguo');
   });
 
+  it('numeric: parte inteira começando em zero só pode ser decimal', () => {
+    expect(ok(num('0,125', 'quantity_used')).quantity_used).toBe(0.125);
+    expect(ok(num('0.045', 'quantity_used')).quantity_used).toBe(0.045);
+  });
+
+  it('numeric: o decimal sugerido é aceito quando reescrito', () => {
+    expect(erro(num('1,125', 'quantity_used'))).toContain('"1.1250"');
+    expect(ok(num('1.1250', 'quantity_used')).quantity_used).toBe(1.125);
+  });
+
   it('numeric: "1,234.56" (Excel en-US) vira 1234.56, não 1.23456', () => {
     expect(ok(num('1,234.56', 'quantity_used')).quantity_used).toBe(1234.56);
     expect(ok(num('1.234,56', 'quantity_used')).quantity_used).toBe(1234.56);
@@ -222,9 +233,10 @@ describe('useDataImport — gravação', () => {
     await waitFor(() => expect(result.current.importResult).not.toBeNull());
 
     expect(insert).toHaveBeenCalledTimes(1);
-    expect(insert).toHaveBeenCalledWith([
-      { lot_id: LOT, component_name: 'Tinta', quantity_used: 3.5 },
-    ]);
+    expect(insert).toHaveBeenCalledWith(
+      [{ lot_id: LOT, component_name: 'Tinta', quantity_used: 3.5 }],
+      { defaultToNull: false },
+    );
     expect(result.current.importResult).toMatchObject({ totalRows: 2, imported: 1, failed: 1 });
     expect(result.current.importResult?.errors[0]).toMatchObject({ row: 1 });
     expect(result.current.importResult?.errors[0].error).toContain('quantity_used');
@@ -336,5 +348,94 @@ describe('useDataImport — gravação', () => {
     await waitFor(() => expect(result.current.importResult?.imported).toBe(1));
 
     expect(buildFailedRowsCsv(result.current.importResult!)).toBeNull();
+  });
+});
+
+describe('useDataImport — leitura do arquivo', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function importar(conteudo: BlobPart, destinos: string[]) {
+    const insert = vi.fn().mockResolvedValue({ error: null });
+    (supabase.from as unknown as Mock).mockReturnValue({ insert });
+    const hook = renderHook(() => useDataImport('lot_components', SPECS), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await hook.result.current.parseFile(new File([conteudo], 'componentes.csv', { type: 'text/csv' }));
+    });
+    act(() => destinos.forEach((destino, i) => hook.result.current.updateColumnMapping(i, destino)));
+    act(() => hook.result.current.executeImport());
+
+    return { insert, result: hook.result };
+  }
+
+  it('delimitador e quebra de linha entre aspas não deslocam as colunas', async () => {
+    const { insert } = await importar(
+      `lote,componente,fornecedor\n${LOT},"Tinta, azul ""fosca""","Rua 1\nSala 2"\n${LOT},Tubo 1/2",ACME\n`,
+      ['lot_id', 'component_name', 'supplier'],
+    );
+
+    await waitFor(() => expect(insert).toHaveBeenCalled());
+    expect(insert.mock.calls[0][0]).toEqual([
+      { lot_id: LOT, component_name: 'Tinta, azul "fosca"', supplier: 'Rua 1\nSala 2' },
+      { lot_id: LOT, component_name: 'Tubo 1/2"', supplier: 'ACME' },
+    ]);
+  });
+
+  it('o CSV de reenvio relê igual, mesmo com o delimitador dentro da célula', async () => {
+    const insert = vi.fn().mockResolvedValue({ error: { message: 'recusado' } });
+    (supabase.from as unknown as Mock).mockReturnValue({ insert });
+    const hook = renderHook(() => useDataImport('lot_components', SPECS), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await hook.result.current.parseFile(csv(`lote,componente\n${LOT},"Tinta, azul"\n`));
+    });
+    act(() => {
+      hook.result.current.updateColumnMapping(0, 'lot_id');
+      hook.result.current.updateColumnMapping(1, 'component_name');
+    });
+    act(() => hook.result.current.executeImport());
+    await waitFor(() => expect(hook.result.current.importResult).not.toBeNull());
+
+    const reenvio = buildFailedRowsCsv(hook.result.current.importResult!)!;
+    expect(reenvio).toContain(`${LOT},"Tinta, azul",`);
+  });
+
+  it('CSV em Latin-1 mantém os acentos e avisa', async () => {
+    const latin1 = Uint8Array.from(
+      `lote;componente\n${LOT};Alumínio e Acrílico\n`,
+      (c) => c.charCodeAt(0),
+    );
+    const { insert } = await importar(latin1, ['lot_id', 'component_name']);
+
+    await waitFor(() => expect(insert).toHaveBeenCalled());
+    expect(insert.mock.calls[0][0]).toEqual([{ lot_id: LOT, component_name: 'Alumínio e Acrílico' }]);
+    expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining('Latin-1'));
+  });
+
+  it('arquivo só com cabeçalho não informa sucesso', async () => {
+    const { insert } = await importar('lote;componente\n', ['lot_id', 'component_name']);
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('célula vazia ao lado de linha preenchida usa o padrão do banco, não NULL', async () => {
+    const { insert } = await importar(
+      `lote;componente;qtd\n${LOT};Tinta;3\n${LOT};Verniz;\n`,
+      ['lot_id', 'component_name', 'quantity_used'],
+    );
+
+    await waitFor(() => expect(insert).toHaveBeenCalled());
+    expect(insert.mock.calls[0][1]).toEqual({ defaultToNull: false });
+  });
+
+  it('reset tira o resultado anterior', async () => {
+    const { result } = await importar(`lote;componente\n${LOT};Tinta\n`, ['lot_id', 'component_name']);
+    await waitFor(() => expect(result.current.importResult).not.toBeNull());
+
+    act(() => result.current.reset());
+
+    await waitFor(() => expect(result.current.importResult).toBeNull());
   });
 });
