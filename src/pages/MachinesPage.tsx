@@ -47,7 +47,7 @@ export default function MachinesPage() {
   const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
   const { confirm } = useConfirmation();
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+    const { user, profile, isCoordinator, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita de `machines`
   // so' para coordinator e admin. `manager` ficava de fora e o botao aparecia
   // mesmo assim, levando a um erro de RLS no clique.
