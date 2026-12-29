@@ -86,17 +86,24 @@ serve(async (req) => {
       return {
         id: item.id,
         daily_usage_avg: dailyUsageAvg,
-        days_of_supply: daysOfSupply,
+        // A coluna e integer: decimal derruba a gravacao (22P02). FLOOR e a
+        // mesma conta do gatilho tr_calculate_days_of_supply.
+        days_of_supply: daysOfSupply === null ? null : Math.floor(daysOfSupply),
         updated_at: new Date().toISOString()
       };
     });
 
     // 4. Update database
-    const { error: updateError } = await supabase
-      .from('inventory_items')
-      .upsert(updates);
+    // update, e nao upsert: o upsert monta um INSERT antes do ON CONFLICT e
+    // estoura o NOT NULL de name/category/unit (23502).
+    for (const { id, ...calculado } of updates) {
+      const { error: updateError } = await supabase
+        .from('inventory_items')
+        .update(calculado)
+        .eq('id', id);
 
-    if (updateError) throw updateError;
+      if (updateError) throw updateError;
+    }
 
     // A resposta carrega so o que foi medido. Antes vinha `accuracy: 98.5`
     // fixo, um numero que nenhuma conta do endpoint produzia.
