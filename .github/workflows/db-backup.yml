@@ -123,15 +123,12 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
           fi
 
-          REGION="$(supabase projects list --output json \
-            | jq -r --arg ref "$SUPABASE_PROJECT_ID" \
-                '.[] | select((.id? // .ref? // "") == $ref) | (.region // "")' \
-            | head -1)"
-          case "$REGION" in
-            *[Ss]ao*Paulo*|*sa-east*) REGION=sa-east-1 ;;
-            *[Uu]S*East*)            REGION=us-east-1 ;;
-          esac
-
+          # As credenciais de banco direto (db.<ref>.supabase.co) estao
+          # desativadas nos projetos novos e o host nao resolve; o pooler
+          # tambem nao aceita conexao IPv6 pelo runner do GitHub. Por isso a
+          # lista e fixa nos endpoints publicos do pooler (IPv4), sem
+          # depender de `supabase projects list` (que exige permissao de
+          # organizacao e nao devolve `region`).
           try_conn() {
             PGPASSWORD="$SUPABASE_DB_PASSWORD" timeout 15 psql \
               "host=$1 port=5432 dbname=postgres user=$2 sslmode=require connect_timeout=10" \
@@ -139,16 +136,24 @@ jobs:
           }
 
           HOST=""; USER=""
-          if try_conn "db.${SUPABASE_PROJECT_ID}.supabase.co" "postgres"; then
-            HOST="db.${SUPABASE_PROJECT_ID}.supabase.co"; USER="postgres"
-          elif [ -n "$REGION" ] && try_conn "aws-0-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
-            HOST="aws-0-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
-          elif [ -n "$REGION" ] && try_conn "aws-1-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
-            HOST="aws-1-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
-          else
-            echo "::error title=DB unreachable::Nenhum endpoint respondeu para o snapshot de contagem."
+          for candidate in \
+            "aws-0-sa-east-1.pooler.supabase.com" \
+            "aws-1-sa-east-1.pooler.supabase.com" \
+            "aws-0-us-east-1.pooler.supabase.com" \
+            "aws-1-us-east-1.pooler.supabase.com" \
+            "aws-0-us-west-1.pooler.supabase.com" \
+            "aws-0-eu-central-1.pooler.supabase.com" \
+            "aws-1-eu-central-1.pooler.supabase.com" \
+            "aws-0-eu-west-3.pooler.supabase.com"; do
+            if try_conn "$candidate" "postgres.${SUPABASE_PROJECT_ID}"; then
+              HOST="$candidate"; USER="postgres.${SUPABASE_PROJECT_ID}"; break
+            fi
+          done
+          if [ -z "$HOST" ]; then
+            echo "::error title=DB unreachable::Nenhum endpoint do pooler respondeu para o snapshot de contagem."
             exit 1
           fi
+          echo "snapshot de contagem via ${HOST}"
 
           COUNT="$(PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "host=$HOST port=5432 dbname=postgres user=$USER sslmode=require" -Atqc 'select count(*) from public.jobs')"
           echo "PROD_JOBS_COUNT=${COUNT}" >> "$GITHUB_ENV"

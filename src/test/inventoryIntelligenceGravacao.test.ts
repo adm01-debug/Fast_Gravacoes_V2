@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * `calculate-inventory-intelligence` gravava com upsert parcial: o Postgres
@@ -94,10 +94,6 @@ function carregarHandler(): (req: Request) => Promise<Response> {
 
   carregar(resolve(__dirname, '../../supabase/functions/calculate-inventory-intelligence/index.ts'));
   return handler!;
-}
-
-function ultimoErroTexto(): string | null {
-  try { return readFileSync('/tmp/xxx-erro.txt', 'utf8'); } catch { return null; }
 }
 
 const chamarPeloCron = () =>

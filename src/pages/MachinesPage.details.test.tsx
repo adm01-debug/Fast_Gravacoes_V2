@@ -95,6 +95,11 @@ vi.mock('@/features/production', async () => {
   };
 });
 
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: vi.fn() }),
+  // A pagina e' montada dentro do provider real; o mock precisa entrega-lo.
+  ConfirmationProvider: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+}));
 import MachinesPage from './MachinesPage';
 
 describe('MachinesPage → MachineDetailsModal', () => {

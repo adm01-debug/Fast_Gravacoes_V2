@@ -40,6 +40,19 @@ export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPre
   return updated;
 };
 
+/**
+ * O alerta de manutencao deve tocar som? Depende da permissao do navegador e
+ * das preferencias (som ligado + aquele tipo de alerta ligado). Fica fora do
+ * hook porque `NotificationsPage` pergunta isso ao chegar o evento em tempo
+ * real, antes de montar qualquer componente.
+ */
+export const tpmAlertHasSound = (alertType: string) => {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const prefs = getPreferences();
+  if (!prefs.soundEnabled) return false;
+  return (alertType === 'critical' && prefs.criticalAlerts) || (alertType === 'overdue' && prefs.overdueMaintenance);
+};
+
 // `NotificationIntegrator` e cada tela que use alertas de manutencao (dashboard
 // de TPM, configuracoes) montam este hook. Com o dedup por `useRef`, o mesmo
 // alerta virava uma notificacao por tela montada - tres abas abertas, tres
@@ -275,33 +288,6 @@ export const useTPMNotifications = () => {
     }
   }, [sendNotification]);
 
-  // Listen to realtime maintenance alerts
-  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
-    // UPDATE e DELETE chegam aqui quando o alerta e' resolvido, marcado como
-    // lido ou apagado. Avisar de novo nesses casos transformava o "marcar como
-    // lido" em um novo aviso na tela do operador; so' INSERT e' alerta novo.
-    if (payload.eventType !== 'INSERT') return;
-    // O estado do hook só lê Notification.permission na montagem: quem clica em
-    // "Permitir" no pop-up do navegador continuava sem aviso até recarregar a
-    // página. A permissão é lida de novo a cada alerta.
-    const permitidoAgora = typeof Notification !== 'undefined' ? Notification.permission : permission;
-    if (permitidoAgora !== 'granted') return;
-    const newAlert = payload.new as MaintenanceAlert;
-
-    const { data: machine } = await supabase
-      .from('machines')
-      .select('id, name, code')
-      .eq('id', newAlert.machine_id)
-      .single();
-
-    const alertWithMachine = {
-      ...newAlert,
-      machine: machine || undefined
-    };
-
-    sendMaintenanceNotification(alertWithMachine);
-  });
-
   // Cleanup old notified alerts periodically
   useEffect(() => {
     const cleanup = setInterval(() => {
@@ -332,4 +318,38 @@ export const useTPMNotifications = () => {
     savePreferences: saveTPMNotificationPreferences,
     sendTestNotification,
   };
+};
+
+/**
+ * Unico assinante dos alertas de manutencao em tempo real: montar so no
+ * NotificationIntegrator. Antes vivia dentro de `useTPMNotifications`, que cada
+ * tela monta - cada tela registrava o proprio canal e o alerta aparecia varias
+ * vezes.
+ */
+export const useTPMAlertListener = () => {
+  const { sendMaintenanceNotification } = useTPMNotifications();
+  // O useRealtimeChannel guarda o callback da 1a renderizacao; o ref entrega o atual.
+  const notificarRef = useRef(sendMaintenanceNotification);
+  useEffect(() => {
+    notificarRef.current = sendMaintenanceNotification;
+  }, [sendMaintenanceNotification]);
+
+  // So INSERT: resolver ou marcar como lido e' UPDATE e nao pode avisar de novo.
+  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    // UPDATE e DELETE chegam aqui quando o alerta e' resolvido, marcado como
+    // lido ou apagado. Avisar nesses casos transformava "marcar como lido" em
+    // novo aviso na tela do operador: so' INSERT e' alerta novo.
+    if (payload.eventType !== 'INSERT') return;
+    const newAlert = payload.new as unknown as MaintenanceAlert;
+    if (alertasJaAvisados.has(newAlert.id)) return;
+
+    const { data: machine } = await supabase
+      .from('machines')
+      .select('id, name, code')
+      .eq('id', newAlert.machine_id)
+      .single();
+
+    notificarRef.current({ ...newAlert, machine: machine || undefined });
+  });
 };

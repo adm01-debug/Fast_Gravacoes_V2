@@ -29,7 +29,7 @@ describe('useSaudeAssistente', () => {
     edgeFunctionFetch.mockResolvedValue(resposta(200, { ok: true, provedor_configurado: true }));
     const { result } = renderHook(() => useSaudeAssistente(60_000));
     await waitFor(() => expect(result.current.saude).toBe('operacional'));
-    expect(edgeFunctionFetch).toHaveBeenCalledWith('technical-assistant?action=health');
+    expect(edgeFunctionFetch).toHaveBeenCalledWith('technical-assistant?action=health', {}, { respostaCrua: true });
   });
 
   it('distingue falta de provedor de IA (503 com provedor_configurado=false)', async () => {

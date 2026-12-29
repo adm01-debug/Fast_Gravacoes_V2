@@ -35,10 +35,6 @@ const MATRIZ: Record<string, Regra> = {
   'auth-hooks-password-verification': { classe: 'assinatura', nota: 'Auth Hook do Supabase (Standard Webhooks).' },
   'auto-promote-jobs': { classe: 'usuario ou cron', papeis: GESTAO },
   'backup-scheduler': { classe: 'cron' },
-  'bitrix24-sync': {
-    classe: 'assinatura',
-    nota: 'Webhook do Bitrix valida verifyBitrixWebhookSecret; a UI usa authenticate().',
-  },
   'calculate-inventory-intelligence': { classe: 'usuario ou cron', papeis: ['admin'] },
   'calculate-rankings': { classe: 'usuario ou cron', papeis: ['admin', 'coordinator'] },
   'check-login-lockout': {
@@ -96,7 +92,7 @@ const MATRIZ: Record<string, Regra> = {
 const SESSAO = /\bauthenticate\(|\bidentificarChamador\(|\.auth\.getUser\(/;
 const CRON = /\brequireCronSecret\(|\brequireUserOrCronSecret\(|\bcriarHandlerDespachante\(/;
 const ASSINATURA =
-  /\bverifyBitrixWebhookSecret\(|\bverificarAssinaturaAuthHook\(|\bverifyWebhook\(|crypto\.subtle\.verify\(|\bcriarHandlerRecebedor\(/;
+  /\bverificarAssinaturaAuthHook\(|\bverifyWebhook\(|crypto\.subtle\.verify\(|\bcriarHandlerRecebedor\(/;
 
 const raiz = path.resolve(process.cwd(), 'supabase/functions');
 
