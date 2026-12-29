@@ -212,9 +212,3 @@ verify_jwt = false
 
 [functions.eventos-despachante]
 verify_jwt = false
-
-# Sincronizacao com o Bitrix24 (substituicao em curso). Usa authenticate() para
-# o usuario logado e verifyBitrixWebhookSecret() para o webhook do Bitrix, que
-# chega sem Bearer: o JWT do gateway nao vale para ele.
-[functions.bitrix24-sync]
-verify_jwt = false
