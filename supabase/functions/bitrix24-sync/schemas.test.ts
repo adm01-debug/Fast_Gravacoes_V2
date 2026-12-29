@@ -52,7 +52,7 @@ Deno.test("webhook exige event e mantem campos extras", () => {
     auth: { domain: "x" },
   });
   assertEquals(ok.success, true);
-  if (ok.success) assertEquals((ok.data.data as any).FIELDS.ID, "42");
+  if (ok.success) assertEquals((ok.data.data as { FIELDS: { ID: string } }).FIELDS.ID, "42");
 
   assertEquals(BitrixWebhookPayloadSchema.safeParse({ data: {} }).success, false);
   assertEquals(BitrixWebhookPayloadSchema.safeParse({ event: "  " }).success, false);

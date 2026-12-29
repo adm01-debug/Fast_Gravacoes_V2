@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { authenticate, type AuthContext } from "../_shared/auth.ts";
@@ -56,7 +56,7 @@ interface OAuthTokens {
 }
 
 // Get current valid tokens from database or environment
-async function getValidTokens(supabase: any): Promise<OAuthTokens | null> {
+async function getValidTokens(supabase: SupabaseClient): Promise<OAuthTokens | null> {
   // First, check database for stored tokens
   const { data: storedTokens } = await supabase
     .from('bitrix24_oauth_tokens')
@@ -119,7 +119,7 @@ let needsReauthorization = false;
 let reauthorizationReason = '';
 
 // Refresh access token using refresh token
-async function refreshAccessToken(refreshToken: string, supabase: any): Promise<OAuthTokens | null> {
+async function refreshAccessToken(refreshToken: string, supabase: SupabaseClient): Promise<OAuthTokens | null> {
   try {
     console.log('Refreshing Bitrix24 access token...');
     
@@ -197,7 +197,7 @@ async function refreshAccessToken(refreshToken: string, supabase: any): Promise<
 // protection. O nonce vai gravado em bitrix24_oauth_states e é consumido no
 // callback — um state capturado não pode ser reutilizado para trocar o code
 // e substituir os tokens (token substitution).
-async function generateOAuthState(supabase: any): Promise<string> {
+async function generateOAuthState(supabase: SupabaseClient): Promise<string> {
   const ts = Date.now().toString();
   const nonce = crypto.randomUUID();
   const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -216,7 +216,7 @@ async function generateOAuthState(supabase: any): Promise<string> {
   return state;
 }
 
-async function verifyOAuthState(state: string, supabase: any): Promise<boolean> {
+async function verifyOAuthState(state: string, supabase: SupabaseClient): Promise<boolean> {
   if (!state) return false;
   const parts = state.split('.');
   if (parts.length !== 3) return false;
@@ -257,7 +257,7 @@ function getAuthorizationUrl(redirectUri: string, state: string): string {
 }
 
 // Exchange authorization code for tokens
-async function exchangeCodeForTokens(code: string, redirectUri: string, supabase: any): Promise<OAuthTokens | null> {
+async function exchangeCodeForTokens(code: string, redirectUri: string, supabase: SupabaseClient): Promise<OAuthTokens | null> {
   try {
     console.log('Exchanging authorization code for tokens...');
     
@@ -319,7 +319,7 @@ async function exchangeCodeForTokens(code: string, redirectUri: string, supabase
 }
 
 // Save tokens to database
-async function saveTokens(supabase: any, tokens: OAuthTokens): Promise<void> {
+async function saveTokens(supabase: SupabaseClient, tokens: OAuthTokens): Promise<void> {
   try {
     // Delete old tokens first
     await supabase.from('bitrix24_oauth_tokens').delete().neq('id', '00000000-0000-0000-0000-000000000000');
@@ -345,7 +345,7 @@ interface BitrixDeal {
   ID: string;
   TITLE: string;
   STAGE_ID: string;
-  [key: string]: any; // Allow dynamic UF_CRM_* fields
+  [key: string]: unknown; // Allow dynamic UF_CRM_* fields
 }
 
 // Dynamic mapping cache
@@ -362,7 +362,7 @@ let mappingCache: MappingCache | null = null;
 const CACHE_TTL_MS = 60 * 1000; // 1 minute cache
 
 // Load mappings from database
-async function loadMappingsFromDB(supabase: any): Promise<MappingCache> {
+async function loadMappingsFromDB(supabase: SupabaseClient): Promise<MappingCache> {
   // Check cache
   if (mappingCache && Date.now() - mappingCache.loadedAt < CACHE_TTL_MS) {
     return mappingCache;
@@ -493,7 +493,7 @@ function clearMappingCache() {
 }
 
 // Helper function to get value from deal using dynamic field mapping
-function getMappedValueDynamic(deal: BitrixDeal, fieldName: string, fieldMapping: Record<string, string[]>, defaultValue: any = null): any {
+function getMappedValueDynamic(deal: BitrixDeal, fieldName: string, fieldMapping: Record<string, string[]>, defaultValue: unknown = null): unknown {
   const possibleFields = fieldMapping[fieldName] || [];
   for (const field of possibleFields) {
     if (deal[field] !== undefined && deal[field] !== null && deal[field] !== '') {
@@ -506,6 +506,12 @@ function getMappedValueDynamic(deal: BitrixDeal, fieldName: string, fieldMapping
 // Safely convert a raw Bitrix date into a yyyy-MM-dd string. Returns null for
 // empty or unparseable values instead of throwing a RangeError (which would
 // abort the whole deal sync).
+// parseInt direto estoura o type check com valor dinamico; `Number(String(x))`
+// preserva o comportamento anterior (NaN -> fallback do `||`).
+function parseIntDynamic(raw: unknown): number {
+  return parseInt(String(raw ?? ''));
+}
+
 function toDateOnly(rawDate: unknown): string | null {
   if (!rawDate || typeof rawDate !== 'string') return null;
   const d = new Date(rawDate);
@@ -514,20 +520,20 @@ function toDateOnly(rawDate: unknown): string | null {
 }
 
 // Helper to normalize technique value using dynamic mapping
-function normalizeTechniqueDynamic(value: string | null | undefined, techniqueMapping: Record<string, string>): string {
-  if (!value) return 'silk-textile';
+function normalizeTechniqueDynamic(value: unknown, techniqueMapping: Record<string, string>): string {
+  if (typeof value !== 'string' || !value) return 'silk-textile';
   const normalized = value.toLowerCase().trim().replace(/\s+/g, '_');
   return techniqueMapping[normalized] || techniqueMapping[value.toLowerCase()] || 'silk-textile';
 }
 
 // Helper to normalize priority value using dynamic mapping
-function normalizePriorityDynamic(value: string | null | undefined, priorityMapping: Record<string, string>): string {
-  if (!value) return 'medium';
+function normalizePriorityDynamic(value: unknown, priorityMapping: Record<string, string>): string {
+  if (typeof value !== 'string' || !value) return 'medium';
   const normalized = value.toLowerCase().trim();
   return priorityMapping[normalized] || 'medium';
 }
 
-async function callBitrix(method: string, params: Record<string, any> = {}, supabase?: any) {
+async function callBitrix(method: string, params: Record<string, unknown> = {}, supabase?: SupabaseClient) {
   // Causa real da falha do webhook, para nao terminar com a mensagem de
   // "autenticacao nao configurada" quando o webhook existe e respondeu erro
   // (QUERY_LIMIT_EXCEEDED, por exemplo).
@@ -632,7 +638,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
  * Guardado no historico que ja existe (bitrix24_sync_history.details), sem
  * tabela nem coluna nova.
  */
-async function loadPullResumeStart(supabase: any, categoryId?: string): Promise<number> {
+async function loadPullResumeStart(supabase: SupabaseClient, categoryId?: string): Promise<number> {
   try {
     const { data, error } = await supabase
       .from('bitrix24_sync_history')
@@ -659,13 +665,13 @@ async function loadPullResumeStart(supabase: any, categoryId?: string): Promise<
 }
 
 // Pull deals from Bitrix24 and sync to our system
-async function pullFromBitrix(supabase: any, categoryId?: string) {
+async function pullFromBitrix(supabase: SupabaseClient, categoryId?: string) {
   console.log('Pulling deals from Bitrix24...');
   
   // Load mappings from database
   const mappings = await loadMappingsFromDB(supabase);
   
-  const filter: Record<string, any> = {};
+  const filter: Record<string, unknown> = {};
   if (categoryId) {
     filter['CATEGORY_ID'] = categoryId;
   }
@@ -713,13 +719,13 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
         order_number: orderNumber,
         client: getMappedValueDynamic(deal, 'client', mappings.fieldMapping, deal.TITLE || 'Cliente Bitrix'),
         product: getMappedValueDynamic(deal, 'product', mappings.fieldMapping, deal.TITLE || 'Produto'),
-        quantity: parseInt(rawQuantity) || 1,
+        quantity: parseIntDynamic(rawQuantity) || 1,
         technique_id: normalizeTechniqueDynamic(rawTechnique, mappings.techniqueMapping),
         status,
         priority: normalizePriorityDynamic(rawPriority, mappings.priorityMapping),
         gravure_color: getMappedValueDynamic(deal, 'gravure_color', mappings.fieldMapping),
         scheduled_date: toDateOnly(rawDate),
-        estimated_duration: parseInt(rawDuration) || 60,
+        estimated_duration: parseIntDynamic(rawDuration) || 60,
         notes: getMappedValueDynamic(deal, 'notes', mappings.fieldMapping, `Importado do Bitrix24 - Deal ID: ${deal.ID}`)
       };
 
@@ -774,7 +780,7 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
 }
 
 // Push status update to Bitrix24
-async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
+async function pushToBitrix(jobId: string, newStatus: string, supabase: SupabaseClient) {
   console.log(`Pushing status update to Bitrix24: ${jobId} -> ${newStatus}`);
 
   // Load mappings from database
@@ -801,7 +807,7 @@ async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
   const newStage = mappings.statusToStage[newStatus] || 'EXECUTING';
 
   // Update deal in Bitrix24
-  const updateData: Record<string, any> = {
+  const updateData: { id: string; fields: Record<string, unknown> } = {
     id: dealId,
     fields: {
       STAGE_ID: newStage
@@ -832,7 +838,14 @@ async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
 }
 
 // Webhook handler for Bitrix24 events
-async function handleBitrixWebhook(payload: any, supabase: any) {
+interface BitrixWebhookPayload {
+  event?: string;
+  data?: { FIELDS?: { ID?: string | number } };
+  [key: string]: unknown;
+}
+
+async function handleBitrixWebhook(rawPayload: unknown, supabase: SupabaseClient) {
+  const payload = (rawPayload ?? {}) as BitrixWebhookPayload;
   console.log('Received Bitrix24 webhook:', payload);
 
   // Load mappings from database
@@ -887,13 +900,13 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
         order_number: orderNumber,
         client: getMappedValueDynamic(deal, 'client', mappings.fieldMapping, deal.TITLE || 'Cliente Bitrix'),
         product: getMappedValueDynamic(deal, 'product', mappings.fieldMapping, deal.TITLE || 'Produto'),
-        quantity: parseInt(rawQuantity) || 1,
+        quantity: parseIntDynamic(rawQuantity) || 1,
         technique_id: normalizeTechniqueDynamic(rawTechnique, mappings.techniqueMapping),
         status,
         priority: normalizePriorityDynamic(rawPriority, mappings.priorityMapping),
         gravure_color: getMappedValueDynamic(deal, 'gravure_color', mappings.fieldMapping),
         scheduled_date: toDateOnly(rawDate),
-        estimated_duration: parseInt(rawDuration) || 60,
+        estimated_duration: parseIntDynamic(rawDuration) || 60,
         notes: getMappedValueDynamic(deal, 'notes', mappings.fieldMapping, `Importado do Bitrix24 - Deal ID: ${dealId}`)
       };
 
@@ -913,13 +926,13 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
 
 // Log sync operation to history
 async function logSyncHistory(
-  supabase: any,
+  supabase: SupabaseClient,
   syncType: 'pull' | 'push' | 'webhook',
   status: 'success' | 'partial' | 'error',
   jobsSynced: number,
   jobsFailed: number,
   errorMessage: string | null,
-  details: any,
+  details: unknown,
   triggeredBy: string
 ) {
   try {
@@ -1225,7 +1238,7 @@ serve(async (req) => {
         // Filter to show only UF_CRM_* fields (custom fields)
         const customFields = Object.entries(allFields)
           .filter(([key]) => key.startsWith('UF_CRM_'))
-          .reduce((acc: Record<string, any>, [key, value]) => {
+          .reduce((acc: Record<string, unknown>, [key, value]) => {
             acc[key] = value;
             return acc;
           }, {});

@@ -54,7 +54,7 @@ export const DeleteMappingBodySchema = z
 export const BitrixWebhookPayloadSchema = z
   .object({
     event: z.string().trim().min(1).max(64),
-    data: z.record(z.string(), z.any()).optional(),
+    data: z.record(z.string(), z.unknown()).optional(),
   })
   .passthrough();
 
