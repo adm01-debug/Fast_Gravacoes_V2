@@ -40,10 +40,62 @@ CREATE TABLE IF NOT EXISTS app_private.e097_comando_anterior (
 );
 
 -- Guarda o comando atual antes de mexer (uma vez; reaplicar nao sobrescreve o original).
+--
+-- REESCRITA DO COMANDO (formatos REAIS lidos de producao em 29/12/2026, 16 rotinas):
+-- o cabecalho e montado com `jsonb_build_object(..., 'Authorization', 'Bearer ' || <expr>)`
+-- -- aspas SIMPLES, chamada de funcao e a chave vinda de runtime_config. As 16 rotinas
+-- usam duas variantes da mesma expressao:
+--   coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'service_role_key'), '')
+--   coalesce(app_private.runtime_config_get('service_role_key'), '')
+-- O gateway das edge functions espera a chave CRUA em `apikey`, sem `Bearer `. Como o
+-- valor ja sai de runtime_config (que recebe a chave nova), basta trocar o NOME do
+-- cabecalho e remover o prefixo -- nenhum segredo entra no comando, no log ou no repo.
+CREATE OR REPLACE FUNCTION app_private.e097_reescrever(p_command text)
+RETURNS text
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path TO ''
+AS $fn$
+DECLARE
+  v_candidatos text[] := ARRAY[
+    -- formato real de producao: jsonb_build_object com aspas simples. O `|| ` que
+    -- concatenava o Bearer sai junto, senao sobra um operador solto.
+    '''Authorization'', ''Bearer '' || ',
+    '''Authorization'', ''Bearer ''',
+    '''Authorization'', ''Bearer'' || ',
+    '''Authorization'', ''Bearer''',
+    -- formato literal JSON (defensivo; nao ocorre em producao hoje)
+    '"Authorization": "Bearer "',
+    '"Authorization":"Bearer "'
+  ];
+  v_nome text;
+  v_novo text;
+BEGIN
+  IF p_command IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  FOREACH v_nome IN ARRAY v_candidatos LOOP
+    IF position(v_nome in p_command) > 0 THEN
+      v_novo := replace(p_command, v_nome, '''apikey'', ');
+      RETURN v_novo;
+    END IF;
+  END LOOP;
+
+  -- Formato desconhecido: devolve NULL para que a rotina fique intacta e o nome dela
+  -- seja anunciado. NUNCA reescreve "no escuro" -- foi o defeito apontado no parecer.
+  RETURN NULL;
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION app_private.e097_reescrever(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION app_private.e097_reescrever(text) TO service_role;
+
 INSERT INTO app_private.e097_comando_anterior (jobname, command)
 SELECT c.jobname, c.command
   FROM cron.job c
  WHERE c.command LIKE '%service_role_key%'
+  AND c.jobname IS NOT NULL   -- cron.job.jobname aceita NULL e a coluna de guarda e chave
 ON CONFLICT (jobname) DO NOTHING;
 
 DO $e097$
@@ -93,22 +145,12 @@ BEGIN
      WHERE position('enfileirar_cron(' in c.command) > 0
        AND position('Authorization' in c.command) > 0
        AND position('service_role_key' in c.command) > 0
+       AND c.jobname IS NOT NULL
   LOOP
-    -- O valor do cabecalho ja vem de runtime_config, que passa a guardar a chave
-    -- nova. Troca-se so o nome, e o `Bearer ` sai: o gateway das edge functions
-    -- espera a chave crua em `apikey`. url, corpo e tempo limite ficam intactos.
-    -- O cron grava o comando com aspas duplas; as duas formas sao tratadas.
-    v_novo := replace(r.command, '''Authorization'', ''Bearer ''', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", ''Bearer ''', '"apikey", ''');
-    v_novo := replace(v_novo,     '''Authorization'', "Bearer "', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", "Bearer "', '"apikey", ''');
-    v_novo := replace(v_novo,     '''Authorization'', ''Bearer''', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", "Bearer"', '"apikey", ''');
-    IF v_novo = r.command THEN
-      v_novo := replace(replace(r.command, 'Authorization', 'apikey'), 'Bearer ', '');
-    END IF;
+    v_novo := app_private.e097_reescrever(r.command);
 
-    IF v_novo = r.command THEN
+    IF v_novo IS NULL THEN
+      RAISE NOTICE 'E097: rotina % nao reconhecida, ficou intacta', r.jobname;
       CONTINUE;
     END IF;
 
