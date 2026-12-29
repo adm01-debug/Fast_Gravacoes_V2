@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Play, Pause, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { JobStatus } from '@/types/scheduling';
-import { canTransition } from '@/features/jobs/services/jobStateMachine';
+import { getValidTransitions } from '@/features/jobs/services/jobStateMachine';
 
 export interface JobQuickActionsProps {
   jobId: string;
@@ -16,13 +16,20 @@ export const JobQuickActions = memo(function JobQuickActions({
   currentStatus,
   onStatusChange
 }: JobQuickActionsProps) {
+  // O catalogo de acoes segue a mesma maquina de estados que o banco
+  // aplica. Antes o botao era montado para todo status diferente do atual
+  // (inclusive estados sem transicao de saida, como queue), e o clique
+  // batia na recusa do banco em vez de simplesmente nao existir.
   const actions: Array<{ status: JobStatus; icon: typeof Play; label: string }> = [
     { status: 'production', icon: Play, label: 'Iniciar' },
     { status: 'paused', icon: Pause, label: 'Pausar' },
     { status: 'finished', icon: Check, label: 'Finalizar' },
   ];
 
-  const availableActions = actions.filter(a => canTransition(currentStatus, a.status));
+  const permitidas = getValidTransitions(currentStatus);
+  const availableActions = actions.filter((a) => permitidas.includes(a.status));
+
+  // Sem acao nao sobra nem o container: o calendario semanal esconde a divisoria.
   if (availableActions.length === 0) return null;
 
   return (

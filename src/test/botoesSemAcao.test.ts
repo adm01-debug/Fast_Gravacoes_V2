@@ -67,7 +67,10 @@ function varrer(): string[] {
     // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
     const bruto = readFileSync(path.join(root, arq), 'utf8');
     const txt = semComentario(bruto);
-    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
+    // Um `>` dentro de expressao (`className={cn(a >= b)}`) fechava o
+    // atributo antes do onClick e o botao virava falso positivo. O corpo
+    // aceita blocos {...} inteiros, inclusive com quebra de linha.
+    const re = /<(Button|button)\b((?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|[^>{])*?)(\/?)>/gs;
 
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {

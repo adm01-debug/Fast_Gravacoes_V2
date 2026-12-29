@@ -126,12 +126,18 @@ export const usePushNotifications = () => {
   }, [isSupported, toast, user]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
-    if (!isSupported) {
+    // `isSupported`/`permission` são estado lido na montagem. Quem libera o
+    // aviso no pop-up do navegador depois de a tela abrir só passaria a
+    // receber notificação no próximo carregamento; por isso o envio confere o
+    // valor atual em vez do que foi capturado.
+    const suportadoAgora =
+      typeof Notification !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+    if (!suportadoAgora) {
       return null;
     }
 
-    // Lê o navegador, não o estado: a permissão pode ter sido concedida por outra instância do hook.
-    if (Notification.permission !== 'granted') {
+    const permitidoAgora = typeof Notification !== 'undefined' ? Notification.permission : permission;
+    if (permitidoAgora !== 'granted') {
       return null;
     }
 
@@ -161,7 +167,7 @@ export const usePushNotifications = () => {
       logger.warn('Falha ao disparar notificacao push', appError, 'usePushNotifications');
       return null;
     }
-  }, [isSupported]);
+  }, [isSupported, permission]);
 
   // Notification types for different alert scenarios
   const sendDelayedJobAlert = useCallback((jobInfo: { orderNumber: string; product: string; client: string }) => {

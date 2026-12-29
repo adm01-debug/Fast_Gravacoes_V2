@@ -18,8 +18,6 @@ export interface OperatorWithProfile {
   is_active: boolean;
 }
 
-const SEM_PERMISSAO_STATUS = 'Você não tem permissão para alterar o status deste vínculo.';
-
 export function useOperators(options?: { enabled?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -129,15 +127,25 @@ export function useOperators(options?: { enabled?: boolean }) {
       // Fetch profile + update status in parallel
       const [
         { data: performerProfile },
-        { data: updated, error },
+        { data: alteradas, error },
       ] = await Promise.all([
         supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
-        supabase.from('user_roles').update({ is_active: isActive }).eq('user_id', operatorId).eq('role', 'operator').select('user_id'),
+        supabase
+          .from('user_roles')
+          .update({ is_active: isActive })
+          .eq('user_id', operatorId)
+          .eq('role', 'operator')
+          .select('user_id'),
       ]);
 
       if (error) throw error;
-      // RLS recusa o UPDATE sem erro: 0 linhas (ex.: o próprio vínculo).
-      if (!updated?.length) throw new Error(SEM_PERMISSAO_STATUS);
+
+      // RLS barra o UPDATE sem devolver erro: sem .select() o PostgREST responde
+      // 200 com zero linhas e o vínculo continua como estava. Tratar zero linhas
+      // como sucesso gravava auditoria de uma alteração que não aconteceu.
+      if (!alteradas || alteradas.length === 0) {
+        throw new Error('PERMISSAO_NEGADA');
+      }
 
       // Non-critical audit — warn on failure, don't block the mutation
       const { error: auditError } = await supabase
@@ -168,8 +176,13 @@ export function useOperators(options?: { enabled?: boolean }) {
       });
     },
     onError: (error) => {
+      if (error instanceof Error && error.message === 'PERMISSAO_NEGADA') {
+        logger.warn('Toggle de status sem permissão (RLS)', error, 'useOperators');
+        toast.error('Você não tem permissão para alterar o status deste vínculo.');
+        return;
+      }
       logger.error('Failed to toggle operator status', error, 'useOperators');
-      toast.error(error.message === SEM_PERMISSAO_STATUS ? SEM_PERMISSAO_STATUS : 'Erro ao alterar status do operador');
+      toast.error('Erro ao alterar status do operador');
     },
   });
 

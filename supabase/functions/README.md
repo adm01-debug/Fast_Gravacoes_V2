@@ -1,12 +1,12 @@
 # Edge Functions — inventário de autenticação
-41 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+42 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 
 
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
+o porquê) — exceto cinco: `csp-report` (o report-uri do CSP chega sem Bearer),
 `auth-hooks-password-verification` (o hook de senha e chamado pelo servidor de
-Auth), `eventos-inbox` e `eventos-despachante` (chamadas pelo barramento
-interno). Cada uma se protege no handler — justificativa no config.toml e na
+Auth), `eventos-inbox` e `eventos-despachante` (chamados pelo barramento
+interno) e `bitrix24-sync` (o webhook do Bitrix chega sem Bearer). Cada uma se protege no handler — justificativa no config.toml e na
 linha dela abaixo. Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
@@ -41,6 +41,7 @@ Classificação:
 | auth-hooks-password-verification | hmac (Auth Hook) | `verify_jwt = false` (o servidor de Auth não manda Bearer de usuário); valida assinatura Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) e delega a decisão ao gate `check-login-lockout` |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
+| bitrix24-sync | user / hmac | `authenticate` para a UI e `verifyBitrixWebhookSecret` para o webhook do Bitrix; `verify_jwt = false` no gateway |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |

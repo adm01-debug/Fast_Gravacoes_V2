@@ -24,11 +24,16 @@ describe('assistente tecnico avisa quando perde a rede', () => {
     // A saude do assistente nao e binaria: a pagina distingue checando,
     // sem provedor configurado, operacional e sem resposta.
     expect(pagina).toContain("saudeAssistente === 'verificando'");
-    expect(pagina).toContain("saudeAssistente === 'sem-provedor' || saudeAssistente === 'indisponivel'");
-    expect(pagina).toContain('"Status: IA indispon');
+    expect(pagina).toContain("const iaSemProvedor = saudeAssistente === 'sem-provedor'");
+    expect(pagina).toContain("const iaInstavel = saudeAssistente === 'indisponivel'");
+    expect(pagina).toContain('"Status: Inst');
     expect(pagina).toContain('"Status: Verificando"');
-    // O booleano antigo so somava rede e IA; hoje o rotulo tem quatro estados.
-    expect(pagina).toContain('const iaFora = saudeAssistente');
+    // O booleano antigo (iaFora) so somava rede e IA e perdia a diferenca entre
+    // "sem provedor" e "instavel"; hoje a placa ao lado do status separa os dois
+    // e o detalhe diz ao usuario qual e' o problema.
+    expect(pagina).toContain('const placaAssistente = !isOnline');
+    expect(pagina).toContain("const detalheStatusAssistente");
+    expect(pagina).not.toContain('const iaFora =');
   });
 
   it('monta o OfflineOverlay com botao de tentar novamente', () => {
