@@ -242,7 +242,7 @@ jobs:
           path: |
             test-results.json
             coverage/
-          retention-days: 14
+          retention-days: 2
 
       - name: Upload coverage to summary
         if: always()
@@ -370,6 +370,8 @@ jobs:
         run: npm run bundle:report
 
       - name: Upload bundle report (HTML + JSON + MD)
+        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -378,14 +380,16 @@ jobs:
             dist/bundle-report.html
             dist/bundle-report.json
             dist/bundle-report.md
-          retention-days: 30
+          retention-days: 2
 
       - name: Upload build artifact
+        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ github.sha }}
           path: dist/
-          retention-days: 7
+          retention-days: 2
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 5b: Bundle diff vs main (PRs only) — comments size changes on PR
@@ -601,12 +605,14 @@ jobs:
 
 
       - name: Upload Playwright report
+        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
+        continue-on-error: true
         if: always() && steps.e2e-prereq.outputs.enabled == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ github.sha }}
           path: playwright-report/
-          retention-days: 14
+          retention-days: 2
 
       # Marcador consumido pelo job "E2E reuse guard" no push em main. O nome
       # carrega o tree SHA, entao a consulta e uma busca exata e so existe quando
@@ -621,12 +627,14 @@ jobs:
           echo "$tree" > "$RUNNER_TEMP/e2e-validated/tree"
 
       - name: Upload E2E validation marker
+        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
+        continue-on-error: true
         if: success() && steps.e2e-prereq.outputs.enabled == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-validated-${{ steps.validated.outputs.tree }}
           path: ${{ runner.temp }}/e2e-validated/
-          retention-days: 14
+          retention-days: 2
           # Um re-run da mesma run reexecuta este upload para o mesmo tree; sem
           # overwrite o segundo attempt falharia com "artifact already exists".
           overwrite: true
