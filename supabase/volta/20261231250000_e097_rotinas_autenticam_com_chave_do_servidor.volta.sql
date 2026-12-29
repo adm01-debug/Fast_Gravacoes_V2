@@ -58,23 +58,26 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, app_private, pg_temp
-AS $dpp$
+AS $$
 DECLARE
   v_base_url text;
   v_service_key text;
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio - push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config - push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
+  -- Nada a fazer (e nenhuma chamada HTTP) quando nao ha aviso pendente recente.
+  -- Inclui linhas presas em 'sending' ha mais de 10 min (execucao interrompida):
+  -- a edge function as devolve para a fila.
   IF NOT EXISTS (
     SELECT 1 FROM public.push_notifications
      WHERE user_id IS NOT NULL
@@ -96,7 +99,7 @@ BEGIN
     body := '{}'::jsonb
   );
 END;
-$dpp$;
+$$;
 
 REVOKE ALL ON FUNCTION public.dispatch_pending_push() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dispatch_pending_push() TO service_role;
