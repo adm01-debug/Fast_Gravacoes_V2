@@ -8,7 +8,7 @@ const { banco, sessao, toastSuccess, toastError } = vi.hoisted(() => ({
   banco: {
     lista: { data: [] as unknown, error: null as unknown },
     remover: { data: true as unknown, error: null as unknown },
-    atualizar: { error: null as unknown },
+    atualizar: { data: [{ user_id: 'op-1' }], error: null as unknown },
     auditoria: { error: null as unknown },
     chamadas: [] as Array<{ tabela: string; metodo: string; argumentos: unknown[] }>,
     rpc: [] as unknown[][],
@@ -73,7 +73,7 @@ describe('useOperators', () => {
     vi.clearAllMocks();
     banco.lista = { data: [linha], error: null };
     banco.remover = { data: true, error: null };
-    banco.atualizar = { error: null };
+    banco.atualizar = { data: [{ user_id: 'op-1' }], error: null };
     banco.auditoria = { error: null };
     banco.chamadas = [];
     banco.rpc = [];
@@ -149,7 +149,7 @@ describe('useOperators', () => {
   });
 
   it('falha ao reativar mostra erro', async () => {
-    banco.atualizar = { error: { message: 'negado' } };
+    banco.atualizar = { data: null, error: { message: 'negado' } };
     const { result } = renderizar();
     act(() => result.current.toggleActive({ operatorId: 'op-1', operatorName: 'Ana', isActive: true }));
 
