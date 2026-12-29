@@ -40,15 +40,18 @@ import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
 import type { MachineInput } from '@/features/production/services/machinesService';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 export default function MachinesPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
+  const { confirm } = useConfirmation();
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
-  // A policy "Coordinators can manage machines" libera a escrita para esses
-  // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
-  const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
+    const { user, profile, isCoordinator, isAdmin } = useAuth();
+  // A policy "Coordinators can manage machines" libera a escrita de `machines`
+  // so' para coordinator e admin. `manager` ficava de fora e o botao aparecia
+  // mesmo assim, levando a um erro de RLS no clique.
+  const podeGerenciarMaquinas = isCoordinator || isAdmin;
   const {
     schedules,
     maintenanceTypes,
@@ -148,8 +151,18 @@ export default function MachinesPage() {
     createMachine.mutate(input, { onSuccess: () => setFormOpen(false) });
   };
 
-  const handleRemoverMaquina = () => {
+  const handleRemoverMaquina = async () => {
     if (!maquinaEmEdicao) return;
+    // Sem confirmacao, um clique errado em "Remover" apagava a maquina e todo o
+    // historico dela sem volta. O resto da tela ja pergunta antes de apagar.
+    const confirmado = await confirm({
+      title: 'Remover máquina',
+      description: `Remover "${maquinaEmEdicao.name}"? Se ela já tiver histórico de produção, será desativada em vez de apagada.`,
+      confirmLabel: 'Remover',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!confirmado) return;
     removeMachine.mutate(maquinaEmEdicao.id, {
       onSuccess: (resultado) => {
         toast[resultado === 'deleted' ? 'success' : 'info'](
@@ -361,6 +374,15 @@ export default function MachinesPage() {
           getTechniqueById={getTechniqueById}
           onStartMaintenance={handleStartMaintenance}
           onOpenCreateSchedule={() => setCreateScheduleModalOpen(true)}
+          onEdit={podeGerenciarMaquinas ? (maquina) => {
+            // O perfil montava o botao "Editar" apenas quando `onEdit` existia,
+            // e a pagina nao o passava: editar a maquina so era possivel pelo
+            // "restaurar versao". O perfil fecha e o formulario (que carrega o
+            // "Remover") abre ja preenchido.
+            setSelectedMachine(null);
+            setMaquinaEmEdicao(maquina);
+            setFormOpen(true);
+          } : undefined}
         />
         {/* Execution Modal */}
         <MaintenanceExecutionModal

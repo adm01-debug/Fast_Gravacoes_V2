@@ -43,7 +43,11 @@ export function parseRetryAfterMs(value: string | null, agora = Date.now()): num
   return Math.max(0, data - agora);
 }
 
-export async function edgeFunctionFetch(path: string, init: RequestInit = {}): Promise<Response> {
+export async function edgeFunctionFetch(
+  path: string,
+  init: RequestInit = {},
+  { respostaCrua = false }: { respostaCrua?: boolean } = {},
+): Promise<Response> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const { data } = await supabase.auth.getSession();
   const accessToken = data.session?.access_token;
@@ -59,6 +63,9 @@ export async function edgeFunctionFetch(path: string, init: RequestInit = {}): P
     ...(init.headers as Record<string, string> | undefined),
   };
 
+  // Sonda de saúde: o 5xx é a própria resposta, não lança nem conta no circuito.
+  if (respostaCrua) return fetch(`${supabaseUrl}/functions/v1/${path}`, { ...init, headers });
+
   const breaker = breakerFor(path);
   try {
     return await breaker.execute(async () => {
@@ -67,6 +74,15 @@ export async function edgeFunctionFetch(path: string, init: RequestInit = {}): P
       // 5xx = funcao fora do ar: conta para o breaker. 4xx e resposta valida
       // do servidor (validacao, permissao) e nao deve derrubar o circuito.
       if (response.status >= 500) {
+        // 503 com corpo de saude responde a pergunta que o chamador fez (ex.:
+        // "o assistente tem provedor?"). Antes o erro era lancado antes de
+        // alguem ler o corpo e a tela dizia "Instavel" em vez de "sem IA".
+        const detalhe = await response.clone().json().catch(() => null) as
+          | { provedor_configurado?: unknown; ok?: unknown }
+          | null;
+        if (typeof detalhe?.provedor_configurado === 'boolean' || typeof detalhe?.ok === 'boolean') {
+          return response;
+        }
         throw new Error(`Edge function ${path} respondeu ${response.status}`);
       }
       // A.13.80: 429 com Retry-After curto (limite temporario) e repetido uma
