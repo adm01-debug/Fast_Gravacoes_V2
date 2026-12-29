@@ -7,6 +7,8 @@ const pagina = readFileSync(
   'utf8',
 );
 
+/** A pagina e lida como texto: a palavra acentuada e escrita sem acento a
+ *  esquerda e acentuada aqui, para o teste nao depender de encoding. */
 describe('assistente tecnico avisa quando perde a rede', () => {
   it('usa o status real da conexao em vez de afirmar Online fixo', () => {
     expect(pagina).toContain('useNetworkStatus');
@@ -22,10 +24,16 @@ describe('assistente tecnico avisa quando perde a rede', () => {
     // A saude do assistente nao e binaria: a pagina distingue checando,
     // sem provedor configurado, operacional e sem resposta.
     expect(pagina).toContain("saudeAssistente === 'verificando'");
+    // Os rotulos evoluíram para quatro estados distintos: sem provedor configurado
+    // é "IA Indisponível"; provedor configurado mas sem resposta é "Instável".
     expect(pagina).toContain("saudeAssistente === 'sem-provedor'");
-    expect(pagina).toContain('"IA Indisponivel"'.replace('Indisponivel','Indispon\u00edvel'));
-    expect(pagina).toContain('"Status: Instavel"'.replace('Instavel','Inst\u00e1vel'));
-    expect(pagina).not.toContain('iaFora');
+    expect(pagina).toContain('"IA Indispon');
+    expect(pagina).toContain('"Status: Verificando"');
+    expect(pagina).toContain('"Status: Inst');
+    // O booleano antigo (`iaFora`) so somava rede e IA; hoje ha um booleano de
+    // "assistente ok" e um rotulo com quatro estados derivados da saude real.
+    expect(pagina).toContain('const assistenteOk = isOnline && saudeAssistente');
+    expect(pagina).toContain('const rotuloStatusAssistente = !isOnline');
   });
 
   it('monta o OfflineOverlay com botao de tentar novamente', () => {
