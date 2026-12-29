@@ -8,7 +8,7 @@ const { banco, sessao, toastSuccess, toastError } = vi.hoisted(() => ({
   banco: {
     lista: { data: [] as unknown, error: null as unknown },
     remover: { data: true as unknown, error: null as unknown },
-    atualizar: { data: [{ user_id: 'op-1' }], error: null as unknown },
+    atualizar: { data: [{ user_id: 'op-1' }], error: null } as { data: unknown; error: unknown },
     auditoria: { error: null as unknown },
     chamadas: [] as Array<{ tabela: string; metodo: string; argumentos: unknown[] }>,
     rpc: [] as unknown[][],
