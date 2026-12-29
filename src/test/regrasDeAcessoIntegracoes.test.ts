@@ -23,7 +23,9 @@ describe('regras de acesso de integracoes e trilhas', () => {
 
   it('nenhuma migration posterior reabre a escrita', () => {
     const reabre =
-      /(CREATE POLICY[^;]*ON\s+(public\.)?(audit_log|backup_logs|webhook_deliveries|sync_agendamentos)\b[^;]*FOR\s+(ALL|INSERT|UPDATE|DELETE))|(GRANT[^;]*(ALL|INSERT|UPDATE|DELETE)[^;]*ON\s+(TABLE\s+)?(public\.)?(audit_log|backup_logs|webhook_deliveries|sync_agendamentos)\b[^;]*TO[^;]*authenticated)/i;
+      // RESTRICTIVE ... WITH CHECK (false) e travar, nao abrir: a criacao de proibicao
+      // (20261231244000) existe justamente para o INSERT seguir fechado com o SELECT liberado.
+      /(CREATE POLICY (?!"(?:Deny|Bloqueia|Proibe))[^;]*? ON \s+(?:public\.)?(?:audit_log|backup_logs|webhook_deliveries|sync_agendamentos)\b[^;]*? FOR \s+(?:ALL|INSERT|UPDATE|DELETE))|(GRANT [^;]*?(?:ALL|INSERT|UPDATE|DELETE)[^;]*? ON \s+(?:TABLE\s+)?(?:public\.)?(?:audit_log|backup_logs|webhook_deliveries|sync_agendamentos)\b[^;]*? TO \s+[^;]*?authenticated)/ix;
     const achados = readdirSync(PASTA).filter((f) => f.endsWith('.sql') && f > FECHA && reabre.test(ler(f)));
     expect(achados).toEqual([]);
   });
