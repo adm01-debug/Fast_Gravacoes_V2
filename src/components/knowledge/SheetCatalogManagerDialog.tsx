@@ -9,16 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   SheetCatalogEntry,
@@ -27,6 +17,7 @@ import {
   useSheetCatalog,
   useSheetCatalogMutations,
 } from '@/hooks/technical-sheets/useSheetCatalogMutations';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface SheetCatalogManagerDialogProps {
   kind: SheetCatalogKind;
@@ -53,7 +44,7 @@ export function SheetCatalogManagerDialog({
   const [editando, setEditando] = useState<{ id: string; name: string; description: string } | null>(
     null,
   );
-  const [paraExcluir, setParaExcluir] = useState<SheetCatalogEntry | null>(null);
+  const { confirm } = useConfirmation();
 
   const falha = createEntry.error || renameEntry.error || deleteEntry.error;
   const mensagemFalha = falha instanceof Error ? falha.message : null;
@@ -83,14 +74,19 @@ export function SheetCatalogManagerDialog({
     }
   };
 
-  const handleExcluir = async () => {
-    if (!paraExcluir) return;
+  const handleExcluir = async (entry: SheetCatalogEntry) => {
+    const confirmado = await confirm({
+      title: `Excluir ${singular.toLowerCase()}?`,
+      description: `"${entry.name}" será excluído do catálogo. Não há como desfazer.`,
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (!confirmado) return;
     try {
-      await deleteEntry.mutateAsync({ id: paraExcluir.id, name: paraExcluir.name });
+      await deleteEntry.mutateAsync({ id: entry.id, name: entry.name });
     } catch {
       // FK em uso ou falta de papel: mensagem fica na tela.
     }
-    setParaExcluir(null);
   };
 
   return (
@@ -226,7 +222,8 @@ export function SheetCatalogManagerDialog({
                         size="icon-sm"
                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         aria-label={`Excluir ${entry.name}`}
-                        onClick={() => setParaExcluir(entry)}
+                        disabled={deleteEntry.isPending}
+                        onClick={() => void handleExcluir(entry)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -238,27 +235,6 @@ export function SheetCatalogManagerDialog({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog
-        open={!!paraExcluir}
-        onOpenChange={(aberto) => {
-          if (!aberto) setParaExcluir(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir {singular.toLowerCase()}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {`"${paraExcluir?.name ?? ''}" será excluído do catálogo. Não há como desfazer.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleExcluir} disabled={deleteEntry.isPending}>
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   );
 }
