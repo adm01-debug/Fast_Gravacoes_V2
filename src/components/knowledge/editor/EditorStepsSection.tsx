@@ -21,6 +21,17 @@ export function EditorStepsSection({ steps, sheetId, onAddStep, onUpdateStep, on
   const [newStep, setNewStep] = useState({ title: '', description: '', tips: '', warnings: '' });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editStep, setEditStep] = useState({ title: '', description: '', tips: '', warnings: '' });
+  const { confirm } = useConfirmation();
+
+  const pedirRemocao = async (step: TechnicalSheetStep) => {
+    const confirmado = await confirm({
+      title: 'Remover passo?',
+      description: `O passo "${step.title}" será removido permanentemente.`,
+      confirmLabel: 'Remover',
+      variant: 'destructive',
+    });
+    if (confirmado) onDeleteStep(step.id);
+  };
 
   const startEdit = (step: TechnicalSheetStep) => {
     setEditingId(step.id);
