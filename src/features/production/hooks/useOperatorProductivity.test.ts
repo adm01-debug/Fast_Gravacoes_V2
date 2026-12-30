@@ -1,17 +1,13 @@
-import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useOperatorProductivity } from './useOperatorProductivity';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import * as schedulingHook from '@/features/jobs';
+import * as schedulingHook from './useSchedulingData';
 
 // Mock useSchedulingData
-vi.mock('@/features/jobs', () => ({
+vi.mock('./useSchedulingData', () => ({
   useSchedulingData: vi.fn(),
-}));
-
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'test-user' } }),
 }));
 
 // Mock Supabase (needed for the other useQuery calls in useOperatorProductivity)
@@ -46,7 +42,7 @@ describe('useOperatorProductivity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Default mock for useSchedulingData
-    (schedulingHook.useSchedulingData as unknown as Mock).mockReturnValue({
+    (schedulingHook.useSchedulingData as any).mockReturnValue({
       jobs: [],
       machines: [],
       techniques: [],
@@ -55,26 +51,22 @@ describe('useOperatorProductivity', () => {
   });
 
   it('should fetch and calculate productivity data', async () => {
-    // Dates relative to "now" so the 7-day period filter in
-    // useOperatorProductivity always includes this job.
-    const endTime = new Date().toISOString();
-    const startTime = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const mockJobs = [
-      {
+      { 
         id: 'j1',
         machine_id: 'm1',
-        status: 'finished',
-        produced_quantity: 100,
-        lost_pieces: 5,
-        actual_start_time: startTime,
-        actual_end_time: endTime,
+        status: 'finished', 
+        produced_quantity: 100, 
+        lost_pieces: 5, 
+        actual_start_time: '2026-05-18T08:00:00Z',
+        actual_end_time: '2026-05-18T09:00:00Z',
         estimated_duration: 60,
         quantity: 105,
-        created_at: startTime
+        created_at: '2026-05-18T08:00:00Z'
       }
     ];
 
-    (schedulingHook.useSchedulingData as unknown as Mock).mockReturnValue({
+    (schedulingHook.useSchedulingData as any).mockReturnValue({
       jobs: mockJobs,
       machines: [{ id: 'm1', name: 'Machine 1' }],
       techniques: [],
@@ -83,7 +75,7 @@ describe('useOperatorProductivity', () => {
 
     // Mock other queries in useOperatorProductivity
     const { supabase } = await import('@/integrations/supabase/client');
-    (supabase.from as unknown as Mock).mockImplementation((table: string) => {
+    (supabase.from as any).mockImplementation((table: string) => {
       if (table === 'user_roles') {
         return {
           select: vi.fn().mockReturnThis(),
@@ -121,7 +113,7 @@ describe('useOperatorProductivity', () => {
 
   it('should handle errors gracefully', async () => {
     // Mock scheduling data loading
-    (schedulingHook.useSchedulingData as unknown as Mock).mockReturnValue({
+    (schedulingHook.useSchedulingData as any).mockReturnValue({
       jobs: [],
       machines: [],
       techniques: [],
@@ -129,7 +121,7 @@ describe('useOperatorProductivity', () => {
     });
 
     const { supabase } = await import('@/integrations/supabase/client');
-    (supabase.from as unknown as Mock).mockImplementation(() => ({
+    (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockResolvedValue({ data: null, error: { message: 'Fetch error' } }),
       in: vi.fn().mockResolvedValue({ data: null, error: { message: 'Fetch error' } }),
