@@ -57,11 +57,11 @@ Deno.serve(async (req) => {
       }
     );
   } catch (error) {
-    console.error('Health check error:', error instanceof Error ? error.message : String(error));
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
       JSON.stringify({
         status: "unhealthy",
-        error: "Health check failed",
+        error: message,
         timestamp: new Date().toISOString(),
         fallback: true,
       }),

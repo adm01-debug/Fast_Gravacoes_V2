@@ -65,9 +65,10 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (err: unknown) {
-    console.error('Cleanup error:', err instanceof Error ? err.message : String(err));
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error('Cleanup error:', message);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ error: message }),
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 500 }
     );
   }

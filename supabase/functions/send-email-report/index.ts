@@ -1,6 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { escapeHtml } from "../_shared/htmlEscape.ts";
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -41,18 +40,12 @@ Deno.serve(async (req) => {
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
-    const { data: roleRows, error: roleCheckError } = await supabase
+    const { data: roleData } = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (roleCheckError) {
-      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
+      .single();
+    if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
       return new Response(JSON.stringify({ error: "Sem permissão" }), {
         status: 403,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -284,7 +277,7 @@ Deno.serve(async (req) => {
           <tbody>
             ${Object.entries(byTechnique).map(([name, data]: [string, any]) => `
               <tr>
-                <td>${escapeHtml(name)}</td>
+                <td>${name}</td>
                 <td>${data.jobs}</td>
                 <td>${data.produced.toLocaleString('pt-BR')}</td>
                 <td>${data.lost.toLocaleString('pt-BR')}</td>
@@ -310,9 +303,9 @@ Deno.serve(async (req) => {
           <tbody>
             ${jobs.slice(0, 10).map(job => `
               <tr>
-                <td>${escapeHtml(job.order_number)}</td>
-                <td>${escapeHtml(job.client)}</td>
-                <td>${escapeHtml(job.status)}</td>
+                <td>${job.order_number}</td>
+                <td>${job.client}</td>
+                <td>${job.status}</td>
                 <td>${job.quantity}</td>
               </tr>
             `).join('')}
@@ -353,7 +346,7 @@ Deno.serve(async (req) => {
 
           if (!response.ok) {
             const error = await response.text();
-            throw new Error(`Email send failed: ${error}`);
+            throw new Error(`Failed to send to ${recipient}: ${error}`);
           }
 
           return { recipient, status: 'sent' };
@@ -402,8 +395,8 @@ Deno.serve(async (req) => {
         { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
-  } catch (error: unknown) {
-    console.error('[send-email-report] Error:', error instanceof Error ? error.message : String(error));
+  } catch (error: any) {
+    console.error('[send-email-report] Error:', error);
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
