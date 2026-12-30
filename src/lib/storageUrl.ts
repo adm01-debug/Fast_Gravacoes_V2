@@ -1,11 +1,8 @@
 /**
- * Prefixo de uma URL do Supabase Storage gravada no banco:
- * `/storage/v1/object/sign/<balde>/<caminho>?token=...` (assinada) e também
- * `/object/public/` e `/object/authenticated/`. Entre 22/05 e 21/11/2026 o app
- * gravava `getPublicUrl` de balde privado (corrigido na #242); esse link nunca
- * abre, então o caminho é extraído e reassinado como qualquer outro.
+ * Prefixo de uma URL assinada do Supabase Storage
+ * (`/storage/v1/object/sign/<balde>/<caminho>?token=...`).
  */
-const SIGNED_URL_RE = /\/storage\/v1\/object\/(?:sign|public|authenticated)\/([^/]+)\/([^?]+)/;
+const SIGNED_URL_RE = /\/storage\/v1\/object\/sign\/([^/]+)\/([^?]+)/;
 const ABSOLUTE_URL_RE = /^(?:https?|data|blob):/i;
 
 /** Baldes de arquivo do projeto (migrations 20260712231142 / 20260712231328). */
