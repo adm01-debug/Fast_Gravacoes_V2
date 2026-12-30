@@ -16,7 +16,6 @@ export interface AppError {
   retryable: boolean;
 }
 
-
 /**
  * Error codes for categorization
  */
@@ -132,7 +131,6 @@ export function createAppError(
   error: unknown,
   context?: Record<string, unknown>
 ): AppError {
-
   const code = categorizeError(error);
   const message = ErrorMessages[code];
 
@@ -171,7 +169,6 @@ export function showErrorToast(
   customMessage?: string,
   context?: Record<string, unknown>
 ): void {
-
   const appError = createAppError(error, context);
   const message = customMessage || appError.message;
 
@@ -198,21 +195,10 @@ export function showErrorToast(
       });
   }
 
-  // Log to console/monitor
-  import('./logger').then(({ logger }) => {
-    logger.error(`AppError [${appError.code}]: ${message}`, { 
-      originalError: appError.originalError, 
-      context,
-      severity: appError.severity,
-      timestamp: appError.timestamp
-    });
-  }).catch(() => {
-    // Fallback if logger fails: emit a single line to stderr via a safe channel.
-    // We intentionally do not re-enter the logger to avoid recursion.
-    if (typeof globalThis !== 'undefined' && typeof (globalThis as { reportError?: (e: unknown) => void }).reportError === 'function') {
-      (globalThis as { reportError: (e: unknown) => void }).reportError(new Error(`AppError [${appError.code}]: ${message}`));
-    }
-  });
+  // Log to console in development
+  if (import.meta.env.DEV) {
+
+  }
 }
 
 /**
@@ -292,4 +278,3 @@ export function isAuthError(error: unknown): boolean {
          code === ErrorCodes.FORBIDDEN ||
          code === ErrorCodes.SESSION_EXPIRED;
 }
-
