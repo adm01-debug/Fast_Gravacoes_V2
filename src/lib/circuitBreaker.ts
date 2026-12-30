@@ -173,14 +173,6 @@ export class CircuitOpenError extends Error {
 
 // ── Pre-configured instances ────────────────────────────────
 
-/** Circuit breaker for Bitrix24 API calls */
-export const bitrix24Circuit = new CircuitBreaker({
-  name: 'bitrix24',
-  failureThreshold: 3,
-  resetTimeout: 60_000, // 1 minute
-  successThreshold: 2,
-});
-
 /** Circuit breaker for external API calls (generic) */
 export const externalApiCircuit = new CircuitBreaker({
   name: 'external-api',
