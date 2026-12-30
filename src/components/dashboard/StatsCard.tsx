@@ -89,18 +89,13 @@ function StatsCardComponent({
 
   if (compact) {
     return (
-      <Card
-        tabIndex={0}
-        role="region"
-        aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}`}
-        className={cn(
-          'group p-4 glass-card transition-all duration-500 relative overflow-hidden',
-          'hover:-translate-y-1 hover:shadow-xl focus:ring-2 focus:ring-primary focus:outline-none',
-          styles.glowClass,
-          styles.borderClass,
-          className
-        )}
-      >
+      <Card className={cn(
+        'group p-4 glass-card transition-all duration-500 relative overflow-hidden',
+        'hover:-translate-y-1 hover:shadow-xl',
+        styles.glowClass,
+        styles.borderClass,
+        className
+      )}>
         <div className="flex items-center gap-4 relative z-10">
           <div className={cn(
             'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3 shadow-inner',
@@ -109,15 +104,15 @@ function StatsCardComponent({
             <Icon className={cn('w-6 h-6 drop-shadow-sm', styles.iconColor)} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[11px] font-medium text-muted-foreground truncate uppercase tracking-wider">
+            <p className="text-[11px] font-medium text-muted-foreground truncate uppercase tracking-wider">
               {title}
-            </h3>
+            </p>
             <div className="flex items-baseline gap-2">
-              <p className="text-display text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+              <p className="text-3xl font-bold tracking-tight text-foreground font-display group-hover:scale-105 transition-transform duration-500 origin-left">
                 {value}
               </p>
               {subtitle && (
-                <p className="text-[11px] font-semibold text-foreground/80 truncate bg-muted/30 px-2 py-0.5 rounded-full">
+                <p className="text-[11px] font-semibold text-muted-foreground/80 truncate bg-muted/30 px-2 py-0.5 rounded-full">
                   {subtitle}
                 </p>
               )}
@@ -129,28 +124,23 @@ function StatsCardComponent({
   }
 
   return (
-    <Card
-      tabIndex={0}
-      role="region"
-      aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}${trend ? `, tendência de ${trend.value}%` : ''}`}
-      className={cn(
-        'group p-6 glass-card transition-all duration-500 relative overflow-hidden',
-        'hover:-translate-y-1.5 hover:shadow-2xl focus:ring-2 focus:ring-primary focus:outline-none',
-        styles.glowClass,
-        styles.borderClass,
-        className
-      )}
-    >
+    <Card className={cn(
+      'group p-6 glass-card transition-all duration-500 relative overflow-hidden',
+      'hover:-translate-y-1.5 hover:shadow-2xl',
+      styles.glowClass,
+      styles.borderClass,
+      className
+    )}>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2 min-w-0 flex-1 relative z-10">
           <h3 className="text-xs font-bold text-muted-foreground truncate uppercase tracking-widest opacity-80">
             {title}
           </h3>
-          <p className="text-display-lg text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+          <p className="text-4xl font-bold tracking-tight text-foreground font-display group-hover:scale-105 transition-transform duration-500 origin-left">
             {value}
           </p>
           {subtitle && (
-            <p className="text-sm font-medium text-foreground/80 mt-1 truncate inline-flex bg-muted/30 px-2.5 py-0.5 rounded-full">
+            <p className="text-sm font-medium text-muted-foreground/80 mt-1 truncate inline-flex bg-muted/30 px-2.5 py-0.5 rounded-full">
               {subtitle}
             </p>
           )}
@@ -159,7 +149,7 @@ function StatsCardComponent({
               <span className={cn(
                 'text-sm font-semibold',
                 trend.isPositive ? 'text-success' : 'text-destructive'
-              )} aria-label={trend.isPositive ? 'Tendência positiva' : 'Tendência negativa'}>
+              )}>
                 {trend.isPositive ? '+' : ''}{trend.value}%
               </span>
               <span className="text-[11px] text-muted-foreground">{t('common.vsYesterday', 'vs. ontem')}</span>
