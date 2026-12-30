@@ -24,7 +24,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'shifts:read', 'shifts:manage',
     'bitrix:read', 'bitrix:sync',
     'audit:read',
-    'inventory:read', 'inventory:transfer', 'inventory:adjust', 'inventory:delete',
   ],
   manager: [
     // Most access except user management and some sensitive operations
@@ -46,7 +45,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'shifts:read', 'shifts:manage',
     'bitrix:read',
     'audit:read',
-    'inventory:read', 'inventory:transfer', 'inventory:adjust',
   ],
   operator: [
     // Limited access - only their own data and assigned machines
@@ -59,7 +57,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'alerts:read',
     'shifts:read',
     'maintenance:read', // Can view maintenance schedules
-    'inventory:read',
   ],
 };
 
@@ -81,7 +78,6 @@ const ROUTE_PERMISSIONS: Record<string, string[]> = {
   '/spc': ['spc:read'],
   '/shifts': ['shifts:read'],
   '/bitrix': ['bitrix:read'],
-  '/inventory': ['inventory:read'],
 };
 
 export interface RBACResult {
@@ -110,18 +106,9 @@ export function useRBAC(): RBACResult {
   const { role, isCoordinator, isManager, isOperator, isLoading } = useAuth();
 
   const permissions = useMemo(() => {
-    if (isLoading) {
-      console.log('[useRBAC] Auth is still loading');
-      return [];
-    }
-    if (!role) {
-      console.log('[useRBAC] No role found for permissions check');
-      return [];
-    }
-    const perms = ROLE_PERMISSIONS[role] || [];
-    console.log('[useRBAC] Loaded permissions for role:', role, perms.length);
-    return perms;
-  }, [role, isLoading]);
+    if (!role) return [];
+    return ROLE_PERMISSIONS[role] || [];
+  }, [role]);
 
   const hasPermission = useMemo(() => {
     return (permission: string): boolean => {
