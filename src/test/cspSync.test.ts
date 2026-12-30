@@ -8,21 +8,28 @@ import path from 'path';
 // (que refaz o pedido via fetch) era bloqueado. Este teste automatiza a regra.
 const root = path.resolve(__dirname, '../..');
 
-function connectSrc(csp: string): string[] {
-  const directive = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('connect-src'));
-  if (!directive) throw new Error('connect-src ausente na politica');
-  return directive.replace('connect-src', '').trim().split(/\s+/).sort();
+function directiveSources(csp: string, name: string): string[] {
+  const directive = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${name} `));
+  if (!directive) throw new Error(`${name} ausente na politica`);
+  return directive.replace(name, '').trim().split(/\s+/).sort();
 }
 
-function policiesFromVercelJson(): { enforce: string; reportOnly: string } {
+function connectSrc(csp: string): string[] {
+  return directiveSources(csp, 'connect-src');
+}
+
+function scriptSrc(csp: string): string[] {
+  return directiveSources(csp, 'script-src');
+}
+
+function policiesFromVercelJson(): { enforce: string } {
   const json = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
     headers: Array<{ headers: Array<{ key: string; value: string }> }>;
   };
   const all = json.headers.flatMap((h) => h.headers);
   const enforce = all.find((h) => h.key === 'Content-Security-Policy')?.value;
-  const reportOnly = all.find((h) => h.key === 'Content-Security-Policy-Report-Only')?.value;
-  if (!enforce || !reportOnly) throw new Error('politicas CSP ausentes no vercel.json');
-  return { enforce, reportOnly };
+  if (!enforce) throw new Error('politica CSP enforce ausente no vercel.json');
+  return { enforce };
 }
 
 function policyFromIndexHtml(): string {
@@ -33,11 +40,16 @@ function policyFromIndexHtml(): string {
 }
 
 describe('CSP', () => {
-  it('mantem o connect-src identico nas tres politicas', () => {
-    const { enforce, reportOnly } = policiesFromVercelJson();
+  it('mantem o connect-src identico entre vercel.json e index.html', () => {
+    const { enforce } = policiesFromVercelJson();
     const esperado = connectSrc(enforce);
-    expect(connectSrc(reportOnly)).toEqual(esperado);
     expect(connectSrc(policyFromIndexHtml())).toEqual(esperado);
+  });
+
+  it('mantem o script-src identico entre vercel.json e index.html', () => {
+    const { enforce } = policiesFromVercelJson();
+    const esperado = scriptSrc(enforce);
+    expect(scriptSrc(policyFromIndexHtml())).toEqual(esperado);
   });
 
   it('libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch)', () => {
@@ -47,8 +59,20 @@ describe('CSP', () => {
     );
   });
 
-  it('nao declara upgrade-insecure-requests na politica report-only, onde o browser a ignora', () => {
-    const { reportOnly } = policiesFromVercelJson();
-    expect(reportOnly).not.toContain('upgrade-insecure-requests');
+  // AT.88: 'unsafe-eval' liberava execucao de string como codigo na aplicacao
+  // inteira. Nenhum caminho real usa eval (Mermaid 12 nao usa new Function; o
+  // unico no bundle e o setImmediate do JSZip, que so converte STRING).
+  it('nao libera unsafe-eval no script-src', () => {
+    const { enforce } = policiesFromVercelJson();
+    expect(scriptSrc(enforce)).not.toContain("'unsafe-eval'");
+    expect(scriptSrc(policyFromIndexHtml())).not.toContain("'unsafe-eval'");
+  });
+
+  it('nao declara o header report-only (telemetria estabilizada em 48h)', () => {
+    const json = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
+      headers: Array<{ headers: Array<{ key: string; value: string }> }>;
+    };
+    const all = json.headers.flatMap((h) => h.headers);
+    expect(all.some((h) => h.key === 'Content-Security-Policy-Report-Only')).toBe(false);
   });
 });
