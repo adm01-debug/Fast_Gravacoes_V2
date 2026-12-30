@@ -19,10 +19,7 @@ import { TechnicalTelemetryPanel } from "@/components/technical-assistant/Techni
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
-import { createSseDataReader } from "@/lib/sseDataReader";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
-import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
-import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -86,25 +83,10 @@ const TechnicalAssistantPage = () => {
     catch { toast.error("Erro ao atualizar título"); }
   };
 
-  // A.11.29: `customKnowledge` e' o canal de contexto extra da função
-  // (até 20 mil caracteres) e estava sem uso. O documento anexado manda
-  // por ali; o texto da conversa continua igual.
-  const streamChat = async (
-    userMessages: { role: string; content: string }[],
-    documento?: DocumentoAnalisado | null,
-    diagnostico?: boolean,
-  ) => {
+  const streamChat = async (userMessages: { role: string; content: string }[]) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify({
-        messages: userMessages,
-        ...(documento
-          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : {}),
-        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
-        // chega a funcao e muda o roteiro da resposta.
-        ...(diagnostico ? { modo: 'diagnostico' } : {}),
-      }),
+      body: JSON.stringify({ messages: userMessages }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -112,8 +94,15 @@ const TechnicalAssistantPage = () => {
     const decoder = new TextDecoder();
     let assistantContent = "";
 
-    // N44: so eventos SSE completos chegam ao parse (ver sseDataReader).
-    const aplicarEvento = (jsonStr: string) => {
+    // N44: o pedaco lido do stream nao respeita a fronteira do evento. Dividir
+    // cada pedaco em '\n' e tentar JSON.parse jogava fora a metade que veio
+    // cortada e a resposta do assistente aparecia com buracos. Agora o texto so
+    // e processado em eventos completos (separados por linha em branco).
+    let bufferSse = "";
+    const aplicarEvento = (line: string) => {
+      if (!line.startsWith('data: ')) return;
+      const jsonStr = line.slice(6).trim();
+      if (jsonStr === '[DONE]') return;
       try {
         const parsed = JSON.parse(jsonStr);
         const content = parsed.choices?.[0]?.delta?.content;
@@ -130,19 +119,24 @@ const TechnicalAssistantPage = () => {
         // Evento malformado do provedor: ignora so ele, sem derrubar o stream.
       }
     };
-    const leitorSse = createSseDataReader(aplicarEvento);
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      leitorSse.push(decoder.decode(value, { stream: true }));
+      bufferSse += decoder.decode(value, { stream: true });
+      const eventos = bufferSse.split('\n\n');
+      bufferSse = eventos.pop() ?? '';
+      for (const evento of eventos) {
+        for (const line of evento.split('\n')) aplicarEvento(line);
+      }
     }
-    leitorSse.flush();
+    // Sobra sem a linha em branco final (servidor que fecha sem '\n\n').
+    for (const line of bufferSse.split('\n')) aplicarEvento(line);
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
-    const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
+  const sendMessage = async (text?: string) => {
+    const messageText = text || input.trim();
     if (!messageText || !selectedConversationId) return;
     
     if (localMessages.length === 0) {
@@ -164,38 +158,24 @@ const TechnicalAssistantPage = () => {
     
     try {
       await addMessage.mutateAsync({ role: "user", content: messageText });
-      const assistantResponse = await streamChat(
-        [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
-        documento,
-        diagnostico,
-      );
+      const assistantResponse = await streamChat([...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })));
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch {
+    } catch (error) {
       toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 
     }
   };
 
-  const { isOnline } = useNetworkStatus();
-
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
-        {/* Sem rede o assistente nao alcanca a edge function: o aviso fixo
-            "Status: Online" era mentira e a pergunta ficava sem resposta. */}
-        <OfflineOverlay />
-        {/* A.18.38: a pagina nao tinha h1 — o assistente aparecia sem titulo
-            para leitor de tela. */}
-        <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", isOnline ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
-              {isOnline ? "Status: Online" : "Status: Offline"}
-            </Badge>
+            <Badge variant="outline" className="text-[11px] font-black uppercase tracking-widest text-primary border-primary/30 bg-primary/10">Status: Online</Badge>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
+              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true"></span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">Sincronizado com SPC</span>
             </div>
           </div>
           <div className="flex items-center gap-2">

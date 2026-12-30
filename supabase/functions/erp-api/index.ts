@@ -1,57 +1,21 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
-import { dataBrasilHoje } from "../_shared/dateBrt.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
+  ERPListResponseSchema,
   ERPLotRequestSchema,
-  ERP_JOB_STATUS,
-  dataIsoSchema,
   validateContract,
 } from "../_shared/contracts.ts";
 
-import { capacidadePorTecnica } from "../_shared/capacidadeProducao.ts";
-import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import {
-  chavePromo360Valida,
-  janelaDoMes,
-  lerDataDeEstreia,
-  montarRespostaIndicadores360,
-  SEGREDO_CHAVE_PROMO_360,
-  VARIAVEL_DATA_DE_ESTREIA,
-  type ConferenciaDoManuseio,
-} from "../_shared/indicadores360.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
   });
-}
-
-/**
- * A.13.70: `await req.json()` sem catch transformava corpo malformado em
- * SyntaxError → catch geral → 500. Integrador trata 500 como falha do
- * servidor e retenta para sempre o mesmo evento quebrado; 400 diz "seu
- * corpo esta errado", que e falha permanente.
- */
-async function lerCorpoJson(
-  req: Request,
-): Promise<{ ok: true; corpo: unknown } | { ok: false; resposta: Response }> {
-  try {
-    return { ok: true, corpo: await req.json() };
-  } catch {
-    return {
-      ok: false,
-      resposta: jsonResponse(
-        req,
-        { error: 'INVALID_JSON', message: 'Request body is not valid JSON' },
-        400,
-      ),
-    };
-  }
 }
 
 // Só este endpoint aceita o segredo de cron; o resto da API continua
@@ -135,29 +99,6 @@ const API_DOCS = {
     { method: "POST", path: "/lots", description: "Cria lote" },
     { method: "GET", path: "/kpis", description: "KPIs de produção" },
     {
-      method: "GET",
-      path: "/capacidade",
-      description:
-        "Capacidade da gravação por técnica (TAREFA 180 do ecossistema): unidades/dia pelo "
-        + "histórico de OS finalizadas, dias de fila e marca de estimativa quando não há "
-        + "histórico. Parâmetros opcionais: ?dias=90 (janela do histórico) e ?technique_id=.",
-    },
-    {
-      method: "GET",
-      path: "/porta/prazo-gravacao",
-      description:
-        "Porta de leitura da política de prazo: dias de fila da gravação por técnica para o "
-        + "motor de prazo. Mesmo conteúdo de /capacidade, no formato da porta.",
-    },
-    {
-      method: "GET",
-      path: "/porta/indicadores-360",
-      description:
-        "Porta somente-leitura do Promo 360 (painel da diretoria): indicadores da Gravação já "
-        + "calculados, no formato do contrato indicadores-360. Chave própria do consumidor em "
-        + "x-api-key. Detalhe em docs/integracoes/porta-indicadores-360.md.",
-    },
-    {
       method: "POST",
       path: "/cadastros/snapshot",
       description:
@@ -169,8 +110,9 @@ const API_DOCS = {
 };
 
 serve(async (req: Request) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
@@ -193,19 +135,12 @@ serve(async (req: Request) => {
   }
 
   let isAuthorized: boolean;
-  let viaCron = false;
   try {
     const { requireCronSecret } = await import('../_shared/cronAuth.ts');
-    viaCron =
+    const viaCron =
       ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
       requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
-    // A chave do Promo 360 so abre a porta de indicadores (GET): nao da acesso
-    // ao CRUD de jobs nem aos demais endpoints desta API.
-    const viaChavePromo360 =
-      endpoint === 'porta' &&
-      apiPath[1] === 'indicadores-360' &&
-      chavePromo360Valida(req.headers.get('x-api-key'), Deno.env.get(SEGREDO_CHAVE_PROMO_360));
-    isAuthorized = viaCron || viaChavePromo360 || (await validateApiKey(req, supabase));
+    isAuthorized = viaCron || (await validateApiKey(req, supabase));
   } catch (authError: unknown) {
     log.error("auth.error", authError);
     return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
@@ -213,24 +148,6 @@ serve(async (req: Request) => {
   if (!isAuthorized) {
     log.warn("auth.unauthorized");
     return new Response(JSON.stringify({ error: 'Unauthorized', message: 'Missing or invalid authentication', requestId }), { status: 401, headers: jsonHeaders });
-  }
-
-  // A.16.50/A.16.59: a API do ERP aceitava volume ilimitado. O cron
-  // (`ENDPOINTS_CRON`) fica fora do teto: quem chama e o proprio sistema, no
-  // horario dele. Integrador externo entra identificado pelo IP.
-  if (!viaCron) {
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: 'erp-api',
-      identity: { ip: req.headers.get('x-forwarded-for') },
-      max: 600,
-      windowSeconds: 60,
-      corsHeaders: jsonHeaders,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn('rate_limited');
-      return rateLimited;
-    }
   }
 
   try {
@@ -248,16 +165,6 @@ serve(async (req: Request) => {
         break;
       case 'kpis':
         return await handleKPIs(req, supabase, url);
-      case 'capacidade':
-        return await handleCapacidade(req, supabase, url);
-      case 'porta':
-        if (apiPath[1] === 'prazo-gravacao') {
-          return await handleCapacidade(req, supabase, url, { formatoPorta: true });
-        }
-        if (apiPath[1] === 'indicadores-360') {
-          return await handleIndicadores360(req, supabase, log);
-        }
-        break;
       case 'cadastros':
         if (apiPath[1] === 'snapshot') {
           return await handleCadastrosSnapshot(req, supabase, url);
@@ -447,63 +354,30 @@ async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): P
   }
 
   const falhas = Object.values(resultados).filter((r) => r.erro).length;
-  // O argumento e `p_ok` (migration 20261205153000_int02). Com `p_sucesso` o
-  // PostgREST nao achava a funcao (PGRST202) e o erro era descartado: a tela de
-  // agendamento mostrava "Nunca rodou" mesmo depois de um sync bem-sucedido.
-  const { error: erroMarcacao } = await supabase.rpc('marcar_execucao_sync', {
+  await supabase.rpc('marcar_execucao_sync', {
     p_integracao: 'cadastros',
-    p_ok: falhas === 0,
+    p_sucesso: falhas === 0,
     p_resultado: JSON.stringify(resultados),
   });
-  return jsonResponse(
-    req,
-    erroMarcacao ? { resultados, aviso_registro: erroMarcacao.message } : { resultados },
-    falhas > 0 ? 207 : 200,
-  );
+  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
 }
 
 async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
   const method = req.method;
 
   if (method === 'GET') {
-    // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
-    // lista vazia (200) e `?date=ontem` idem, entao o integrador nao sabia que
-    // o filtro estava errado; id fora do formato UUID estourava no cast do banco.
-    if (jobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) {
-      return jsonResponse(req, { error: 'Invalid job id', message: 'job id must be a UUID' }, 400);
-    }
     if (jobId) {
-      // A.13.73: `.single()` em id inexistente gera PGRST116, que virava 500.
-      // Id que nao existe e resposta 404, nao falha do servidor.
       const { data, error } = await supabase
         .from('jobs')
         .select('*, machine:machines(name, code), technique:techniques(name)')
         .eq('id', jobId)
-        .maybeSingle();
+        .single();
       if (error) throw error;
-      if (!data) {
-        return jsonResponse(req, { error: 'Not Found', message: `Job ${jobId} not found` }, 404);
-      }
       return jsonResponse(req, data);
     }
 
     const status = url.searchParams.get('status');
     const date = url.searchParams.get('date');
-    if (status && !(ERP_JOB_STATUS as readonly string[]).includes(status)) {
-      return jsonResponse(req, {
-        error: 'Invalid status filter',
-        message: `status must be one of: ${ERP_JOB_STATUS.join(', ')}`,
-      }, 400);
-    }
-    if (date) {
-      const data = dataIsoSchema.safeParse(date);
-      if (!data.success) {
-        return jsonResponse(req, {
-          error: 'Invalid date filter',
-          message: 'date must be an existing YYYY-MM-DD day',
-        }, 400);
-      }
-    }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
     const parsedOffset = parseInt(url.searchParams.get('offset') || '0', 10);
     // Clamp limit to [1, 200] so zero/negative values can't break .range().
@@ -537,9 +411,8 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     'sort_order, created_at, updated_at';
 
   if (method === 'POST') {
-    const leitura = await lerCorpoJson(req);
-    if (!leitura.ok) return leitura.resposta;
-    const validation = await validateContract(ERPJobRequestSchema, leitura.corpo);
+    const body = await req.json();
+    const validation = await validateContract(ERPJobRequestSchema, body);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
@@ -592,20 +465,10 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   }
 
   if (method === 'PATCH' && jobId) {
-    const leitura = await lerCorpoJson(req);
-    if (!leitura.ok) return leitura.resposta;
-    const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
+    const body = await req.json();
+    const validation = await validateContract(ERPJobPatchSchema, body);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
-    }
-
-    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
-    // trigger do banco devolver um 500 generico.
-    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
-      return jsonResponse(req, {
-        error: 'Contract validation failed',
-        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
-      }, 400);
     }
 
     const { data, error } = await supabase
@@ -639,12 +502,8 @@ async function handleOperators(req: Request, supabase: any): Promise<Response> {
 async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (lotId) {
-      // A.13.73 (mesmo defeito no lote): id inexistente responde 404.
-      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).maybeSingle();
+      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
       if (error) throw error;
-      if (!data) {
-        return jsonResponse(req, { error: 'Not Found', message: `Lot ${lotId} not found` }, 404);
-      }
       return jsonResponse(req, data);
     }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
@@ -655,9 +514,8 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   }
 
   if (req.method === 'POST') {
-    const leitura = await lerCorpoJson(req);
-    if (!leitura.ok) return leitura.resposta;
-    const validation = await validateContract(ERPLotRequestSchema, leitura.corpo);
+    const body = await req.json();
+    const validation = await validateContract(ERPLotRequestSchema, body);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
     }
@@ -692,159 +550,9 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
-/**
- * Capacidade da gravacao por tecnica (TAREFA 180: o Fast e o dono do tempo da
- * etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a
- * fila e jobs finalizados dentro da janela para o ritmo real. `?technique_id=`
- * recorta uma tecnica; `?dias=` muda a janela do historico (padrao 90).
- */
-async function handleCapacidade(
-  req: Request,
-  supabase: SupabaseClient,
-  url: URL,
-  opcoes: { formatoPorta?: boolean } = {},
-): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-
-  const diasParam = Number(url.searchParams.get('dias'));
-  const janelaDias = Number.isFinite(diasParam) && diasParam > 0 ? Math.min(Math.trunc(diasParam), 730) : 90;
-  const techniqueId = url.searchParams.get('technique_id');
-  const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();
-  const colunas = 'technique_id, quantity, produced_quantity, status, actual_end_time';
-
-  const [tecnicasResult, filaResult, concluidosResult] = await Promise.all([
-    supabase.from('techniques').select('id, name, short_name, setup_time').order('name'),
-    supabase.from('jobs').select(colunas).not('status', 'in', '("finished","cancelled")').limit(5000),
-    supabase
-      .from('jobs')
-      .select(colunas)
-      .eq('status', 'finished')
-      .gte('actual_end_time', corte)
-      .limit(5000),
-  ]);
-  if (tecnicasResult.error) throw tecnicasResult.error;
-  if (filaResult.error) throw filaResult.error;
-  if (concluidosResult.error) throw concluidosResult.error;
-
-  let tecnicas = tecnicasResult.data ?? [];
-  if (techniqueId) {
-    tecnicas = tecnicas.filter((t: { id: string }) => t.id === techniqueId);
-  }
-
-  const resultado = capacidadePorTecnica(
-    tecnicas,
-    [...(filaResult.data ?? []), ...(concluidosResult.data ?? [])],
-    { janelaDias },
-  );
-
-  if (!opcoes.formatoPorta) {
-    return jsonResponse(req, { gerado_em: new Date().toISOString(), ...resultado });
-  }
-
-  // Formato da porta: o motor de prazo pergunta "quantos dias de fila hoje
-  // nesta tecnica" e recebe `dias` + `estimativa`. Nenhum numero fixo em
-  // codigo: sem historico, `dias` e null e a etapa vira estimativa.
-  return jsonResponse(req, {
-    porta: 'prazo-gravacao',
-    dono: 'fast',
-    gerado_em: new Date().toISOString(),
-    janela_dias: resultado.janela_dias,
-    tecnicas: resultado.tecnicas.map((t) => ({
-      technique_id: t.technique_id,
-      nome: t.nome,
-      dias: t.dias_de_fila,
-      unidades_em_fila: t.unidades_em_fila,
-      capacidade_unidades_dia: t.capacidade_unidades_dia,
-      estimativa: t.estimativa,
-    })),
-    total: resultado.total,
-  });
-}
-
-/**
- * Conferencias do manuseio concluidas a partir de `desde`, so com as
- * quantidades. A API devolve no maximo 1000 linhas por chamada; sem paginar,
- * um mes cheio seria cortado em silencio e o indicador sairia errado.
- */
-async function lerConferenciasDoManuseio(
-  supabase: SupabaseClient,
-  desde: Date,
-  ate: Date,
-): Promise<ConferenciaDoManuseio[]> {
-  const PAGINA = 1000;
-  const conferencias: ConferenciaDoManuseio[] = [];
-  for (let inicio = 0; ; inicio += PAGINA) {
-    const { data, error } = await supabase
-      .from('packaging_tasks')
-      .select('id, received_quantity, approved_quantity, jobs!inner(parent_job_id, lost_pieces)')
-      .gte('completed_at', desde.toISOString())
-      .lte('completed_at', ate.toISOString())
-      .order('id')
-      .range(inicio, inicio + PAGINA - 1);
-    if (error) throw error;
-    const linhas = (data ?? []) as unknown as Array<{
-      received_quantity: number | null;
-      approved_quantity: number | null;
-      jobs: { parent_job_id: string | null; lost_pieces: number | null } | null;
-    }>;
-    for (const linha of linhas) {
-      conferencias.push({
-        received_quantity: linha.received_quantity,
-        approved_quantity: linha.approved_quantity,
-        lost_pieces: linha.jobs?.lost_pieces ?? null,
-        parent_job_id: linha.jobs?.parent_job_id ?? null,
-      });
-    }
-    if (linhas.length < PAGINA) return conferencias;
-  }
-}
-
-/**
- * Porta `indicadores-360` (contrato do Promo 360). Erros seguem o contrato:
- * 503 quando a porta nao esta configurada ou a base nao respondeu — nunca 200
- * com lista vazia para esconder falha.
- */
-async function handleIndicadores360(
-  req: Request,
-  supabase: SupabaseClient,
-  log: { error: (mensagem: string, erro?: unknown) => void },
-): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-
-  const dataDeEstreia = lerDataDeEstreia(Deno.env.get(VARIAVEL_DATA_DE_ESTREIA));
-  if (!dataDeEstreia) {
-    log.error('indicadores360.sem_data_de_estreia');
-    return jsonResponse(req, {
-      error: 'PORTA_NAO_CONFIGURADA',
-      message: `Defina ${VARIAVEL_DATA_DE_ESTREIA} (AAAA-MM-DD) para abrir a porta.`,
-    }, 503);
-  }
-
-  const agora = new Date();
-  const janela = janelaDoMes(agora, dataDeEstreia);
-  let conferencias: ConferenciaDoManuseio[];
-  try {
-    // Antes da estreia a consulta roda com janela vazia: nenhum dado sai, mas
-    // o sinal de vida continua sendo uma leitura real da base.
-    conferencias = await lerConferenciasDoManuseio(supabase, janela?.inicioInstante ?? agora, agora);
-  } catch (erro: unknown) {
-    log.error('indicadores360.leitura_falhou', erro);
-    return jsonResponse(req, { error: 'FONTE_INDISPONIVEL' }, 503);
-  }
-
-  return jsonResponse(req, montarRespostaIndicadores360({
-    agora,
-    sinalDeVida: new Date(),
-    dataDeEstreia,
-    janela,
-    conferencias,
-    origemDoApp: ALLOWED_ORIGINS[0].replace(/\/+$/, ''),
-  }));
-}
-
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const date = url.searchParams.get('date') || dataBrasilHoje();
+  const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
   const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
   if (error) throw error;
   const summary = {
@@ -863,9 +571,9 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const today = dataBrasilHoje();
+  const today = new Date().toISOString().split('T')[0];
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
     supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', today).limit(1000),
     supabase.from('machines').select('*', { count: 'exact', head: true }).eq('is_active', true),
