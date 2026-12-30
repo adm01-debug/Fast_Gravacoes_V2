@@ -8,12 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**', '**/supabase/functions/**'],
+    alias: {
+      '@': path.resolve(__dirname, './src'),
     },
-  },
-  resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
   },
 });
