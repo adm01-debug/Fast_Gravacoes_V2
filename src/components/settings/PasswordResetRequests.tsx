@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,7 +53,7 @@ export function PasswordResetRequests() {
 
   const locale = i18n.language === 'pt-BR' ? ptBR : i18n.language === 'es-ES' ? es : enUS;
 
-  const { data: requests, isLoading, isError, refetch } = useQuery({
+  const { data: requests, isLoading } = useQuery({
     queryKey: ['password-reset-requests'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -190,24 +190,14 @@ export function PasswordResetRequests() {
           </div>
         </CardHeader>
         <CardContent>
-          {isError ? (
-            // F-002: sem isto a fila vazia nao distingue "ninguem pediu" de
-            // "a policy barrou a leitura" — foi assim que o admin ficou sem ver nada.
-            <div className="text-center py-8 text-muted-foreground">
-              <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
-                {t('common.retry', 'Tentar de novo')}
-              </Button>
-            </div>
-          ) : !requests || requests.length === 0 ? (
+          {!requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.noResetRequests', 'Nenhuma solicitação de reset de senha')}</p>
             </div>
           ) : (
             <ScrollArea className="h-[400px]">
-              <Table caption="Solicitacoes de redefinicao de senha">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth.email', 'E-mail')}</TableHead>
@@ -255,11 +245,11 @@ export function PasswordResetRequests() {
                         <TableCell className="text-right">
                           {isPending && (
                             <div className="flex gap-2 justify-end">
-                              <LoadingButton
+                              <Button
                                 size="sm"
                                 variant="default"
                                 onClick={() => handleApprove(request)}
-                                isLoading={approveMutation.isPending}
+                                disabled={approveMutation.isPending}
                                 className="gap-1"
                               >
                                 {approveMutation.isPending ? (
@@ -268,17 +258,17 @@ export function PasswordResetRequests() {
                                   <Check className="h-3 w-3" />
                                 )}
                                 {t('common.approve', 'Aprovar')}
-                              </LoadingButton>
-                              <LoadingButton
+                              </Button>
+                              <Button
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleRejectClick(request)}
-                                isLoading={rejectMutation.isPending}
+                                disabled={rejectMutation.isPending}
                                 className="gap-1"
                               >
                                 <X className="h-3 w-3" />
                                 {t('common.reject', 'Rejeitar')}
-                              </LoadingButton>
+                              </Button>
                             </div>
                           )}
                           {request.status === 'rejected' && request.rejection_reason && (
@@ -307,7 +297,7 @@ export function PasswordResetRequests() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <span className="text-sm font-medium leading-none">{t('auth.email', 'E-mail')}</span>
+              <Label>{t('auth.email', 'E-mail')}</Label>
               <p className="text-sm font-medium">{selectedRequest?.user_email}</p>
             </div>
             <div className="space-y-2">
@@ -324,16 +314,16 @@ export function PasswordResetRequests() {
             <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
               {t('common.cancel', 'Cancelar')}
             </Button>
-            <LoadingButton
+            <Button
               variant="destructive"
               onClick={handleRejectConfirm}
-              isLoading={rejectMutation.isPending}
+              disabled={rejectMutation.isPending}
             >
               {rejectMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : null}
               {t('common.reject', 'Rejeitar')}
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
