@@ -40,7 +40,7 @@ decide ferramenta, leitura, diff e resposta.
    token, chave de API ou service_role.
 8. **Antes de qualquer tarefa**: `git fetch origin contexto && git show
    origin/contexto:docs/contexto/00-INDEX.md` — estado real de código, banco e regras, regerado a cada
-   30 min; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
+   10 min; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
 
 ## Bugs e funcionalidades
 
@@ -120,8 +120,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
   `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_*` é público no bundle — chave de API só
   em secret de Edge Function.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em workflow, settings ou branch protection, e
-  quando merge ou workflow falhar de forma estranha. Checks obrigatórios na `main`:
-  `Quality Gate ✅` (nele, o job `e2e` é advisory) e `Contratos da automação local`. `db-admin.yml`, `migration-repair.yml` e
+  quando merge ou workflow falhar de forma estranha. Único check obrigatório na `main`:
+  `Quality Gate ✅` (nele, o job `e2e` é advisory). `db-admin.yml`, `migration-repair.yml` e
   `visual-baselines.yml` são `workflow_dispatch`.
 - **Edge Functions** — Deno em `supabase/functions/<nome>/`, helpers em `_shared`, deploy pelo
   `deploy.yml`; segredo por `supabase secrets set`/painel, nunca no código.
@@ -150,7 +150,6 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
 `graph:path`, `graph:explain`; `--profile security|frontend|backend` para escopo menor. Mudou código →
 `graph:build`. Artefatos e venv locais/ignorados; sem hooks nativos sobre o Husky. O snapshot do
 árvore Python (`graph:build`) vive em `graphify-out/`, e o do motor local (`graphify-local.mjs`,
-disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados, exceto
-`graphify-out/GRAPH_REPORT.md` e `graphify-out/manifest.json`, versionados (padrão do ecossistema).
+disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados.
 Limites:
 `docs/agentes/graphify.md`.

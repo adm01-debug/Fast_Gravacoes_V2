@@ -3,9 +3,7 @@ info:
   title: FAST GRAVAÇÕES v2 — Edge Functions
   version: "1.0.0"
   description: >-
-    Contrato das 38 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
-    Fonte da contagem: pastas em supabase/functions/ (exceto _shared) e
-    supabase/functions/REGISTRY.md.
+    Contrato das 34 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
@@ -21,14 +19,10 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        JWT de usuário Supabase (verify_jwt=true em todas, exceto as três abaixo,
-        declaradas em `supabase/config.toml`). Várias functions rejeitam antes de
-        chegar no handler quando o JWT falta.
-        - `csp-report` — recebe relatório de navegador, sem sessão.
-        - `bitrix24-sync` — o callback OAuth do Bitrix chega do navegador sem Bearer;
-          protege-se por action (webhook exige `BITRIX24_WEBHOOK_SECRET`).
-        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
-          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
+        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report e
+        bitrix24-sync — o callback OAuth do Bitrix chega do navegador sem Bearer,
+        ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
+        handler quando o JWT falta.
     cronSecret:
       type: apiKey
       in: header
@@ -39,10 +33,7 @@ components:
       in: header
       name: x-api-key
       description: >-
-        No `backup-scheduler` é uma chave estática do secret `BACKUP_API_KEY`. No
-        `erp-api` não existe chave estática: o valor é conferido contra o hash SHA-256
-        cadastrado no painel de chaves (tabela `erp_api_keys`), onde cada chave pode
-        ser revogada individualmente.
+        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
     webhookSignature:
       type: apiKey
       in: header
