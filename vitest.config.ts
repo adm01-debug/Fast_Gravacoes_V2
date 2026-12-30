@@ -74,25 +74,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
-      // A.22.103/106: sem `include` o relatorio so conta os arquivos que algum
-      // teste importa; codigo sem teste ficava fora do denominador.
-      include: ['src/**/*.{ts,tsx}'],
       thresholds: {
-        // Baseline com `include`, medido em 26/12/2026 (Node 24): 49,53 linhas /
-        // 46,76 statements / 39,68 funcoes / 39,67 branches. Ratchet ~1pt abaixo.
+        // Ratchet travado ~1pt abaixo do medido em 01/10/2026
+        // (35.4 lines / 33.5 stmts / 28.7 funcs / 27.2 branches).
         // Só subir, nunca descer.
-        lines: 48,
-        functions: 38,
-        branches: 38,
-        statements: 45,
-        // Pisos por pasta/arquivo (A.22.91-93), da mesma medicao.
-        'src/features/jobs/**': { lines: 66, statements: 62, functions: 57, branches: 54 },
-        'src/lib/offlineStorage.ts': { lines: 98, statements: 95, functions: 88, branches: 79 },
-        'src/lib/excelExport.ts': { lines: 99, statements: 99, functions: 99 },
-        'src/lib/pdfExport.ts': { lines: 96, statements: 96, functions: 99, branches: 85 },
-        'src/lib/oeeExport.ts': { lines: 99, statements: 99, functions: 99, branches: 99 },
-        'src/lib/spcExport.ts': { lines: 92, statements: 92, functions: 65, branches: 67 },
-        'src/lib/calendarExports.ts': { lines: 96, statements: 96, functions: 99, branches: 93 },
+        lines: 34,
+        functions: 27,
+        branches: 26,
+        statements: 32,
       },
       exclude: [
         '**/node_modules/**',

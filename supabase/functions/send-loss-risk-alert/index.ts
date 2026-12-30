@@ -51,10 +51,7 @@ export function requestIdDoAlerta(alerta: {
   return `risco-perda-${execucao}-${parametro}-${criadoEm}`;
 }
 
-// Exportado e so iniciado quando o modulo e o ponto de entrada: o
-// `requestIdDoAlerta.test.ts` importa este arquivo e, sem a guarda, o
-// `serve` abria o listener na importacao e derrubava a suite do Deno.
-export async function handler(req: Request): Promise<Response> {
+serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -268,8 +265,4 @@ export async function handler(req: Request): Promise<Response> {
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   }
-}
-
-if (import.meta.main) {
-  serve(handler);
-}
+});

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { BlockedIPsPanel } from './BlockedIPsPanel';
-import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 import {
   useBlockedIPs,
   useBlockedIPsHistory,
@@ -77,7 +76,7 @@ describe('BlockedIPsPanel', () => {
   });
 
   it('conta como ativo só o bloqueio que o login realmente barra', () => {
-    render(<BlockedIPsPanel />, { wrapper: ConfirmationProvider });
+    render(<BlockedIPsPanel />);
 
     expect(screen.getByRole('tab', { name: /Ativos \(1\)/ })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /Expirados \(1\)/ })).toBeTruthy();
@@ -87,7 +86,7 @@ describe('BlockedIPsPanel', () => {
   });
 
   it('lista o vencido na aba Expirados com a data de validade', () => {
-    render(<BlockedIPsPanel />, { wrapper: ConfirmationProvider });
+    render(<BlockedIPsPanel />);
 
     fireEvent.mouseDown(screen.getByRole('tab', { name: /Expirados/ }));
 
@@ -101,7 +100,7 @@ describe('BlockedIPsPanel', () => {
       isLoading: false,
     } as unknown as ReturnType<typeof useBlockedIPs>);
 
-    render(<BlockedIPsPanel />, { wrapper: ConfirmationProvider });
+    render(<BlockedIPsPanel />);
 
     expect(screen.getByRole('tab', { name: /Ativos \(0\)/ })).toBeTruthy();
     expect(screen.getByText('Nenhum IP bloqueado no momento')).toBeTruthy();
@@ -115,7 +114,7 @@ describe('BlockedIPsPanel', () => {
       newBlocks: [vencido],
     } as unknown as ReturnType<typeof useRealtimeBlockedIPs>);
 
-    render(<BlockedIPsPanel />, { wrapper: ConfirmationProvider });
+    render(<BlockedIPsPanel />);
 
     expect(screen.getByRole('tab', { name: /Ativos \(0\)/ })).toBeTruthy();
     expect(screen.getByText('Nenhum IP bloqueado no momento')).toBeTruthy();
@@ -131,7 +130,7 @@ describe('BlockedIPsPanel', () => {
       newBlocks: [bloqueio({ id: 'novo', ip_address: '10.0.0.5' })],
     } as unknown as ReturnType<typeof useRealtimeBlockedIPs>);
 
-    render(<BlockedIPsPanel />, { wrapper: ConfirmationProvider });
+    render(<BlockedIPsPanel />);
 
     expect(screen.getByRole('tab', { name: /Ativos \(1\)/ })).toBeTruthy();
     expect(screen.getByText('10.0.0.5')).toBeTruthy();

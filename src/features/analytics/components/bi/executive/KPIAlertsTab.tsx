@@ -94,7 +94,7 @@ const KPIAlertsTabComponent = ({
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-sm">{anomaly.entityName}</p>
                         {anomaly.severity === 'high' && (
-                          <Badge className="bg-primary text-primary-foreground text-xs">CRÍTICO</Badge>
+                          <Badge className="bg-primary text-primary-foreground text-[10px]">CRÍTICO</Badge>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">{anomaly.message}</p>
@@ -137,7 +137,7 @@ const KPIAlertsTabComponent = ({
                         </div>
                         <span className="text-xs font-medium">Operador</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-[10px] text-muted-foreground">
 
                         {log.created_at ? format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
 
@@ -171,7 +171,7 @@ const KPIAlertsTabComponent = ({
                         <Activity className="h-3 w-3 text-cyan-500" />
                         <span className="text-xs font-medium">{log.profiles?.full_name || 'Sistema'}</span>
                       </div>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-[10px] text-muted-foreground">
                         {format(new Date(log.performed_at), "dd MMM, HH:mm", { locale: ptBR })}
                       </span>
                     </div>

@@ -2,7 +2,7 @@ import { useMemo, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { QueryState } from '@/components/ui/query-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
@@ -275,20 +275,27 @@ export default function BIDashboard() {
 
   // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
   // para sempre — a tela parecia estar esperando dado que nunca chegaria.
-  const readError = kpisError || oeeError || schedulingError;
-  if (readError || isLoading || !biMetrics || !kpis || !oeeData) {
+  if (kpisError || oeeError || schedulingError) {
     return (
       <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-          <QueryState
-            error={readError}
-            isLoading
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
             titleAs="h1"
-            errorTitle="Não foi possível carregar os indicadores"
-            errorDescription="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
-            onRetry={() => void queryClient.invalidateQueries()}
-            skeleton={<BILoadingSkeleton />}
+            title="Não foi possível carregar os indicadores"
+            description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
           />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (isLoading || !biMetrics || !kpis || !oeeData) {
+    return (
+      <MainLayout>
+        <div className="p-6 space-y-6">
+          <BILoadingSkeleton />
         </div>
       </MainLayout>
     );

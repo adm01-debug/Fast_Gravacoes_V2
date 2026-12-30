@@ -32,7 +32,7 @@ export function GamificationBanner() {
               <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center border-2 border-primary/30">
                 <Trophy className="h-6 w-6 text-primary" />
               </div>
-              <Badge className="absolute -bottom-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-primary text-primary-foreground border-2 border-background text-xs">
+              <Badge className="absolute -bottom-1 -right-1 h-5 w-5 p-0 flex items-center justify-center bg-primary text-primary-foreground border-2 border-background text-[10px]">
                 {userRanking.position}
               </Badge>
             </div>
@@ -40,7 +40,7 @@ export function GamificationBanner() {
             <div>
               <h3 className="font-bold text-sm flex items-center gap-2">
                 Nível {level} - Especialista
-                <Badge variant="outline" className="text-xs h-5 px-1 border-primary/30 text-primary">
+                <Badge variant="outline" className="text-[10px] h-4 px-1 border-primary/30 text-primary">
                   Semanal
                 </Badge>
               </h3>
@@ -58,7 +58,7 @@ export function GamificationBanner() {
           </div>
 
           <div className="flex-1 max-w-xs w-full space-y-1.5">
-            <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               <span>Progresso de Nível</span>
               <span>{xpInLevel} / 1000 XP</span>
             </div>
@@ -67,7 +67,7 @@ export function GamificationBanner() {
 
           <div className="flex items-center gap-2">
             <div className="text-right hidden sm:block">
-              <p className="text-xs uppercase font-bold text-muted-foreground tracking-widest">Produção</p>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Produção</p>
               <p className="text-xs font-bold">{userRanking.total_produced} peças</p>
             </div>
             <div className="w-[1px] h-8 bg-border/50 mx-2 hidden sm:block" />

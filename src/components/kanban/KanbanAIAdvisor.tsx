@@ -82,7 +82,7 @@ export function KanbanAIAdvisor() {
             </div>
             <h2 className="text-sm font-semibold flex items-center gap-2">
               IA Strategist Advisor
-              <Badge variant="secondary" className="text-xs h-5 px-1.5 bg-primary/5 text-primary border-primary/20">
+              <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-primary/5 text-primary border-primary/20">
                 {totalInsights} Insights
               </Badge>
             </h2>
@@ -95,7 +95,7 @@ export function KanbanAIAdvisor() {
               "h-3.5 w-3.5",
               healthScore > 80 ? "text-success" : healthScore > 50 ? "text-warning" : "text-red-400"
             )} />
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               Planejamento: <span className={cn(
                 healthScore > 80 ? "text-success" : healthScore > 50 ? "text-warning" : "text-red-400"
               )}>{healthScore}/100</span>
@@ -184,19 +184,19 @@ export function KanbanAIAdvisor() {
                     <div className="space-y-1">
                       <h3 className="font-bold text-sm flex items-center gap-2">
                         {s.machineName}
-                        <Badge variant="outline" className="text-xs uppercase font-bold text-primary border-primary/20">
+                        <Badge variant="outline" className="text-[10px] uppercase font-bold text-primary border-primary/20">
                           {s.techniqueName}
                         </Badge>
                       </h3>
-                      <p className="text-xs text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
+                      <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
-                    <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-xs">
+                    <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
                       <Clock className="h-3 w-3" /> -{s.estimatedSavings}min setup
                     </Badge>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                       <LayoutList className="h-3 w-3" /> Grupos de Setup (Cores)
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -206,17 +206,17 @@ export function KanbanAIAdvisor() {
                             className="w-2 h-2 rounded-full border border-white/20"
                             style={{ backgroundColor: g.color === 'sem-cor' ? '#888' : g.color }}
                           />
-                          <span className="text-xs font-medium">{g.jobCount} jobs</span>
+                          <span className="text-[10px] font-medium">{g.jobCount} jobs</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <div className="p-2 rounded bg-background/50 border border-border/30">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1 mb-1">
+                    <p className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 mb-1">
                       <Info className="h-3 w-3" /> Lógica de IA:
                     </p>
-                    <p className="text-xs leading-relaxed italic">
+                    <p className="text-[10px] leading-relaxed italic">
                       "Otimizado reduzindo trocas de cilindros/telas. Agrupamento por cor minimiza o tempo de limpeza e ajuste entre ordens, mantendo a prioridade urgente em cada bloco."
                     </p>
                   </div>
@@ -232,9 +232,9 @@ export function KanbanAIAdvisor() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <h3 className="font-bold text-sm">OS {s.orderNumber}</h3>
-                      <p className="text-xs text-muted-foreground">{s.client}</p>
+                      <p className="text-[10px] text-muted-foreground">{s.client}</p>
                     </div>
-                    <Badge className="bg-blue-400/10 text-blue-400 border-blue-400/20 text-xs uppercase">
+                    <Badge className="bg-blue-400/10 text-blue-400 border-blue-400/20 text-[10px] uppercase">
                       Equilíbrio de Carga
                     </Badge>
                   </div>
@@ -242,24 +242,24 @@ export function KanbanAIAdvisor() {
                   <div className="grid grid-cols-2 gap-3 items-center">
                     <div className="p-2 rounded bg-red-400/5 border border-red-400/20 text-center">
                       <p className="text-[11px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
-                      <p className="text-xs font-bold truncate">{s.currentMachineName}</p>
-                      <p className="text-xs text-red-400 font-mono mt-1">{Math.round(s.currentLoad)}% Ocupação</p>
+                      <p className="text-[10px] font-bold truncate">{s.currentMachineName}</p>
+                      <p className="text-[10px] text-red-400 font-mono mt-1">{Math.round(s.currentLoad)}% Ocupação</p>
                     </div>
                     <div className="flex justify-center relative">
                       <ArrowRight className="h-4 w-4 text-muted-foreground absolute" />
                     </div>
                     <div className="p-2 rounded bg-green-400/5 border border-green-400/20 text-center">
                       <p className="text-[11px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
-                      <p className="text-xs font-bold truncate">{s.suggestedMachineName}</p>
-                      <p className="text-xs text-green-400 font-mono mt-1">{Math.round(s.suggestedLoad)}% Ocupação</p>
+                      <p className="text-[10px] font-bold truncate">{s.suggestedMachineName}</p>
+                      <p className="text-[10px] text-green-400 font-mono mt-1">{Math.round(s.suggestedLoad)}% Ocupação</p>
                     </div>
                   </div>
 
                   <div className="p-2 rounded bg-background/50 border border-border/30">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1 mb-1">
+                    <p className="text-[10px] font-medium text-muted-foreground flex items-center gap-1 mb-1">
                       <Info className="h-3 w-3" /> Benefício Previsto:
                     </p>
-                    <p className="text-xs leading-relaxed italic">
+                    <p className="text-[10px] leading-relaxed italic">
                       "Redução imediata de {Math.round(s.loadDifference)}% na pressão da máquina gargalo. Garante que o fluxo de produção não pare por saturação de um único recurso."
                     </p>
                   </div>
@@ -289,10 +289,10 @@ export function KanbanAIAdvisor() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 mt-4">
-                    <Button variant="outline" className="h-8 text-xs gap-1.5" onClick={() => setSelectedAdviceType('setup')}>
+                    <Button variant="outline" className="h-8 text-[10px] gap-1.5" onClick={() => setSelectedAdviceType('setup')}>
                       <Zap className="h-3 w-3" /> Otimizar Setup
                     </Button>
-                    <Button variant="outline" className="h-8 text-xs gap-1.5" onClick={() => setSelectedAdviceType('load')}>
+                    <Button variant="outline" className="h-8 text-[10px] gap-1.5" onClick={() => setSelectedAdviceType('load')}>
                       <Split className="h-3 w-3" /> Redistribuir Carga
                     </Button>
                   </div>
@@ -332,7 +332,7 @@ export function KanbanAIAdvisor() {
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
-              <p className="text-xs text-muted-foreground italic">Padrão: 480 min (8 horas)</p>
+              <p className="text-[10px] text-muted-foreground italic">Padrão: 480 min (8 horas)</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="medium">Risco Médio (Atenção)</Label>
@@ -345,7 +345,7 @@ export function KanbanAIAdvisor() {
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
-              <p className="text-xs text-muted-foreground italic">Padrão: 300 min (5 horas)</p>
+              <p className="text-[10px] text-muted-foreground italic">Padrão: 300 min (5 horas)</p>
             </div>
           </div>
           <DialogFooter>
@@ -398,19 +398,19 @@ function AdviceCard({
             <Icon className="h-3.5 w-3.5" />
           </div>
           {badge && (
-            <Badge variant="outline" className="text-xs px-1 h-5 border-primary/20 text-primary">
+            <Badge variant="outline" className="text-[10px] px-1 h-4 border-primary/20 text-primary">
               {badge}
             </Badge>
           )}
         </div>
         <div className="space-y-0.5">
           <p className="text-xs font-bold truncate">{title}</p>
-          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          <p className="text-[10px] text-muted-foreground line-clamp-2 leading-relaxed">
             {description}
           </p>
         </div>
         <div className="flex items-center justify-between pt-1 border-t border-border/30">
-          <span className="text-xs font-medium text-primary group-hover:underline flex items-center gap-1">
+          <span className="text-[10px] font-medium text-primary group-hover:underline flex items-center gap-1">
             {actionLabel}
             <ChevronRight className="h-2.5 w-2.5" />
           </span>
