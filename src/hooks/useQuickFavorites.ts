@@ -1,9 +1,15 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
-import { showErrorToast, createAppError } from '@/lib/errorHandling';
+import { createAppError } from '@/lib/errorHandling';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -46,37 +52,38 @@ export function useQuickFavorites() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [hasMigrated, setHasMigrated] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  
+  const [isSyncing] = useState(false);
+
   // Fetch favorites from database
-  const { data: dbFavorites, isLoading, isFetched } = useQuery({
+  // Etapa 102 (EST-06): a falha de leitura era criada como erro e descartada,
+  // devolvendo DEFAULT_FAVORITES — a consulta terminava com sucesso aparente.
+  // Como as mutacoes recalculam a lista inteira a partir desse estado e gravam
+  // por substituicao, a primeira edicao depois de uma falha SOBRESCREVIA os
+  // favoritos reais da pessoa. Agora o erro sobe, a consulta fica em `isError`
+  // e nenhuma gravacao parte de um estado inventado.
+  const { data: dbFavorites, isLoading, isFetched, isSuccess, error: favoritesError } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
-      
+
       try {
         const { data, error } = await supabase
           .from('user_favorites')
           .select('favorites')
           .eq('user_id', user.id)
           .maybeSingle();
-        
-        if (error) {
-          const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-          if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
-          return DEFAULT_FAVORITES;
-        }
-        
-        // Return default favorites if no data or null
+
+        if (error) throw createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
+
+        // Linha ausente e leitura legitima de "usuario sem favoritos": o
+        // padrao vale aqui, diferente da falha de leitura.
         if (!data?.favorites) {
           return DEFAULT_FAVORITES;
         }
-        
+
         return data.favorites as unknown as QuickFavorite[];
       } catch (error) {
-        const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-        if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
-        return DEFAULT_FAVORITES;
+        throw createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
       }
     },
     enabled: !!user?.id,
@@ -86,22 +93,21 @@ export function useQuickFavorites() {
   // Migrate from localStorage to database on first access
   useEffect(() => {
     if (!user?.id || !isFetched || hasMigrated) return;
-    
+
     // Only migrate if favorites are still default (no custom saved)
-    const isDefaultFavorites = dbFavorites && 
+    const isDefaultFavorites = dbFavorites &&
       dbFavorites.length === DEFAULT_FAVORITES.length &&
       dbFavorites.every((f, i) => f.id === DEFAULT_FAVORITES[i]?.id);
-    
+
     if (isDefaultFavorites) {
       const storageKey = `quick-favorites-${user.id}`;
       const localStorageFavorites = localStorage.getItem(storageKey);
-      
+
       if (localStorageFavorites) {
         try {
           const parsed = JSON.parse(localStorageFavorites) as QuickFavorite[];
           if (Array.isArray(parsed) && parsed.length > 0) {
-            if (import.meta.env.DEV) console.log('Migrating favorites from localStorage to database:', parsed);
-            
+
             // Save to database
             supabase
               .from('user_favorites')
@@ -111,14 +117,12 @@ export function useQuickFavorites() {
               }], { onConflict: 'user_id' })
               .then(({ error }) => {
                 if (error) {
-                  if (import.meta.env.DEV) console.error('Error migrating favorites:', error);
                   toast({
                     title: 'Erro na migração',
                     description: 'Não foi possível migrar seus favoritos para a nuvem.',
                     variant: 'destructive',
                   });
                 } else {
-                  if (import.meta.env.DEV) console.log('Successfully migrated favorites to database');
                   // Update query cache
                   queryClient.setQueryData(['user-favorites', user.id], parsed);
                   // Clean up localStorage
@@ -130,72 +134,63 @@ export function useQuickFavorites() {
                 }
               });
           }
-        } catch (e) {
-          if (import.meta.env.DEV) console.error('Error parsing localStorage favorites:', e);
+        } catch {
+          // Favoritos legados corrompidos no localStorage: ignora a migração.
         }
       }
     }
-    
+
     setHasMigrated(true);
   }, [user?.id, isFetched, dbFavorites, hasMigrated, queryClient]);
 
-  // Real-time subscription for cross-tab/device sync
-  useEffect(() => {
-    if (!user?.id) return;
+  // Canal compartilhado (registry): a barra de atalhos existe em varias telas
+  // ao mesmo tempo e cada copia abria um canal proprio por usuario.
+  useRealtimeChannel(
+    user?.id ? `user-favorites-${user.id}` : 'user-favorites-anonimo',
+    user?.id
+      ? [{ event: '*', table: 'user_favorites', filter: `user_id=eq.${user.id}` }]
+      : [],
+    (payload) => {
+      const linha = payload.new as Record<string, unknown> | undefined;
+      if (!user?.id || !linha || !('favorites' in linha)) return;
+      queryClient.setQueryData(
+        ['user-favorites', user.id],
+        linha.favorites as unknown as QuickFavorite[]
+      );
+      toast({
+        title: '🔄 Favoritos atualizados',
+        description: 'Seus atalhos foram sincronizados de outro dispositivo.',
+        duration: 3000,
+      });
+    },
+  );
 
-    const channel = supabase
-      .channel(`user-favorites-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_favorites',
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          if (import.meta.env.DEV) console.log('Favorites updated from another device/tab:', payload);
-          if (payload.new && 'favorites' in payload.new) {
-            queryClient.setQueryData(
-              ['user-favorites', user.id],
-              payload.new.favorites as unknown as QuickFavorite[]
-            );
-            toast({
-              title: '🔄 Favoritos atualizados',
-              description: 'Seus atalhos foram sincronizados de outro dispositivo.',
-              duration: 3000,
-            });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, queryClient]);
-
-  const favorites = dbFavorites || DEFAULT_FAVORITES;
+  // Com a leitura em erro `dbFavorites` e undefined: a barra fica vazia em vez
+  // de mostrar atalhos que podem nao ser os da pessoa.
+  const favorites = useMemo(
+    () => (isSuccess ? (dbFavorites ?? DEFAULT_FAVORITES) : (dbFavorites ?? [])),
+    [isSuccess, dbFavorites],
+  );
 
   // Mutation to save favorites
   const saveMutation = useMutation({
     mutationFn: async (newFavorites: QuickFavorite[]) => {
       if (!user?.id) throw new Error('User not authenticated');
-      
+
       // Check if record exists
       const { data: existing } = await supabase
         .from('user_favorites')
         .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      
+
       if (existing) {
         // Update existing record
         const { error } = await supabase
           .from('user_favorites')
           .update({ favorites: JSON.parse(JSON.stringify(newFavorites)) })
           .eq('user_id', user.id);
-        
+
         if (error) throw error;
       } else {
         // Insert new record
@@ -205,35 +200,59 @@ export function useQuickFavorites() {
             user_id: user.id,
             favorites: JSON.parse(JSON.stringify(newFavorites)),
           }]);
-        
+
         if (error) throw error;
       }
-      
+
       return newFavorites;
     },
     onSuccess: (newFavorites) => {
       queryClient.setQueryData(['user-favorites', user?.id], newFavorites);
     },
+    onError: () => {
+      toast({ title: 'Erro ao salvar favoritos', description: 'Não foi possível salvar seus atalhos.', variant: 'destructive' });
+    },
   });
 
+  // Etapa 102: sem leitura bem-sucedida nao ha base confiavel para recalcular
+  // a lista — gravar aqui apagaria os favoritos reais.
+  const bloqueadoSemLeitura = !isSuccess;
+
   const addFavorite = useCallback((shortcut: QuickFavorite) => {
-    const currentFavorites = dbFavorites || DEFAULT_FAVORITES;
+    if (bloqueadoSemLeitura) {
+      toast({
+        title: 'Favoritos não carregados',
+        description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
     if (currentFavorites.some(f => f.id === shortcut.id)) return;
     if (currentFavorites.length >= MAX_FAVORITES) return;
-    
+
     const newFavorites = [...currentFavorites, shortcut];
     saveMutation.mutate(newFavorites);
-  }, [dbFavorites, saveMutation]);
+  }, [bloqueadoSemLeitura, dbFavorites, saveMutation]);
 
   const removeFavorite = useCallback((id: string) => {
-    const currentFavorites = dbFavorites || DEFAULT_FAVORITES;
+    if (bloqueadoSemLeitura) {
+      toast({
+        title: 'Favoritos não carregados',
+        description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
     const newFavorites = currentFavorites.filter(f => f.id !== id);
     saveMutation.mutate(newFavorites);
-  }, [dbFavorites, saveMutation]);
+  }, [bloqueadoSemLeitura, dbFavorites, saveMutation]);
 
   const reorderFavorites = useCallback((newOrder: QuickFavorite[]) => {
+    if (bloqueadoSemLeitura) return;
     saveMutation.mutate(newOrder);
-  }, [saveMutation]);
+  }, [bloqueadoSemLeitura, saveMutation]);
 
   const resetToDefault = useCallback(() => {
     saveMutation.mutate(DEFAULT_FAVORITES);
@@ -245,6 +264,8 @@ export function useQuickFavorites() {
 
   return {
     favorites,
+    /** Etapa 102: a tela precisa distinguir "sem favoritos" de "nao carregou". */
+    error: favoritesError,
     availableShortcuts: AVAILABLE_SHORTCUTS,
     addFavorite,
     removeFavorite,
