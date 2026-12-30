@@ -9,16 +9,17 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from "@/components/ui/command";
-import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight } from "lucide-react";
+import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight, Layers, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/features/auth";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands, filterCommandsByRole } from "./CommandPaletteCommands";
+import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands } from "./CommandPaletteCommands";
 import { useCommandEntities } from "./useCommandEntities";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -41,7 +42,7 @@ export function CommandPaletteAdvanced() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { signOut, role } = useAuth();
+  const { signOut } = useAuth();
   const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
@@ -83,26 +84,15 @@ export function CommandPaletteAdvanced() {
     try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
 
-  // Etapa 098: a paleta oferecia todas as telas, inclusive as que a rota barra.
-  // Agora sai da mesma lista de papeis do menu lateral.
-  const allCommands = React.useMemo(
-    () => filterCommandsByRole(
-      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }),
-      role,
-    ),
-    [theme, navigate, signOut, setTheme, confirmIfDirty, role],
-  );
-  const contextualCommands = React.useMemo(
-    () => filterCommandsByRole(buildContextualCommands(location.pathname, setOpen), role),
-    [location.pathname, role],
-  );
+  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
+  const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
   const entityCommands = useCommandEntities(query, setOpen);
 
   const filteredCommands = React.useMemo(() => {
     let commands = [...allCommands, ...contextualCommands];
     if (mode === "actions") commands = commands.filter(c => c.category === "actions" || c.category === "contextual");
     else if (mode === "navigation") commands = commands.filter(c => c.category === "navigation");
-
+    
     const searchResults = searchCommands(commands, query);
     // Add entity commands to the top if they exist
     return [...entityCommands, ...searchResults];
