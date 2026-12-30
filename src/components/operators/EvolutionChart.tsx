@@ -1,13 +1,13 @@
-import { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useMemo, memo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TrendingUp as TrendingUpIcon } from 'lucide-react';
 import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
-  Legend, Line, Area, AreaChart,
-} from 'recharts';
+  Legend, Line, Area, AreaChart, asNumber,
+} from '@/lib/recharts';
 import { format } from 'date-fns';
 
 function calculateLinearRegression(data: { x: number; y: number }[]) {
@@ -30,11 +30,11 @@ interface EvolutionChartProps {
   isLoading: boolean;
 }
 
-export function EvolutionChart({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) {
+export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) => {
   const FORECAST_DAYS = 7;
 
   const { chartData, trendDirection, forecastValue } = useMemo(() => {
-    let baseData = selectedOperatorId === 'all'
+    const baseData = selectedOperatorId === 'all'
       ? overallDailyData
       : evolutionData.find(o => o.operatorId === selectedOperatorId)?.dailyData || [];
 
@@ -96,7 +96,7 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
               <TrendingUpIcon className="h-5 w-5" />
               Evolução da Eficiência
             </CardTitle>
-            <CardDescription className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
               Acompanhamento diário com tendência e previsão de {FORECAST_DAYS} dias
               {hasData && (
                 <Badge variant="outline" className={
@@ -107,7 +107,7 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
                   {trendDirection === 'up' ? '↑ Tendência de alta' : trendDirection === 'down' ? '↓ Tendência de queda' : '→ Estável'}
                 </Badge>
               )}
-            </CardDescription>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             {hasData && (
@@ -148,12 +148,12 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
               <YAxis domain={[0, 100]} className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
               <RechartsTooltip
                 contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                formatter={(value: string | number | (string | number)[], name: string) => {
+                formatter={(value, name) => {
                   if (value === null || value === undefined) return ['-', ''];
-                  if (name === 'efficiency') return [`${value}%`, 'Eficiência'];
-                  if (name === 'trend') return [`${value}%`, 'Tendência'];
-                  if (name === 'forecast') return [`${value}%`, 'Previsão'];
-                  return [value, name];
+                  if (name === 'efficiency') return [`${asNumber(value)}%`, 'Eficiência'];
+                  if (name === 'trend') return [`${asNumber(value)}%`, 'Tendência'];
+                  if (name === 'forecast') return [`${asNumber(value)}%`, 'Previsão'];
+                  return [`${value}`, name];
                 }}
                 labelFormatter={(label, payload) => {
                   const point = payload?.[0]?.payload;
@@ -172,7 +172,32 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
             </AreaChart>
           </ResponsiveContainer>
         )}
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <caption className="sr-only">Evolucao diaria de eficiencia</caption>
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th><th scope="col" className="py-1 text-right">Previsão (%)</th></tr>
+              </thead>
+              <tbody>
+          {(chartData || []).map((d, i) => (
+            <tr key={`tab-${i}`} className="border-t border-white/5">
+              <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+            <td className="py-1 text-right">{d.efficiency ?? '-'}</td>
+            <td className="py-1 text-right">{d.isForecast ? ('forecast' in d ? d.forecast : '-') : '-'}</td>
+            </tr>
+          ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );
-}
+});
+
+EvolutionChart.displayName = 'EvolutionChart';
