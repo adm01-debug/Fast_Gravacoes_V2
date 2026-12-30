@@ -128,7 +128,7 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
           <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
             <PackageX className="h-4 w-4" /> Perdas da OS
           </h4>
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {total} peça(s) em {(losses ?? []).length} registro(s)
           </Badge>
         </div>
@@ -154,10 +154,10 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
               return (
                 <li key={loss.id} className="p-3 rounded-lg border border-border/50 bg-secondary/20 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className={`text-[10px] ${LOSS_BADGE[type] ?? ''}`}>{label}</Badge>
+                    <Badge variant="outline" className={`text-xs ${LOSS_BADGE[type] ?? ''}`}>{label}</Badge>
                     <span className="text-sm font-bold">{loss.quantity} un.</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {format(new Date(loss.created_at), 'dd/MM/yyyy HH:mm')}
                     {loss.shift ? ` | Turno ${loss.shift}` : ''}
                     {` | ${loss.operator_name ?? 'Operador não identificado'}`}

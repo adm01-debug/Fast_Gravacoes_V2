@@ -154,7 +154,7 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                     <CardTitle className="text-sm font-bold">
                       {GOAL_TYPE_LABELS[goal.goal_type]}
                     </CardTitle>
-                    <CardDescription className="text-[10px]">
+                    <CardDescription className="text-xs">
                       Meta: {goal.target_value}{goal.goal_type === 'efficiency' || goal.goal_type === 'loss_rate' ? '%' : ''}
                     </CardDescription>
                   </div>
@@ -167,21 +167,14 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                   )}
                   {canManage && (
                     <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
-                        onClick={() => setGoalToEdit(goal)}
-                      >
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`} onClick={() => setGoalToEdit(goal)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        className="text-destructive hover:text-destructive"
                         aria-label={`Remover meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
                         onClick={() => setGoalToDelete(goal)}
                       >

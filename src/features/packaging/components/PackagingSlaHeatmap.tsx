@@ -59,7 +59,7 @@ export function PackagingSlaHeatmap() {
               <div className="grid" style={{ gridTemplateColumns: '40px repeat(24, minmax(22px, 1fr))' }}>
                 <div />
                 {Array.from({ length: 24 }, (_, h) => (
-                  <div key={h} className="text-[10px] text-muted-foreground text-center py-1">
+                  <div key={h} className="text-xs text-muted-foreground text-center py-1">
                     {h % 2 === 0 ? String(h).padStart(2, '0') : ''}
                   </div>
                 ))}

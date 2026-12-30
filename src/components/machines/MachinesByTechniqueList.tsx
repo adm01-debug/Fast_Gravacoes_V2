@@ -52,14 +52,14 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                 style={{ backgroundColor: technique?.color || '#888' }}
                               />
                               <span>{technique?.name || 'Técnica Desconhecida'}</span>
-                              <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-widest">
+                              <Badge variant="secondary" className="text-xs uppercase font-bold tracking-widest">
                                 {(techMachines as DbMachine[]).length}
                               </Badge>
                             </CardTitle>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="text-[10px] uppercase font-bold tracking-tighter"
+                              className="text-xs uppercase font-bold tracking-tighter"
                               onClick={() => {
                                 const allSelected = (techMachines as DbMachine[]).every((m) => selectedMachines.has(m.id));
                                 onToggleGroup(techMachines as DbMachine[], allSelected);
@@ -95,7 +95,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Ver detalhes da máquina ${machine.code}`}
-                                    className="absolute top-2 right-20 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    className="absolute top-2 right-[5.5rem] h-11 w-11 p-0 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onShowDetails(machine);
@@ -107,7 +107,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Gerar QR Code da máquina ${machine.code}`}
-                                    className="absolute top-2 right-12 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    className="absolute top-2 right-[2.5rem] h-11 w-11 p-0 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onShowQR(machine);

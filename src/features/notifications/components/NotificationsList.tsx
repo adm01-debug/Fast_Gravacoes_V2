@@ -139,7 +139,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                 </div>
                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{notification.message}</p>
                 <div className="flex items-center justify-between mt-2">
-                  <p className="text-[10px] uppercase font-bold tracking-tighter text-muted-foreground/60">
+                  <p className="text-xs uppercase font-bold tracking-tighter text-muted-foreground/60">
                     {formatDistanceToNow(new Date(notification.timestamp), { addSuffix: true, locale: ptBR })}
                   </p>
 
@@ -151,13 +151,13 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                     )}
                     {/* s- (daily_summaries) é registro imutável: sem ações. */}
                     {!notification.isRead && !notification.id.startsWith('s-') && (
-                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => {
+                      <Button variant="ghost" size="icon" className="relative z-10 hover:bg-primary/10 hover:text-primary" onClick={() => {
                         markAsRead(notification.id);
                         // A.10.12: clique acidental tirava o aviso do sino sem volta.
                         toast.success('Aviso marcado como lido', {
                           action: { label: 'Desfazer', onClick: () => markAsUnread(notification.id) },
                         });
-                      }}>
+                      }} aria-label="Confirmar">
                         <Check className="h-3.5 w-3.5" />
                       </Button>
                     )}
@@ -166,14 +166,14 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                         compartilhados: "excluir" não pode marcá-los como
                         resolvidos/inativos para toda a equipe. */}
                     {notification.id.startsWith('push-') && (
-                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
+                      <Button variant="ghost" size="icon" className="relative z-10 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
                         const tipo = String(notification.metadata?.type ?? '');
                         if (ALERTA_DE_ROTINA.test(tipo)) {
                           dismissNotification({ id: notification.id, metadata: notification.metadata ?? null });
                         } else {
                           deleteNotification(notification.id);
                         }
-                      }}>
+                      }} aria-label="Excluir">
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}

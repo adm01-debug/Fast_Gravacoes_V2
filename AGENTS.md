@@ -96,7 +96,7 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
 8. **Deixe aberta e chame o dono**: DDL/migration em produção; CI/workflows, segredos, Dockerfile,
    stack/Swarm, Traefik; deleção de dado, arquitetura ou custo; conflito com PR de outro agente.
 9. Conflito: rebase em `main`; `--force-with-lease` só na sua branch; nunca force-push em `main` nem mexa
-   em branch alheia. PR `BEHIND` → atualize (`strict` ligado na `main`).
+   em branch alheia. PR `BEHIND` → atualize só a que vai mergear agora, nunca em lote (`strict` ligado na `main`).
 10. Merge = produção: confira o deploy e reporte. CI vermelha → leia o resumo da falha antes de patch; do
     seu merge → `fix:` em branch nova.
 11. Fim: link da PR + estado (mergeada / aguardando o dono / CI vermelha e por quê).
@@ -150,6 +150,7 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
 `graph:path`, `graph:explain`; `--profile security|frontend|backend` para escopo menor. Mudou código →
 `graph:build`. Artefatos e venv locais/ignorados; sem hooks nativos sobre o Husky. O snapshot do
 árvore Python (`graph:build`) vive em `graphify-out/`, e o do motor local (`graphify-local.mjs`,
-disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados.
+disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados, exceto
+`graphify-out/GRAPH_REPORT.md` e `graphify-out/manifest.json`, versionados (padrão do ecossistema).
 Limites:
 `docs/agentes/graphify.md`.

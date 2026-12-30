@@ -68,7 +68,7 @@ export function TPMScheduleList({
       <CardContent>
         {schedules.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table>
+            <Table caption="Cronograma de manutencoes TPM">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Manutenção</TableHead>
@@ -148,7 +148,7 @@ export function TPMScheduleList({
                                   Reenviar correção
                                 </Button>
                                 {correcoesPendentes[schedule.id].deadline && (
-                                  <span className="text-[10px] text-muted-foreground">
+                                  <span className="text-xs text-muted-foreground">
                                     prazo {format(new Date(correcoesPendentes[schedule.id].deadline as string), 'dd/MM HH:mm', { locale: ptBR })}
                                   </span>
                                 )}

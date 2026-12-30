@@ -71,7 +71,7 @@ export function RegulagemSection({
                       {technicalSheets.filter(s => s.recommended_machine_id !== machineId).length > 0 && (
                         <>
                           <Separator className="my-2" />
-                          <p className="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground">Outras Máquinas</p>
+                          <p className="px-2 py-1 text-xs font-bold uppercase text-muted-foreground">Outras Máquinas</p>
                           {technicalSheets.filter(s => s.recommended_machine_id !== machineId).map(sheet => (
                             <SelectItem key={sheet.id} value={sheet.id}>{sheet.title} (Outra Máquina)</SelectItem>
                           ))}
@@ -100,7 +100,7 @@ export function RegulagemSection({
                         <div key={idx} className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 flex items-start justify-between gap-3">
                           <div className="flex-1 space-y-1">
                             <p className="text-sm font-semibold text-destructive">{alert.description}</p>
-                            <p className="text-[10px] text-muted-foreground">Range: {alert.expected_range}</p>
+                            <p className="text-xs text-muted-foreground">Range: {alert.expected_range}</p>
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
@@ -124,7 +124,7 @@ export function RegulagemSection({
                               />
                               <Label
                                 htmlFor={`evidence-${idx}`}
-                                className="inline-flex items-center justify-center rounded-md text-[10px] font-medium border border-destructive/20 bg-background hover:bg-destructive/5 h-7 px-2 cursor-pointer gap-1 text-destructive"
+                                className="inline-flex items-center justify-center rounded-md text-xs font-medium border border-destructive/20 bg-background hover:bg-destructive/5 h-7 px-2 cursor-pointer gap-1 text-destructive"
                               >
                                 <Camera className="h-3 w-3" /> Anexar Evidência
                               </Label>

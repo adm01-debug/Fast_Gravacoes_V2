@@ -22,6 +22,7 @@ vi.mock('@/integrations/supabase/client', async () => {
 
 import { EditorBasicInfo, EditorFormData } from './EditorBasicInfo';
 import { supabase } from '@/integrations/supabase/client';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 const from = supabase.from as unknown as ReturnType<typeof vi.fn>;
 
@@ -65,6 +66,7 @@ function renderEditor() {
   });
   return render(
     <QueryClientProvider client={client}>
+      <ConfirmationProvider>
       <EditorBasicInfo
         formData={formVazio}
         setFormData={vi.fn()}
@@ -73,6 +75,7 @@ function renderEditor() {
         materials={[]}
         machines={[]}
       />
+      </ConfirmationProvider>
     </QueryClientProvider>,
   );
 }
