@@ -125,8 +125,44 @@ export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
 // Note: useThrottle hooks are exported from src/hooks/useThrottle.ts
 // Use the canonical import: import { useThrottle, useThrottleCallback } from '@/hooks/useThrottle';
 
-/** Internal: debounces and exposes whether the value is still settling. */
-function useDebounceWithLoading<T>(
+/**
+ * useDebouncedState - State that debounces updates
+ *
+ * @param initialValue - Initial state value
+ * @param delay - Delay in milliseconds
+ * @returns [debouncedValue, setValue, immediateValue]
+ *
+ * @example
+ * const [debouncedSearch, setSearch, immediateSearch] = useDebouncedState('', 300);
+ */
+export function useDebouncedState<T>(
+  initialValue: T,
+  delay: number
+): [T, (value: T) => void, T] {
+  const [value, setValue] = useState<T>(initialValue);
+  const debouncedValue = useDebounce(value, delay);
+
+  return [debouncedValue, setValue, value];
+}
+
+/**
+ * useDebounceWithLoading - Debounce with loading state indicator
+ *
+ * @param value - The value to debounce
+ * @param delay - Delay in milliseconds
+ * @returns Object with debounced value and loading state
+ *
+ * @example
+ * const { debouncedValue, isDebouncing } = useDebounceWithLoading(search, 300);
+ *
+ * return (
+ *   <>
+ *     <input value={search} onChange={(e) => setSearch(e.target.value)} />
+ *     {isDebouncing && <Spinner />}
+ *   </>
+ * );
+ */
+export function useDebounceWithLoading<T>(
   value: T,
   delay: number
 ): { debouncedValue: T; isDebouncing: boolean } {
