@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, CreateGoalInput } from '@/hooks/useOperatorGoals';
-import { useOperators } from '@/hooks/useOperators';
+import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, CreateGoalInput } from '@/features/production';
+import { useOperators } from '@/features/production';
 import { Loader2, Target } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, addMonths } from 'date-fns';
 
@@ -30,7 +30,7 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.operator_id) {
       return;
     }
@@ -134,8 +134,8 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
             <Label>Tipo de Meta</Label>
             <Select
               value={formData.goal_type}
-              onValueChange={(value: GoalType) => setFormData(prev => ({ 
-                ...prev, 
+              onValueChange={(value: GoalType) => setFormData(prev => ({
+                ...prev,
                 goal_type: value,
                 target_value: getDefaultValue(value),
               }))}
