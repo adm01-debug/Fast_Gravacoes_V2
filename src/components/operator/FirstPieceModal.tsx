@@ -18,7 +18,6 @@ import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -88,16 +87,14 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (
-      !(await confirm({
-        title: 'Excluir esta foto?',
-        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
-        confirmLabel: 'Excluir foto',
-        variant: 'destructive',
-      }))
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');

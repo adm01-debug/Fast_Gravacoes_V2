@@ -57,11 +57,13 @@ vi.mock('@/features/analytics/components/executive/ExecutiveChartsRow2', () => (
 
 const renderPage = () =>
   render(
+    <>
       <MemoryRouter>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
           <ExecutiveDashboard />
         </QueryClientProvider>
       </MemoryRouter>
+    </>,
   );
 
 describe('ExecutiveDashboard — meta salva de verdade (etapa 197)', () => {
