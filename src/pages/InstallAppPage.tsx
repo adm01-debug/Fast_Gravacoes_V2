@@ -110,7 +110,7 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
       {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
           o Voltar levava para fora do app em vez da home. */}
@@ -305,7 +305,7 @@ const InstallAppPage = () => {
         </motion.div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

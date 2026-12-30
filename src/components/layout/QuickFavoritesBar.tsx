@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { getPrefetchHandler } from '@/lib/prefetch';
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import {
   DndContext,
   closestCenter,
@@ -65,8 +64,6 @@ interface SortableFavoriteProps {
   alertCount: number;
   index: number;
   isTriggered: boolean;
-  /** A.18.73: vibra/som no pointerdown, antes da troca de rota. */
-  onNavigate: () => void;
 }
 
 const SortableFavorite = memo(function SortableFavorite({
@@ -75,8 +72,7 @@ const SortableFavorite = memo(function SortableFavorite({
   showBadge,
   alertCount,
   index,
-  isTriggered,
-  onNavigate
+  isTriggered
 }: SortableFavoriteProps) {
   const {
     attributes,
@@ -134,7 +130,6 @@ const SortableFavorite = memo(function SortableFavorite({
               aria-label={fav.label}
               onMouseEnter={getPrefetchHandler(fav.href)}
               onFocus={getPrefetchHandler(fav.href)}
-              onPointerDown={onNavigate}
             >
               <Icon className="h-4 w-4" />
               {showBadge && (
@@ -179,7 +174,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
-  const { avancar } = useNavFeedback();
   const [isEditing, setIsEditing] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [triggeredFavId, setTriggeredFavId] = useState<string | null>(null);
@@ -240,8 +234,8 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
 
       oscillator.start(ctx.currentTime);
       oscillator.stop(ctx.currentTime + 0.08);
-    } catch {
-      // Audio indisponivel neste navegador: o atalho segue navegando.
+    } catch (error) {
+      // Silently fail if audio is not available
     }
   }, [soundEnabled]);
 
@@ -392,7 +386,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
               alertCount={alertCount}
               index={index}
               isTriggered={triggeredFavId === fav.id}
-              onNavigate={avancar}
             />
           ))}
         </SortableContext>
