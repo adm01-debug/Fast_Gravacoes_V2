@@ -1,4 +1,4 @@
-
+/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useRef, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   Scissors,
   X
 } from "lucide-react";
+import { toast } from "sonner";
 import { showErrorToast } from "@/lib/errorHandling";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 

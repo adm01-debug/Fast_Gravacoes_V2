@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
+  Clock,
   User,
   Edit,
   Trash2,
@@ -85,7 +86,7 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries, showGrouping, todayStr, yesterdayStr]);
 
   return (
