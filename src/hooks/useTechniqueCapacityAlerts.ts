@@ -1,129 +1,109 @@
-import { useMemo, useEffect, useRef } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useEffect, useRef, useMemo } from 'react';
+import { useSchedulingData } from './useSchedulingData';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/features/auth';
-import { formatDateOnly } from '@/lib/dateUtils';
-import { useBusinessConfig } from '@/features/admin';
-import { operatingWindowMinutes } from '@/lib/businessHours';
+import { useAuth } from '@/contexts/AuthContext';
 
-export interface CapacityMetric {
+interface TechniqueCapacity {
   techniqueId: string;
   techniqueName: string;
-  occupancyPercent: number;
+  totalMachines: number;
   activeJobs: number;
   scheduledJobs: number;
-  totalMachines: number;
+  occupancyPercent: number;
   status: 'normal' | 'warning' | 'critical';
-  /** Percentual de ocupacao a partir do qual a tecnica entra em alerta. */
-  warningLimit: number;
-  /** Percentual de ocupacao a partir do qual a tecnica entra em sobrecarga. */
-  criticalLimit: number;
-}
-
-const LIMITE_ALERTA_PADRAO = 90;
-const FOLGA_SOBRECARGA = 15;
-
-function limitesDeOcupacao(highThreshold: number | null | undefined) {
-  const warningLimit =
-    typeof highThreshold === 'number' && Number.isFinite(highThreshold) && highThreshold > 0
-      ? highThreshold
-      : LIMITE_ALERTA_PADRAO;
-  return { warningLimit, criticalLimit: warningLimit + FOLGA_SOBRECARGA };
 }
 
 /**
- * Hook that monitors technique capacity and alerts when a technique is reaching 
- * or exceeding its daily production capacity.
+ * Monitors technique capacity and alerts when occupancy exceeds thresholds.
+ * Warning at 75%, Critical at 85%.
+ * Checks every 5 minutes.
  */
 export function useTechniqueCapacityAlerts() {
   const { user } = useAuth();
-  const { jobs, techniques, machines } = useSchedulingData();
+  const { jobs, machines, techniques } = useSchedulingData();
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
-  const { getConfig, isLoading: configLoading } = useBusinessConfig();
 
-  // Capacidade diaria = jornada real de `business_config.operating_hours`.
-  // Era 480 minutos cravados no codigo (8h), o que acusava ocupacao errada
-  // sempre que a empresa trabalhava fora desse horario.
-  const dailyCapacityMinutes = useMemo(() => {
-    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    return operatingWindowMinutes(hours);
-  }, [getConfig]);
+  const capacities = useMemo((): TechniqueCapacity[] => {
+    if (!techniques.length || !machines.length) return [];
 
-  const capacities = useMemo(() => {
-    if (!jobs.length || !techniques.length) return [] as CapacityMetric[];
+    const today = new Date().toISOString().split('T')[0];
 
-    const today = formatDateOnly(new Date());
-    
-    return techniques.map(technique => {
-      const techniqueJobs = jobs.filter(j => j.technique_id === technique.id && j.scheduled_date === today);
-      const techniqueMachines = machines.filter(m => m.technique_id === technique.id);
-      
-      const activeJobs = techniqueJobs.filter(j => ['production', 'paused'].includes(j.status)).length;
-      const scheduledJobs = techniqueJobs.filter(j => ['scheduled', 'ready', 'queue'].includes(j.status)).length;
-      
-      const totalLoad = techniqueJobs
-        .filter(j => !['finished', 'cancelled'].includes(j.status))
-        .reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
-      
-      // Capacity depends on number of machines
-      const capacity = dailyCapacityMinutes * (techniqueMachines.length || 1);
-      const utilization = capacity > 0 ? (totalLoad / capacity) * 100 : 0;
+    return techniques.map(tech => {
+      const techMachines = machines.filter(m => m.technique_id === tech.id && m.is_active);
+      const activeJobs = jobs.filter(
+        j => j.technique_id === tech.id &&
+          ['production', 'ready', 'scheduled'].includes(j.status)
+      );
+      const weekJobs = jobs.filter(
+        j => j.technique_id === tech.id &&
+          !['finished', 'cancelled'].includes(j.status)
+      );
 
-      // A.4.20: o limite de alerta e o cadastrado na tecnica (`high_threshold`,
-      // o "Excelente (>%) de aproveitamento" da tela de Tecnicas). Antes eram
-      // 90%/105% cravados e o limite configurado nao tinha efeito nenhum.
-      const { warningLimit, criticalLimit } = limitesDeOcupacao(technique.high_threshold);
+      // Occupancy = active jobs / available machine slots (assume 2 jobs per machine per day)
+      const maxCapacity = techMachines.length * 2;
+      const occupancy = maxCapacity > 0 ? (activeJobs.length / maxCapacity) * 100 : 0;
+
+      let status: 'normal' | 'warning' | 'critical' = 'normal';
+      const warningT = tech.medium_threshold ? (tech.medium_threshold / 600) * 100 : 75;
+      const criticalT = tech.high_threshold ? (tech.high_threshold / 600) * 100 : 85;
+
+      if (occupancy >= criticalT) status = 'critical';
+      else if (occupancy >= warningT) status = 'warning';
 
       return {
-        techniqueId: technique.id,
-        techniqueName: technique.name,
-        occupancyPercent: Math.round(utilization),
-        activeJobs,
-        scheduledJobs,
-        totalMachines: techniqueMachines.length,
-        warningLimit,
-        criticalLimit,
-        status: utilization >= criticalLimit ? 'critical' : utilization >= warningLimit ? 'warning' : 'normal'
-      } as CapacityMetric;
-    });
-  }, [jobs, techniques, machines, dailyCapacityMinutes]);
+        techniqueId: tech.id,
+        techniqueName: tech.name,
+        totalMachines: techMachines.length,
+        activeJobs: activeJobs.length,
+        scheduledJobs: weekJobs.length,
+        occupancyPercent: Math.round(occupancy),
+        status,
+      };
+    }).sort((a, b) => b.occupancyPercent - a.occupancyPercent);
+  }, [techniques, machines, jobs]);
 
   useEffect(() => {
-    if (!user || !capacities.length) return;
+    if (!user) return;
 
-    const today = formatDateOnly(new Date());
+    const checkCapacity = () => {
+      for (const cap of capacities) {
+        if (cap.status === 'normal') continue;
+        const key = `cap-${cap.techniqueId}-${cap.status}`;
+        if (alertedRef.current.has(key)) continue;
+        alertedRef.current.add(key);
 
-    capacities.forEach(cap => {
-      if (cap.status === 'critical') {
-        const key = `capacity-critical-${cap.techniqueId}-${today}`;
-        if (!alertedRef.current.has(key)) {
-          alertedRef.current.add(key);
+        if (cap.status === 'critical') {
           add({
-            title: '⚠️ Capacidade Excedida',
-            message: `Técnica ${cap.techniqueName} está com ${cap.occupancyPercent}% de ocupação para hoje.`,
+            title: '🔴 Capacidade Crítica!',
+            message: `${cap.techniqueName} está com ${cap.occupancyPercent}% de ocupação (${cap.activeJobs} jobs ativos em ${cap.totalMachines} máquinas)`,
             type: 'error',
-            href: '/kanban',
+            href: '/efficiency',
           });
-        }
-      } else if (cap.status === 'warning') {
-        const key = `capacity-warn-${cap.techniqueId}-${today}`;
-        if (!alertedRef.current.has(key)) {
-          alertedRef.current.add(key);
+        } else {
           add({
-            title: '📊 Técnica Próxima ao Limite',
-            message: `Técnica ${cap.techniqueName} atingiu ${cap.occupancyPercent}% da capacidade diária.`,
+            title: '🟡 Capacidade em Atenção',
+            message: `${cap.techniqueName} atingiu ${cap.occupancyPercent}% de ocupação — considere redistribuir`,
             type: 'warning',
-            href: '/kanban',
+            href: '/efficiency',
           });
         }
       }
-    });
+    };
 
-    if (alertedRef.current.size > 100) {
+    checkCapacity();
+    const interval = setInterval(checkCapacity, 5 * 60 * 1000);
+
+    // Reset alerts daily
+    const resetDaily = setInterval(() => {
       alertedRef.current.clear();
-    }
+    }, 24 * 60 * 60 * 1000);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(resetDaily);
+    };
   }, [user, capacities, add]);
 
-  return { capacities, isLoading: configLoading };
+  return { capacities };
 }
