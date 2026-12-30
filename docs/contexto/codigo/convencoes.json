@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (446)",
-   "src/features (177)",
-   "src/pages (57)"
+   "src/components (402)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (142)",
-   "src/hooks (88)",
-   "src/components (14)"
+   "src/features (113)",
+   "src/hooks (53)",
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (75)",
+   "src/lib (41)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (651)",
-   "outro (23)",
-   "tests/ (22)"
+   "co-localizado (*.test) (82)",
+   "tests/ (18)",
+   "outro (14)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
    "(raiz) (10)",
+   "docs (7)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (92%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 23,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (697)"
+  ".tsx (621)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(config): cadencia propria dos hooks obedece a atualizacao automatica (A.17.2) (#1158)",
-   "fix: indicador de voltar na borda e limpeza do react-helmet-async (A.18.124/A.18.61) (#1168)",
-   "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)",
-   "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
-   "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)"
+   "fix(ci): supabase secrets set/unset precisa de --yes em modo não interativo (#163)",
+   "style(manutencao): aplica correcoes locais verificadas (#169)",
+   "chore: porta automações de estado real do Zapp_Web_V2 + redige command do cron secret (#165)",
+   "fix(ci): regras/ usa snapshot real de supabase/ e banco/ publica .gitattributes (#164)",
+   "fix(ci): pinar runner ubuntu-24.04 (ubuntu-latest virou 26.04 e quebra Playwright) (#170)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
