@@ -8,8 +8,7 @@ import {
   ResponsiveContainer,
   Cell,
   PieChart,
-  Pie,
-  asNumber
+  Pie
 } from '@/lib/recharts';
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
@@ -135,7 +134,7 @@ export const OEELossesChart = memo(function OEELossesChart({
               <XAxis type="number" domain={[0, 100]} tickFormatter={v => `${v}%`} stroke="hsl(var(--muted-foreground))" fontSize={10} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 'bold' }} />
               <Tooltip
-                formatter={(value) => [`${Math.abs(asNumber(value)).toFixed(1)}%`]}
+                formatter={(value: number) => [`${Math.abs(value).toFixed(1)}%`]}
                 contentStyle={{
                   backgroundColor: 'rgba(0,0,0,0.8)',
                   backdropFilter: 'blur(10px)',
@@ -162,7 +161,6 @@ export const OEELossesChart = memo(function OEELossesChart({
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
-                <caption className="sr-only">Perdas por etapa</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
                     <th scope="col" className="py-1">Etapa</th>
@@ -244,7 +242,6 @@ export const OEELossesChart = memo(function OEELossesChart({
                       </summary>
                       <div className="overflow-x-auto px-3 pb-3">
                         <table className="w-full text-[10px]">
-                          <caption className="sr-only">Unidades perdidas por categoria</caption>
                           <thead>
                             <tr className="text-left text-muted-foreground uppercase">
                               <th scope="col" className="py-1">Categoria</th>

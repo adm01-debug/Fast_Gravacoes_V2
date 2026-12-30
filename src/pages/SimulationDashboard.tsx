@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -42,8 +41,8 @@ export default function SimulationDashboard() {
       });
       setResults(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
-      setSimulationError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
+      setError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
+      setSimulationError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
 
     } finally {
       setIsLoading(false);
@@ -80,33 +79,31 @@ export default function SimulationDashboard() {
             action={{ label: 'Tentar novamente', onClick: () => { setError(null); setSimulationError(null); } }}
           />
         )}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Simulador de Stress e Webhooks"
-          description="Validação massiva de cenários de Edge Functions e Webhooks"
-          actions={
-            <>
-              <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-lg border border-border/50">
-                <span className="text-sm font-medium">Quantidade:</span>
-                <input
-                  type="number"
-                  value={totalScenarios}
-                  onChange={(e) => setTotalScenarios(parseInt(e.target.value, 10))}
-                  className="w-16 bg-transparent text-sm focus:outline-none"
-                  disabled={isRunning}
-                  aria-label="Quantidade de cenários"
-                />
-              </div>
-              <Button onClick={handleStart} disabled={isRunning} className="gap-2">
-                {isRunning ? <Activity className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-                {isRunning ? 'Simulando...' : 'Iniciar Simulação'}
-              </Button>
-              <Button variant="outline" onClick={() => setResults([])} disabled={isRunning}>
-                <RotateCcw className="h-4 w-4 mr-2" /> Limpar
-              </Button>
-            </>
-          }
-        />
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl text-title font-bold">Simulador de Stress e Webhooks</h1>
+            <p className="text-muted-foreground">Validação massiva de cenários de Edge Functions e Webhooks</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 bg-muted/50 px-3 py-1.5 rounded-lg border border-border/50">
+              <span className="text-sm font-medium">Quantidade:</span>
+              <input 
+                type="number" 
+                value={totalScenarios} 
+                onChange={(e) => setTotalScenarios(parseInt(e.target.value, 10))}
+                className="w-16 bg-transparent text-sm focus:outline-none"
+                disabled={isRunning}
+              />
+            </div>
+            <Button onClick={handleStart} disabled={isRunning} className="gap-2">
+              {isRunning ? <Activity className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {isRunning ? 'Simulando...' : 'Iniciar Simulação'}
+            </Button>
+            <Button variant="outline" onClick={() => setResults([])} disabled={isRunning}>
+              <RotateCcw className="h-4 w-4 mr-2" /> Limpar
+            </Button>
+          </div>
+        </div>
 
         {isRunning && (
           <div className="space-y-2">
@@ -221,7 +218,6 @@ export default function SimulationDashboard() {
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Sucesso e falha por categoria</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Categoria</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Falha</th></tr>
                     </thead>
@@ -272,7 +268,6 @@ export default function SimulationDashboard() {
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Quantidade por grupo</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Grupo</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
                     </thead>
