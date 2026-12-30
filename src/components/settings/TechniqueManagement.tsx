@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,30 +8,17 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useSchedulingData } from '@/features/jobs';
-
-interface TechniqueRow {
-  id: string;
-  name: string;
-  short_name: string;
-  color: string;
-  setup_time: number;
-  low_threshold?: number | null;
-  medium_threshold?: number | null;
-  high_threshold?: number | null;
-}
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 
 export function TechniqueManagement() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingTechnique, setEditingTechnique] = useState<TechniqueRow | null>(null);
-  const { getMachinesByTechnique, getJobsByTechnique, isLoading: isLoadingData } = useSchedulingData();
+  const [editingTechnique, setEditingTechnique] = useState<any>(null);
 
-  const { data: techniques, isLoading: isLoadingTech } = useQuery({
-    queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
+  const { data: techniques, isLoading } = useQuery({
+    queryKey: ['techniques-admin'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('techniques')
@@ -43,10 +29,8 @@ export function TechniqueManagement() {
     }
   });
 
-  const isLoading = isLoadingTech || isLoadingData;
-
   const saveMutation = useMutation({
-    mutationFn: async (technique: TechniqueRow) => {
+    mutationFn: async (technique: any) => {
       const { data, error } = await supabase
         .from('techniques')
         .upsert(technique)
@@ -55,13 +39,13 @@ export function TechniqueManagement() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
+      queryClient.invalidateQueries({ queryKey: ['techniques-admin'] });
       setIsDialogOpen(false);
       setEditingTechnique(null);
       toast.success('Técnica salva com sucesso');
     },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar técnica');
+    onError: (error: any) => {
+      toast.error(`Erro ao salvar técnica: ${error.message}`);
     }
   });
 
@@ -71,27 +55,26 @@ export function TechniqueManagement() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
+      queryClient.invalidateQueries({ queryKey: ['techniques-admin'] });
       toast.success('Técnica excluída');
     },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao excluir técnica');
+    onError: (error: any) => {
+      toast.error(`Erro ao excluir técnica: ${error.message}`);
     }
   });
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const nameValue = formData.get('name') as string;
-    const techniqueData: TechniqueRow = {
-      id: editingTechnique?.id || (nameValue ? nameValue.toLowerCase().replace(/\s+/g, '-') : crypto.randomUUID()),
-      name: String(formData.get('name') ?? ''),
-      short_name: String(formData.get('short_name') ?? ''),
-      color: String(formData.get('color') ?? ''),
-      setup_time: parseInt(formData.get('setup_time') as string, 10),
-      low_threshold: parseInt(formData.get('low_threshold') as string, 10) || 30,
-      medium_threshold: parseInt(formData.get('medium_threshold') as string, 10) || 70,
-      high_threshold: parseInt(formData.get('high_threshold') as string, 10) || 90,
+    const techniqueData = {
+      id: editingTechnique?.id || (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
+      name: formData.get('name'),
+      short_name: formData.get('short_name'),
+      color: formData.get('color'),
+      setup_time: parseInt(formData.get('setup_time') as string),
+      low_threshold: parseInt(formData.get('low_threshold') as string) || 30,
+      medium_threshold: parseInt(formData.get('medium_threshold') as string) || 70,
+      high_threshold: parseInt(formData.get('high_threshold') as string) || 90,
     };
     saveMutation.mutate(techniqueData);
   };
@@ -133,7 +116,7 @@ export function TechniqueManagement() {
                     <Input id="short_name" name="short_name" defaultValue={editingTechnique?.short_name} placeholder="Ex: SERI" required />
                   </div>
                 </div>
-
+                
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="color">Cor Identificadora</Label>
@@ -186,7 +169,6 @@ export function TechniqueManagement() {
             <TableRow>
               <TableHead>Técnica</TableHead>
               <TableHead>Sigla</TableHead>
-              <TableHead>Ativos</TableHead>
               <TableHead>Setup</TableHead>
               <TableHead>Limites OEE</TableHead>
               <TableHead className="text-right">Ações</TableHead>
@@ -203,16 +185,6 @@ export function TechniqueManagement() {
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline" className="font-mono">{tech.short_name}</Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase font-bold">
-                      <Printer className="h-3 w-3" /> {getMachinesByTechnique(tech.id).length} Máquinas
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase font-bold">
-                      <Activity className="h-3 w-3" /> {getJobsByTechnique(tech.id).filter(j => j.status !== 'finished').length} Jobs Ativos
-                    </div>
-                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5 text-muted-foreground font-medium">
@@ -235,13 +207,7 @@ export function TechniqueManagement() {
                       <Edit2 className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="text-destructive" onClick={() => {
-                      const machineCount = getMachinesByTechnique(tech.id).length;
-                      const jobCount = getJobsByTechnique(tech.id).length;
-                      let msg = 'Tem certeza que deseja excluir esta técnica?';
-                      if (machineCount > 0 || jobCount > 0) {
-                        msg = `Atenção: Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências. Continuar?`;
-                      }
-                      if (confirm(msg)) {
+                      if (confirm('Tem certeza que deseja excluir esta técnica? Isso pode afetar jobs e máquinas vinculados.')) {
                         deleteMutation.mutate(tech.id);
                       }
                     }}>
