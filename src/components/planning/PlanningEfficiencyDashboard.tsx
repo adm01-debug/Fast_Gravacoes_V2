@@ -1,3 +1,4 @@
+ 
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { endOfDay } from 'date-fns';
@@ -7,10 +8,9 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  BarChart3, Target, Zap, Clock, TrendingUp,
+  BarChart3, Target, Zap, Clock, 
   ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit, History
-} from 'lucide-react';
+  LayoutGrid, BrainCircuit} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -76,7 +76,7 @@ export function PlanningEfficiencyDashboard() {
                              (balancingSuggestions?.some(s => s.currentLoad > 90));
 
     return { efficiencyScore, deadlineHealth, totalJobs, delayedCount, estimatedOEE, oeeData, hasHighBottleneck };
-  }, [jobs, oeeData]);
+  }, [jobs, oeeData, sequencingSuggestions, balancingSuggestions]);
 
   if (!stats) return null;
 

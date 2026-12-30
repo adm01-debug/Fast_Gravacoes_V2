@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from '../hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,9 +31,12 @@ vi.mock('@/hooks/useDeviceDetection', () => ({
   }),
 }));
 
+let queryClient: QueryClient;
+
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     
     // Default setup for onAuthStateChange
     (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
@@ -53,7 +57,6 @@ describe('AuthContext', () => {
 
     // Default chainable mock for supabase.from()
     const chainable: Record<string, unknown> = {};
-    const chain = () => chainable;
     ['select','insert','update','delete','upsert','eq','neq','gt','lt','gte','lte','in','is','order','limit','single','maybeSingle','range'].forEach(m => {
       chainable[m] = vi.fn(() => Promise.resolve({ data: [], error: null, count: 0 }));
       (chainable[m] as ReturnType<typeof vi.fn>).mockReturnValue(chainable);
@@ -63,7 +66,9 @@ describe('AuthContext', () => {
 
   it('should initialize with loading state', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -88,7 +93,9 @@ describe('AuthContext', () => {
     });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
@@ -106,7 +113,9 @@ describe('AuthContext', () => {
 
   it('should sign out successfully', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <AuthProvider>{children}</AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
     );
 
     const { result } = renderHook(() => useAuth(), { wrapper });
