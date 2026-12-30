@@ -2,14 +2,14 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
 import { useSchedulingData } from "@/features/jobs";
+import { useUpdateJobStatus } from "@/features/jobs";
 import { notifyStatusChange } from "@/features/notifications";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
-import { useWebSocketContext } from "@/contexts/WebSocketContext";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
+import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -17,16 +17,10 @@ import { Badge } from "@/components/ui/badge";
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
-  // Com internet boa mas socket de tempo real caído a tela do kiosk congela sem
-  // avisar: `isOnline` so reflete navigator.onLine. O status do socket vem do
-  // WebSocketProvider (canal heartbeat compartilhado).
-  const { status: realtimeStatus } = useWebSocketContext();
-  // Enquanto o socket negocia a primeira conexão não é falha ainda.
-  const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
+  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
 
-  const [selectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -82,7 +76,6 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
-                    actualStartTime: job.actual_start_time || undefined,
           status: statusMap[job.status],
           priority: priorityMap[job.priority] ?? "normal",
           technique: technique?.name,
@@ -98,12 +91,11 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      const { error: updateError } = await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
-      if (updateError) throw updateError; // Etapa 283: nao avisa "iniciada" se o banco recusou
+      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
       notifyStatusChange(job.client, job.status, "production");
     } catch (error) {
       logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
-      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a produção');
+      toast.error('Não foi possível iniciar a produção');
     }
   };
 
@@ -111,12 +103,11 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      const { error: updateError } = await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
-      if (updateError) throw updateError;
+      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
       notifyStatusChange(job.client, job.status, "paused");
     } catch (error) {
       logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
-      toast.error(error instanceof Error ? error.message : 'Não foi possível pausar a produção');
+      toast.error('Não foi possível pausar a produção');
     }
   };
 
@@ -135,26 +126,6 @@ export default function KioskPage() {
     );
   }
 
-  // Etapa 112: quiosque sem tela de erro mostrava "sem OS" quando a leitura
-  // falhava, e o operador nao sabia se nao havia trabalho ou se o sistema caiu.
-  if (erroLeitura) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <AlertTriangle className="h-12 w-12 text-destructive" />
-        <div>
-          <h1 className="text-xl font-bold">Não foi possível carregar as ordens de serviço</h1>
-          <p className="text-muted-foreground mt-1">
-            O quiosque perdeu a leitura do quadro. Nenhuma produção foi registrada: tente novamente.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
-          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
@@ -169,17 +140,6 @@ export default function KioskPage() {
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
               <Badge variant="destructive" className="gap-2 px-3 py-1.5 shadow-lg border-2 border-white/20 animate-pulse">
                 <CloudOff className="h-4 w-4" /> MODO RESILIÊNCIA ATIVO (OFFLINE)
-              </Badge>
-            </motion.div>
-          )}
-          {realtimeDown && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-              <Badge
-                variant="secondary"
-                className="gap-2 px-3 py-1.5 shadow-lg border-2 border-amber-500/40 text-amber-600 dark:text-amber-400"
-                title="A internet está funcionando, mas a atualização em tempo real caiu. A tela está sendo recarregada a cada 2 minutos."
-              >
-                <AlertTriangle className="h-4 w-4" /> TEMPO REAL INDISPONÍVEL — ATUALIZANDO A CADA 2 MIN
               </Badge>
             </motion.div>
           )}
