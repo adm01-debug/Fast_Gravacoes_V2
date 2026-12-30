@@ -31,7 +31,6 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
-            aria-label="Exportar atrasos em CSV"
             onClick={() => onExport('csv', 'Analise_Atrasos')}
           >
             <FileSpreadsheet className="h-4 w-4" />
@@ -40,7 +39,6 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
-            aria-label="Exportar atrasos em PDF"
             onClick={() => onExport('pdf', 'Analise_Atrasos')}
           >
             <FileText className="h-4 w-4" />
@@ -55,7 +53,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </TabsList>
           <TabsContent value="list" className="mt-4">
             <ScrollArea className="h-[250px]">
-              <Table caption="Analise de atrasos por pedido">
+              <Table>
                 <TableHeader>
                   <TableRow className="border-white/10 hover:bg-transparent">
                     <TableHead className="text-muted-foreground text-xs">{t('common.order', 'Pedido')}</TableHead>
@@ -66,11 +64,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                 <TableBody>
                   {delayedJobs.length > 0 ? (
                     delayedJobs.map((job: Job) => (
-                      <TableRow
-                        key={job.id}
-                        className="border-white/5 hover:bg-white/5 cursor-pointer"
-                        onClick={() => navigate(`/alerts?focus=${job.id}`)}
-                      >
+                      <TableRow key={job.id} className="border-white/5 hover:bg-white/5 cursor-pointer" >
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}
                           <div className="text-[10px] text-muted-foreground">{job.product_name}</div>
@@ -114,8 +108,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                     </motion.div>
                   </div>
                   <div className="mt-2 opacity-0 group-hover/cause:opacity-100 transition-opacity flex items-center gap-2">
-                    <span className="text-[11px] text-muted-foreground uppercase">Ação Recomendada:</span>
-                    <span className="text-[11px] text-primary font-bold uppercase">
+                    <span className="text-[9px] text-muted-foreground uppercase">Ação Recomendada:</span>
+                    <span className="text-[9px] text-primary font-bold uppercase">
                       {cause.label.includes('Máquina') ? 'Manutenção Preventiva' :
                        cause.label.includes('Material') ? 'Revisão de Lote' :
                        'Ajuste de Fluxo'}
