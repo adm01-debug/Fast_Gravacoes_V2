@@ -75,7 +75,7 @@ jobs:
     name: O que precisa rodar
     # O dispatch não deve executar código de uma ref arbitrária com token de escrita.
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       codigo: ${{ steps.g.outputs.codigo }}
@@ -116,7 +116,7 @@ jobs:
     name: Produtor codigo/ (gerar.mjs)
     needs: gate
     if: needs.gate.outputs.codigo == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
@@ -148,7 +148,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.graphify
         continue-on-error: true # grafo é extra: se falhar, o inventário sai sem ele
         env:
-          GRAPHIFY_VERSION: '0.9.48' # mesma versão de graphify.config.json
+          GRAPHIFY_VERSION: '0.9.115' # mesma versão de graphify.config.json
         run: |
           if ! command -v uvx >/dev/null 2>&1; then pip install --quiet --user uv && export PATH="$HOME/.local/bin:$PATH"; fi
           uvx --from "graphifyy[sql]==${GRAPHIFY_VERSION}" graphify update . --force
@@ -173,7 +173,7 @@ jobs:
     name: Produtor supabase/ (snapshot.py)
     needs: gate
     if: needs.gate.outputs.banco == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
@@ -348,7 +348,7 @@ jobs:
     name: Produtor regras/ (generate.py)
     needs: gate
     if: needs.gate.outputs.regras == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
@@ -389,7 +389,7 @@ jobs:
     needs: [gate, codigo, banco, regras]
     # roda mesmo com produtor pulado ou vermelho: publica o que saiu e mantém o resto como estava
     if: ${{ !cancelled() && needs.gate.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write # push na branch gerada contexto
