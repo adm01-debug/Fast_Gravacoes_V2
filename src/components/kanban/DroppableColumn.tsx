@@ -173,7 +173,7 @@ export function DroppableColumn({
         <div className={cn("p-1 rounded-md bg-card border border-border/50 shadow-sm", color)}>
           <Icon className="h-4 w-4" />
         </div>
-        <h2 className="font-semibold text-sm tracking-tight">{label}</h2>
+        <h3 className="font-semibold text-sm tracking-tight">{label}</h3>
         <Badge
           variant={isOverWip ? "destructive" : "secondary"}
           className={cn(
