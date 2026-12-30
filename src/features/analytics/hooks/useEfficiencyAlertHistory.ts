@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
+import { useEffect } from "react";
+import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 const EFFICIENCY_ALERTS_CONTEXT = {
@@ -33,7 +33,7 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
   const limit = options?.limit ?? 100;
   const offset = options?.offset ?? 0;
 
-  const { data: alerts = [], isLoading, refetch, error } = useQuery({
+  const { data: alerts = [], isLoading, refetch } = useQuery({
     queryKey: ['efficiency-alert-history', limit, offset],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -65,9 +65,26 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
   });
 
   // Subscribe to realtime updates
-  useRealtimeChannel('efficiency-alert-history-changes', [{ table: 'efficiency_alert_history' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['efficiency-alert-history'] });
-  });
+  useEffect(() => {
+    const channel = supabase
+      .channel('efficiency-alert-history-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'efficiency_alert_history'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['efficiency-alert-history'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const recordAlert = useMutation({
     mutationFn: async (alert: Omit<EfficiencyAlertHistory, 'id' | 'created_at' | 'detected_at'>) => {
@@ -132,8 +149,6 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
     activeAlerts,
     resolvedAlerts,
     isLoading,
-    // Etapa 167: falha de leitura escondia o historico de alerta atras de uma lista vazia.
-    error,
     recordAlert,
     resolveAlert,
     refetch,
