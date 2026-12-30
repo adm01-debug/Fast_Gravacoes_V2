@@ -64,6 +64,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
+import { montarAnaliseOEE } from '@/features/production/lib/analiseOEE';
 
 /**
  * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
@@ -165,10 +166,10 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
             ) : (
               <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
             )}
-            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} className="h-6 w-6" onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
               <Pencil className="h-3 w-3" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
+            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
               <Trash2 className="h-3 w-3" />
             </Button>
           </div>
@@ -177,6 +178,7 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
     </div>
   );
 }
+
 
 const OEEDashboard = memo(function OEEDashboard() {
   usePageTitle("OEE Dashboard | FAST GRAVAÇÕES", { "description": "Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." });
@@ -399,7 +401,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
+                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 
@@ -521,15 +523,11 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 uppercase text-[10px] font-black">Análise OEE</Badge>
                  <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {!data.hasOEEData
-                  ? "Sem jobs finalizados neste período — configure um intervalo com produção concluída para ver a análise preditiva."
-                  : data.overallOEE >= 85
-                    ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada."
-                    : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
+                {montarAnaliseOEE(data, metaEfetiva.target)}
               </p>
             </div>
 
