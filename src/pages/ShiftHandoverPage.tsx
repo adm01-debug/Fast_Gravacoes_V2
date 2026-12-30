@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import {
   ArrowRightLeft,
   Plus,
@@ -446,7 +445,7 @@ export default function ShiftHandoverPage() {
                         </Badge>
                         <div>
                           <p className="font-medium">
-                            {format(parseDateOnly(handover.shift_date)!, 'dd/MM/yyyy')}
+                            {format(new Date(handover.shift_date), 'dd/MM/yyyy')}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {handover.machine?.name || 'Geral'}

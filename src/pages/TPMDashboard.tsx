@@ -61,7 +61,7 @@ export default function TPMDashboard() {
       return;
     }
 
-    const schedule = schedules.find((s: any) => s.id === scheduleId);
+    const schedule = schedules.find(s => s.id === scheduleId);
     setSelectedSchedule(schedule);
 
     startMaintenance.mutate({
@@ -69,7 +69,7 @@ export default function TPMDashboard() {
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
     }, {
-      onSuccess: (record: any) => {
+      onSuccess: (record) => {
         setCurrentRecordId(record.id);
         setExecutionModalOpen(true);
       }
@@ -97,7 +97,7 @@ export default function TPMDashboard() {
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
+            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
         </div>
@@ -108,7 +108,7 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
+        <title>TPM - Manutenção Preventiva | FAST GRAVAÇÕES</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
@@ -118,16 +118,16 @@ export default function TPMDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter uppercase">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">TPM 5.0 - Holographic Reliability 10/10</span>
               </h1>
               <FavoriteButton
                 path="/tpm"
                 name="TPM"
               />
             </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
+            <p className="text-muted-foreground">
+              Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -284,7 +284,7 @@ export default function TPMDashboard() {
               <div className="lg:col-span-2">
                 <TPMCalendar
                   schedules={schedules}
-                  onSelectSchedule={(schedule: any) => handleStartMaintenance(schedule.id)}
+                  onSelectSchedule={(schedule) => handleStartMaintenance(schedule.id)}
                 />
               </div>
               <div className="space-y-6">

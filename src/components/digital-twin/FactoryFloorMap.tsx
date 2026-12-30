@@ -36,7 +36,7 @@ export function FactoryFloorMap() {
 
     const interval = setInterval(() => {
       const newData: Record<string, any> = {};
-      machines.forEach((m: any) => {
+      machines.forEach(m => {
         const hasJob = !!activeJobs[m.id];
         newData[m.id] = {
           load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
@@ -107,7 +107,7 @@ export function FactoryFloorMap() {
 
         {/* Machines Placement */}
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
-          {machines.map((machine: any) => {
+          {machines.map((machine) => {
             const status = liveData[machine.id] || { load: 0, temp: 0, efficiency: 0, isWorking: false };
             const isWorking = status.isWorking;
 

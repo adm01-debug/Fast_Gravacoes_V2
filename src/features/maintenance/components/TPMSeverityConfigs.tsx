@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,12 +44,8 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
 
   const upsertConfig = useMutation({
     mutationFn: async (config: Partial<SeverityConfig>) => {
-      const payload: Database['public']['Tables']['tpm_severity_configs']['Insert'] = {
-        id: config.id,
-        severity: config.severity || 'upcoming',
-        days_threshold: config.days_threshold,
-        message_override: config.message_override,
-        is_enabled: config.is_enabled,
+      const payload: any = {
+        ...config,
         machine_id: machineId || null
       };
 
@@ -106,7 +101,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                   type="number"
                   className="h-9"
                   defaultValue={config.days_threshold}
-                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value, 10) || 0 })}
+                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value) || 0 })}
                 />
               </div>
               <div className="space-y-2">
@@ -118,7 +113,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                     className="h-9"
                     placeholder="60"
                     defaultValue={config.throttle_minutes || 60}
-                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value, 10) || 60 })}
+                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value) || 60 })}
                   />
                 </div>
               </div>
@@ -137,7 +132,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
         ))}
 
         <div className="flex items-center gap-2 p-4 border border-dashed rounded-lg bg-muted/20">
-          <Select value={newSeverity} onValueChange={(v: 'upcoming' | 'due' | 'overdue' | 'critical') => setNewSeverity(v)}>
+          <Select value={newSeverity} onValueChange={(v) => setNewSeverity(v as any)}>
             <SelectTrigger className="w-full h-9">
               <SelectValue />
             </SelectTrigger>
