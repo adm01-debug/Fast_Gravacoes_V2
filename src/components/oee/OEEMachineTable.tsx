@@ -34,10 +34,7 @@ interface OEEMachineTableProps {
 type SortField = 'oee' | 'availability' | 'performance' | 'quality' | 'machineName';
 type SortDirection = 'asc' | 'desc';
 
-import { memo } from 'react';
-
-export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMachineTableProps) {
-
+export function OEEMachineTable({ machines }: OEEMachineTableProps) {
   const [search, setSearch] = useState('');
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
   const [sortField, setSortField] = useState<SortField>('oee');
@@ -303,4 +300,4 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </Dialog>
     </Card>
   );
-});
+}
