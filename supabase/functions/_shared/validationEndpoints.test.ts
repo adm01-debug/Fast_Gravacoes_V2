@@ -93,6 +93,26 @@ Deno.test("auto-promote-jobs: campo a mais e recusado, nao ignorado", () => {
   assertEquals(codigos(autoPromoteJobsSchema, { technique_id: "laser" })["technique_id"], "unrecognized_key");
 });
 
+Deno.test("auto-promote-jobs: aceita o carimbo que o cron poe no corpo", () => {
+  // AT.50: `app_private.enfileirar_cron` manda
+  // `{"_cron_funcao":"auto-promote-jobs"}` no corpo. Antes deste campo o
+  // `.strict()` devolvia `unrecognized_key` e a rotina de fallback tomava 400 a
+  // cada 5 min, parando o rebalanceamento da fila sem ninguem ver.
+  const r = autoPromoteJobsSchema.safeParse({ _cron_funcao: "auto-promote-jobs" });
+  assertEquals(r.success, true);
+  assertEquals(r.success && r.data.techniqueId, undefined);
+
+  // O carimbo convive com o filtro por tecnica.
+  const comTecnica = autoPromoteJobsSchema.safeParse({
+    _cron_funcao: "auto-promote-jobs",
+    techniqueId: "laser-co2",
+  });
+  assertEquals(comTecnica.success && comTecnica.data.techniqueId, "laser-co2");
+
+  // E o `.strict()` continua recusando chave de verdade desconhecida.
+  assertEquals(codigos(autoPromoteJobsSchema, { _cron_func: "x" })["_cron_func"], "unrecognized_key");
+});
+
 Deno.test("auto-promote-jobs: corpo que nao e objeto aponta a raiz", () => {
   assertEquals(codigos(autoPromoteJobsSchema, [1, 2]).body, "invalid_type");
   assertEquals(codigos(autoPromoteJobsSchema, "texto").body, "invalid_type");
@@ -196,6 +216,9 @@ Deno.test("excel-export: columns so aceita identificador simples", () => {
 
 // ── resposta pelo parseOrError: mensagem da v1 preservada ──────────────────
 
+// A v1 agora so sai para quem a pede (`x-contract-version: 1`); sem cabecalho
+// o padrao e a v2. Estes casos travam que a mensagem antiga continua intacta
+// para quem ainda depende dela.
 Deno.test("parseOrError preserva a mensagem que cada endpoint ja devolvia na v1", async () => {
   const casos: Array<[string, unknown, string]> = [
     ["Tabela não permitida para exportação", excelExportSchema, '{"table":"profiles"}'],
@@ -207,7 +230,7 @@ Deno.test("parseOrError preserva a mensagem que cada endpoint ja devolvia na v1"
   ];
   for (const [mensagem, schema, corpo] of casos) {
     // deno-lint-ignore no-explicit-any
-    const parsed = await parseOrError(schema as any, pedido(corpo), {
+    const parsed = await parseOrError(schema as any, pedido(corpo, "1"), {
       corsHeaders: CORS,
       requestId: "req-v1",
       mensagemLegada: mensagem,
@@ -242,8 +265,10 @@ Deno.test("parseOrError: JSON malformado nao vira mais corpo vazio", async () =>
     corsHeaders: CORS,
   });
   assertEquals(parsed.data, null);
+  // Corpo que nem e JSON continua 400 (nao e falha de campo), agora no
+  // envelope da v2, que e o padrao.
   assertEquals(parsed.response?.status, 400);
-  assertEquals((await parsed.response!.json()).error, "Invalid JSON payload");
+  assertEquals((await parsed.response!.json()).error.code, "INVALID_JSON");
 });
 
 Deno.test("parseOrError: corpo vazio continua valendo como objeto vazio", async () => {
@@ -374,7 +399,7 @@ Deno.test("security-alert: v1 devolve a mesma mensagem de antes, por campo", () 
 });
 
 Deno.test("security-alert: JSON ilegivel continua 'Invalid request body' na v1", async () => {
-  const r = await parseOrError(securityAlertSchema, pedido("{nao e json"), {
+  const r = await parseOrError(securityAlertSchema, pedido("{nao e json", "1"), {
     corsHeaders: CORS,
     mensagemLegada: mensagemLegadaSecurityAlert,
     mensagemJsonInvalida: "Invalid request body",
@@ -382,12 +407,20 @@ Deno.test("security-alert: JSON ilegivel continua 'Invalid request body' na v1",
   assertEquals(r.response?.status, 400);
   const corpo = await r.response!.json();
   assertEquals(corpo.error, "Invalid request body");
+
+  // Na v2 (o padrao) o mesmo corpo ilegivel sai no envelope novo, ainda em 400.
+  const v2 = await parseOrError(securityAlertSchema, pedido("{nao e json"), {
+    corsHeaders: CORS,
+    mensagemJsonInvalida: "Invalid request body",
+  });
+  assertEquals(v2.response?.status, 400);
+  assertEquals((await v2.response!.json()).error.message, "Invalid request body");
 });
 
 Deno.test("security-alert: v1 em contrato invalido mantem status 400 e a mensagem do campo", async () => {
   const r = await parseOrError(
     securityAlertSchema,
-    pedido(JSON.stringify({ event_type: "nao_existe", severity: "info" })),
+    pedido(JSON.stringify({ event_type: "nao_existe", severity: "info" }), "1"),
     { corsHeaders: CORS, mensagemLegada: mensagemLegadaSecurityAlert },
   );
   assertEquals(r.response?.status, 400);
@@ -497,13 +530,25 @@ Deno.test("send-email-report: v1 devolve a mesma mensagem de antes, por campo", 
   assertEquals(m("body", "invalid_type"), "Invalid request body");
 });
 
-Deno.test("send-email-report: objeto ja lido entra no parseOrError e sai 400 com a mensagem antiga", async () => {
-  const r = await parseOrError(sendEmailReportSchema, { ...RELATORIO_OK, report_type: "anual" }, {
+Deno.test("send-email-report: objeto ja lido entra no parseOrError e sai no formato unico", async () => {
+  // Aqui o corpo ja foi lido pelo handler, entao nao ha cabecalho para ler: a
+  // versao vem de `contractVersion` no contexto. Sem ela, o padrao (v2).
+  const v2 = await parseOrError(sendEmailReportSchema, { ...RELATORIO_OK, report_type: "anual" }, {
     corsHeaders: CORS,
     mensagemLegada: mensagemLegadaSendEmailReport,
   });
-  assertEquals(r.response?.status, 400);
-  assertEquals((await r.response!.json()).error, "Invalid report_type");
+  assertEquals(v2.response?.status, 422);
+  const corpoV2 = await v2.response!.json();
+  assertEquals(corpoV2.error.code, "VALIDATION_FAILED");
+  assertEquals(corpoV2.error.fields[0].field, "report_type");
+
+  const v1 = await parseOrError(sendEmailReportSchema, { ...RELATORIO_OK, report_type: "anual" }, {
+    corsHeaders: CORS,
+    contractVersion: 1,
+    mensagemLegada: mensagemLegadaSendEmailReport,
+  });
+  assertEquals(v1.response?.status, 400);
+  assertEquals((await v1.response!.json()).error, "Invalid report_type");
 });
 
 // ── tpm-notifications ─────────────────────────────────────────────────────
@@ -532,13 +577,20 @@ Deno.test("tpm-notifications: destinatario de teste precisa ser e-mail", () => {
 });
 
 Deno.test("tpm-notifications: JSON ilegivel vira 400, nao mais um {} silencioso", async () => {
-  const r = await parseOrError(tpmNotificationsSchema, pedido("{"), {
+  const r = await parseOrError(tpmNotificationsSchema, pedido("{", "1"), {
     corsHeaders: CORS,
     mensagemLegada: "Corpo JSON invalido.",
     mensagemJsonInvalida: "Corpo JSON invalido.",
   });
   assertEquals(r.response?.status, 400);
   assertEquals((await r.response!.json()).error, "Corpo JSON invalido.");
+
+  const v2 = await parseOrError(tpmNotificationsSchema, pedido("{"), {
+    corsHeaders: CORS,
+    mensagemJsonInvalida: "Corpo JSON invalido.",
+  });
+  assertEquals(v2.response?.status, 400);
+  assertEquals((await v2.response!.json()).error.code, "INVALID_JSON");
 });
 
 // ── tpm-notification-test ─────────────────────────────────────────────────

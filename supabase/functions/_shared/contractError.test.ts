@@ -156,9 +156,11 @@ Deno.test("todo campo leva mensagem nao vazia", () => {
 
 // ── resolucao da versao de contrato ───────────────────────────────────────
 
-Deno.test("sem cabecalho a versao e 1 e nao conta como pedida", () => {
+Deno.test("sem cabecalho a versao e a padrao (2) e nao conta como pedida", () => {
   const r = resolverVersaoDeContrato(pedido());
-  assertEquals(r.versao, 1);
+  assertEquals(r.versao, 2);
+  // `pedida: false` e o que deixa um endpoint escolher outro padrao proprio —
+  // e o que o `erp-api` faz para nao mexer no que o ERP do cliente ja le.
   assertEquals("pedida" in r ? r.pedida : true, false);
 });
 
@@ -169,8 +171,8 @@ Deno.test("cabecalho e query escolhem a versao, com ou sem 'v'", () => {
   assertEquals(resolverVersaoDeContrato(pedido({ query: "?contract_version=2" })).versao, 2);
   // Cabecalho vence a query.
   assertEquals(resolverVersaoDeContrato(pedido({ versao: "1", query: "?contract_version=2" })).versao, 1);
-  // Vazio = ausente.
-  assertEquals(resolverVersaoDeContrato(pedido({ versao: "  " })).versao, 1);
+  // Vazio = ausente, ou seja, cai no padrao.
+  assertEquals(resolverVersaoDeContrato(pedido({ versao: "  " })).versao, 2);
 });
 
 Deno.test("versao inexistente e recusada em vez de cair no padrao", () => {
@@ -232,11 +234,18 @@ Deno.test("v1 segue 400 com o shape legado e marcada como obsoleta", async () =>
   assertEquals("ok" in body, false);
 });
 
-Deno.test("sem versao explicita a resposta e a v1", async () => {
+Deno.test("sem versao explicita a resposta e a v2: 422 no formato unico", async () => {
   const res = respostaDeContratoInvalido({ campos: camposDe({}), ctx: { corsHeaders: CORS } });
-  assertEquals(res.status, 400);
+  assertEquals(res.status, 422);
   const body = await res.json();
-  assertEquals(typeof body.error, "string");
+  assertEquals(body.ok, false);
+  assertEquals(body.error.code, "VALIDATION_FAILED");
+  assertEquals(body.meta.contractVersion, 2);
+  // A v1 so sai para quem pedir, e sai marcada como a caminho da saida.
+  const v1 = respostaDeContratoInvalido({ campos: camposDe({}), ctx: { corsHeaders: CORS, contractVersion: 1 } });
+  assertEquals(v1.status, 400);
+  assertEquals(v1.headers.get("Deprecation"), "true");
+  assertEquals(typeof (await v1.json()).error, "string");
 });
 
 Deno.test("v1 sem detailsLegado cai nos mesmos campos da v2", async () => {
