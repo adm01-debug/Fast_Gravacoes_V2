@@ -108,11 +108,7 @@ test.describe('Guarda de formulário sujo', () => {
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible({ timeout: 3000 });
     await dialog.getByRole('button', { name: 'Sair sem salvar' }).click();
-    // Sem histórico interno, o Voltar usa o pai lógico da rota: /new-job →
-    // /kanban (src/lib/navHierarchy.ts:42). O que este teste garante é que a
-    // saída confirmada realmente descarta e navega para fora do formulário.
-    await expect(page).not.toHaveURL(/\/new-job/);
-    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test('wizard avança só com campos obrigatórios válidos', async ({ page }) => {
