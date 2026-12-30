@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useVirtualRows } from "@/hooks/useVirtualRows";
+import { TableScroll } from "@/components/ui/table-scroll";
+import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -24,6 +26,9 @@ import {
   Settings as SettingsIcon,
   RefreshCw as RefreshCwIcon,
 } from "lucide-react";
+// A.19.38: importar direto de `recharts` faz o ESM da lib se dividir entre
+// chunks de rota e quebra o build de producao (TDZ). O wrapper fixa um
+// boundary CommonJS unico.
 import {
   ResponsiveContainer,
   LineChart,
@@ -33,7 +38,7 @@ import {
   Tooltip,
   Legend,
   CartesianGrid,
-} from "recharts";
+} from "@/lib/recharts";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {
@@ -45,6 +50,7 @@ import {
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
 import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { BackupFreshnessCard } from "@/features/admin/components/monitoring/BackupFreshnessCard";
 import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
 import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
 import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
@@ -84,6 +90,19 @@ export default function SystemMonitoringPage() {
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [refreshKey, setRefreshKey] = useState(0);
   const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
+
+  // Etapa 154 (A.19.41): cada aba lista centenas de eventos da janela; so as
+  // linhas visiveis viram DOM.
+  const rlsVirtual = useVirtualRows(data?.rlsViolations ?? [], 45);
+  const apiVirtual = useVirtualRows(data?.apiErrors ?? [], 45);
+  const slowVirtual = useVirtualRows(data?.slowQueries ?? [], 45);
+  const failedVirtual = useVirtualRows(data?.failedLogins ?? [], 45);
+  // Extraido antes do JSX: o lint so entende que a leitura do ref vem de um
+  // componente quando a propriedade e acessada fora da arvore.
+  const { scrollRef: rlsScrollRef, bodyStyle: rlsBodyStyle, rowStyle: rlsRowStyle, rows: rlsRows } = rlsVirtual;
+  const { scrollRef: apiScrollRef, bodyStyle: apiBodyStyle, rowStyle: apiRowStyle, rows: apiRows } = apiVirtual;
+  const { scrollRef: slowScrollRef, bodyStyle: slowBodyStyle, rowStyle: slowRowStyle, rows: slowRows } = slowVirtual;
+  const { scrollRef: failedScrollRef, bodyStyle: failedBodyStyle, rowStyle: failedRowStyle, rows: failedRows } = failedVirtual;
 
   useEffect(() => {
     const t = loadThresholds();
@@ -180,8 +199,9 @@ export default function SystemMonitoringPage() {
                   ] as const
                 ).map(([key, label]) => (
                   <div key={key} className="space-y-1">
-                    <Label className="text-xs">{label}</Label>
+                    <Label htmlFor={`limiar-${key}`} className="text-xs">{label}</Label>
                     <Input
+                      id={`limiar-${key}`}
                       type="number"
                       min={0}
                       value={draft[key]}
@@ -248,6 +268,7 @@ export default function SystemMonitoringPage() {
         <SystemMetricsCard refreshKey={refreshKey} />
 
         <CronHealthCard />
+        <BackupFreshnessCard />
 
         <EdgeHealthCard />
 
@@ -286,8 +307,41 @@ export default function SystemMonitoringPage() {
                 </LineChart>
               </ResponsiveContainer>
             )}
+            {data && data.timeline.length > 0 && (
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="max-h-56 overflow-auto px-3 pb-3">
+                  <TableScroll>
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Hora</th>
+                        <th scope="col" className="py-1 text-right">Erros API</th>
+                        <th scope="col" className="py-1 text-right">Queries lentas</th>
+                        <th scope="col" className="py-1 text-right">Falhas RLS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.timeline.map((d, i) => (
+                        <tr key={`tab-${d.hour}-${i}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{d.hour}</th>
+                          <td className="py-1 text-right">{d.errors}</td>
+                          <td className="py-1 text-right">{d.slow}</td>
+                          <td className="py-1 text-right">{d.rls}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  </TableScroll>
+                </div>
+              </details>
+            )}
           </CardContent>
         </Card>
+
+        <FeatureFlagsPanel />
 
         <Tabs defaultValue="rls">
           <TabsList>
@@ -300,7 +354,8 @@ export default function SystemMonitoringPage() {
           <TabsContent value="rls">
             <Card>
               <CardContent className="p-0">
-                <ScrollArea className="h-96">
+                <div ref={rlsScrollRef} className="h-96 overflow-auto">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -309,9 +364,9 @@ export default function SystemMonitoringPage() {
                         <th className="p-3">Usuário</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {(data?.rlsViolations ?? []).map((r) => (
-                        <tr key={r.id} className="border-b hover:bg-muted/40">
+                    <tbody style={rlsBodyStyle}>
+                      {rlsRows.map(({ item: r, key: _key, ...row }) => (
+                        <tr key={r.id} style={rlsRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
                           </td>
@@ -330,7 +385,8 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
-                </ScrollArea>
+                  </TableScroll>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -338,7 +394,8 @@ export default function SystemMonitoringPage() {
           <TabsContent value="errors">
             <Card>
               <CardContent className="p-0">
-                <ScrollArea className="h-96">
+                <div ref={apiScrollRef} className="h-96 overflow-auto">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -347,9 +404,9 @@ export default function SystemMonitoringPage() {
                         <th className="p-3">Mensagem</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {(data?.apiErrors ?? []).map((r) => (
-                        <tr key={r.id} className="border-b hover:bg-muted/40">
+                    <tbody style={apiBodyStyle}>
+                      {apiRows.map(({ item: r, key: _key, ...row }) => (
+                        <tr key={r.id} style={apiRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
                           </td>
@@ -368,7 +425,8 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
-                </ScrollArea>
+                  </TableScroll>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -376,7 +434,8 @@ export default function SystemMonitoringPage() {
           <TabsContent value="slow">
             <Card>
               <CardContent className="p-0">
-                <ScrollArea className="h-96">
+                <div ref={slowScrollRef} className="h-96 overflow-auto">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -386,9 +445,9 @@ export default function SystemMonitoringPage() {
                         <th className="p-3 text-right">Duração</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {(data?.slowQueries ?? []).map((r) => (
-                        <tr key={r.id} className="border-b hover:bg-muted/40">
+                    <tbody style={slowBodyStyle}>
+                      {slowRows.map(({ item: r, key: _key, ...row }) => (
+                        <tr key={r.id} style={slowRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
                           </td>
@@ -406,7 +465,8 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
-                </ScrollArea>
+                  </TableScroll>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -414,7 +474,8 @@ export default function SystemMonitoringPage() {
           <TabsContent value="logins">
             <Card>
               <CardContent className="p-0">
-                <ScrollArea className="h-96">
+                <div ref={failedScrollRef} className="h-96 overflow-auto">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -424,9 +485,9 @@ export default function SystemMonitoringPage() {
                         <th className="p-3">Motivo</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {(data?.failedLogins ?? []).map((r) => (
-                        <tr key={r.id} className="border-b hover:bg-muted/40">
+                    <tbody style={failedBodyStyle}>
+                      {failedRows.map(({ item: r, key: _key, ...row }) => (
+                        <tr key={r.id} style={failedRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
                           </td>
@@ -444,7 +505,8 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
-                </ScrollArea>
+                  </TableScroll>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

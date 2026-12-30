@@ -54,6 +54,11 @@ export const LanguageSwitcher = forwardRef<HTMLDivElement, React.HTMLAttributes<
             </DropdownMenuItem>
           );
         })}
+        {/* A.18b.86: ADR 0004 define pt-BR como oficial; es/en ainda nao cobrem
+            todas as telas, entao o seletor avisa em vez de prometer paridade. */}
+        <p className="px-3 pt-2 mt-1 border-t border-border/50 text-[10px] leading-snug text-muted-foreground">
+          {t('common.languageCoverageNote', 'Portugues (Brasil) e o idioma oficial. Ingles e espanhol tem cobertura parcial.')}
+        </p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
