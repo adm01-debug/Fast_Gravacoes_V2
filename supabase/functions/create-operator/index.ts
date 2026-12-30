@@ -1,76 +1,94 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
-
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
+import { checkRateLimit } from '../_shared/rateLimit.ts'
+import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
+import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) })
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: 'create-operator', requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    
-    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+
+    const supabaseAdmin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
       },
     })
 
-    // Verify the requesting user is a coordinator
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-
-    const supabaseClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } },
+    // Etapa 6 (plano-mestre): middleware comum — valida o JWT do chamador,
+    // carrega papéis ativos e o AAL da sessão em um único lugar.
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
+      requestId,
+      corsHeaders: cors,
     })
+    if (!auth.ok) {
+      log.warn('auth.rejected')
+      return auth.response
+    }
 
-    const { data: { user: requestingUser } } = await supabaseClient.auth.getUser()
-    if (!requestingUser) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
+    // Etapa 7 (plano-mestre): criação de operadores é operação administrativa —
+    // exige papel elevado (coordinator/admin) E sessão AAL2 (MFA verificado).
+    // Sessões AAL1 recebem 403 MFA_REQUIRED.
+    const guard = requireElevatedAal2(
+      auth.ctx,
+      { requestId, corsHeaders: cors },
+      ['coordinator', 'admin'],
+    )
+    if (guard) {
+      log.warn('guard.rejected', { roles: auth.ctx.roles, aal: auth.ctx.aal })
+      return guard
+    }
+
+    // Rate limit: 10 operator-creations per hour per requesting user.
+    const rateLimited = await checkRateLimit(supabaseAdmin, {
+      endpoint: 'create-operator',
+      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+      max: 10,
+      windowSeconds: 3600,
+      corsHeaders: cors,
+      requestId,
+    })
+    if (rateLimited) {
+      log.warn('rate_limited', { userId: auth.ctx.userId })
+      return rateLimited
+    }
+
+    const rawBody = await req.json().catch(() => null)
+    if (!rawBody || typeof rawBody !== 'object') {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
+        status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
-
-    // Check if requesting user is coordinator
-    const { data: roleData } = await supabaseAdmin
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', requestingUser.id)
-      .single()
-
-    if (roleData?.role !== 'coordinator') {
-      return new Response(JSON.stringify({ error: 'Apenas coordenadores podem criar operadores' }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-
-    const { email, password, full_name, phone } = await req.json()
+    const { email, password, full_name, phone } = rawBody
 
     if (!email || !password || !full_name) {
       return new Response(JSON.stringify({ error: 'Email, senha e nome são obrigatórios' }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      })
+    }
+
+    // Basic email format check
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return new Response(JSON.stringify({ error: 'Formato de email inválido' }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      })
+    }
+
+    // Minimum password length
+    if (password.length < 8) {
+      return new Response(JSON.stringify({ error: 'A senha deve ter no mínimo 8 caracteres' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
@@ -85,8 +103,8 @@ Deno.serve(async (req) => {
     })
 
     if (createError) {
-      console.error('Error creating user:', createError)
-      return new Response(JSON.stringify({ error: createError.message }), {
+      console.error('Error creating user:', createError.message)
+      return new Response(JSON.stringify({ error: 'Erro ao criar usuário' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
