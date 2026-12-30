@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,9 +30,8 @@ import {
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
@@ -85,32 +84,8 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
 
-  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
-
-  // A.18.43: passagem de turno preenchida pela metade era descartada ao sair.
-  const checklistPadrao =
-    checklistItems.length === DEFAULT_CHECKLIST.length &&
-    checklistItems.every((item, i) => item === DEFAULT_CHECKLIST[i]);
-  const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
-  const descartar = useCallback(() => {
-    form.reset({
-      shift_type: getCurrentShiftType(),
-      machine_id: '',
-      general_notes: '',
-      link_para_adicionar: '',
-    });
-    setChecklistItems(DEFAULT_CHECKLIST);
-    setContextLinks([]);
-    clearDraft();
-    try {
-      localStorage.removeItem(DRAFT_LOCAL_KEY);
-    } catch {
-      /* storage indisponivel */
-    }
-  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
-  useDirtyForm(open && sujo, descartar);
-
   // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
   const [localDraft] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
@@ -138,12 +113,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
 
   useEffect(() => {
-    // A.18.123: o aviso de rascunho restaurado oferece "Descartar".
-    if (draft) {
-      toast.info('Rascunho restaurado — continue de onde parou.', {
-        action: { label: 'Descartar', onClick: descartar },
-      });
-    }
+    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -381,9 +351,9 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleRemoveItem(index)}
-                     aria-label="Excluir">
+                    >
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
@@ -409,7 +379,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>

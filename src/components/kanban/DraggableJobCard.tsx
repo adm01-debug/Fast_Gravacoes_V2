@@ -90,16 +90,17 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   // Compact view
   if (viewMode === 'compact') {
     return (
-      // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div
         ref={setNodeRef}
+        role="button"
+        tabIndex={0}
         // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
         data-focus-id={job.id}
+        aria-label={rotuloFaladoDoJob(job)}
         className={cn(
-          "relative flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
+          "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
-          "group touch-none text-xs",
+          "group touch-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           isDragging && "opacity-50 shadow-xl scale-105 z-50 ring-2 ring-primary",
           isSelected && "ring-2 ring-primary bg-primary/5"
         )}
@@ -108,18 +109,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           borderLeftColor: technique?.color || 'transparent',
         }}
         onClick={onClick}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && onClick) {
+            e.preventDefault();
+            onClick();
+          }
+        }}
       >
-        <button
-          type="button"
-          aria-label={rotuloFaladoDoJob(job)}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick?.();
-          }}
-          className="sr-only focus:not-sr-only focus:absolute focus:left-1 focus:top-1 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-0.5 focus:text-xs focus:text-primary-foreground"
-        >
-          Abrir detalhes
-        </button>
         <div
           {...attributes}
           {...listeners}
@@ -135,10 +131,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         {onSelect && (
           <input
             type="checkbox"
-            aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
             checked={isSelected}
             onChange={() => onSelect(job.id)}
-            onKeyDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             className="h-3 w-3 rounded border-border accent-primary"
           />
@@ -174,11 +168,12 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
 
   // Expanded view
   return (
-    // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       ref={setNodeRef}
+      role="button"
+      tabIndex={0}
       data-focus-id={job.id}
+      aria-label={rotuloFaladoDoJob(job)}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,
@@ -194,20 +189,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         isSelected && "ring-2 ring-primary bg-primary/10"
       )}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && onClick) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
     >
-      {/* Abrir detalhes: único alvo focável do card — os controles internos
-          (checkbox, alça de arraste) não podem viver dentro de um role="button". */}
-      <button
-        type="button"
-        aria-label={rotuloFaladoDoJob(job)}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick?.();
-        }}
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-1 focus:text-xs focus:text-primary-foreground"
-      >
-        Abrir detalhes
-      </button>
       {/* Background Glow Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
@@ -219,10 +207,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {onSelect && (
             <input
               type="checkbox"
-              aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
               checked={isSelected}
               onChange={() => onSelect(job.id)}
-              onKeyDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               className="h-3.5 w-3.5 rounded border-border accent-primary"
             />
@@ -332,29 +318,55 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       {onQuickAction && (
         <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
           {job.status === 'scheduled' && (
-            <Button size="icon" variant="ghost" title="Iniciar produção" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}>
+            <Button
+              size="icon" variant="ghost"
+              className="h-6 w-6"
+              title="Iniciar produção"
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
+            >
               <Play className="h-3 w-3 text-green-400" />
             </Button>
           )}
           {job.status === 'production' && (
             <>
-              <Button size="icon" variant="ghost" title="Pausar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}>
+              <Button
+                size="icon" variant="ghost"
+                className="h-6 w-6"
+                title="Pausar"
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
+              >
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
-              <Button size="icon" variant="ghost" title="Finalizar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}>
+              <Button
+                size="icon" variant="ghost"
+                className="h-6 w-6"
+                title="Finalizar"
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
+              >
                 <CheckCircle2 className="h-3 w-3 text-green-400" />
               </Button>
             </>
           )}
           {job.status === 'paused' && (
-            <Button size="icon" variant="ghost" title="Retomar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}>
+            <Button
+              size="icon" variant="ghost"
+              className="h-6 w-6"
+              title="Retomar"
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
+            >
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
           )}
           {allowedMoves.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="ghost" title="Mover para…" aria-label="Mover a OS para outra etapa" onClick={(e) => e.stopPropagation()}>
+                <Button
+                  size="icon" variant="ghost"
+                  className="h-6 w-6"
+                  title="Mover para…"
+                  aria-label="Mover a OS para outra etapa"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <ArrowRightLeft className="h-3 w-3 text-slate-300" />
                 </Button>
               </DropdownMenuTrigger>
