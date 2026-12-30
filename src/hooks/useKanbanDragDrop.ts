@@ -5,7 +5,6 @@ import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useQueryClient } from '@tanstack/react-query';
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -87,42 +86,60 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     overJobId: string, 
     status: JobStatus
   ) => {
-    // Reordering within a column updates the sort_order in the database
+    // Get jobs in this column, sorted by priority then date
     const columnJobs = jobs
-      .filter(j => j.status === status)
-      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-
-    const oldIndex = columnJobs.findIndex(j => j.id === activeJobId);
-    const newIndex = columnJobs.findIndex(j => j.id === overJobId);
-
-    if (oldIndex === -1 || newIndex === -1) return;
-
-    const newOrder = arrayMove(columnJobs, oldIndex, newIndex);
-
+      .filter(job => job.status === status)
+      .sort((a, b) => {
+        // First by priority
+        const priorityDiff = (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+        if (priorityDiff !== 0) return priorityDiff;
+        // Then by created date
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      });
+    
+    const oldIndex = columnJobs.findIndex(job => job.id === activeJobId);
+    const newIndex = columnJobs.findIndex(job => job.id === overJobId);
+    
+    if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+    
+    const reorderedJobs = arrayMove(columnJobs, oldIndex, newIndex);
+    
     setIsUpdating(true);
+    
     try {
-      // Update sort_order for all affected jobs in the column
-      const updates = newOrder.map((job, index) => ({
-        ...job,
-        sort_order: index,
-        updated_at: new Date().toISOString(),
-      }));
-
-      const { error } = await supabase
-        .from('jobs')
-        .upsert(updates);
-
-      if (error) throw error;
-
-      toast.success('Ordem atualizada', {
-        description: 'A nova sequência foi salva com sucesso.'
+      // Update priorities based on new order
+      // Jobs at the top get higher priority
+      const priorityValues = ['urgent', 'high', 'medium', 'low'];
+      const updates = reorderedJobs.map((job, index) => {
+        // Calculate new priority based on position
+        // Top positions get urgent/high, bottom get medium/low
+        const totalJobs = reorderedJobs.length;
+        const priorityIndex = Math.min(
+          Math.floor((index / totalJobs) * priorityValues.length),
+          priorityValues.length - 1
+        );
+        const newPriority = priorityValues[priorityIndex];
+        
+        return supabase
+          .from('jobs')
+          .update({ 
+            priority: newPriority,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', job.id);
+      });
+      
+      await Promise.all(updates);
+      
+      toast.success('Cards reordenados', {
+        description: 'A ordem dos jobs foi atualizada'
       });
       
       onJobsUpdate();
     } catch (error) {
       if (import.meta.env.DEV) console.error('Error reordering jobs:', error);
       toast.error('Erro ao reordenar', {
-        description: 'Não foi possível salvar a nova ordem.'
+        description: 'Não foi possível reordenar os cards. Tente novamente.'
       });
     } finally {
       setIsUpdating(false);
@@ -132,48 +149,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
   const handleStatusChange = async (draggedJob: DbJob, targetStatus: JobStatus) => {
     const currentStatus = draggedJob.status as JobStatus;
     
-    // 1. Check for stock availability before moving to 'ready' or 'production'
-    if (['ready', 'production'].includes(targetStatus)) {
-      try {
-        // Fetch technical sheet materials for this technique
-        const { data: sheets } = await supabase
-          .from('technical_sheets')
-          .select('id')
-          .eq('technique_id', draggedJob.technique_id)
-          .eq('status', 'published')
-          .order('version', { ascending: false })
-          .limit(1);
-
-        if (sheets && sheets.length > 0) {
-          const { data: materials } = await supabase
-            .from('technical_sheet_materials')
-            .select('name, quantity')
-            .eq('technical_sheet_id', sheets[0].id);
-
-          if (materials && materials.length > 0) {
-            const { data: inventoryItems } = await supabase
-              .from('inventory_items')
-              .select('name, current_stock');
-
-            const outOfStock = materials.filter(mat => {
-              const invItem = inventoryItems?.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
-              return !invItem || invItem.current_stock <= 0;
-            });
-
-            if (outOfStock.length > 0) {
-              toast.error('Estoque insuficiente', {
-                description: `Não é possível mover para "${getStatusLabel(targetStatus)}" pois faltam os materiais: ${outOfStock.map(m => m.name).join(', ')}`
-              });
-              return;
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Inventory check failed during drag-drop:', err);
-      }
-    }
-
-    // 2. Validate status transitions
+    // Validate status transitions
     const validTransitions: Record<string, JobStatus[]> = {
       'queue': ['ready', 'cancelled'],
       'ready': ['queue', 'scheduled', 'cancelled'],
@@ -182,9 +158,8 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       'paused': ['production', 'cancelled'],
       'delayed': ['production', 'cancelled'],
       'rework': ['production', 'finished', 'cancelled'],
-      'buffer': ['ready', 'scheduled', 'cancelled'],
-      'finished': [],
-      'cancelled': [],
+      'finished': [], // Cannot transition from finished
+      'cancelled': [], // Cannot transition from cancelled
     };
     
     const allowedTransitions = validTransitions[currentStatus] || [];
@@ -261,7 +236,6 @@ function getStatusLabel(status: JobStatus): string {
     'cancelled': 'Cancelado',
     'delayed': 'Atrasado',
     'rework': 'Retrabalho',
-    'buffer': 'Buffer',
   };
   return labels[status] || status;
 }
