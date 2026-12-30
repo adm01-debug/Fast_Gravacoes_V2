@@ -145,7 +145,6 @@ describe('deep-link ?focus= nos tres destinos da busca global', () => {
         oeeData={null}
         onOpenSettings={() => {}}
         onShowQR={() => {}}
-        onShowDetails={() => {}}
       />
     );
 
