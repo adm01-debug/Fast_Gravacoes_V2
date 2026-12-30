@@ -17,7 +17,6 @@ export interface Job {
   technique_id?: string | null;
   machine_id?: string | null;
   scheduled_date?: string | null;
-  dispatch_deadline?: string | null;
   start_time?: string | null;
   end_time?: string | null;
   estimated_duration?: number;
