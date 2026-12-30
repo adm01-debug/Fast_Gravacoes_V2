@@ -395,26 +395,34 @@ if (import.meta.main) {
             // recebe a mesma informação (país, ação, caminho e IP) por
             // security-alert, que grava com chave de serviço. Aqui o fetch é direto
             // porque o cliente Supabase desta função não tem a url do projeto.
-            const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${supabaseServiceKey}`,
-                'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
-              },
-              body: JSON.stringify({
-                event_type: 'geo_blocked',
-                severity: 'medium',
-                ip_address: ip_address ?? '0.0.0.0',
-                country_code: geo?.country_code ?? 'UN',
-                country_name: geo?.country_name ?? null,
-                action: 'blocked',
-                user_agent: req.headers.get('user-agent'),
-                request_path: '/auth/v1/check-login-lockout',
-              }),
-            });
-            if (!geoEventRes.ok) {
-              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+            // A.21.44 - o fetch nao pode segurar a resposta do login: sem prazo,
+            // security-alert travado (cold start, deploy) prende a checagem por
+            // completo e o usuario nao recebe nem o bloqueio.
+            try {
+              const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
+                signal: AbortSignal.timeout(5_000),
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${supabaseServiceKey}`,
+                  'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+                },
+                body: JSON.stringify({
+                  event_type: 'geo_blocked',
+                  severity: 'medium',
+                  ip_address: ip_address ?? '0.0.0.0',
+                  country_code: geo?.country_code ?? 'UN',
+                  country_name: geo?.country_name ?? null,
+                  action: 'blocked',
+                  user_agent: req.headers.get('user-agent'),
+                  request_path: '/auth/v1/check-login-lockout',
+                }),
+              });
+              if (!geoEventRes.ok) {
+                console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+              }
+            } catch (erroAlerta) {
+              console.error('[check-login-lockout] security-alert nao respondeu a tempo:', erroAlerta);
             }
           }
           return new Response(
