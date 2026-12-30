@@ -1,5 +1,4 @@
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 
 export const MaintenanceService = {
   async getSchedules(machineId?: string) {
@@ -13,12 +12,9 @@ export const MaintenanceService = {
   async getRecords(machineId?: string) {
     let query = supabase.from('maintenance_records').select('*, machines(name, code)');
     if (machineId) query = query.eq('machine_id', machineId);
-    const ordered = query.order('started_at', { ascending: false }).order('id');
-    return fetchAllRows(async (offset, limit) => {
-      const page = await ordered.range(offset, offset + limit - 1);
-      if (page.error) throw page.error;
-      return page;
-    });
+    const { data, error } = await query.order('started_at', { ascending: false });
+    if (error) throw error;
+    return data;
   },
 
   async getAlerts(unreadOnly = false) {

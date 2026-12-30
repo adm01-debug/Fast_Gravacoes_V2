@@ -3,16 +3,9 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Package } from 'lucide-react';
 
-export interface SupplyItem {
-  name: string;
-  quantity: string;
-  is_checked?: boolean;
-  alternative_used?: boolean;
-}
-
 interface SupplyListProps {
-  supplies: Record<string, SupplyItem>;
-  onUpdate: (id: string, updates: Partial<SupplyItem>) => void;
+  supplies: Record<string, any>;
+  onUpdate: (id: string, updates: any) => void;
 }
 
 export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
@@ -40,9 +33,8 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor={`supply-qty-${id}`} className="text-xs text-muted-foreground">Qtd:</Label>
+                  <Label className="text-[10px] text-muted-foreground">Qtd:</Label>
                   <Input
-                    id={`supply-qty-${id}`}
                     className="h-7 w-16 text-xs"
                     value={data.quantity}
                     onChange={(e) => onUpdate(id, { quantity: e.target.value })}
@@ -56,7 +48,7 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
                 checked={data.alternative_used}
                 onCheckedChange={(checked) => onUpdate(id, { alternative_used: !!checked })}
               />
-              <Label htmlFor={`alt-${id}`} className="text-xs text-muted-foreground cursor-pointer">
+              <Label htmlFor={`alt-${id}`} className="text-[10px] text-muted-foreground cursor-pointer">
                 Utilizado Insumo Alternativo
               </Label>
             </div>

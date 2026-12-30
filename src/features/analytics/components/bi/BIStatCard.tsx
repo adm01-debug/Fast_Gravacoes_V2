@@ -36,7 +36,7 @@ export function BIStatCard({ title, value, subtitle, icon: Icon, trend, trendVal
         <div className="flex items-start justify-between">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground font-medium">{title}</p>
-            <p className="text-3xl font-bold text-display bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/80">{value}</p>
+            <p className="text-3xl font-bold font-display bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/80">{value}</p>
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
             {trend && trendValue && (
               <div className={cn("flex items-center gap-1 text-sm font-medium", trendColor)} data-testid="trend-indicator">
@@ -50,7 +50,7 @@ export function BIStatCard({ title, value, subtitle, icon: Icon, trend, trendVal
               <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
             </div>
             {onClick && (
-              <span className="text-xs text-primary/40 uppercase tracking-tighter font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[10px] text-primary/40 uppercase tracking-tighter font-bold opacity-0 group-hover:opacity-100 transition-opacity">
                 Ver detalhes
               </span>
             )}
