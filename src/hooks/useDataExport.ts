@@ -110,11 +110,11 @@ export function useDataExport(tableName: TableName) {
     }
   }, [tableName]);
 
-  const exportAuditTrail = useCallback(async (filters: any, fileName?: string) => {
+  const exportAuditTrail = useCallback(async (filters: any, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
       let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
-      
+
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);
       if (filters.fromDate) query = query.gte('created_at', filters.fromDate);
@@ -127,11 +127,42 @@ export function useDataExport(tableName: TableName) {
         return;
       }
 
-      // PDF Export using the existing pdfExport logic or simple CSV
       const formattedFileName = fileName ?? `audit_export_${format(new Date(), 'yyyy-MM-dd')}`;
-      const csv = convertToCSV(data as Record<string, unknown>[]);
-      downloadFile(csv, `${formattedFileName}.csv`, 'text/csv');
-      
+
+      if (formatType === 'pdf') {
+        const { default: jsPDF } = await import('jspdf');
+        const { default: autoTable } = await import('jspdf-autotable');
+
+        const doc = new jsPDF();
+        doc.setFontSize(16);
+        doc.text(`Relatório de Auditoria - ${filters.entityType || 'Geral'}`, 14, 15);
+        doc.setFontSize(10);
+        doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 14, 22);
+
+        const tableHeaders = ['Data', 'Ação', 'Usuário', 'Entidade', 'Campos Alterados'];
+        const tableBody = data.map((entry: any) => [
+          format(new Date(entry.created_at), 'dd/MM/yy HH:mm'),
+          entry.action,
+          entry.actor_email || entry.actor_id || 'Sistema',
+          `${entry.entity_type} (#${entry.entity_id.slice(0, 8)})`,
+          entry.changed_fields?.join(', ') || '-'
+        ]);
+
+        autoTable(doc, {
+          startY: 28,
+          head: [tableHeaders],
+          body: tableBody,
+          theme: 'striped',
+          styles: { fontSize: 8 },
+          headStyles: { fillColor: [59, 130, 246] }
+        });
+
+        doc.save(`${formattedFileName}.pdf`);
+      } else {
+        const csv = convertToCSV(data as Record<string, unknown>[]);
+        downloadFile(csv, `${formattedFileName}.csv`, 'text/csv');
+      }
+
       toast.success(`${data.length} registros de auditoria exportados`);
     } catch (error) {
       toast.error('Erro na exportação de auditoria');
