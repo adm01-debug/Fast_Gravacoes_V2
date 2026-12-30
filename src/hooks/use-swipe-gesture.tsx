@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export interface SwipeGestureOptions {
   onSwipeLeft?: () => void;
@@ -43,6 +44,11 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
     edgeWidth = 0,
   } = options;
 
+  // A.18b.7: o gesto de "Voltar" desliza o conteudo - e justamente o
+  // movimento que quem pediu "reduzir animacoes" nao quer sentir ao navegar.
+  const reduzirMovimento = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const gestoDesligado = disabled || reduzirMovimento;
+
   const ref = React.useRef<T>(null);
   const [state, setState] = React.useState<SwipeState>({
     swiping: false,
@@ -63,10 +69,13 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
 
   React.useEffect(() => {
     const element = ref.current;
-    if (!element || disabled) return;
+    if (!element || gestoDesligado) return;
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
+      // A.18.61: com borda configurada, arrasto que nasce no meio da tela nem
+      // comeca - antes o estado acendia e o indicador de voltar piscava.
+      if (edgeWidth > 0 && touch.clientX > edgeWidth) return;
       touchStart.current = {
         x: touch.clientX,
         y: touch.clientY,
@@ -176,7 +185,7 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       element.removeEventListener('touchend', handleTouchEnd);
       element.removeEventListener('touchcancel', handleTouchCancel);
     };
-  }, [disabled, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold, edgeWidth]);
+  }, [gestoDesligado, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold, edgeWidth]);
 
   return { ref, ...state };
 }
