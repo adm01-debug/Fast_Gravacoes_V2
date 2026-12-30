@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface RateLimitLog {
   id: string;
@@ -69,6 +70,19 @@ export function useRateLimitLogs(limit = 100) {
   });
 }
 
+/**
+ * Mesmo critério que o login aplica em supabase/functions/check-login-lockout:
+ * só barra IP permanente ou com validade ainda no futuro. Bloqueio vencido
+ * (ou sem validade e não permanente) continua na tabela mas não barra ninguém.
+ */
+export function isBlockedIPActive(
+  ip: Pick<BlockedIP, 'is_permanent' | 'expires_at' | 'unblocked_at'>,
+  now: Date = new Date()
+): boolean {
+  if (ip.unblocked_at) return false;
+  return ip.is_permanent || (!!ip.expires_at && new Date(ip.expires_at) > now);
+}
+
 export function useBlockedIPs() {
   return useQuery({
     queryKey: ['blocked-ips'],
@@ -77,6 +91,7 @@ export function useBlockedIPs() {
         .from('blocked_ips')
         .select('*')
         .is('unblocked_at', null)
+        .or(`is_permanent.eq.true,expires_at.gt.${new Date().toISOString()}`)
         .order('blocked_at', { ascending: false });
 
       if (error) throw error;
@@ -166,7 +181,7 @@ export function useBlockIP() {
       toast.success('IP bloqueado com sucesso');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao bloquear IP');
+      showErrorToast(error, 'Erro ao bloquear IP');
     },
   });
 }
@@ -190,10 +205,11 @@ export function useUnblockIP() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blocked-ips'] });
+      queryClient.invalidateQueries({ queryKey: ['blocked-ips-history'] });
       toast.success('IP desbloqueado com sucesso');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao desbloquear IP');
+      showErrorToast(error, 'Erro ao desbloquear IP');
     },
   });
 }
@@ -221,7 +237,7 @@ export function useUpdateRateLimitSetting() {
       toast.success('Configuração atualizada');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao atualizar configuração');
+      showErrorToast(error, 'Erro ao atualizar configuração');
     },
   });
 }
@@ -250,7 +266,7 @@ export function useCreateRateLimitSetting() {
       toast.success('Configuração criada');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao criar configuração');
+      showErrorToast(error, 'Erro ao criar configuração');
     },
   });
 }
@@ -272,7 +288,7 @@ export function useDeleteRateLimitSetting() {
       toast.success('Configuração removida');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao remover configuração');
+      showErrorToast(error, 'Erro ao remover configuração');
     },
   });
 }
