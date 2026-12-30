@@ -1,5 +1,4 @@
-import { ReactNode, type ComponentType } from "react";
-import { ProviderComposer } from "./ProviderComposer";
+import { ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -13,12 +12,11 @@ import { ProductDesignProvider } from "@/components/design-system/ProductDesignP
 import { CelebrationProvider } from "@/components/ui/celebration";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
-// OfflineProvider removed (redundant)
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { InAppNotificationWatcher } from "@/features/notifications/components/InAppNotificationWatcher";
 import { SmartAlertsWatcher } from "@/features/notifications/components/SmartAlertsWatcher";
-import { BIAlertsWatcher } from "@/features/analytics/components/bi/BIAlertsWatcher";
+import { BIAlertsWatcher } from "@/components/bi/BIAlertsWatcher";
 
 import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
@@ -30,77 +28,71 @@ import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
-import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
-import { useAuth } from "@/features/auth";
 
 import { createQueryClient } from "@/lib/queryConfig";
 
 const queryClient = createQueryClient();
 
-function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
-  return (
-    <ProductDesignProvider
-      enableOnboarding
-      enableCommandPalette={isAuthenticated}
-      enableKeyboardShortcuts
-      enableToastWithUndo
-    >
-      {children}
-    </ProductDesignProvider>
-  );
-}
-
-const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
-  ThemeContextProvider,
-  TransitionConfigProvider,
-  TooltipProvider,
-  UserPreferencesProvider,
-  FeatureFlagsProvider,
-  BreadcrumbProvider,
-  SearchProvider,
-  SidebarProvider,
-  ConfirmationProvider,
-  NotificationsProvider,
-  AuthProvider,
-  ReauthProvider,
-  PermissionsProvider,
-  OfflineSyncProvider,
-  NetworkStatusProvider,
-  WebSocketProvider,
-  EfficiencyNotificationProvider,
-  RealtimeNotificationsProvider,
-  ProductDesignFeatureProvider,
-  CelebrationProvider,
-  FeedbackProvider,
-];
-
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      <ProviderComposer providers={APP_PROVIDERS}>
-        {children}
-      </ProviderComposer>
+      <ThemeContextProvider>
+        <TooltipProvider>
+          <UserPreferencesProvider>
+            <FeatureFlagsProvider>
+              <BreadcrumbProvider>
+                <SearchProvider>
+                  <SidebarProvider>
+                    <ConfirmationProvider>
+                      <NotificationsProvider>
+                        <AuthProvider>
+                          <ReauthProvider>
+                            <PermissionsProvider>
+                              <OfflineSyncProvider>
+                                <NetworkStatusProvider>
+                                  <WebSocketProvider>
+                                    <EfficiencyNotificationProvider>
+                                      <RealtimeNotificationsProvider>
+                                        <ProductDesignProvider
+                                          enableOnboarding
+                                          enableCommandPalette
+                                          enableKeyboardShortcuts
+                                          enableToastWithUndo
+                                        >
+                                          <CelebrationProvider>
+                                            <FeedbackProvider>
+                                              {children}
+                                            </FeedbackProvider>
+                                          </CelebrationProvider>
+                                        </ProductDesignProvider>
+                                      </RealtimeNotificationsProvider>
+                                    </EfficiencyNotificationProvider>
+                                  </WebSocketProvider>
+                                </NetworkStatusProvider>
+                              </OfflineSyncProvider>
+                            </PermissionsProvider>
+                          </ReauthProvider>
+                        </AuthProvider>
+                      </NotificationsProvider>
+                    </ConfirmationProvider>
+                  </SidebarProvider>
+                </SearchProvider>
+              </BreadcrumbProvider>
+            </FeatureFlagsProvider>
+          </UserPreferencesProvider>
+        </TooltipProvider>
+      </ThemeContextProvider>
     </ThemeProvider>
   );
 }
 
 function Observers() {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
   return (
     <>
       <NavigationListener />
-      {isAuthenticated && (
-        <>
-          <InAppNotificationWatcher />
-          <SmartAlertsWatcher />
-          <BIAlertsWatcher />
-        </>
-      )}
+      <InAppNotificationWatcher />
+      <SmartAlertsWatcher />
+      <BIAlertsWatcher />
     </>
   );
 }

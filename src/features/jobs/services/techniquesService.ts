@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
-import { logger } from '@/lib/logger';
 
 export type Technique = Database['public']['Tables']['techniques']['Row'];
 export type TechniqueInsert = Database['public']['Tables']['techniques']['Insert'];
@@ -13,10 +12,7 @@ export const techniquesService = {
       .select('*')
       .order('name');
 
-    if (error) {
-      logger.error('Failed to fetch techniques', error, 'techniquesService');
-      return [];
-    }
+    if (error) throw error;
     return data || [];
   },
 
