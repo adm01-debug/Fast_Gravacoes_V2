@@ -1,5 +1,3 @@
-import { useState, useEffect } from 'react';
-import { LayoutGrid, Layers, Sparkles, Copy } from 'lucide-react';
 import { OverviewStatCard } from './overview/OverviewStatCard';
 import { OverviewWhatsNew } from './overview/OverviewWhatsNew';
 import { OverviewCategoriesGrid } from './overview/OverviewCategoriesGrid';

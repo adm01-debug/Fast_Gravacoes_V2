@@ -1,5 +1,3 @@
-import React from 'react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
@@ -27,13 +25,13 @@ const colorMap = {
 // Simple rotating spinner
 export function Spinner({ size = 'md', variant = 'default', className }: SpinnerProps) {
   return (
-    <Loader2 
+    <Loader2
       className={cn(
         'animate-spin',
         sizeMap[size],
         colorMap[variant],
         className
-      )} 
+      )}
     />
   );
 }
@@ -107,9 +105,9 @@ interface ProgressLoaderProps {
   showPercentage?: boolean;
 }
 
-export function ProgressLoader({ 
-  progress = 0, 
-  indeterminate = false, 
+export function ProgressLoader({
+  progress = 0,
+  indeterminate = false,
   className,
   showPercentage = false,
 }: ProgressLoaderProps) {
@@ -199,11 +197,11 @@ interface ButtonLoaderProps {
   className?: string;
 }
 
-export function ButtonLoader({ 
-  isLoading, 
-  children, 
+export function ButtonLoader({
+  isLoading,
+  children,
   loadingText = 'Processando...',
-  className 
+  className
 }: ButtonLoaderProps) {
   return (
     <span className={cn('flex items-center gap-2', className)}>
