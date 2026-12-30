@@ -211,6 +211,16 @@ jobs:
             echo "pg_cron não está instalado neste banco."
           fi
 
+          echo "===== app_private.runtime_config (mascarado) ====="
+          if run_sql -Atqc "SELECT to_regclass('app_private.runtime_config') IS NOT NULL" | grep -qx t; then
+            run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+              SELECT key || ' = <set len=' || length(value) || '>'
+              FROM app_private.runtime_config ORDER BY key;
+          SQL
+          else
+            echo "tabela ausente — cron jobs não têm fonte de config."
+          fi
+
           echo "===== funções que leem app.settings (GUCs anexados) ====="
           # Trigger SECURITY DEFINER em sessão PostgREST (authenticator) só
           # enxerga GUC via proconfig (ALTER FUNCTION ... SET), não ALTER ROLE.
@@ -268,14 +278,13 @@ jobs:
           # runs: pooler e Management API executam como postgres; session SET
           # funciona, ALTER ROLE nega). Cobertura equivalente sem superuser:
           #  - ALTER FUNCTION ... SET: triggers SECURITY DEFINER via PostgREST
-          #    leem o GUC escopado à chamada (tentativa — degrada a WARNING).
-          #  - pg_cron: reescreve o command dos jobs trocando
-          #    current_setting('app.settings.*') pelos valores literais, e
-          #    agenda o fallback com literais embutidos — self-contained,
-          #    não depende de GUC nenhum.
+          #    leem o GUC escopado à chamada (best-effort — degrada a WARNING).
+          #  - pg_cron: os commands leem de app_private.runtime_config (schema
+          #    privado, fora do PostgREST). Re-rodar o apply só dá UPDATE na
+          #    tabela — commands ficam estáveis entre rotações de segredo.
           BASE_URL='https://supabase.atomicabr.com.br/functions/v1'
 
-          echo "== 1/6 resolve service_role_key (leitura) =="
+          echo "== 1/5 resolve service_role_key (leitura) =="
           SVC="${SUPABASE_SERVICE_ROLE_KEY:-}"
           if [ -z "$SVC" ]; then
             echo "secret SUPABASE_SERVICE_ROLE_KEY ausente; tentando Management API…"
@@ -293,21 +302,25 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          echo "== 2/6 CRON_SECRET → edge secret =="
-          # Guarda o valor atual do GUC para restaurar o edge secret se o SQL
-          # falhar. A ordem edge→DB sai limpa quando a API (a parte mais
-          # frágil) falha; falha no SQL reverte o secret.
-          OLD_CRON="$(run_sql -Atqc "SELECT coalesce(current_setting('app.settings.cron_secret', true), '')")"
+          echo "== 2/5 CRON_SECRET → edge secret =="
+          # Lê o valor atual (runtime_config primeiro, GUC como fallback) para
+          # restaurar o edge secret se o SQL falhar. A ordem edge→DB sai limpa
+          # quando a API (a parte mais frágil) falha; falha no SQL reverte.
+          if run_sql -Atqc "SELECT to_regclass('app_private.runtime_config') IS NOT NULL" | grep -qx t; then
+            OLD_CRON="$(run_sql -Atqc "SELECT coalesce((SELECT value FROM app_private.runtime_config WHERE key='cron_secret'), '')")"
+          else
+            OLD_CRON="$(run_sql -Atqc "SELECT coalesce(current_setting('app.settings.cron_secret', true), '')")"
+          fi
           CRON_SECRET="$(openssl rand -hex 32)"
           echo "::add-mask::$CRON_SECRET"
           [ -n "$OLD_CRON" ] && echo "::add-mask::$OLD_CRON"
           supabase secrets set "CRON_SECRET=$CRON_SECRET" --project-ref "$SUPABASE_PROJECT_ID"
 
-          echo "== 3/5 tx: ALTER FUNCTION (best-effort) + cron jobs com literais =="
-          # Um único DO block: anexa GUCs às trigger functions (best-effort —
-          # sem superuser pode ser negado como ALTER ROLE; degrada a WARNING)
-          # e reescreve os cron jobs com valores literais (caminho garantido:
-          # o command fica self-contained e não lê GUC nenhum).
+          echo "== 3/5 tx: runtime_config + ALTER FUNCTION (best-effort) + cron =="
+          # Um único DO block: cria/atualiza app_private.runtime_config, anexa
+          # GUCs às trigger functions (best-effort — pode ser negado como
+          # ALTER ROLE; degrada a WARNING) e aponta os cron jobs para a tabela
+          # (commands ficam estáveis — re-rodar só dá UPDATE na tabela).
           if ! run_sql -v ON_ERROR_STOP=1 -v base_url="$BASE_URL" -v cron_secret="$CRON_SECRET" -v svc="$SVC" <<'SQL'
             SET app.settings.functions_base_url = :'base_url';
             SET app.settings.cron_secret = :'cron_secret';
@@ -321,6 +334,24 @@ jobs:
               v_cron  text := current_setting('app.settings.cron_secret', true);
               v_svc   text := current_setting('app.settings.service_role_key', true);
             BEGIN
+              -- 0) runtime_config: fonte única de verdade p/ os cron jobs
+              CREATE SCHEMA IF NOT EXISTS app_private;
+              CREATE TABLE IF NOT EXISTS app_private.runtime_config (
+                key   text PRIMARY KEY,
+                value text NOT NULL
+              );
+              INSERT INTO app_private.runtime_config (key, value) VALUES
+                ('functions_base_url', v_fbase),
+                ('cron_secret',        v_cron)
+              ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+              IF coalesce(v_svc, '') <> '' THEN
+                INSERT INTO app_private.runtime_config (key, value)
+                VALUES ('service_role_key', v_svc)
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+              ELSE
+                RAISE WARNING 'sem service_role_key — linha anterior preservada na tabela';
+              END IF;
+
               -- 1) GUCs escopados por função (sessões PostgREST/authenticator)
               FOREACH fn IN ARRAY ARRAY[
                 'public.trigger_send_tpm_email()',
@@ -336,6 +367,15 @@ jobs:
                     END IF;
                     RAISE NOTICE '%: GUCs anexados', fn;
                   EXCEPTION WHEN OTHERS THEN
+                    -- Se a função já tinha cron_secret anexado, deixar velho
+                    -- contra edge novo = 401 silencioso → aborta (rollback).
+                    IF EXISTS (
+                      SELECT 1 FROM pg_proc p
+                      WHERE p.oid = to_regprocedure(fn)
+                        AND p.proconfig::text LIKE '%app.settings.cron_secret%'
+                    ) THEN
+                      RAISE;
+                    END IF;
                     RAISE WARNING '%: ALTER FUNCTION negado (%): triggers seguirão sem GUCs', fn, SQLERRM;
                   END;
                 ELSE
@@ -343,47 +383,52 @@ jobs:
                 END IF;
               END LOOP;
 
-              -- 2) cron jobs: troca current_setting('app.settings.*') por literal
+              -- 2) cron jobs: current_setting('app.settings.*') → runtime_config
               IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-                FOR r IN SELECT jobid, jobname, command FROM cron.job
+                FOR r IN SELECT jobid, jobname, username, command FROM cron.job
                          WHERE command LIKE '%app.settings.%' LOOP
+                  -- job de outro role precisa ler a tabela no próximo run
+                  IF r.username IS NOT NULL AND r.username <> current_user THEN
+                    EXECUTE format('GRANT USAGE ON SCHEMA app_private TO %I', r.username);
+                    EXECUTE format('GRANT SELECT ON app_private.runtime_config TO %I', r.username);
+                    RAISE NOTICE 'grant SELECT em runtime_config p/ %', r.username;
+                  END IF;
                   v_cmd := r.command;
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.functions_base_url'', true)',
-                    quote_literal(v_fbase));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''functions_base_url'')');
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.cron_secret'', true)',
-                    quote_literal(v_cron));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''cron_secret'')');
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.service_role_key'', true)',
-                    quote_literal(v_svc));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''service_role_key'')');
                   BEGIN
                     PERFORM cron.alter_job(r.jobid, command => v_cmd);
                   EXCEPTION WHEN undefined_function THEN
                     UPDATE cron.job SET command = v_cmd WHERE jobid = r.jobid;
                   END;
-                  RAISE NOTICE 'job %: command reescrito com literais', r.jobname;
+                  RAISE NOTICE 'job %: command aponta para runtime_config', r.jobname;
                 END LOOP;
 
-                -- 3) fallback auto-promotion: agenda com literais embutidos
+                -- 3) fallback auto-promotion: command estável lendo a tabela
                 BEGIN
                   PERFORM cron.unschedule('auto-promote-jobs-fallback');
                 EXCEPTION WHEN OTHERS THEN
                   NULL;
                 END;
-                IF coalesce(v_svc, '') <> '' THEN
-                  PERFORM cron.schedule(
-                    'auto-promote-jobs-fallback',
-                    '*/5 * * * *',
-                    format(
-                      'SELECT net.http_post(url := %L || ''/auto-promote-jobs'', headers := jsonb_build_object(''Content-Type'', ''application/json'', ''Authorization'', ''Bearer '' || %L, ''x-cron-secret'', %L), body := ''{}''::jsonb)',
-                      v_fbase, v_svc, v_cron
-                    )
-                  );
-                  RAISE NOTICE 'auto-promote-jobs-fallback agendado (literais).';
-                ELSE
-                  RAISE WARNING 'sem service_role_key — fallback não agendado.';
-                END IF;
+                PERFORM cron.schedule(
+                  'auto-promote-jobs-fallback',
+                  '*/5 * * * *',
+                  'SELECT net.http_post(
+                     url := (SELECT value FROM app_private.runtime_config WHERE key = ''functions_base_url'') || ''/auto-promote-jobs'',
+                     headers := jsonb_build_object(
+                       ''Content-Type'', ''application/json'',
+                       ''Authorization'', ''Bearer '' || coalesce((SELECT value FROM app_private.runtime_config WHERE key = ''service_role_key''), ''''),
+                       ''x-cron-secret'', coalesce((SELECT value FROM app_private.runtime_config WHERE key = ''cron_secret''), '''')),
+                     body := ''{}''::jsonb)'
+                );
+                RAISE NOTICE 'auto-promote-jobs-fallback agendado (runtime_config).';
               END IF;
             END $$;
           SQL
@@ -407,11 +452,20 @@ jobs:
             SELECT 'funções com GUCs: ' ||
                    coalesce((SELECT string_agg(proname, ', ' ORDER BY proname)
                              FROM pg_proc WHERE proconfig::text LIKE '%app.settings%'), '(nenhuma)');
-            SELECT 'cron jobs ainda lendo app.settings: ' ||
-                   coalesce((SELECT string_agg(jobname, ', ' ORDER BY jobid)
-                             FROM cron.job WHERE command LIKE '%app.settings.%'), '(nenhum)');
-            SELECT 'fallback: ' ||
-                   coalesce((SELECT jobname || ' [' || schedule || '] active=' || active
-                             FROM cron.job WHERE jobname = 'auto-promote-jobs-fallback'), '(ausente)');
+            SELECT 'runtime_config keys: ' ||
+                   coalesce((SELECT string_agg(key, ', ' ORDER BY key)
+                             FROM app_private.runtime_config), '(nenhuma)');
           SQL
+          if run_sql -Atqc "SELECT to_regnamespace('cron') IS NOT NULL" | grep -qx t; then
+            run_sql -v ON_ERROR_STOP=1 -At <<'SQL'
+              SELECT 'cron jobs ainda lendo app.settings: ' ||
+                     coalesce((SELECT string_agg(jobname, ', ' ORDER BY jobid)
+                               FROM cron.job WHERE command LIKE '%app.settings.%'), '(nenhum)');
+              SELECT 'fallback: ' ||
+                     coalesce((SELECT jobname || ' [' || schedule || '] active=' || active
+                               FROM cron.job WHERE jobname = 'auto-promote-jobs-fallback'), '(ausente)');
+          SQL
+          else
+            echo "pg_cron ausente — verificação de jobs pulada."
+          fi
           supabase secrets list --project-ref "$SUPABASE_PROJECT_ID" || true
