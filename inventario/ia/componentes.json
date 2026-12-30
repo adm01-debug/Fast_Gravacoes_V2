@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 611,
- "orfaos": 1,
+ "total": 610,
+ "orfaos": 0,
  "nomes_duplicados": {
   "AdjustmentParameters": [
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
@@ -456,7 +456,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -666,7 +666,7 @@
     "AlertScheduleModal"
    ],
    "export_default": null,
-   "linhas": 366,
+   "linhas": 376,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -1050,11 +1050,9 @@
     "QuickActions"
    ],
    "export_default": null,
-   "linhas": 67,
+   "linhas": 46,
    "dominio": "components/dashboard",
-   "hooks_locais": [
-    "useAuth"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -2141,7 +2139,7 @@
     "CostSimulationCard"
    ],
    "export_default": null,
-   "linhas": 87,
+   "linhas": 101,
    "dominio": "components/digital-twin",
    "hooks_locais": [
     "useKPIs"
@@ -2243,7 +2241,7 @@
     "GlobalErrorBoundary"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 134,
    "dominio": "components/error",
    "hooks_locais": [],
    "tabelas": [],
@@ -2421,7 +2419,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 660,
+   "linhas": 667,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -2558,7 +2556,7 @@
     "DraggableJobCard"
    ],
    "export_default": null,
-   "linhas": 336,
+   "linhas": 333,
    "dominio": "components/kanban",
    "hooks_locais": [
     "useJobInventoryCheck"
@@ -2654,10 +2652,11 @@
   {
    "arquivo": "src/components/kiosk/KioskMode.tsx",
    "exports": [
-    "KioskMode"
+    "KioskMode",
+    "KioskModeButton"
    ],
    "export_default": null,
-   "linhas": 411,
+   "linhas": 420,
    "dominio": "components/kiosk",
    "hooks_locais": [],
    "tabelas": [],
@@ -2931,7 +2930,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 303,
+   "linhas": 297,
    "dominio": "components/layout",
    "hooks_locais": [
     "useDeepLinkFocus",
@@ -3405,7 +3404,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3513,42 +3512,6 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 10,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/navigation/GlobalSearch.tsx",
-   "exports": [
-    "CompactSearch",
-    "GlobalSearch",
-    "SearchResult"
-   ],
-   "export_default": null,
-   "linhas": 324,
-   "dominio": "components/navigation",
-   "hooks_locais": [
-    "useDebounce"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/navigation/GlobalSearchBar.tsx",
-   "exports": [
-    "GlobalSearchBar"
-   ],
-   "export_default": null,
-   "linhas": 223,
-   "dominio": "components/navigation",
-   "hooks_locais": [
-    "useAuth",
-    "useInventory",
-    "useOperatorDashboardData"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
    "orfao": false
   },
   {
@@ -4494,11 +4457,13 @@
     "ReportSourcePanel"
    ],
    "export_default": null,
-   "linhas": 268,
+   "linhas": 329,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [],
+   "edges": [
+    "send-email-report"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -4541,7 +4506,7 @@
     "StuckJobsPanel"
    ],
    "export_default": null,
-   "linhas": 93,
+   "linhas": 100,
    "dominio": "components/scheduling",
    "hooks_locais": [
     "useStuckJobsDetection"
@@ -4622,6 +4587,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/NotificationPreferencesPanel.tsx",
+   "exports": [
+    "NotificationPreferencesPanel"
+   ],
+   "export_default": null,
+   "linhas": 132,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useNotificationPreferences"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/PasswordResetRequests.tsx",
    "exports": [
     "PasswordResetRequests"
@@ -4679,22 +4660,6 @@
    "linhas": 152,
    "dominio": "components/settings",
    "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/settings/SettingsNotificationPreferences.tsx",
-   "exports": [
-    "SettingsNotificationPreferences"
-   ],
-   "export_default": null,
-   "linhas": 76,
-   "dominio": "components/settings",
-   "hooks_locais": [
-    "useNotificationPreferences"
-   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -4979,7 +4944,7 @@
     "ChatArea"
    ],
    "export_default": null,
-   "linhas": 356,
+   "linhas": 482,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -4993,7 +4958,7 @@
     "ChatMessage"
    ],
    "export_default": null,
-   "linhas": 141,
+   "linhas": 207,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5050,7 +5015,7 @@
     "ParameterTable"
    ],
    "export_default": null,
-   "linhas": 147,
+   "linhas": 153,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5064,7 +5029,7 @@
     "TechnicalTelemetryPanel"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 246,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5293,7 +5258,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 16,
    "orfao": false
   },
   {
@@ -5309,7 +5274,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 12,
+   "usado_por": 14,
    "orfao": false
   },
   {
@@ -5340,7 +5305,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 277,
+   "usado_por": 278,
    "orfao": false
   },
   {
@@ -5603,7 +5568,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 71,
+   "usado_por": 73,
    "orfao": false
   },
   {
@@ -5646,7 +5611,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 28,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -5714,7 +5679,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 109,
+   "usado_por": 108,
    "orfao": false
   },
   {
@@ -5743,7 +5708,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 95,
+   "usado_por": 94,
    "orfao": false
   },
   {
@@ -5838,7 +5803,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "orfao": false
   },
   {
@@ -5871,22 +5836,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/ui/responsive-table.tsx",
-   "exports": [
-    "ResponsiveTable"
-   ],
-   "export_default": null,
-   "linhas": 117,
-   "dominio": "components/ui",
-   "hooks_locais": [
-    "useDevice"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/ui/scroll-area.tsx",
    "exports": [
     "ScrollArea",
@@ -5898,7 +5847,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 61,
+   "usado_por": 62,
    "orfao": false
   },
   {
@@ -5986,7 +5935,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 85,
+   "usado_por": 84,
    "orfao": false
   },
   {
@@ -6042,7 +5991,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -6430,15 +6379,17 @@
    "orfao": false
   },
   {
-   "arquivo": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+   "arquivo": "src/features/admin/components/audit/AuditDataImportPanel.tsx",
    "exports": [
-    "AuditDataImportTab"
+    "AuditDataImportPanel"
    ],
    "export_default": null,
-   "linhas": 340,
+   "linhas": 220,
    "dominio": "features/admin",
    "hooks_locais": [
-    "useDataImport"
+    "useAuth",
+    "useDataImport",
+    "useRBAC"
    ],
    "tabelas": [],
    "edges": [],
@@ -6883,7 +6834,7 @@
     "BIAIInsights"
    ],
    "export_default": null,
-   "linhas": 385,
+   "linhas": 373,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
@@ -7113,10 +7064,11 @@
   {
    "arquivo": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
    "exports": [
-    "KPIOverviewTab"
+    "KPIOverviewTab",
+    "KPIOverviewTabComponentProps"
    ],
    "export_default": null,
-   "linhas": 365,
+   "linhas": 470,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -7350,7 +7302,7 @@
     "HyperInsights"
    ],
    "export_default": null,
-   "linhas": 97,
+   "linhas": 110,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -7759,7 +7711,7 @@
     "BatchQRLabelModal"
    ],
    "export_default": null,
-   "linhas": 107,
+   "linhas": 117,
    "dominio": "features/inventory",
    "hooks_locais": [],
    "tabelas": [],
@@ -7773,7 +7725,7 @@
     "InventoryCard"
    ],
    "export_default": null,
-   "linhas": 220,
+   "linhas": 217,
    "dominio": "features/inventory",
    "hooks_locais": [],
    "tabelas": [],
@@ -7807,6 +7759,22 @@
    "linhas": 269,
    "dominio": "features/inventory",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/jobs/components/JobsTruncationAlert.tsx",
+   "exports": [
+    "JobsTruncationAlert"
+   ],
+   "export_default": null,
+   "linhas": 29,
+   "dominio": "features/jobs",
+   "hooks_locais": [
+    "useJobsTruncated"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -8338,9 +8306,10 @@
     "NotificationsList"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 143,
    "dominio": "features/notifications",
    "hooks_locais": [
+    "useNotificationPreferences",
     "useNotifications"
    ],
    "tabelas": [],
@@ -8357,6 +8326,24 @@
    "linhas": 49,
    "dominio": "features/notifications",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/notifications/components/PushNotificationManager.tsx",
+   "exports": [
+    "PushNotificationManager"
+   ],
+   "export_default": null,
+   "linhas": 227,
+   "dominio": "features/notifications",
+   "hooks_locais": [
+    "useNotificationPreferences",
+    "useNotificationSounds",
+    "usePushNotifications"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -8755,7 +8742,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 621,
+   "linhas": 614,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -8868,7 +8855,7 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 388,
+   "linhas": 361,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -8904,7 +8891,7 @@
     "DigitalTwin"
    ],
    "export_default": "DigitalTwin",
-   "linhas": 169,
+   "linhas": 196,
    "dominio": "pages",
    "hooks_locais": [
     "useEnergy",
@@ -8936,7 +8923,7 @@
     "EfficiencyDashboard"
    ],
    "export_default": "EfficiencyDashboard",
-   "linhas": 158,
+   "linhas": 204,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -9012,7 +8999,7 @@
     "Index"
    ],
    "export_default": "Index",
-   "linhas": 564,
+   "linhas": 563,
    "dominio": "pages",
    "hooks_locais": [
     "useActivityLog",
@@ -9103,7 +9090,7 @@
     "KPIDashboard"
    ],
    "export_default": "KPIDashboard",
-   "linhas": 427,
+   "linhas": 428,
    "dominio": "pages",
    "hooks_locais": [
     "useBIExport",
@@ -9228,7 +9215,7 @@
     "MonthlyCalendar"
    ],
    "export_default": "MonthlyCalendar",
-   "linhas": 319,
+   "linhas": 307,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -9330,7 +9317,7 @@
     "OperatorHistoryPage"
    ],
    "export_default": "OperatorHistoryPage",
-   "linhas": 284,
+   "linhas": 289,
    "dominio": "pages",
    "hooks_locais": [
     "useSchedulingData"
@@ -9346,7 +9333,7 @@
     "OperatorProductivityPage"
    ],
    "export_default": "OperatorProductivityPage",
-   "linhas": 230,
+   "linhas": 226,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",
@@ -9386,7 +9373,7 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 218,
+   "linhas": 211,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9492,9 +9479,11 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 309,
+   "linhas": 312,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth"
+   ],
    "tabelas": [
     "report_templates"
    ],
@@ -9599,7 +9588,7 @@
     "SPCDashboard"
    ],
    "export_default": "SPCDashboard",
-   "linhas": 460,
+   "linhas": 439,
    "dominio": "pages",
    "hooks_locais": [
     "useSPCAlerts",
@@ -9693,7 +9682,7 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 425,
+   "linhas": 420,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9712,7 +9701,7 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 480,
+   "linhas": 484,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
@@ -9734,7 +9723,7 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 515,
+   "linhas": 501,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
