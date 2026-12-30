@@ -8,6 +8,7 @@ import { statusColors, statusLabels } from './types';
 import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useDraggable } from '@dnd-kit/core';
+import { toSpoken } from '@/lib/a11y';
 
 interface JobBlockProps {
   job: DbJob;
@@ -51,7 +52,10 @@ export function JobBlock({ job, position, hasConflict, ghost, onClick, draggable
           {...listeners}
           {...attributes}
           onClick={handleJobClick}
-          aria-label={`Job ${job.order_number} — ${statusLabels[job.status as JobStatus]}`}
+          // A.18.115: "1023" saia como "mil e vinte e tres" e "14:30" como "catorze
+          // dois pontos trinta". A forma falada diz OS digito por digito e o horario
+          // por extenso; o texto visual do bloco nao muda.
+          aria-label={`Job OS ${toSpoken(job.order_number)} ? ${toSpoken(job.start_time) || 'sem hora de inicio'} ? ${statusLabels[job.status as JobStatus]}`}
           className={cn(
             'absolute top-2 rounded-md border cursor-grab active:cursor-grabbing',
             'flex items-center justify-center overflow-hidden',
