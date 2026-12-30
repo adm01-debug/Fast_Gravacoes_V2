@@ -160,8 +160,8 @@ const DEFAULT_TARGETS: KPITargets = {
   avgDuration: 45,
 };
 
-export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean; error: unknown } {
+  const { jobs, techniques, machines, isLoading, error } = useSchedulingData();
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
   // business_config aceita qualquer valor — coage e valida para não
@@ -406,7 +406,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     };
   }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
 
-  return { data, isLoading };
+  return { data, isLoading, error };
 }
 
 export function calculateEstimatedTime(params: {
