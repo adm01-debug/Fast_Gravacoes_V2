@@ -82,8 +82,8 @@ begin
       IF par = 'technical-documents' AND cmd = 'DELETE' THEN
         EXECUTE format(
           'CREATE POLICY %I ON storage.objects FOR DELETE TO authenticated USING ('
-          'bucket_id = %L AND (app_private.has_role(auth.uid(), ''coordinator''::app_private.app_role) '
-          'OR app_private.has_role(auth.uid(), ''manager''::app_private.app_role)))',
+          'bucket_id = %L AND (app_private.has_role(auth.uid(), ''coordinator''::public.app_role) '
+          'OR app_private.has_role(auth.uid(), ''manager''::public.app_role)))',
           'Elevated roles can delete technical documents', par
         );
         CONTINUE;
@@ -92,8 +92,8 @@ begin
       EXECUTE format(
         'CREATE POLICY %I ON storage.objects FOR %s TO authenticated USING ('
         'bucket_id = %L AND (owner = auth.uid() '
-        'OR app_private.has_role(auth.uid(), ''coordinator''::app_private.app_role) '
-        'OR app_private.has_role(auth.uid(), ''manager''::app_private.app_role)))',
+        'OR app_private.has_role(auth.uid(), ''coordinator''::public.app_role) '
+        'OR app_private.has_role(auth.uid(), ''manager''::public.app_role)))',
         balde, cmd, par
       );
     END LOOP;
