@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
@@ -47,10 +46,8 @@ vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: (
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));
-vi.mock('./JobStatusAuditLegacy', () => ({ JobStatusAuditLegacy: () => null }));
 vi.mock('./JobQualityTab', () => ({ JobQualityTab: () => null }));
 vi.mock('./JobInstructionsTab', () => ({ JobInstructionsTab: () => null }));
-vi.mock('./JobTechnicalSheetLink', () => ({ JobTechnicalSheetLink: () => null }));
 vi.mock('./JobInfoGrid', () => ({ JobInfoGrid: () => null }));
 vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 
@@ -128,11 +125,7 @@ const baseJob = {
   cancel_reason: null,
 };
 
-async function renderModal(
-  job: Record<string, unknown>,
-  onOpenChange = vi.fn(),
-  nav: { onPrevious?: () => void; onNext?: () => void; positionLabel?: string } = {},
-) {
+async function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn()) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } },
   });
@@ -141,16 +134,13 @@ async function renderModal(
   const linha = { ...baseJob, ...job };
   client.setQueryData([QUERY_KEYS.JOBS, 'byId', (job as { id?: string }).id ?? baseJob.id], linha);
   render(
-    <MemoryRouter>
-      <QueryClientProvider client={client}>
+    <QueryClientProvider client={client}>
       <JobDetailsModal
         job={{ ...baseJob, ...job } as never}
         open
         onOpenChange={onOpenChange}
-        {...nav}
       />
-    </QueryClientProvider>
-    </MemoryRouter>,
+    </QueryClientProvider>,
   );
   // Sem esperar aqui: o teste le o primeiro desenho e so resolve a leitura
   // fresca (ja em cache) quando de fato interage com a tela.
@@ -275,30 +265,5 @@ describe('JobDetailsModal - arquivamento de OS', () => {
     // disparasse depois dela — provava nada.
     await vi.waitFor(() => expect(confirmMock).toHaveBeenCalled());
     expect(archiveMutateAsync).not.toHaveBeenCalled();
-  });
-});
-
-describe('JobDetailsModal - navegacao entre OS (A.18.137)', () => {
-  it('mostra a posicao na lista e aciona anterior/proxima', async () => {
-    const onPrevious = vi.fn();
-    const onNext = vi.fn();
-    await renderModal({}, vi.fn(), { onPrevious, onNext, positionLabel: '2 de 5' });
-
-    expect(screen.getByText('2 de 5')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('OS anterior'));
-    fireEvent.click(screen.getByLabelText('Próxima OS'));
-    expect(onPrevious).toHaveBeenCalledTimes(1);
-    expect(onNext).toHaveBeenCalledTimes(1);
-  });
-
-  it('desabilita a seta quando nao ha vizinho naquela direcao', async () => {
-    await renderModal({}, vi.fn(), { onNext: vi.fn(), positionLabel: '1 de 5' });
-    expect(screen.getByLabelText('OS anterior')).toBeDisabled();
-    expect(screen.getByLabelText('Próxima OS')).not.toBeDisabled();
-  });
-
-  it('sem navegacao o detalhe nao mostra setas', async () => {
-    await renderModal({});
-    expect(screen.queryByLabelText('OS anterior')).toBeNull();
   });
 });

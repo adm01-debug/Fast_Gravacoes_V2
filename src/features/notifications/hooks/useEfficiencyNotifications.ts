@@ -43,13 +43,6 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
     'estimated_load_limit_percentage',
     readThreshold('estimatedLoadLimitPercentage', 90),
   ));
-  // A.9.107: os limites de Buffer da tela de Configurações eram gravados e nunca lidos.
-  // "Buffer baixo" = ocupação passando do Limite de Carga Máquina; "crítico" = passando do Risco de Gargalo.
-  const bufferCriticoPercent = readThreshold('bottleneckRiskMinutes', 480);
-
-  // A.9.107: buffer = folga restante (100% - ocupacao). Acima de
-  // estimatedLoadLimitPercentage o buffer e baixo; acima de bottleneckRiskMinutes
-  // e critico. lowBuffer/criticalBuffer sao a sobra desse calculo, nao limiares avulsos.
 
   // Track previous state to detect changes
   const prevBottleneckCount = useRef<number>(0);
@@ -185,7 +178,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
           // Record new suggestion to history
           recordAlert.mutate({
             alert_type: 'load_balancing',
-            severity: currentOccupancy >= bufferCriticoPercent ? 'error' : 'warning',
+            severity: 'info',
             title: `Balanceamento de Carga`,
             description: `Sugestão: mover job ${suggestion.orderNumber} de ${suggestion.currentMachineName} para ${suggestion.suggestedMachineName}`,
             machine_id: suggestion.currentMachineId,
@@ -196,9 +189,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
               currentMachineId: suggestion.currentMachineId,
               suggestedMachineId: suggestion.suggestedMachineId,
               loadDifference: suggestion.loadDifference,
-              occupancy: Number.isFinite(currentOccupancy) ? currentOccupancy : null,
-              bufferLimitPercentage: loadLimitPercentage,
-              criticalBufferPercentage: bufferCriticoPercent
+              occupancy: Number.isFinite(currentOccupancy) ? currentOccupancy : null
             }
           });
         }
@@ -224,7 +215,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
     prevLoadBalancingCount.current = currentCount;
     prevSuggestionIds.current = currentIds;
-  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert, loadLimitPercentage, bufferCriticoPercent]);
+  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert, loadLimitPercentage]);
 
   // Keep the latest dataset in a ref so the baseline can be seeded from the
   // data present when initialization completes (not the empty data at mount).

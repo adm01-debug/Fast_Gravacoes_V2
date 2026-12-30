@@ -58,7 +58,7 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
     }
 
     return { breached: false, count: 0 };
-  } catch {
+  } catch (error) {
     return { breached: false, count: 0 };
   }
 }

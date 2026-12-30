@@ -17,7 +17,7 @@ interface UseTPMMutationsProps {
   alerts: MaintenanceAlert[];
 }
 
-export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
+export function useTPMLifecycleMutations({ schedules, alerts }: UseTPMMutationsProps) {
   const queryClient = useQueryClient();
   const createSchedule = useMutation({
     mutationFn: async (data: {
