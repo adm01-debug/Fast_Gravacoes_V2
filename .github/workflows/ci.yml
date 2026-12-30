@@ -21,7 +21,11 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Na main a CI gateia o deploy (deploy.yml roda por workflow_run exigindo
+  # conclusion == 'success'), entao cancelar a execucao em andamento impede o
+  # deploy de nascer: nos 20 ultimos pushes na main foram 17 cancelled, 2
+  # failure e nenhum success. Fora da main cancelar continua certo.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
