@@ -5,55 +5,69 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
 import type { SwipeDirection } from '@/hooks/use-swipe-gesture';
 import { useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { routeLabel } from '@/lib/routeLabels';
 
 interface SwipeIndicatorProps {
   /** Estado do gesto medido no `MainLayout` — o indicador só desenha. */
   swiping?: boolean;
   direction?: SwipeDirection | null;
   distance?: number;
-  /**
-   * A.18.61: o dedo nasceu na borda de 32px. Arrasto que começa no meio da
-   * tela não "volta", então não deve acender o indicador.
-   */
-  origemNaBorda?: boolean;
-  /** A.18.61: rota para onde o gesto leva (o pai lógico da tela atual). */
-  destino?: string;
-}
-
-function nomeDaTela(rota: string): string {
-  if (rota === '/' || !rota) return 'Início';
-  return ROUTE_LABELS[rota] ?? 'Início';
+  /** A.18.61: o dedo nasceu na borda esquerda (sem isso o gesto nao e "Voltar"). */
+  fromEdge?: boolean;
+  /** A.18.61: rota pai logica usada quando nao houve tela anterior no historico. */
+  destinoFallback?: string;
 }
 
 export function SwipeIndicator({
   swiping = false,
   direction = null,
   distance = 0,
-  origemNaBorda = false,
-  destino,
+  fromEdge = true,
+  destinoFallback,
 }: SwipeIndicatorProps) {
   const location = useLocation();
   const isRoot = location.pathname === '/' || location.pathname === '/operator' || location.pathname === '/auth';
 
   const [isVisible, setIsVisible] = useState(false);
 
+  // A.18.61: pilha de rotas visitadas para nomear o destino do "Voltar".
+  const pilhaRef = useRef<string[]>([location.pathname]);
+  const [rotaAnterior, setRotaAnterior] = useState<string | null>(null);
+
   useEffect(() => {
-    if (swiping && direction === 'right' && origemNaBorda && !isRoot) {
+    const pilha = pilhaRef.current;
+    const topo = pilha[pilha.length - 1];
+    if (topo === location.pathname) return;
+    if (pilha.length >= 2 && pilha[pilha.length - 2] === location.pathname) {
+      pilha.pop();
+      setRotaAnterior(pilha[pilha.length - 2] ?? null);
+    } else {
+      pilha.push(location.pathname);
+      if (pilha.length > 30) pilha.shift();
+      setRotaAnterior(topo);
+    }
+  }, [location.pathname]);
+
+  const nomeDestino =
+    (rotaAnterior ? routeLabel(rotaAnterior) : undefined)
+    ?? (destinoFallback ? routeLabel(destinoFallback) : undefined);
+
+  useEffect(() => {
+    if (swiping && direction === 'right' && fromEdge && !isRoot) {
       setIsVisible(true);
-    } else if (!swiping) {
+    } else if (!swiping || !fromEdge) {
       setTimeout(() => setIsVisible(false), 200);
     }
-  }, [swiping, direction, origemNaBorda, isRoot]);
+  }, [swiping, direction, fromEdge, isRoot]);
 
   if (isRoot) return null;
 
   return (
-    <div data-testid="swipe-indicator" className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-start">
+    <div data-testid="swipe-indicator" className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, x: -20, scale: 0.8 }}
         animate={{
@@ -71,13 +85,12 @@ export function SwipeIndicator({
           distance > 80 && "scale-110"
         )} />
       </motion.div>
-      {/* A.18.61: sem o nome do destino o ícone só dizia "algo acontece". */}
-      {isVisible && destino && (
+      {nomeDestino && (
         <span
-          data-testid="swipe-destino"
-          className="absolute left-14 whitespace-nowrap rounded-full border border-primary/30 bg-background/90 px-3 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur-md"
+          data-testid="swipe-indicator-destino"
+          className="absolute left-14 whitespace-nowrap rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md"
         >
-          Voltar para {nomeDaTela(destino)}
+          {nomeDestino}
         </span>
       )}
     </div>
