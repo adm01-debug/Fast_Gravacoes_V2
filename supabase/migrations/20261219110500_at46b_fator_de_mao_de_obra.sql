@@ -44,8 +44,5 @@ CREATE POLICY "Coordination can change abc settings" ON public.abc_settings
     OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)
   );
 
--- O Supabase da todas as permissoes por padrao, e a policy de escrita vale para ALL: sem isto a
--- coordenacao conseguia apagar o parametro. Mudar pode, apagar nao.
-REVOKE ALL ON public.abc_settings FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.abc_settings TO authenticated;
 GRANT ALL ON public.abc_settings TO service_role;
