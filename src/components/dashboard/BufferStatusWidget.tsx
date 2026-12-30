@@ -14,8 +14,8 @@ import {
   Zap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useBufferStatus, BufferTechniqueStatus } from '@/features/jobs';
-import { useAutoBufferPromotion } from '@/features/jobs';
+import { useBufferStatus, BufferTechniqueStatus } from '@/hooks/useJobs';
+import { useAutoBufferPromotion } from '@/hooks/useAutoBufferPromotion';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const BUFFER_TARGET = 3;
@@ -36,7 +36,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
       className={cn(
         "p-2 rounded-lg border transition-all duration-200",
         isCritical && "bg-primary/10 border-primary/30",
-        !isCritical && !isHealthy && "bg-warning/10 border-warning/30",
+        !isCritical && !isHealthy && "bg-amber-500/10 border-amber-500/30",
         isHealthy && "bg-green-500/10 border-green-500/30"
       )}
     >
@@ -53,7 +53,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
           <ArrowRight className="h-2.5 w-2.5 text-muted-foreground" />
           <span className={cn(
             isCritical && "text-primary",
-            !isCritical && !isHealthy && "text-warning",
+            !isCritical && !isHealthy && "text-amber-400",
             isHealthy && "text-green-400"
           )}>
             Prontos: <span className="font-bold">{readyCount}/{BUFFER_TARGET}</span>
@@ -66,7 +66,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
         className={cn(
           "h-1.5",
           isCritical && "[&>div]:bg-primary",
-          !isCritical && !isHealthy && "[&>div]:bg-warning",
+          !isCritical && !isHealthy && "[&>div]:bg-amber-500",
           isHealthy && "[&>div]:bg-green-500"
         )}
       />
@@ -80,7 +80,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
             </p>
           )}
           {!isCritical && !isHealthy && (
-            <p className="text-[10px] text-warning flex items-center gap-1">
+            <p className="text-[10px] text-amber-400 flex items-center gap-1">
               <AlertTriangle className="h-2.5 w-2.5" />
               +{BUFFER_TARGET - readyCount} job(s)
             </p>
@@ -90,11 +90,10 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
           <Button
             size="sm"
             variant="ghost"
-            aria-label={`Promover fila da técnica ${technique.name} para o buffer`}
             className={cn(
-              "h-6 text-[10px] px-1.5",
+              "h-5 text-[10px] px-1.5",
               isCritical && "text-primary hover:text-primary/80 hover:bg-primary/10",
-              !isCritical && "text-warning hover:text-warning hover:bg-warning/10"
+              !isCritical && "text-amber-400 hover:text-amber-300 hover:bg-amber-500/10"
             )}
             onClick={onPromote}
             disabled={isPromoting}
@@ -120,10 +119,10 @@ function BufferStatusWidgetComponent() {
 
 
   const { criticalCount, warningCount, healthyCount, hasUnhealthyTechniques } = useMemo(() => ({
-    criticalCount: bufferByTechnique.filter((b: BufferTechniqueStatus) => b.isCritical).length,
-    warningCount: bufferByTechnique.filter((b: BufferTechniqueStatus) => b.isWarning).length,
-    healthyCount: bufferByTechnique.filter((b: BufferTechniqueStatus) => b.isHealthy).length,
-    hasUnhealthyTechniques: bufferByTechnique.some((b: BufferTechniqueStatus) => !b.isHealthy && b.queueCount > 0),
+    criticalCount: bufferByTechnique.filter(b => b.isCritical).length,
+    warningCount: bufferByTechnique.filter(b => b.isWarning).length,
+    healthyCount: bufferByTechnique.filter(b => b.isHealthy).length,
+    hasUnhealthyTechniques: bufferByTechnique.some(b => !b.isHealthy && b.queueCount > 0),
   }), [bufferByTechnique]);
 
   if (isLoading) {
@@ -131,7 +130,7 @@ function BufferStatusWidgetComponent() {
       <Card className="glass-card">
         <CardHeader className="pb-2 pt-3 px-3">
           <CardTitle className="text-sm flex items-center gap-2">
-            <Package className="h-4 w-4 text-warning" />
+            <Package className="h-4 w-4 text-amber-400" />
             Buffer
           </CardTitle>
         </CardHeader>
@@ -148,7 +147,7 @@ function BufferStatusWidgetComponent() {
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.1s]">
       <CardHeader className="pb-2 pt-3 px-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm text-title flex items-center gap-2">
+          <CardTitle className="text-sm font-display flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-warning/20 flex items-center justify-center">
               <Package className="h-3 w-3 text-warning" />
             </div>
@@ -159,7 +158,7 @@ function BufferStatusWidgetComponent() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0 text-warning hover:bg-warning/10"
+                className="h-6 w-6 p-0 text-amber-400 hover:bg-amber-500/10"
                 onClick={() => triggerPromotion()}
                 disabled={isPromoting}
                 title="Promover Todos"
@@ -178,7 +177,7 @@ function BufferStatusWidgetComponent() {
               </Badge>
             )}
             {warningCount > 0 && (
-              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-amber-500 text-amber-500 gap-0.5 text-[10px] h-5 px-1.5">
                 <AlertTriangle className="h-2.5 w-2.5" />
                 {warningCount}
               </Badge>
@@ -199,7 +198,7 @@ function BufferStatusWidgetComponent() {
             <p className="text-xs">Nenhum job</p>
           </div>
         ) : (
-          bufferByTechnique.map((data: BufferTechniqueStatus) => (
+          bufferByTechnique.map((data) => (
             <BufferRow
               key={data.technique.id}
               data={data}
