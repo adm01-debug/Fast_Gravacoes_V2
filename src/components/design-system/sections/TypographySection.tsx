@@ -84,6 +84,7 @@ export function TypographySection() {
                 <div className="space-y-4">
                   <div className="overflow-x-auto">
                     <table className="w-full">
+                      <caption className="sr-only">Classes de tipografia por tamanho</caption>
                       <thead>
                         <tr className="border-b">
                           <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Classe</th>
