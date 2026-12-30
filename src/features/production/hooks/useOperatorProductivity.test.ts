@@ -10,6 +10,10 @@ vi.mock('@/features/jobs', () => ({
   useSchedulingData: vi.fn(),
 }));
 
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ user: { id: 'test-user' } }),
+}));
+
 // Mock Supabase (needed for the other useQuery calls in useOperatorProductivity)
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -51,18 +55,22 @@ describe('useOperatorProductivity', () => {
   });
 
   it('should fetch and calculate productivity data', async () => {
+    // Dates relative to "now" so the 7-day period filter in
+    // useOperatorProductivity always includes this job.
+    const endTime = new Date().toISOString();
+    const startTime = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const mockJobs = [
-      { 
+      {
         id: 'j1',
         machine_id: 'm1',
-        status: 'finished', 
-        produced_quantity: 100, 
-        lost_pieces: 5, 
-        actual_start_time: '2026-05-18T08:00:00Z',
-        actual_end_time: '2026-05-18T09:00:00Z',
+        status: 'finished',
+        produced_quantity: 100,
+        lost_pieces: 5,
+        actual_start_time: startTime,
+        actual_end_time: endTime,
         estimated_duration: 60,
         quantity: 105,
-        created_at: '2026-05-18T08:00:00Z'
+        created_at: startTime
       }
     ];
 
