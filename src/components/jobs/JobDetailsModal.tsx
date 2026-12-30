@@ -79,7 +79,6 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   notes: true,
   priority: true,
   quantity: true,
-  dispatch_deadline: true,
 });
 
 const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
@@ -164,7 +163,6 @@ export function JobDetailsModal({
         gravure_color: job.gravure_color || '',
         notes: job.notes || '',
         priority: job.priority,
-        dispatch_deadline: job.dispatch_deadline || '',
       });
     }
   }, [job, reset]);
@@ -207,9 +205,6 @@ export function JobDetailsModal({
 
 
   const handleSave = async (data: JobEditOutput) => {
-    // A data-limite só vai no envio quando mudou: quem edita outro campo não
-    // regrava o prazo por cima do que outra pessoa acabou de definir.
-    const prazo = data.dispatch_deadline || null;
     const payload = {
       order_number: data.order_number,
       client: data.client,
@@ -218,7 +213,6 @@ export function JobDetailsModal({
       priority: data.priority,
       gravure_color: data.gravure_color ?? null,
       notes: data.notes ?? null,
-      ...(prazo !== (jobView.dispatch_deadline ?? null) ? { dispatch_deadline: prazo } : {}),
     };
     try {
       // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
@@ -263,7 +257,6 @@ export function JobDetailsModal({
             gravure_color: atual.gravure_color || '',
             notes: atual.notes || '',
             priority: atual.priority,
-            dispatch_deadline: atual.dispatch_deadline || '',
           });
         }
         setIsEditing(false);
@@ -347,33 +340,9 @@ export function JobDetailsModal({
     }
   };
 
-  // Entrar e sair da espera grava direto pelo serviço (como o cancelamento):
-  // nem toda tela que abre este detalhe passa `onStatusChange`, e a ação não
-  // pode virar um botão que não faz nada.
-  const ESPERAS: Record<string, { status: DbJob['status']; aviso: string }> = {
-    'wait-art': { status: 'waiting_art', aviso: 'OS aguardando arte: saiu da fila' },
-    'wait-material': { status: 'waiting_material', aviso: 'OS aguardando material: saiu da fila' },
-    'release': { status: 'queue', aviso: 'OS de volta para a fila' },
-  };
-
-  const handleEspera = async (action: string) => {
-    const destino = ESPERAS[action];
-    try {
-      await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: destino.status });
-      toast.success(destino.aviso);
-      anunciar.sucesso(destino.aviso);
-    } catch {
-      // Erro exibido pelo handler da mutação
-    }
-  };
-
   const handleAction = (action: string) => {
     if (action === 'cancel') {
       setIsCancelOpen(true);
-      return;
-    }
-    if (action in ESPERAS) {
-      void handleEspera(action);
       return;
     }
     if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
@@ -666,24 +635,6 @@ export function JobDetailsModal({
                       render={({ field }) => <Input {...field} />}
                     />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="dispatch_deadline">Data-limite de despacho</Label>
-                  <Controller
-                    name="dispatch_deadline"
-                    control={control}
-                    render={({ field }) => (
-                      <Input
-                        {...field}
-                        id="dispatch_deadline"
-                        type="date"
-                        value={field.value ?? ''}
-                        aria-invalid={Boolean(errors.dispatch_deadline)}
-                        className={errors.dispatch_deadline ? 'border-destructive' : ''}
-                      />
-                    )}
-                  />
-                  <p className="text-xs text-muted-foreground">Dia em que a OS precisa sair para a expedição. Opcional.</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="notes">{t('common.notes')}</Label>
