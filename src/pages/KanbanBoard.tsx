@@ -42,18 +42,18 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
-const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
+const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning' },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple' },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan' },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success' },
 ];
 
-const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
+const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -706,7 +706,6 @@ export default function KanbanBoard() {
                       getMachineById={getMachineById}
                       onJobClick={handleJobClick}
                       viewMode={viewMode}
-                      wipLimit={column.wipLimit}
                       selectedJobs={selectedJobs}
                       onSelectJob={handleSelectJob}
                       onQuickAction={handleQuickAction}

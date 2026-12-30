@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { MaterialCalculator } from '@/components/knowledge/TechnicalSheetMaterialCalculator';
 import { VisualReference } from '@/components/knowledge/TechnicalSheetVisualReference';
+import { SheetProductionParamsCard } from '@/components/knowledge/SheetProductionParamsCard';
 import type { TechnicalSheet, TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import type { useInventory } from '@/features/inventory/hooks/useInventory';
 
@@ -52,6 +53,9 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                     goldStandardUrl={sheet.gold_standard_image_url || undefined}
                     failureStandardUrl={sheet.failure_standard_image_url || undefined}
                   />
+
+                  {/* Parametros estruturados + biblioteca de producao (RB-081) */}
+                  <SheetProductionParamsCard sheet={sheet} />
 
                   {/* Technical Settings Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -15,36 +15,20 @@ const linhaExistente = {
 };
 
 const banco = vi.hoisted(() => ({
-  leitura: { data: null as unknown },
-  atualizacao: { data: { id: 'row-1', completed_at: null as string | null }, error: null as unknown },
-  insercao: { data: { id: 'row-2', completed_at: null as string | null }, error: null as unknown },
-  enviados: [] as Record<string, unknown>[],
-  atualizados: [] as Record<string, unknown>[],
+  leitura: { data: null as unknown, error: null as unknown },
+  upserts: [] as { payload: Record<string, unknown>; opcoes: unknown }[],
+  erroUpsert: null as unknown,
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
   const from = () => {
-    let escrita: 'update' | 'insert' | null = null;
     const cadeia: Record<string, unknown> = {};
     for (const metodo of ['select', 'eq', 'order', 'limit']) cadeia[metodo] = () => cadeia;
-    cadeia.update = (payload: Record<string, unknown>) => {
-      escrita = 'update';
-      banco.atualizados.push(payload);
-      return cadeia;
+    cadeia.upsert = (payload: Record<string, unknown>, opcoes: unknown) => {
+      banco.upserts.push({ payload, opcoes });
+      return Promise.resolve({ error: banco.erroUpsert });
     };
-    cadeia.insert = (payload: Record<string, unknown>) => {
-      escrita = 'insert';
-      banco.enviados.push(payload);
-      return cadeia;
-    };
-    cadeia.maybeSingle = () =>
-      Promise.resolve(
-        escrita === 'update'
-          ? banco.atualizacao
-          : escrita === 'insert'
-            ? banco.insercao
-            : { data: banco.leitura.data, error: null }
-      );
+    cadeia.maybeSingle = () => Promise.resolve(banco.leitura);
     return cadeia;
   };
   return { supabase: { from } };
@@ -60,46 +44,30 @@ vi.mock('sonner', () => ({
 
 describe('PreProductionChecklist', () => {
   beforeEach(() => {
-    banco.leitura = { data: null };
-    banco.enviados = [];
-    banco.atualizados = [];
-    banco.atualizacao = { data: { id: 'row-1', completed_at: null }, error: null };
-    banco.insercao = { data: { id: 'row-2', completed_at: null }, error: null };
+    banco.leitura = { data: null, error: null };
+    banco.upserts = [];
+    banco.erroUpsert = null;
     vi.mocked(toast.success).mockClear();
-    vi.mocked(toast.warning).mockClear();
     vi.mocked(toast.error).mockClear();
   });
 
-  it('salvar parcial grava rascunho com completed_at nulo e não libera a OS', async () => {
+  it('rascunho grava completed_at nulo, nao libera a OS e avisa que e so progresso', async () => {
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
     await userEvent.click(screen.getByLabelText('Material correto verificado'));
-    await userEvent.click(screen.getByText('Salvar Parcial'));
+    await userEvent.click(screen.getByText('Salvar Rascunho'));
 
-    await waitFor(() => expect(banco.enviados).toHaveLength(1));
-    expect(banco.enviados[0].completed_at).toBeNull();
+    await waitFor(() => expect(banco.upserts).toHaveLength(1));
+    expect(banco.upserts[0].payload.completed_at).toBeNull();
+    expect(banco.upserts[0].payload.job_id).toBe('job-1');
     expect(onComplete).not.toHaveBeenCalled();
-    expect(toast.warning).toHaveBeenCalled();
-  });
-
-  it('salvar parcial numa OS que já tem rascunho atualiza a mesma linha', async () => {
-    banco.leitura = { data: { ...linhaExistente, material_verified: true } };
-    const onComplete = vi.fn();
-    render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
-
-    await waitFor(() =>
-      expect(screen.getByLabelText('Material correto verificado')).toBeChecked()
+    expect(toast.success).toHaveBeenCalledWith(
+      'Rascunho salvo. Marque os itens para liberar a producao.'
     );
-    await userEvent.click(screen.getByText('Salvar Parcial'));
-
-    await waitFor(() => expect(banco.atualizados).toHaveLength(1));
-    expect(banco.enviados).toHaveLength(0);
-    expect(banco.atualizados[0].completed_at).toBeNull();
-    expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('confirmar checklist com todos os itens libera a OS para produção', async () => {
+  it('confirmar com os quatro itens grava completed_at e libera a OS', async () => {
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
@@ -114,32 +82,62 @@ describe('PreProductionChecklist', () => {
     await userEvent.click(screen.getByText('Confirmar Checklist'));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(banco.enviados[0].completed_at).toEqual(expect.any(String));
+    expect(banco.upserts).toHaveLength(1);
+    expect(banco.upserts[0].payload.completed_at).toEqual(expect.any(String));
+    expect(toast.success).toHaveBeenCalledWith('Checklist concluido. Producao liberada.');
   });
 
-  it('rascunho salvo antes volta marcado e conclui atualizando a linha existente', async () => {
-    banco.leitura = { data: { ...linhaExistente, material_verified: true, color_verified: true } };
+  it('rascunho ja gravado volta com os itens marcados', async () => {
+    banco.leitura = { data: { ...linhaExistente, material_verified: true, color_verified: true }, error: null };
+    render(<PreProductionChecklist jobId="job-1" />);
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Material correto verificado')).toBeChecked()
+    );
+    expect(screen.getByLabelText('Cor/gravura verificada')).toBeChecked();
+    expect(screen.getByLabelText('Máquina limpa e preparada')).not.toBeChecked();
+  });
+
+  it('concluir sobre rascunho existente usa upsert com onConflict job_id em vez de duplicar a linha', async () => {
+    banco.leitura = { data: { ...linhaExistente, material_verified: true }, error: null };
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
     await waitFor(() =>
       expect(screen.getByLabelText('Material correto verificado')).toBeChecked()
     );
-    expect(screen.getByLabelText('Máquina limpa e preparada')).not.toBeChecked();
-
-    await userEvent.click(screen.getByLabelText('Máquina limpa e preparada'));
-    await userEvent.click(screen.getByLabelText('Ferramentas e insumos prontos'));
+    for (const rotulo of [
+      'Cor/gravura verificada',
+      'Máquina limpa e preparada',
+      'Ferramentas e insumos prontos',
+    ]) {
+      await userEvent.click(screen.getByLabelText(rotulo));
+    }
     await userEvent.click(screen.getByText('Confirmar Checklist'));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(banco.atualizados).toHaveLength(1);
-    expect(banco.atualizados[0].completed_at).toEqual(expect.any(String));
+    expect(banco.upserts).toHaveLength(1);
+    expect(banco.upserts[0].opcoes).toEqual({ onConflict: 'job_id' });
+    expect(banco.upserts[0].payload.completed_at).toEqual(expect.any(String));
   });
 
-  it('checklist já concluído aparece como concluído', async () => {
-    banco.leitura = { data: { ...linhaExistente, completed_at: '2026-12-09T10:00:00Z' } };
+  it('checklist ja concluido aparece como concluido e nao oferece os itens de novo', async () => {
+    banco.leitura = { data: { ...linhaExistente, completed_at: '2026-12-09T10:00:00Z' }, error: null };
     render(<PreProductionChecklist jobId="job-1" />);
 
-    expect(await screen.findByText('Checklist pré-produção concluído')).toBeInTheDocument();
+    expect(await screen.findByText('Checklist pre-producao concluido')).toBeInTheDocument();
+    expect(screen.queryByText('Confirmar Checklist')).toBeNull();
+  });
+
+  it('erro do banco avisa o operador e nao libera a OS', async () => {
+    banco.erroUpsert = { message: 'falha' };
+    const onComplete = vi.fn();
+    render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
+
+    await userEvent.click(screen.getByLabelText('Material correto verificado'));
+    await userEvent.click(screen.getByText('Salvar Rascunho'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Erro ao salvar checklist'));
+    expect(onComplete).not.toHaveBeenCalled();
   });
 });

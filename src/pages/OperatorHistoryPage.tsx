@@ -7,13 +7,11 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useSchedulingData } from '@/features/jobs';
-import { useAuth } from '@/features/auth';
 import {
   History,
   Play,
@@ -23,8 +21,6 @@ import {
   RotateCcw,
   Clock,
   Package,
-  User,
-  Filter,
   RefreshCw,
 } from 'lucide-react';
 import { format, subDays, isAfter } from 'date-fns';
@@ -48,12 +44,24 @@ export default function OperatorHistoryPage() {
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
+  // Operadores que aparecem na janela de jobs carregada: o filtro so lista quem
+  // tem registro, em vez de baixar a tabela inteira de operadores.
+  const operatorOptions = useMemo(() => {
+    const vistos = new Map<string, string>();
+    for (const job of jobs) {
+      if (!job.operator_id || vistos.has(job.operator_id)) continue;
+      vistos.set(job.operator_id, getOperatorById(job.operator_id)?.full_name || 'Operador');
+    }
+    return Array.from(vistos, ([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome));
+  }, [jobs, getOperatorById]);
+
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
     const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
+      if (selectedOperator !== 'all' && job.operator_id !== selectedOperator) continue;
       const machine = machines.find(m => m.id === job.machine_id);
       const machineName = machine ? `${machine.code} - ${machine.name}` : 'Não atribuída';
 
@@ -140,7 +148,7 @@ export default function OperatorHistoryPage() {
     }
 
     return entries.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  }, [jobs, machines, periodDays]);
+  }, [jobs, machines, periodDays, selectedOperator]);
 
   // Stats
   const stats = useMemo(() => {
@@ -185,6 +193,17 @@ export default function OperatorHistoryPage() {
           </div>
 
           <div className="flex gap-2">
+            <Select value={selectedOperator} onValueChange={setSelectedOperator}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Operador" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os operadores</SelectItem>
+                {operatorOptions.map(op => (
+                  <SelectItem key={op.id} value={op.id}>{op.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={periodDays} onValueChange={setPeriodDays}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue />
@@ -233,7 +252,7 @@ export default function OperatorHistoryPage() {
               <div className="relative">
                 <div className="absolute left-5 top-0 bottom-0 w-px bg-border" />
 
-                {actions.map((entry, i) => (
+                {actions.map((entry) => (
                   <div key={entry.id} className="relative flex gap-4 pb-6">
                     <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card border border-border shadow-sm`}>
                       <entry.icon className={`h-4 w-4 ${entry.color}`} />
