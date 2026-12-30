@@ -25,12 +25,9 @@ export const PageSkeleton = memo(({ className, children }: { className?: string,
 ));
 
 // Header skeleton
-// `title`: quando o cabecalho falso e o unico titulo da tela durante o
-// carregamento, o leitor de tela precisa ouvir o nome da pagina.
-export const HeaderSkeleton = memo(({ className, title }: { className?: string; title?: string }) => (
+export const HeaderSkeleton = memo(({ className }: { className?: string }) => (
   <div className={cn("flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6", className)}>
     <div className="space-y-2">
-      {title ? <h1 className="sr-only">{title}</h1> : null}
       <Skeleton className="h-8 w-48 md:w-64" />
       <Skeleton className="h-4 w-32 md:w-48" />
     </div>
@@ -440,9 +437,9 @@ export const ChatPageSkeleton = memo(() => (
   </PageSkeleton>
 ));
 
-export const KPIPageSkeleton = memo(({ title }: { title?: string } = {}) => (
+export const KPIPageSkeleton = memo(() => (
   <PageSkeleton>
-    <HeaderSkeleton title={title} />
+    <HeaderSkeleton />
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
