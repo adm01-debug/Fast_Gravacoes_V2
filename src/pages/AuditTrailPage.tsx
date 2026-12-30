@@ -1,12 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
 import { useAuditTrail } from '@/features/admin';
 import { AuditFilters } from '@/features/admin/components/audit/AuditFilters';
 import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard';
@@ -22,6 +20,7 @@ import { ArchivedJobsTab } from '@/components/jobs/ArchivedJobsTab';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { clickableProps } from '@/lib/a11y';
 
+import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -33,17 +32,25 @@ interface EntidadeSelecionada {
 }
 
 export default function AuditTrailPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('log', ['log', '360', 'import', 'arquivadas']);
   usePageTitle('Auditoria');
   // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
   const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
   const [actionUrl, setActionUrl] = useUrlState('acao');
   const [fromUrl, setFromUrl] = useUrlState('de');
   const [toUrl, setToUrl] = useUrlState('ate');
-  const filters = useMemo<AuditFiltersType>(
+  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
+
+  // A.16.11: "carregar mais" — cada clique anexa uma pagina mais antiga ao log.
+  const POR_PAGINA = 100;
+  const [paginas, setPaginas] = useState<
+    { filters: AuditFiltersType; key: string }[]
+  >([]);
+  // Filtro mudou: recomeca da primeira pagina.
+  useEffect(() => {
+    setPaginas([]);
+  }, [entityTypeUrl, actionUrl, fromUrl, toUrl]);
+  const filtrosBase = useMemo<AuditFiltersType>(
     () => ({
-      limit: 100,
       entityType: entityTypeUrl || undefined,
       action: (actionUrl || undefined) as AuditFiltersType['action'],
       fromDate: fromUrl || undefined,
@@ -51,15 +58,42 @@ export default function AuditTrailPage() {
     }),
     [entityTypeUrl, actionUrl, fromUrl, toUrl],
   );
+  const cursor = paginas.length > 0 ? paginas[paginas.length - 1].key : undefined;
+  const filters = useMemo<AuditFiltersType>(
+    () => ({
+      ...filtrosBase,
+      limit: POR_PAGINA,
+      beforeDate: cursor,
+    }),
+    [filtrosBase, cursor],
+  );
   const setFilters = useCallback((next: AuditFiltersType) => {
     setEntityTypeUrl(next.entityType ?? '');
     setActionUrl(next.action ?? '');
     setFromUrl(next.fromDate ?? '');
     setToUrl(next.toDate ?? '');
   }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
-  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
-  const { data, isLoading, error, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useAuditTrail(filters);
+  const { data: pagina, isLoading, isFetching, error } = useAuditTrail(filters);
+  const [entradas, setEntradas] = useState<AuditFiltersType extends never ? never : NonNullable<typeof pagina>>([]);
+  const totalPaginas = paginas.length;
+  // Ao voltar para a primeira pagina (filtro novo) ou ao anexar uma pagina, o
+  // React Query entrega o novo resultado e aqui ele e' acumulado/deduplicado.
+  useEffect(() => {
+    if (!pagina) return;
+    setEntradas((anteriores) => {
+      const base = totalPaginas === 0 ? [] : anteriores;
+      const vistos = new Set(base.map((e) => e.id));
+      const novas = pagina.filter((e) => !vistos.has(e.id));
+      return [...base, ...novas];
+    });
+  }, [pagina, totalPaginas]);
+  const data = entradas;
+  const podeCarregarMais = (pagina?.length ?? 0) >= POR_PAGINA;
+  const carregarMais = useCallback(() => {
+    const ultima = entradas[entradas.length - 1];
+    if (!ultima) return;
+    setPaginas((atuais) => [...atuais, { filters, key: ultima.created_at }]);
+  }, [entradas, filters]);
   // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
   // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
   // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
@@ -94,7 +128,7 @@ export default function AuditTrailPage() {
           </div>
         </header>
 
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="log" className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="log" className="gap-2">
               <History className="h-4 w-4" />
@@ -155,19 +189,6 @@ export default function AuditTrailPage() {
                   <AuditEntryCard entry={entry} />
                 </div>
               ))}
-
-              {hasNextPage && (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchNextPage()}
-                    disabled={isFetchingNextPage}
-                  >
-                    {isFetchingNextPage ? 'Carregando...' : 'Carregar mais registros'}
-                  </Button>
-                </div>
-              )}
             </section>
           </TabsContent>
 

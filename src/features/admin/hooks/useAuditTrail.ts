@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import {
@@ -9,19 +9,10 @@ import {
   type AuditChainVerification,
   type AuditFilters,
 } from '@/lib/schemas/auditLog';
-import {
-  cursorDaUltimaPagina,
-  filtroKeyset,
-  juntarPaginasSemDuplicata,
-  type CursorDePagina,
-} from '@/lib/paginacaoKeyset';
 
 const CONTEXT = 'useAuditTrail';
 
-async function fetchAuditEntries(
-  filters: AuditFilters,
-  cursor?: CursorDePagina,
-): Promise<AuditLogEntry[]> {
+async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]> {
   // audit_log table isn't in generated Database types; cast client narrowly.
   const client = supabase as unknown as {
     from: (t: string) => ReturnType<typeof supabase.from>;
@@ -31,16 +22,15 @@ async function fetchAuditEntries(
     .select('*, actor_email')
     .order('created_at', { ascending: false });
 
-  // A.16.11: cursor composto (created_at, id) evita pular/duplicar registros
-  // quando novos eventos entram entre a pagina atual e a proxima.
-  const keyset = filtroKeyset(cursor);
-  if (keyset) query = query.or(keyset);
-
   if (filters.limit) query = query.limit(filters.limit);
   if (filters.entityType) query = query.eq('entity_type', filters.entityType);
   if (filters.entityId) query = query.eq('entity_id', filters.entityId);
   if (filters.actorId) query = query.eq('actor_id', filters.actorId);
   if (filters.action) query = query.eq('action', filters.action);
+  // A.16.11: cursor do "carregar mais" (as entradas vem da mais recente para a mais antiga).
+  if (filters.beforeDate) {
+    query = query.lt('created_at', new Date(filters.beforeDate).toISOString());
+  }
 
   if (filters.fromDate) {
     const fromDate = new Date(filters.fromDate);
@@ -75,21 +65,11 @@ async function fetchAuditEntries(
 }
 
 export function useAuditTrail(filters: AuditFilters) {
-  const limite = filters.limit ?? 100;
-  const consulta = useInfiniteQuery({
+  return useQuery({
     queryKey: ['audit-trail', filters],
-    queryFn: ({ pageParam }) => fetchAuditEntries(filters, pageParam),
-    initialPageParam: undefined as CursorDePagina | undefined,
-    getNextPageParam: (ultima) => cursorDaUltimaPagina(ultima, limite),
+    queryFn: () => fetchAuditEntries(filters),
     staleTime: 30_000,
   });
-
-  // Mantem o contrato antigo (`data` como lista) para os consumidores que ja
-  // existiam (ActivityLog, AuditAIAdvisor) e expoe o "carregar mais" por cima.
-  return {
-    ...consulta,
-    data: consulta.data ? juntarPaginasSemDuplicata(consulta.data.pages) : undefined,
-  };
 }
 
 export function useEntityAuditTrail(

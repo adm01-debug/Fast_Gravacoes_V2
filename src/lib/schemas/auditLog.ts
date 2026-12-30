@@ -56,6 +56,8 @@ export const auditFiltersSchema = z.object({
   fromDate: z.string().optional(),
   toDate: z.string().optional(),
   limit: z.number().int().positive().max(500).default(100),
+  /** A.16.11: cursor de paginacao — carrega apenas entradas anteriores a esta data. */
+  beforeDate: z.string().optional(),
 });
 
 export type AuditFilters = z.infer<typeof auditFiltersSchema>;
