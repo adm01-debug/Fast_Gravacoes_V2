@@ -1,5 +1,9 @@
 # Lote 12 — Testes, CI/CD e Qualidade
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria de estado do repositório `fast-grava-es-v2`, domínio **testes, CI/CD, qualidade, build e bundle**.
 > Data da auditoria: 2026-08-16. Escopo: **apenas o que está no repositório**, mais os comandos que consegui
 > executar localmente. Os `.md` do repo foram tratados como hipótese, não como fonte de verdade.
