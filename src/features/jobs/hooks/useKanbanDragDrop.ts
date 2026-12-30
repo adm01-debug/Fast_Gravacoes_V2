@@ -4,12 +4,9 @@ import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
-import { checkWipCapacity } from '@/features/jobs/services/kanbanWipLimits';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
-import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -92,9 +89,6 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       toast.success('Ordem atualizada');
       onJobsUpdate();
     } catch (error) {
-      // A.2.43: a causa era descartada — o usuario via "Erro ao reordenar" sem
-      // que nada chegasse ao log. RLS negando e rede caindo ficavam iguais.
-      logger.error('Falha ao reordenar OS no Kanban', error, 'useKanbanDragDrop');
       toast.error('Erro ao reordenar');
     } finally {
       setIsUpdating(false);
@@ -113,17 +107,6 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       return;
     }
 
-    // O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop
-    // acima da capacidade era aceito. A regra vive em kanbanWipLimits para que
-    // a barra e o bloqueio leiam o mesmo número.
-    const capacity = checkWipCapacity(targetStatus, jobs, draggedJob.id);
-    if (!capacity.allowed) {
-      toast.error('Limite de WIP atingido', {
-        description: `${capacity.current}/${capacity.limit} em ${targetStatus}. Conclua uma OS desta coluna antes de mover outra para cá.`,
-      });
-      return;
-    }
-
     setIsUpdating(true);
     try {
       // Passa pelo jobsService.updateStatus (não por update direto):
@@ -132,26 +115,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
-      // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
-      // features/notifications/components/ToastWithUndo) sem nenhum emissor.
-      // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
-      // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
-      // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
-      // tempo e resincroniza o Bitrix24 - nao e um update cru.
-      undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
-        jobsService
-          .updateStatus(draggedJob.id, currentStatus, undefined, {
-            expectedUpdatedAt: null,
-          })
-          .then(() => {
-            toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
-            onJobsUpdate();
-          })
-          .catch(() => {
-            toast.error('Nao foi possivel desfazer a mudanca de status');
-            onJobsUpdate();
-          });
-      });
+      toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
       onJobsUpdate();
     } catch (error) {
       // JobConflictError: outra pessoa salvou a OS entre o carregamento da
