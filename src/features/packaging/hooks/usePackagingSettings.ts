@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
 
 export interface PackagingSettings {
   id: string;
@@ -24,11 +23,16 @@ const DEFAULTS: PackagingSettings = {
   warning_threshold_pct: 75,
 };
 
+type UntypedSupabase = {
+  from: (t: string) => { select: (cols?: string) => { limit: (n: number) => { maybeSingle: () => Promise<{ data: unknown; error: unknown }> } } };
+};
+
 export function usePackagingSettings() {
   return useQuery<PackagingSettings>({
     queryKey: ['packaging-settings'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('packaging_settings').select('*').limit(1).maybeSingle();
+      const db = supabase as unknown as UntypedSupabase;
+      const { data, error } = await db.from('packaging_settings').select('*').limit(1).maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data as Partial<PackagingSettings> | null ?? {}) } as PackagingSettings;
     },
@@ -46,26 +50,10 @@ export interface SlaInfo {
   label: string;
 }
 
-export interface SlaTaskInput {
-  status: string;
-  created_at: string;
-  started_at: string | null;
-  completed_at: string | null;
-  jobs?: { technique_id?: string | null; client?: string | null } | null;
-}
-
 export function computeSla(
-  task: SlaTaskInput,
+  task: { status: string; created_at: string; started_at: string | null; completed_at: string | null },
   settings: PackagingSettings,
-  overrides?: import('./usePackagingSlaOverrides').PackagingSlaOverride[] | null,
 ): SlaInfo {
-  // N22: a regra "cliente+tecnica > cliente > tecnica > global" morava duplicada
-  // aqui e em usePackagingSlaOverrides. Passou a ter uma unica implementacao em
-  // resolveEffectiveSlaSettings.ts (import tardio do tipo evita ciclo).
-  if (overrides && overrides.length > 0 && task.jobs) {
-    settings = resolveEffectiveSlaSettings(task.jobs, settings, overrides).settings;
-  }
-
   if (task.status === 'ready_to_ship' || task.status === 'on_hold') {
     return { level: 'ok', elapsedHours: 0, slaHours: 0, progressPct: 0, label: '—' };
   }
