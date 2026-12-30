@@ -72,6 +72,26 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
       });
       if (error) throw error;
       if (data?.error) throw new Error(String(data.error));
+      // A edge responde `success: true, sent: false, preview: true` quando o
+      // projeto nao tem RESEND_API_KEY: nada foi entregue, so o HTML de previa.
+      // Este painel descartava `sent`/`preview` e anunciava entrega mesmo assim.
+      // Mesmo tratamento de `provider_not_configured` em useTpmNotificationTest.
+      const resposta = data as { sent?: number | boolean; preview?: boolean } | null;
+      const entregues = typeof resposta?.sent === 'number' ? resposta.sent : 0;
+      if (resposta?.preview === true) {
+        setAutomacaoAtiva(false);
+        toast.warning('Automação não ativada: canal de e-mail sem provedor configurado', {
+          description: 'Nada foi enviado. Configure a chave do provedor de e-mail (RESEND_API_KEY) no servidor para o canal funcionar.',
+        });
+        return;
+      }
+      if (entregues === 0) {
+        setAutomacaoAtiva(false);
+        toast.warning('Automação não ativada: nenhum e-mail foi entregue', {
+          description: `O servidor não concluiu a entrega para ${userEmail}. Tente novamente em instantes.`,
+        });
+        return;
+      }
       setAutomacaoAtiva(true);
       toast.success(
         frequencia === 'daily'
