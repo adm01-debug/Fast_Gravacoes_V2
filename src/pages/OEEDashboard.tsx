@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
@@ -19,10 +20,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   BarChart3,
-  Settings2,
-  Leaf,
-  Droplets,
-  Zap
+  Settings2
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
 import { OEEGaugeCard } from '@/components/oee/OEEGaugeCard';
@@ -31,9 +29,6 @@ import { OEETrendChart } from '@/components/oee/OEETrendChart';
 import { OEELossesChart } from '@/components/oee/OEELossesChart';
 import { OEETechniqueComparison } from '@/components/oee/OEETechniqueComparison';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function OEEDashboard() {
   const [period, setPeriod] = useState<string>('30');
@@ -71,8 +66,6 @@ export default function OEEDashboard() {
 
   return (
       <div className="p-6 space-y-6">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -86,7 +79,6 @@ export default function OEEDashboard() {
           </div>
           
           <div className="flex items-center gap-3">
-            <VoiceButton />
             <Select value={period} onValueChange={setPeriod}>
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="Período" />
@@ -136,42 +128,34 @@ export default function OEEDashboard() {
 
         {/* Main Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <KPITooltip {...KPI_DEFINITIONS.oee}>
-            <OEEGaugeCard
-              title="OEE Geral"
-              value={data.overallOEE}
-              icon={<Target className="h-4 w-4" />}
-              description="Eficiência geral de todas as máquinas"
-              benchmark={WORLD_CLASS_OEE}
-            />
-          </KPITooltip>
-          <KPITooltip {...KPI_DEFINITIONS.availability}>
-            <OEEGaugeCard
-              title="Disponibilidade"
-              value={data.overallAvailability}
-              icon={<Clock className="h-4 w-4" />}
-              description="Tempo operando vs. tempo planejado"
-              benchmark={90}
-            />
-          </KPITooltip>
-          <KPITooltip {...KPI_DEFINITIONS.performance}>
-            <OEEGaugeCard
-              title="Performance"
-              value={data.overallPerformance}
-              icon={<Gauge className="h-4 w-4" />}
-              description="Velocidade real vs. velocidade ideal"
-              benchmark={95}
-            />
-          </KPITooltip>
-          <KPITooltip {...KPI_DEFINITIONS.quality}>
-            <OEEGaugeCard
-              title="Qualidade"
-              value={data.overallQuality}
-              icon={<CheckCircle2 className="h-4 w-4" />}
-              description="Peças boas vs. total produzido"
-              benchmark={99}
-            />
-          </KPITooltip>
+          <OEEGaugeCard
+            title="OEE Geral"
+            value={data.overallOEE}
+            icon={<Target className="h-4 w-4" />}
+            description="Eficiência geral de todas as máquinas"
+            benchmark={WORLD_CLASS_OEE}
+          />
+          <OEEGaugeCard
+            title="Disponibilidade"
+            value={data.overallAvailability}
+            icon={<Clock className="h-4 w-4" />}
+            description="Tempo operando vs. tempo planejado"
+            benchmark={90}
+          />
+          <OEEGaugeCard
+            title="Performance"
+            value={data.overallPerformance}
+            icon={<Gauge className="h-4 w-4" />}
+            description="Velocidade real vs. velocidade ideal"
+            benchmark={95}
+          />
+          <OEEGaugeCard
+            title="Qualidade"
+            value={data.overallQuality}
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            description="Peças boas vs. total produzido"
+            benchmark={99}
+          />
         </div>
 
         {/* Quick Stats */}
@@ -193,8 +177,8 @@ export default function OEEDashboard() {
           <Card>
             <CardContent className="pt-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <AlertTriangle className="h-5 w-5 text-primary" />
+                <div className="p-2 rounded-lg bg-destructive/10">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{machinesBelowTarget}</p>
@@ -235,22 +219,17 @@ export default function OEEDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="trend" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5 max-w-2xl">
+          <TabsList className="grid w-full grid-cols-4 max-w-lg">
             <TabsTrigger value="trend">Evolução</TabsTrigger>
             <TabsTrigger value="losses">Perdas</TabsTrigger>
             <TabsTrigger value="techniques">Técnicas</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
-            <TabsTrigger value="sustainability" className="text-emerald-600 flex items-center gap-1.5">
-              <Leaf className="h-3 w-3" />
-              Sustentabilidade
-            </TabsTrigger>
           </TabsList>
           
           <TabsContent value="trend">
             <OEETrendChart 
               data={data.trendData} 
               worldClassBenchmark={data.worldClassBenchmark} 
-              comparison={data.comparison}
             />
           </TabsContent>
           
@@ -287,7 +266,7 @@ export default function OEEDashboard() {
                   <div><span className="text-green-600 font-medium">75-84%</span> Excelente</div>
                   <div><span className="text-yellow-500 font-medium">65-74%</span> Bom</div>
                   <div><span className="text-orange-500 font-medium">50-64%</span> Aceitável</div>
-                  <div><span className="text-primary font-medium">&lt;50%</span> Crítico</div>
+                  <div><span className="text-destructive font-medium">&lt;50%</span> Crítico</div>
                 </div>
               </div>
             </div>
