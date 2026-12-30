@@ -51,7 +51,7 @@ export function NotificationPreferencesPanel() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-xs font-black uppercase tracking-tighter text-muted-foreground">
+        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[10px] font-black uppercase tracking-tighter text-muted-foreground">
           <span />
           <span className="text-center col-span-3">Canais</span>
         </div>

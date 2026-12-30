@@ -72,7 +72,7 @@ function BotaoRelatorioQualidade({
     <Button
       variant="outline"
       size="sm"
-      className="h-7 text-xs uppercase tracking-wider border-border/50"
+      className="h-7 text-[10px] uppercase tracking-wider border-border/50"
       onClick={handleClick}
       disabled={baixando}
       title="Baixar o relatório de qualidade desta OS em texto"
@@ -129,12 +129,12 @@ function PreProductionChecklistSummary({ jobId, job }: { jobId: string; job: Job
       <div className="flex items-center justify-between gap-2">
         {header}
         {isComplete ? (
-          <Badge className="text-xs bg-success/20 text-success border-success/30">
+          <Badge className="text-[10px] bg-success/20 text-success border-success/30">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Concluído
           </Badge>
         ) : (
-          <Badge variant="outline" className="text-xs border-warning/50 text-warning">
+          <Badge variant="outline" className="text-[10px] border-warning/50 text-warning">
             <AlertTriangle className="h-3 w-3 mr-1" />
             Incompleto
           </Badge>
@@ -157,12 +157,12 @@ function PreProductionChecklistSummary({ jobId, job }: { jobId: string; job: Job
           ))}
 
           {checklist.notes && (
-            <p className="text-xs text-muted-foreground italic pt-1 border-t border-border/50">
+            <p className="text-[10px] text-muted-foreground italic pt-1 border-t border-border/50">
               Observações: {checklist.notes}
             </p>
           )}
 
-          <p className="text-xs text-muted-foreground pt-1">
+          <p className="text-[10px] text-muted-foreground pt-1">
             {checklist.checked_by_name || 'Operador'} ·{' '}
             {isComplete
               ? `concluído em ${format(new Date(checklist.completed_at as string), 'dd/MM HH:mm')}`
@@ -265,7 +265,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold truncate">{param.name}</p>
-                  <p className="text-xs text-muted-foreground">Freq: {param.frequency_minutes} min | Alvo: {param.target_value}{param.unit}</p>
+                  <p className="text-[10px] text-muted-foreground">Freq: {param.frequency_minutes} min | Alvo: {param.target_value}{param.unit}</p>
                 </div>
                 <ChevronRight className={cn("h-4 w-4 transition-transform", selectedParamId === param.id && "rotate-90 text-primary")} />
               </div>
@@ -327,10 +327,10 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
             </h4>
             {selectedParam && (
               <div className="flex gap-2">
-                <Badge variant="outline" className="text-xs bg-blue-500/5 border-blue-500/20 text-blue-400">
+                <Badge variant="outline" className="text-[10px] bg-blue-500/5 border-blue-500/20 text-blue-400">
                   LSL: {selectedParam.lower_spec_limit}
                 </Badge>
-                <Badge variant="outline" className="text-xs bg-blue-500/5 border-blue-500/20 text-blue-400">
+                <Badge variant="outline" className="text-[10px] bg-blue-500/5 border-blue-500/20 text-blue-400">
                   USL: {selectedParam.upper_spec_limit}
                 </Badge>
               </div>
@@ -356,13 +356,13 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
                           {m.is_in_control ? 'Estável' : 'Fora de Controle'}
                         </Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="text-[10px] text-muted-foreground truncate">
                         Valores: [{m.values.join(', ')}]
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs font-medium">{format(new Date(m.measured_at), 'dd/MM HH:mm')}</p>
-                      <p className="text-xs text-muted-foreground italic truncate max-w-[100px]">{m.operator_name || 'Operador'}</p>
+                      <p className="text-[10px] font-medium">{format(new Date(m.measured_at), 'dd/MM HH:mm')}</p>
+                      <p className="text-[10px] text-muted-foreground italic truncate max-w-[100px]">{m.operator_name || 'Operador'}</p>
                     </div>
                   </div>
                 ))}
@@ -377,7 +377,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
           <TrendingUp className="h-4 w-4" />
           <h5 className="text-xs font-bold uppercase tracking-wider">Dashboard de Qualidade (SPC)</h5>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
+        <p className="text-[10px] text-muted-foreground leading-relaxed">
           O Controle Estatístico de Processo ajuda a identificar desvios na produção antes que gerem refugo. Os dados aqui registrados alimentam os gráficos de capabilidade (Cp/Cpk) disponíveis no menu principal.
         </p>
       </div>

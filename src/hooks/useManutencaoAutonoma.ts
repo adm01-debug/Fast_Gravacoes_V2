@@ -143,7 +143,7 @@ export const useRegistrosAutonomos = (machineId?: string | null) =>
 
       return (data ?? []).map((linha) => ({
         ...linha,
-        responses: Array.isArray(linha.responses) ? (linha.responses as RespostaItem[]) : [],
+        responses: Array.isArray(linha.responses) ? (linha.responses as unknown as RespostaItem[]) : [],
       }));
     },
   });
@@ -177,7 +177,7 @@ export const useRegistrarManutencaoAutonoma = () => {
           template_id: registro.template_id,
           operator_id: operadorId,
           shift: registro.shift,
-          responses: registro.responses,
+          responses: registro.responses as unknown as never,
           status,
           abnormality_found,
           notes: registro.notes,
@@ -271,7 +271,7 @@ export const useCorrigirRegistroAutonomo = () => {
       const { data, error } = await supabase
         .from('autonomous_maintenance_checks')
         .update({
-          responses: correcao.responses,
+          responses: correcao.responses as unknown as never,
           status,
           abnormality_found,
           notes: correcao.notes,
@@ -402,7 +402,7 @@ export const useSalvarModeloChecklist = () => {
         name: modelo.name.trim(),
         shift: modelo.shift,
         is_active: modelo.is_active,
-        items: modelo.itens,
+        items: modelo.itens as unknown as never,
       };
 
       if (modelo.id) {

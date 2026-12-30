@@ -26,12 +26,10 @@ import {
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { approvePasswordResetSchema, CorpoInvalidoError, exigirContrato } from '@/contracts/edgeFunctions';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Check, X, Clock, Loader2, KeyRound, Mail, AlertCircle } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { erroDeLimite, LIMITES_CONFIG, motivoSchema } from '@/lib/settingsLimits.schema';
 
 interface PasswordResetRequest {
   id: string;
@@ -71,13 +69,13 @@ export function PasswordResetRequests() {
 
   const approveMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      const body = {
-        requestId,
-        action: 'approve',
-        redirectUrl: `${window.location.origin}/reset-password`,
-      };
-      exigirContrato(approvePasswordResetSchema, body);
-      const { data, error } = await supabase.functions.invoke('approve-password-reset', { body });
+      const { data, error } = await supabase.functions.invoke('approve-password-reset', {
+        body: {
+          requestId,
+          action: 'approve',
+          redirectUrl: `${window.location.origin}/reset-password`,
+        },
+      });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -88,22 +86,19 @@ export function PasswordResetRequests() {
       queryClient.invalidateQueries({ queryKey: ['password-reset-requests'] });
     },
     onError: (error: Error) => {
-      showErrorToast(
-        error,
-        error instanceof CorpoInvalidoError ? error.message : t('settings.resetApproveError', 'Erro ao aprovar solicitação'),
-      );
+      showErrorToast(error, t('settings.resetApproveError', 'Erro ao aprovar solicitação'));
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: async ({ requestId, reason }: { requestId: string; reason: string }) => {
-      const body = {
-        requestId,
-        action: 'reject',
-        rejectionReason: reason,
-      };
-      exigirContrato(approvePasswordResetSchema, body);
-      const { data, error } = await supabase.functions.invoke('approve-password-reset', { body });
+      const { data, error } = await supabase.functions.invoke('approve-password-reset', {
+        body: {
+          requestId,
+          action: 'reject',
+          rejectionReason: reason,
+        },
+      });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -117,10 +112,7 @@ export function PasswordResetRequests() {
       setSelectedRequest(null);
     },
     onError: (error: Error) => {
-      showErrorToast(
-        error,
-        error instanceof CorpoInvalidoError ? error.message : t('settings.resetRejectError', 'Erro ao rejeitar solicitação'),
-      );
+      showErrorToast(error, t('settings.resetRejectError', 'Erro ao rejeitar solicitação'));
     },
   });
 
@@ -135,11 +127,6 @@ export function PasswordResetRequests() {
 
   const handleRejectConfirm = () => {
     if (!selectedRequest) return;
-    const erro = erroDeLimite(motivoSchema, rejectionReason);
-    if (erro) {
-      toast.error(erro);
-      return;
-    }
     rejectMutation.mutate({
       requestId: selectedRequest.id,
       reason: rejectionReason,
@@ -327,7 +314,6 @@ export function PasswordResetRequests() {
               <Label htmlFor="rejection-reason">{t('settings.reason', 'Motivo')}</Label>
               <Input
                 id="rejection-reason"
-                maxLength={LIMITES_CONFIG.motivoMax}
                 placeholder={t('settings.reasonPlaceholder', 'Ex: Usuário não identificado')}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}

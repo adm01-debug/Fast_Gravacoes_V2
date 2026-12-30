@@ -2,12 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
-import { unwrap } from '@/lib/unwrap';
+import { latestRankingSnapshot } from '@/features/production/hooks/useOperatorRankings';
 
 export interface Achievement {
   id: string;
@@ -101,34 +100,35 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryKey: ['operator-rankings', period],
     queryFn: async () => {
       // First try to get persisted rankings
-      const { data: rankings, error } = await supabase
+      const { data, error } = await supabase
         .from('operator_rankings')
-        .select('id, operator_id, ranking_type, period_start, period_end, position, total_points, total_produced, efficiency_rate, quality_rate, calculated_at')
+        .select('*')
         .eq('ranking_type', period)
-        .gte('period_start', periodStart.toISOString())
+        // Igualdade: o lte abaixo alcança o dia seguinte e traria o período que começa nele.
+        .eq('period_start', format(periodStart, 'yyyy-MM-dd'))
         .lte('period_end', periodEnd.toISOString())
         .order('position', { ascending: true });
 
       if (error) throw error;
 
+      const rankings = latestRankingSnapshot(data ?? []);
+
       // Get profiles for operator names
-      const operatorIds = rankings?.map(r => r.operator_id) || [];
+      const operatorIds = rankings.map(r => r.operator_id);
 
       if (operatorIds.length === 0) {
         // No persisted rankings, calculate on the fly
         return await calculateRankingsLocally(periodStart, periodEnd, period);
       }
 
-      const { data: profiles, error: profilesError } = await supabase
+      const { data: profiles } = await supabase
         .from('profiles')
         .select('id, full_name, avatar_url')
         .in('id', operatorIds);
-      // Nome é secundário: o ranking aparece com "Operador N".
-      if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
 
-      return rankings?.map(r => {
+      return rankings.map(r => {
         const profile = profileMap.get(r.operator_id) || { full_name: `Operador ${r.position}`, avatar_url: null };
         const levelInfo = calculateLevelInfo(r.total_points);
         return {
@@ -148,7 +148,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryFn: async () => {
       const { data, error } = await supabase
         .from('operator_achievements')
-        .select('id, operator_id, achievement_type, achievement_name, description, icon, points, achieved_at, period_start, period_end')
+        .select('*')
         .order('achieved_at', { ascending: false })
         .limit(50);
 
@@ -209,7 +209,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
   const rewardsQuery = useQuery({
     queryKey: ['gamification-rewards'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('gamification_rewards').select('id, name, description, cost_points, icon, color_class, stock').eq('is_active', true);
+      const { data, error } = await supabase.from('gamification_rewards').select('*').eq('is_active', true);
       if (error) throw error;
       return data as Reward[];
     },
@@ -382,20 +382,18 @@ async function calculateRankingsLocally(
   // (cap do PostgREST) e distorcer o ranking.
   const jobsQuery = supabase
     .from('jobs')
-    .select('id, machine_id, produced_quantity, quantity, lost_pieces')
+    .select('*')
     .eq('status', 'finished')
     .gte('actual_end_time', periodStart.toISOString())
     .lte('actual_end_time', periodEnd.toISOString())
     .order('id');
   const jobs = await fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1));
 
-  // Sem o vínculo operador-máquina o ranking sairia vazio: a falha é da tela.
-  const assignments = unwrap(
-    await supabase.from('operator_machines').select('operator_id, machine_id'),
-  );
+  const { data: assignments } = await supabase
+    .from('operator_machines')
+    .select('operator_id, machine_id');
 
-  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name, avatar_url');
-  if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
+  const { data: profiles } = await supabase.from('profiles').select('id, full_name, avatar_url');
 
   // Build machine to operator map
   const machineToOperator: Record<string, string> = {};

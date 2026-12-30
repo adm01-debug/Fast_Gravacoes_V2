@@ -13,20 +13,10 @@ import {
   differenceInDays} from 'date-fns';
 import type { Database } from '@/integrations/supabase/types';
 
-// A.20.135: os tipos acompanham o que cada consulta de fato pede ao banco.
-type Job = Pick<
-  Database['public']['Tables']['jobs']['Row'],
-  | 'id' | 'status' | 'produced_quantity' | 'lost_pieces' | 'quantity' | 'machine_id' | 'technique_id'
-  | 'operator_id' | 'estimated_duration' | 'actual_start_time' | 'actual_end_time' | 'created_at'
->;
-type Profile = Pick<Database['public']['Tables']['profiles']['Row'], 'id' | 'full_name'>;
+type Job = Database['public']['Tables']['jobs']['Row'];
+type Profile = Database['public']['Tables']['profiles']['Row'];
 export type MetricaSaudeMaquina = Database['public']['Tables']['machine_health_metrics']['Row'];
 export type RegistroManutencao = Database['public']['Tables']['maintenance_records']['Row'];
-type MetricaDoPeriodo = Pick<
-  MetricaSaudeMaquina,
-  | 'machine_id' | 'period_start' | 'period_end' | 'calculated_at' | 'oee_score'
-  | 'avg_time_between_failures' | 'avg_repair_time'
->;
 
 // Execução encerrada (`completed` aguarda revisão, `approved` já foi revisada);
 // `cancelled` não entra em nenhum dos dois lados.
@@ -216,11 +206,11 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
 }
 
 async function fetchPeriodData(startDate: string, endDate: string, filters?: { machineId?: string; techniqueId?: string }) {
-  let jobsQuery = supabase.from('jobs').select('id, status, produced_quantity, lost_pieces, quantity, machine_id, technique_id, operator_id, estimated_duration, actual_start_time, actual_end_time, created_at').gte('created_at', startDate).lte('created_at', endDate).order('id');
+  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
   if (filters?.machineId) jobsQuery = jobsQuery.eq('machine_id', filters.machineId);
   if (filters?.techniqueId) jobsQuery = jobsQuery.eq('technique_id', filters.techniqueId);
 
-  const maintenanceQuery = supabase.from('maintenance_records').select('id, status, downtime_minutes').gte('created_at', startDate).lte('created_at', endDate).order('id');
+  const maintenanceQuery = supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
   // Pendentes não têm janela: uma manutenção atrasada de três meses continua
   // pendente hoje. Filtra no banco para não paginar o histórico inteiro.
   const maintenancePendingQuery = supabase
@@ -236,7 +226,7 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
   // Agora o filtro é a janela que cruza o período pedido, paginado sem teto.
   const metricsQuery = supabase
     .from('machine_health_metrics')
-    .select('machine_id, period_start, period_end, calculated_at, oee_score, avg_time_between_failures, avg_repair_time')
+    .select('*')
     .gte('period_end', startDate.slice(0, 10))
     .lte('period_start', endDate.slice(0, 10))
     .order('calculated_at', { ascending: false })
@@ -255,13 +245,13 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
     // jobs e maintenance_records crescem sem teto: paginados para não
     // truncar em 1000 linhas (cap do PostgREST) e distorcer os KPIs.
     fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
-    supabase.from('machines').select('id, code, name, is_active'),
-    supabase.from('techniques').select('id, name, short_name, color'),
+    supabase.from('machines').select('*'),
+    supabase.from('techniques').select('*'),
     // maintenance alimenta os KPIs de manutenção: engolir a falha mostraria
     // "0 manutenções" como se fosse o período real, então ela propaga.
     fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)),
-    fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaDoPeriodo[]),
-    supabase.from('profiles').select('id, full_name'),
+    fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaSaudeMaquina[]),
+    supabase.from('profiles').select('*'),
     // Mesma regra da consulta do período: falha propaga em vez de virar "0 pendentes".
     fetchAllRows((o, l) => maintenancePendingQuery.range(o, o + l - 1)),
   ]);
@@ -288,21 +278,21 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
  * janela que contém o fim do período e, entre elas, a de fim mais próximo (e a
  * mais recente como desempate).
  */
-export function escolherRetratoDoPeriodo<T extends MetricaDoPeriodo>(
-  metricas: T[],
+export function escolherRetratoDoPeriodo(
+  metricas: MetricaSaudeMaquina[],
   fimPeriodo: string,
-): Map<string, T> {
+): Map<string, MetricaSaudeMaquina> {
   const alvo = new Date(fimPeriodo).getTime();
-  const cobre = (m: T) =>
+  const cobre = (m: MetricaSaudeMaquina) =>
     new Date(m.period_start).getTime() <= alvo && new Date(m.period_end).getTime() >= alvo;
-  const distancia = (m: T) => Math.abs(new Date(m.period_end).getTime() - alvo);
-  const maisAderente = (candidata: T, atual: T) => {
+  const distancia = (m: MetricaSaudeMaquina) => Math.abs(new Date(m.period_end).getTime() - alvo);
+  const maisAderente = (candidata: MetricaSaudeMaquina, atual: MetricaSaudeMaquina) => {
     if (cobre(candidata) !== cobre(atual)) return cobre(candidata);
     if (distancia(candidata) !== distancia(atual)) return distancia(candidata) < distancia(atual);
     return new Date(candidata.calculated_at).getTime() > new Date(atual.calculated_at).getTime();
   };
 
-  const escolhidas = new Map<string, T>();
+  const escolhidas = new Map<string, MetricaSaudeMaquina>();
   for (const metrica of metricas) {
     const atual = escolhidas.get(metrica.machine_id);
     if (!atual || maisAderente(metrica, atual)) escolhidas.set(metrica.machine_id, metrica);
@@ -384,7 +374,7 @@ function calculateEfficiencyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateR
  * execuções encerradas que informaram parada: registro sem `downtime_minutes`
  * é ausência de dado, não parada de zero minuto.
  */
-export function calcularAgregadosDeManutencao(registros: Pick<RegistroManutencao, 'status' | 'downtime_minutes'>[]) {
+export function calcularAgregadosDeManutencao(registros: RegistroManutencao[]) {
   const encerradas = registros.filter(r => STATUS_MANUTENCAO_CONCLUIDA.includes(r.status));
   const paradas = encerradas
     .map(r => r.downtime_minutes)

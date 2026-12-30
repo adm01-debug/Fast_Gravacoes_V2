@@ -67,6 +67,14 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     }
 
     const signature = req.headers.get("x-webhook-signature");
+    if (!signature) {
+      log.error("hmac.missing_signature");
+      return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
+        status: 401,
+        headers: jsonHeaders,
+      });
+    }
+
     const bodyText = await req.text();
     let payload;
     try {
@@ -74,6 +82,49 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     } catch {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return respostaDeJsonInvalido(ctxContrato);
+    }
+
+    // A assinatura vem antes da validacao: quem nao provou quem e nao recebe de volta o
+    // que esta errado no aviso. O segredo depende da fonte, que vem no corpo; fonte
+    // desconhecida nao tem segredo e cai no 422 do contrato, logo abaixo.
+    const fonte = WebhookPayloadSchema.shape.source.safeParse(payload?.source);
+    if (fonte.success) {
+      const secret = Deno.env.get(`WEBHOOK_SECRET_${fonte.data.toUpperCase()}`);
+      if (!secret) {
+        log.child({ source: fonte.data }).error("hmac.secret_missing");
+        return new Response(JSON.stringify({ error: "Webhook source not configured", requestId }), {
+          status: 401,
+          headers: jsonHeaders,
+        });
+      }
+
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(secret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["verify"]
+      );
+
+      const sigBuffer = new Uint8Array(
+        signature.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
+      );
+
+      const isValid = await crypto.subtle.verify(
+        "HMAC",
+        key,
+        sigBuffer,
+        encoder.encode(bodyText)
+      );
+
+      if (!isValid) {
+        log.child({ source: fonte.data }).error("hmac.invalid_signature");
+        return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
+          status: 401,
+          headers: jsonHeaders,
+        });
+      }
     }
 
     const validation = WebhookPayloadSchema.safeParse(payload);
@@ -109,43 +160,6 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
         mensagemLegada: dataCheck.error,
         message: dataCheck.error,
         detailsLegado: dataCheck.details,
-      });
-    }
-
-    const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
-    if (!secret) {
-      scoped.error("hmac.secret_missing");
-      return new Response(JSON.stringify({ error: "Webhook source not configured", requestId }), {
-        status: 401,
-        headers: jsonHeaders,
-      });
-    }
-
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-
-    const sigBuffer = new Uint8Array(
-      signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
-    );
-
-    const isValid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      sigBuffer,
-      encoder.encode(bodyText)
-    );
-
-    if (!isValid) {
-      scoped.error("hmac.invalid_signature");
-      return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
-        status: 401,
-        headers: jsonHeaders,
       });
     }
 

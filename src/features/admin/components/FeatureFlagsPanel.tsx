@@ -105,7 +105,7 @@ export function FeatureFlagsPanel() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm">{flag.name}</span>
-                    {regras && <Badge variant="outline" className="text-xs">regras</Badge>}
+                    {regras && <Badge variant="outline" className="text-[10px]">regras</Badge>}
                   </div>
                   <p className="text-xs text-muted-foreground">{flag.description ?? 'Sem descricao'}</p>
                 </div>

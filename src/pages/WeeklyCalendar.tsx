@@ -2,7 +2,7 @@ import { useState, useMemo, Suspense, useRef, useCallback, useEffect } from 'rea
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
@@ -153,9 +153,7 @@ export default function WeeklyCalendar() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const printAreaRef = useRef<HTMLDivElement>(null);
 
-  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
-  const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData({ start: formatDateOnly(weekStart), end: formatDateOnly(weekEnd) });
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
@@ -192,6 +190,9 @@ export default function WeeklyCalendar() {
     activeCount,
     applyFilters,
   } = useCalendarFilters('weekly-calendar-filters-v1');
+
+  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
 
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
@@ -355,7 +356,7 @@ export default function WeeklyCalendar() {
                   />
                 ))}
                 {dayJobs.length > 3 && (
-                  <div className="text-xs text-muted-foreground text-center font-medium">
+                  <div className="text-[10px] text-muted-foreground text-center font-medium">
                     +{dayJobs.length - 3} jobs
                   </div>
                 )}

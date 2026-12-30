@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip, TechnicalSheet } from './technicalSheetsTypes';
-import { queryKeys } from '@/lib/queryKeys';
 
 export const useTechnicalSheetMutations = () => {
   const queryClient = useQueryClient();
@@ -40,7 +39,7 @@ export const useTechnicalSheetMutations = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       toast('Ficha técnica criada com sucesso!');
     },
     onError: (error: Error) => {
@@ -61,8 +60,8 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.details });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
       toast('Ficha técnica atualizada!');
     },
     onError: (error: Error) => {
@@ -80,7 +79,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       toast('Ficha técnica removida!');
     },
     onError: (error: Error) => {
@@ -107,7 +106,7 @@ export const useTechnicalSheetMutations = () => {
       return data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.stepsOf(variables.technical_sheet_id) });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps', variables.technical_sheet_id] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao adicionar etapa', { description: createAppError(error).message });
@@ -126,7 +125,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.steps });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps'] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao atualizar etapa', { description: createAppError(error).message });
@@ -143,7 +142,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.steps });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps'] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao remover etapa', { description: createAppError(error).message });
@@ -171,7 +170,7 @@ export const useTechnicalSheetMutations = () => {
       return data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.materialsOf(variables.technical_sheet_id) });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials', variables.technical_sheet_id] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao adicionar material', { description: createAppError(error).message });
@@ -188,7 +187,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.materials });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials'] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao remover material', { description: createAppError(error).message });
@@ -213,7 +212,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.materials });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials'] });
       toast('Material atualizado!');
     },
     onError: (error: Error) => {
@@ -237,7 +236,7 @@ export const useTechnicalSheetMutations = () => {
       return data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.tipsOf(variables.technical_sheet_id) });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips', variables.technical_sheet_id] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao adicionar dica', { description: createAppError(error).message });
@@ -254,7 +253,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.tips });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips'] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao remover dica', { description: createAppError(error).message });
@@ -272,7 +271,7 @@ export const useTechnicalSheetMutations = () => {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.tips });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips'] });
       toast('Dica atualizada!');
     },
     onError: (error: Error) => {
@@ -300,7 +299,7 @@ export const useTechnicalSheetMutations = () => {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.favorites });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-favorites'] });
     },
     onError: (error: Error) => {
       toast.error('Erro ao atualizar favorito', { description: createAppError(error).message });
