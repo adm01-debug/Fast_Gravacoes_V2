@@ -31,7 +31,9 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData  } = useOfflineSyncContext();
+    cacheData,
+    hasCachedData
+  } = useOfflineSyncContext();
 
   const [cachedCounts, setCachedCounts] = useState<{
     jobs: number;
@@ -40,7 +42,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
   }>({ jobs: 0, machines: 0, techniques: 0 });
 
   const [isCaching, setIsCaching] = useState(false);
-  const [, setIsStorageReady] = useState(false);
+  const [isStorageReady, setIsStorageReady] = useState(false);
 
   useEffect(() => {
     const loadCounts = async () => {

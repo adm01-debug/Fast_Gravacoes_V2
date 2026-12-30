@@ -2,20 +2,12 @@ import { useEffect, useRef } from 'react';
 import { urlOwnedDialogCount } from '@/hooks/use-modal-param';
 import { subscribeNavHistory } from '@/lib/navHistory';
 
-export const SENTINEL_KEY = 'dialog-guard';
-
-/** A entrada atual é a sentinela de um dialog (Back consome/fecha o dialog). */
-// eslint-disable-next-line react-refresh/only-export-components -- const/funcao utilitaria num arquivo que tambem exporta componente; mover quebraria imports dos callers.
-export const hasActiveDialogSentinel = (): boolean =>
-  Boolean((history.state as Record<string, unknown> | null)?.[SENTINEL_KEY]);
+const SENTINEL_KEY = 'dialog-guard';
 // Diálogos com data-history-guard="off" (ex.: confirmação de saída do
 // dirty-guard, cuja ação navega) ficam fora — a sentinela faria o
 // navigate(-1) só consumir a entrada extra em vez de sair da página.
-// :not([data-state="closed"]) — o conteúdo animado do Radix permanece no
-// DOM com data-state="closed" por ~300ms após fechar; contá-lo faria a
-// guarda rearmar uma sentinela para um dialog que já está saindo.
 const DIALOG_SELECTOR =
-  '[role="dialog"]:not([data-history-guard="off"]):not([data-state="closed"]), [role="alertdialog"]:not([data-history-guard="off"]):not([data-state="closed"])';
+  '[role="dialog"]:not([data-history-guard="off"]), [role="alertdialog"]:not([data-history-guard="off"])';
 
 function openDialogs(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(DIALOG_SELECTOR));
@@ -57,21 +49,6 @@ export function DialogHistoryGuard() {
   useEffect(() => {
     const readIdx = () => (history.state as { idx?: number } | null)?.idx;
     lastRealIdxRef.current = readIdx() ?? null;
-    // Reload com dialog aberto deixa a sentinela como entrada atual (o
-    // marcador persiste no history.state) mas o dialog não reabre — sem
-    // consumir a entrada, o primeiro voltar cai na duplicata da página e
-    // parece não fazer nada. E dialog aberto ANTES da guarda montar
-    // (componente lazy — ex.: paleta aberta durante o chunk) não é visto
-    // pelo observer: arma a sentinela para proteger o voltar.
-    const stateAtMount = history.state as Record<string, unknown> | null;
-    if (stateAtMount?.[SENTINEL_KEY] && unownedDialogs() === 0) {
-      history.back();
-    } else if (!stateAtMount?.[SENTINEL_KEY] && unownedDialogs() > 0) {
-      sentinelActiveRef.current = true;
-      sentinelConsumedByPopRef.current = false;
-      sentinelBaseIdxRef.current = readIdx() ?? null;
-      history.pushState({ ...(history.state ?? {}), [SENTINEL_KEY]: true }, '');
-    }
     // PUSH não emite popstate — acompanha as mudanças de rota registradas
     // pelo navHistory para manter o último idx real atualizado.
     const unsubscribeNav = subscribeNavHistory(() => {
@@ -84,10 +61,7 @@ export function DialogHistoryGuard() {
       sentinelActiveRef.current = true;
       sentinelConsumedByPopRef.current = false;
       sentinelBaseIdxRef.current = readIdx() ?? null;
-      // Preserva o state do router (idx/key/usr): um PUSH feito pelo
-      // próprio diálogo logo em seguida derivaria o índice novo de um
-      // state vazio, e o skip direcional perderia a referência.
-      history.pushState({ ...(history.state ?? {}), [SENTINEL_KEY]: true }, '');
+      history.pushState({ [SENTINEL_KEY]: true }, '');
     };
 
     const popSentinel = () => {
@@ -122,28 +96,11 @@ export function DialogHistoryGuard() {
         // entrada ficou "morta" no histórico. Pula ela na mesma direção
         // em que o usuário estava viajando — sem isso o voltar cai numa
         // cópia da página atual e o próximo voltar parece não fazer nada.
-        // A sentinela órfã preserva o idx da entrada base (state
-        // copiado no push) — serve de referência quando a ref se perdeu
-        // (ex.: remontagem após reload).
-        const base = sentinelBaseIdxRef.current ?? (typeof st.idx === 'number' ? st.idx : null);
+        const base = sentinelBaseIdxRef.current;
         const last = lastRealIdxRef.current;
         if (base !== null && last !== null) {
-          if (last > base) {
-            history.back();
-          } else {
-            // Não dá para saber se existe entrada depois da sentinela:
-            // o idx do router reinicia por sessão e history.length
-            // inclui páginas de fora do app. Tenta avançar e, se ainda
-            // estamos na MESMA sentinela quando o popstate assentar,
-            // ela era a última entrada (dialog fechado pela UI) —
-            // volta à base em vez de ficar parado na cópia morta.
-            const probeIdx = st.idx;
-            history.forward();
-            window.setTimeout(() => {
-              const now = history.state as Record<string, unknown> | null;
-              if (now?.[SENTINEL_KEY] && now.idx === probeIdx) history.back();
-            }, 60);
-          }
+          if (last > base) history.back();
+          else history.forward();
         }
         return;
       }
@@ -159,8 +116,7 @@ export function DialogHistoryGuard() {
       suppressUntilClosedRef.current = remaining <= 1;
       if (remaining > 1) {
         sentinelActiveRef.current = true;
-        sentinelBaseIdxRef.current = readIdx() ?? null;
-        history.pushState({ ...(history.state ?? {}), [SENTINEL_KEY]: true }, '');
+        history.pushState({ [SENTINEL_KEY]: true }, '');
       }
       if (remaining > 0) {
         // Escape aciona o close nativo de Dialog/Sheet do Radix.
@@ -175,8 +131,7 @@ export function DialogHistoryGuard() {
             suppressUntilClosedRef.current = false;
             sentinelActiveRef.current = true;
             sentinelConsumedByPopRef.current = false;
-            sentinelBaseIdxRef.current = readIdx() ?? null;
-            history.pushState({ ...(history.state ?? {}), [SENTINEL_KEY]: true }, '');
+            history.pushState({ [SENTINEL_KEY]: true }, '');
           }
         }, 0);
       }

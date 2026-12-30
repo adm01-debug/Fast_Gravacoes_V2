@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -58,25 +58,9 @@ export function DirtyGuardProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<PendingNavigation | null>(null);
   const pendingRef = useRef<PendingNavigation | null>(null);
   const navigate = useNavigate();
-  const location = useLocation();
-
-  // Botão Voltar do browser com a confirmação aberta: o POP já aconteceu
-  // e não pode ser cancelado — a confirmação pendente apontaria para a
-  // página antiga (e o callback poderia navegar de novo). Descarta sem
-  // executar a navegação pendente.
-  useEffect(() => {
-    pendingRef.current = null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resetar o pendente em mudanca de navegacao e o efeito desejado (sistema externo).
-    setPending(null);
-  }, [location.key]);
 
   const confirmIfDirty = useCallback((nav: PendingNavigation) => {
     if (dirtyRegistry) {
-      // Confirmação já aberta: ignora novos pedidos — sobrescrever o
-      // pendente faria "Sair sem salvar" executar uma navegação diferente
-      // da que o usuário confirmou (ex.: Alt+H disparado com o dialog
-      // aberto troca o destino para Home).
-      if (pendingRef.current) return;
       pendingRef.current = nav;
       setPending(() => nav);
     } else {
