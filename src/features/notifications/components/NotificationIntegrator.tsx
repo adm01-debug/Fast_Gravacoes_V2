@@ -32,6 +32,7 @@ export const NotificationIntegrator = () => {
     permission,
     sendNotification,
     sendDelayedJobAlert,
+    sendLowBufferAlert,
     sendBottleneckAlert,
     sendStatusChangeAlert,
     sendProductionCompleteAlert
@@ -45,6 +46,7 @@ export const NotificationIntegrator = () => {
     playCompleteAlert
   } = useNotificationSounds();
 
+  const previousJobsRef = useRef<Map<string, string>>(new Map());
   const notifiedAlertsRef = useRef<Set<string>>(new Set());
   const permissionRef = useRef<string | undefined>(undefined);
   const userIdRef = useRef<string | undefined>(undefined);
@@ -120,22 +122,6 @@ export const NotificationIntegrator = () => {
         alert.title.replace('Gargalo: ', ''),
         metadata.occupancy ?? 90
       );
-    }
-
-    // A.9.107: alerta em severidade 'error' = buffer critico; respeita tambem
-    // a preferencia dedicada 'criticalBuffer' para quem so quer o caso grave.
-    const criticalBufferAlert = alert.alert_type === 'load_balancing' && alert.severity === 'error';
-    if (criticalBufferAlert && isRealtimeAlertEnabled('criticalBuffer')) {
-      playBufferAlert();
-      void sendNotification({
-        title: '🚨 Buffer Crítico',
-        body: occupancy === null
-          ? alert.description
-          : `${alert.description} (${occupancy.toFixed(0)}% de ocupação)`,
-        tag: `critical-buffer-${alert.id}`,
-        data: { route: '/alerts', type: 'load_balancing' }
-      });
-      return;
     }
 
     if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
