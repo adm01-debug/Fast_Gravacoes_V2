@@ -5,6 +5,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
@@ -100,6 +102,11 @@ export default function TPMDashboard() {
   // A.4.93/A.4.94: execucao reaberta de uma correcao — reenviada por cima do
   // mesmo registro em vez de abrir uma execucao nova.
   const [reopenedRecord, setReopenedRecord] = useState<{ id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null>(null);
+  // A.4.83: maquina escolhida na aba preditiva; cai na primeira da planta
+  // enquanto o operador nao trocar (mantendo o comportamento anterior).
+  const [maquinaPreditivaEscolhida, setMaquinaPreditivaEscolhida] = useState<string | null>(null);
+  const maquinaPreditivaId = maquinaPreditivaEscolhida ?? machines[0]?.id ?? null;
+  const setMaquinaPreditivaId = setMaquinaPreditivaEscolhida;
 
   // Deep-link `?modal=execucao&execucao=<registro>`: sem este efeito o modal
   // abria vazio, porque schedule/record vivem no estado do painel.
@@ -420,15 +427,45 @@ export default function TPMDashboard() {
           </TabsContent>
 
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              <div className="lg:col-span-1 space-y-6">
-                <PredictiveHealthCard machineId={machines[0]?.id} />
-                <MonitoramentoAtivoCard machineId={machines[0]?.id} />
-              </div>
-              <div className="lg:col-span-3">
-                <VirtualSensorPanel machineId={machines[0]?.id} />
-              </div>
+            {/* A.4.83: a aba mostrava sempre `machines[0]`; sem seletor, a
+                saude, o monitoramento e o sensor das outras maquinas eram
+                inacessiveis. A escolha vale para os tres cartoes. */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <Label htmlFor="tpm-maquina-preditiva" className="text-sm font-medium">
+                Máquina
+              </Label>
+              <Select
+                value={maquinaPreditivaId ?? ''}
+                onValueChange={setMaquinaPreditivaId}
+              >
+                <SelectTrigger id="tpm-maquina-preditiva" className="w-full sm:w-72">
+                  <SelectValue placeholder="Selecione a máquina" />
+                </SelectTrigger>
+                <SelectContent>
+                  {machines.map((maquina) => (
+                    <SelectItem key={maquina.id} value={maquina.id}>
+                      {maquina.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+            {!maquinaPreditivaId ? (
+              <EmptyState
+                title="Nenhuma máquina para analisar"
+                description="O monitoramento preditivo usa a leitura de sensores e o histórico de cada máquina. Cadastre uma máquina ativa para ver a saúde prevista, as leituras e as anomalias."
+              />
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div className="lg:col-span-1 space-y-6">
+                  <PredictiveHealthCard machineId={maquinaPreditivaId} />
+                  <MonitoramentoAtivoCard machineId={maquinaPreditivaId} />
+                </div>
+                <div className="lg:col-span-3">
+                  <VirtualSensorPanel machineId={maquinaPreditivaId} />
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="list" className="animate-fade-in">
