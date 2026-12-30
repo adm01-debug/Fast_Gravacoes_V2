@@ -1,7 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
-import { OperatorsStats } from '@/components/operators/OperatorsStats';
 import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy, QrCode as QrCodeIcon, Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
@@ -63,7 +60,6 @@ export default function OperatorsPage() {
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
-  const debouncedSearch = useDebounce(searchQuery, 300);
 
   const activeOperators = operators.filter(op => op.is_active);
   const inactiveOperators = operators.filter(op => !op.is_active);
@@ -80,7 +76,7 @@ export default function OperatorsPage() {
   };
 
   // Apply Fuse.js fuzzy search for operators
-  const fuseSearchedOperators = useFuseSearch(operators, debouncedSearch, {
+  const fuseSearchedOperators = useFuseSearch(operators, searchQuery, {
     keys: ['full_name'],
     threshold: 0.3,
   });
@@ -121,10 +117,6 @@ export default function OperatorsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>Workforce Excellence | Gestão de Operadores</title>
-          <meta name="description" content="Gestão de competências, produtividade e ranking global de operadores da fábrica." />
-        </Helmet>
         <Breadcrumbs />
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -155,12 +147,61 @@ export default function OperatorsPage() {
           </div>
         </div>
 
-        <OperatorsStats 
-          total={operators.length} 
-          active={activeOperators.length} 
-          inactive={inactiveOperators.length} 
-          isLoading={isLoading} 
-        />
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center">
+                  <Users className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <div>
+                  {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{operators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Total de Operadores</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center">
+                  <UserCheck className="h-6 w-6 text-success" />
+                </div>
+                <div>
+                {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{activeOperators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Ativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center">
+                  <UserX className="h-6 w-6 text-warning" />
+                </div>
+                <div>
+                {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{inactiveOperators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Inativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="glass-card p-1">
