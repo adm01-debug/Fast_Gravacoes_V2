@@ -2,7 +2,6 @@ import { memo, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   ChevronRight, 
-  ChevronDown, 
   ArrowLeft, 
   Target, 
   AlertTriangle, 
@@ -58,7 +57,6 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
 
-  const currentLevel = path.length > 0 ? path[path.length - 1] : { id: 'root', type: 'root', label: 'Início' };
 
   const drilldownData = useMemo(() => {
     if (!losses) return [];
