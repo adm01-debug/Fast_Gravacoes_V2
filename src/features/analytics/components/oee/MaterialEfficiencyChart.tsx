@@ -33,7 +33,7 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
             Inteligência de Materiais (OEE 10/10)
           </CardTitle>
           <Badge variant="outline" className="text-[9px] uppercase font-bold border-primary/20 bg-primary/5 text-primary">
-            Análise em Tempo Real
+            {materials.length > 0 ? 'Dados do período' : 'Sem leitura'}
           </Badge>
         </div>
         <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Performance Industrial por Substrato</p>
