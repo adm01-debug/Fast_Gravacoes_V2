@@ -20,25 +20,21 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye } from 'lucide-react';
 import { MachineOEE, getOEEColor } from '@/hooks/useOEE';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MachineTPMPanel } from '@/components/tpm/MachineTPMPanel';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/lib/utils';
 
 interface OEEMachineTableProps {
   machines: MachineOEE[];
 }
 
-type SortField = 'oee' | 'availability' | 'performance' | 'quality' | 'machineName' | 'totalPiecesProduced' | 'gap';
+type SortField = 'oee' | 'availability' | 'performance' | 'quality' | 'machineName';
 type SortDirection = 'asc' | 'desc';
 
-import { memo } from 'react';
-
-export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMachineTableProps) {
-
+export function OEEMachineTable({ machines }: OEEMachineTableProps) {
   const [search, setSearch] = useState('');
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
   const [sortField, setSortField] = useState<SortField>('oee');
@@ -64,12 +60,11 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         const matchesTechnique = techniqueFilter === 'all' || m.techniqueId === techniqueFilter;
         return matchesTechnique;
       })
-      .map(m => ({ ...m, gap: m.oee - 85 }))
       .sort((a, b) => {
-        const aVal = (a as any)[sortField];
-        const bVal = (b as any)[sortField];
+        const aVal = a[sortField];
+        const bVal = b[sortField];
         const dir = sortDirection === 'asc' ? 1 : -1;
-
+        
         if (typeof aVal === 'string' && typeof bVal === 'string') {
           return aVal.localeCompare(bVal) * dir;
         }
@@ -109,16 +104,16 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
   const renderMetricCell = (value: number, benchmark: number = 85) => {
     const color = getOEEColor(value);
     const trend = value >= benchmark ? 'up' : value >= benchmark - 10 ? 'stable' : 'down';
-
+    
     // Using CSS custom property for progress color
     const progressStyle: React.CSSProperties & { '--progress-color'?: string } = {
       '--progress-color': color
     };
-
+    
     return (
       <div className="flex items-center gap-2">
-        <Progress
-          value={value}
+        <Progress 
+          value={value} 
           className="h-2 w-16"
           style={progressStyle}
         />
@@ -141,7 +136,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
             {filteredMachines.length} de {machines.length} máquinas
           </span>
         </CardTitle>
-
+        
         {/* Filters */}
         <div className="flex gap-3 mt-4">
           <div className="relative flex-1 max-w-xs">
@@ -153,7 +148,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
               className="pl-9"
             />
           </div>
-
+          
           <Select value={techniqueFilter} onValueChange={setTechniqueFilter}>
             <SelectTrigger className="w-48">
               <SelectValue placeholder="Técnica" />
@@ -167,10 +162,10 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
           </Select>
         </div>
       </CardHeader>
-
-      <CardContent className="p-0 sm:p-6">
-        <div className="rounded-md border-x sm:border overflow-x-auto">
-          <Table className="min-w-[800px] sm:min-w-full">
+      
+      <CardContent>
+        <div className="rounded-md border">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>
@@ -204,18 +199,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('gap')}>
-                    Gap vs Meta
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('totalPiecesProduced')}>
-                    Produção
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                  </Button>
-                </TableHead>
+                <TableHead>Jobs</TableHead>
                 <TableHead>Classificação</TableHead>
                 <TableHead></TableHead>
               </TableRow>
@@ -223,7 +207,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
             <TableBody>
               {filteredMachines.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                     Nenhuma máquina encontrada
                   </TableCell>
                 </TableRow>
@@ -237,11 +221,11 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant="outline"
-                        style={{
+                      <Badge 
+                        variant="outline" 
+                        style={{ 
                           borderColor: machine.techniqueColor,
-                          color: machine.techniqueColor
+                          color: machine.techniqueColor 
                         }}
                       >
                         {machine.techniqueName}
@@ -252,7 +236,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                     <TableCell>{renderMetricCell(machine.quality, 95)}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span
+                        <span 
                           className="text-lg font-bold"
                           style={{ color: getOEEColor(machine.oee) }}
                         >
@@ -261,18 +245,9 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className={cn(
-                        "flex items-center gap-1 font-bold",
-                        machine.gap >= 0 ? "text-success" : "text-destructive"
-                      )}>
-                        {machine.gap >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                        {Math.abs(machine.gap).toFixed(1)}%
-                      </div>
-                    </TableCell>
-                    <TableCell>
                       <div className="text-sm">
-                        <span className="font-bold text-primary">{machine.totalPiecesProduced.toLocaleString()}</span>
-                        <p className="text-[10px] text-muted-foreground uppercase">{machine.completedJobs} jobs</p>
+                        <span className="font-medium">{machine.completedJobs}</span>
+                        <span className="text-muted-foreground"> finalizados</span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -281,9 +256,9 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
                         onClick={() => {
                           setSelectedMachineId(machine.machineId);
                           setDetailsOpen(true);
@@ -301,12 +276,12 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </CardContent>
 
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col" aria-describedby="machine-details-description">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle>Detalhes da Máquina</DialogTitle>
-            <DialogDescription id="machine-details-description">Dados de performance e manutenção</DialogDescription>
+            <DialogDescription>Dados de performance e manutenção</DialogDescription>
           </DialogHeader>
-
+          
           {selectedMachineId && (
             <Tabs defaultValue="tpm" className="flex-1 flex flex-col overflow-hidden">
               <TabsList className="grid w-full grid-cols-2">
@@ -325,4 +300,4 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </Dialog>
     </Card>
   );
-});
+}
