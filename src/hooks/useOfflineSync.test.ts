@@ -272,7 +272,40 @@ describe('useOfflineSync', () => {
     expect(resposta.error?.message).toContain('mudou enquanto');
   });
 
-  it('replays a queued QR scan via upsert keyed on the action id (idempotent retry)', async () => {
+  it('E417: leitura de cracha reenviada usa o mesmo carimbo e nao duplica', async () => {
+    type MockTable = {
+      insert: ReturnType<typeof vi.fn>;
+      upsert: ReturnType<typeof vi.fn>;
+    };
+    const mockTable = supabase.from('qr_scan_history') as unknown as MockTable;
+
+    // mesma leitura, informada duas vezes (dois toques / reenvio)
+    const carimbo = 'carimbo-unico-1';
+
+    setOnline(false);
+    const { result } = renderHook(() => useOfflineSync());
+    await act(async () => {
+      result.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+      result.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+    });
+
+    // melhor ainda que repetir: a fila colapsa as duas em UMA entrada com o
+    // carimbo informado, entao o envio nao tem como duplicar.
+    expect(result.current.pendingActionsCount).toBe(1);
+    expect(result.current.pendingActions.map((a) => a.id)).toEqual([carimbo]);
+
+    // online: a leitura repetida vai por upsert na chave, nunca por insert
+    setOnline(true);
+    const { result: online } = renderHook(() => useOfflineSync());
+    await act(async () => {
+      online.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+    });
+    expect(mockTable.insert).not.toHaveBeenCalled();
+    expect(mockTable.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ id: carimbo, job_id: null, action: 'badge_checkin' }),
+      { onConflict: 'id' },
+    );
+  });  it('replays a queued QR scan via upsert keyed on the action id (idempotent retry)', async () => {
     type MockTable = {
       then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
       upsert: ReturnType<typeof vi.fn>;
