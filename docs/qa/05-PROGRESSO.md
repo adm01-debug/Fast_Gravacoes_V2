@@ -29,9 +29,9 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 018 — Decidir o destino do assistente técnico (sem chave de IA configurada) — onda 1 — Média · **aprovação do dono**
 - [ ] 019 — Conferir, uma por uma, as chaves de autorização das funções chamadas por máquina — onda 1 — Alta · **aprovação do dono**
 - [ ] 020 — Ligar o monitoramento de erros do servidor (`SENTRY_DSN` ausente) — onda 1 — Média · **aprovação do dono**
-- [x] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
-- [x] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
-- [x] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
+- [ ] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
+- [ ] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
+- [ ] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
 - [ ] 024 — Limitar quem pode criar pedido de redefinição de senha — onda 1 — Média · **aprovação do dono**
 - [ ] 025 — Impedir a varredura de pedidos pelo rastreamento público — onda 1 — Média · **aprovação do dono**
 - [ ] 026 — Ligar a recuperação a um ponto no tempo (PITR) do banco de produção — onda 1 — Alta · **aprovação do dono**
@@ -106,7 +106,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [x] 052 — Unificar, no aplicativo, quais status ocupam uma máquina — onda 2 — Alta · MACHINE_BLOCKING_STATUSES e MACHINE_ACTIVE_SCHEDULE_STATUSES em src/constants/index.ts, consumidas por AlertScheduleModal (espelha check_job_overlap: tudo menos cancelado) e useSchedulingConflicts (agenda viva, lista preservada); teste novo src/components/dashboard/AlertScheduleModal.test.tsx 3/3 falhando sem a correção; PR #302
 - [A] 053 — OS concluída deixa de ocupar a máquina (função `check_job_overlap` + `MACHINE_BLOCKING_STATUSES`) — onda 2 — Média · implementada na #307: migration `20261128140000_f053_os_concluida_nao_ocupa_maquina.sql` reescreve `check_job_overlap` (deixa de ocupar em `cancelled` e `finished`, e revalida a reabertura `finished -> production`), `MACHINE_BLOCKING_STATUSES` sem `finished` e teste `nao avisa conflito para OS concluida, que o banco libera desde a etapa 053`
 - [ ] 054 — Corrigir o tipo de técnica no esquema de validação de OS — onda 2 — Média
-- [ ] 055 — Unificar os três esquemas concorrentes de OS — onda 2 — Média
+- [x] 055 — Unificar os três esquemas concorrentes de OS — onda 2 — Média
 - [x] 059 — Corrigir o cálculo de ranking que falha em toda execução — onda 2 — Alta · `onConflict` passou a listar `period_end`; produção recusava a lista de três colunas com `42P10` (evidência abaixo) · PR #330
 - [x] 060 — Fazer a limpeza de rankings obsoletos realmente apagar algo — onda 2 — Média · `.lt("period_end", ...)` → `.eq("period_end", ...)`; o `.lt()` era falso para as próprias linhas do período, então a limpeza nunca apagava nada · PR #330
 - [x] 061 — Deixar um único critério de papel no cálculo de ranking — onda 2 — Média · `authenticate()` + `requireRole(admin, coordinator)` do `_shared/auth.ts` (que filtra `is_active`) no lugar dos dois blocos divergentes, que aceitavam `manager` e papel revogado · PR #330
@@ -480,13 +480,10 @@ PR: [#314](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/314)
 Comando/consulta: `src/routes/AppRoutes.tsx` ja tem `/design-system` dentro de `<ProtectedPage>`, no mesmo padrao das outras rotas internas, e `tests/e2e/rotas-protegidas.spec.ts:6` cobre o visitante que abre a rota e cai em `/auth`. `/track`, `/auth`, `/reset-password` e `/install` seguem publicas, como o plano exige.
 Resultado: a correcao foi entregue antes deste levantamento e nunca foi marcada no progresso; conferida agora por leitura do codigo e do teste E2E que a cobre. Nenhuma mudanca de codigo nesta etapa.
 PR: (apenas registro de progresso)
-### 022 — 2026-11-29
-Comando/consulta: migration `supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql`. Função de apoio `public._etapa022_evidence_path(text)` extrai `<balde>/<caminho>` só quando o valor casa com `/storage/v1/object/sign/<balde>/<caminho>?...`; `UPDATE` nas oito colunas de evidência com `WHERE` pela função; `drop function` no fim. URL externa (Drive, link público) e valor nulo ficam intocados.
-Resultado: produção tinha **0** valores nas oito colunas — `jobs.production_photos`, `lot_quality_inspections.photos`, `maintenance_records.photos`, `tpm_execution_alerts.evidence_urls`, `technical_documents.file_url`, `maintenance_item_responses.photo_url`, `packaging_defects.photo_url` e `storage.objects` **vazio**; não havia dado histórico a converter. Prova em tabela descartável `public._p022` (removida no fim): URL assinada → `production-photos/user-1/foto.png`; array `[URL assinada, URL externa, caminho]` → `[production-photos/user-1/a.jpg, https://drive.externo/b.png, user-1/ja.png]`; linha só com URL externa e linha nula **intocadas**. Segunda execução: `rows_affected: 0` (idempotente).
-PR: (aguardando PR) · estado: aguardando dono (DDL + escrita de dado em produção)
 
-### 023 — 2026-11-29
-Comando/consulta: migration `supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql` — `update storage.buckets set file_size_limit, allowed_mime_types` nos quatro baldes. 10 MB + `image/jpeg`, `image/png`, `image/webp`, `image/heic` em `production-photos`, `tpm-evidences` e `execution-evidence`; 20 MB + imagens + `application/pdf` + `application/msword` + `.docx` em `technical-documents`, porque `DocumentUploadModal.tsx:114` já oferece `.doc/.docx` no `accept` e bloquear seria regressão. Nenhum balde vira público; reverter = deixar as colunas nulas.
-Resultado: aplicado em produção e conferido por `storage.buckets` (`file_size_limit` 10485760 / 20971520 e as listas gravadas). Provas contra o storage real, com conta descartável `_probe023@example.invalid` (papel `operator` ativo, removida depois — 0 em `user_roles`, 0 em `profiles`, 0 objetos): arquivo de **11 MB → `413 EntityTooLarge`** (limite de tamanho vale); JPEG válido (172 bytes) **aceito** com token de usuário; `application/pdf` enviado em `production-photos` → **`415 invalid_mime_type`**, com a mensagem "mime type application/pdf is not supported".
-Limite conhecido (registrado para não parecer cobertura que não existe): a validação de tipo olha o **Content-Type declarado**, não o conteúdo — um `.exe` renomeado para `.jpg` e anunciado como `image/jpeg` é **aceito**. E a **service role ignora `allowed_mime_types`** por completo: com a chave secreta o mesmo `.exe` passou, embora o `413` de tamanho valha para ela. Bloquear por conteúdo exigiria antivírus/varredura no servidor, que não existe hoje.
-PR: (aguardando PR) · estado: aguardando dono (configuração de infraestrutura do storage, já aplicada em produção)
+### 055 — 2026-11-29
+Comando/consulta: `.\node_modules\.bin\tsc.cmd --noEmit -p tsconfig.app.json`, `eslint` nos quatro arquivos, `npx vitest run src/features/jobs/types` e leitura do diff de `NewJobPage.tsx` / `JobDetailsModal.tsx` / `job.schema.ts`.
+Resultado: os tres recortes de OS passaram a sair do mesmo arquivo (`src/features/jobs/types/job.schema.ts`). `jobFormFieldsSchema` (criacao) e `jobEditFieldsSchema` (edicao) derivam de `jobFormSchema`, que ja deriva de `jobCamposBase` — nenhum campo novo e nenhuma regra foi afrouxada. `tsc` 0 erros, `eslint` 0 erros, **10 testes passed** em `job.schema.test.ts` (4 novos: quantidade acima de 1.000.000 e zero recusadas na criacao, na edicao e na leitura; observacao acima de 2.000 recusada nos dois formularios).
+O que a tela ganhou com isso: a criacao antes aceitava qualquer quantidade (`parseInt(v, 10) > 0`, sem teto) e qualquer tamanho de texto; agora recusa acima de 1.000.000 e texto fora dos mesmos limites que a leitura cobra. A edicao do detalhe aceitava quantidade sem teto e `gravure_color`/`notes` sem limite.
+Prova de regressao: os 6 casos antigos de `job.schema.test.ts` continuam verdes; `JobEditOutput` (saida do zod) e o que chega em `handleSave`, e `zodResolver` converte numero para o campo de texto da edicao.
+PR: esta PR · estado: aguardando merge
