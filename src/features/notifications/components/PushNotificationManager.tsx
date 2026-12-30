@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -6,40 +6,30 @@ import { Badge } from "@/components/ui/badge";
 import { Bell, BellOff, BellRing, Check, X, AlertTriangle, Volume2, VolumeX } from "lucide-react";
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
-import { cn } from "@/lib/utils";
+import { useNotificationPreferences } from '@/features/notifications/hooks/useNotificationPreferences';
 
-interface NotificationPreferences {
-  delayedJobs: boolean;
-  lowBuffer: boolean;
-  bottleneck: boolean;
-  statusChanges: boolean;
-  productionComplete: boolean;
-}
-
-const defaultPreferences: NotificationPreferences = {
-  delayedJobs: true,
-  lowBuffer: true,
-  bottleneck: true,
-  statusChanges: false,
-  productionComplete: false
-};
+/**
+ * Etapa 198 — estado do push do navegador (permissão, som, teste).
+ *
+ * Este componente mantinha a própria lista de preferências em
+ * `localStorage['notification-preferences']` com um formato diferente do de
+ * `useNotificationPreferences`: os dois ligados ao mesmo tempo corrompiam a
+ * chave um do outro. As preferências agora vêm de `useNotificationPreferences`
+ * (a fonte única, que tem o portão `shouldNotify`); aqui ficou só o que é
+ * específico do push — permissão, sons e notificação de teste.
+ */
+const CATEGORIAS_DO_PUSH = [
+  { id: 'alerts', label: 'Alertas Críticos', description: 'Jobs atrasados, gargalos e falhas de rotina', priority: 'high' as const },
+  { id: 'maintenance', label: 'Manutenção', description: 'Preventivas e falhas de máquina', priority: 'medium' as const },
+  { id: 'job_status', label: 'Mudanças de Status', description: 'Quando o status de uma OS mudar', priority: 'low' as const },
+  { id: 'buffer', label: 'Buffer Baixo', description: 'Quando uma técnica ficar sem OS prontas', priority: 'high' as const },
+];
 
 export const PushNotificationManager = () => {
   const { permission, isSupported, requestPermission, sendNotification } = usePushNotifications();
   const { isEnabled, setEnabled, playCompleteAlert } = useNotificationSounds();
+  const { preferences, updateCategoryChannel } = useNotificationPreferences();
   const [soundsEnabled, setSoundsEnabled] = useState<boolean>(() => isEnabled());
-  const [preferences, setPreferences] = useState<NotificationPreferences>(() => {
-    const saved = localStorage.getItem('notification-preferences');
-    return saved ? JSON.parse(saved) : defaultPreferences;
-  });
-
-  useEffect(() => {
-    localStorage.setItem('notification-preferences', JSON.stringify(preferences));
-  }, [preferences]);
-
-  const handleToggle = (key: keyof NotificationPreferences) => {
-    setPreferences(prev => ({ ...prev, [key]: !prev[key] }));
-  };
 
   const handleSoundsToggle = () => {
     const newValue = !soundsEnabled;
@@ -158,47 +148,23 @@ export const PushNotificationManager = () => {
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-medium text-foreground">Tipos de alertas</h4>
+              <h4 className="text-sm font-medium text-foreground">Quais avisos chegam por push</h4>
 
-              <NotificationToggle
-                label="Jobs Atrasados"
-                description="Alertar quando um job ultrapassar o tempo estimado"
-                checked={preferences.delayedJobs}
-                onChange={() => handleToggle('delayedJobs')}
-                priority="high"
-              />
-
-              <NotificationToggle
-                label="Buffer Baixo"
-                description="Alertar quando uma técnica tiver menos de 3 jobs prontos"
-                checked={preferences.lowBuffer}
-                onChange={() => handleToggle('lowBuffer')}
-                priority="high"
-              />
-
-              <NotificationToggle
-                label="Gargalos"
-                description="Alertar quando uma técnica estiver próxima da saturação"
-                checked={preferences.bottleneck}
-                onChange={() => handleToggle('bottleneck')}
-                priority="medium"
-              />
-
-              <NotificationToggle
-                label="Mudanças de Status"
-                description="Alertar quando o status de um job mudar"
-                checked={preferences.statusChanges}
-                onChange={() => handleToggle('statusChanges')}
-                priority="low"
-              />
-
-              <NotificationToggle
-                label="Produções Finalizadas"
-                description="Alertar quando uma produção for concluída"
-                checked={preferences.productionComplete}
-                onChange={() => handleToggle('productionComplete')}
-                priority="low"
-              />
+              {CATEGORIAS_DO_PUSH.map((categoria) => {
+                const categoriaAtual = preferences.categories.find((c) => c.id === categoria.id);
+                return (
+                  <NotificationToggle
+                    key={categoria.id}
+                    label={categoria.label}
+                    description={categoria.description}
+                    checked={categoriaAtual?.channels.push ?? false}
+                    onChange={() =>
+                      updateCategoryChannel(categoria.id, 'push', !(categoriaAtual?.channels.push ?? false))
+                    }
+                    priority={categoria.priority}
+                  />
+                );
+              })}
             </div>
 
             <div className="pt-4 border-t border-border/30">
@@ -227,13 +193,19 @@ interface NotificationToggleProps {
   priority: 'high' | 'medium' | 'low';
 }
 
-const NotificationToggle = ({ label, description, checked, onChange, priority }: NotificationToggleProps) => {
-  const priorityColors = {
-    high: 'bg-red-500/20 text-red-400',
-    medium: 'bg-yellow-500/20 text-yellow-400',
-    low: 'bg-blue-500/20 text-blue-400'
-  };
+const PRIORITY_CLASSES = {
+  high: 'bg-red-500/20 text-red-400',
+  medium: 'bg-yellow-500/20 text-yellow-400',
+  low: 'bg-blue-500/20 text-blue-400',
+} as const;
 
+const PRIORITY_LABELS = {
+  high: 'Crítico',
+  medium: 'Médio',
+  low: 'Baixo',
+} as const;
+
+const NotificationToggle = ({ label, description, checked, onChange, priority }: NotificationToggleProps) => {
   return (
     <div className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-border/30">
       <div className="flex-1 min-w-0">
@@ -241,9 +213,9 @@ const NotificationToggle = ({ label, description, checked, onChange, priority }:
           <span className="text-sm font-medium text-foreground">{label}</span>
           <Badge
             variant="outline"
-            className={cn("text-xs px-1.5 py-0", priorityColors[priority])}
+            className={`text-xs px-1.5 py-0 ${PRIORITY_CLASSES[priority]}`}
           >
-            {priority === 'high' ? 'Crítico' : priority === 'medium' ? 'Médio' : 'Baixo'}
+            {PRIORITY_LABELS[priority]}
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
