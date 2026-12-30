@@ -40,6 +40,8 @@ export const SystemOnboarding = () => {
   // Primeiro acesso: só roda se a flag não estiver setada
   useEffect(() => {
     if (!user) return;
+    // Navegador automatizado (Playwright/e2e): joyride nunca inicia.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
     const completed = typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY) === 'true';
     if (completed) return;
     const timer = setTimeout(() => setRun(true), 2000);
@@ -97,7 +99,7 @@ export const SystemOnboarding = () => {
     },
   ];
 
-  const handleJoyrideCallback = useCallback((data: any) => {
+  const handleJoyrideCallback = useCallback((data: { status: string }) => {
     const { status } = data;
     const finished: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
     if (finished.includes(status)) {
@@ -196,7 +198,7 @@ export const SystemOnboarding = () => {
         spotlight: {
           borderRadius: 12,
         },
-      } as any}
+      } as Partial<Styles>}
       locale={{
         back: t('common.back', { defaultValue: '← Voltar' }),
         close: t('common.close', { defaultValue: 'Fechar' }),
