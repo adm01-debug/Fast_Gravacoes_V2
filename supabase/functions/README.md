@@ -1,10 +1,10 @@
 # Edge Functions — inventário de autenticação
 
-42 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+32 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
-report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
-protege no handler — justificativa no config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` (`verify_jwt = false`: o report-uri do CSP
+chega sem Bearer; ela se protege no handler — justificativa no config.toml e
+na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -35,7 +35,6 @@ Classificação:
 | approve-password-reset | user+role | `auth.getUser()` + checagem de papel do solicitante |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
-| bitrix24-sync | user + hmac | `auth.getUser()` para chamadas internas; valida assinatura do webhook Bitrix24 |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |
@@ -45,7 +44,6 @@ Classificação:
 | cron-cleanup | cron | `requireCronSecret` |
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
-| delete-user-account | user+role (AAL2) | `_shared/auth.ts`: `authenticate` + `requireRole` + `decidirEliminacao` (só `admin`, `aal2`, não ser o próprio); chama `anonymize_user` com o JWT do gestor e, com service role, troca o e-mail de login por `anonimizado+<id>@anonimizado.lgpd.invalid`, zera `user_metadata` e bane a conta (A.17.42/LGPD.3) |
 | erp-api | user | `auth.getUser(token)` |
 | excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
