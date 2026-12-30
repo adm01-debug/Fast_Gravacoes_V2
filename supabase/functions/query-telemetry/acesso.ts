@@ -28,3 +28,27 @@ export function decidirAcessoPorVinculo(
 
 export const TELEMETRIA_MAX_POR_JANELA = 60;
 export const TELEMETRIA_JANELA_SEGUNDOS = 60;
+
+/**
+ * Decisao de saida depois de ler o corpo, separada do `handler` para poder
+ * ser testada sem rede: o corpo valido vira a linha a inserir (com o
+ * `user_id` do JWT, nunca do cliente) e o corpo invalido vira o 400.
+ */
+export type DecisaoDeCorpo =
+  | { status: 202; registro: { user_id: string | null; severity: string } }
+  | { status: 400; erro: string };
+
+export function decidirCorpo(
+  body: unknown,
+  userId: string | null,
+  validar: (corpo: unknown) => { ok: boolean; erro?: string; valor?: { severity: string } },
+): DecisaoDeCorpo {
+  const validacao = validar(body);
+  if (!validacao.ok || !validacao.valor) {
+    return { status: 400, erro: validacao.erro ?? "corpo invalido" };
+  }
+  return {
+    status: 202,
+    registro: { ...validacao.valor, user_id: userId } as { user_id: string | null; severity: string },
+  };
+}
