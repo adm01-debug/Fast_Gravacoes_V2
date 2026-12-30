@@ -23,29 +23,16 @@ import {
   ChevronDown,
   RotateCcw,
   Sparkles,
-  Download,
-  Play,
-  Trash2,
-  BrainCircuit,
-  Zap,
-  TrendingDown
+  Download
 } from "lucide-react";
 import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
 import { JobStatus } from "@/types/scheduling";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SmartSequencingPanel } from "@/components/planning/SmartSequencingPanel";
-import { LoadBalancingPanel } from "@/components/planning/LoadBalancingPanel";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Progress } from "@/components/ui/progress";
+import { SmartSequencingWidget } from "@/components/dashboard/SmartSequencingWidget";
+import { LoadBalancingWidget } from "@/components/dashboard/LoadBalancingWidget";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { motion, AnimatePresence } from "framer-motion";
 import { useDataExport } from "@/hooks/useDataExport";
-import { useSmartSequencingWithActions } from "@/hooks/useSmartSequencingWithActions";
-import { useLoadBalancingWithActions } from "@/hooks/useLoadBalancingWithActions";
 
 type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
 type SortDirection = 'asc' | 'desc';
@@ -75,34 +62,8 @@ export default function PendingQueue() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
-  const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
-  const [selectedAISuggestion, setSelectedAISuggestion] = useState<{
-    type: 'setup' | 'balancing';
-    data: any;
-  } | null>(null);
-  const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
-  const queryClient = useQueryClient();
 
   const { exportData, isExporting } = useDataExport('jobs');
-  const { suggestions: seqSuggestions } = useSmartSequencingWithActions();
-  const { suggestions: balancingSuggestions } = useLoadBalancingWithActions();
-
-  // Create lookup maps for AI insights
-  const jobsInOptimizedSequence = useMemo(() => {
-    const set = new Set<string>();
-    seqSuggestions.forEach(s => {
-      s.optimizedSequence.forEach(j => set.add(j.id));
-    });
-    return set;
-  }, [seqSuggestions]);
-
-  const jobsWithBalancingSuggestion = useMemo(() => {
-    const map = new Map<string, string>();
-    balancingSuggestions.forEach(s => {
-      map.set(s.jobId, s.suggestedMachineName);
-    });
-    return map;
-  }, [balancingSuggestions]);
 
   // Fetch real data from Supabase
   const { 
@@ -195,8 +156,7 @@ export default function PendingQueue() {
     urgent: filteredJobs.filter(j => j.priority === 'urgent').length,
     delayed: filteredJobs.filter(j => j.status === 'delayed').length,
     rework: filteredJobs.filter(j => j.status === 'rework').length,
-    optimizationPotential: seqSuggestions.reduce((acc, s) => acc + s.estimatedSavings, 0),
-  }), [filteredJobs, seqSuggestions]);
+  }), [filteredJobs]);
 
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -210,53 +170,6 @@ export default function PendingQueue() {
   const handleJobClick = (dbJob: DbJob) => {
     setSelectedJob(dbJob);
     setIsModalOpen(true);
-  };
-
-  const handleSelectJob = (id: string) => {
-    setSelectedJobs(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
-  };
-
-  const handleBulkAction = async (action: 'production' | 'ready' | 'delete') => {
-    if (selectedJobs.size === 0) return;
-
-    try {
-      if (action === 'delete') {
-        const { error } = await supabase.from('jobs').delete().in('id', Array.from(selectedJobs));
-        if (error) throw error;
-        toast.success(`${selectedJobs.size} jobs excluídos`);
-      } else {
-        const updateData: Record<string, any> = { 
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
-        }
-        
-        const { error } = await supabase.from('jobs').update(updateData).in('id', Array.from(selectedJobs));
-        if (error) throw error;
-        toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
-      }
-      
-      setSelectedJobs(new Set());
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    } catch (error) {
-      console.error('Error in bulk action:', error);
-      toast.error('Erro ao processar ação em massa');
-    }
   };
 
   if (isLoadingJobs || isLoadingTechniques) {
@@ -277,12 +190,7 @@ export default function PendingQueue() {
 
   return (
     <MainLayout>
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6"
-      >
+      <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
         <Breadcrumbs />
         
         <JobDetailsModal 
@@ -290,132 +198,6 @@ export default function PendingQueue() {
           open={isModalOpen} 
           onOpenChange={setIsModalOpen} 
         />
-
-        <Sheet open={isAISidePanelOpen} onOpenChange={setIsAISidePanelOpen}>
-          <SheetContent className="sm:max-w-md overflow-y-auto">
-            <SheetHeader className="mb-6">
-              <SheetTitle className="flex items-center gap-2">
-                <BrainCircuit className="h-5 w-5 text-primary" />
-                Explicação Técnica da IA
-              </SheetTitle>
-              <SheetDescription>
-                Transparência total sobre as regras e inputs utilizados para esta recomendação.
-              </SheetDescription>
-            </SheetHeader>
-
-            {selectedAISuggestion && (
-              <div className="space-y-8">
-                {/* Rules Section */}
-                <section>
-                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4">
-                    <Filter className="h-4 w-4 text-primary" />
-                    Regras e Lógica Aplicada
-                  </h3>
-                  <div className="space-y-3">
-                    {selectedAISuggestion.type === 'setup' ? (
-                      <>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Agrupamento por Afinidade de Cor</p>
-                          <p className="text-[11px] text-muted-foreground">Jobs com o mesmo valor no campo 'gravure_color' são agrupados para minimizar trocas de tinta e limpeza de clichê.</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Ordenação por Prioridade Interna</p>
-                          <p className="text-[11px] text-muted-foreground">Dentro de cada grupo de cor, jobs 'Urgentes' e de 'Alta Prioridade' são posicionados no início para garantir o SLA.</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Cálculo de Setup Dinâmico</p>
-                          <p className="text-[11px] text-muted-foreground">Utiliza o 'setup_time' definido para a técnica {selectedAISuggestion.data.techniqueName} ({selectedAISuggestion.data.estimatedSavings / (Math.max(1, selectedAISuggestion.data.currentChanges - selectedAISuggestion.data.optimizedChanges))}min por troca).</p>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Diferencial de Carga (Ocupação)</p>
-                          <p className="text-[11px] text-muted-foreground">Detectado desvio de {Math.round(selectedAISuggestion.data.loadDifference)}% entre máquinas da mesma técnica. O gatilho de IA dispara quando o desvio ultrapassa 30%.</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Compatibilidade de Técnica</p>
-                          <p className="text-[11px] text-muted-foreground">Apenas máquinas certificadas para a técnica original são consideradas como destino para garantir qualidade.</p>
-                        </div>
-                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                          <p className="text-xs font-bold mb-1">Proteção de Urgências</p>
-                          <p className="text-[11px] text-muted-foreground">Jobs com status 'production' ou prioridade 'urgent' são bloqueados para remanejamento automático para evitar riscos operacionais.</p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </section>
-
-                {/* Inputs Section */}
-                <section>
-                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4">
-                    <Package className="h-4 w-4 text-primary" />
-                    Inputs Utilizados
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-2 rounded bg-card border border-border text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase">Técnica</p>
-                      <p className="text-xs font-bold">{selectedAISuggestion.data.techniqueName || 'Digital'}</p>
-                    </div>
-                    <div className="p-2 rounded bg-card border border-border text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase">Carga Total</p>
-                      <p className="text-xs font-bold">{selectedAISuggestion.data.totalMinutes || selectedAISuggestion.data.estimatedDuration}m</p>
-                    </div>
-                    <div className="p-2 rounded bg-card border border-border text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase">Trocas (Setup)</p>
-                      <p className="text-xs font-bold">{selectedAISuggestion.data.currentChanges || 0} → {selectedAISuggestion.data.optimizedChanges || 0}</p>
-                    </div>
-                    <div className="p-2 rounded bg-card border border-border text-center">
-                      <p className="text-[10px] text-muted-foreground uppercase">Capacidade</p>
-                      <p className="text-xs font-bold">11h/dia</p>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Savings Section */}
-                <section className="p-4 rounded-xl bg-primary/5 border border-primary/20 relative overflow-hidden">
-                  <div className="absolute -bottom-4 -right-4 opacity-10">
-                    <TrendingDown className="h-20 w-20 text-primary" />
-                  </div>
-                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4 text-primary">
-                    <Zap className="h-4 w-4" />
-                    Previsão de Economia
-                  </h3>
-                  <div className="space-y-4">
-                    <div>
-                      <div className="flex justify-between text-xs mb-1.5">
-                        <span className="text-muted-foreground">Redução de Ociosidade / Setup</span>
-                        <span className="font-bold text-primary">-{selectedAISuggestion.data.estimatedSavings || 45} min</span>
-                      </div>
-                      <Progress value={75} className="h-1.5" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 pt-2">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold">Impacto no OEE</p>
-                        <p className="text-lg font-bold text-emerald-500">+{selectedAISuggestion.type === 'setup' ? '8.5' : '12'}%</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold">ROI Estimado</p>
-                        <p className="text-lg font-bold text-blue-500">Imediato</p>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                <div className="pt-6">
-                  <Button 
-                    className="w-full gap-2" 
-                    onClick={() => {
-                      setIsAISidePanelOpen(false);
-                    }}
-                  >
-                    Entendido, Fechar Explicação
-                  </Button>
-                </div>
-              </div>
-            )}
-          </SheetContent>
-        </Sheet>
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -486,17 +268,6 @@ export default function PendingQueue() {
               <div>
                 <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.delayed}</p>
                 <p className="text-xs sm:text-sm text-muted-foreground">Atrasados</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-xl bg-violet-500/20">
-                <BrainCircuit className="h-4 w-4 sm:h-5 sm:w-5 text-violet-400" />
-              </div>
-              <div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.optimizationPotential}m</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Setup Salvo (IA)</p>
               </div>
             </CardContent>
           </Card>
@@ -609,18 +380,8 @@ export default function PendingQueue() {
           </div>
           <CollapsibleContent className="animate-accordion-down">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-              <SmartSequencingPanel 
-                onExplain={(suggestion: any) => {
-                  setSelectedAISuggestion({ type: 'setup', data: suggestion });
-                  setIsAISidePanelOpen(true);
-                }}
-              />
-              <LoadBalancingPanel 
-                onExplain={(suggestion: any) => {
-                  setSelectedAISuggestion({ type: 'balancing', data: suggestion });
-                  setIsAISidePanelOpen(true);
-                }}
-              />
+              <SmartSequencingWidget />
+              <LoadBalancingWidget />
               <Card className="glass-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-bold flex items-center gap-2">
@@ -639,28 +400,6 @@ export default function PendingQueue() {
           </CollapsibleContent>
         </Collapsible>
 
-        {/* Bulk Actions Bar */}
-        {selectedJobs.size > 0 && (
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
-            <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
-            <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10" onClick={() => handleBulkAction('production')}>
-              <Play className="h-3 w-3" /> Iniciar Produção
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-amber-500/30 text-amber-400 hover:bg-amber-500/10" onClick={() => handleBulkAction('ready')}>
-              <Package className="h-3 w-3" /> Marcar No Jeito
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => {
-              if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
-            }}>
-              <Trash2 className="h-3 w-3" /> Excluir
-            </Button>
-            <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
-              Limpar seleção
-            </Button>
-          </div>
-        )}
-
         {/* Virtualized Table */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
           <CardContent className="p-0">
@@ -669,14 +408,6 @@ export default function PendingQueue() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/50 hover:bg-transparent">
-                    <TableHead className="w-[40px]">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedJobs.size === filteredJobs.length && filteredJobs.length > 0}
-                        onChange={handleSelectAll}
-                        className="rounded border-border accent-primary"
-                      />
-                    </TableHead>
                     <TableHead 
                       className="cursor-pointer hover:text-foreground transition-colors w-[100px]"
                       onClick={() => handleSort('orderNumber')}
@@ -723,7 +454,6 @@ export default function PendingQueue() {
                       </div>
                     </TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="hidden lg:table-cell">Insight IA</TableHead>
                   </TableRow>
                 </TableHeader>
               </Table>
@@ -768,14 +498,6 @@ export default function PendingQueue() {
                                 transform: `translateY(${virtualRow.start}px)`,
                               }}
                             >
-                              <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
-                                <input 
-                                  type="checkbox" 
-                                  checked={selectedJobs.has(job.id)}
-                                  onChange={() => handleSelectJob(job.id)}
-                                  className="rounded border-border accent-primary"
-                                />
-                              </TableCell>
                               <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
                                 {job.order_number}
                               </TableCell>
@@ -802,11 +524,7 @@ export default function PendingQueue() {
                                 </Badge>
                               </TableCell>
                               <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">
-                                {machine?.code || (
-                                  <Badge variant="outline" className="text-red-400 bg-red-400/5 border-red-400/10 text-[10px] animate-pulse">
-                                    NÃO ATRIBUÍDA
-                                  </Badge>
-                                )}
+                                {machine?.code || '-'}
                               </TableCell>
                               <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
                                 <div className="flex items-center gap-1">
@@ -822,20 +540,6 @@ export default function PendingQueue() {
                               </TableCell>
                               <TableCell>
                                 <StatusBadge status={job.status} />
-                              </TableCell>
-                              <TableCell className="hidden lg:table-cell">
-                                <div className="flex flex-wrap gap-1">
-                                  {jobsInOptimizedSequence.has(job.id) && (
-                                    <Badge variant="outline" className="bg-amber-500/10 text-amber-500 border-amber-500/20 text-[10px] gap-1 px-1.5 h-5">
-                                      <Zap className="h-2.5 w-2.5" /> Otimizar Setup
-                                    </Badge>
-                                  )}
-                                  {jobsWithBalancingSuggestion.has(job.id) && (
-                                    <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20 text-[10px] gap-1 px-1.5 h-5">
-                                      <BrainCircuit className="h-2.5 w-2.5" /> Reequilibrar: {jobsWithBalancingSuggestion.get(job.id)}
-                                    </Badge>
-                                  )}
-                                </div>
                               </TableCell>
                             </TableRow>
                           );
@@ -855,7 +559,7 @@ export default function PendingQueue() {
             )}
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </MainLayout>
   );
 }
