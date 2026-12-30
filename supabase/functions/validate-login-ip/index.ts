@@ -1,15 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-
-interface ValidateIPRequest {
-  user_id?: string;
-  user_email: string;
-  user_agent?: string;
-  action: 'login_attempt' | 'login_success' | 'login_failed' | 'mfa_required' | 'mfa_failed' | 'mfa_success';
-  failure_reason?: string;
-}
+import { requireCronSecret } from "../_shared/cronAuth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { parseOrError } from "../_shared/validate.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { validateIPRequestSchema } from "../_shared/validation.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 function ipv4ToInt(ip: string): number | null {
@@ -49,14 +46,35 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
+
+    // Machine-to-machine caller: the cron secret is the credential (same one
+    // every scheduled invocation already carries). The lock this function used
+    // to require (WEBHOOK_API_KEY/CRON_API_KEY) was never provisioned, so the
+    // function rejected its own callers and never validated anything.
+    const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
+    if (unauthorized) return unauthorized;
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { user_id, user_email, user_agent, action, failure_reason }: ValidateIPRequest = await req.json();
+    const parsed = await parseOrError(validateIPRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
+    if (parsed.response) return parsed.response;
+    const { user_id, user_email, user_agent, action, failure_reason } = parsed.data;
     // Server-derived — never trust a client-supplied IP for an allowlist decision.
     const ip_address = getClientIp(req);
 
-    console.log(`[validate-login-ip] Action: ${action}, Email: ${user_email}, IP: ${ip_address}`);
+    // Abuse mitigation: o gateway exige JWT válido (verify_jwt = true em
+    // config.toml) mas qualquer sessão pode gravar em login_audit.
+    // Limitamos por IP para impedir enumeração/flood de registros.
+    const limited = await checkRateLimit(supabase, {
+      endpoint: 'validate-login-ip',
+      identity: { ip: ip_address },
+      max: 30,
+      windowSeconds: 60,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (limited) return limited;
+
+    console.log(`[validate-login-ip] Action: ${action}, IP: ${ip_address}`);
 
     // Check if IP allowlist is configured and validate
     let ipBlocked = false;
@@ -155,10 +173,9 @@ serve(async (req) => {
     );
 
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('[validate-login-ip] Error:', error);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: 'Internal server error' }),
       {
         status: 500,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
