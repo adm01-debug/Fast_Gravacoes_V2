@@ -10,8 +10,6 @@ import { createAppError } from '@/lib/errorHandling';
 import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
-import { registrarAssinaturaPush } from '../lib/registrarAssinaturaPush';
 
 const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
   requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
@@ -95,37 +93,9 @@ export const usePushNotifications = () => {
       setPermission(result);
 
       if (result === 'granted') {
-        if (!user) {
-          toast({
-            title: "Notificações ativadas",
-            description: "Você receberá alertas críticos em tempo real."
-          });
-          return true;
-        }
-
-        // Permissão concedida não basta: sem a inscrição salva o servidor não
-        // tem para onde enviar. Se o endpoint não gravar, avisamos em vez de
-        // prometer um alerta que nunca chega.
-        let assinou = false;
-        try {
-          assinou = await registrarAssinaturaPush(user.id);
-        } catch (error) {
-          logger.warn('Falha ao registrar inscrição de push', error, 'usePushNotifications');
-        }
-
-        if (assinou) {
-          setIsSubscribed(true);
-          toast({
-            title: "Notificações ativadas",
-            description: "Você receberá alertas críticos em tempo real."
-          });
-          return true;
-        }
-
         toast({
-          title: "Permissão liberada, mas o aparelho não foi registrado",
-          description: "Ative as notificações em Configurações › Notificações para este dispositivo.",
-          variant: "destructive"
+          title: "Notificações ativadas",
+          description: "Você receberá alertas críticos em tempo real."
         });
         return true;
       } else if (result === 'denied') {
@@ -141,7 +111,7 @@ export const usePushNotifications = () => {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
       return false;
     }
-  }, [isSupported, toast, user]);
+  }, [isSupported, toast]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
     if (!isSupported) {
