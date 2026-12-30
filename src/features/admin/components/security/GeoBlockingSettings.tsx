@@ -10,13 +10,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Globe,
   Plus,
   Trash2,
+  Shield,
   ShieldCheck,
+  ShieldX,
   AlertTriangle,
   History,
+  Settings,
   MapPin
 } from 'lucide-react';
 import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
@@ -334,9 +338,7 @@ export function GeoBlockingSettings() {
                         {format(new Date(log.created_at), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })}
                       </TableCell>
                       <TableCell className="font-mono text-sm">
-                        {String(log.ip_address) === '0.0.0.0'
-                          ? <span className="text-muted-foreground italic">IP não identificado</span>
-                          : String(log.ip_address)}
+                        {String(log.ip_address)}
                       </TableCell>
                       <TableCell>
                         {log.country_name ? (
