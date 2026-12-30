@@ -1,12 +1,11 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireCronSecret } from '../_shared/cronAuth.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Destructive cleanup of the security audit trail — fail closed if
   // CRON_SECRET is not configured, same posture as cron-cleanup/backup-scheduler.
@@ -14,20 +13,9 @@ Deno.serve(async (req) => {
   if (unauthorized) return unauthorized;
 
   try {
-    const apiKey = Deno.env.get('CRON_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // The second lock this function used to require (CRON_API_KEY) was never
+    // provisioned, so every scheduled run died with 401 before deleting
+    // anything. The CRON_SECRET guard above is the real authorization.
 
     console.log('Starting security logs cleanup...');
 
