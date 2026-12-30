@@ -242,7 +242,7 @@ export function AuditDataImportTab() {
 
             {preview.rows.length > 0 && (
               <div className="overflow-x-auto">
-                <Table>
+                <Table caption="Pre-visualizacao dos dados de importacao">
                   <TableHeader>
                     <TableRow>
                       {preview.headers.map((header, idx) => (

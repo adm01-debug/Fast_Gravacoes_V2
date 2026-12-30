@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
+import { logger } from '@/lib/logger';
 import {
   MaintenanceType,
   MaintenanceSchedule,
@@ -149,6 +150,10 @@ export function useTPMData() {
       const { data: technicalSheet, error: sheetError } = record.technical_sheet_id
         ? await supabase.from('technical_sheets').select('*, techniques(*), product_categories(*), machines(*)').eq('id', record.technical_sheet_id).single()
         : { data: null, error: null };
+
+      if (sheetError) {
+        logger.warn('Falha ao carregar ficha tecnica do registro de manutencao', sheetError, 'useTPMData');
+      }
 
       return {
         ...record,
