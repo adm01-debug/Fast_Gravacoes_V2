@@ -3,7 +3,6 @@ import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 export type { JobStatus, JobPriority };
 
@@ -15,17 +14,6 @@ export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], '
 
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
-
-/**
- * Recusa de negocio do arquivamento (OS com embalagem ou remessa em andamento).
- * Carrega a mensagem da RPC, que e' o motivo que o operador precisa ler.
- */
-export class ArchiveRefusedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'ArchiveRefusedError';
-  }
-}
 
 export interface JobWithRelations extends Job {
   machines: { name: string; code: string } | null;
@@ -79,10 +67,10 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string): Promise<Job> {
+  async updateStatus(id: string, status: JobStatus): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
-      supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
+      supabase.from('jobs').select('status').eq('id', id).single(),
     ]);
     if (fetchErr) throw fetchErr;
 
@@ -93,30 +81,11 @@ export const jobsService = {
       updated_at: new Date().toISOString()
     };
 
-    if (status === 'cancelled') {
-      // O trigger trg_validate_job_cancel_reason recusa cancelamento sem
-      // motivo; a tela precisa barrar antes de chegar no banco.
-      const reason = cancelReason?.trim();
-      if (!reason) throw new Error('Informe o motivo do cancelamento.');
-      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
-      updateData.cancel_reason = reason;
-    }
-
     if (status === 'production') {
-      // Retomada (paused/delayed/rework → production) preserva o início
-      // original — só carimba quando o job nunca iniciou.
-      if (!current.actual_start_time) updateData.actual_start_time = new Date().toISOString();
-      // Só atribui operador no primeiro início — retomada por
-      // coordenador/manager não pode roubar a produção do operador
-      // que executou o job.
-      if (user && !current.operator_id) updateData.operator_id = user.id;
+      updateData.actual_start_time = new Date().toISOString();
+      if (user) updateData.operator_id = user.id;
     } else if (status === 'finished') {
-      // Retorno direto packaging → finished preserva o fim real de produção
-      // (a embalagem não reabre o ciclo). Retrabalho (rework → production →
-      // finished) é conclusão nova: carimba o horário atual.
-      if (!(current.status === 'packaging' && current.actual_end_time)) {
-        updateData.actual_end_time = new Date().toISOString();
-      }
+      updateData.actual_end_time = new Date().toISOString();
     }
 
     const job = await this.update(id, updateData);
@@ -128,41 +97,26 @@ export const jobsService = {
   },
 
   async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
+    try {
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      if (supabaseUrl) {
+        fetch(`${supabaseUrl}/functions/v1/bitrix24-sync?action=push`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ jobId, status })
+        }).catch(() => { /* fire and forget */ });
+      }
+    } catch (e) {
+      // Ignore errors in fire-and-forget sync
+    }
   },
 
   async delete(id: string): Promise<void> {
     const { error } = await supabase.from('jobs').delete().eq('id', id);
     if (error) throw error;
-  },
-
-  async archive(id: string): Promise<{ archived: number; skipped: number }> {
-    const { data, error } = await supabase.rpc('archive_jobs', { p_job_id: id });
-      if (error) {
-        // Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,
-        // FG003 remessa em andamento). Embrulhar isso num AppError generico
-        // trocaria o texto por "confira o status", que e' justamente a causa que
-        // nao aconteceu.
-        const code = (error as { code?: string }).code;
-        if (code === 'FG002' || code === 'FG003') {
-          throw new ArchiveRefusedError(error.message);
-        }
-        throw error;
-      }
-
-    const result = (data || {}) as { archived?: number; skipped?: number };
-    if (!result.archived) {
-          // Embalagem em andamento e remessa em andamento chegam como erro do
-          // banco (a funcao relanca quando p_job_id e' informado), cada um com sua
-          // mensagem. Sobra aqui o caso silencioso: a OS nao esta finalizada.
-      throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
-    }
-    return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
