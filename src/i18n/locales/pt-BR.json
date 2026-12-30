@@ -11,7 +11,7 @@
     "last90Days": "Últimos 90 dias",
     "performance": "Performance",
     "viewDetails": "Ver Detalhes",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "Fast Gravações",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -53,7 +53,6 @@
     "noResults": "Nenhum resultado encontrado",
     "required": "Obrigatório",
     "language": "Idioma",
-    "changeLanguage": "Alterar idioma",
     "optional": "Opcional",
     "today": "Hoje",
     "yesterday": "Ontem",
@@ -73,10 +72,7 @@
     "piecesShort": "PCS",
     "close": "Fechar",
     "finish": "Finalizar",
-    "skip": "Pular",
-    "average": "média",
-    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português.",
-    "backToPreviousPage": "Voltar para a página anterior"
+    "skip": "Pular"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -89,7 +85,7 @@
     "loginWithGoogle": "Entrar com Google",
     "rememberMe": "Lembrar meu e-mail",
     "register": "Cadastrar",
-    "systemSlogan": "Qualidade + Velocidade",
+    "systemSlogan": "Sistema de Gestão de Produção",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -103,17 +99,14 @@
     "backToLogin": "Voltar ao login",
     "invalidResetLink": "Link de redefinição inválido ou expirado",
     "resetEmailSent": "E-mail de redefinição enviado! Verifique sua caixa de entrada.",
-    "passwordRequirements": "Mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número",
+    "passwordRequirements": "Mínimo 6 caracteres, 1 maiúscula e 1 número",
     "invalidEmail": "E-mail inválido",
     "passwordMinLength": "Senha deve ter pelo menos {{min}} caracteres",
     "passwordMismatch": "As senhas não coincidem",
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
     "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor.",
-    "resetNeedsApproval": "Digite seu e-mail. A solicitação será enviada para aprovação do gestor.",
-    "resetApprovalNote": "Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.",
-    "sendRequest": "Enviar Solicitação"
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
   },
   "dashboard": {
     "title": "Dashboard Principal",
@@ -131,9 +124,6 @@
     "recentJobs": "Jobs Recentes",
     "topOperators": "Top Operadores",
     "machineStatus": "Status das Máquinas",
-    "machineOccupancy": "Ocupação das Máquinas",
-    "noOccupancyData": "Nenhuma máquina com dados de ocupação",
-    "smartLogistics": "Logística Inteligente",
     "overview": "Visão Geral",
     "timeline": "Timeline"
   },
@@ -158,7 +148,6 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
-    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -166,13 +155,7 @@
       "production": "Em Produção",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado",
-      "delayed": "Atrasado",
-      "rework": "Retrabalho",
-      "buffer": "Buffer",
-      "packaging": "Embalagem",
-      "waiting_art": "Aguardando Arte",
-      "waiting_material": "Aguardando Material"
+      "cancelled": "Cancelado"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
@@ -189,9 +172,7 @@
     "deleteJob": "Excluir Job",
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
-    "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado",
-    "viewDetailsAndManage": "Ver detalhes e gerenciar"
+    "instructions": "Instruções"
   },
   "operators": {
     "title": "Operadores",
@@ -350,6 +331,7 @@
       "system": "Sistema"
     },
     "integrations": "Integrações",
+    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -362,19 +344,7 @@
     "forbidden": "Você não tem permissão para esta ação.",
     "notFound": "Recurso não encontrado.",
     "validation": "Dados inválidos. Verifique os campos.",
-    "serverError": "Erro no servidor. Tente novamente mais tarde.",
-    "boundary": {
-      "titleGeneric": "Não foi possível abrir esta tela",
-      "titleInfra": "Falha na Infraestrutura",
-      "titleSync": "Falha de Sincronização",
-      "descGeneric": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
-      "descInfra": "Detectamos instabilidade nos serviços de telemetria. O sistema principal continua operando; tente novamente e, se persistir, envie o código de suporte ao time técnico.",
-      "descSync": "A conexão em tempo real foi interrompida. Tente novamente para restabelecer o fluxo de dados. Se persistir, envie o código de suporte ao time técnico.",
-      "authTitle": "Não foi possível carregar a autenticação",
-      "authDesc": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
-      "authHint": "Se o problema persistir, envie o código de suporte ao time técnico.",
-      "supportCode": "Código de suporte: {{code}}"
-    }
+    "serverError": "Erro no servidor. Tente novamente mais tarde."
   },
   "validation": {
     "required": "Campo obrigatório",
@@ -387,7 +357,6 @@
     "integer": "Deve ser um número inteiro",
     "date": "Data inválida",
     "url": "URL inválida",
-    "passwordLowercase": "Deve conter pelo menos uma letra minúscula",
     "passwordUppercase": "Deve conter pelo menos uma letra maiúscula",
     "passwordNumber": "Deve conter pelo menos um número"
   },
@@ -403,8 +372,6 @@
     "estimatedDelivery": "Previsão de Entrega",
     "actualDelivery": "Data de Entrega",
     "freightCost": "Custo de Frete",
-    "insuranceCost": "Custo de Seguro",
-    "taxCost": "Custo de Impostos",
     "status": {
       "pending": "Pendente",
       "in_transit": "Em Trânsito",
@@ -423,27 +390,24 @@
   "tracking": {
     "title": "Rastreie seu Pedido",
     "portalName": "Portal Oficial de Rastreamento",
-    "description": "Informe o número da OS e o código de verificação que está impresso nela para acompanhar o status em tempo real.",
-    "placeholder": "Ex: ORD-1791726972006",
+    "description": "Informe o número da OS ou código de rastreio para verificar o status em tempo real.",
+    "placeholder": "Ex: OS-123456",
     "trackButton": "Rastrear",
     "trackingButton": "Buscando...",
     "orderNotFound": "Nenhum pedido encontrado com este código.",
     "errorFetching": "Erro ao buscar pedido. Tente novamente.",
-    "tooManyRequests": "Muitas buscas seguidas. Aguarde alguns segundos e tente de novo.",
     "orderNumber": "Pedido OS",
     "client": "Cliente",
     "product": "Produto",
     "deliveryForecast": "Previsão de Entrega",
     "shippingStatus": "Status de Envio",
+    "productionEvidence": "Evidências de Produção",
     "supportMessage": "Alguma dúvida sobre seu pedido? Entre em contato com seu consultor comercial mencionando a OS {{order}}.",
     "steps": {
       "received": "Recebido",
       "production": "Produção",
       "finished": "Finalizado"
-    },
-    "codePlaceholder": "Código de verificação (4 caracteres)",
-    "codeHint": "O código de 4 caracteres está impresso na OS/etiqueta, ao lado do número do pedido. Com o código de rastreio da transportadora? Também serve.",
-    "missingCode": "Informe também o código de verificação impresso na OS."
+    }
   },
   "gamification": {
     "ranking": "Ranking de Operadores",
@@ -457,8 +421,6 @@
     "insufficientBalance": "Saldo de pontos insuficiente",
     "pointsNeeded": "Faltam {{points}} pts",
     "sufficientBalance": "Saldo Suficiente",
-    "recalculate": "Recalcular",
-    "recalculateHint": "Recalcula o ranking do período com as ordens de serviço atuais",
     "stock": "Estoque: {{stock}}",
     "infiniteStock": "Estoque: ∞",
     "noRanking": "Nenhum dado de ranking para este período",
@@ -466,27 +428,5 @@
     "noRedemptions": "Nenhum resgate realizado ainda",
     "redemptionSuccess": "Resgate solicitado com sucesso! Aguardando aprovação.",
     "recentAchievements": "Conquistas Recentes"
-  },
-  "onboarding": {
-    "welcome": {
-      "title": "Bem-vindo ao FAST GRAVAÇÕES!",
-      "content": "Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma."
-    },
-    "navigation": {
-      "title": "Menu Principal",
-      "content": "Aqui você acessa todos os módulos do sistema: Produção, Inventário, OEE e muito mais."
-    },
-    "dashboard": {
-      "title": "Dashboard",
-      "content": "Nesta área você visualiza os principais indicadores de performance em tempo real."
-    },
-    "toolbar": {
-      "title": "Ações Rápidas",
-      "content": "Atalhos para favoritos, status de rede, notificações e troca de tema."
-    },
-    "newJob": {
-      "title": "Agendamentos",
-      "content": "Crie novos jobs e agende produções diretamente por aqui."
-    }
   }
 }
