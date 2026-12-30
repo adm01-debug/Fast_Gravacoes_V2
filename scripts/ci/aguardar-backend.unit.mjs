@@ -48,6 +48,8 @@ test('deploy.yml que falhou nao travca o site; falha vira aviso no repositorio',
   assert.match(r.motivo, /failure/);
 });
 
-test('sem execucao do deploy.yml publica (nada a esperar)', () => {
-  assert.equal(interpretar(null).liberar, true);
+test('sem execucao do deploy.yml espera (encadeado na CI, ela nasce depois)', () => {
+  const r = interpretar(null);
+  assert.equal(r.liberar, false);
+  assert.match(r.motivo, /ainda nao comecou/);
 });
