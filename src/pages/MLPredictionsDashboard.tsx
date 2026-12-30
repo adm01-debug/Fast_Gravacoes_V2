@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useMLPredictions } from '@/hooks/useMLPredictions';
-import { useMLPredictionNotifications } from '@/features/notifications';
+import { useMLPredictionNotifications } from '@/hooks/useMLPredictionNotifications';
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
@@ -46,7 +46,7 @@ export default function MLPredictionsDashboard() {
   return (
     <>
       <Helmet>
-        <title>ML Preditivo | FAST GRAVAÇÕES</title>
+        <title>ML Preditivo | Sistema de Gravação</title>
       </Helmet>
 
       <div className="space-y-6">

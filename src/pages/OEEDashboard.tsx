@@ -54,9 +54,9 @@ import {
   Trash2,
   Info
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/features/production';
-import { useOEEAlerts } from '@/features/production';
-import { useProductionLosses } from '@/features/production';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
+import { useOEEAlerts } from '@/hooks/useOEEAlerts';
+import { useProductionLosses } from '@/hooks/useProductionLosses';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
@@ -70,7 +70,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useDashboardPresets } from '@/features/admin';
+import { useDashboardPresets } from '@/hooks/useDashboardPresets';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';

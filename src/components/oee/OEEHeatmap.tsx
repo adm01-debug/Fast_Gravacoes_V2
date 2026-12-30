@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { getOEEColor } from '@/features/production';
+import { getOEEColor } from '@/hooks/useOEE';
 
 interface OEEHeatmapProps {
   data: {

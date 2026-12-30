@@ -7,10 +7,10 @@ import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/features/auth';
+import { SessionProvider } from '@/hooks/useSessionTimeout';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 

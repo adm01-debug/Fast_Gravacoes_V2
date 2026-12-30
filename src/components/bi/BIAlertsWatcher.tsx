@@ -1,4 +1,4 @@
-import { useOEEAlerts } from "@/features/production";
+import { useOEEAlerts } from "@/hooks/useOEEAlerts";
 
 export function BIAlertsWatcher() {
   useOEEAlerts();

@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye, ArrowUpRight, ArrowDownRight } from 'lucide-react';
-import { MachineOEE, getOEEColor } from '@/features/production';
+import { MachineOEE, getOEEColor } from '@/hooks/useOEE';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MachineTPMPanel } from '@/components/tpm/MachineTPMPanel';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
