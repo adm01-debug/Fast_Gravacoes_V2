@@ -1,15 +1,15 @@
 import { useState, useMemo } from 'react';
-import { BIJob } from '@/types/bi';
+import { BIJob as BIJobLegacy } from '@/features/analytics/types';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/hooks/useKPIs';
-import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
-import { useGoalAlerts } from '@/hooks/useGoalAlerts';
-import { useBIExport } from '@/hooks/useBIExport';
+import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analytics/hooks/useKPIs';
+import { useOperatorProductivity } from '@/features/production';
+import { useGoalAlerts } from '@/features/notifications';
+import { useBIExport } from '@/features/admin';
 import {
   TrendingUp,
   TrendingDown,
@@ -55,17 +55,18 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { DrillDownDialog } from '@/components/bi/drilldown/DrillDownDialog';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { KPIOverviewTab } from '@/components/bi/executive/KPIOverviewTab';
-import { KPIMachinesTab } from '@/components/bi/executive/KPIMachinesTab';
-import { KPIOperatorsTab } from '@/components/bi/executive/KPIOperatorsTab';
-import { KPIAlertsTab } from '@/components/bi/executive/KPIAlertsTab';
+import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
+import { BIJob } from '@/features/analytics/components/bi/types';
+import { useSchedulingData } from '@/features/jobs';
+import { KPIOverviewTab } from '@/features/analytics/components/bi/executive/KPIOverviewTab';
+import { KPIMachinesTab } from '@/features/analytics/components/bi/executive/KPIMachinesTab';
+import { KPIOperatorsTab } from '@/features/analytics/components/bi/executive/KPIOperatorsTab';
+import { KPIAlertsTab } from '@/features/analytics/components/bi/executive/KPIAlertsTab';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer, Legend
-} from 'recharts';
+} from '@/lib/recharts';
 
 export default function KPIDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -111,11 +112,11 @@ export default function KPIDashboard() {
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
-          product: (j as any).product_name || 'Produto',
+          product: j.product || 'Produto',
           produced_quantity: j.produced_quantity || 0,
           lost_pieces: j.lost_pieces || 0,
           efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
-        } as BIJob;
+        };
       });
       setDrillDownJobs(filtered);
       setDrillDownOpen(true);
@@ -169,7 +170,7 @@ export default function KPIDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+            <h1 className="text-display">
               <span className="gradient-text">Dashboard de KPIs</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -421,7 +422,7 @@ export default function KPIDashboard() {
       open={drillDownOpen}
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
-      jobs={drillDownJobs}
+      jobs={drillDownJobs as any}
       onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
     />
     </MainLayout>
