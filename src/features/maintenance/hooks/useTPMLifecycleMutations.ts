@@ -457,14 +457,14 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Servi?o cancelado e reagendado. O motivo fica no hist?rico da m?quina.');
+      toast.success('Serviço cancelado e reagendado. O motivo fica no histórico da máquina.');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao cancelar servi?o', TPM_ERROR_CONTEXT.schedules);
+      showErrorToast(error, 'Erro ao cancelar serviço', TPM_ERROR_CONTEXT.schedules);
     },
   });
 
-  /** E496: desfaz um cancelamento (engano ou o servi?o voltou). */
+  /** E496: desfaz um cancelamento (engano ou o serviço voltou). */
   const reactivateSchedule = useMutation({
     mutationFn: async (id: string) => {
       const { data, error } = await supabase.rpc('reativar_servico_manutencao' as never, {
@@ -476,10 +476,10 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Servi?o reativado e de volta ao ciclo normal.');
+      toast.success('Serviço reativado e de volta ao ciclo normal.');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao reativar servi?o', TPM_ERROR_CONTEXT.schedules);
+      showErrorToast(error, 'Erro ao reativar serviço', TPM_ERROR_CONTEXT.schedules);
     },
   });
 
