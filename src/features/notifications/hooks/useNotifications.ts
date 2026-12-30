@@ -9,11 +9,6 @@ import { Notification } from '../types';
 
 const EMPTY_NOTIFICATIONS: Notification[] = [];
 
-// Marcador de dedupe que o servidor grava em `push_notifications` para nao
-// reenviar o mesmo e-mail. Nao e' aviso ao usuario: nao entra na lista, no
-// contador nem em pop-up.
-const MARCADOR_INTERNO = 'cron_email_sent';
-
 // O hook e' chamado por varias instancias simultaneas (MainLayout, AppSidebar,
 // MobileNavigation, EfficiencyNotificationProvider, lista e pagina). Cada uma
 // recebe o mesmo INSERT pelo canal compartilhado, entao sem este guarda o mesmo
@@ -54,19 +49,17 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     };
   }, []);
 
-  // Escopo de conta: sem o id na chave, o cache do historico sobrevive a um
-  // logout/login no mesmo navegador e o proximo usuario veria os avisos do anterior.
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: ['notifications', { limit, unreadOnly, userId }],
-    enabled: !!userId,
+    queryKey: ['notifications', { limit, unreadOnly }],
     queryFn: async () => {
       try {
-        if (!userId) return EMPTY_NOTIFICATIONS;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return EMPTY_NOTIFICATIONS;
 
         const { data } = await supabase
           .from('push_notifications')
           .select('*')
-          .eq('user_id', userId)
+          .eq('user_id', user.id)
           // `cron_email_sent` é marcador de dedupe do servidor (impede o reenvio
           // do e-mail), não aviso ao usuário; linhas sem `data` são avisos normais,
           // por isso o `is.null` no `or`. Filtrar no banco, antes do limite, evita
@@ -104,9 +97,6 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
             group_count: 1,
             is_grouped: false,
             created_at: n.created_at,
-            // `data` cru: a Central usa `type`/`jobid` para dispensar alerta de
-            // rotina preservando o registro de dedupe da coleta de saude.
-            metadata,
           };
         });
       } catch {
@@ -116,24 +106,21 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
   });
 
   const { data: unreadCount = 0 } = useQuery({
-    queryKey: ['notifications', 'unread-count', userId],
-    enabled: !!userId,
+    queryKey: ['notifications', 'unread-count'],
     queryFn: async () => {
       try {
-        if (!userId) return 0;
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return 0;
 
         const { count } = await supabase
           .from('push_notifications')
           .select('*', { count: 'exact', head: true })
-          .eq('user_id', userId)
-          .neq('status', 'read')
-          // `cron_email_sent` só existe para impedir reenvio do e-mail; não é
-          // aviso ao usuário e não aparece na Central. Linhas sem `data` são
-          // avisos normais, por isso o `is.null` no `or`.
-          .or('data->>type.is.null,data->>type.neq.cron_email_sent')
-          // Aviso dispensado continua no banco (registro de dedupe da
-          // coleta) mas nao pode inflar o sino, que o lista como lido.
-          .is('data->>dismissed_at', null);
+          .eq('user_id', user.id)
+                  .neq('status', 'read')
+                  // `cron_email_sent` só existe para impedir reenvio do e-mail; não é
+                  // aviso ao usuário e não aparece na Central. Linhas sem `data` são
+                  // avisos normais, por isso o `is.null` no `or`.
+                  .or('data->>type.is.null,data->>type.neq.cron_email_sent');
 
         return count || 0;
       } catch (error) {
@@ -189,43 +176,20 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     },
   });
 
-  // A Central lista quatro fontes, mas `s-` (resumos diários) é imutável por
-  // desenho. Marcar todas como lidas precisa cobrir as outras três: antes só
-  // `push_notifications` era atualizada e o botão prometia "todas" deixando
-  // alertas de manutenção e predições ainda não lidos na lista.
   const markAllAsRead = useMutation({
     mutationFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const [push, alerts, predictions] = await Promise.all([
-        supabase
-          .from('push_notifications')
-          .update({ status: 'read' })
-          .eq('user_id', user.id)
-          .neq('status', 'read'),
-        supabase
-          .from('maintenance_alerts')
-          .update({ is_read: true })
-          .eq('is_read', false),
-        supabase
-          .from('machine_predictions')
-          .update({ acknowledged_at: new Date().toISOString(), acknowledged_by: user.id } as never)
-          .is('acknowledged_at', null)
-          .eq('is_active', true),
-      ]);
-
-      // Só o primeiro erro é reportado: mensagem única na tela é melhor que
-      // três toasts seguidos quando o Supabase está fora.
-      if (push.error) throw push.error;
-      if (alerts.error) throw alerts.error;
-      if (predictions.error) throw predictions.error;
+      const { error } = await supabase
+        .from('push_notifications')
+        .update({ status: 'read' })
+        .eq('user_id', user.id);
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
-      queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+            queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
       toast.success('Todas as notificações marcadas como lidas');
     },
     onError: (error) => {
@@ -287,7 +251,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     },
     onError: (error) => {
       logger.error('Erro ao dispensar notificação', error, 'useNotifications');
-      toast.error('Erro ao dispensar notificação');
+            toast.error('Erro ao dispensar notificação');
     },
   });
 
@@ -297,14 +261,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     () => userId ? `notifications-realtime-${userId}` : 'notifications-pending',
     userId ? [{ event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }] : [],
     (payload) => {
-      const notif = payload.new as {
-        id?: string; title: string; body: string;
-        data?: { type?: string } | null;
-      };
-      // O marcador de dedupe do e-mail tambem chega por INSERT: nao e' aviso ao
-      // usuario, entao nao abre pop-up nem invalida a lista/contador.
-      if (notif.data?.type === MARCADOR_INTERNO) return;
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      const notif = payload.new as { id?: string; title: string; body: string };
       notifyPushOnce(notif.id, notif.title, notif.body);
     },
   );
@@ -313,7 +271,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     notifications, unreadCount, isLoading,
     markAsRead: markAsRead.mutate, markAllAsRead: markAllAsRead.mutate,
     deleteNotification: deleteNotification.mutate,
-    dismissNotification: dismissNotification.mutate,
+        dismissNotification: dismissNotification.mutate,
   };
 }
 
