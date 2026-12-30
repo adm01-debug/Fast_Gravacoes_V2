@@ -392,6 +392,51 @@ export const TablePageSkeleton = memo(() => (
   </PageSkeleton>
 ));
 
+/** A.18.57: telas de formulario longo (cadastro, ajustes, seguranca). */
+export const FormPageSkeleton = memo(() => (
+  <PageSkeleton>
+    <HeaderSkeleton />
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2">
+        <FormSkeleton fields={6} />
+      </div>
+      <div className="space-y-4">
+        <CardSkeleton hasHeader lines={2} />
+        <CardSkeleton hasHeader lines={2} />
+      </div>
+    </div>
+  </PageSkeleton>
+));
+
+/** A.18.57: telas de detalhe (uma OS, uma maquina) — cabecalho, resumo e abas. */
+export const DetailPageSkeleton = memo(() => (
+  <PageSkeleton>
+    <HeaderSkeleton />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <StatsCardSkeleton />
+      <StatsCardSkeleton />
+      <StatsCardSkeleton />
+    </div>
+    <CardSkeleton hasHeader>
+      <TimelineSkeleton rows={5} />
+    </CardSkeleton>
+  </PageSkeleton>
+));
+
+/** A.18.57: telas de conversa (assistente tecnico, ajudante de IA). */
+export const ChatPageSkeleton = memo(() => (
+  <PageSkeleton>
+    <HeaderSkeleton />
+    <CardSkeleton hasHeader lines={0} className="h-[60vh]">
+      <div className="space-y-3 p-2">
+        {[70, 45, 80, 55].map((w, i) => (
+          <Skeleton key={i} className="h-12 rounded-2xl" style={{ width: `${w}%` }} />
+        ))}
+      </div>
+    </CardSkeleton>
+  </PageSkeleton>
+));
+
 export const KPIPageSkeleton = memo(() => (
   <PageSkeleton>
     <HeaderSkeleton />
