@@ -98,7 +98,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
             source_system: (metadata.source as string) || 'push',
             is_read: n.status === 'read',
             read_at: n.status === 'read' ? n.created_at : null,
-            action_url: (metadata.route as string) || null,
+            action_url: (metadata.route as string) || (metadata.url as string) || null,
             action_label: (metadata.action_label as string) || null,
             priority: (metadata.priority as number) || 1,
             group_count: 1,
