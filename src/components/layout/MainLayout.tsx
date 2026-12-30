@@ -40,6 +40,7 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
+import { useGestoVoltarPreferencia } from '@/hooks/useGestoVoltarPreferencia';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
@@ -129,6 +130,9 @@ export function MainLayout({ children }: MainLayoutProps) {
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 
+  // A.18b.7: o gesto e preferencia do dispositivo (ligado por padrao).
+  const gestoVoltarAtivo = useGestoVoltarPreferencia();
+
   // Swipe to back on mobile
   const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
@@ -142,6 +146,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     preventScroll: false,
     // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
     edgeWidth: 32,
+    disabled: !gestoVoltarAtivo,
   });
 
 
