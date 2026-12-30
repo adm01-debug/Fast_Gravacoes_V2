@@ -1,5 +1,6 @@
-import { useState, useMemo, useRef, useEffect } from "react";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import { TablesUpdate } from '@/integrations/supabase/types';
+import { useState, useMemo, useRef } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -56,7 +57,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { motion, AnimatePresence } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
+import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
+import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDistanceToNow, isAfter, subHours } from "date-fns";
@@ -98,10 +101,11 @@ export default function PendingQueue() {
   const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
     return window.innerWidth < 1024 ? 'grid' : 'table';
   });
-  const [selectedAISuggestion, setSelectedAISuggestion] = useState<{
-    type: 'setup' | 'balancing';
-    data: any;
-  } | null>(null);
+  const [selectedAISuggestion, setSelectedAISuggestion] = useState<
+    | { type: 'setup'; data: SequencingSuggestion }
+    | { type: 'balancing'; data: LoadBalancingSuggestion }
+    | null
+  >(null);
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
 
   const queryClient = useQueryClient();
@@ -527,13 +531,13 @@ export default function PendingQueue() {
           <CollapsibleContent className="animate-accordion-down">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
               <SmartSequencingPanel
-                onExplain={(suggestion: any) => {
+                onExplain={(suggestion) => {
                   setSelectedAISuggestion({ type: 'setup', data: suggestion });
                   setIsAISidePanelOpen(true);
                 }}
               />
               <LoadBalancingPanel
-                onExplain={(suggestion: any) => {
+                onExplain={(suggestion) => {
                   setSelectedAISuggestion({ type: 'balancing', data: suggestion });
                   setIsAISidePanelOpen(true);
                 }}
@@ -670,7 +674,7 @@ export default function PendingQueue() {
                                   {formatDistanceToNow(new Date(job.created_at), { addSuffix: true, locale: ptBR })}
                                 </TableCell>
                                 <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                  <div className="flex items-center gap-1"><Calendar className="h-3 w-3 text-muted-foreground" /> {job.scheduled_date ? parseDateOnly(job.scheduled_date)!.toLocaleDateString('pt-BR') : '-'}</div>
+                                  <div className="flex items-center gap-1"><Calendar className="h-3 w-3 text-muted-foreground" /> {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}</div>
                                 </TableCell>
                                 <TableCell>
                                   <Badge className={`${priorityColors[job.priority]} border text-[10px] px-1.5 h-5`}>
@@ -725,7 +729,7 @@ export default function PendingQueue() {
                               </div>
                               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/30">
                                 <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Quantidade</span><span className="text-xs font-medium">{job.quantity.toLocaleString()} un</span></div>
-                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? parseDateOnly(job.scheduled_date)!.toLocaleDateString('pt-BR') : '-'}</span></div>
+                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}</span></div>
                               </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 flex justify-between items-center gap-2">
