@@ -32,7 +32,7 @@ function mockUseAuth(overrides: Record<string, unknown> = {}) {
   };
 }
 
-vi.mock('../index', async (importOriginal) => {
+vi.mock('./useAuth', async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {
     ...actual,
@@ -40,7 +40,7 @@ vi.mock('../index', async (importOriginal) => {
   };
 });
 
-import { useAuth } from '../index';
+import { useAuth } from './useAuth';
 
 describe('useRBAC - permissoes do banco (F-007)', () => {
   beforeEach(() => {
