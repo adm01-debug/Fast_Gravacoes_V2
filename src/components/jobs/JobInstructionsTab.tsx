@@ -217,7 +217,8 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                         asChild
                       >
                         <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
-                          <Download className="h-4 w-4" />
+                          <Download className="h-4 w-4" aria-hidden="true" />
+                          <span className="sr-only">{`Baixar ${doc.title}`}</span>
                         </StoredEvidenceLink>
                       </Button>
                     </div>
