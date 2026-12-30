@@ -1,12 +1,7 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { Resend } from 'npm:resend@2.1.0';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Resend } from 'https://esm.sh/resend@2.0.0';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
-import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
-import { authenticate } from '../_shared/auth.ts';
-import { newDeviceAlertSchema, parseOrError } from '../_shared/validation.ts';
-import { classifyResendSend, MOTIVO_SEM_CREDENCIAL } from '../_shared/emailDelivery.ts';
-import { enviarAvisoAColaboradores, type ConsultaDePerfis } from '../_shared/zapp-send.ts';
 
 interface DeviceInfo {
   user_id: string;
@@ -24,60 +19,60 @@ Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
-  const requestId = getOrCreateRequestId(req);
-  const log = createLogger({ fn: 'new-device-alert', requestId });
-  const cors = withRequestId(getCorsHeaders(req), requestId);
-
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-
-    // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual.
-    // Contrato preservado: qualquer usuário autenticado (a identidade do device
-    // é FORÇADA a partir do JWT — ver abaixo); sem role gate.
-    const auth = await authenticate(req, {
-      supabaseUrl,
-      supabaseAnonKey: anonKey,
-      requestId,
-      corsHeaders: cors,
-    });
-    if (!auth.ok) {
-      log.warn('auth.rejected');
-      return auth.response;
-    }
-    // Header ORIGINAL preservado para repassar ao send-push-notification
-    // (que revalida o JWT do usuário — service role não é aceito lá).
-    const authHeader = req.headers.get('authorization');
-
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const corpoDispositivo = await parseOrError(newDeviceAlertSchema, req, {
-      corsHeaders: cors,
-      mensagemLegada: 'Corpo da requisição inválido',
+    // Require an authenticated caller and derive the identity from the JWT so a
+    // caller cannot forge device records or trigger alert emails for arbitrary
+    // users/addresses.
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const authClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authHeader } },
     });
-    if (corpoDispositivo.response) return corpoDispositivo.response;
-    const deviceInfo: DeviceInfo = { ...corpoDispositivo.data } as DeviceInfo;
-    // Trust the already-verified JWT principal, not the body, for identity
-    // fields — a caller must not be able to forge device records or trigger
-    // alert emails for arbitrary users/addresses.
-    deviceInfo.user_id = auth.ctx.userId;
-    deviceInfo.user_email = auth.ctx.email ?? '';
+    const { data: { user: authUser } } = await authClient.auth.getUser();
+    if (!authUser) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const deviceInfo: DeviceInfo = rawBody as DeviceInfo;
+    // Trust the token, not the body, for identity fields. Do NOT fall back to
+    // the body email when the token has none — that would re-open forged
+    // alert recipients.
+    deviceInfo.user_id = authUser.id;
+    deviceInfo.user_email = authUser.email ?? '';
     // Derive IP from the request, not the caller-supplied body, to prevent
     // a malicious caller from injecting a forged IP into DB rows and alert emails.
     const forwardedFor = req.headers.get('x-forwarded-for');
     deviceInfo.ip_address = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
 
-    console.log('Checking device for user:', auth.ctx.userId);
+    console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
 
     // Verificar se o dispositivo já existe
     const { data: existingDevice, error: deviceError } = await supabase
       .from('user_devices')
       .select('*')
-      .eq('user_id', auth.ctx.userId)
+      .eq('user_id', deviceInfo.user_id)
       .eq('device_fingerprint', deviceInfo.device_fingerprint)
       .maybeSingle();
 
@@ -116,7 +111,7 @@ Deno.serve(async (req) => {
       const { data: newDevice, error: insertError } = await supabase
         .from('user_devices')
         .insert({
-          user_id: auth.ctx.userId,
+          user_id: deviceInfo.user_id,
           device_fingerprint: deviceInfo.device_fingerprint,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent,
@@ -139,7 +134,7 @@ Deno.serve(async (req) => {
       const { error: alertError } = await supabase
         .from('new_device_alerts')
         .insert({
-          user_id: auth.ctx.userId,
+          user_id: deviceInfo.user_id,
           device_id: deviceId,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent
@@ -150,10 +145,10 @@ Deno.serve(async (req) => {
       }
 
       // Enviar email de alerta
-      if (resendApiKey && auth.ctx.email) {
+      if (resendApiKey && deviceInfo.user_email) {
         try {
           const resend = new Resend(resendApiKey);
-
+          
           const browserInfo = deviceInfo.browser_name || 'Navegador desconhecido';
           const osInfo = deviceInfo.os_name || 'Sistema operacional desconhecido';
           const deviceTypeInfo = deviceInfo.device_type || 'desktop';
@@ -168,9 +163,9 @@ Deno.serve(async (req) => {
             timeStyle: 'medium'
           });
 
-          const { data: sentEmail, error: sendError } = await resend.emails.send({
+          const emailResponse = await resend.emails.send({
             from: 'Segurança <onboarding@resend.dev>',
-            to: [auth.ctx.email],
+            to: [deviceInfo.user_email],
             subject: '⚠️ Novo dispositivo detectado na sua conta',
             html: `
               <!DOCTYPE html>
@@ -248,28 +243,21 @@ Deno.serve(async (req) => {
             `,
           });
 
-          const entrega = classifyResendSend({ data: sentEmail, error: sendError });
+          console.log('Alert email sent:', emailResponse);
 
-          if (!entrega.ok) {
-            console.error('Alert email NOT sent:', entrega.reason);
-          } else {
-            console.log('Alert email sent:', sentEmail?.id);
-            // Atualizar alerta com status do email (so quando o provedor aceitou)
-            await supabase
-              .from('new_device_alerts')
-              .update({
-                email_sent: true,
-                email_sent_at: now
-              })
-              .eq('device_id', deviceId)
-              .eq('user_id', auth.ctx.userId);
-          }
+          // Atualizar alerta com status do email
+          await supabase
+            .from('new_device_alerts')
+            .update({ 
+              email_sent: true, 
+              email_sent_at: now 
+            })
+            .eq('device_id', deviceId)
+            .eq('user_id', deviceInfo.user_id);
 
         } catch (emailError) {
           console.error('Error sending alert email:', emailError);
         }
-      } else if (!resendApiKey) {
-        console.error('Alert email NOT sent:', MOTIVO_SEM_CREDENCIAL);
       }
 
       // Enviar push notification
@@ -278,7 +266,7 @@ Deno.serve(async (req) => {
         const osInfo = deviceInfo.os_name || 'Sistema desconhecido';
         
         const pushPayload = {
-          user_id: auth.ctx.userId,
+          user_id: deviceInfo.user_id,
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
@@ -294,7 +282,7 @@ Deno.serve(async (req) => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': authHeader!,  // garantido pelo authenticate() acima
+            'Authorization': authHeader,
           },
           body: JSON.stringify(pushPayload),
           signal: AbortSignal.timeout(10_000),
@@ -310,33 +298,14 @@ Deno.serve(async (req) => {
       }
     }
 
-    // WhatsApp do Zapp (decisão do dono 2026-12-15): o alerta de segurança
-    // também vai ao colaborador no WhatsApp. Canal adicional, nunca bloqueia o
-    // e-mail nem o push: sem as variáveis do Zapp a função segue identica.
-    const whatsapp = await enviarAvisoAColaboradores(
-      supabase as unknown as ConsultaDePerfis,
-      {
-        userIds: [auth.ctx.userId],
-        // Idempotência da porta: um envio por dispositivo, não por tentativa.
-        requestId: `novo-dispositivo-${deviceId}`,
-        titulo: '🔐 Novo dispositivo na sua conta',
-        corpo: [
-          `Login detectado em ${deviceInfo.browser_name || 'navegador desconhecido'} / ${deviceInfo.os_name || 'sistema desconhecido'}.`,
-          `IP: ${deviceInfo.ip_address || 'não disponível'}.`,
-          'Se foi você, ignore. Caso contrário, altere sua senha agora.',
-        ].join('\n'),
-      },
-    );
-
     return new Response(
       JSON.stringify({ 
         success: true, 
         is_new_device: isNewDevice,
-        device_id: deviceId,
-        whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas },
+        device_id: deviceId
       }),
       { 
-        headers: { ...cors, 'Content-Type': 'application/json' }, 
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
         status: 200 
       }
     );
@@ -346,7 +315,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       {
-        headers: { ...cors, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 500
       }
     );
