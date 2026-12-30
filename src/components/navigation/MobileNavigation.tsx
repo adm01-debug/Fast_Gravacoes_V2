@@ -2,10 +2,10 @@ import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Home,
-  Calendar,
-  LayoutGrid,
+import { 
+  Home, 
+  Calendar, 
+  LayoutGrid, 
   AlertTriangle,
   User,
   Menu,
@@ -24,7 +24,6 @@ import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/hooks/useNotifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -94,20 +93,20 @@ interface MobileNavButtonProps {
   onHaptic: () => void;
 }
 
-const MobileNavButton = memo(function MobileNavButton({
-  item,
-  isActive,
+const MobileNavButton = memo(function MobileNavButton({ 
+  item, 
+  isActive, 
   badge,
   onClick,
   onHaptic,
 }: MobileNavButtonProps) {
   const Icon = item.icon;
-
+  
   const handleClick = useCallback(() => {
     onHaptic();
     onClick();
   }, [onHaptic, onClick]);
-
+  
   return (
     <motion.button
       onClick={handleClick}
@@ -127,7 +126,7 @@ const MobileNavButton = memo(function MobileNavButton({
       {/* Active indicator pill with animation */}
       <AnimatePresence>
         {isActive && (
-          <motion.span
+          <motion.span 
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             exit={{ scaleX: 0, opacity: 0 }}
@@ -137,8 +136,8 @@ const MobileNavButton = memo(function MobileNavButton({
           />
         )}
       </AnimatePresence>
-
-      <motion.div
+      
+      <motion.div 
         className="relative mt-1"
         animate={{ scale: isActive ? 1.1 : 1 }}
         transition={{ duration: 0.2 }}
@@ -146,7 +145,7 @@ const MobileNavButton = memo(function MobileNavButton({
         <Icon className="h-6 w-6" />
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
-            <motion.span
+            <motion.span 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
@@ -167,35 +166,31 @@ const MobileNavButton = memo(function MobileNavButton({
   );
 });
 
-function MoreMenuContent({
-  items,
-  currentPath,
-  alertCount,
-  notificationCount,
+function MoreMenuContent({ 
+  items, 
+  currentPath, 
   onNavigate,
-  onClose
-}: {
+  onClose 
+}: { 
   items: NavItem[];
   currentPath: string;
-  alertCount: number;
-  notificationCount: number;
   onNavigate: (href: string) => void;
   onClose: () => void;
 }) {
   const { trigger } = useHapticFeedback();
-
+  
   const handleNavigate = useCallback((href: string) => {
     trigger('light');
     onNavigate(href);
   }, [trigger, onNavigate]);
-
+  
   return (
     <div className="flex flex-col h-full">
       {/* Drag handle indicator */}
       <div className="flex justify-center pt-3 pb-1">
         <div className="w-10 h-1 rounded-full bg-muted-foreground/30" aria-hidden="true" />
       </div>
-
+      
       {/* Header with close button */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border">
         <h3 className="text-base font-semibold text-foreground">
@@ -210,19 +205,15 @@ function MoreMenuContent({
           <X className="h-5 w-5 text-muted-foreground" />
         </motion.button>
       </div>
-
+      
       <ScrollArea className="flex-1">
         <div className="p-3 space-y-1">
           {items.map((item, index) => {
             const Icon = item.icon;
-            const isActive = item.href === '/'
-              ? currentPath === '/'
+            const isActive = item.href === '/' 
+              ? currentPath === '/' 
               : currentPath.startsWith(item.href);
-
-            let badge = undefined;
-            if (item.id === 'alerts') badge = alertCount;
-            if (item.id === 'notifications') badge = notificationCount;
-
+            
             return (
               <motion.button
                 key={item.id}
@@ -241,15 +232,10 @@ function MoreMenuContent({
                 )}
               >
                 <div className={cn(
-                  'w-10 h-10 rounded-lg flex items-center justify-center transition-colors relative',
+                  'w-10 h-10 rounded-lg flex items-center justify-center transition-colors',
                   isActive ? 'bg-primary/20' : 'bg-muted'
                 )}>
                   <Icon className="h-5 w-5" />
-                  {badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[9px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
-                      {badge > 99 ? '99+' : badge}
-                    </span>
-                  )}
                 </div>
                 <span className="flex-1 text-left font-medium">{item.label}</span>
                 <ChevronRight className={cn(
@@ -272,7 +258,6 @@ export function MobileNavigation() {
   const { isMobile, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
-  const { unreadCount: notificationCount } = useNotifications();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
   const { isVisible } = useScrollDirection({ threshold: 20 });
@@ -323,13 +308,13 @@ export function MobileNavigation() {
   return (
     <motion.nav
       initial={false}
-      animate={{
+      animate={{ 
         y: isVisible || sheetOpen ? 0 : 100,
         opacity: isVisible || sheetOpen ? 1 : 0
       }}
-      transition={{
-        duration: prefersReducedMotion ? 0 : 0.2,
-        ease: 'easeOut'
+      transition={{ 
+        duration: prefersReducedMotion ? 0 : 0.2, 
+        ease: 'easeOut' 
       }}
       className={cn(
         'fixed bottom-0 left-0 right-0 z-50',
@@ -341,23 +326,17 @@ export function MobileNavigation() {
       aria-label="Navegação principal mobile"
     >
       <div className="flex items-stretch justify-around max-w-md mx-auto">
-        {primaryItems.map((item) => {
-          let badge = undefined;
-          if (item.id === 'alerts') badge = alertCount;
-          if (item.id === 'notifications') badge = notificationCount;
-
-          return (
-            <MobileNavButton
-              key={item.id}
-              item={item}
-              isActive={isActive(item.href)}
-              badge={badge}
-              onClick={() => handleNavigate(item.href)}
-              onHaptic={() => trigger('light')}
-            />
-          );
-        })}
-
+        {primaryItems.map((item) => (
+          <MobileNavButton
+            key={item.id}
+            item={item}
+            isActive={isActive(item.href)}
+            badge={item.id === 'alerts' ? alertCount : undefined}
+            onClick={() => handleNavigate(item.href)}
+            onHaptic={() => trigger('light')}
+          />
+        ))}
+        
         {/* More Menu Button */}
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
@@ -374,7 +353,7 @@ export function MobileNavigation() {
                   : 'text-muted-foreground'
               )}
             >
-              <motion.div
+              <motion.div 
                 className="relative mt-1"
                 animate={{ rotate: sheetOpen ? 90 : 0 }}
                 transition={{ duration: 0.2 }}
@@ -393,11 +372,9 @@ export function MobileNavigation() {
             <SheetHeader className="sr-only">
               <SheetTitle>Menu de navegação</SheetTitle>
             </SheetHeader>
-            <MoreMenuContent
+            <MoreMenuContent 
               items={moreItems}
               currentPath={location.pathname}
-              alertCount={alertCount}
-              notificationCount={notificationCount}
               onNavigate={handleNavigate}
               onClose={() => setSheetOpen(false)}
             />
