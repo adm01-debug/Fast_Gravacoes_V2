@@ -61,7 +61,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
               <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</Label>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs"><span>Tamanho: {size}px</span></div>
-                <Slider value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
+                <Slider aria-label="Tamanho da etiqueta" value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
               </div>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`${campoUid}-1`} className="text-xs">Exibir Nome/ID</Label>
@@ -78,7 +78,13 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'} onClick={() => setExpanded((prev) => !prev)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'}
+                  onClick={() => setExpanded((prev) => !prev)}
+                >
                   {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                 </Button>
               </div>

@@ -24,7 +24,7 @@ export function PadraoVoltarExamples() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Voltar padrão</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Voltar padrão</h4>
           <BackButton />
           <p className="text-sm text-muted-foreground">
             Respeita o formulário em edição, registra a origem do clique e leva ao grupo lógico da tela.
@@ -32,7 +32,7 @@ export function PadraoVoltarExamples() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Em kiosk</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Em kiosk</h4>
           <BackButton variant="kiosk" sempreVisivel label="Sair do Kiosk" fallbackTo="/operator" />
           <p className="text-sm text-muted-foreground">
             Alvo maior e sempre visível: no chão de fábrica o operador está de luva e a mão em movimento.
@@ -40,7 +40,7 @@ export function PadraoVoltarExamples() {
         </div>
 
         <div className="space-y-3 pt-4 border-t">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cabeçalho</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cabeçalho</h4>
           <p className="text-sm text-muted-foreground">
             O título da tela usa o mesmo nome do menu e da aba do navegador, vindo de <code>src/lib/routeLabels.ts</code>.
           </p>
@@ -48,7 +48,7 @@ export function PadraoVoltarExamples() {
         </div>
 
         <div className="space-y-4 pt-4 border-t">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <CodeBlock
             label="Voltar"
             code={`import { useBackNavigation } from '@/hooks/use-back-navigation';

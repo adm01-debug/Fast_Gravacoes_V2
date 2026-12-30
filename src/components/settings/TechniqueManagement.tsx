@@ -182,7 +182,7 @@ export function TechniqueManagement() {
                 </div>
 
                 <div className="pt-2 border-t border-border mt-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</Label>
+                  <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</span>
                   <div className="grid grid-cols-3 gap-3 mt-2">
                     <div className="grid gap-1.5">
                       <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt; %) de aproveitamento</Label>
