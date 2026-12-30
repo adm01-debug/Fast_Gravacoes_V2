@@ -2,7 +2,6 @@ import * as React from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
 import { X, Undo2, Check, AlertCircle, Info, AlertTriangle, Loader2, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { sanitizeUrl } from "@/lib/sanitize";
 
 type ToastType = "success" | "error" | "warning" | "info" | "default" | "loading" | "promise";
 
@@ -90,8 +89,7 @@ function ToastItem({
   title,
   description,
   type = "default",
-  // Mesma duracao do sonner (src/components/ui/sonner.tsx): 4s.
-  duration = 4000,
+  duration = 5000,
   onUndo,
   undoLabel = "Desfazer",
   action,
@@ -244,7 +242,7 @@ function ToastItem({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => window.open(sanitizeUrl(link.href), "_blank", "noopener,noreferrer")}
+                onClick={() => window.open(link.href, "_blank")}
                 className="h-7 px-2"
               >
                 <ExternalLink className="h-3.5 w-3.5 mr-1" />
@@ -257,7 +255,6 @@ function ToastItem({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Fechar notificação"
           className="h-6 w-6 flex-shrink-0 hover:bg-muted/50"
           onClick={() => onDismiss(id)}
         >
@@ -298,12 +295,8 @@ interface ToastContainerProps {
   maxToasts?: number;
 }
 
-// A.18.76: eram dois sistemas de aviso com cantos diferentes — o sonner
-// (avisos do sistema) no canto superior direito e estes cartões no inferior.
-// Quem lia a tela precisava procurar em dois lugares. Agora ambos usam o
-// mesmo canto e a mesma duração.
 export function ToastContainer({
-  position = "top-right",
+  position = "bottom-right",
   maxToasts = 5,
 }: ToastContainerProps) {
   const [toasts, setToasts] = React.useState<UndoableToast[]>([]);
