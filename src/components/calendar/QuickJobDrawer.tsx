@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useCallback, useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
 import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
+import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -38,19 +39,29 @@ export function QuickJobDrawer({
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
+  // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
+  // dia/horario escolhido no calendario, que e recalculado na abertura.
+  const { draft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
+
   const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
     defaultValues: {
-      order_number: '',
-      client: '',
-      product: '',
-      quantity: '',
+      order_number: draft?.values.order_number ?? '',
+      client: draft?.values.client ?? '',
+      product: draft?.values.product ?? '',
+      quantity: draft?.values.quantity ?? '',
       technique_id: '',
       machine_id: '',
       start_time: '',
       end_time: '',
     }
   });
+
+  useEffect(() => {
+    const desligar = watchForDraft(watch);
+    return desligar;
+  }, [watchForDraft, watch]);
 
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
@@ -59,6 +70,7 @@ export function QuickJobDrawer({
   const sujo = Boolean(watch('order_number') || watch('client') || watch('product') || watch('quantity'));
   const descartar = useCallback(() => {
     reset();
+    clearDraft();
     if (selectedMachineId) {
       const machine = machines.find(m => m.id === selectedMachineId);
       if (machine) {
@@ -71,8 +83,15 @@ export function QuickJobDrawer({
       setValue('start_time', inicio);
       setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
     }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines]);
+  }, [reset, setValue, selectedMachineId, selectedTime, machines, clearDraft]);
   useDirtyForm(open && sujo, descartar);
+
+  // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
+  // abertura nao roda e o texto digitado volta na proxima abertura.
+  const cancelar = useCallback(() => {
+    descartar();
+    onOpenChange(false);
+  }, [descartar, onOpenChange]);
 
   useEffect(() => {
     if (open) {
@@ -125,6 +144,7 @@ export function QuickJobDrawer({
       }
 
       toast.success('Job agendado com sucesso!');
+      clearDraft();
       onSuccess();
       onOpenChange(false);
     } catch {
@@ -259,10 +279,10 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }} disabled={isSubmitting}>
+            <LoadingButton type="button" variant="outline" onClick={cancelar} isLoading={isSubmitting}>
               Cancelar
-            </Button>
-            <Button type="submit" className="gradient-primary" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+            </LoadingButton>
+            <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
