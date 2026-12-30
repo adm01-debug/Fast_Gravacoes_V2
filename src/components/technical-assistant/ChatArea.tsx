@@ -3,21 +3,21 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useRef, useMemo, useState, useEffect, useCallback } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck, Mic, MicOff, Download } from "lucide-react";
-import { useVoiceCommands } from "@/components/voice/VoiceCommands";
-import { logger } from "@/lib/logger";
-import { cn } from "@/lib/utils";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
+import type { DocumentoAnalisado } from "./lerDocumento";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
+import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -33,7 +33,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string) => void;
+  onSend: (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
@@ -49,96 +49,157 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
-  const [copiedAll, setCopiedAll] = useState(false);
+  // A.11.29: o documento anexado vive aqui e vai junto no envio como
+  // conhecimento extra — antes o nome era jogado no texto e o conteudo
+  // nunca chegava ao assistente.
+  const [documento, setDocumento] = useState<DocumentoAnalisado | null>(null);
+  // "CPU: 4%" e "LAT: 12ms" eram numeros fixos no codigo: nao mediam nada.
+  // O navegador nao expoe CPU; o que da para mostrar de verdade e o estado da
+  // conexao e o tamanho da conversa.
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const atualizar = () => setOnline(navigator.onLine);
+    window.addEventListener("online", atualizar);
+    window.addEventListener("offline", atualizar);
+    return () => {
+      window.removeEventListener("online", atualizar);
+      window.removeEventListener("offline", atualizar);
+    };
+  }, []);
 
-  // Etapa 084: PDF técnico da conversa. jspdf é carregado sob demanda —
-  // importar no topo somaria ~350 KB ao bundle da tela, que hoje não usa PDF.
+  const [isListening, setIsListening] = useState(false);
+  const [isDictating, setIsDictating] = useState(false);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const handleExportPdf = useCallback(async () => {
-    if (messages.length === 0) return;
+  // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
+  // conversa.
+  const { data: allJobs } = useJobs();
+  const openJobs = useMemo(
+    () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
+    [allJobs],
+  );
+
+  // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
+  // depois que o usuario troca de pagina).
+  useEffect(() => () => { recognitionRef.current?.stop(); }, []);
+
+  /**
+   * Entrada por voz. Usa a Web Speech API, que so existe em navegador com
+   * suporte; sem ela o botao avisa em vez de ficar inerte. O microfone
+   * tambem exige HTTPS (ou localhost) — noutro contexto `getUserMedia` nega.
+   */
+  const toggleDictation = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    interface SpeechCtor {
+      new (): {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void;
+        onerror: (e: { error: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+    }
+    const w = window as unknown as { SpeechRecognition?: SpeechCtor; webkitSpeechRecognition?: SpeechCtor };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) {
+      toast.error('Este navegador não tem reconhecimento de voz. Use Chrome ou Edge.');
+      return;
+    }
+    const recognition = new Ctor();
+    recognition.lang = 'pt-BR';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      let texto = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        texto += event.results[i][0].transcript;
+      }
+      if (texto.trim()) setIsDictating(true);
+      onInputChange(`${input}${input && !input.endsWith(' ') ? ' ' : ''}${texto.trim()}`);
+    };
+    recognition.onerror = (event) => {
+      if (event.error === 'not-allowed') toast.error('Permissão de microfone negada.');
+      else if (event.error !== 'aborted') toast.error('Não foi possível ouvir o microfone.');
+      setIsListening(false);
+      setIsDictating(false);
+    };
+    recognition.onend = () => {
+      setIsListening(false);
+      setIsDictating(false);
+    };
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setIsListening(true);
+      toast.info('Fale o pedido — o texto aparece no campo abaixo.');
+    } catch {
+      toast.error('Não foi possível iniciar o microfone.');
+    }
+  };
+
+  const conversationPlainText = () => messages
+    .map((m) => `${m.role === 'user' ? 'USUÁRIO' : 'ASSISTENTE'} (${new Date(m.created_at).toLocaleString('pt-BR')})\n${m.content}`)
+    .join('\n\n---\n\n');
+
+  const handleCopyAll = async () => {
+    if (messages.length === 0) {
+      toast.info('Não há mensagens para copiar.');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(conversationPlainText());
+      toast.success(`${messages.length} mensagens copiadas`);
+    } catch {
+      toast.error('Não foi possível copiar — o navegador bloqueou a área de transferência.');
+    }
+  };
+
+  /** PDF técnico da conversa: histórico numerado, com data e papel de cada fala. */
+  const handleExportPdf = async () => {
+    if (messages.length === 0) {
+      toast.info('Não há conversa para exportar.');
+      return;
+    }
     setIsExportingPdf(true);
     try {
       const { default: jsPDF } = await import('jspdf');
-      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-      const margem = 15;
-      const larguraUtil = 210 - margem * 2;
-      const alturaPagina = 297;
-      let y = margem;
-
-      doc.setFontSize(16);
-      doc.text('Assistente Técnico — Registro da Conversa', margem, y);
-      y += 8;
+      const { default: autoTable } = await import('jspdf-autotable');
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      doc.setFontSize(14);
+      doc.text('Relatório Técnico — Assistente IA', 14, 16);
       doc.setFontSize(9);
-      doc.setTextColor(110);
-      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, margem, y);
-      y += 10;
-      doc.setTextColor(0);
-
-      for (const m of messages) {
-        // Quebra de página antes de cada bloco que não couber.
-        if (y > alturaPagina - 30) {
-          doc.addPage();
-          y = margem;
-        }
-        doc.setFontSize(10);
-        doc.setTextColor(m.role === 'user' ? 30 : 20, 30, 120);
-        doc.text(m.role === 'user' ? 'Você' : 'Assistente', margem, y);
-        y += 5;
-        doc.setTextColor(0);
-        doc.setFontSize(10);
-        const linhas = doc.splitTextToSize(m.content || '(vazio)', larguraUtil) as string[];
-        for (const linha of linhas) {
-          if (y > alturaPagina - 20) {
-            doc.addPage();
-            y = margem;
+      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, 14, 22);
+      autoTable(doc, {
+        startY: 28,
+        head: [['#', 'Quando', 'Papel', 'Conteúdo']],
+        body: messages.map((m, i) => [
+          String(i + 1),
+          new Date(m.created_at).toLocaleString('pt-BR'),
+          m.role === 'user' ? 'Usuário' : 'Assistente',
+          m.content,
+        ]),
+        styles: { fontSize: 8, cellPadding: 2 },
+        columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 26 }, 2: { cellWidth: 20 } },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === 3) {
+            data.cell.text = String(data.cell.raw ?? '').split('\n');
           }
-          doc.text(linha, margem, y);
-          y += 5;
-        }
-        y += 6;
-      }
-
-      const data = new Date().toISOString().slice(0, 10);
-      doc.save(`conversa-tecnica-${data}.pdf`);
-      toast.success('PDF gerado.');
-    } catch (err) {
+        },
+      });
+      doc.save(`diagnostico-tecnico-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success('PDF técnico gerado');
+    } catch {
       toast.error('Não foi possível gerar o PDF.');
-      logger.warn('Falha ao gerar PDF da conversa técnica', err, 'technical-assistant');
     } finally {
       setIsExportingPdf(false);
     }
-  }, [messages]);
-
-  // Etapa 084: entrada por voz. O reconhecimento do sistema devolve o texto
-  // em `onTranscript`; anexamos ao que ja estiver no campo em vez de
-  // substituir, porque ditado costuma complementar o que foi digitado.
-  const inputRef = useRef(input);
-  useEffect(() => {
-    inputRef.current = input;
-  }, [input]);
-  const { isListening, isSupported: isVoiceSupported, toggleListening: toggleVoice } = useVoiceCommands({
-    commands: [],
-    language: 'pt-BR',
-    onTranscript: (text) => {
-      const atual = inputRef.current.trim();
-      onInputChange(atual ? `${atual} ${text}` : text);
-    },
-  });
-
-  // Etapa 084: copia a conversa inteira, com quem falou cada parte.
-  const handleCopyAll = useCallback(async () => {
-    const texto = messages
-      .map((m) => `${m.role === 'user' ? 'Você' : 'Assistente'}: ${m.content}`)
-      .join('\n\n');
-    try {
-      await navigator.clipboard.writeText(texto);
-      setCopiedAll(true);
-      toast.success('Conversa copiada.');
-      setTimeout(() => setCopiedAll(false), 2000);
-    } catch {
-      toast.error('Não foi possível copiar. Selecione o texto manualmente.');
-    }
-  }, [messages]);
+  };
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -174,7 +235,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento, diagnosticMode); setDocumento(null); }
   };
 
   const highlightText = (text: string) => {
@@ -197,12 +258,12 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE 10/10</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
-                <span className="flex items-center gap-1">CPU: 4%</span>
-                <span className="flex items-center gap-1">LAT: 12ms</span>
+                <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
+                <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
             </div>
           </div>
@@ -215,7 +276,7 @@ export function ChatArea({
             <div className="h-8 w-px bg-border/50 mx-1" />
             <div className="flex -space-x-2">
               {[1, 2, 3].map(i => (
-                <div key={i} className="w-7 h-7 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[9px] font-black text-muted-foreground">E{i}</div>
+                <div key={i} className="w-7 h-7 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[11px] font-black text-muted-foreground">E{i}</div>
               ))}
             </div>
           </div>
@@ -241,13 +302,13 @@ export function ChatArea({
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
                         <Activity className="h-5 w-5" />
                       </div>
-                      <span className="text-[9px] font-bold uppercase">ISO 9001</span>
+                      <span className="text-[11px] font-bold uppercase">ISO 9001</span>
                    </div>
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <span className="text-[9px] font-bold uppercase">NIST Compliant</span>
+                      <span className="text-[11px] font-bold uppercase">NIST Compliant</span>
                    </div>
                 </div>
               </div>
@@ -278,7 +339,7 @@ export function ChatArea({
                     <Button
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
-                      onClick={() => onSend(suggestion.question)}
+                      onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
                         <suggestion.icon className="h-5 w-5 text-primary" />
@@ -306,6 +367,7 @@ export function ChatArea({
                       content={message.content}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
+                      jobs={openJobs}
                     />
                   );
                 })}
@@ -342,7 +404,7 @@ export function ChatArea({
                 <div className="relative flex-1 group">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2 z-10">
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                    <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
+                    <span className="text-[11px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
                   </div>
                   <Textarea
                     value={input}
@@ -365,38 +427,36 @@ export function ChatArea({
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-80 p-0 border-primary/20 bg-black/90 backdrop-blur-2xl shadow-2xl" align="end" side="top">
-                        <FileAnalyzer onFileProcessed={(file) => {
-                          onInputChange(`${input} [DOCUMENTO TÉCNICO: ${file.name}]`);
-                        }} />
+                        <FileAnalyzer
+                          documento={documento}
+                          onFileProcessed={(analisado) => {
+                            setDocumento(analisado);
+                            toast.success(`"${analisado.nome}" anexado à próxima mensagem`);
+                          }}
+                          onRemove={() => setDocumento(null)}
+                        />
                       </PopoverContent>
                     </Popover>
-                    {/* Etapa 084 (reaberta): o botao existia sem acao. Agora
-                        usa o reconhecimento de voz ja presente no sistema
-                        (useVoiceCommands) e transcreve para o campo de texto.
-                        Some quando o navegador nao suporta SpeechRecognition,
-                        em vez de aparecer e nao fazer nada. */}
-                    {isVoiceSupported && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
-                        aria-pressed={isListening}
-                        onClick={toggleVoice}
-                        className={cn(
-                          "h-8 w-8 rounded-xl transition-all",
-                          isListening
-                            ? "text-primary bg-primary/15 motion-safe:animate-pulse"
-                            : "text-muted-foreground hover:text-primary hover:bg-primary/10"
-                        )}
-                        title={isListening ? 'Ouvindo… clique para parar' : 'Entrada por Voz (transcreve para o campo)'}
-                      >
-                        {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                      </Button>
-                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={toggleDictation}
+                      aria-pressed={isListening}
+                      aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
+                      className={cn(
+                        "h-8 w-8 rounded-xl transition-all",
+                        isListening
+                          ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
+                          : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      )}
+                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                    >
+                      {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </Button>
                   </div>
                 </div>
                 <Button
-                  onClick={() => onSend()}
+                  onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
@@ -415,43 +475,34 @@ export function ChatArea({
                 <div className="flex items-center gap-5">
                   <div className="flex items-center gap-1.5">
                     <Keyboard className="h-3 w-3 text-muted-foreground/50" />
-                    <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted text-foreground px-1 rounded text-[8px]">ENT</kbd> Enviar
+                    <span className="text-[11px] font-bold uppercase text-muted-foreground">
+                      <kbd className="bg-muted text-foreground px-1 rounded text-[11px]">ENT</kbd> Enviar
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-primary/50" />
-                    <span className="text-[9px] font-bold uppercase text-primary/70">AI Optimizer On</span>
+                    <span className="text-[11px] font-bold uppercase text-primary/70">AI Optimizer On</span>
                   </div>
                   <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
                     <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
-                    <span className={cn("text-[9px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
+                    <span className={cn("text-[11px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
                       {diagnosticMode ? "Diagnostic Active" : "Diagnostic Mode"}
                     </span>
                   </div>
                 </div>
-                {/* Etapa 084 (reaberta): "Copiar Tudo" copia de verdade e
-                    "Gerar PDF Técnico" agora produz o PDF da conversa —
-                    jspdf já é dependência do projeto (src/lib/pdfExport.ts). */}
                 <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
-                    disabled={messages.length === 0}
-                    onClick={handleCopyAll}
-                  >
-                    <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
+                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+
+                    <Copy className="h-3 w-3" /> Copiar Tudo
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
-                    disabled={messages.length === 0 || isExportingPdf}
-                    onClick={handleExportPdf}
+                    onClick={() => { void handleExportPdf(); }}
+                    disabled={isExportingPdf}
+                    className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
                   >
-                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
-                    {isExportingPdf ? 'Gerando…' : 'Gerar PDF Técnico'}
+                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />} Gerar PDF Técnico
                   </Button>
                 </div>
               </div>
