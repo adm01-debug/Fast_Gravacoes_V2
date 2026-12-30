@@ -111,7 +111,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
 
         <div className="mt-4">
           <ScrollArea className="h-[500px] pr-4">
-            <Table caption="Detalhamento das ordens">
+            <Table>
               <TableHeader className="sticky top-0 bg-black/95 z-10">
                 <TableRow className="border-white/20 hover:bg-transparent">
                   <TableHead className="text-primary text-xs uppercase font-bold w-[120px]">OS</TableHead>
