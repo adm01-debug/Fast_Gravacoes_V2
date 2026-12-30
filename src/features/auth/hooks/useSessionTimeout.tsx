@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Clock, LogOut, RefreshCw } from "lucide-react";
-import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 
 // ============================================
 // SESSION TIMEOUT HANDLER
@@ -292,18 +291,6 @@ interface SessionProviderProps {
 
 export function SessionProvider({ children, config, enabled = true }: SessionProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
-  // A.18.108: o limite de inatividade vem da preferência do usuário (aba
-  // Segurança). O aviso abre 5 minutos antes, com contagem regressiva.
-  const { preferences } = useUserPreferences();
-  const minutosTotais = preferences.sessionTimeout ?? 30;
-  const configEfetivo = React.useMemo<SessionTimeoutConfig>(
-    () =>
-      config ?? {
-        warningTimeout: Math.max(1, minutosTotais - 5),
-        logoutTimeout: 5,
-      },
-    [config, minutosTotais],
-  );
 
   React.useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -316,7 +303,7 @@ export function SessionProvider({ children, config, enabled = true }: SessionPro
   return (
     <>
       {children}
-      {enabled && isAuthenticated && <SessionTimeoutDialog config={configEfetivo} />}
+      {enabled && isAuthenticated && <SessionTimeoutDialog config={config} />}
     </>
   );
 }
