@@ -1,9 +1,9 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { createClient } from 'npm:@supabase/supabase-js'
 import { approvePasswordResetSchema } from '../_shared/validation.ts'
 import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
-import { parseOrError } from '../_shared/validation.ts'
+import { parseOrError } from '../_shared/validate.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts'
 
 // Etapa 007: o default antigo (`https://fastgravacoes.com.br`) nao responde e
