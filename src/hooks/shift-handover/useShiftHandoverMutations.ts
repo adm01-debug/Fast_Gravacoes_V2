@@ -5,7 +5,8 @@ import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 import { logger } from '@/lib/logger';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
-import { getCurrentShiftType, SHIFT_TYPE_LABELS } from './shiftHandoverTypes';
+import { getCurrentShiftType } from './shiftHandoverTypes';
+import { DEFAULT_SHIFT_SCHEDULE, shiftLabels } from './shiftSchedule';
 
 /**
  * A.10.57 (A0573): a passagem de turno acontecia em silencio ? o turno que sai
@@ -33,7 +34,7 @@ async function avisarTurno(
 }
 
 function nomeDoTurno(tipo: string | null | undefined): string {
-  const rotulo = tipo ? (SHIFT_TYPE_LABELS as Record<string, string>)[tipo] : undefined;
+  const rotulo = tipo ? shiftLabels(DEFAULT_SHIFT_SCHEDULE)[tipo as 'morning' | 'afternoon' | 'night'] : undefined;
   return rotulo ?? 'turno';
 }
 
