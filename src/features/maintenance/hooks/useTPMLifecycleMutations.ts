@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { formatarMoeda } from '@/lib/format';
 import { TPM_ERROR_CONTEXT } from './types';
 import type {
   MaintenanceSchedule,
@@ -187,7 +186,7 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
 
       if (data.total_cost && data.total_cost > 10000) {
          toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
-           description: formatarMoeda(data.total_cost),
+           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
            duration: 6000
          });
       }
