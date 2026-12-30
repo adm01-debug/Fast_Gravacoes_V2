@@ -99,7 +99,9 @@ test.describe('Navigation', () => {
   test('should navigate between main sections', async ({ page }) => {
     // A conta E2E tem coordinator ativo — Kanban é visível para
     // coordinator/manager/operator.
-    await page.getByRole('link', { name: 'Kanban' }).click();
+    // O mesmo rótulo aparece na barra de favoritos: escopar no menu lateral
+    // evita a violação de strict mode (dois links "Kanban" no DOM).
+    await page.locator('#main-navigation').getByRole('link', { name: 'Kanban' }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Navigate back to Dashboard using Brand Logo
