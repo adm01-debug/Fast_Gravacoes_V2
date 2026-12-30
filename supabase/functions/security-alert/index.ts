@@ -1,11 +1,12 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient } from 'npm:@supabase/supabase-js';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   // Writes to the security_events audit table with the service-role key, so
   // gate it behind CRON_SECRET when configured (prevents forged audit records).

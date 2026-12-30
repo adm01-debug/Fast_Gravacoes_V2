@@ -3,30 +3,12 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: vi.fn(),
-  usePresenceChannel: vi.fn(() => null),
-  __resetRealtimeRegistryForTests: vi.fn(),
-}));
-
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
-// useLogistics assina `supabase_realtime` (etapa 298): canal mockado sem rede.
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(),
-    rpc: vi.fn(),
-    channel: vi.fn(() => {
-      const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(() => ch);
-      ch.subscribe = vi.fn(() => ch);
-      ch.unsubscribe = vi.fn(() => ch);
-      return ch;
-    }),
-    removeChannel: vi.fn(),
-  },
+  supabase: { from: vi.fn(), rpc: vi.fn() },
 }));
 
 import { useLogistics, DbShipment } from './useLogistics';
@@ -54,13 +36,14 @@ interface FromOptions {
 function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipping_providers
   const providersOrder = vi.fn().mockResolvedValue({ data: opts.providers ?? [], error: null });
-  // F-169: sem .eq('is_active') — a listagem e completa.
-  const providersSelect = vi.fn(() => ({ order: providersOrder }));
+  const providersEq = vi.fn(() => ({ order: providersOrder }));
+  const providersSelect = vi.fn(() => ({ eq: providersEq }));
 
   // shipments (list)
   const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
   const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
-  
+  const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
+
   // shipments insert -> .insert(data).select().single()
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
   const insertSelect = vi.fn(() => ({ single: insertSingle }));
@@ -102,7 +85,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   });
 
   return {
-    providersOrder,
+    providersEq, providersOrder,
     shipmentsOrder, shipmentsInsert, insertSelect, insertSingle,
     shipmentsUpdate, shipmentsUpdateEq, lookupEq, lookupSingle,
     jobsUpdate, jobsUpdateEq, rpcFn, archiveFn,
@@ -114,13 +97,13 @@ describe('useLogistics', () => {
     vi.clearAllMocks();
   });
 
-  it('busca todas as transportadoras, ordenadas por nome (F-169)', async () => {
+  it('busca apenas transportadoras ativas, ordenadas por nome', async () => {
     const mocks = mockSupabaseFrom({ providers: [{ id: 'p1', name: 'Correios', is_active: true }] });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
 
-    // F-169: a lista completa (inclusive inativas) alimenta a aba de gestao.
+    expect(mocks.providersEq).toHaveBeenCalledWith('is_active', true);
     expect(mocks.providersOrder).toHaveBeenCalledWith('name');
     expect(result.current.providers.data).toEqual([{ id: 'p1', name: 'Correios', is_active: true }]);
   });
