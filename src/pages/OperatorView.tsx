@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
@@ -25,11 +25,9 @@ import { OperatorProductionCard } from '@/components/operator/OperatorProduction
 import { OperatorReadyJobCard } from '@/components/operator/OperatorReadyJobCard';
 import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
 import { SwipeActions } from '@/components/mobile/SwipeActions';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
-import { ResponsiveContainer } from '@/components/layout/ResponsiveContainer';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
+import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge } from 'lucide-react';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -46,7 +44,7 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
 
@@ -59,13 +57,6 @@ export default function OperatorView() {
   }, [assignedMachineIds, selectedMachine]);
 
   useEffect(() => { cacheData(); }, [cacheData]);
-
-  // refetchAll troca de identidade a cada render; o ref mantem o handler do
-  // "puxe para atualizar" estavel, senao os listeners de touch se reinscrevem
-  // em todo render.
-  const refetchAllRef = useRef(refetchAll);
-  useEffect(() => { refetchAllRef.current = refetchAll; }, [refetchAll]);
-  const handlePullRefresh = useCallback(async () => { await refetchAllRef.current(); }, []);
 
   const effectiveMachineFilter = selectedMachine === '_default' ? 'all' : selectedMachine;
 
@@ -98,21 +89,6 @@ export default function OperatorView() {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
   }
 
-  // Etapa 261: falha de leitura deixava o operador sem tela, indistinguivel de "sem trabalho".
-  if (dashboardError) {
-    return (
-      <MainLayout>
-        <div className="p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o seu painel"
-            description="A leitura das ordens de serviço, das máquinas ou do seu vínculo de operador falhou. Nenhuma produção foi alterada: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   const inProductionJobs = filteredJobs.filter(j => j.status === 'production');
   const readyJobs = filteredJobs.filter(j => ['ready', 'scheduled'].includes(j.status));
   const pausedJobs = filteredJobs.filter(j => j.status === 'paused');
@@ -123,8 +99,7 @@ export default function OperatorView() {
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
-      <MobilePullToRefresh onRefresh={handlePullRefresh} className="h-full">
-      <ResponsiveContainer maxWidth="2xl" className="py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6 animate-fade-in-up">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
         <OfflineSyncIndicator variant="full" />
 
@@ -206,8 +181,7 @@ export default function OperatorView() {
         )}
 
         {!focusMode && jobs && <OperatorQuickHistory jobs={jobs} getTechniqueName={(id) => getTechniqueById(id)?.name} />}
-      </ResponsiveContainer>
-      </MobilePullToRefresh>
+      </div>
     </MainLayout>
   );
 }
