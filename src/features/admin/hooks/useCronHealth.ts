@@ -28,7 +28,12 @@ export const CRON_FAILURE_ALERT_THRESHOLD = 3;
 export function useCronHealth() {
   return useQuery<CronHealthRow[]>({
     queryKey: ["cron-health"],
-    refetchInterval: 60_000,
+    // Etapa 178 (PERF-02): `get_cron_health` custa ~3,6 s de banco por execucao
+    // (~520 execucoes / 3.565 s em stats.md). Com 60 s cada aba aberta consumia
+    // ~8,5 s de banco por minuto — insustentavel num painel de parede. 5 min e
+    // o mesmo intervalo que `useCronHealthHistory` ja usa. Enquanto a funcao
+    // nao ficar barata (etapa 104), o intervalo longo e a unica protecao.
+    refetchInterval: 300_000,
     queryFn: async () => {
       // `get_cron_health` é uma função customizada; o client tipado ainda não a
       // conhece, por isso a chamada é feita de forma não tipada + validada com Zod.
