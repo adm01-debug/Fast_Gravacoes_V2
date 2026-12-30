@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
+import { useBusinessConfig } from '@/features/admin';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -16,6 +17,7 @@ interface BIAIInsightsProps {
     periodCompletedPieces: number;
     periodLostPieces: number;
     toDoJobs: number;
+    periodJobsList?: Array<{ quantity?: number | null; status?: string | null }>;
     dailyTrend?: Array<{
       date: string;
       produced: number;
@@ -33,6 +35,7 @@ interface BIAIInsightsProps {
 export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
+  const { getConfig } = useBusinessConfig();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
@@ -53,15 +56,40 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   const insights = useMemo(() => {
     const list = [];
 
-    // Predicative Calculation: Velocity & Capacity
-    const avgPiecesPerHour = 52;
-    const totalRemainingPieces = biMetrics.toDoJobs * 85;
-    const hoursToClear = totalRemainingPieces / avgPiecesPerHour;
-    const daysToClear = (hoursToClear / 7.5).toFixed(1);
+    // Projeção a partir de dados reais: peças ainda pendentes (soma de
+    // `quantity` das OS não finalizadas do período) divididas pela cadência
+    // que o próprio sistema já mediu (peças finalizadas / horas trabalhadas).
+    // A jornada vem de `business_config.operating_hours`; 7,5h é só o
+    // fallback quando a configuração não carregou.
+    const pendingJobs = (biMetrics.periodJobsList ?? []).filter(
+      (j) => !['finished', 'cancelled'].includes(j.status ?? ''),
+    );
+    const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
+    const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    const hoursPerDay = (() => {
+      const [sh, sm] = (operatingHours.start ?? '07:00').split(':').map(Number);
+      const [eh, em] = (operatingHours.end ?? '18:00').split(':').map(Number);
+      const span = eh * 60 + em - (sh * 60 + sm);
+      return span > 0 ? span / 60 : 7.5;
+    })();
+    const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
+    const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
+    const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;
+    const hoursToClear = hasCadence ? totalRemainingPieces / piecesPerHour : Infinity;
+    const daysToClear = totalRemainingPieces === 0
+      ? '0'
+      : hasCadence
+        ? Math.ceil(hoursToClear / hoursPerDay).toString()
+        : 'sem base';
 
     list.push({
       title: "Projeção de Fluxo Operacional",
-      description: `Backlog de ${biMetrics.toDoJobs} pedidos. Ciclo de conclusão estimado em ${daysToClear} dias.`,
+      description:
+        totalRemainingPieces === 0
+          ? `Nenhuma peça pendente no período. Ciclo de conclusão: 0 dias.`
+          : hasCadence
+            ? `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Na cadência atual de ${piecesPerHour.toFixed(1)} peças/hora, o ciclo estimado é de ${daysToClear} dias.`
+            : `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Sem produção concluída no período, não há cadência para projetar o prazo.`,
       details: "Análise baseada na cadência de processamento neural. Recomenda-se acionamento do segundo turno se o backlog ultrapassar 75 unidades.",
       type: "info",
       icon: Clock,
@@ -111,7 +139,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     }
 
     return list;
-  }, [biMetrics, oeeData, averageUnitCost]);
+  }, [biMetrics, oeeData, averageUnitCost, getConfig]);
 
   return (
     <Card className="bg-black/60 border-primary/20 backdrop-blur-2xl overflow-hidden relative group h-full shadow-2xl">
