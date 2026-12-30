@@ -1,6 +1,6 @@
 import { useCallback, useId } from "react";
 import { format } from 'date-fns';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -76,7 +76,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-3`}>Quantidade *</Label>
-              <Input id={`${campoUid}-3`} type="number" value={newLot.quantity} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
+              <Input id={`${campoUid}-3`} type="number" placeholder="0" value={newLot.quantity || ''} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: Number(e.target.value) || 0 }))} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>Data de Produção</Label>
@@ -103,7 +103,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={onCreateLot} disabled={isPending}>Criar Lote</Button>
+            <LoadingButton onClick={onCreateLot} isLoading={isPending}>Criar Lote</LoadingButton>
           </div>
         </div>
       </DialogContent>
