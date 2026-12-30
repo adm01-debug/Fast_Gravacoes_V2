@@ -1,6 +1,4 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import type { TablesUpdate } from "@/integrations/supabase/types";
-import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -13,11 +11,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainLayout } from "@/components/layout/MainLayout";
-import {
-  Search,
-  Filter,
-  Clock,
-  AlertTriangle,
+import { 
+  Search, 
+  Filter, 
+  Clock, 
+  AlertTriangle, 
   Calendar,
   Package,
   ArrowUpDown,
@@ -38,25 +36,23 @@ import {
   ExternalLink,
   Settings2
 } from "lucide-react";
-import { useSchedulingData } from "@/features/jobs";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { DbJob, DbTechnique, DbMachine } from "@/features/jobs";
+import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
 import { JobStatus } from "@/types/scheduling";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SmartSequencingPanel } from "@/components/planning/SmartSequencingPanel";
 import { LoadBalancingPanel } from "@/components/planning/LoadBalancingPanel";
-import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
-import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Progress } from "@/components/ui/progress";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { motion, AnimatePresence } from "framer-motion";
-import { useDataExport } from "@/features/admin";
-import { useSmartSequencingWithActions } from "@/features/jobs";
-import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
-import { useAutoBufferPromotion } from "@/features/jobs";
+import { useDataExport } from "@/hooks/useDataExport";
+import { useSmartSequencingWithActions } from "@/hooks/useSmartSequencingWithActions";
+import { useLoadBalancingWithActions } from "@/hooks/useLoadBalancingWithActions";
+import { useAutoBufferPromotion } from "@/hooks/useAutoBufferPromotion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDistanceToNow, isAfter, subHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -79,9 +75,6 @@ const priorityLabels = {
   medium: 'Média',
   low: 'Baixa'
 };
-
-// Static list — hoisted to module scope so it stays referentially stable.
-const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
 
 export default function PendingQueue() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -128,14 +121,17 @@ export default function PendingQueue() {
   }, [balancingSuggestions]);
 
   // Fetch real data from Supabase
-  const {
-    jobs,
-    techniques,
+  const { 
+    jobs, 
+    techniques, 
     isLoading: isLoadingJobs,
     isLoadingTechniques,
     getTechniqueById,
     getMachineById
   } = useSchedulingData();
+
+  // Filter pending jobs (queue, ready, scheduled, delayed, rework)
+  const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
@@ -159,7 +155,7 @@ export default function PendingQueue() {
       })
       .sort((a, b) => {
         let comparison = 0;
-
+        
         switch (sortField) {
           case 'orderNumber':
             comparison = a.order_number.localeCompare(b.order_number);
@@ -167,12 +163,11 @@ export default function PendingQueue() {
           case 'client':
             comparison = a.client.localeCompare(b.client);
             break;
-          case 'scheduledDate': {
-            const dateA = parseDateOnly(a.scheduled_date)?.getTime() ?? 0;
-            const dateB = parseDateOnly(b.scheduled_date)?.getTime() ?? 0;
+          case 'scheduledDate':
+            const dateA = a.scheduled_date ? new Date(a.scheduled_date).getTime() : 0;
+            const dateB = b.scheduled_date ? new Date(b.scheduled_date).getTime() : 0;
             comparison = dateA - dateB;
             break;
-          }
           case 'priority':
             comparison = priorityOrder[a.priority as keyof typeof priorityOrder] - priorityOrder[b.priority as keyof typeof priorityOrder];
             break;
@@ -208,8 +203,8 @@ export default function PendingQueue() {
 
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
-    return sortDirection === 'asc'
-      ? <ChevronUp className="h-4 w-4" />
+    return sortDirection === 'asc' 
+      ? <ChevronUp className="h-4 w-4" /> 
       : <ChevronDown className="h-4 w-4" />;
   };
 
@@ -217,7 +212,7 @@ export default function PendingQueue() {
   const stats = useMemo(() => {
     const now = new Date();
     const stuckThreshold = subHours(now, 4);
-
+    
     return {
       total: filteredJobs.length,
       urgent: filteredJobs.filter(j => j.priority === 'urgent').length,
@@ -277,23 +272,23 @@ export default function PendingQueue() {
         if (error) throw error;
         toast.success(`${selectedJobs.size} jobs excluídos`);
       } else {
-        const updateData: TablesUpdate<'jobs'> = {
+        const updateData: Record<string, any> = { 
           status: action,
           updated_at: new Date().toISOString()
         };
         if (action === 'production') {
           updateData.actual_start_time = new Date().toISOString();
         }
-
+        
         const { error } = await supabase.from('jobs').update(updateData).in('id', Array.from(selectedJobs));
         if (error) throw error;
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
       }
-
+      
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
     } catch (error) {
-
+      console.error('Error in bulk action:', error);
       toast.error('Erro ao processar ação em massa');
     }
   };
@@ -316,26 +311,146 @@ export default function PendingQueue() {
 
   return (
     <MainLayout>
-      <motion.div
+      <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6"
       >
         <Breadcrumbs />
-
-        <JobDetailsModal
-          job={selectedJob}
-          open={isModalOpen}
-          onOpenChange={setIsModalOpen}
+        
+        <JobDetailsModal 
+          job={selectedJob} 
+          open={isModalOpen} 
+          onOpenChange={setIsModalOpen} 
         />
 
-        <AISuggestionDetails
-          isOpen={isAISidePanelOpen}
-          onOpenChange={setIsAISidePanelOpen}
-          suggestion={selectedAISuggestion}
-        />
+        <Sheet open={isAISidePanelOpen} onOpenChange={setIsAISidePanelOpen}>
+          <SheetContent className="sm:max-w-md overflow-y-auto">
+            <SheetHeader className="mb-6">
+              <SheetTitle className="flex items-center gap-2">
+                <BrainCircuit className="h-5 w-5 text-primary" />
+                Explicação Técnica da IA
+              </SheetTitle>
+              <SheetDescription>
+                Transparência total sobre as regras e inputs utilizados para esta recomendação.
+              </SheetDescription>
+            </SheetHeader>
 
+            {selectedAISuggestion && (
+              <div className="space-y-8">
+                {/* Rules Section */}
+                <section>
+                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4">
+                    <Filter className="h-4 w-4 text-primary" />
+                    Regras e Lógica Aplicada
+                  </h3>
+                  <div className="space-y-3">
+                    {selectedAISuggestion.type === 'setup' ? (
+                      <>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Agrupamento por Afinidade de Cor</p>
+                          <p className="text-[11px] text-muted-foreground">Jobs com o mesmo valor no campo 'gravure_color' são agrupados para minimizar trocas de tinta e limpeza de clichê.</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Ordenação por Prioridade Interna</p>
+                          <p className="text-[11px] text-muted-foreground">Dentro de cada grupo de cor, jobs 'Urgentes' e de 'Alta Prioridade' são posicionados no início para garantir o SLA.</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Cálculo de Setup Dinâmico</p>
+                          <p className="text-[11px] text-muted-foreground">Utiliza o 'setup_time' definido para a técnica {selectedAISuggestion.data.techniqueName} ({selectedAISuggestion.data.estimatedSavings / (Math.max(1, selectedAISuggestion.data.currentChanges - selectedAISuggestion.data.optimizedChanges))}min por troca).</p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Diferencial de Carga (Ocupação)</p>
+                          <p className="text-[11px] text-muted-foreground">Detectado desvio de {Math.round(selectedAISuggestion.data.loadDifference)}% entre máquinas da mesma técnica. O gatilho de IA dispara quando o desvio ultrapassa 30%.</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Compatibilidade de Técnica</p>
+                          <p className="text-[11px] text-muted-foreground">Apenas máquinas certificadas para a técnica original são consideradas como destino para garantir qualidade.</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                          <p className="text-xs font-bold mb-1">Proteção de Urgências</p>
+                          <p className="text-[11px] text-muted-foreground">Jobs com status 'production' ou prioridade 'urgent' são bloqueados para remanejamento automático para evitar riscos operacionais.</p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Inputs Section */}
+                <section>
+                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4">
+                    <Package className="h-4 w-4 text-primary" />
+                    Inputs Utilizados
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-2 rounded bg-card border border-border text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase">Técnica</p>
+                      <p className="text-xs font-bold">{selectedAISuggestion.data.techniqueName || 'Digital'}</p>
+                    </div>
+                    <div className="p-2 rounded bg-card border border-border text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase">Carga Total</p>
+                      <p className="text-xs font-bold">{selectedAISuggestion.data.totalMinutes || selectedAISuggestion.data.estimatedDuration}m</p>
+                    </div>
+                    <div className="p-2 rounded bg-card border border-border text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase">Trocas (Setup)</p>
+                      <p className="text-xs font-bold">{selectedAISuggestion.data.currentChanges || 0} → {selectedAISuggestion.data.optimizedChanges || 0}</p>
+                    </div>
+                    <div className="p-2 rounded bg-card border border-border text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase">Capacidade</p>
+                      <p className="text-xs font-bold">11h/dia</p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Savings Section */}
+                <section className="p-4 rounded-xl bg-primary/5 border border-primary/20 relative overflow-hidden">
+                  <div className="absolute -bottom-4 -right-4 opacity-10">
+                    <TrendingDown className="h-20 w-20 text-primary" />
+                  </div>
+                  <h3 className="text-sm font-bold flex items-center gap-2 mb-4 text-primary">
+                    <Zap className="h-4 w-4" />
+                    Previsão de Economia
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className="text-muted-foreground">Redução de Ociosidade / Setup</span>
+                        <span className="font-bold text-primary">-{selectedAISuggestion.data.estimatedSavings || 45} min</span>
+                      </div>
+                      <Progress value={75} className="h-1.5" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 pt-2">
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold">Impacto no OEE</p>
+                        <p className="text-lg font-bold text-emerald-500">+{selectedAISuggestion.type === 'setup' ? '8.5' : '12'}%</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold">ROI Estimado</p>
+                        <p className="text-lg font-bold text-blue-500">Imediato</p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="pt-6">
+                  <Button 
+                    className="w-full gap-2" 
+                    onClick={() => {
+                      setIsAISidePanelOpen(false);
+                    }}
+                  >
+                    Entendido, Fechar Explicação
+                  </Button>
+                </div>
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
+        
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -353,13 +468,13 @@ export default function PendingQueue() {
                 {stats.urgent} urgentes
               </Badge>
             )}
-
+            
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
+                    <Button 
+                      variant="outline" 
                       size="sm"
                       onClick={() => triggerPromotion()}
                       disabled={isPromoting}
@@ -375,11 +490,11 @@ export default function PendingQueue() {
                 </Tooltip>
               </TooltipProvider>
 
-              <Button
-                variant="outline"
-                size="sm"
+              <Button 
+                variant="outline" 
+                size="sm" 
                 className="h-8 border-primary/20 hover:bg-primary/5"
-                onClick={() => exportData({
+                onClick={() => exportData({ 
                   fileName: `fila_producao_${new Date().toISOString().split('T')[0]}`,
                   filters: {
                     status: pendingStatuses,
@@ -397,7 +512,63 @@ export default function PendingQueue() {
         </div>
 
         {/* Stats Cards */}
-        <PendingQueueStats stats={stats} />
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-cyan-500/20">
+                <Package className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.total}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-red-500/20">
+                <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.urgent}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Urgentes</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-orange-500/20">
+                <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-orange-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.delayed}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Atrasados</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className={`bg-card/50 backdrop-blur-sm border-border/50 ${stats.stuck > 0 ? 'ring-1 ring-amber-500/50' : ''}`}>
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className={`p-2 sm:p-3 rounded-xl ${stats.stuck > 0 ? 'bg-amber-500/20' : 'bg-muted'}`}>
+                <History className={`h-4 w-4 sm:h-5 sm:w-5 ${stats.stuck > 0 ? 'text-amber-400' : 'text-muted-foreground'}`} />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.stuck}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Estagnados</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-violet-500/20">
+                <BrainCircuit className="h-4 w-4 sm:h-5 sm:w-5 text-violet-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.optimizationPotential}m</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Setup Salvo (IA)</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
 
         {/* Filters */}
@@ -408,18 +579,18 @@ export default function PendingQueue() {
               Filtros
             </CardTitle>
             <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-lg">
-              <Button
-                variant={viewMode === 'table' ? 'secondary' : 'ghost'}
-                size="sm"
+              <Button 
+                variant={viewMode === 'table' ? 'secondary' : 'ghost'} 
+                size="sm" 
                 className="h-7 px-2"
                 onClick={() => setViewMode('table')}
               >
                 <List className="h-4 w-4 mr-1" />
                 <span className="hidden sm:inline">Tabela</span>
               </Button>
-              <Button
-                variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                size="sm"
+              <Button 
+                variant={viewMode === 'grid' ? 'secondary' : 'ghost'} 
+                size="sm" 
                 className="h-7 px-2"
                 onClick={() => setViewMode('grid')}
               >
@@ -482,8 +653,8 @@ export default function PendingQueue() {
                 </SelectContent>
               </Select>
 
-              <Button
-                variant="outline"
+              <Button 
+                variant="outline" 
                 onClick={resetFilters}
                 className="border-border/50 hover:bg-muted/50"
               >
@@ -517,13 +688,13 @@ export default function PendingQueue() {
           </div>
           <CollapsibleContent className="animate-accordion-down">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-              <SmartSequencingPanel
+              <SmartSequencingPanel 
                 onExplain={(suggestion: any) => {
                   setSelectedAISuggestion({ type: 'setup', data: suggestion });
                   setIsAISidePanelOpen(true);
                 }}
               />
-              <LoadBalancingPanel
+              <LoadBalancingPanel 
                 onExplain={(suggestion: any) => {
                   setSelectedAISuggestion({ type: 'balancing', data: suggestion });
                   setIsAISidePanelOpen(true);
@@ -579,8 +750,8 @@ export default function PendingQueue() {
                   <TableHeader>
                     <TableRow className="border-border/50 hover:bg-transparent">
                       <TableHead className="w-[40px]">
-                        <input
-                          type="checkbox"
+                        <input 
+                          type="checkbox" 
                           checked={selectedJobs.size === filteredJobs.length && filteredJobs.length > 0}
                           onChange={handleSelectAll}
                           className="rounded border-border accent-primary"
@@ -661,7 +832,7 @@ export default function PendingQueue() {
                                   {formatDistanceToNow(new Date(job.created_at), { addSuffix: true, locale: ptBR })}
                                 </TableCell>
                                 <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                  <div className="flex items-center gap-1"><Calendar className="h-3 w-3 text-muted-foreground" /> {job.scheduled_date ? parseDateOnly(job.scheduled_date)!.toLocaleDateString('pt-BR') : '-'}</div>
+                                  <div className="flex items-center gap-1"><Calendar className="h-3 w-3 text-muted-foreground" /> {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}</div>
                                 </TableCell>
                                 <TableCell>
                                   <Badge className={`${priorityColors[job.priority]} border text-[10px] px-1.5 h-5`}>
@@ -716,7 +887,7 @@ export default function PendingQueue() {
                               </div>
                               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/30">
                                 <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Quantidade</span><span className="text-xs font-medium">{job.quantity.toLocaleString()} un</span></div>
-                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? parseDateOnly(job.scheduled_date)!.toLocaleDateString('pt-BR') : '-'}</span></div>
+                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}</span></div>
                               </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 flex justify-between items-center gap-2">
