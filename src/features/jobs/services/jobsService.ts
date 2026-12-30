@@ -16,6 +16,17 @@ export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], '
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
+/**
+ * Recusa de negocio do arquivamento (OS com embalagem ou remessa em andamento).
+ * Carrega a mensagem da RPC, que e' o motivo que o operador precisa ler.
+ */
+export class ArchiveRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ArchiveRefusedError';
+  }
+}
+
 export interface JobWithRelations extends Job {
   machines: { name: string; code: string } | null;
   techniques: Database['public']['Tables']['techniques']['Row'] | null;
@@ -68,7 +79,7 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus): Promise<Job> {
+  async updateStatus(id: string, status: JobStatus, cancelReason?: string): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
@@ -81,6 +92,15 @@ export const jobsService = {
       status,
       updated_at: new Date().toISOString()
     };
+
+    if (status === 'cancelled') {
+      // O trigger trg_validate_job_cancel_reason recusa cancelamento sem
+      // motivo; a tela precisa barrar antes de chegar no banco.
+      const reason = cancelReason?.trim();
+      if (!reason) throw new Error('Informe o motivo do cancelamento.');
+      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
+      updateData.cancel_reason = reason;
+    }
 
     if (status === 'production') {
       // Retomada (paused/delayed/rework → production) preserva o início
@@ -119,6 +139,30 @@ export const jobsService = {
   async delete(id: string): Promise<void> {
     const { error } = await supabase.from('jobs').delete().eq('id', id);
     if (error) throw error;
+  },
+
+  async archive(id: string): Promise<{ archived: number; skipped: number }> {
+    const { data, error } = await supabase.rpc('archive_jobs', { p_job_id: id });
+      if (error) {
+        // Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,
+        // FG003 remessa em andamento). Embrulhar isso num AppError generico
+        // trocaria o texto por "confira o status", que e' justamente a causa que
+        // nao aconteceu.
+        const code = (error as { code?: string }).code;
+        if (code === 'FG002' || code === 'FG003') {
+          throw new ArchiveRefusedError(error.message);
+        }
+        throw error;
+      }
+
+    const result = (data || {}) as { archived?: number; skipped?: number };
+    if (!result.archived) {
+          // Embalagem em andamento e remessa em andamento chegam como erro do
+          // banco (a funcao relanca quando p_job_id e' informado), cada um com sua
+          // mensagem. Sobra aqui o caso silencioso: a OS nao esta finalizada.
+      throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
+    }
+    return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
