@@ -30,6 +30,7 @@ import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
 import { Job } from '@/types/job';
+import { formatarNumero } from '@/lib/format';
 
 type MachineUtil = NonNullable<BIMetrics['machineUtilization']>[number];
 type StatusSlice = BIMetrics['statusDistribution'][number];
@@ -226,7 +227,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         />
         <FuturisticStatCard
           title="Taxa de Perda"
-          value={`${(biMetrics.periodLossRate || 0).toFixed(2)}%`}
+          value={`${formatarNumero(biMetrics.periodLossRate, 2)}%`}
           subtitle="Quality Yield"
           icon={TrendingUp}
           gradient={GRADIENTS.primary}
