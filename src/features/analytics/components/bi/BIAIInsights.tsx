@@ -237,10 +237,9 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          <Button size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
-                            <span>{insight.action}</span>
-                            <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                          </Button>
+                          <p className="text-[10px] text-primary font-bold uppercase flex items-center gap-2">
+                            <ArrowUpRight className="h-3 w-3" /> {insight.action}
+                          </p>
                         </div>
                       </motion.div>
                     )}
