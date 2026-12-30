@@ -1,63 +1,24 @@
-// Barrel exports for lib utilities
+/**
+ * Barrel export for core lib utilities.
+ * Import from '@/lib' for convenience.
+ */
 
-export * from '@/lib/utils';
-export * from '@/lib/toast-utils';
-// Export utils - use the dedicated component
-export {
-  exportToCSV,
-  exportToJSON,
-  exportToPDF,
-  exportToExcel,
-  printData,
-  formatters,
-  ExportDropdown,
-  type ExportColumn,
-  type ExportOptions,
-} from '@/lib/export-utils.tsx';
+// Error handling
+export { ErrorCodes, categorizeError, createAppError } from './errorHandling';
 
-// Date utils (renamed to avoid conflicts)
-export {
-  formatDate,
-  formatDateTime,
-  formatTime,
-  formatRelative,
-  formatSmart,
-  formatDuration,
-  formatDurationHours,
-  getTimeAgo,
-  getDateRange,
-  isInRange as isDateInRange,
-  isOverdue,
-  isUpcoming,
-  getWeekdayName,
-  getMonthName,
-  addBusinessDays,
-  parseBRDate,
-  getCalendarDays,
-} from '@/lib/date-utils';
+// Validation
+export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchema } from './validation';
 
-// Number utils (renamed to avoid conflicts)
-export {
-  formatCurrency,
-  formatNumber,
-  formatPercent,
-  formatPercentage,
-  formatCompact,
-  formatBytes,
-  formatOrdinal,
-  formatPhone,
-  formatCPF,
-  formatCNPJ,
-  formatCEP,
-  parseCurrency,
-  clamp,
-  roundToNearest,
-  percentOf,
-  percentChange,
-  formatWithSign,
-  formatRange,
-  isInRange as isNumberInRange,
-  sum,
-  average,
-  median,
-} from '@/lib/number-utils';
+// Resilience
+export { CircuitBreaker, CircuitOpenError } from './circuitBreaker';
+export { retryWithBackoff, isNetworkRetryable } from './retryWithBackoff';
+export { RateLimiter, apiLimiter, authLimiter, trackingLimiter } from './rateLimiter';
+
+// Security
+export { escapeHtml, stripTags, sanitizeText, sanitizeUrl, sanitizeInput } from './sanitize';
+
+// Logging
+export { logger } from './logger';
+
+// Utilities
+export { cn } from './utils';
