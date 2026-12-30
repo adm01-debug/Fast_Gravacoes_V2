@@ -143,7 +143,7 @@ export default function ResetPasswordPage() {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30">
                 <Check className="h-8 w-8 text-green-600 dark:text-green-400" />
               </div>
-              <h1 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h1>
+              <h2 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h2>
               <p className="text-muted-foreground">
                 {t('auth.redirectingToLogin', 'Redirecionando para o login...')}
               </p>
@@ -171,7 +171,7 @@ export default function ResetPasswordPage() {
             <KeyRound className="h-7 w-7 text-white" />
           </div>
           {/* A.18.38: CardTitle era h3; a pagina nao tinha h1. */}
-          <CardTitle as="h1">{t('auth.resetPassword')}</CardTitle>
+          <CardTitle><h1>{t('auth.resetPassword')}</h1></CardTitle>
           <CardDescription>
             {t('auth.enterNewPassword', 'Digite sua nova senha')}
           </CardDescription>
@@ -196,7 +196,7 @@ export default function ResetPasswordPage() {
                   size="icon"
                   className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
-                 aria-label="Ocultar">
+                >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4 text-muted-foreground" />
                   ) : (
@@ -234,7 +234,7 @@ export default function ResetPasswordPage() {
                   size="icon"
                   className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                 aria-label="Ocultar">
+                >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4 text-muted-foreground" />
                   ) : (
