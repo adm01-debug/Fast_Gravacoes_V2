@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, Cell } from 'recharts';
-import { SPCParameter } from '@/hooks/useSPC';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, Cell } from '@/lib/recharts';
+import { SPCParameter } from '@/features/analytics/hooks/useSPC';
+import { formatarNumero } from '@/lib/format';
 
 interface QualityHistogramProps {
   parameter: SPCParameter;
-  measurements: any[];
+  measurements: Array<{ mean_value?: number; values?: number[] }>;
 }
 
 export function QualityHistogram({ parameter, measurements }: QualityHistogramProps) {
@@ -13,18 +14,18 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
     if (!measurements || measurements.length === 0) return [];
 
     // Flatten all individual measurements from samples if available, or use mean values
-    const values = measurements.flatMap(m => m.values || [m.mean_value]);
+    const values = measurements.flatMap(m => m.values ?? (m.mean_value !== undefined ? [m.mean_value] : [])).filter((v): v is number => typeof v === 'number');
     const min = Math.min(...values, parameter.lower_spec_limit);
     const max = Math.max(...values, parameter.upper_spec_limit);
     const range = max - min;
     const binCount = 10;
-    const binSize = range / binCount;
+    const binSize = range > 0 ? range / binCount : 1;
 
     const bins = Array.from({ length: binCount }, (_, i) => ({
       binStart: min + i * binSize,
       binEnd: min + (i + 1) * binSize,
       count: 0,
-      label: (min + i * binSize + binSize / 2).toFixed(2)
+      label: formatarNumero(min + i * binSize + binSize / 2, 2)
     }));
 
     values.forEach(v => {
@@ -38,7 +39,7 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
   return (
     <Card className="glass-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-display uppercase tracking-wider text-muted-foreground">Distribuição de Frequência (Histograma)</CardTitle>
+        <CardTitle className="text-sm text-title uppercase tracking-wider text-muted-foreground">Distribuição de Frequência (Histograma)</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-48 w-full">
@@ -56,9 +57,9 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
                   return <Cell key={`cell-${index}`} fill={isOutOfSpec ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} fillOpacity={0.6} />;
                 })}
               </Bar>
-              <ReferenceLine x={parameter.target_value.toFixed(2)} stroke="hsl(var(--primary))" strokeDasharray="3 3" label={{ position: 'top', value: 'Alvo', fontSize: 10, fill: 'hsl(var(--primary))' }} />
-              <ReferenceLine x={parameter.lower_spec_limit.toFixed(2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'LSL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
-              <ReferenceLine x={parameter.upper_spec_limit.toFixed(2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'USL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
+              <ReferenceLine x={formatarNumero(parameter.target_value, 2)} stroke="hsl(var(--primary))" strokeDasharray="3 3" label={{ position: 'top', value: 'Alvo', fontSize: 10, fill: 'hsl(var(--primary))' }} />
+              <ReferenceLine x={formatarNumero(parameter.lower_spec_limit, 2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'LSL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
+              <ReferenceLine x={formatarNumero(parameter.upper_spec_limit, 2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'USL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -66,6 +67,28 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-primary/60" /> Em Especificação</div>
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-destructive/60" /> Fora de Especificação</div>
         </div>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <caption className="sr-only">Amostras por faixa</caption>
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Faixa</th><th scope="col" className="py-1 text-right">Amostras</th></tr>
+              </thead>
+              <tbody>
+          {(data || []).map((d, i) => (
+            <tr key={`tab-${i}`} className="border-t border-white/5">
+              <th scope="row" className="py-1 text-left font-bold">{d.label}</th>
+            <td className="py-1 text-right">{d.count}</td>
+            </tr>
+          ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );

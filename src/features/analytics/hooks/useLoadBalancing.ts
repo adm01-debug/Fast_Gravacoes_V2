@@ -1,7 +1,11 @@
+ 
 import { useMemo } from 'react';
-import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useJobs, useTechniques, DbJob, DbMachine } from '@/features/jobs';
+import { useMachines } from '@/features/production';
 import { useBusinessConfig } from '@/features/admin';
-import { parseISO, format, isValid } from 'date-fns';
+import { format } from 'date-fns';
+import { operatingWindowMinutes } from '@/lib/businessHours';
+import { MachineLoad, LoadBalancingSuggestion, TechniqueLoadSummary } from '../types';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -19,7 +23,7 @@ function isValidMachine(machine: DbMachine): boolean {
   );
 }
 
-function sanitizeNumber(value: any, fallback = 0): number {
+function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -28,40 +32,8 @@ function clampPercentage(value: number): number {
   return Math.min(100, Math.max(0, value));
 }
 
-export interface MachineLoad {
-  machine: DbMachine;
-  technique: DbTechnique;
-  scheduledMinutes: number;
-  availableMinutes: number;
-  occupancyRate: number;
-  jobCount: number;
-  jobs: DbJob[];
-}
-
-export interface LoadBalancingSuggestion {
-  jobId: string;
-  orderNumber: string;
-  client: string;
-  currentMachineId: string;
-  currentMachineName: string;
-  suggestedMachineId: string;
-  suggestedMachineName: string;
-  currentLoad: number; // percentage
-  suggestedLoad: number; // percentage
-  loadDifference: number; // percentage points saved
-}
-
-export interface TechniqueLoadSummary {
-  technique: DbTechnique;
-  machines: MachineLoad[];
-  averageOccupancy: number;
-  maxOccupancy: number;
-  minOccupancy: number;
-  isUnbalanced: boolean; // > 30% difference between min/max
-  suggestions: LoadBalancingSuggestion[];
-}
-
 // DAILY_CAPACITY_MINUTES is now derived inside the hook from business_config
+
 
 export function useLoadBalancing(targetDate?: Date) {
   const { data: jobs } = useJobs();
@@ -70,12 +42,8 @@ export function useLoadBalancing(targetDate?: Date) {
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
 
   const DAILY_CAPACITY_MINUTES = useMemo(() => {
-    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
-    const startParts = (hours.start || '07:00').split(':');
-    const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
-    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
-    return Math.max(60, endMin - startMin);
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
   }, [getConfig]);
 
   const analysis = useMemo(() => {
@@ -89,9 +57,6 @@ export function useLoadBalancing(targetDate?: Date) {
     const validTechniques = techniques.filter(t =>
       typeof t.id === 'string' && typeof t.name === 'string'
     );
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-    }
 
     const date = targetDate || new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
@@ -217,7 +182,7 @@ export function useLoadBalancing(targetDate?: Date) {
       suggestions: allSuggestions,
       isLoading: false
     };
-  }, [jobs, machines, techniques, targetDate]);
+  }, [jobs, machines, techniques, targetDate, DAILY_CAPACITY_MINUTES, configLoading]);
 
   return analysis;
 }
