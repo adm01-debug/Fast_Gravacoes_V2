@@ -9,9 +9,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useSchedulingData } from '@/features/jobs';
+import { usePagination } from '@/hooks/usePagination';
 import {
   History,
   Play,
@@ -150,6 +152,14 @@ export default function OperatorHistoryPage() {
     return entries.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [jobs, machines, periodDays, selectedOperator]);
 
+  // A timeline e montada inteira no cliente a partir dos jobs ja carregados, e
+  // antes renderizava todas as entradas de uma vez dentro do ScrollArea: 90 dias
+  // de operacao viravam milhares de nos no DOM. `resetKey` junta os dois filtros
+  // da tela, entao trocar operador ou periodo volta para a primeira pagina.
+  const paginacao = usePagination(actions, {
+    resetKey: `${selectedOperator}|${periodDays}`,
+  });
+
   // Stats
   const stats = useMemo(() => {
     const started = actions.filter(a => a.action.includes('Iniciou')).length;
@@ -252,7 +262,7 @@ export default function OperatorHistoryPage() {
               <div className="relative">
                 <div className="absolute left-5 top-0 bottom-0 w-px bg-border" />
 
-                {actions.map((entry) => (
+                {paginacao.pageItems.map((entry) => (
                   <div key={entry.id} className="relative flex gap-4 pb-6">
                     <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card border border-border shadow-sm`}>
                       <entry.icon className={`h-4 w-4 ${entry.color}`} />
@@ -298,6 +308,15 @@ export default function OperatorHistoryPage() {
                 )}
               </div>
             </ScrollArea>
+            <PaginationControls
+              totalItems={paginacao.totalItems}
+              page={paginacao.page}
+              pageSize={paginacao.pageSize}
+              onPageChange={paginacao.setPage}
+              onPageSizeChange={paginacao.setPageSize}
+              itemLabel={paginacao.totalItems === 1 ? 'ação' : 'ações'}
+              className="mt-2 rounded-lg border bg-card/50"
+            />
           </CardContent>
         </Card>
       </div>
