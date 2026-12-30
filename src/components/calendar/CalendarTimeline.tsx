@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useMemo, useState, Fragment, useRef } from 'react';
+import { useMemo, useState, Fragment, useRef, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useOverflowing } from '@/hooks/use-overflowing';
@@ -294,6 +294,21 @@ export function CalendarTimeline({
   // O conteudo tem largura minima de 1200px: em telas estreitas o container rola
   // na horizontal e precisa ser alcancavel por teclado (axe scrollable-region-focusable).
   const { overflowing: timelineOverflowing } = useOverflowing(parentRef);
+  // A.18b.58: o cabecalho de horarios tem a mesma largura minima do corpo. Fora do
+  // container que rola, ele ficava parado quando o corpo ia para a direita.
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const corpo = parentRef.current;
+    const cabecalho = headerRef.current;
+    if (!corpo || !cabecalho) return;
+    const acompanhar = () => {
+      cabecalho.scrollLeft = corpo.scrollLeft;
+    };
+    acompanhar();
+    corpo.addEventListener('scroll', acompanhar, { passive: true });
+    return () => corpo.removeEventListener('scroll', acompanhar);
+  }, []);
+
   const rowVirtualizer = useVirtualizer({
     count: flattenedRows.length,
     getScrollElement: () => parentRef.current,
@@ -308,8 +323,13 @@ export function CalendarTimeline({
       onDragEnd={handleDragEnd}
     >
       <div className="w-full h-[calc(100vh-320px)] border rounded-md bg-card overflow-hidden flex flex-col">
-      {/* Fixed Header */}
-      <div className="flex-none min-w-[1200px] flex border-b border-border/40 bg-muted/10 sticky top-0 z-20">
+      {/* A.18b.58: rola junto com o corpo (scrollLeft espelhado); a barra fica escondida. */}
+      <div
+        ref={headerRef}
+        data-timeline-header
+        className="flex-none overflow-x-hidden border-b border-border/40 bg-muted/10"
+      >
+      <div className="min-w-[1200px] flex">
         <div className="w-28 shrink-0 p-3 border-r border-border/40 flex flex-col justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
@@ -339,10 +359,11 @@ export function CalendarTimeline({
           ))}
         </div>
       </div>
+      </div>
 
       {/* Virtualized Rows Container */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-      <div ref={parentRef} tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
+      <div ref={parentRef} data-timeline-body tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
         <div
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
