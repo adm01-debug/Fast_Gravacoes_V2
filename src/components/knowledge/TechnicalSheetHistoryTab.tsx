@@ -5,6 +5,33 @@ import type { useTechnicalSheetAudit } from '@/hooks/technical-sheets/useTechnic
 
 type AuditLogs = Exclude<ReturnType<typeof useTechnicalSheetAudit>['data'], undefined>;
 
+// Colunas de controle: mudam em toda gravacao (ou a cada visualizacao) e
+// poluiriam o antes/depois sem dizer nada sobre a ficha.
+const CAMPOS_IGNORADOS = new Set(['updated_at', 'updated_by', 'view_count']);
+
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+
+const formatarValor = (value: unknown): string => {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+};
+
+const diffCampos = (previousData: unknown, newData: unknown) => {
+  const antes = asRecord(previousData);
+  const depois = asRecord(newData);
+  if (!antes || !depois) return [];
+
+  return [...new Set([...Object.keys(antes), ...Object.keys(depois)])]
+    .filter((campo) => !CAMPOS_IGNORADOS.has(campo))
+    .map((campo) => ({ campo, antes: formatarValor(antes[campo]), depois: formatarValor(depois[campo]) }))
+    .filter(({ antes: a, depois: d }) => a !== d);
+};
+
 interface TechnicalSheetHistoryTabProps {
   auditLogs: AuditLogs;
   isLoading: boolean;
@@ -26,7 +53,11 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit 
                       <div className="text-center py-4 text-xs text-muted-foreground">Carregando histórico...</div>
                     ) : auditLogs.length > 0 ? (
                       auditLogs.map((log) => {
-                        const profiles = (log.profiles ?? null) as { avatar_url?: string | null; display_name?: string | null } | null;
+                        const profiles = (log.profiles ?? null) as { avatar_url?: string | null; full_name?: string | null } | null;
+                        const alteracoes = diffCampos(log.previous_data, log.new_data);
+                        // Abrir a ficha incrementa view_count (RPC increment_sheet_view_count),
+                        // o que gera registro de UPDATE sem nenhuma edicao real.
+                        const semMudanca = Boolean(log.previous_data && log.new_data) && alteracoes.length === 0;
                         return (
                         <div key={log.id} className="relative pl-8 pb-8 border-l last:border-l-0">
                           <div className={`absolute -left-1.5 top-0 w-3 h-3 rounded-full ${
@@ -45,17 +76,39 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit 
                               </span>
                             </div>
                             <p className="text-sm">
-                              {log.change_summary || (log.action === 'CREATE' ? 'Ficha técnica criada.' : 'Alterações realizadas nos parâmetros.')}
+                              {log.change_summary || (
+                                log.action === 'CREATE' ? 'Ficha técnica criada.' :
+                                semMudanca ? 'Nenhum parâmetro da ficha mudou neste registro.' :
+                                'Alterações realizadas nos parâmetros.'
+                              )}
                             </p>
+                            {alteracoes.length > 0 ? (
+                              <ul className="mt-3 space-y-2">
+                                  {alteracoes.map(({ campo, antes, depois }) => (
+                                    <li key={campo} className="rounded border border-border/50 bg-background/50 p-2">
+                                      <p className="text-xs font-semibold">{campo}</p>
+                                      <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                                        <p className="text-xs text-muted-foreground break-words">
+                                          <span className="font-medium">Antes:</span>{' '}
+                                          <span className="line-through">{antes}</span>
+                                        </p>
+                                        <p className="text-xs break-words">
+                                          <span className="font-medium text-muted-foreground">Depois:</span> {depois}
+                                        </p>
+                                      </div>
+                                    </li>
+                                  ))}
+                              </ul>
+                            ) : null}
                             <div className="flex items-center gap-2 mt-3">
                               {profiles?.avatar_url ? (
-                                <img src={profiles.avatar_url} alt={profiles.display_name ?? ''} className="h-6 w-6 rounded-full" />
+                                <img src={profiles.avatar_url} alt={profiles.full_name ?? ''} className="h-6 w-6 rounded-full" />
                               ) : (
                                 <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">
-                                  {profiles?.display_name?.substring(0, 2).toUpperCase() || '??'}
+                                  {profiles?.full_name?.substring(0, 2).toUpperCase() || '??'}
                                 </div>
                               )}
-                              <span className="text-xs font-medium">{profiles?.display_name || 'Sistema'}</span>
+                              <span className="text-xs font-medium">{profiles?.full_name || 'Sistema'}</span>
                             </div>
                           </div>
                         </div>
