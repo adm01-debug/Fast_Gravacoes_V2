@@ -394,14 +394,12 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       current_amps: number | null;
       notes: string | null;
     }>) => {
-      const totalCost = data.consumption_kwh !== undefined
-        ? null
-        : undefined;
       // A.9.10: sem `.select()` um UPDATE barrado pela policy responde 0 linhas
       // e sem erro - a tela dizia "salvo" com a leitura intacta.
+      // total_cost fica fora: o banco calcula (coluna gerada ou gatilho) e recusa valor na gerada.
       const { data: alteradas, error } = await supabase
         .from('energy_consumption')
-        .update({ ...data, ...(totalCost === null ? { total_cost: null } : {}) })
+        .update(data)
         .eq('id', id)
         .select('id');
       if (error) throw error;
