@@ -104,7 +104,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
 
           {/* Skills List */}
           <div className="space-y-3">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</Label>
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</span>
             <ScrollArea className="h-[200px] pr-4">
               {skills.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm italic">
@@ -139,7 +139,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                             variant="ghost"
                             size="icon"
                             aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
-                            className="text-muted-foreground hover:text-destructive"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
                             onClick={() => deleteSkill(skill.id)}
                           >
                             <X className="h-4 w-4" />
