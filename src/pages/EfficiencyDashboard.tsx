@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,7 +8,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Loader2 } from 'lucide-react';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
@@ -34,45 +32,8 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
   const { data: oeeData, error: oeeError } = useOEE(30);
-  const [activeTab, setActiveTab] = useState('sequencing');
-  const [isOptimizing, setIsOptimizing] = useState(false);
 
-  /**
-   * "Otimizar" aplica, de uma vez, todas as sugestoes de sequenciamento que a
-   * tela ja calcula — antes ele era um botao sem acao. Aplica em serie: cada
-   * sugestao e um RPC transacional por maquina.
-   */
-  const handleOptimizeAll = async () => {
-    if (sequencingSuggestions.length === 0) {
-      toast.info('Nenhuma sugestão de sequenciamento para aplicar agora.');
-      setActiveTab('sequencing');
-      return;
-    }
-    setIsOptimizing(true);
-    let aplicadas = 0;
-    try {
-      for (const sugestao of sequencingSuggestions) {
-        await applySequencing(sugestao);
-        aplicadas += 1;
-      }
-      toast.success(
-        aplicadas === 1
-          ? 'Sequenciamento otimizado em 1 máquina'
-          : `Sequenciamento otimizado em ${aplicadas} máquinas`,
-      );
-    } catch {
-      toast.error(
-        aplicadas > 0
-          ? `Otimização parou depois de ${aplicadas} máquina(s) — as seguintes não foram alteradas.`
-          : 'Não foi possível otimizar o sequenciamento.',
-      );
-    } finally {
-      setIsOptimizing(false);
-    }
-  };
-
-  const overallOEE = oeeData?.overallOEE ?? 0;
-  const hasOEEData = oeeData?.hasOEEData ?? false;
+  const overallOEE = oeeData?.overallOEE || 0;
 
   const totalSetupSaved = totalSavings;
   const allMachineLoads = byTechnique.flatMap(t => t.machines);
@@ -122,17 +83,9 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+            <Button variant="outline" size="sm" className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
             <VoiceButton className="no-export" />
-            <Button
-              size="sm"
-              onClick={() => { void handleOptimizeAll(); }}
-              disabled={isOptimizing || isApplyingSequencing}
-              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
-            >
-              {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-              Otimizar
-            </Button>
+            <Button size="sm" className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"><TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Otimizar</Button>
           </div>
         </div>
 
@@ -147,8 +100,8 @@ export default function EfficiencyDashboard() {
           <KPITooltip title="Gargalos Críticos" description="Técnicas ou máquinas operando acima de 90%." formula="Count(ocupação > 90%)" target="0" trend={criticalBottlenecks > 0 ? 'down' : 'stable'} trendValue={criticalBottlenecks > 0 ? 'Atenção necessária' : 'OK'}>
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-warning/10"><AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-warning" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{criticalBottlenecks}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Gargalos</p></div></div></CardContent></Card>
           </KPITooltip>
-          <KPITooltip title="OEE Global" description="Eficácia Geral do Equipamento considerando Disponibilidade, Performance e Qualidade." formula="Disponibilidade x Performance x Qualidade" target="85%" trend={!hasOEEData ? 'stable' : overallOEE >= 85 ? 'up' : overallOEE >= 65 ? 'stable' : 'down'} trendValue={hasOEEData ? `${overallOEE}%` : '—'}>
-            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-accent/10"><BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 text-accent" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{hasOEEData ? `${overallOEE}%` : '—'}</p><p className="text-[10px] sm:text-xs text-muted-foreground">OEE Global</p></div></div></CardContent></Card>
+          <KPITooltip title="OEE Global" description="Eficácia Geral do Equipamento considerando Disponibilidade, Performance e Qualidade." formula="Disponibilidade x Performance x Qualidade" target="85%" trend={overallOEE >= 85 ? 'up' : overallOEE >= 65 ? 'stable' : 'down'} trendValue={`${overallOEE}%`}>
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-accent/10"><BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 text-accent" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{overallOEE}%</p><p className="text-[10px] sm:text-xs text-muted-foreground">OEE Global</p></div></div></CardContent></Card>
           </KPITooltip>
         </div>
 
@@ -159,7 +112,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <Tabs defaultValue="sequencing" className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
               <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>
