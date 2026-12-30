@@ -25,7 +25,6 @@ import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
 import { useSchedulingData, useJobNavigation } from '@/features/jobs';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 import { useUpdateJobStatus } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
@@ -153,10 +152,7 @@ export default function WeeklyCalendar() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const printAreaRef = useRef<HTMLDivElement>(null);
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData({
-    start: format(startOfWeek(selectedDate, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-    end: format(endOfWeek(selectedDate, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-  });
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
@@ -313,8 +309,6 @@ export default function WeeklyCalendar() {
 
   // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da semana exibida.
   const jobNavigation = useJobNavigation(weekJobs, selectedJob, handleJobClick);
-  // A.18.138: ao fechar o detalhe, o bloco de origem na semana volta a receber foco e destaque.
-  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   const renderRow = (machine: DbMachine, index: number) => {
     const technique = getTechniqueById(machine.technique_id);
@@ -359,7 +353,7 @@ export default function WeeklyCalendar() {
                   />
                 ))}
                 {dayJobs.length > 3 && (
-                  <div className="text-xs text-muted-foreground text-center font-medium">
+                  <div className="text-[10px] text-muted-foreground text-center font-medium">
                     +{dayJobs.length - 3} jobs
                   </div>
                 )}
@@ -379,7 +373,7 @@ export default function WeeklyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton title="Calendário Semanal" />
+          <CalendarSkeleton />
         </div>
       </MainLayout>
     );
@@ -391,7 +385,6 @@ export default function WeeklyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar o calendário semanal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a semana não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}

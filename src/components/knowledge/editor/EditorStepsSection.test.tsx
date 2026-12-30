@@ -3,7 +3,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorStepsSection } from './EditorStepsSection';
 import type { TechnicalSheetStep } from '@/hooks/useTechnicalSheets';
-import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 const passos: TechnicalSheetStep[] = [
   {
@@ -39,8 +38,7 @@ const renderSecao = (overrides: Partial<Parameters<typeof EditorStepsSection>[0]
       isAdding={false}
       isUpdating={false}
       {...overrides}
-    />,
-    { wrapper: ConfirmationProvider },
+    />
   );
   return { onUpdateStep, onDeleteStep };
 };

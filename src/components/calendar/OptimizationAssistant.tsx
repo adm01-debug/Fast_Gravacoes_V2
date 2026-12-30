@@ -62,7 +62,6 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
           isOpen && "bg-primary/10 border-primary shadow-[0_0_15px_rgba(14,165,233,0.3)]"
         )}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={bottlenecks.length > 0 ? `Assistente de Otimização (${bottlenecks.length})` : 'Assistente de Otimização'}
       >
         <Sparkles className={cn("h-4 w-4 text-primary", isOpen && "animate-pulse")} />
         <span className="hidden sm:inline">Assistente de Otimização</span>

@@ -43,7 +43,7 @@ export function AlertStatsGrid({
             </div>
             <div>
               <p className="text-lg sm:text-2xl font-bold text-foreground">{value}</p>
-              <p className="text-xs text-muted-foreground">{label}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">{label}</p>
             </div>
           </CardContent>
         </Card>

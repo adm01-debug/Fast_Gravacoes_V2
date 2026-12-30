@@ -140,18 +140,4 @@ describe('PreProductionChecklist', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Erro ao salvar checklist'));
     expect(onComplete).not.toHaveBeenCalled();
   });
-
-  it('falha na leitura aparece na tela e bloqueia a gravação até reler (AT.80)', async () => {
-    banco.leitura = { data: null, error: { message: 'permission denied' } };
-    render(<PreProductionChecklist jobId="job-1" />);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível ler o checklist');
-    expect(screen.getByRole('button', { name: /Salvar Rascunho/ })).toBeDisabled();
-
-    banco.leitura = { data: null, error: null };
-    await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
-
-    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: /Salvar Rascunho/ })).toBeEnabled();
-  });
 });

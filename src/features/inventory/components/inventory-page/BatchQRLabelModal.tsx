@@ -69,16 +69,22 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
               </div>
             </div>
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
-              <p className="text-xs font-bold text-primary uppercase">Dica Industrial</p>
+              <p className="text-[10px] font-bold text-primary uppercase">Dica Industrial</p>
               <p className="text-[11px] text-muted-foreground">Use papel adesivo 100x100mm para melhor compatibilidade com o tamanho padrão.</p>
             </div>
           </div>
 
           <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden flex-1">
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
-              <span className="text-xs font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'} onClick={() => setExpanded((prev) => !prev)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'}
+                  onClick={() => setExpanded((prev) => !prev)}
+                >
                   {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                 </Button>
               </div>
@@ -90,7 +96,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                     <QRCodeSVG value={JSON.stringify({ id: item.id, type: 'inventory' })} size={size} level="M" />
                     {showText && (
                       <div className="mt-2 text-center">
-                        <p className="text-xs font-black uppercase text-black leading-tight">{item.name}</p>
+                        <p className="text-[10px] font-black uppercase text-black leading-tight">{item.name}</p>
                         <p className="text-[11px] font-mono text-black/60">ID: {item.id.substring(0, 8).toUpperCase()}</p>
                       </div>
                     )}
