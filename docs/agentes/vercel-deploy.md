@@ -66,7 +66,7 @@ Divergências reais entre templates e código, para não te enganarem:
   fallback hardcoded e **não está em nenhum arquivo de env nem em secret**.
 - Declaradas nos templates e **não lidas** em `src/`: `VITE_SUPABASE_PROJECT_ID`, `VITE_APP_DEBUG`,
   `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_ANALYTICS_ID`.
-- `.gitignore:27-30` ignora `.env.production`/`.env.staging` e manda usar `*.example`, que não existem —
+- `.gitignore:27-30` ignora `.env.production`/`.env.staging`; os modelos versionados são `.env.production.example`/`.env.staging.example` —
   os dois arquivos versionados são templates sem valor real.
 
 ## Headers, CSP e SEO
