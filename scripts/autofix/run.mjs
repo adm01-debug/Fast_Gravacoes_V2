@@ -2,10 +2,10 @@
 /**
  * Derivado do motor local e11bc583/f331b977: correções determinísticas, sem IA.
  * Simula por padrão; --apply valida tudo antes de aceitar; --commit exige testes
- * e cria branch nova antes da primeira escrita. Nunca faz push.
+ * e cria branch nova somente depois dos gates. Nunca faz push.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { runUnused } from './unused.mjs';
 
@@ -35,26 +35,6 @@ let erro;
 let criada;
 const originalBranch = git('symbolic-ref', '--quiet', '--short', 'HEAD').stdout.trim();
 const originalHead = checkedGit('rev-parse', 'HEAD').trim();
-
-/**
- * Recusa gravar em caminho cujo componente (ou o próprio alvo) seja symlink: o autofix
- * nunca deve seguir link que aponta para fora da raiz nem sobrescrever destino alheio.
- */
-function rejeitarSymlink(file) {
-  const abs = resolve(ROOT, file);
-  let cursor = ROOT;
-  for (const part of relative(ROOT, abs).split(/[\\/]/).filter(Boolean)) {
-    cursor = resolve(cursor, part);
-    try {
-      if (lstatSync(cursor).isSymbolicLink())
-        throw new Error(`autofix recusa symlink: ${relative(ROOT, cursor)}`);
-    } catch (e) {
-      if (e.code === 'ENOENT') continue;
-      throw e;
-    }
-  }
-  return abs;
-}
 
 function executable(p, a) {
   const r = sh(process.execPath, [bin(p), ...a]);
@@ -118,9 +98,9 @@ function indexLimpo() {
 }
 
 function restaurar() {
-  for (const [file, original] of snapshots) writeFileSync(rejeitarSymlink(file), original);
+  for (const [file, original] of snapshots) writeFileSync(file, original);
   if (criada) {
-    if (snapshots.size) checkedGit('restore', '--staged', '--', ...snapshots.keys());
+    checkedGit('restore', '--staged', '--', ...snapshots.keys());
     if (originalBranch) checkedGit('switch', originalBranch);
     else checkedGit('switch', '--detach', originalHead);
     checkedGit('branch', '-D', criada);
@@ -131,14 +111,8 @@ function restaurar() {
 try {
   if (COMMIT && !APPLY) throw new Error('--commit exige --apply');
   if (only?.some((id) => !['unused', 'eslint'].includes(id))) throw new Error('--only aceita unused ou eslint');
+  if (APPLY && ['main', 'master'].includes(originalBranch)) throw new Error('aplicação exige worktree isolada ou branch própria');
   if (COMMIT) indexLimpo();
-  if (APPLY) {
-    const branch = process.env.AUTOFIX_BRANCH || `autofix/auto-${new Date().toISOString().replace(/[:.]/g, '-')}`;
-    checkedGit('check-ref-format', '--branch', branch);
-    if (git('show-ref', '--verify', '--quiet', `refs/heads/${branch}`).status !== 1) throw new Error('branch de correção já existe; reutilização recusada');
-    checkedGit('switch', '-c', branch);
-    criada = branch;
-  }
   mkdirSync(OUT, { recursive: true });
   const dirty = new Set([
     ...checkedGit('diff', '--name-only', '-z').split('\0'),
@@ -170,7 +144,7 @@ try {
       if (!file || isAbsolute(file) || file.startsWith('..') || dirty.has(file)) throw new Error(`alvo não autorizado: ${change.file}`);
       checkedGit('ls-files', '--error-unmatch', '--', file);
       if (!snapshots.has(file)) snapshots.set(file, readFileSync(file));
-      writeFileSync(rejeitarSymlink(file), change.text);
+      writeFileSync(file, change.text);
     }
     entry.arquivosMantidos = res.changes.length;
   }
@@ -191,10 +165,14 @@ try {
   for (const f of eslint(['.'])) for (const m of f.messages) {
     residuoEslint[m.ruleId || 'parse'] = (residuoEslint[m.ruleId || 'parse'] || 0) + 1;
   }
-  if (APPLY && !snapshots.size) restaurar();
   if (COMMIT && snapshots.size) {
     indexLimpo();
     if (checkedGit('rev-parse', 'HEAD').trim() !== originalHead) throw new Error('HEAD mudou durante a execução');
+    const branch = process.env.AUTOFIX_BRANCH || `autofix/auto-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    checkedGit('check-ref-format', '--branch', branch);
+    if (git('show-ref', '--verify', '--quiet', `refs/heads/${branch}`).status !== 1) throw new Error('branch de correção já existe; reutilização recusada');
+    checkedGit('switch', '-c', branch);
+    criada = branch;
     checkedGit('add', '--', ...snapshots.keys());
     checkedGit('commit', '--only', '-m', 'chore(autofix): aplica correções após validar os gates', '--', ...snapshots.keys());
     for (const entry of resultados) if (entry.arquivosMantidos) entry.commit = true;
