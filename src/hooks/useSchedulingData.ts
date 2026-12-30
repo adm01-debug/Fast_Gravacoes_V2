@@ -3,10 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { DbJob, DbTechnique, DbMachine } from './useJobs';
-import { Database } from '@/integrations/supabase/types';
-import { createAppError } from '@/lib/errorHandling';
-import { jobsService } from '@/services/jobsService';
-import { machinesService } from '@/services/machinesService';
+import { categorizeError, ErrorCodes, createAppError } from '@/lib/errorHandling';
 
 // Stale time for static data (techniques, machines change less frequently)
 const STATIC_DATA_STALE_TIME = 15 * 60 * 1000; // 15 minutes (was 5)
@@ -53,16 +50,23 @@ export function useSchedulingData() {
     ...RETRY_CONFIG,
   });
 
-  // Fetch techniques with longer stale time
+  // Fetch techniques with longer stale time (they change infrequently)
   const techniquesQuery = useQuery({
     queryKey: ['techniques'],
     queryFn: async () => {
       try {
-        const { data, error } = await supabase.from('techniques').select('*').order('name');
-        if (error) throw error;
+        const { data, error } = await supabase
+          .from('techniques')
+          .select('*')
+          .order('name');
+
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.techniques);
+          throw error;
+        }
         return data as DbTechnique[];
       } catch (err) {
-        throw createAppError(err, ERROR_CONTEXT.techniques);
+        throw err;
       }
     },
     staleTime: STATIC_DATA_STALE_TIME,
@@ -74,24 +78,43 @@ export function useSchedulingData() {
     queryKey: ['machines'],
     queryFn: async () => {
       try {
-        return await machinesService.getAll();
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          // .eq('is_active', true) // Removido para permitir ver todas as máquinas e seu status de técnica
+          .order('code');
+
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.machines);
+          throw error;
+        }
+        return data as DbMachine[];
       } catch (err) {
-        throw createAppError(err, ERROR_CONTEXT.machines);
+        throw err;
       }
     },
     staleTime: STATIC_DATA_STALE_TIME,
     ...RETRY_CONFIG,
   });
 
-  // Fetch jobs with shorter stale time
+  // Fetch jobs with shorter stale time (they change frequently)
   const jobsQuery = useQuery({
     queryKey: ['jobs'],
     queryFn: async () => {
       try {
-        const data = await jobsService.getAll({ recentOnly: true });
-        return data as unknown as DbJob[];
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('*')
+          .or(`status.neq.finished,created_at.gt.${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()}`)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.jobs);
+          throw error;
+        }
+        return data as DbJob[];
       } catch (err) {
-        throw createAppError(err, ERROR_CONTEXT.jobs);
+        throw err;
       }
     },
     staleTime: JOBS_STALE_TIME,
@@ -141,7 +164,7 @@ export function useSchedulingData() {
   }, [machinesQuery.data]);
 
   const profilesMap = useMemo(() => {
-    const map = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
+    const map = new Map<string, any>();
     profilesQuery.data?.forEach(p => map.set(p.id, p));
     return map;
   }, [profilesQuery.data]);
