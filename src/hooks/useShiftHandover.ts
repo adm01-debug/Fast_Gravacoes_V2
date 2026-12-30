@@ -1,4 +1,8 @@
-// Main ShiftHandover hook - re-exports from sub-modules for maintainability
+// Main ShiftHandover hook - combines queries and mutations
+// Refactored to re-export from sub-modules for maintainability
+
+import { useShiftHandoverQueries } from './shift-handover/useShiftHandoverQueries';
+import { useShiftHandoverMutations as useShiftHandoverMutationsImpl } from './shift-handover/useShiftHandoverMutations';
 
 // Re-export types
 export type {
