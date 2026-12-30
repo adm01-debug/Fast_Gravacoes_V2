@@ -94,7 +94,7 @@ export function SpacingSection() {
               <CardContent className="space-y-8">
                 {/* 12 Column Grid */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Grid 12 Colunas</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Grid 12 Colunas</h3>
                   <div className="grid grid-cols-12 gap-2">
                     {Array.from({ length: 12 }).map((_, i) => (
                       <div key={i} className="h-10 rounded bg-primary/20 border border-primary/30 flex items-center justify-center text-xs font-mono">
@@ -107,7 +107,7 @@ export function SpacingSection() {
 
                 {/* Responsive Grid */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Grid Responsivo</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Grid Responsivo</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {[1, 2, 3, 4].map((n) => (
                       <div key={n} className="h-20 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center font-medium">
@@ -120,7 +120,7 @@ export function SpacingSection() {
 
                 {/* Column Span */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Column Span</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Column Span</h3>
                   <div className="grid grid-cols-6 gap-2">
                     <div className="col-span-6 h-12 rounded-lg bg-accent/20 border border-accent/30 flex items-center justify-center text-sm">
                       col-span-6 (100%)
@@ -151,7 +151,7 @@ export function SpacingSection() {
               <CardContent className="space-y-6">
                 {/* Justify Content */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Justify Content</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Justify Content</h3>
                   {[
                     { name: 'justify-start', label: 'Start' },
                     { name: 'justify-center', label: 'Center' },
@@ -175,7 +175,7 @@ export function SpacingSection() {
 
                 {/* Align Items */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Align Items</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Align Items</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {[
                       { name: 'items-start', label: 'Start' },
@@ -196,7 +196,7 @@ export function SpacingSection() {
 
                 {/* Flex Direction */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Flex Direction</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Flex Direction</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
                       <code className="text-primary text-xs">flex-row (padrão)</code>
@@ -228,6 +228,7 @@ export function SpacingSection() {
               <CardContent>
                 <div className="overflow-x-auto">
                   <table className="w-full">
+                    <caption className="sr-only">Classes de espacamento por prefixo</caption>
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Prefixo</th>
