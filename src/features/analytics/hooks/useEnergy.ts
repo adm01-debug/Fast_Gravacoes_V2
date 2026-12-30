@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
-import { showErrorToast } from '@/lib/errorHandling';
+import { toast } from 'sonner';
 
 export interface EnergyConsumption {
   id: string;
@@ -248,7 +248,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao registrar consumo');
+      toast.error('Erro ao registrar consumo: ' + error.message);
     },
   });
 
@@ -265,7 +265,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       queryClient.invalidateQueries({ queryKey: ['energy-alerts'] });
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao resolver alerta de energia');
+      toast.error('Erro ao resolver alerta de energia: ' + error.message);
     },
   });
 
@@ -281,7 +281,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao criar meta de energia');
+      toast.error('Erro ao criar meta de energia: ' + error.message);
     },
   });
 

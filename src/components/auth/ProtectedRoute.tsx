@@ -1,60 +1,8 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { logger } from '@/lib/logger';
 import { Loader2 } from 'lucide-react';
-
-const ROLE_LABEL: Record<AppRole, string> = {
-  admin: 'Administrador',
-  manager: 'Gestor',
-  coordinator: 'Coordenador',
-  operator: 'Operador',
-};
-
-function AccessDeniedRedirect({
-  role,
-  allowedRoles,
-  path,
-  to,
-}: {
-  role: AppRole;
-  allowedRoles: AppRole[];
-  path: string;
-  to: string;
-}) {
-  const notified = useRef(false);
-  useEffect(() => {
-    if (notified.current) return;
-    notified.current = true;
-    const needed = allowedRoles.map((r) => ROLE_LABEL[r] ?? r).join(', ');
-    toast.error('Acesso restrito', {
-      description: `Esta área requer perfil: ${needed}. Seu perfil atual (${ROLE_LABEL[role] ?? role}) não tem permissão. Fale com um administrador para solicitar acesso.`,
-      duration: 8000,
-    });
-    logger.warn('Access denied: role not allowed', { role, allowedRoles, path }, 'ProtectedRoute');
-  }, [role, allowedRoles, path]);
-  return <Navigate to={to} replace />;
-}
-
-function MfaEnrollmentRedirect({ role, path }: { role: AppRole; path: string }) {
-  const notified = useRef(false);
-  useEffect(() => {
-    if (notified.current) return;
-    notified.current = true;
-    toast.warning('Configuração de MFA obrigatória', {
-      description:
-        `Por segurança, o perfil ${ROLE_LABEL[role] ?? role} exige verificação em duas etapas. ` +
-        'Configure o MFA agora em Configurações → Segurança para continuar usando o sistema.',
-      duration: 10000,
-    });
-    logger.warn('Elevated role without verified MFA factor — redirecting to enrollment', {
-      role,
-      path,
-    }, 'ProtectedRoute');
-  }, [role, path]);
-  return <Navigate to="/mfa-enrollment" state={{ from: path, mfaEnrollmentRequired: true }} replace />;
-}
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -63,7 +11,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { user, role, isLoading } = useAuth();
-  const { checked: aalChecked, needsMfaChallenge, hasNoVerifiedFactor } = useAuthenticatorAssuranceLevel();
+  const { checked: aalChecked, needsMfaChallenge } = useAuthenticatorAssuranceLevel();
   const location = useLocation();
 
   // Log rendering path in development
@@ -105,23 +53,6 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // Etapa 7 do plano-mestre: papéis elevados (admin/manager/coordinator)
-  // precisam de um fator MFA VERIFICADO — não apenas do desafio de login.
-  // Sem fator não há desafio possível: encaminhar ao enrollment guiado.
-  // Aplica-se ANTES do bypass de admin: o bypass cobre autorização de rotas,
-  // não requisitos de autenticação forte.
-  const isElevatedRole = role === 'admin' || role === 'manager' || role === 'coordinator';
-  // Excluir a rota dedicada evita loop sem liberar toda a superfície de
-  // configurações administrativas antes do enrollment.
-  if (
-    isElevatedRole &&
-    aalChecked &&
-    hasNoVerifiedFactor &&
-    location.pathname !== '/mfa-enrollment'
-  ) {
-    return <MfaEnrollmentRedirect role={role} path={location.pathname} />;
-  }
-
   // Role-based access control
   // If role is strictly admin, bypass all other checks
   if (role === 'admin') {
@@ -139,15 +70,17 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {
-    const to = role === 'operator' ? '/operator' : '/';
-    return (
-      <AccessDeniedRedirect
-        role={role}
-        allowedRoles={allowedRoles}
-        path={location.pathname}
-        to={to}
-      />
-    );
+    logger.warn('Access denied: role not allowed', { 
+      role, 
+      allowedRoles, 
+      path: location.pathname 
+    }, 'ProtectedRoute');
+
+    // Redirect to appropriate page based on role
+    if (role === 'operator') {
+      return <Navigate to="/operator" replace />;
+    }
+    return <Navigate to="/" replace />;
   }
 
 

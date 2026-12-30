@@ -1,7 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useJobs, useTechniques, DbJob } from '../index';
+import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '../index';
 import { useMachines } from '@/features/production';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
@@ -15,8 +15,6 @@ const SEQUENCING_ERROR_CONTEXT = {
 export interface SequencingSuggestion {
   id: string;
   machineId: string;
-  /** Dia (YYYY-MM-DD) do grupo — a mesma máquina pode gerar uma sugestão por data. */
-  date?: string;
   machineName: string;
   machineCode: string;
   techniqueId: string;
@@ -102,7 +100,7 @@ export function useSmartSequencingWithActions() {
       const { error } = await supabase
         .from('jobs')
         .upsert(
-          timeSlots.map(slot => ({ id: slot.jobId, start_time: slot.startTime, end_time: slot.endTime })) as never,
+          timeSlots.map(slot => ({ id: slot.jobId, start_time: slot.startTime, end_time: slot.endTime })),
           { onConflict: 'id' }
         );
 
@@ -143,7 +141,7 @@ export function useSmartSequencingWithActions() {
             const { error } = await supabase
               .from('jobs')
               .upsert(
-                timeSlots.map(slot => ({ id: slot.jobId, start_time: slot.startTime, end_time: slot.endTime })) as never,
+                timeSlots.map(slot => ({ id: slot.jobId, start_time: slot.startTime, end_time: slot.endTime })),
                 { onConflict: 'id' }
               );
 
@@ -216,17 +214,13 @@ export function useSmartSequencingWithActions() {
 
       if (jobDate < today || jobDate > tomorrow) return;
 
-      // Partição por máquina+dia: slots reiniciam às 07:00 por data —
-      // jobs de amanhã não podem continuar a fila de horários de hoje.
-      const groupKey = `${job.machine_id}|${jobDate.toISOString().slice(0, 10)}`;
-      const existing = jobsByMachine.get(groupKey) || [];
+      const existing = jobsByMachine.get(job.machine_id) || [];
       existing.push(job);
-      jobsByMachine.set(groupKey, existing);
+      jobsByMachine.set(job.machine_id, existing);
     });
 
-    jobsByMachine.forEach((machineJobs, groupKey) => {
+    jobsByMachine.forEach((machineJobs, machineId) => {
       if (machineJobs.length < 2) return;
-      const [machineId, groupDate] = groupKey.split('|');
 
       const machine = machines.find(m => m.id === machineId);
       if (!machine) return;
@@ -285,7 +279,6 @@ export function useSmartSequencingWithActions() {
         result.push({
           id: `seq-${++suggestionId}`,
           machineId,
-          date: groupDate,
           machineName: machine.name,
           machineCode: machine.code,
           techniqueId: machine.technique_id,
