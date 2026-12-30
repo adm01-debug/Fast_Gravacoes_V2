@@ -12,7 +12,7 @@ import {
   Legend,
   ResponsiveContainer,
   ReferenceLine
-} from 'recharts';
+} from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -70,7 +70,7 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1",
-                oeeDiff > 0 ? "text-emerald-500 border-emerald-500/30 bg-emerald-500/10" :
+                oeeDiff > 0 ? "text-success border-success/30 bg-success/10" :
                 oeeDiff < 0 ? "text-red-500 border-red-500/30 bg-red-500/10" :
                 "text-muted-foreground border-border bg-muted/20"
               )}>
@@ -84,14 +84,14 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
 
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1 text-[10px]",
-                availabilityDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
+                availabilityDiff >= 0 ? "text-success/80" : "text-red-500/80"
               )}>
                 Disponibilidade: {availabilityDiff > 0 ? '+' : ''}{availabilityDiff.toFixed(1)}%
               </Badge>
 
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1 text-[10px]",
-                performanceDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
+                performanceDiff >= 0 ? "text-success/80" : "text-red-500/80"
               )}>
                 Desempenho: {performanceDiff > 0 ? '+' : ''}{performanceDiff.toFixed(1)}%
               </Badge>
@@ -196,6 +196,35 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
             </LineChart>
           </ResponsiveContainer>
         </div>
+        <details className="mt-2 rounded-lg border bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela ({chartData.length} dias)
+          </summary>
+          <div className="max-h-64 overflow-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase">
+                  <th scope="col" className="py-1">Dia</th>
+                  <th scope="col" className="py-1 text-right">OEE</th>
+                  <th scope="col" className="py-1 text-right">Disp.</th>
+                  <th scope="col" className="py-1 text-right">Perf.</th>
+                  <th scope="col" className="py-1 text-right">Qual.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chartData.map(d => (
+                  <tr key={`tab-${d.date}`} className="border-t">
+                    <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+                    <td className="py-1 text-right font-black">{d.oee.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.availability.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.performance.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.quality.toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );
