@@ -9,7 +9,7 @@ import {
   Cell,
   PieChart,
   Pie
-} from '@/lib/recharts';
+} from 'recharts';
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +21,6 @@ interface OEELossesChartProps {
   performanceLosses: number;
   qualityLosses: number;
   overallOEE: number;
-  /** A.9.11: sem os filtros da tela o grafico somava perdas de todo o historico. */
-  filters?: { shift?: string; startDate?: string; endDate?: string; machineId?: string; techniqueId?: string };
 }
 
 import { memo } from 'react';
@@ -31,24 +29,18 @@ export const OEELossesChart = memo(function OEELossesChart({
   availabilityLosses,
   performanceLosses,
   qualityLosses,
-  overallOEE,
-  filters,
+  overallOEE
 }: OEELossesChartProps) {
   const [showDrilldown, setShowDrilldown] = useState(true);
-  const { losses, isLoading } = useProductionLosses(undefined, filters);
+  const { losses, isLoading } = useProductionLosses();
 
   const lossCategories = useMemo(() => {
     if (!losses) return [];
-    
-    interface GroupedLoss {
-      [key: string]: number;
-    }
-
-    const grouped = losses.reduce((acc: GroupedLoss, loss) => {
+    const grouped = losses.reduce((acc: any, loss: any) => {
       const category = loss.notes?.includes('Qualidade') ? 'Qualidade' : 
                        loss.notes?.includes('Performance') ? 'Performance' : 
                        'Disponibilidade';
-      acc[category] = (acc[category] || 0) + (loss.quantity || 0);
+      acc[category] = (acc[category] || 0) + loss.quantity;
       return acc;
     }, {});
 
@@ -199,9 +191,9 @@ export const OEELossesChart = memo(function OEELossesChart({
                           paddingAngle={5}
                           dataKey="value"
                         >
-                        {lossCategories.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.fill} />
-                        ))}
+                          {lossCategories.map((entry: any, index: number) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill} />
+                          ))}
                         </Pie>
                         <Tooltip 
                           contentStyle={{ 
@@ -216,7 +208,7 @@ export const OEELossesChart = memo(function OEELossesChart({
                   <div className="space-y-3">
                     <h4 className="text-xs font-bold uppercase text-muted-foreground tracking-wider">Top Causas Identificadas</h4>
                     <div className="space-y-2">
-                      {lossCategories.map((cat) => (
+                      {lossCategories.map((cat: any) => (
                         <div key={cat.name} className="flex items-center justify-between p-2 rounded bg-muted/30 border border-border/50">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.fill }} />
