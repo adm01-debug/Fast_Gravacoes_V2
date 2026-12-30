@@ -5,20 +5,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Textarea } from '@/components/ui/textarea';
-import { ClipboardList, Plus, Trash2, Save, FileText, Camera, PenTool, CheckCircle, Download, FileSpreadsheet, File, Archive, Eye, Activity, AlertTriangle, Clock, User, Calendar, CheckCircle2, Wrench, Package, Zap, MoveHorizontal, Thermometer, Info, CheckSquare } from 'lucide-react';
-import { MaintenanceRecord } from '@/features/maintenance/hooks/types';
+import { CheckCircle, Download, FileSpreadsheet, Archive, Clock, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { resolveStoredFileUrl } from '@/lib/storage';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { AdjustmentParameters } from './ExecutionAdjustmentParameters';
-import { ExecutionSupplies } from './ExecutionSupplies';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
 
 interface ExecutionDetailsModalProps {
@@ -26,15 +22,9 @@ interface ExecutionDetailsModalProps {
   onClose: () => void;
   recordId: string | null;
 }
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
-// The execution record aggregates deeply-nested joins from many tables
-// (checklist items, parts, alerts, technical sheets, quality responses).
-// A precise schema would need ~40 interlocking types; here we intentionally
-// use a permissive alias so consumers can access dynamic keys safely.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type ExecutionRecord = Record<string, any>;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type ExecutionRow = Record<string, any>;
+export type { ExecutionRecord, ExecutionRow };
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
   const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
@@ -112,17 +102,11 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       return;
     }
 
-    try {
-      await requestCorrection.mutateAsync({
-        record_id: recordId,
-        notes
-      });
-      loadDetails();
-    } catch (error) {
-      // Erro já exibido pela mutation; propaga para o formulário não fechar
-      // e perder o texto digitado.
-      throw error;
-    }
+    await requestCorrection.mutateAsync({
+      record_id: recordId,
+      notes
+    });
+    loadDetails();
   };
 
   const handleExportZIP = async () => {
@@ -138,7 +122,9 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
-          const response = await fetch(resp.photo_url);
+          const resolved = await resolveStoredFileUrl(resp.photo_url);
+          if (!resolved) throw new Error('referência de arquivo não resolvível');
+          const response = await fetch(resolved);
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
         } catch (e) {
@@ -225,7 +211,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
         r.item?.description || 'Item',
         r.is_checked ? 'Sim' : 'Não',
         r.notes || '',
-        r.photo_url || ''
+        r.photo_url ? '(ver anexo)' : ''
       ]),
       ['', ''],
       ['PEÇAS', 'Código', 'Quantidade', 'Custo'],
@@ -322,6 +308,3 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
   );
 }
 
-const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
-  <label className={`block font-medium ${className}`}>{children}</label>
-);
