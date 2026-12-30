@@ -1,9 +1,9 @@
-import { memo, useState, useCallback, useEffect } from 'react';
+import { memo, useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Home, Calendar, CalendarDays, LayoutGrid, List, Zap, BarChart3, 
   AlertTriangle, BookOpen, UserCircle, QrCode, Bot, Printer, Users, 
-  Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical
+  Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical, Volume2, VolumeX
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
@@ -59,6 +59,7 @@ interface SortableFavoriteProps {
   showBadge: boolean;
   alertCount: number;
   index: number;
+  isTriggered: boolean;
 }
 
 const SortableFavorite = memo(function SortableFavorite({ 
@@ -66,7 +67,8 @@ const SortableFavorite = memo(function SortableFavorite({
   isActive, 
   showBadge, 
   alertCount,
-  index
+  index,
+  isTriggered
 }: SortableFavoriteProps) {
   const {
     attributes,
@@ -92,10 +94,17 @@ const SortableFavorite = memo(function SortableFavorite({
         animationDelay: `${index * 50}ms`,
       }}
       className={cn(
-        'flex items-center animate-scale-in',
+        'flex items-center animate-scale-in relative',
         isDragging && 'z-50 opacity-30 scale-95'
       )}
     >
+      {/* Pulse ring animation when triggered */}
+      {isTriggered && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="absolute h-10 w-10 rounded-lg bg-primary/30 animate-ping" />
+          <div className="absolute h-8 w-8 rounded-md ring-2 ring-primary ring-offset-2 ring-offset-background animate-pulse" />
+        </div>
+      )}
       <Tooltip>
         <TooltipTrigger asChild>
           <Link to={fav.href}>
@@ -154,6 +163,11 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const [triggeredFavId, setTriggeredFavId] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    const stored = localStorage.getItem('quick_favorites_sound_enabled');
+    return stored !== null ? stored === 'true' : true;
+  });
   const { 
     favorites, 
     availableShortcuts, 
@@ -167,6 +181,39 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
     isLoading
   } = useQuickFavorites();
   const alertCount = useAlertCount();
+
+  // Audio context ref for shortcut sounds
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  // Play subtle click sound for keyboard shortcut
+  const playShortcutSound = useCallback(() => {
+    if (!soundEnabled) return;
+    
+    try {
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      const ctx = audioContextRef.current;
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      
+      // Soft, pleasant click sound
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, ctx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 0.05);
+      
+      gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+      
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.08);
+    } catch (error) {
+      // Silently fail if audio is not available
+    }
+  }, [soundEnabled]);
 
   // Keyboard shortcuts: Alt+1 to Alt+6 navigate to favorites
   useEffect(() => {
@@ -185,14 +232,29 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         const favIndex = keyNum - 1;
         if (favorites[favIndex]) {
           e.preventDefault();
-          navigate(favorites[favIndex].href);
+          // Play sound feedback
+          playShortcutSound();
+          // Trigger visual feedback
+          setTriggeredFavId(favorites[favIndex].id);
+          // Navigate after brief delay for visual effect
+          setTimeout(() => {
+            navigate(favorites[favIndex].href);
+          }, 150);
         }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [favorites, navigate]);
+  }, [favorites, navigate, playShortcutSound]);
+
+  // Clear triggered state after animation
+  useEffect(() => {
+    if (triggeredFavId) {
+      const timer = setTimeout(() => setTriggeredFavId(null), 500);
+      return () => clearTimeout(timer);
+    }
+  }, [triggeredFavId]);
 
   // Hooks must be called before any conditional returns
   const sensors = useSensors(
@@ -276,6 +338,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
               showBadge={fav.id === 'alerts' && alertCount > 0}
               alertCount={alertCount}
               index={index}
+              isTriggered={triggeredFavId === fav.id}
             />
           ))}
         </SortableContext>
@@ -354,6 +417,36 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
                 })}
               </div>
             )}
+            
+            <div className="border-t border-border pt-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="text-xs text-muted-foreground">
+                  Som do atalho
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs gap-1.5"
+                  onClick={() => {
+                    const newValue = !soundEnabled;
+                    setSoundEnabled(newValue);
+                    localStorage.setItem('quick_favorites_sound_enabled', String(newValue));
+                  }}
+                >
+                  {soundEnabled ? (
+                    <>
+                      <Volume2 className="h-3 w-3 text-primary" />
+                      <span>Ativado</span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="h-3 w-3 text-muted-foreground" />
+                      <span>Desativado</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
             
             <div className="border-t border-border pt-3">
               <div className="text-xs text-muted-foreground mb-2">
