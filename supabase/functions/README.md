@@ -56,7 +56,7 @@ Classificação:
 | pdf-generator | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
-| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
+| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })` (o trigger `notify_loss_risk()` manda o `CRON_SECRET`) |
 | send-push-notification | user + hmac | `auth.getUser(providedKey)`; valida assinatura de push provider |
 | send-tpm-email | cron | `requireCronSecret({ failClosed: true })` |
 | technical-assistant | user | `auth.getUser()` |
