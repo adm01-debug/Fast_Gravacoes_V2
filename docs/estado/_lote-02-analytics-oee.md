@@ -1,5 +1,9 @@
 # Lote 02 — Analytics, OEE e ML
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria estática do repositório em 2026-08-16. **Sem acesso a runtime/banco/produção.**
 > Nenhuma afirmação abaixo indica "está em uso real" — toda a camada de execução é **NAO_VERIFICADO**.
 > Os `.md` do repo (`ANALISE_TECNICA_SISTEMA.md`, `AUDITORIA_*.md`) foram tratados como hipótese, não como fonte.
