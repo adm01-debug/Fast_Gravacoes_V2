@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings, Handshake
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -31,12 +31,22 @@ export const navGroups: NavGroup[] = [
     icon: Calendar,
     label: 'Planejamento',
     items: [
+<<<<<<< HEAD
       { icon: Calendar, label: ROUTE_LABELS['/calendar/daily'], href: '/calendar/daily', allowedRoles: STAFF_ONLY },
       { icon: CalendarDays, label: ROUTE_LABELS['/calendar/weekly'], href: '/calendar/weekly', allowedRoles: STAFF_ONLY },
       { icon: CalendarRange, label: ROUTE_LABELS['/calendar/monthly'], href: '/calendar/monthly', allowedRoles: STAFF_ONLY },
       { icon: LayoutGrid, label: ROUTE_LABELS['/kanban'], href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: ROUTE_LABELS['/pending'], href: '/pending', allowedRoles: COORD_ONLY },
       { icon: Plus, label: ROUTE_LABELS[ROUTE_PATHS.newJob], href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
+=======
+      { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily', allowedRoles: STAFF_ONLY },
+      { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly', allowedRoles: STAFF_ONLY },
+      { icon: CalendarRange, label: 'Calendário Mensal', href: '/calendar/monthly', allowedRoles: STAFF_ONLY },
+      { icon: LayoutGrid, label: 'Kanban', href: '/kanban', allowedRoles: ALL_ROLES },
+      { icon: List, label: 'Pendências', href: '/pending', allowedRoles: COORD_ONLY },
+      { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
+      { icon: Handshake, label: ROUTE_LABELS['/crm'], href: '/crm', allowedRoles: STAFF_ONLY },
+>>>>>>> 1a39751dcd (feat(crm): resgata o CRM nativo da PR #1002 (substituto do Bitrix24))
     ]
   },
   {
