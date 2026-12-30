@@ -13,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { toast } from 'sonner';
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/features/auth";
 import { favoritePath, readFavorites, writeFavorites } from "./favoritesStorage";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
@@ -27,6 +27,7 @@ interface FavoriteItem {
 
 export function useFavorites() {
   const [favorites, setFavorites] = React.useState<FavoriteItem[]>([]);
+  const { toast } = useToast();
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -42,7 +43,10 @@ export function useFavorites() {
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
     const exists = favorites.some((f) => f.path === item.path);
     if (exists) {
-      toast("Já nos favoritos", { description: `${item.name} já está na sua lista de favoritos.` });
+      toast({
+        title: "Já nos favoritos",
+        description: `${item.name} já está na sua lista de favoritos.`,
+      });
       return;
     }
 
@@ -52,14 +56,20 @@ export function useFavorites() {
     };
 
     saveFavorites([...favorites, newItem]);
-    toast("Adicionado aos favoritos", { description: `${item.name} foi adicionado à sua lista.` });
+    toast({
+      title: "Adicionado aos favoritos",
+      description: `${item.name} foi adicionado à sua lista.`,
+    });
   };
 
   const removeFavorite = (id: string) => {
     const item = favorites.find((f) => f.id === id);
     saveFavorites(favorites.filter((f) => f.id !== id));
     if (item) {
-      toast("Removido dos favoritos", { description: `${item.name} foi removido da sua lista.` });
+      toast({
+        title: "Removido dos favoritos",
+        description: `${item.name} foi removido da sua lista.`,
+      });
     }
   };
 
@@ -184,8 +194,7 @@ export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownPr
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remover ${item.name} dos favoritos`}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    aria-label={`Remover ${item.name} dos favoritos`} className="opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removeFavorite(item.id)}
                   >
                     <StarOff className="h-3 w-3" />
