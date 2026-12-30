@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface ProductionLot {
   id: string;
@@ -214,12 +215,14 @@ export function useTraceabilityMutations() {
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao criar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao criar lote');
     }
   });
 
   const updateLot = useMutation({
-    mutationFn: async ({ id, ...data }: Partial<ProductionLot> & { id: string }) => {
+    mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
+      // `job` is a joined relation, not a column on `production_lots`.
+      void job;
       const { error } = await supabase
         .from('production_lots')
         .update(data)
@@ -231,7 +234,7 @@ export function useTraceabilityMutations() {
       toast.success('Lote atualizado');
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao atualizar lote');
     }
   });
 
@@ -258,7 +261,7 @@ export function useTraceabilityMutations() {
       toast.success('Componente adicionado');
     },
     onError: (error) => {
-      toast.error('Erro ao adicionar componente: ' + error.message);
+      showErrorToast(error, 'Erro ao adicionar componente');
     }
   });
 
@@ -283,7 +286,7 @@ export function useTraceabilityMutations() {
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar movimentação: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar movimentação');
     }
   });
 
@@ -308,7 +311,7 @@ export function useTraceabilityMutations() {
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar inspeção: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar inspeção');
     }
   });
 
@@ -322,18 +325,25 @@ export function useTraceabilityMutations() {
 }
 
 export function useSearchLots(searchTerm: string) {
+  const term = searchTerm.trim();
+  // Quote values with PostgREST structural chars (, ( ) ") to prevent filter injection
+  // while preserving legitimate characters (e.g. lot numbers like "LT-001/A").
+  const ilikePat = `%${term}%`;
+  const needsQuote = /[,"().:]/.test(term);
+  const quotedTerm = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
+
   return useQuery({
-    queryKey: ['search-lots', searchTerm],
+    queryKey: ['search-lots', term],
     queryFn: async () => {
-      if (!searchTerm || searchTerm.length < 2) return [];
+      if (!term || term.length < 2) return [];
       const { data, error } = await supabase
         .from('production_lots')
         .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
+        .or(`lot_number.ilike.${quotedTerm},product_name.ilike.${quotedTerm}`)
         .limit(10);
       if (error) throw error;
       return data;
     },
-    enabled: searchTerm.length >= 2
+    enabled: term.length >= 2
   });
 }
