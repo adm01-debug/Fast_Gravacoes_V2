@@ -104,7 +104,7 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE 10/10</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
