@@ -1,4 +1,4 @@
-﻿-- Etapa 012: SECURITY DEFINER sem search_path fixo em QUALQUER schema.
+-- Etapa 012: SECURITY DEFINER sem search_path fixo em QUALQUER schema.
 --
 -- A migration 20260718200000 varreu só n.spname = 'public'. Escaparam:
 --   app_private.runtime_config_get   (nunca coberto — schema fora do filtro)
