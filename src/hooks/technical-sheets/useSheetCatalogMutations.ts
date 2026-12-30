@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { createAppError, showErrorToast, showSuccessToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 /**
  * Catalogo de apoio da ficha tecnica (etapa: cadastro de material e categoria).
@@ -94,7 +95,8 @@ const deleteRow = (table: CatalogTable, id: string): PromiseLike<WriteResult> =>
  */
 export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
   const { table } = CATALOG[kind];
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: [kind],
     queryFn: async () => {
       const { data, error } =
@@ -108,6 +110,17 @@ export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
+
+  // As duas tabelas sao publicadas em `supabase_realtime` pela migration
+  // 20261208050000_a298. Sem esta assinatura o evento chegava ao banco e morria
+  // aqui: quem cadastrava material em outra aba so aparecia no select do editor
+  // depois de recarregar a pagina.
+  useRealtimeChannel(`sheet-catalog-${kind}`, [{ table }], () => {
+    queryClient.invalidateQueries({ queryKey: [kind] });
+    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+  });
+
+  return query;
 };
 
 export const useSheetCatalogMutations = (kind: SheetCatalogKind) => {

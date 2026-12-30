@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { useForm } from 'react-hook-form';
 import { Monitor } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +20,6 @@ interface Props {
 const DEFAULT_TYPES = ['caixa', 'saco', 'envelope', 'pallet'];
 
 export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting, onScaleWeight }: Props) {
-  const campoUid = useId();
   const { playSound } = useSoundFeedback();
   const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
@@ -49,12 +47,12 @@ export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de embalagem</Label>
+          <Label>Tipo de embalagem</Label>
           <Select
             value={form.watch('package_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
             onValueChange={(v) => form.setValue('package_type', v)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {defaultPackageTypes.map(t => (
                 <SelectItem key={t} value={t}>{t}</SelectItem>

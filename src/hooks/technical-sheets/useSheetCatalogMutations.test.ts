@@ -7,8 +7,20 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+// O catalogo assina `supabase_realtime` (useRealtimeChannel): o canal entra no
+// mock sem rede para o hook poder montar e desmontar a assinatura no teste.
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn() },
+  supabase: {
+    from: vi.fn(),
+    channel: vi.fn(() => {
+      const ch: Record<string, unknown> = {};
+      ch.on = vi.fn(() => ch);
+      ch.subscribe = vi.fn(() => ch);
+      ch.unsubscribe = vi.fn(() => ch);
+      return ch;
+    }),
+    removeChannel: vi.fn(),
+  },
 }));
 
 import { useSheetCatalog, useSheetCatalogMutations } from './useSheetCatalogMutations';

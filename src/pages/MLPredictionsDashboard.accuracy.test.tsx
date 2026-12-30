@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
@@ -112,11 +112,11 @@ const renderPage = () => {
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   });
   return render(
-    <MemoryRouter>
+    <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <MLPredictionsDashboard />
       </QueryClientProvider>
-    </MemoryRouter>,
+    </HelmetProvider>,
   );
 };
 
