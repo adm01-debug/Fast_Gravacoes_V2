@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import type { PackagingSettings } from './usePackagingSettings';
 
 export interface PackagingSlaOverride {
   id: string;
@@ -100,42 +99,8 @@ export function usePackagingSlaOverrideMutations() {
   return { save, remove };
 }
 
-/**
- * Resolves the most-specific active SLA settings for a given job context.
- * Priority: client + technique > client > technique > global.
- */
-export function resolveEffectiveSlaSettings(
-  ctx: { technique_id: string | null | undefined; client: string | null | undefined },
-  globalSettings: PackagingSettings,
-  overrides: PackagingSlaOverride[] | undefined | null,
-): { settings: PackagingSettings; matched: PackagingSlaOverride | null; scope: 'client+technique' | 'client' | 'technique' | 'global' } {
-  if (!overrides || overrides.length === 0) {
-    return { settings: globalSettings, matched: null, scope: 'global' };
-  }
-  const clientLc = ctx.client?.trim().toLowerCase() ?? null;
-  const techId = ctx.technique_id ?? null;
-  const active = overrides.filter((o) => o.is_active);
-
-  const byClientAndTech = active.find(
-    (o) => o.technique_id === techId && o.client && o.client.toLowerCase() === clientLc,
-  );
-  const byClient = !byClientAndTech
-    ? active.find((o) => o.technique_id === null && o.client && o.client.toLowerCase() === clientLc)
-    : null;
-  const byTech = !byClientAndTech && !byClient
-    ? active.find((o) => o.client === null && o.technique_id === techId)
-    : null;
-
-  const matched = byClientAndTech ?? byClient ?? byTech ?? null;
-  if (!matched) return { settings: globalSettings, matched: null, scope: 'global' };
-
-  const settings: PackagingSettings = {
-    ...globalSettings,
-    sla_triage_hours: matched.sla_triage_hours,
-    sla_packaging_hours: matched.sla_packaging_hours,
-    sla_total_hours: matched.sla_total_hours,
-    warning_threshold_pct: matched.warning_threshold_pct,
-  };
-  const scope = byClientAndTech ? 'client+technique' : byClient ? 'client' : 'technique';
-  return { settings, matched, scope };
-}
+// N22: a implementacao passou para resolveEffectiveSlaSettings.ts, para que
+// computeSla (usePackagingSettings) pudesse reusar sem import circular.
+// Reexportado aqui para nao quebrar quem ja importava deste modulo.
+export { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
+export type { ResolvedSla, SlaScope } from './resolveEffectiveSlaSettings';
