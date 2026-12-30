@@ -250,12 +250,14 @@ COMMENT ON FUNCTION public.dispatch_pending_push() IS
 -- a primeira execucao bem-sucedida tentaria entregar tudo de uma vez.
 -- Nada e apagado; o texto do aviso continua na Central de Notificacoes.
 UPDATE public.push_notifications
-   SET status = 'expired'
+   SET status = 'expired',
+       sent_at = coalesce(sent_at, now())
  WHERE status = 'pending'
    AND created_at < now() - interval '2 hours';
 
 UPDATE public.push_notifications
-   SET status = 'expired'
+   SET status = 'expired',
+       sent_at = coalesce(sent_at, now())
  WHERE status = 'sending'
    AND coalesce(sent_at, created_at) < now() - interval '2 hours';
 
