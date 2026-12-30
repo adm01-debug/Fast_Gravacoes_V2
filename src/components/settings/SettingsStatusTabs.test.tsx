@@ -5,12 +5,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 // "Configurar", "Ativa e segura") que nunca refletia o servidor.
 
 const health: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
-const bitrix: { data?: unknown } = {};
 const backup: { data?: unknown; isLoading?: boolean } = {};
 
 vi.mock('./useSystemStatus', () => ({
   useSystemHealth: () => ({ data: undefined, isLoading: false, isError: false, ...health }),
-  useBitrixStatus: () => ({ data: undefined, ...bitrix }),
   useLastBackup: () => ({ data: null, isLoading: false, ...backup }),
 }));
 // Radix/Slider exige ResizeObserver, que o jsdom nao tem.
@@ -33,6 +31,14 @@ vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
 
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+// A.18.111: a aba Geral mostra o interruptor de vibração.
+vi.mock('@/contexts/UserPreferencesContext', () => ({
+  useUserPreferences: () => ({
+    preferences: { hapticEnabled: true },
+    updatePreference: vi.fn(),
+    resetPreferences: vi.fn(),
+  }),
+}));
 
 import { SettingsGeneralTab } from './SettingsGeneralTab';
 import { SettingsBackupTab } from './SettingsBackupTab';
@@ -81,14 +87,11 @@ describe('SettingsBackupTab — status real', () => {
     health.isError = false;
     backup.data = null;
     backup.isLoading = false;
-    bitrix.data = { state: 'unknown', detail: 'Não verificável neste perfil (token protegido)' };
   });
 
-  it('nao mostra Bitrix como "Configurar" sem checar', () => {
+  it('nao mostra status fixo de integracao sem checar', () => {
     render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
-    expect(screen.getAllByText('Não verificável').length).toBeGreaterThan(0);
-    expect(screen.getByText('Não verificável neste perfil (token protegido)')).toBeInTheDocument();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {

@@ -18,7 +18,7 @@ export interface OperatorWithProfile {
   is_active: boolean;
 }
 
-export function useOperators() {
+export function useOperators(options?: { enabled?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -63,7 +63,7 @@ export function useOperators() {
         };
       }) as OperatorWithProfile[];
     },
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && (options?.enabled ?? true),
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
