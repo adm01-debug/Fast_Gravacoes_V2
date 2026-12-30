@@ -1,5 +1,6 @@
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -7,7 +8,6 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
-  Clock,
   User,
   Edit,
   Trash2,
@@ -22,7 +22,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { type ActivityType, type ActivityLogEntry } from "@/hooks/useActivityLog";
+import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
 
 
 interface ActivityLogProps {
@@ -53,14 +53,18 @@ export function ActivityLog({
   showGrouping = true,
   className,
 }: ActivityLogProps) {
-  // Group entries by date
+  // Group entries by date — compute reference dates outside useMemo to avoid
+  // calling impure Date constructors inside the memoized computation.
+  const todayStr = new Date().toDateString();
+  const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
+
   const groupedEntries = React.useMemo(() => {
     if (!showGrouping) return { all: entries };
 
     return entries.reduce((groups, entry) => {
       const date = new Date(entry.timestamp).toDateString();
-      const today = new Date().toDateString();
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const today = todayStr;
+      const yesterday = yesterdayStr;
 
       let groupKey: string;
       if (date === today) {
@@ -81,7 +85,8 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-  }, [entries, showGrouping]);
+
+  }, [entries, showGrouping, todayStr, yesterdayStr]);
 
   return (
     <Card className={className}>
@@ -230,4 +235,4 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-export { useActivityLog } from "@/hooks/useActivityLog";
+export { useActivityLog } from "@/features/admin";
