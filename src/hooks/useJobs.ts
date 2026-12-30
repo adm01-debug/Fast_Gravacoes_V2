@@ -41,10 +41,6 @@ export interface DbMachine {
   is_active: boolean;
 }
 
-// Stale time configuration
-const STATIC_STALE_TIME = 5 * 60 * 1000; // 5 minutes for techniques/machines
-const JOBS_STALE_TIME = 30 * 1000; // 30 seconds for jobs
-
 export function useTechniques() {
   const queryClient = useQueryClient();
 
@@ -59,10 +55,9 @@ export function useTechniques() {
       if (error) throw error;
       return data as DbTechnique[];
     },
-    staleTime: STATIC_STALE_TIME,
   });
 
-  // Subscribe to realtime updates only once per queryClient
+  // Subscribe to realtime updates
   useEffect(() => {
     const channel = supabase
       .channel('techniques-changes')
@@ -102,7 +97,6 @@ export function useMachines() {
       if (error) throw error;
       return data as DbMachine[];
     },
-    staleTime: STATIC_STALE_TIME,
   });
 
   // Subscribe to realtime updates
@@ -144,7 +138,6 @@ export function useJobs() {
       if (error) throw error;
       return data as DbJob[];
     },
-    staleTime: JOBS_STALE_TIME,
   });
 
   // Subscribe to realtime updates
@@ -215,24 +208,15 @@ export function useUpdateJobStatus() {
   });
 }
 
-export interface BufferTechniqueStatus {
-  technique: DbTechnique;
-  readyCount: number;
-  queueCount: number;
-  isHealthy: boolean;
-  isCritical: boolean;
-  isWarning: boolean;
-}
-
 export function useBufferStatus() {
   const { data: jobs } = useJobs();
   const { data: techniques } = useTechniques();
 
   if (!jobs || !techniques) {
-    return { bufferByTechnique: [] as BufferTechniqueStatus[], isLoading: true };
+    return { bufferByTechnique: [], isLoading: true };
   }
 
-  const bufferByTechnique: BufferTechniqueStatus[] = techniques.map(technique => {
+  const bufferByTechnique = techniques.map(technique => {
     const readyJobs = jobs.filter(
       job => job.technique_id === technique.id && job.status === 'ready'
     );

@@ -1,4 +1,3 @@
-import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -16,7 +15,14 @@ interface TechniqueLoadCardProps {
   summary: TechniqueLoadSummary;
 }
 
-const TechniqueLoadCard = memo(function TechniqueLoadCard({ summary }: TechniqueLoadCardProps) {
+function TechniqueLoadCard({ summary }: TechniqueLoadCardProps) {
+  const getOccupancyColor = (rate: number) => {
+    if (rate >= 90) return 'bg-red-500';
+    if (rate >= 75) return 'bg-orange-500';
+    if (rate >= 50) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
+
   return (
     <div className="p-4 rounded-lg bg-muted/30 border border-border/30 space-y-3">
       <div className="flex items-center justify-between">
@@ -86,21 +92,12 @@ const TechniqueLoadCard = memo(function TechniqueLoadCard({ summary }: Technique
       )}
     </div>
   );
-});
-TechniqueLoadCard.displayName = 'TechniqueLoadCard';
+}
 
-function LoadBalancingWidgetComponent() {
+export function LoadBalancingWidget() {
   const { byTechnique, suggestions, isLoading } = useLoadBalancing();
 
-  const unbalancedCount = useMemo(() => 
-    byTechnique.filter(t => t.isUnbalanced).length,
-    [byTechnique]
-  );
-
-  const filteredTechniques = useMemo(() => 
-    byTechnique.filter(t => t.machines.some(m => m.jobCount > 0)).slice(0, 6),
-    [byTechnique]
-  );
+  const unbalancedCount = byTechnique.filter(t => t.isUnbalanced).length;
 
   if (isLoading) {
     return (
@@ -118,21 +115,21 @@ function LoadBalancingWidgetComponent() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.2s] dark:hover:shadow-[0_8px_32px_-8px_hsl(180,100%,50%,0.25)]">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base sm:text-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <CardTitle className="text-lg flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 sm:p-2 rounded-lg bg-[hsl(180,100%,45%)]/20 dark:shadow-[0_0_20px_-5px_hsl(180,100%,50%,0.4)]">
-              <Scale className="h-4 w-4 sm:h-5 sm:w-5 text-[hsl(180,100%,50%)]" />
+            <div className="p-2 rounded-lg bg-[hsl(180,100%,45%)]/20 dark:shadow-[0_0_20px_-5px_hsl(180,100%,50%,0.4)]">
+              <Scale className="h-5 w-5 text-[hsl(180,100%,50%)]" />
             </div>
-            <span className="gradient-text text-sm sm:text-base">Balanceamento de Carga</span>
+            <span className="gradient-text">Balanceamento de Carga</span>
           </div>
           <Badge 
-            className={`border text-xs self-start sm:self-auto ${unbalancedCount > 0 
+            className={`border ${unbalancedCount > 0 
               ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' 
               : 'bg-green-500/20 text-green-400 border-green-500/30'}`}
           >
             {unbalancedCount > 0 
-              ? `${unbalancedCount} desbal.` 
-              : 'Equilibrado'}
+              ? `${unbalancedCount} técnicas desbalanceadas` 
+              : 'Todas equilibradas'}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -145,9 +142,12 @@ function LoadBalancingWidgetComponent() {
         ) : (
           <ScrollArea className="h-[320px] pr-2">
             <div className="space-y-3">
-              {filteredTechniques.map((summary) => (
-                <TechniqueLoadCard key={summary.technique.id} summary={summary} />
-              ))}
+              {byTechnique
+                .filter(t => t.machines.some(m => m.jobCount > 0))
+                .slice(0, 6)
+                .map((summary) => (
+                  <TechniqueLoadCard key={summary.technique.id} summary={summary} />
+                ))}
             </div>
           </ScrollArea>
         )}
@@ -155,6 +155,3 @@ function LoadBalancingWidgetComponent() {
     </Card>
   );
 }
-
-export const LoadBalancingWidget = memo(LoadBalancingWidgetComponent);
-LoadBalancingWidget.displayName = 'LoadBalancingWidget';
