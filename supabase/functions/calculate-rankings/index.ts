@@ -1,8 +1,15 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { authenticate, requireRole, type AppRole } from "../_shared/auth.ts";
+import { intervaloRankingBrasil, type TipoDePeriodo } from "../_shared/dateBrt.ts";
+
+// Papeis que podem disparar o recalculo. Fonte unica: a lista mais restritiva
+// das duas que a funcao tinha (a que exigia is_active e nao aceitava manager).
+const ALLOWED_RANKING_ROLES: readonly AppRole[] = ["admin", "coordinator"];
 
 interface RankingResult {
   operator_id: string;
@@ -10,106 +17,131 @@ interface RankingResult {
   total_quantity: number;
   total_lost: number;
   jobs_count: number;
+  total_points?: number;
+  quality_rate?: number;
+}
+
+/** Aviso de fim de periodo: vai por push (broadcast) para quem e dono do processo. */
+interface AvisoRanking {
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+}
+
+/**
+ * A.10.57 (A0573): o ranking era calculado em silencio ? o operador so via o
+ * resultado se abrisse a tela de gamificacao. Aqui monta o texto do aviso.
+ * Sem pontos no periodo nao existe ranking para anunciar, entao devolve null.
+ */
+function montarAvisoRanking(
+  rankingType: string,
+  pontosDoPrimeiro: number,
+  operadores: number,
+): AvisoRanking | null {
+  if (pontosDoPrimeiro <= 0 || operadores <= 0) return null;
+  const periodo = rankingType === "daily"
+    ? "do dia"
+    : rankingType === "monthly"
+    ? "do mes"
+    : "da semana";
+  return {
+    title: `Ranking ${periodo} fechado`,
+    body: `O ranking ${periodo} foi calculado para ${operadores} operador${operadores > 1 ? "es" : ""}. ` +
+      `Confira sua posicao e seus pontos na tela de gamificacao.`,
+    data: {
+      type: "ranking_fechado",
+      ranking_type: rankingType,
+      url: "/gamificacao",
+    },
+  };
+}
+
+/**
+ * Grava o aviso em `push_notifications` com `broadcast`. Uma linha por periodo:
+ * recalcular o mesmo dia/semana/mes nao repete o aviso para o time inteiro.
+ * A gravacao e direta (mesma tabela que o send-push-notification usa) porque
+ * nao ha sessao de usuario confiavel quando o cron dispara; o envio de fato
+ * (web push + Zapp) continua sendo responsabilidade do dispatch do
+ * send-push-notification.
+ */
+async function registrarAvisoRanking(
+  supabase: SupabaseClient,
+  rankingType: string,
+  periodStart: Date,
+  aviso: AvisoRanking,
+): Promise<boolean> {
+  const { data: existente, error: buscaError } = await supabase
+    .from("push_notifications")
+    .select("id")
+    .eq("title", aviso.title)
+    .gte("created_at", periodStart.toISOString())
+    .limit(1)
+    .maybeSingle();
+
+  if (buscaError) {
+    console.error("Error checking ranking notice:", buscaError);
+    return false;
+  }
+  if (existente) return false;
+
+  // `user_id: null` + broadcast: o alvo e gravado no data e o dispatch do
+  // send-push-notification resolve os inscritos.
+  const { error } = await supabase.from("push_notifications").insert({
+    user_id: null,
+    title: aviso.title,
+    body: aviso.body,
+    icon: null,
+    data: { ...aviso.data, period_start: periodStart.toISOString() },
+    status: "pending",
+  });
+
+  if (error) {
+    console.error("Error registering ranking notice:", error);
+    return false;
+  }
+  return true;
 }
 
 serve(async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-  // Accept CRON_API_KEY (scheduled jobs) or valid user JWT (frontend)
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-  const isCronKey = cronApiKey && providedKey === cronApiKey;
-  // Chamadas de cron no padrão dual-header (Bearer service_role +
-  // x-cron-secret) não resolvem usuário — o segredo precisa ser avaliado
-  // ANTES do getUser, senão o Bearer service_role vira 401 abaixo e o
-  // x-cron-secret nunca é consultado.
-  const isCron = isCronKey ||
-    !requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
-  const hasBearer = authHeader?.startsWith("Bearer ");
+  const requestId = getOrCreateRequestId(req);
+  const corsHeaders = getCorsHeaders(req);
 
-  if (!isCron && !hasBearer) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+  // Duas portas: segredo de cron (execucao agendada) ou sessao de usuario com
+  // papel ativo. O criterio de papel e unico e vem do middleware comum
+  // (_shared/auth.ts) — antes havia duas verificacoes com listas diferentes na
+  // mesma funcao, e a primeira aceitava papel revogado (sem is_active).
+  //
+  // Chamadas de cron no padrao dual-header (Bearer service_role +
+  // x-cron-secret) nao resolvem usuario — o segredo precisa ser avaliado ANTES
+  // do getUser, senao o Bearer service_role vira 401 e o x-cron-secret nunca e
+  // consultado. A porta antiga (CRON_API_KEY) saiu: a variavel nunca existiu,
+  // entao so adicionava um caminho que nao podia aceitar ninguem.
+  const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders });
+
+  if (!isCron) {
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders,
     });
-  }
+    if (!auth.ok) return auth.response;
 
-  if (!isCron && hasBearer) {
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const userClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await userClient.auth.getUser(
-      authHeader!.match(/^Bearer\s+(.+)$/i)?.[1]
-    );
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    // Restrict to admin, manager, or coordinator role
-    const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: roleRows, error: roleError } = await serviceClient.from('user_roles')
-      .select('role').eq('user_id', user.id).in('role', ['admin', 'manager', 'coordinator']).limit(1);
-    if (roleError) {
-      console.error('[calculate-rankings] Role query error:', roleError.message);
-      return new Response(JSON.stringify({ error: 'Internal server error' }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    if (!roleRows || roleRows.length === 0) {
-      return new Response(JSON.stringify({ error: 'Insufficient permissions' }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    const forbidden = requireRole(auth.ctx, ALLOWED_RANKING_ROLES, { requestId, corsHeaders });
+    if (forbidden) return forbidden;
   }
 
   try {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // isCron já autenticou via x-api-key ou x-cron-secret — o Bearer do
-    // padrão dual-header (service_role) não resolve usuário e não deve ser
-    // re-checado aqui.
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader && !isCron) {
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (!user) {
-        return new Response(JSON.stringify({ error: "Não autorizado" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("is_active", true);
-      const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-      if (!roles.some((role) => ["coordinator", "admin"].includes(role))) {
-        return new Response(JSON.stringify({ error: "Sem permissão" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    } else {
-      // A missing Authorization header no longer implies "trusted cron" —
-      // require the shared cron secret. failClosed=true because this function
-      // does a destructive delete+rewrite of operator_rankings/achievements,
-      // so an unconfigured deployment must never run it unauthenticated.
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
-      if (unauthorized) return unauthorized;
-    }
+    // A autorizacao ja foi resolvida no gate acima (segredo de cron ou
+    // authenticate + requireRole) — nada de re-checagem de papel aqui.
 
     const body = await req.json().catch(() => ({}));
     const rankingType: string = body.ranking_type || "weekly";
@@ -123,26 +155,11 @@ serve(async (req: Request): Promise<Response> => {
 
     console.log(`Calculating ${rankingType} rankings...`);
 
-    // Calculate date range
-    const now = new Date();
-    let periodStart: Date;
-    let periodEnd: Date;
-
-    if (rankingType === "daily") {
-      periodStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      periodEnd = new Date(periodStart);
-      periodEnd.setDate(periodEnd.getDate() + 1);
-    } else if (rankingType === "weekly") {
-      const dayOfWeek = now.getDay();
-      const diff = now.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-      periodStart = new Date(now.setDate(diff));
-      periodStart.setHours(0, 0, 0, 0);
-      periodEnd = new Date(periodStart);
-      periodEnd.setDate(periodEnd.getDate() + 7);
-    } else {
-      periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    }
+    // Janela do período em dias de negócio de São Paulo: o runtime roda em
+    // UTC, então o cálculo com getDate() local fechava o dia às 21h daqui.
+    const { inicio: periodStart, fim: periodEnd } = intervaloRankingBrasil(
+      rankingType as TipoDePeriodo,
+    );
 
     // Get completed jobs in period with operator assignments
     const { data: jobs, error: jobsError } = await supabase
@@ -249,12 +266,13 @@ serve(async (req: Request): Promise<Response> => {
     console.log(`Calculated ${rankings.length} rankings`);
 
     // Upsert new rankings first so the table is never left empty.
-    // The UNIQUE constraint on (operator_id, ranking_type, period_start) makes
-    // this safe for concurrent runs — the second upsert simply overwrites.
+    // The UNIQUE constraint is on (operator_id, ranking_type, period_start,
+    // period_end) — period_end has to be listed here, otherwise PostgREST
+    // rejects the ON CONFLICT with 400 and nothing is ever written.
     if (rankings.length > 0) {
       const { error: upsertError } = await supabase
         .from("operator_rankings")
-        .upsert(rankings, { onConflict: "operator_id,ranking_type,period_start" });
+        .upsert(rankings, { onConflict: "operator_id,ranking_type,period_start,period_end" });
 
       if (upsertError) {
         console.error("Error upserting rankings:", upsertError);
@@ -270,7 +288,7 @@ serve(async (req: Request): Promise<Response> => {
       .delete()
       .eq("ranking_type", rankingType)
       .gte("period_start", periodStart.toISOString())
-      .lt("period_end", periodEnd.toISOString());
+      .eq("period_end", periodEnd.toISOString());
     if (rankings.length > 0) {
       staleDelete = staleDelete.not(
         "operator_id", "in",
@@ -292,7 +310,7 @@ serve(async (req: Request): Promise<Response> => {
         .eq("operator_id", topOperator.operator_id)
         .eq("achievement_type", `top_${rankingType}`)
         .gte("period_start", periodStart.toISOString())
-        .lt("period_end", periodEnd.toISOString())
+        .eq("period_end", periodEnd.toISOString())
         .maybeSingle();
 
       if (!existing) {
@@ -307,7 +325,9 @@ serve(async (req: Request): Promise<Response> => {
           achievement_type: `top_${rankingType}`,
           achievement_name: achievementNames[rankingType] || "Top Performer",
           description: `Primeiro lugar no ranking ${rankingType} com ${topOperator.total_points} pontos`,
-          icon: "🏆",
+          // A.8.30 — a chave, nao o emoji: GamificationPage.tsx:24-32 mapeia
+          // 'trophy'|'medal'|'star'|... para o icone lucide.
+          icon: "trophy",
           points: rankingType === "monthly" ? 500 : rankingType === "weekly" ? 200 : 50,
           achieved_at: new Date().toISOString(),
           period_start: periodStart.toISOString(),
@@ -332,7 +352,7 @@ serve(async (req: Request): Promise<Response> => {
               achievement_type: "quality_master",
               achievement_name: "Mestre da Qualidade",
               description: `Taxa de qualidade de ${ranking.quality_rate}% com ${ranking.total_produced} peças produzidas`,
-              icon: "⭐",
+              icon: "star",
               points: 100,
               achieved_at: new Date().toISOString(),
               period_start: periodStart.toISOString(),
@@ -356,11 +376,24 @@ serve(async (req: Request): Promise<Response> => {
       }
     }
 
+    // A.10.57 (A0573): aviso de fim de periodo. A falha do aviso nunca
+    // derruba o calculo ? o ranking ja esta gravado e o aviso e acessorio.
+    let avisoEnviado = false;
+    const aviso = montarAvisoRanking(rankingType, rankings[0]?.total_points ?? 0, rankings.length);
+    if (aviso) {
+      try {
+        avisoEnviado = await registrarAvisoRanking(supabase, rankingType, periodStart, aviso);
+      } catch (avisoError) {
+        console.error("Error registering ranking notice:", avisoError);
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         rankings_count: rankings.length,
         achievements_awarded: achievements.length,
+        aviso_enviado: avisoEnviado,
         period: {
           type: rankingType,
           start: periodStart.toISOString(),
