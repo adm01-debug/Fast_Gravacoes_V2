@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
@@ -49,23 +49,7 @@ async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
       .eq('key_hash', await hashKey(apiKey))
       .eq('is_active', true)
       .maybeSingle();
-    if (!error && data) {
-      // Auditoria de uso: best-effort e fora do caminho critico. A rota nao
-      // espera essa gravacao (era uma ida extra ao banco em toda chamada) e
-      // uma falha ao registrar nao invalida uma chave ja conferida.
-      const audit = Promise.resolve(
-        supabase
-          .from('erp_api_keys')
-          .update({ last_used_at: new Date().toISOString() })
-          .eq('id', data.id),
-      ).catch(() => {});
-      const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } })
-        .EdgeRuntime;
-      if (runtime?.waitUntil) {
-        runtime.waitUntil(audit);
-      }
-      return true;
-    }
+    if (!error && data) return true;
   }
 
   return false;
@@ -154,19 +138,6 @@ serve(async (req: Request) => {
     }
   } catch (error: unknown) {
     log.error("handler.error", error);
-    // Erro de dado (classe 22) ou de integridade (classe 23: FK, unique, check)
-    // vem do corpo enviado, nao do servidor. Sem 4xx explicito um technique_id
-    // inexistente vira 500 e o integrador retenta para sempre em vez de tratar
-    // como falha permanente do evento.
-    const pg = error as { code?: string; message?: string; details?: string } | null;
-    if (pg && typeof pg.code === "string" && /^(22|23)/.test(pg.code)) {
-      return new Response(JSON.stringify({
-        error: pg.message ?? 'Invalid data',
-        code: pg.code,
-        details: pg.details,
-        requestId,
-      }), { status: 400, headers: jsonHeaders });
-    }
     return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
   }
 
@@ -209,18 +180,6 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     return jsonResponse(req, { data, total: count, limit, offset });
   }
 
-  // Resposta ao ERP com colunas explicitas. `select()` devolvia a linha
-  // inteira e, na OS arquivada, isso significava o service_role lendo
-  // archived_jobs.children (o pacote de filhos do arquivamento) e entregando-o
-  // ao integrador por cima da policy de leitura da tabela.
-  const ERP_JOB_ECHO_COLUMNS =
-    'id, order_number, client, product, quantity, produced_quantity, status, priority, ' +
-    'technique_id, machine_id, operator_id, scheduled_date, start_time, end_time, ' +
-    'actual_start_time, actual_end_time, estimated_duration, gravure_color, lost_pieces, ' +
-    'loss_category, delay_reason, rework_reason, cancel_reason, external_ref, notes, ' +
-    'production_photos, product_category_id, parent_job_id, shipment_id, shipping_status, ' +
-    'sort_order, created_at, updated_at';
-
   if (method === 'POST') {
     const body = await req.json();
     const validation = await validateContract(ERPJobRequestSchema, body);
@@ -228,50 +187,13 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
 
-    // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
-    // vez de estourar o indice unico parcial em external_ref.
-    const externalRef = (validation.data as { external_ref?: string }).external_ref;
-    if (externalRef) {
-      const { data: existing, error: findError } = await supabase
-        .from('jobs')
-              .select(ERP_JOB_ECHO_COLUMNS)
-        .eq('external_ref', externalRef)
-        .maybeSingle();
-      if (findError) throw findError;
-      if (existing) return jsonResponse(req, existing);
-
-      // OS arquivada saiu de jobs e voltaria a nascer como pedido novo: o ERP
-      // reenvia enquanto o pedido nao estiver concluido do lado dele. A
-      // referencia fica guardada em archived_jobs, entao o reenvio e' atendido
-      // pelo historico em vez de recriar a OS.
-      const { data: archived, error: archivedError } = await supabase
-        .from('archived_jobs')
-              .select(ERP_JOB_ECHO_COLUMNS)
-        .eq('external_ref', externalRef)
-        .maybeSingle();
-      if (archivedError) throw archivedError;
-      if (archived) return jsonResponse(req, archived);
-    }
-
     const { data, error } = await supabase
       .from('jobs')
       .insert({ ...validation.data, status: 'queue' } as any)
-          .select(ERP_JOB_ECHO_COLUMNS)
+      .select()
       .single();
 
-    if (error) {
-      // Corrida entre duas entregas simultaneas: a outra transacao gravou
-      // primeiro; devolve o job dela como sucesso.
-      if (error.code === '23505' && externalRef) {
-        const { data: raced } = await supabase
-          .from('jobs')
-                  .select(ERP_JOB_ECHO_COLUMNS)
-          .eq('external_ref', externalRef)
-          .maybeSingle();
-        if (raced) return jsonResponse(req, raced);
-      }
-      throw error;
-    }
+    if (error) throw error;
     return jsonResponse(req, data, 201);
   }
 
