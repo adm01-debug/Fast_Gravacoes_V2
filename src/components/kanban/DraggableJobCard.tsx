@@ -51,7 +51,7 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
-  const { lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
+  const { lowStockItems, outOfStockItems, isCheckUnavailable } = useJobInventoryCheck(job.technique_id);
 
   const {
     attributes,
@@ -86,8 +86,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         ref={setNodeRef}
         role="button"
         tabIndex={0}
-        aria-label={`Abrir job ${job.order_number} - ${job.client}`}
+        // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
         data-focus-id={job.id}
+        aria-label={`Abrir job ${job.order_number} - ${job.client}`}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
@@ -153,6 +154,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       ref={setNodeRef}
       role="button"
       tabIndex={0}
+      data-focus-id={job.id}
       aria-label={`Abrir job ${job.order_number} - ${job.client}`}
       style={{
         ...style,
@@ -268,6 +270,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       )}
 
       {/* Stock warning */}
+      {isCheckUnavailable && job.status !== 'finished' && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          <Badge variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-muted text-muted-foreground">
+            ESTOQUE NÃO CONFERIDO
+          </Badge>
+        </div>
+      )}
       {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
         <div className="mt-2 flex flex-wrap gap-1">
           {outOfStockItems.map(item => (

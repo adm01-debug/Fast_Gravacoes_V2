@@ -19,6 +19,7 @@ import { useNotificationPreferences } from '@/features/notifications/hooks/useNo
 export function NotificationPreferencesPanel() {
   const {
     preferences,
+    updateCategory,
     updateCategoryChannel,
     updateDND,
     toggleRealtimeAlert,
@@ -43,11 +44,17 @@ export function NotificationPreferencesPanel() {
           Preferências por categoria
         </CardTitle>
         <CardDescription>
-          Escolha onde cada tipo de aviso aparece. As preferências valem para este navegador.
+          Escolha por onde cada tipo de aviso chega. Desligar uma categoria impede
+          que ela apareça no app, no navegador e por e-mail. As preferências valem
+          para este navegador.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[10px] font-black uppercase tracking-tighter text-muted-foreground">
+          <span />
+          <span className="text-center col-span-3">Canais</span>
+        </div>
+        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/70">
           <span />
           <span className="text-center">App</span>
           <span className="text-center">Push</span>
@@ -56,22 +63,32 @@ export function NotificationPreferencesPanel() {
 
         {preferences.categories.map((category) => (
           <div key={category.id} className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2">
+            {/* Etapa 198: a categoria inteira liga/desliga. Desligada, os canais
+                ficam travados — evita combinar "categoria off" com "e-mail on". */}
             <Label htmlFor={`pref-${category.id}`} className="font-medium">
               {category.label}
             </Label>
             <Switch
               id={`pref-${category.id}`}
+              aria-label={`Ativar ${category.label}`}
+              checked={category.enabled}
+              onCheckedChange={(checked) => updateCategory(category.id, { enabled: checked })}
+            />
+            <Switch
               aria-label={`${category.label} no aplicativo`}
+              disabled={!category.enabled}
               checked={category.channels.inApp}
               onCheckedChange={(checked) => updateCategoryChannel(category.id, 'inApp', checked)}
             />
             <Switch
               aria-label={`${category.label} por push`}
+              disabled={!category.enabled}
               checked={category.channels.push}
               onCheckedChange={(checked) => updateCategoryChannel(category.id, 'push', checked)}
             />
             <Switch
               aria-label={`${category.label} por e-mail`}
+              disabled={!category.enabled}
               checked={category.channels.email}
               onCheckedChange={(checked) => updateCategoryChannel(category.id, 'email', checked)}
             />
