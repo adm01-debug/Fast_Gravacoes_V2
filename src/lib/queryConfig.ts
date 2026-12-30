@@ -1,5 +1,4 @@
-import { QueryCache, QueryClient } from '@tanstack/react-query';
-import { categorizeError, createMutationErrorHandler } from './errorHandling';
+import { QueryClient } from '@tanstack/react-query';
 
 // ============================================
 // Query Configuration with Retry Mechanisms
@@ -22,14 +21,7 @@ export const QUERY_KEYS = {
   // hook resolved/invalidated last would silently overwrite the other's data
   // for every consumer of that key (see useJobs vs useSchedulingData).
   JOBS_RECENT: ['jobs', 'recent'],
-  // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
-  // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
-  // O react-query identifica a consulta so pela chave, entao qual funcao rodava
-  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
-  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-  // continua atingindo as duas.
-  MACHINES: ['machines', 'active'],
-  MACHINES_ALL: ['machines', 'all'],
+  MACHINES: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
@@ -79,20 +71,7 @@ const NO_RETRY_POSTGREST_CODES = new Set([
  * @param error - The error to check
  * @returns true if the error is retryable
  */
-function isAppErrorLike(error: unknown): error is { retryable: boolean } {
-  return (
-    typeof error === 'object' && error !== null &&
-    typeof (error as { retryable?: unknown }).retryable === 'boolean'
-  );
-}
-
 export function shouldRetry(error: unknown): boolean {
-  // AppError already classified the failure once (retryable true only for network,
-  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
-  if (isAppErrorLike(error) && !error.retryable) {
-    return false;
-  }
-
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
     // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
@@ -163,36 +142,10 @@ export const defaultQueryOptions = {
 } as const;
 
 /**
- * Falha de leitura não avisava o usuário: a tela simplesmente ficava vazia e
- * o operador concluía que não havia trabalho. O tratador global cobre todas as
- * consultas de uma vez, no mesmo formato de mensagem já usado nas mutações.
- *
- * Sessão expirada ou rede fora derrubam dezenas de consultas juntas; sem a
- * janela de deduplicação abaixo o usuário receberia uma avalanche de avisos.
- */
-const QUERY_ERROR_DEDUP_WINDOW_MS = 15_000;
-const ultimoAvisoPorCodigo = new Map<string, number>();
-
-/** Usado pelos testes para isolar um caso do outro. */
-export function limparJanelaDeduplicacao(): void {
-  ultimoAvisoPorCodigo.clear();
-}
-
-export function reportQueryError(error: unknown): void {
-  const agora = Date.now();
-  const codigo = String(categorizeError(error));
-  const anterior = ultimoAvisoPorCodigo.get(codigo);
-  if (anterior !== undefined && agora - anterior < QUERY_ERROR_DEDUP_WINDOW_MS) return;
-  ultimoAvisoPorCodigo.set(codigo, agora);
-  createMutationErrorHandler(undefined, { source: 'query' })(error);
-}
-
-/**
  * Creates a configured QueryClient with global defaults
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
-    queryCache: new QueryCache({ onError: reportQueryError }),
     defaultOptions: {
       queries: {
         ...defaultQueryOptions,
