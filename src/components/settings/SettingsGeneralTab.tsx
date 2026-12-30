@@ -4,12 +4,11 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle } from 'lucide-react';
-import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
+import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useState } from 'react';
-import { setBottleneckThresholds } from '@/features/analytics/hooks/useBottleneckPrediction';
+import { setBottleneckThresholds } from '@/hooks/useBottleneckPrediction';
 import { toast } from 'sonner';
 
 interface SettingsGeneralTabProps {
@@ -52,30 +51,13 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
             </div>
             <Switch checked={settings.autoRefresh} onCheckedChange={(checked) => onSettingChange('autoRefresh', checked)} />
           </div>
-          <Separator />
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label className="flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</Label>
-              <p className="text-sm text-muted-foreground">Refaça o tour guiado pelas principais funcionalidades</p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                restartOnboarding();
-                toast.success('Iniciando tour...');
-              }}
-            >
-              Refazer tour
-            </Button>
-          </div>
         </CardContent>
       </Card>
 
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-warning" />
+            <AlertTriangle className="h-5 w-5 text-amber-500" />
             Configuração de Risco de Gargalo
           </CardTitle>
           <CardDescription>Defina os gatilhos para alertas de saturação de capacidade</CardDescription>
@@ -83,10 +65,10 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         <CardContent className="space-y-8">
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label className="text-xs font-bold uppercase tracking-wider text-warning/80">
+              <Label className="text-xs font-bold uppercase tracking-wider text-amber-500/80">
                 Aviso de Carga (Médio)
               </Label>
-              <span className="text-sm font-mono font-bold bg-warning/10 text-warning px-2 py-0.5 rounded">
+              <span className="text-sm font-mono font-bold bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded">
                 {warningThreshold}%
               </span>
             </div>
@@ -119,7 +101,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
             />
           </div>
 
-          <Button
+          <Button 
             className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
             onClick={saveThresholds}
           >
