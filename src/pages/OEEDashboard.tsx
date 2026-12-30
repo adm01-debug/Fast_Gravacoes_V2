@@ -3,7 +3,6 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -52,23 +51,19 @@ import {
   LayoutDashboard,
   Bookmark,
   Save,
-  Trash2,
-  RefreshCw,
+  Trash2
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
 import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { Progress } from '@/components/ui/progress';
-import {
-  OEEAuditPanel,
-  OEEBenchmarkTooltip,
-  OEEOverviewTab,
-  OEESimulatorPanel,
-  OEEStudiosTab,
-} from '@/features/analytics';
+import { OEEBenchmarkTooltip } from '@/features/analytics/components/oee/OEEBenchmarkTooltip';
+import { OEEAuditPanel } from '@/features/analytics/components/oee/OEEAuditPanel';
+import { OEESimulatorPanel } from '@/features/analytics/components/oee/OEESimulatorPanel';
+import { OEEOverviewTab } from '@/features/analytics/components/oee/OEEOverviewTab';
+import { OEEStudiosTab } from '@/features/analytics/components/oee/OEEStudiosTab';
 const OEEGaugeCard = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
 import { Skeleton } from '@/components/ui/skeleton';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
@@ -81,8 +76,6 @@ import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -113,42 +106,6 @@ interface OEEPreset {
   };
 }
 
-interface PresetsSalvosProps {
-  presets: DashboardPreset[] | undefined;
-  onApply: (preset: DashboardPreset) => void;
-  onDelete: (id: string) => void;
-}
-
-/**
- * Lista de presets dentro do popover do Radix, que so monta o conteudo depois
- * de abrir. Como componente proprio, o `useOverflowing` mede no mount, quando a
- * referencia existe — no dashboard o popover nasce fechado e a medicao nao
- * aconteceria de novo.
- */
-function PresetsSalvos({ presets, onApply, onDelete }: PresetsSalvosProps) {
-  // Lista rola dentro do popover; sem descendente focavel (lista vazia) a
-  // regiao viola `scrollable-region-focusable`.
-  const { ref, overflowing } = useOverflowing<HTMLDivElement>();
-
-  return (
-    /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */
-    <div role="region" aria-label="Presets salvos" ref={ref} tabIndex={overflowing ? 0 : undefined} className="space-y-2 max-h-40 overflow-auto">
-      {presets && presets.length === 0 ? (
-        <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
-      ) : (
-        presets?.map((preset) => (
-          <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-            <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
-              <Trash2 className="h-3 w-3" />
-            </Button>
-          </div>
-        ))
-      )}
-    </div>
-  );
-}
-
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
   const {
@@ -170,22 +127,11 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
-  // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
-  // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
-  // com a máquina pré-selecionada e dispensam o alerta em manutenção.
-  const [scheduleMachine, setScheduleMachine] = useState<{ id: string; name: string } | null>(null);
-  const {
-    machines: tpmMachines,
-    maintenanceTypes: tpmMaintenanceTypes,
-    alerts: tpmAlerts,
-    createSchedule: tpmCreateSchedule,
-    resolveAlert: tpmResolveAlert,
-  } = useTPM();
   const { trigger: haptic } = useHapticFeedback();
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
 
-  const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
@@ -229,21 +175,6 @@ const OEEDashboard = memo(function OEEDashboard() {
   const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
 
-  // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
-  if (oeeError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o OEE"
-            description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
-            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   if (isLoading) {
     return (
       <MainLayout>
@@ -327,7 +258,20 @@ const OEEDashboard = memo(function OEEDashboard() {
                       <Save className="h-3 w-3" />
                     </Button>
                   </div>
-                  <PresetsSalvos presets={presets} onApply={applyPreset} onDelete={deletePreset} />
+                  <div role="region" aria-label="Presets salvos" tabIndex={0} className="space-y-2 max-h-40 overflow-auto">
+                    {presets && presets.length === 0 ? (
+                      <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
+                    ) : (
+                      presets?.map((preset) => (
+                        <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                          <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => applyPreset(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyPreset(preset); } }}>{preset.name}</span>
+                          <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               </PopoverContent>
             </Popover>
@@ -463,26 +407,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
-            <PredictiveAlerts
-              alerts={data.maintenanceAlerts}
-              onScheduleMaintenance={(machineId, machineName) => setScheduleMachine({ id: machineId, name: machineName })}
-              onDismiss={(machineId, message) => {
-                const pending = tpmAlerts.filter(
-                  (a) => a.machine_id === machineId && !a.is_resolved && a.message === message,
-                );
-                if (pending.length === 0) {
-                  toast.info('Este alerta preditivo ainda não foi registrado em Manutenção', {
-                    description: 'Abra a tela de Manutenção para dispensá-lo depois de gerar os alertas.',
-                  });
-                  return;
-                }
-                pending.forEach((alert) => tpmResolveAlert.mutate(alert.id));
-              }}
-              isDismissing={(machineId, message) =>
-                tpmResolveAlert.isPending &&
-                tpmAlerts.some((a) => a.machine_id === machineId && !a.is_resolved && a.message === message)
-              }
-            />
+            <PredictiveAlerts alerts={data.maintenanceAlerts} />
           </Suspense></SectionErrorBoundary>
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
@@ -646,17 +571,6 @@ const OEEDashboard = memo(function OEEDashboard() {
           </CardContent>
         </Card>
       </div>
-      {scheduleMachine && (
-        <CreateScheduleModal
-          machines={tpmMachines}
-          maintenanceTypes={tpmMaintenanceTypes}
-          onSubmit={(payload) => tpmCreateSchedule.mutate(payload)}
-          isSubmitting={tpmCreateSchedule.isPending}
-          initialMachineId={scheduleMachine.id}
-          isOpen
-          onOpenChange={(open) => { if (!open) setScheduleMachine(null); }}
-        />
-      )}
     </MainLayout>
   );
 });
