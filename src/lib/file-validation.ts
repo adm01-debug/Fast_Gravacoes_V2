@@ -29,7 +29,7 @@ export async function validateFileMagicBytes(
     }
 
     return { isValid: true };
-  } catch (error) {
+  } catch {
     return { 
       isValid: false, 
       error: 'Erro ao validar a integridade do arquivo.' 
