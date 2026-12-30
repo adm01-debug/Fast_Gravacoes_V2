@@ -1,6 +1,4 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate } from 'react-router-dom';
 import { 
   DndContext, 
   DragOverlay, 
@@ -15,16 +13,13 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { 
-  Search,
+  Search, 
   Filter,
   Clock,
   Package,
@@ -34,7 +29,6 @@ import {
   AlertTriangle,
   RotateCcw,
   Pause,
-  Command
 } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { DbJob } from '@/hooks/useJobs';
@@ -65,8 +59,8 @@ const isValidPriority = (priority: string): priority is Job['priority'] => {
   return ['low', 'medium', 'high', 'urgent'].includes(priority);
 };
 
-// Helper to convert DbJob to Job format for modal - used by JobDetailsModal
-const _dbJobToJob = (dbJob: DbJob): Job => {
+// Helper to convert DbJob to Job format for modal
+const dbJobToJob = (dbJob: DbJob): Job => {
   const status: JobStatus = isValidJobStatus(dbJob.status) ? dbJob.status : 'queue';
   const priority: Job['priority'] = isValidPriority(dbJob.priority) ? dbJob.priority : 'medium';
   
@@ -96,7 +90,6 @@ const _dbJobToJob = (dbJob: DbJob): Job => {
 };
 
 export default function KanbanBoard() {
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
@@ -141,18 +134,18 @@ export default function KanbanBoard() {
     })
   );
 
-  // Apply Fuse.js fuzzy search
-  const fuseSearchedJobs = useFuseSearch(jobs, searchTerm, {
-    keys: ['client', 'product', 'order_number'],
-    threshold: 0.3,
-  });
-
   const filteredJobs = useMemo(() => {
-    return fuseSearchedJobs.filter(job => {
+    return jobs.filter(job => {
+      const matchesSearch = searchTerm === '' || 
+        job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.product.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.order_number.toLowerCase().includes(searchTerm.toLowerCase());
+      
       const matchesTechnique = selectedTechnique === 'all' || job.technique_id === selectedTechnique;
-      return matchesTechnique;
+      
+      return matchesSearch && matchesTechnique;
     });
-  }, [fuseSearchedJobs, selectedTechnique]);
+  }, [jobs, searchTerm, selectedTechnique]);
 
   const getJobsByStatus = useCallback((status: JobStatus) => {
     return filteredJobs.filter(job => job.status === status);
@@ -195,65 +188,49 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
-          <Breadcrumbs />
-          
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
-                  <span className="gradient-text">Kanban</span>
-                </h1>
-                <FavoriteButton path="/kanban" name="Kanban" />
-              </div>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+                <span className="gradient-text">Kanban</span>
+              </h1>
               <p className="text-muted-foreground text-sm sm:text-base">
                 Arraste cards para alterar status • {isUpdating && 'Atualizando...'}
               </p>
             </div>
             
-            <div className="flex items-center gap-3">
-              {/* Favorites Dropdown */}
-              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="relative flex-1 sm:flex-initial">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar jobs..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9 w-full sm:w-[200px] bg-card/50 border-border/50"
+                />
+              </div>
               
-              {/* Command Palette Hint */}
-              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-                <Command className="h-3 w-3" />
-                <span className="text-xs">⌘K</span>
-              </Badge>
+              <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
+                <SelectTrigger className="w-full sm:w-[180px] bg-card/50 border-border/50">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Técnica" />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-border">
+                  <SelectItem value="all">Todas as técnicas</SelectItem>
+                  {techniques.map(technique => (
+                    <SelectItem key={technique.id} value={technique.id}>
+                      <div className="flex items-center gap-2">
+                        <div 
+                          className="w-2 h-2 rounded-full" 
+                          style={{ backgroundColor: technique.color }} 
+                        />
+                        {technique.name}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative flex-1 sm:flex-initial">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar jobs..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 w-full sm:w-[200px] bg-card/50 border-border/50"
-              />
-            </div>
-            
-            <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-              <SelectTrigger className="w-full sm:w-[180px] bg-card/50 border-border/50">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Técnica" />
-              </SelectTrigger>
-              <SelectContent className="bg-card border-border">
-                <SelectItem value="all">Todas as técnicas</SelectItem>
-                {techniques.map(technique => (
-                  <SelectItem key={technique.id} value={technique.id}>
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: technique.color }} 
-                      />
-                      {technique.name}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           {/* Main Kanban Board */}

@@ -54,7 +54,6 @@ import {
   ComposedChart,
   Bar
 } from 'recharts';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import {
   useSPCParameters,
   useSPCMeasurements,
@@ -168,8 +167,6 @@ export default function SPCDashboard() {
       </Helmet>
 
       <div className="space-y-6">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -537,7 +534,7 @@ export default function SPCDashboard() {
                 <TableBody>
                   {alerts.slice(0, 10).map(alert => (
                     <TableRow key={alert.id}>
-                      <TableCell>{alert.parameter?.name || '-'}</TableCell>
+                      <TableCell>{(alert.parameter as any)?.name || '-'}</TableCell>
                       <TableCell>
                         <Badge variant={alert.severity === 'critical' ? 'destructive' : 'secondary'}>
                           {alert.alert_type}
