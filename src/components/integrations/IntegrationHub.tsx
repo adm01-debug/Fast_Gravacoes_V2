@@ -2,19 +2,19 @@ import { useErpApiKeys } from "@/features/admin/hooks/useErpApiKeys";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
-  Handshake,
+  Plug,
   Settings,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
+  AlertTriangle
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
 import { WebhooksPanel } from "./WebhooksPanel";
 import { SyncSchedulePanel } from "./SyncSchedulePanel";
-import { CadastrosEspelhoPanel } from "./CadastrosEspelhoPanel";
 
 interface Integration {
   id: string;
@@ -28,16 +28,17 @@ interface Integration {
 
 const integracoesBase: Integration[] = [
   {
-    id: "crm",
-    name: "CRM / Negócios",
-    description: "Funil comercial nativo (substitui o Bitrix24)",
-    icon: <Handshake className="h-5 w-5" />,
-    status: "connected",
-    enabled: true,
+    id: "bitrix24",
+    name: "Bitrix24",
+    description: "Sincronização com CRM e gestão de negócios",
+    icon: <Plug className="h-5 w-5" />,
+    status: "disconnected",
+    enabled: false,
   },
 ];
 
 export default function IntegrationHub() {
+  const [showBitrix24, setShowBitrix24] = React.useState(false);
   // Antes o card "ERP API" era constante: dizia "Conectado" mesmo sem nenhuma
   // chave emitida. Agora reflete a tabela public.erp_api_keys.
   const { keys, ativas, isLoading: carregandoChaves } = useErpApiKeys();
@@ -70,6 +71,17 @@ export default function IntegrationHub() {
     disconnected: { label: "Desconectado", color: "text-muted-foreground", icon: XCircle },
     error: { label: "Erro", color: "text-destructive", icon: AlertTriangle },
   };
+
+  if (showBitrix24) {
+    return (
+      <div className="space-y-4">
+        <Button variant="ghost" onClick={() => setShowBitrix24(false)}>
+          ← Voltar para Integrações
+        </Button>
+        <Bitrix24SyncPanel />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -111,7 +123,7 @@ export default function IntegrationHub() {
                     aria-label={`${integration.name}: ${integration.enabled ? "ativo" : "inativo"}`}
                     title={integration.id === "erp"
                       ? "A conexão é definida pelas chaves em Administração › API ERP"
-                      : "Módulo nativo do sistema"}
+                      : "A conexão é configurada na tela do próprio canal"}
                   />
                 </div>
               </CardHeader>
@@ -122,9 +134,14 @@ export default function IntegrationHub() {
                     <span>{carregando ? "Verificando..." : status.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {integration.id === "crm" && (
-                      <Button asChild variant="outline" size="sm">
-                        <Link to="/crm">Abrir CRM</Link>
+                    {integration.id === "bitrix24" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowBitrix24(true)}
+                      >
+                        <Settings className="h-3 w-3 mr-1" />
+                        Configurar
                       </Button>
                     )}
                     {integration.lastSync && (
@@ -141,21 +158,7 @@ export default function IntegrationHub() {
       </div>
 
       <WebhooksPanel />
-      {/* Webhooks de ENTRADA: a edge function `webhook-handler` recebe do
-          ERP/CRM, valida a assinatura HMAC e grava em webhook_logs; chaves e
-          registros ficam em /master-api (MasterAPIPage). O WebhooksPanel acima
-          cobre so o envio (saida), entao o caminho da entrada precisa de link. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-        <p className="text-xs text-muted-foreground">
-          Recebendo eventos do ERP/CRM? A função <code>webhook-handler</code> valida a
-          assinatura e registra cada entrega.
-        </p>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/master-api">Chaves e registros</Link>
-        </Button>
-      </div>
       <SyncSchedulePanel />
-      <CadastrosEspelhoPanel />
     </div>
   );
 }

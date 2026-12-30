@@ -1,67 +1,88 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { AuditAIAdvisor } from './AuditAIAdvisor';
-import type { AuditLogEntry } from '@/lib/schemas/auditLog';
 
-const verificacao = vi.hoisted(() => ({ atual: undefined as unknown }));
-const entradasMock = vi.hoisted(() => ({ atual: [] as unknown[] }));
+// #125 / A.11: o painel mostrava 4 "insights de IA" fixos no codigo
+// ("Coordenador_01", "21 CFR Part 11", "100% Secure") como se fossem analise
+// forense real. Estes testes garantem que o texto passa a vir dos dados.
+
+const chainState: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
+const trailState: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
 
 vi.mock('@/features/admin/hooks/useAuditTrail', () => ({
-  useAuditTrail: () => ({ data: entradasMock.atual, isLoading: false, error: null }),
-  useAuditChainVerification: () => ({ data: verificacao.atual, isFetching: false }),
+  useAuditChainVerification: () => ({ data: undefined, isLoading: false, isError: false, ...chainState }),
+  useAuditTrail: () => ({ data: undefined, isLoading: false, isError: false, ...trailState }),
 }));
 
-function entrada(parcial: Partial<AuditLogEntry> = {}): AuditLogEntry {
+import { AuditAIAdvisor } from './AuditAIAdvisor';
+
+function evento(minuto: number, actor: string, campo = 'status') {
   return {
-    id: '33333333-3333-4333-8333-333333333333',
+    id: `00000000-0000-0000-0000-00000000000${minuto}`,
     entity_type: 'jobs',
-    entity_id: 'job-1',
+    entity_id: 'e-1',
     action: 'UPDATE',
-    actor_id: '11111111-1111-4111-8111-111111111111',
-    actor_email: 'ana@promo.com.br',
+    actor_id: actor,
+    actor_email: `${actor}@promo.com`,
     old_values: null,
     new_values: null,
-    changed_fields: null,
-    hash: 'hash',
-    previous_hash: 'hash-anterior',
+    changed_fields: [campo],
+    hash: 'h',
+    previous_hash: 'p',
     metadata: null,
-    created_at: '2026-12-09T10:00:00Z',
-    ...parcial,
+    created_at: new Date(Date.UTC(2026, 0, 1, 12, minuto)).toISOString(),
   };
 }
 
 describe('AuditAIAdvisor', () => {
-  it('mostra contagens reais da cadeia em vez de 100% Secure', () => {
-    verificacao.atual = { total_records: 10, verified: 8, broken: 0, first_broken_id: null };
-    entradasMock.atual = [entrada(), entrada({ hash: null })];
-    render(<AuditAIAdvisor />);
-
-    expect(screen.getByText(/CADEIA VERIFICADA \(8\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Cadeia: 8\/10 registros conferidos/)).toBeInTheDocument();
-    expect(screen.queryByText(/100% Secure/)).not.toBeInTheDocument();
+  beforeEach(() => {
+    delete chainState.data;
+    delete trailState.data;
   });
 
-  it('denuncia cadeia quebrada com o primeiro registro afetado', () => {
-    verificacao.atual = {
-      total_records: 10,
-      verified: 9,
-      broken: 1,
-      first_broken_id: '44444444-4444-4444-8444-444444444444',
-    };
-    entradasMock.atual = [entrada()];
+  it('nunca mostra o conteudo ficticio antigo', () => {
+    chainState.data = { total_records: 10, verified: 10, broken: 0, first_broken_id: null };
+    trailState.data = [];
     render(<AuditAIAdvisor />);
 
-    expect(screen.getByText(/CADEIA QUEBRADA \(1\)/)).toBeInTheDocument();
-    expect(screen.getByText(/44444444-4444-4444-8444-444444444444/)).toBeInTheDocument();
+    expect(screen.queryByText(/Coordenador_01/)).toBeNull();
+    expect(screen.queryByText(/21 CFR/)).toBeNull();
+    expect(screen.queryByText(/100% Secure/)).toBeNull();
   });
 
-  it('conta autoria real em vez de citar um coordenador fictício', () => {
-    verificacao.atual = undefined;
-    entradasMock.atual = [entrada(), entrada({ actor_id: null, actor_email: null })];
+  it('mostra a integridade real da cadeia, nao um 100% fixo', () => {
+    chainState.data = { total_records: 100, verified: 97, broken: 3, first_broken_id: 'abc' };
+    trailState.data = [];
     render(<AuditAIAdvisor />);
 
-    expect(screen.getByText(/1 de 2 entradas têm autor identificado/)).toBeInTheDocument();
-    expect(screen.queryByText(/Coordenador_01/)).not.toBeInTheDocument();
-    expect(screen.getByText(/aguardando verificação/)).toBeInTheDocument();
+    expect(screen.getByText('Cadeia de integridade rompida')).toBeInTheDocument();
+    expect(screen.getByText(/3 de 100 registros verificados/)).toBeInTheDocument();
+    expect(screen.getByText('Chain Health: 97% íntegro')).toBeInTheDocument();
+  });
+
+  it('aponta o usuario que concentrou eventos numa janela curta', () => {
+    chainState.data = { total_records: 4, verified: 4, broken: 0, first_broken_id: null };
+    trailState.data = [evento(0, 'ana'), evento(1, 'ana'), evento(2, 'ana'), evento(50, 'bia')];
+    render(<AuditAIAdvisor />);
+
+    expect(screen.getByText('Concentração de eventos')).toBeInTheDocument();
+    expect(screen.getByText(/"ana@promo.com" gerou 3 eventos/)).toBeInTheDocument();
+  });
+
+  it('nao inventa padrao quando ha so um evento', () => {
+    chainState.data = { total_records: 1, verified: 1, broken: 0, first_broken_id: null };
+    trailState.data = [evento(0, 'ana')];
+    render(<AuditAIAdvisor />);
+
+    expect(screen.queryByText('Concentração de eventos')).toBeNull();
+    expect(screen.getByText(/Todos os 1 eventos recentes têm autor identificado/)).toBeInTheDocument();
+  });
+
+  it('trilha vazia diz que nao ha dado para analisar', () => {
+    chainState.data = undefined;
+    trailState.data = [];
+    render(<AuditAIAdvisor />);
+
+    expect(screen.getByText(/Nenhum evento na trilha ainda/)).toBeInTheDocument();
+    expect(screen.getByText('Chain Health: sem dados')).toBeInTheDocument();
   });
 });
