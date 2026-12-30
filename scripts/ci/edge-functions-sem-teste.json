@@ -1,0 +1,22 @@
+[
+  "approve-password-reset",
+  "auth-hooks-password-verification",
+  "calculate-inventory-intelligence",
+  "calculate-rankings",
+  "cleanup-security-logs",
+  "cron-cleanup",
+  "csp-report",
+  "daily-maintenance-summary",
+  "erp-api",
+  "image-optimizer",
+  "metrics-collector",
+  "ml-predictions",
+  "new-device-alert",
+  "pdf-generator",
+  "send-push-notification",
+  "send-tpm-email",
+  "tpm-notification-test",
+  "update-operator",
+  "validate-login-ip",
+  "webhook-dispatch"
+]

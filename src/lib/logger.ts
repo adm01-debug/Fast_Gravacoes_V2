@@ -103,8 +103,43 @@ type AuthComSessao = {
     getSession: () => Promise<{
       data: { session: { user: { id: string } } | null };
     }>;
+    onAuthStateChange?: (
+      callback: (event: string, session: { user?: { id?: string } } | null) => void
+    ) => unknown;
   };
 };
+
+// A.20.61: o id era lido uma vez e nunca mais atualizado. Depois de um logout ou
+// de uma troca de conta, as linhas seguintes iam com o dono antigo (ou sem dono) e
+// sumiam do painel de erros, que filtra por `user_id`. O listener de auth reabre o
+// cache a cada mudanca de sessao.
+const authComListener = new WeakSet<object>();
+
+function acompanharSessao(supabase: AuthComSessao): void {
+  const auth = supabase.auth;
+  if (typeof auth.onAuthStateChange !== 'function' || authComListener.has(auth)) return;
+  authComListener.add(auth);
+  try {
+    auth.onAuthStateChange((event, session) => {
+      const userId = session?.user?.id ?? null;
+      if (event === 'SIGNED_OUT' || !userId) {
+        currentUserId = null;
+        userIdLoaded = false;
+        return;
+      }
+      currentUserId = userId;
+      userIdLoaded = true;
+    });
+  } catch {
+    // Sem listener: volta ao carregamento sob demanda em `loadCurrentUserId`.
+  }
+}
+
+/** @internal — zera o usuario em cache entre testes. */
+export function resetarUsuarioEmCache(): void {
+  currentUserId = null;
+  userIdLoaded = false;
+}
 
 async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null> {
   if (userIdLoaded) return currentUserId;
@@ -125,34 +160,6 @@ async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null
   return currentUserId;
 }
 
-// A.20.61: o id era lido uma vez e nunca mais. Quem entrava depois do primeiro
-// flush (ou trocava de usuário sem recarregar a aba) seguia gravando o dono
-// antigo — ou nenhum — e o painel de erros, que filtra por `user_id`, ficava
-// vazio. `onAuthStateChange` reabre o cache a cada mudança de sessão.
-const authListeners = new WeakSet<object>();
-
-function acompanharSessao(supabase: AuthComSessao): void {
-  const auth = supabase.auth as AuthComSessao['auth'] & {
-    onAuthStateChange?: (callback: (event: string, session: { user: { id: string } } | null) => void) => unknown;
-  };
-  if (typeof auth.onAuthStateChange !== 'function' || authListeners.has(auth)) return;
-  authListeners.add(auth);
-  try {
-    auth.onAuthStateChange((_event, session) => {
-      currentUserId = session?.user?.id ?? null;
-      userIdLoaded = currentUserId !== null;
-    });
-  } catch {
-    // Sem listener: volta ao carregamento sob demanda em `loadCurrentUserId`.
-  }
-}
-
-/** @internal — zera o usuario em cache entre testes. */
-export function resetarUsuarioEmCache(): void {
-  currentUserId = null;
-  userIdLoaded = false;
-}
-
 // --- Deduplicacao por janela ----------------------------------------------
 // Uma falha que se repete N vezes gerava N linhas identicas. Medido em producao
 // (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo
@@ -161,10 +168,44 @@ export function resetarUsuarioEmCache(): void {
 // em que aconteceu; o que importa para o diagnostico continua la, sem o volume.
 const DEDUP_WINDOW_MS = 60_000;
 const DEDUP_MAX_KEYS = 200;
-const dedupWindow = new Map<
-  string,
-  { row: ErrorLogRow; occurrences: number }
->();
+
+interface DedupEntry {
+  row: ErrorLogRow;
+  /** Total de ocorrencias na janela de 60s, inclusive as ja gravadas. */
+  occurrences: number;
+  /** Quantas ocorrencias ja foram entregues ao insert na primeira descarga. */
+  emitted: number;
+  flushed: boolean;
+  lastSeen: string;
+}
+
+const dedupWindow = new Map<string, DedupEntry>();
+const dedupByRow = new WeakMap<ErrorLogRow, DedupEntry>();
+
+// A.23.4: fechar a janela. Se a primeira linha ja foi descarregada e ainda
+// chegaram repeticoes, grava UMA linha-resumo com o total de ocorrencias da
+// janela — antes cada repeticao apos o flush de 2s abria uma linha nova.
+function finalizeDedup(key: string, entry: DedupEntry): void {
+  if (dedupWindow.get(key) !== entry) return;
+  dedupWindow.delete(key);
+  if (entry.flushed && entry.occurrences > entry.emitted) {
+    const meta = (entry.row.metadata ?? {}) as Record<string, unknown>;
+    const resumo: ErrorLogRow = {
+      ...entry.row,
+      metadata: {
+        ...meta,
+        occurrences: entry.occurrences,
+        last_seen: entry.lastSeen,
+        resumo: true,
+      } as never,
+    };
+    persistQueue.push(resumo);
+    if (persistQueue.length > MAX_QUEUE) {
+      persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
+    }
+    scheduleFlush();
+  }
+}
 
 function normalizeMessage(message: string): string {
   return message
@@ -187,37 +228,48 @@ function enqueue(
   const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
   const now = new Date().toISOString();
   const seen = dedupWindow.get(key);
-  // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
-  // precisa de uma linha nova para nao se perder a contagem.
-  if (
-    seen &&
-    persistQueue.some(
-      (r) =>
-        r.message === seen.row.message &&
-        r.component_name === seen.row.component_name
-    )
-  ) {
+  if (seen) {
     seen.occurrences += 1;
-    const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
-    seen.row.metadata = {
-      ...meta,
-      occurrences: seen.occurrences,
-      last_seen: now,
-    } as never;
-    scheduleFlush();
+    seen.lastSeen = now;
+    // Ainda na fila: atualiza a propria linha antes do flush. Se ja foi
+    // descarregada, a contagem fica para a linha-resumo no fim da janela.
+    if (!seen.flushed) {
+      const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
+      seen.row.metadata = {
+        ...meta,
+        occurrences: seen.occurrences,
+        last_seen: now,
+      } as never;
+      scheduleFlush();
+    }
     return;
   }
-  if (dedupWindow.size >= DEDUP_MAX_KEYS && !dedupWindow.has(key)) {
+  if (dedupWindow.size >= DEDUP_MAX_KEYS) {
     const oldest = dedupWindow.keys().next().value;
-    if (oldest !== undefined) dedupWindow.delete(oldest);
+    if (oldest !== undefined) {
+      const entry = dedupWindow.get(oldest);
+      if (entry) finalizeDedup(oldest, entry);
+    }
   }
+  const entry: DedupEntry = {
+    row,
+    occurrences: 1,
+    emitted: 0,
+    flushed: false,
+    lastSeen: now,
+  };
+  const metaInicial = (row.metadata ?? {}) as Record<string, unknown>;
+  row.metadata = {
+    ...metaInicial,
+    occurrences: 1,
+    last_seen: now,
+  } as never;
   persistQueue.push(row);
-  dedupWindow.set(key, { row, occurrences: 1 });
-  // Janela expirada: a proxima ocorrencia abre linha nova em vez de somar.
-  setTimeout(() => {
-    const atual = dedupWindow.get(key);
-    if (atual && atual.row === row) dedupWindow.delete(key);
-  }, DEDUP_WINDOW_MS);
+  dedupWindow.set(key, entry);
+  dedupByRow.set(row, entry);
+  // Janela expirada: emite o resumo (se houve repeticao apos o flush) e a
+  // proxima ocorrencia abre linha nova em vez de somar.
+  setTimeout(() => finalizeDedup(key, entry), DEDUP_WINDOW_MS);
   if (persistQueue.length > MAX_QUEUE) {
     persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
   }
@@ -234,6 +286,15 @@ async function flushLogs(): Promise<void> {
   // Drain the queue up front so events logged during the await are not lost
   // and are not double-sent.
   const batch = persistQueue.splice(0, persistQueue.length);
+  // A.23.4: marca o que saiu nesta descarga para a janela saber que ainda ha
+  // repeticoes nao contabilizadas no banco e precisara emitir o resumo.
+  for (const row of batch) {
+    const entry = dedupByRow.get(row);
+    if (entry && entry.row === row) {
+      entry.flushed = true;
+      entry.emitted = entry.occurrences;
+    }
+  }
   try {
     // Import dinâmico quebra o ciclo estático client → logger → client:
     // o client instrumenta fetch via logger, então o logger não pode
@@ -514,7 +575,12 @@ function createEntry(
       errorHistory.pop();
     }
 
-    enqueuePersist(level, message, context, data);
+    // `warn` respondia pela maior parte das 594,7 mil linhas / 1,3 GB de
+    // `error_logs` (de um banco de 1,4 GB). Aviso continua no console e no
+    // histórico em memória; só erro e crítico vão para o banco.
+    if (level !== 'warn') {
+      enqueuePersist(level, message, context, data);
+    }
   }
 
   return entry;
