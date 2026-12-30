@@ -26,6 +26,7 @@ export function useJobDeepLink<T extends { id: string }>(jobs: T[]) {
     const next = new URLSearchParams(searchParams);
     next.delete('modal');
     next.delete('id');
+    next.delete('jobTab');
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
