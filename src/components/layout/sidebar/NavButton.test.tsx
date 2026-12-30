@@ -47,4 +47,20 @@ describe('NavButton — botão dentro de link (etapas 111/273)', () => {
     expect(anchor?.className.split(/\s+/)).not.toContain('block');
     expect(anchor?.className).toContain('group/link');
   });
+
+  it('marca o item ativo com aria-current="page" (A.18.39)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <NavButton item={item} collapsed={false} isMobile={false} isActive />
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector('a')?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('nao marca aria-current no item inativo (A.18.39)', () => {
+    const { container } = renderNav();
+
+    expect(container.querySelector('a')?.getAttribute('aria-current')).toBeNull();
+  });
 });
