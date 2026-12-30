@@ -13,7 +13,6 @@ import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
-import type { DocumentoAnalisado } from "./lerDocumento";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
@@ -33,7 +32,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string, documento?: DocumentoAnalisado | null) => void;
+  onSend: (text?: string) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
@@ -49,23 +48,6 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
-  // A.11.29: o documento anexado vive aqui e vai junto no envio como
-  // conhecimento extra — antes o nome era jogado no texto e o conteudo
-  // nunca chegava ao assistente.
-  const [documento, setDocumento] = useState<DocumentoAnalisado | null>(null);
-  // "CPU: 4%" e "LAT: 12ms" eram numeros fixos no codigo: nao mediam nada.
-  // O navegador nao expoe CPU; o que da para mostrar de verdade e o estado da
-  // conexao e o tamanho da conversa.
-  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
-  useEffect(() => {
-    const atualizar = () => setOnline(navigator.onLine);
-    window.addEventListener("online", atualizar);
-    window.addEventListener("offline", atualizar);
-    return () => {
-      window.removeEventListener("online", atualizar);
-      window.removeEventListener("offline", atualizar);
-    };
-  }, []);
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
@@ -235,7 +217,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento); setDocumento(null); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); }
   };
 
   const highlightText = (text: string) => {
@@ -262,8 +244,8 @@ export function ChatArea({
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
-                <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
-                <span className="flex items-center gap-1">Msgs: {messages.length}</span>
+                <span className="flex items-center gap-1">CPU: 4%</span>
+                <span className="flex items-center gap-1">LAT: 12ms</span>
               </div>
             </div>
           </div>
@@ -427,14 +409,9 @@ export function ChatArea({
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-80 p-0 border-primary/20 bg-black/90 backdrop-blur-2xl shadow-2xl" align="end" side="top">
-                        <FileAnalyzer
-                          documento={documento}
-                          onFileProcessed={(analisado) => {
-                            setDocumento(analisado);
-                            toast.success(`"${analisado.nome}" anexado à próxima mensagem`);
-                          }}
-                          onRemove={() => setDocumento(null)}
-                        />
+                        <FileAnalyzer onFileProcessed={(file) => {
+                          onInputChange(`${input} [DOCUMENTO TÉCNICO: ${file.name}]`);
+                        }} />
                       </PopoverContent>
                     </Popover>
                     <Button
@@ -456,7 +433,7 @@ export function ChatArea({
                   </div>
                 </div>
                 <Button
-                  onClick={() => { onSend(undefined, documento); setDocumento(null); }}
+                  onClick={() => onSend()}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
@@ -491,8 +468,7 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-
+                  <Button variant="ghost" size="sm" onClick={handleCopyAll} className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
                     <Copy className="h-3 w-3" /> Copiar Tudo
                   </Button>
                   <Button

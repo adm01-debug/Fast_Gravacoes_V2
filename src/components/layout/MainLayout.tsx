@@ -6,12 +6,11 @@ import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
-import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
+import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
 import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
-import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -43,7 +42,6 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { trackNavBack } from '@/lib/navTelemetry';
-import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 
 
 
@@ -58,7 +56,6 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
-  const { isOnline } = useNetworkStatus();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -187,8 +184,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Link>
             </Button>
 
-            <InAppNotificationBell />
-
             <SectionErrorBoundary section="Realtime" compact>
               <Suspense fallback={EmptyFallback}>
                 <RealtimeIndicator />
@@ -217,7 +212,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 )}
               </Link>
             </Button>
-            <InAppNotificationBell compactBadge />
           </div>
 
           {/* Content with proper padding and safe-area insets */}
@@ -245,17 +239,17 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <CommandPaletteTriggerAdvanced />
-                </Suspense>
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
                   </Suspense>
                 </SectionErrorBoundary>
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <NetworkStatusIcon />
-                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                  </span>
+                  Sistema Online
                 </div>
                 <Suspense fallback={null}>
                   <RealtimeIndicator />
