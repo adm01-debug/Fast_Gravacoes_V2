@@ -26,7 +26,7 @@ const DEFAULT_STEPS: TourStep[] = [
   {
     id: "welcome",
     target: "body",
-    title: "Bem-vindo ao FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO! 🎉",
+    title: "Bem-vindo ao Fast Gravações! 🎉",
     description: "Vamos fazer um tour rápido para você conhecer as principais funcionalidades do sistema.",
     icon: <Sparkles className="h-6 w-6 text-primary" />,
   },
@@ -98,7 +98,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
         className="fixed inset-0 z-[100] flex items-center justify-center"
       >
         {/* Backdrop */}
-        <div role="button" tabIndex={-1} aria-label="Fechar tour" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={handleSkip} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); handleSkip(); } }} />
+        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={handleSkip} />
 
         {/* Tour Card */}
         <motion.div
@@ -188,30 +188,21 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
         </motion.div>
 
         {/* Step Indicators */}
-        <div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2"
-          role="tablist"
-          aria-label="Etapas do tour"
-        >
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
           {steps.map((_, index) => (
             <motion.button
               key={index}
               onClick={() => setCurrentStep(index)}
-              role="tab"
-              aria-selected={index === currentStep}
-              aria-label={`Ir para etapa ${index + 1} de ${steps.length}`}
-              className={`min-h-6 min-w-6 flex items-center justify-center rounded-full transition-all ${
+              className={`h-2 rounded-full transition-all ${
                 index === currentStep
-                  ? "w-10 bg-primary"
+                  ? "w-8 bg-primary"
                   : index < currentStep
-                  ? "w-6 bg-primary/50"
-                  : "w-6 bg-muted"
+                  ? "w-2 bg-primary/50"
+                  : "w-2 bg-muted"
               }`}
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.9 }}
-            >
-              <span className="sr-only">Etapa {index + 1}</span>
-            </motion.button>
+            />
           ))}
         </div>
       </motion.div>
