@@ -26,7 +26,7 @@ export function ProgressBarsSection() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Valores Estáticos</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Valores Estáticos</h4>
           <div className="space-y-3 max-w-md">
             {[{ v: 0, l: 'Início' }, { v: 25, l: 'Processando' }, { v: 50, l: 'Metade' }, { v: 75, l: 'Quase lá' }, { v: 100, l: 'Completo' }].map(p => (
               <div key={p.v} className="space-y-1">
@@ -37,7 +37,7 @@ export function ProgressBarsSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso Animado</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso Animado</h4>
           <div className="space-y-3 max-w-md">
             <div className="space-y-2">
               <div className="flex justify-between text-xs"><span>{progress}%</span><span className="text-muted-foreground">{progress === 0 ? 'Aguardando' : progress < 100 ? 'Em progresso' : 'Completo!'}</span></div>
@@ -47,7 +47,7 @@ export function ProgressBarsSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indeterminado</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indeterminado</h4>
           <div className="max-w-md space-y-2">
             <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div className="h-full w-1/3 bg-primary rounded-full" style={{ animation: 'shimmer 1.5s infinite', background: 'linear-gradient(90deg, transparent, hsl(var(--primary)), transparent)' }} />

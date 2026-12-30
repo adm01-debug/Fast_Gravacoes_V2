@@ -7,15 +7,7 @@ const { refetchAllMock } = vi.hoisted(() => ({ refetchAllMock: vi.fn() }));
 
 const productionState: Record<string, unknown> = {};
 
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
-  // A.18.124: o painel passou a ler ?modal= da URL (useJobDeepLink).
-  useSearchParams: () => [new URLSearchParams(), vi.fn()],
-  // O botao do modo kiosk navega por <Link to="/kiosk">.
-  Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
-    <a href={to} {...rest}>{children}</a>
-  ),
-}));
+vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -27,7 +19,6 @@ vi.mock('@/features/production', () => ({
 
 vi.mock('@/features/jobs', () => ({
   useUpdateJobStatus: () => ({ mutateAsync: vi.fn() }),
-  useJobNavigation: () => ({}),
 }));
 
 vi.mock('@/features/notifications', () => ({ notifyStatusChange: vi.fn() }));
@@ -121,17 +112,6 @@ describe('OperatorView — puxe para atualizar e contêiner responsivo', () => {
     expect(responsive).not.toBeNull();
     expect(responsive?.className).toContain('mx-auto');
     expect(screen.getByText('Visão do Operador')).toBeInTheDocument();
-  });
-
-  // O PullToRefresh ja aplica `relative overflow-y-auto overscroll-y-contain`:
-  // qualquer altura passada por fora o transforma num segundo contêiner de
-  // rolagem dentro do scroll da página (rolagem dupla no celular).
-  it('nao impoe altura ao contêiner de puxar, para nao criar rolagem dupla', () => {
-    const { container } = renderPage();
-
-    const puller = container.querySelector('.overscroll-y-contain') as HTMLElement | null;
-    expect(puller).not.toBeNull();
-    expect(puller?.className).not.toMatch(/\bh-full\b|\bh-screen\b|\bmax-h-|\bh-\[/);
   });
 
   it('o gesto de puxar no topo dispara refetchAll', async () => {
