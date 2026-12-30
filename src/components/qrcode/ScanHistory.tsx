@@ -1,11 +1,8 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
+ 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useUrlState } from "@/hooks/useUrlState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,8 +44,19 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const [viewMode, setViewMode] = useState<"charts" | "list" | "both">("both");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [newScanIds, setNewScanIds] = useState<Set<string>>(new Set());
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(15);
+  // A.18.50: pagina e itens por pagina na URL — sobrevivem a recarregar/voltar.
+  const [pageUrl, setPageUrl] = useUrlState('page', '1');
+  const [perUrl, setPerUrl] = useUrlState('per', '15');
+  const currentPage = useMemo(() => {
+    const parsed = Number.parseInt(pageUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  }, [pageUrl]);
+  const itemsPerPage = useMemo(() => {
+    const parsed = Number.parseInt(perUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 15;
+  }, [perUrl]);
+  const setCurrentPage = (next: number) => setPageUrl(String(next));
+  const setItemsPerPage = (next: number) => setPerUrl(String(next));
   const queryClient = useQueryClient();
 
   const { data: scans, isLoading, error, refetch } = useQuery({
@@ -150,7 +158,7 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const totalPages = Math.ceil(filteredScans.length / itemsPerPage);
   const paginatedScans = useMemo(() => filteredScans.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage), [filteredScans, currentPage, itemsPerPage]);
 
-  useEffect(() => { setCurrentPage(1); }, [operatorFilter, actionFilter, dateRange]);
+  useEffect(() => { setPageUrl('1'); }, [operatorFilter, actionFilter, dateRange, setPageUrl]);
 
   const hasActiveFilters = operatorFilter !== "all" || actionFilter !== "all" || !!dateRange?.from;
   const clearFilters = () => { setOperatorFilter("all"); setActionFilter("all"); setDateRange(undefined); setCurrentPage(1); };
