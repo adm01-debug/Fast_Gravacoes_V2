@@ -4,7 +4,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
-Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 30/11/2026: **69 concluídas** (com a evidência registrada na linha), 229 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
+Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 01/12/2026: **73 concluídas** (com a evidência registrada na linha), 224 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -206,7 +206,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
 - [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
-- [ ] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta
+- [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
