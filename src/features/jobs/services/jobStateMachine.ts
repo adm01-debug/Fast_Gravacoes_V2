@@ -3,7 +3,17 @@
  * Prevents illegal state changes (e.g. "finished" → "queue").
  */
 
-import { JobStatus } from './jobsService';
+export type JobStatus =
+  | 'queue'
+  | 'scheduled'
+  | 'ready'
+  | 'production'
+  | 'paused'
+  | 'delayed'
+  | 'finished'
+  | 'cancelled'
+  | 'rework'
+  | 'buffer';
 
 const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   queue: ['scheduled', 'ready', 'cancelled'],

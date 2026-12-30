@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useBusinessConfig } from '@/features/admin';
+import { useBusinessConfig } from './useBusinessConfig';
 import { toast } from 'sonner';
 
 export interface BufferPromotionResult {
@@ -18,7 +18,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   
   const bufferTarget = useMemo(() => {
     const val = getConfig('buffer_size', 3);
-    return typeof val === 'string' ? parseInt(val, 10) : val;
+    return typeof val === 'string' ? parseInt(val) : val;
   }, [getConfig]);
 
   const promotionMutation = useMutation({

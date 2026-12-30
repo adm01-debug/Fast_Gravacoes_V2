@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs, DbJob } from '../index';
+import { useJobs, DbJob } from './useJobs';
 
 export interface StuckJob {
   job: DbJob;

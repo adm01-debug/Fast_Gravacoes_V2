@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from './useJobs';
 
 interface UtilizationOptions {
   startHour: number;
