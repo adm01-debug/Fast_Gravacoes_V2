@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useOperatorDashboardData } from '@/features/production';
 import { Cpu, Play, Clock, Zap, BrainCircuit, User } from 'lucide-react';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { differenceInMinutes } from 'date-fns';
 import { useOperatorPresence } from '@/features/production';
@@ -116,10 +116,10 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm text-title flex items-center gap-2">
             <Cpu className="h-4 w-4 text-primary animate-float" />
-            <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas 12/10</span>
+            <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas</span>
           </CardTitle>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="hidden xl:flex text-[8px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
+            <Badge variant="outline" className="hidden xl:flex text-[11px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
                <Zap className="h-2 w-2" /> Quantum Sync: Ativo
             </Badge>
             <Badge variant="secondary" className="text-[10px] gap-1 h-5 px-1.5 glass border-green-500/20">
@@ -151,7 +151,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                   <div className="flex items-center gap-2">
                     <div className="flex flex-col">
                       <span className="font-bold text-xs tracking-tight">{machine.machineCode}</span>
-                      <span className="text-[9px] text-muted-foreground uppercase font-medium">{machine.techniqueName}</span>
+                      <span className="text-[11px] text-muted-foreground uppercase font-medium">{machine.techniqueName}</span>
                     </div>
                     <div
                       className="w-1.5 h-1.5 rounded-full"
@@ -160,52 +160,50 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
 
                     {/* ML Risk Indicator */}
                     {predictions.find(p => p.machine_id === machine.machineId) && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex items-center">
-                              {(() => {
-                                const pred = predictions.find(p => p.machine_id === machine.machineId);
-                                const score = pred?.risk_score ?? 0;
-                                return (
-                                  <BrainCircuit className={cn(
-                                    "h-3 w-3",
-                                    getRiskLevel(score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
-                                  )} />
-                                );
-                              })()}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="glass-card">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center">
                             {(() => {
                               const pred = predictions.find(p => p.machine_id === machine.machineId);
                               const score = pred?.risk_score ?? 0;
                               return (
-                                <>
-                                  <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
-                                  <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
-                                </>
+                                <BrainCircuit className={cn(
+                                  "h-3 w-3",
+                                  getRiskLevel(score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
+                                )} />
                               );
                             })()}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent className="glass-card">
+                          {(() => {
+                            const pred = predictions.find(p => p.machine_id === machine.machineId);
+                            const score = pred?.risk_score ?? 0;
+                            return (
+                              <>
+                                <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
+                                <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
+                              </>
+                            );
+                          })()}
+                        </TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
 
                   <div className="flex gap-1">
                     {machine.status === 'producing' && (
-                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[9px] px-1.5 h-4 font-bold uppercase">
+                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[11px] px-1.5 h-4 font-bold uppercase">
                         Produzindo
                       </Badge>
                     )}
                     {machine.status === 'paused' && (
-                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-[9px] px-1.5 h-4 font-bold uppercase">
+                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-[11px] px-1.5 h-4 font-bold uppercase">
                         Pausado
                       </Badge>
                     )}
                     {machine.status === 'idle' && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 h-4 font-bold uppercase glass">
+                      <Badge variant="outline" className="text-[11px] px-1.5 h-4 font-bold uppercase glass">
                         Livre
                       </Badge>
                     )}
@@ -226,14 +224,14 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                           )}
                         </div>
                         <span className={cn(
-                          "text-[9px] font-medium",
+                          "text-[11px] font-medium",
                           machine.assignedOperator.isOnline ? "text-foreground" : "text-muted-foreground"
                         )}>
                           {machine.assignedOperator.name.split(' ')[0]}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-[9px] text-muted-foreground italic flex items-center gap-1">
+                      <span className="text-[11px] text-muted-foreground italic flex items-center gap-1">
                         <User className="h-2.5 w-2.5 opacity-50" /> Sem operador
                       </span>
                     )}
@@ -246,13 +244,13 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                       <p className="text-[10px] font-bold truncate">
                         {machine.currentJob.orderNumber} • {machine.currentJob.client}
                       </p>
-                      <p className="text-[9px] text-muted-foreground truncate italic">
+                      <p className="text-[11px] text-muted-foreground truncate italic">
                         {machine.currentJob.product}
                       </p>
                     </div>
 
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[9px] font-medium">
+                      <div className="flex justify-between text-[11px] font-medium">
                         <span>Progresso</span>
                         <span>{Math.round(machine.currentJob.progress)}%</span>
                       </div>
@@ -265,7 +263,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                       />
                     </div>
 
-                    <div className="flex justify-between text-[9px] font-mono text-muted-foreground">
+                    <div className="flex justify-between text-[11px] font-mono text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Clock className="h-2 w-2" />
                         <span>{machine.currentJob.elapsedMinutes}m</span>
