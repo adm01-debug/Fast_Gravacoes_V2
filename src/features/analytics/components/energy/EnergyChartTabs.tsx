@@ -1,13 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import {
-  AreaChart, Area, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid,
+  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
-} from 'recharts';
+} from '@/lib/recharts';
+import { formatarMoeda } from "@/lib/format";
 
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -57,7 +57,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <YAxis yAxisId="right" orientation="right" className="text-xs fill-muted-foreground" />
                 <Tooltip
                   contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                  formatter={(value: number, name: string) => [name === 'consumption' ? `${value.toFixed(1)} kWh` : `R$ ${value.toFixed(2)}`, name === 'consumption' ? 'Consumo' : 'Custo']}
+                  formatter={(value: number, name: string) => [name === 'consumption' ? `${value.toFixed(1)} kWh` : formatarMoeda(value), name === 'consumption' ? 'Consumo' : 'Custo']}
                   labelFormatter={(label) => format(new Date(label), 'dd/MM/yyyy')}
                 />
                 <Area yAxisId="left" type="monotone" dataKey="consumption" stroke="hsl(var(--primary))" fill="url(#colorConsumption)" strokeWidth={2} />
@@ -65,6 +65,33 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <Legend />
               </AreaChart>
             </ResponsiveContainer>
+            {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <caption className="sr-only">Consumo e custo por dia</caption>
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Dia</th>
+                      <th scope="col" className="py-1 text-right">Consumo (kWh)</th>
+                      <th scope="col" className="py-1 text-right">Custo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.dailyConsumption.map((d) => (
+                      <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold uppercase">{format(new Date(d.date), 'dd/MM')}</th>
+                        <td className="py-1 text-right">{d.consumption.toFixed(1)}</td>
+                        <td className="py-1 text-right">{formatarMoeda(d.cost)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
       </TabsContent>
@@ -100,7 +127,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                         <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(machine.consumption / (stats.consumptionByMachine[0]?.consumption || 1)) * 100}%` }} />
                       </div>
                     </div>
-                    <span className="text-xs text-muted-foreground w-20 text-right">R$ {machine.cost.toFixed(2)}</span>
+                    <span className="text-xs text-muted-foreground w-20 text-right">{formatarMoeda(machine.cost)}</span>
                   </div>
                 ))}
               </div>
@@ -122,6 +149,30 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <Bar dataKey="avgConsumption" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <caption className="sr-only">Consumo medio por hora</caption>
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Hora</th>
+                      <th scope="col" className="py-1 text-right">Consumo médio (kWh)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.hourlyPattern.map((h) => (
+                      <tr key={`tab-${h.hour}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{h.hour}h</th>
+                        <td className="py-1 text-right">{h.avgConsumption.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
             <p className="text-sm text-muted-foreground text-center mt-4">Identifique os horários de pico para otimizar o uso de energia</p>
           </CardContent>
         </Card>
@@ -130,7 +181,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
       <TabsContent value="alerts">
         <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-amber-500" />Alertas de Energia</CardTitle>
+            <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-warning" />Alertas de Energia</CardTitle>
           </CardHeader>
           <CardContent>
             {alerts.length === 0 ? (
@@ -144,8 +195,8 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 {alerts.map((alert) => (
                   <div key={alert.id} className="flex items-center justify-between p-4 rounded-lg border border-border bg-muted/30">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${alert.severity === 'critical' ? 'bg-destructive/10' : alert.severity === 'warning' ? 'bg-amber-500/10' : 'bg-blue-500/10'}`}>
-                        <AlertTriangle className={`h-5 w-5 ${alert.severity === 'critical' ? 'text-destructive' : alert.severity === 'warning' ? 'text-amber-500' : 'text-blue-500'}`} />
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${alert.severity === 'critical' ? 'bg-destructive/10' : alert.severity === 'warning' ? 'bg-warning/10' : 'bg-blue-500/10'}`}>
+                        <AlertTriangle className={`h-5 w-5 ${alert.severity === 'critical' ? 'text-destructive' : alert.severity === 'warning' ? 'text-warning' : 'text-blue-500'}`} />
                       </div>
                       <div>
                         <p className="font-medium">{alert.message}</p>
