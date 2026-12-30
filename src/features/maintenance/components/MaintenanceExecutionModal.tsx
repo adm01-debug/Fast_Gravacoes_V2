@@ -13,6 +13,7 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile, getStorageUrl } from '@/lib/storage';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -237,6 +238,20 @@ export function MaintenanceExecutionModal({
     }
   }, [checklist]);
 
+  // Etapa 021: photo_url guarda o caminho do objeto; a URL curta é gerada aqui.
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let ativo = true;
+    Object.entries(responses).forEach(([itemId, response]) => {
+      const caminho = response?.photo_url;
+      if (!caminho || photoUrls[itemId]) return;
+      getStorageUrl('tpm-evidences', caminho).then((url) => {
+        if (ativo) setPhotoUrls((prev) => ({ ...prev, [itemId]: url }));
+      });
+    });
+    return () => { ativo = false; };
+  }, [responses, photoUrls]);
+
   const handleResponseUpdate = (itemId: string, updates: Partial<{
     is_checked: boolean;
     measurement_value: number;
@@ -270,17 +285,9 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('tpm-evidences')
-        .upload(filePath, file);
+      const { path: ownedPath } = await uploadOwnedFile('tpm-evidences', filePath, file);
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('tpm-evidences')
-        .getPublicUrl(filePath);
-
-      handleResponseUpdate(itemId, { photo_url: publicUrl });
+      handleResponseUpdate(itemId, { photo_url: ownedPath });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -296,18 +303,10 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('execution-evidence')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('execution-evidence')
-        .getPublicUrl(filePath);
+      const { path: ownedPath } = await uploadOwnedFile('execution-evidence', filePath, file);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, ownedPath];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
