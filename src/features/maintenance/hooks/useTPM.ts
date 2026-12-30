@@ -18,7 +18,8 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    isError,
+    error,
+    refetchAll,
     fetchRecordDetails,
   } = useTPMData();
 
@@ -27,8 +28,12 @@ export function useTPM() {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
+    cancelExecution,
+    reopenExecution,
     approveMaintenance,
     approveBatch,
     requestCorrection,
@@ -51,8 +56,8 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    // Etapa 295: falha de leitura propagada para a tela.
-    isError,
+    error,
+    refetchAll,
     fetchRecordDetails,
 
     // Helpers
@@ -62,6 +67,8 @@ export function useTPM() {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
@@ -69,5 +76,7 @@ export function useTPM() {
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
+    cancelExecution,
+    reopenExecution,
   };
 }
