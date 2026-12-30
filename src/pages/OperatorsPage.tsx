@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -44,8 +43,6 @@ import { useReauth } from '@/contexts/ReauthContext';
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
   const { requireReauth } = useReauth();
@@ -143,6 +140,7 @@ export default function OperatorsPage() {
         <div className="space-y-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os operadores"
             description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
             action={{
@@ -192,7 +190,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>

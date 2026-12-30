@@ -48,6 +48,7 @@ export default function DigitalTwin() {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o gêmeo digital"
             description="A leitura dos indicadores de produção falhou, então o mapa e os cartões não representariam o estado real da fábrica. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RotateCcw className="h-4 w-4" /> }}

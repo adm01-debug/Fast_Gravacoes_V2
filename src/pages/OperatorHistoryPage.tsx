@@ -177,6 +177,7 @@ export default function OperatorHistoryPage() {
           <Breadcrumbs />
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o histórico"
             description="A leitura das ordens de serviço ou das máquinas falhou, então o histórico exibido não representa a operação real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
