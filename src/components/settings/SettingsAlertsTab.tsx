@@ -31,8 +31,8 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
   const [selectedEntity, setSelectedEntity] = useState<string>('');
   const [entityValue, setEntityValue] = useState<number>(480);
   const fields: Array<{ key: keyof AlertThresholds; label: string; desc: string }> = [
-    { key: 'lowBuffer', label: 'Buffer Baixo (%)', desc: 'Alerta quando buffer ficar abaixo deste %' },
-    { key: 'criticalBuffer', label: 'Buffer Crítico (%)', desc: 'Alerta crítico quando buffer muito baixo' },
+    { key: 'lowBuffer', label: 'Buffer Baixo (min)', desc: 'Horas em produção antes de avisar que o buffer está curto' },
+    { key: 'criticalBuffer', label: 'Buffer Crítico (min)', desc: 'Tempo em produção para tratá-lo como atrasado' },
     { key: 'delayedJobMinutes', label: 'Job Atrasado (minutos)', desc: 'Tempo para considerar um job atrasado' },
     { key: 'oeeWarning', label: 'OEE Warning (%)', desc: 'OEE abaixo deste valor gera warning' },
     { key: 'oeeCritical', label: 'OEE Crítico (%)', desc: 'OEE abaixo deste valor é crítico' },
