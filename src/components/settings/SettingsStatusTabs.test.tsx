@@ -114,11 +114,9 @@ describe('SettingsBackupTab — status real', () => {
 
   it('leva ao backup do servidor pelo botao', () => {
     const abrir = vi.fn();
-    const janela = vi.spyOn(window, 'open').mockReturnValue(null);
     render(<SettingsBackupTab onAbrirBackupServidor={abrir} />);
     fireEvent.click(screen.getByRole('button', { name: /histórico de backups no servidor/i }));
     expect(abrir).toHaveBeenCalledTimes(1);
-    janela.mockRestore();
   });
 });
 
