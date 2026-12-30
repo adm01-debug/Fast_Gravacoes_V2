@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { StoredFileDownloadLink } from '@/components/ui/StoredImage';
 import {
   FileText,
   Image,
@@ -99,12 +98,8 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             {filteredDocuments.slice(0, 5).map((doc) => (
               <div
                 key={doc.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Abrir documento ${doc.title}`}
-                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors"
                 onClick={() => setSelectedDocument(doc)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDocument(doc); } }}
               >
                 {getFileIcon(doc.file_type)}
                 <div className="flex-1 min-w-0">
@@ -228,9 +223,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <StoredFileDownloadLink value={doc.file_url} fileName={doc.file_name}>
+                      <a href={doc.file_url} download={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </StoredFileDownloadLink>
+                      </a>
                     </Button>
                     {canManage && (
                       <Button

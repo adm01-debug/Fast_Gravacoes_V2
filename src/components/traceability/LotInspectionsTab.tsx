@@ -9,11 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
+import { ProductionLot, useTraceabilityMutations } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
-import { StoredImage } from '@/components/ui/StoredImage';
-import { useStoredFileUrl } from '@/hooks/useStoredFileUrl';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 
@@ -25,7 +22,7 @@ const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | '
 
 interface LotInspectionsTabProps {
   lot: ProductionLot;
-  inspections: LotQualityInspection[] | undefined;
+  inspections: any[] | undefined;
 }
 
 export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
@@ -63,13 +60,20 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         const fileExt = file.name.split('.').pop();
         const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        try {
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.stored);
-        } catch (uploadError) {
+        const { error: uploadError } = await supabase.storage
+          .from('production-photos')
+          .upload(fileName, file);
+
+        if (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('production-photos')
+          .getPublicUrl(fileName);
+
+        uploadedUrls.push(publicUrl);
       }
 
       setNewInspection(prev => ({
@@ -174,10 +178,10 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                 <div className="grid grid-cols-4 gap-2">
                   {newInspection.photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <StoredImage
-                        value={photo}
+                      <img
+                        src={photo}
                         alt={`Inspeção ${index + 1}`}
-                        className="w-full h-full aspect-square rounded-md"
+                        className="w-full h-full object-cover rounded-md border"
                       />
                       <Button
                         type="button"
@@ -211,8 +215,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
                     <span>📅 {format(new Date(insp.inspected_at), 'dd/MM/yyyy HH:mm')}</span>
                     {insp.inspector_name && <span>👤 {insp.inspector_name}</span>}
-                    {(insp.sample_size ?? 0) > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
-                    {(insp.defects_found ?? 0) > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
+                    {insp.sample_size > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
+                    {insp.defects_found > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
                   </div>
                   {insp.notes && <p className="text-sm text-muted-foreground mt-2 bg-muted/30 p-2 rounded italic border-l-2 border-primary/20">{insp.notes}</p>}
 
@@ -220,7 +224,23 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                   {insp.photos && insp.photos.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
                       {insp.photos.map((photo: string, idx: number) => (
-                        <StoredPhotoThumb key={idx} photo={photo} />
+                        <Dialog key={idx}>
+                          <DialogTrigger asChild>
+                            <div className="relative cursor-zoom-in group">
+                              <img
+                                src={photo}
+                                alt="Evidência"
+                                className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
+                              />
+                              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
+                                <ImageIcon className="h-4 w-4 text-white" />
+                              </div>
+                            </div>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
+                            <img src={photo} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
+                          </DialogContent>
+                        </Dialog>
                       ))}
                     </div>
                   )}
@@ -233,46 +253,5 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         <div className="text-center py-8 text-muted-foreground"><ClipboardCheck className="h-8 w-8 mx-auto mb-2 opacity-50" /><p>Nenhuma inspeção registrada</p></div>
       )}
     </div>
-  );
-}
-
-/**
- * Miniatura de evidência com zoom. Resolve a referência gravada (etapa 021/022)
- * uma vez e reaproveita a mesma URL na miniatura e na ampliação — evidência
- * antiga, cujo link assinado já venceu, volta a aparecer.
- */
-function StoredPhotoThumb({ photo }: { photo: string }) {
-  const url = useStoredFileUrl(photo);
-
-  if (!url) {
-    return (
-      <div
-        className="h-16 w-16 rounded-md border border-border/50 bg-muted flex items-center justify-center"
-        role="img"
-        aria-label="Evidência indisponível"
-      >
-        <ImageIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-      </div>
-    );
-  }
-
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <div className="relative cursor-zoom-in group">
-          <img
-            src={url}
-            alt="Evidência"
-            className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
-            <ImageIcon className="h-4 w-4 text-white" />
-          </div>
-        </div>
-      </DialogTrigger>
-      <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
-        <img src={url} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
-      </DialogContent>
-    </Dialog>
   );
 }
