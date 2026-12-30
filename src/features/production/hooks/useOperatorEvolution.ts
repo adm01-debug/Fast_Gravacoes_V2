@@ -53,35 +53,38 @@ export function useOperatorEvolution(days: number = 30) {
   );
 
   // Fetch finished jobs within the period
-  const { data: finishedJobs, isLoading: isLoadingJobs } = useQuery({
+  const { data: finishedJobs, isLoading: isLoadingJobs, error: jobsError } = useQuery({
     queryKey: ['finished-jobs-evolution', days],
     queryFn: async () => {
-      const columns = 'id, machine_id, operator_id, quantity, produced_quantity, lost_pieces, estimated_duration, actual_start_time, actual_end_time';
-      const { data, error } = await supabase
-        .from('jobs')
-        .select(columns)
-        .eq('status', 'finished')
-        .gte('actual_end_time', startDate.toISOString());
-
-      if (error) throw error;
-
       // OS arquivada sai de jobs: sem somar o arquivo, o indicador de
-      // produtividade cai sozinho conforme o cron arquiva o periodo.
-      const { data: archived, error: archivedError } = await supabase
-        .from('archived_jobs')
-        .select(columns)
-        .eq('status', 'finished')
-        .gte('actual_end_time', startDate.toISOString());
+            // produtividade cai sozinho conforme o cron arquiva o periodo. A leitura
+            // vai pela RPC (jobs + archived_jobs) porque archived_jobs.children e'
+            // restrito a manager/admin, e coordenador tambem abre esta tela.
+            // Paginado: o PostgREST corta a resposta e o grafico perderia dias.
+            const pageSize = 1000;
+            const rows: FinishedJob[] = [];
+            for (let offset = 0; ; offset += pageSize) {
+              const { data, error } = await supabase.rpc('get_finished_jobs_for_evolution', {
+                p_since: startDate.toISOString(),
+                p_limit: pageSize,
+                p_offset: offset,
+              });
 
-      if (archivedError) throw archivedError;
-      return [...(data || []), ...(archived || [])] as FinishedJob[];
+              if (error) throw error;
+
+              const page = (data || []) as FinishedJob[];
+              rows.push(...page);
+              if (page.length < pageSize) break;
+            }
+
+            return rows;
     },
     enabled: isAuthenticated,
     staleTime: 1000 * 60 * 2,
   });
 
   // Fetch operator machine assignments
-  const { data: machineAssignments, isLoading: isLoadingAssignments } = useQuery({
+  const { data: machineAssignments, isLoading: isLoadingAssignments, error: assignmentsError } = useQuery({
     queryKey: ['operator-machines-evolution'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -96,7 +99,7 @@ export function useOperatorEvolution(days: number = 30) {
   });
 
   // Fetch operator profiles
-  const { data: operators, isLoading: isLoadingOperators } = useQuery({
+  const { data: operators, isLoading: isLoadingOperators, error: operatorsError } = useQuery({
     queryKey: ['operators-evolution'],
     queryFn: async () => {
       const { data: roles, error: rolesError } = await supabase
@@ -248,5 +251,6 @@ export function useOperatorEvolution(days: number = 30) {
     evolutionData,
     overallDailyData,
     isLoading: isLoadingJobs || isLoadingAssignments || isLoadingOperators,
+    error: jobsError || assignmentsError || operatorsError,
   };
 }
