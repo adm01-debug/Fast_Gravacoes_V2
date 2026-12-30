@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/popover';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { offlineStorage } from '@/lib/offlineStorage';
+import { offlineStorage, requestPersistentStorage } from '@/lib/offlineStorage';
 
 interface OfflineReadyIndicatorProps {
   className?: string;
@@ -46,6 +46,9 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     const loadCounts = async () => {
       try {
         await offlineStorage.init();
+        // Pede ao navegador para nao descartar o IndexedDB: sem isso o cache
+        // offline pode ser apagado e a fila de acoes pendentes se perde.
+        void requestPersistentStorage();
         setIsStorageReady(true);
 
         const [jobs, machines, techniques] = await Promise.all([
