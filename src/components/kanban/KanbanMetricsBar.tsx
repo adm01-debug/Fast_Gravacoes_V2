@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { DbJob } from '@/features/jobs';
-import { Clock, TrendingUp, AlertTriangle, Zap, Scale, Activity } from 'lucide-react';
+import { Clock, TrendingUp, AlertTriangle, BarChart3, Zap, Scale, Activity } from 'lucide-react';
 import { differenceInHours, differenceInDays } from 'date-fns';
-import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
+import { useSmartSequencing } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
 
 interface KanbanMetricsBarProps {
   jobs: DbJob[];
@@ -13,10 +13,21 @@ interface KanbanMetricsBarProps {
 export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
   const { totalSavings } = useSmartSequencing();
   const { suggestions: balancingSuggestions } = useLoadBalancing();
-  // A.10.30: o limite de gargalo vem de business_config (compartilhado), nao
-  // mais de uma copia no localStorage deste navegador.
-  const { limites } = useAlertLimits();
+  const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
 
+  useEffect(() => {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed.bottleneckRiskMinutes) {
+          setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
+        }
+      } catch {
+        // Configuração corrompida no localStorage: mantém os limites padrão.
+      }
+    }
+  }, []);
 
   const metrics = useMemo(() => {
     const now = new Date();
@@ -28,8 +39,8 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
     const finishedJobs = jobs.filter(j => j.status === 'finished' && j.actual_start_time && j.actual_end_time);
     const avgLeadTimeHours = finishedJobs.length > 0
       ? finishedJobs.reduce((sum, j) => {
-          const start = new Date((j.actual_start_time ?? ""));
-          const end = new Date((j.actual_end_time ?? ""));
+          const start = new Date(j.actual_start_time!);
+          const end = new Date(j.actual_end_time!);
           return sum + differenceInHours(end, start);
         }, 0) / finishedJobs.length
       : 0;
@@ -52,7 +63,7 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
     const columnsWithBottleneck = ['queue', 'ready', 'scheduled', 'production'].filter(status => {
       const columnJobs = jobs.filter(j => j.status === status);
       const columnTime = columnJobs.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
-      return columnTime > limites.bottleneckRiskMinutes;
+      return columnTime > thresholds.bottleneckRiskMinutes;
     });
 
     return {
@@ -64,7 +75,7 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
       stuckJobs,
       bottlenecks: columnsWithBottleneck.length
     };
-  }, [jobs, limites.bottleneckRiskMinutes]);
+  }, [jobs, thresholds]);
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
@@ -72,14 +83,14 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
         icon={Activity}
         label="Gargalos Ativos"
         value={metrics.bottlenecks}
-        color={metrics.bottlenecks > 0 ? "text-red-500" : "text-success"}
+        color={metrics.bottlenecks > 0 ? "text-red-500" : "text-emerald-500"}
         alert={metrics.bottlenecks > 0}
       />
       <MetricChip
         icon={Zap}
         label="Setup Otimizável"
         value={`${totalSavings}min`}
-        color="text-warning"
+        color="text-amber-400"
         alert={totalSavings > 30}
       />
       <MetricChip
@@ -132,7 +143,7 @@ function MetricChip({ icon: Icon, label, value, color, alert }: {
     }`}>
       <Icon className={`h-4 w-4 shrink-0 ${color}`} />
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground truncate">{label}</p>
+        <p className="text-[10px] text-muted-foreground truncate">{label}</p>
         <p className="text-sm font-bold">{value}</p>
       </div>
     </div>

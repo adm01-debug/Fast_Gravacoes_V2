@@ -1,23 +1,9 @@
+import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { AlertTriangle, MoveHorizontal, Thermometer } from 'lucide-react';
 
-interface Range {
-  min?: string | null;
-  max?: string | null;
-}
-
-interface AdjustmentParametersData {
-  squeegee_passes?: string;
-  pressure?: string;
-  speed?: string;
-  temperature?: string;
-  ranges?: Record<string, Range | undefined>;
-  recommended?: Record<string, string | undefined>;
-  [key: string]: unknown;
-}
-
 interface AdjustmentParametersProps {
-  adjustmentParameters: AdjustmentParametersData | null | undefined;
+  adjustmentParameters: any;
 }
 
 export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParametersProps) {
@@ -25,7 +11,7 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
     return null;
   }
 
-  const isOutOfRange = (val: string, r: Range | undefined) => {
+  const isOutOfRange = (val: string, r: any) => {
     if (!r || (!r.min && !r.max)) return false;
     const v = parseFloat(val.replace(/[^0-9.]/g, ''));
     const min = r.min ? parseFloat(r.min.replace(/[^0-9.]/g, '')) : -Infinity;
@@ -43,8 +29,7 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {params.map(({ key, label, icon }) => {
-        const rawValue = adjustmentParameters[key];
-        const value = typeof rawValue === 'string' ? rawValue : '';
+        const value = adjustmentParameters[key];
         const range = adjustmentParameters.ranges?.[key];
         const recommended = adjustmentParameters.recommended?.[key];
 
@@ -58,11 +43,11 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
             key={key}
             className={`p-3 rounded-lg border ${
               outOfRange ? 'bg-destructive/5 border-destructive/20' :
-              differsFromRecommended ? 'bg-warning/10 border-warning/30' :
+              differsFromRecommended ? 'bg-amber-500/10 border-amber-500/30' :
               'bg-secondary/20 border-border/50'
             }`}
           >
-            <Label className="text-xs text-muted-foreground uppercase flex items-center gap-1">
+            <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
               {icon} {label}
             </Label>
             <p className={`text-sm font-bold ${outOfRange ? 'text-destructive' : ''}`}>
@@ -70,12 +55,12 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
               {outOfRange && <AlertTriangle className="h-3 w-3 inline ml-1" />}
             </p>
             {range && (range.min || range.max) && (
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-[10px] text-muted-foreground mt-1">
                 Ref: {range.min || '-'} a {range.max || '-'}
               </p>
             )}
             {differsFromRecommended && !outOfRange && (
-              <p className="text-[11px] text-warning font-medium">Rec: {recommended}</p>
+              <p className="text-[9px] text-amber-600 font-medium">Rec: {recommended}</p>
             )}
           </div>
         );

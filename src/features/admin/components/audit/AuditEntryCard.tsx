@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import type { LucideIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -19,14 +18,11 @@ interface AuditEntryCardProps {
   entry: AuditLogEntry;
 }
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
-type ActionCfg = { icon: LucideIcon; label: string; variant: BadgeVariant; color: string };
-
-const actionConfig: Record<string, ActionCfg> = {
+const actionConfig: Record<string, { icon: any; label: string; variant: any; color: string }> = {
   INSERT: { icon: PlusCircleIcon, label: 'Criado', variant: 'default', color: 'text-primary' },
   UPDATE: { icon: PencilIcon, label: 'Atualizado', variant: 'secondary', color: 'text-secondary-foreground' },
   DELETE: { icon: Trash2Icon, label: 'Excluído', variant: 'destructive', color: 'text-destructive' },
-  status_change: { icon: ShieldCheckIcon, label: 'Status Alterado', variant: 'outline', color: 'text-warning' },
+  status_change: { icon: ShieldCheckIcon, label: 'Status Alterado', variant: 'outline', color: 'text-amber-500' },
 };
 
 const defaultAction = { icon: ShieldCheckIcon, label: 'Ação', variant: 'outline' as const, color: 'text-muted-foreground' };
@@ -41,21 +37,13 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
   const ActionIcon = cfg.icon;
   const date = new Date(entry.created_at);
 
-  // O trigger grava transicao de status como UPDATE (audit_log_action_check so
-  // aceita INSERT/UPDATE/DELETE), entao 'status_change' nunca aparece.
-  const novoStatus = (entry.new_values as { status?: string } | null)?.status;
-  const statusAnterior = (entry.old_values as { status?: string } | null)?.status;
-  const transicaoDeStatus =
-    Boolean(novoStatus) &&
-    (entry.action === 'status_change' || (entry.action === 'UPDATE' && novoStatus !== statusAnterior));
-
   // Helper to get status color
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'finished': return 'text-success border-success/30 bg-success/10';
-      case 'production': return 'text-warning border-warning/30 bg-warning/10';
+      case 'production': return 'text-amber-500 border-amber-500/30 bg-amber-500/10';
       case 'scheduled': return 'text-blue-500 border-blue-500/30 bg-blue-500/10';
-      default: return 'text-muted-foreground border-zinc-500/30 bg-zinc-500/10';
+      default: return 'text-zinc-500 border-zinc-500/30 bg-zinc-500/10';
     }
   };
 
@@ -68,16 +56,16 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant={cfg.variant}>{cfg.label}</Badge>
               <span className="text-sm font-mono text-muted-foreground">{entry.entity_type}</span>
-              <span className="text-xs font-mono text-muted-foreground">
+              <span className="text-xs font-mono text-muted-foreground/70">
                 #{entry.entity_id.slice(0, 8)}
               </span>
             </div>
             
-            {transicaoDeStatus && (
+            {entry.action === 'status_change' && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-xs text-muted-foreground italic">Alterado para:</span>
-                            <Badge variant="outline" className={cn("text-xs uppercase font-bold", getStatusColor(String(novoStatus)))}>
-                              {String(novoStatus)}
+                <Badge variant="outline" className={cn("text-[10px] uppercase font-bold", getStatusColor(String((entry.new_values as any)?.status || '')))}>
+                  {String((entry.new_values as any)?.status || 'status')}
                 </Badge>
               </div>
             )}
@@ -96,7 +84,7 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
       {entry.changed_fields && entry.changed_fields.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {entry.changed_fields.map((field) => (
-            <Badge key={field} variant="outline" className="text-xs uppercase font-bold bg-muted/30">
+            <Badge key={field} variant="outline" className="text-[10px] uppercase font-bold bg-muted/30">
               {field}
             </Badge>
           ))}
@@ -105,7 +93,7 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
 
       <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground/60 border-t border-border pt-2">
         <HashIcon className="h-3 w-3" aria-hidden />
-        <span title={entry.hash ?? undefined}>{shortHash(entry.hash)}</span>
+        <span title={entry.hash}>{shortHash(entry.hash)}</span>
         {entry.previous_hash && (
           <>
             <span>←</span>

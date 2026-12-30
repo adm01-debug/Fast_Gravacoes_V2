@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   ChevronRight, 
+  ChevronDown, 
   ArrowLeft, 
   Target, 
   AlertTriangle, 
@@ -34,36 +35,18 @@ interface PathItem {
   type: 'category' | 'reason' | 'job';
 }
 
-interface LossRecord {
-  id: string;
-  quantity: number;
-  loss_type?: string | null;
-  notes?: string | null;
-  job_id: string;
-  job?: { order_number?: string | null; client?: string | null } | null;
-}
-
-interface DrilldownItem {
-  id: string;
-  label: string;
-  sublabel?: string;
-  value: number;
-  type: 'category' | 'reason' | 'job';
-  color: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
 export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEELossDrilldownProps) {
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
 
+  const currentLevel = path.length > 0 ? path[path.length - 1] : { id: 'root', type: 'root', label: 'Início' };
 
   const drilldownData = useMemo(() => {
     if (!losses) return [];
 
     if (path.length === 0) {
       // Level 0: Categories
-      const categories = losses.reduce((acc: Record<string, number>, loss: LossRecord) => {
+      const categories = losses.reduce((acc: any, loss: any) => {
         const cat = loss.loss_type || (loss.notes?.includes('Qualidade') ? 'quality' : 
                      loss.notes?.includes('Performance') ? 'performance' : 
                      'availability');
@@ -74,9 +57,9 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
       return Object.entries(categories).map(([id, value]) => ({
         id,
         label: id === 'quality' ? 'Qualidade' : id === 'performance' ? 'Performance' : 'Disponibilidade',
-        value: value as number,
+        value,
         type: 'category' as const,
-        color: id === 'quality' ? 'text-warning' : id === 'performance' ? 'text-blue-500' : 'text-red-500',
+        color: id === 'quality' ? 'text-amber-500' : id === 'performance' ? 'text-blue-500' : 'text-red-500',
         icon: id === 'quality' ? Target : id === 'performance' ? Gauge : Clock
       }));
     }
@@ -84,14 +67,14 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
     if (path.length === 1 && path[0].type === 'category') {
       // Level 1: Reasons within category
       const category = path[0].id;
-      const filteredLosses = losses.filter((l: LossRecord) => {
+      const filteredLosses = losses.filter((l: any) => {
         const cat = l.loss_type || (l.notes?.includes('Qualidade') ? 'quality' : 
                      l.notes?.includes('Performance') ? 'performance' : 
                      'availability');
         return cat === category;
       });
 
-      const reasons = filteredLosses.reduce((acc: Record<string, number>, loss: LossRecord) => {
+      const reasons = filteredLosses.reduce((acc: any, loss: any) => {
         const reason = loss.notes || 'Causa não especificada';
         acc[reason] = (acc[reason] || 0) + loss.quantity;
         return acc;
@@ -100,19 +83,19 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
       return Object.entries(reasons).map(([id, value]) => ({
         id,
         label: id,
-        value: value as number,
+        value,
         type: 'reason' as const,
         color: 'text-muted-foreground',
         icon: AlertTriangle
-      })).sort((a, b) => (b.value as number) - (a.value as number));
+      })).sort((a: any, b: any) => b.value - a.value);
     }
 
     if (path.length === 2 && path[1].type === 'reason') {
       // Level 2: Jobs for a specific reason
       const reason = path[1].id;
-      const filteredLosses = losses.filter((l: LossRecord) => l.notes === reason);
+      const filteredLosses = losses.filter((l: any) => l.notes === reason);
 
-      return filteredLosses.map((l: LossRecord) => ({
+      return filteredLosses.map((l: any) => ({
         id: l.id,
         label: `Job #${l.job?.order_number || l.job_id.slice(0, 8)}`,
         sublabel: l.job?.client || 'Cliente não informado',
@@ -126,7 +109,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
     return [];
   }, [losses, path]);
 
-  const navigateTo = (item: DrilldownItem) => {
+  const navigateTo = (item: any) => {
     setPath([...path, { id: item.id, label: item.label, type: item.type }]);
   };
 
@@ -147,7 +130,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <History className="h-4 w-4 text-primary" />
               Análise Hierárquica de Perdas
             </CardTitle>
-            <p className="text-xs text-muted-foreground uppercase font-bold mt-1">
+            <p className="text-[10px] text-muted-foreground uppercase font-bold mt-1">
               {path.length === 0 ? 'Visão Geral por Categoria' : path.length === 1 ? 'Detalhamento por Motivo' : 'Relação de Ordens de Produção'}
             </p>
           </div>
@@ -157,7 +140,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="rounded-full hover:bg-primary/10 transition-colors"
+                  className="h-7 w-7 rounded-full hover:bg-primary/10 transition-colors"
                   onClick={goBack}
                   title="Voltar um nível"
                 >
@@ -166,7 +149,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
+                  className="h-7 w-7 rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
                   onClick={reset}
                   title="Fechar caminho"
                 >
@@ -174,18 +157,18 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 </Button>
               </div>
             )}
-            <Badge variant="outline" className="text-xs font-black border-primary/30">
+            <Badge variant="outline" className="text-[10px] font-black border-primary/30">
               {losses?.length || 0} REGISTROS
             </Badge>
           </div>
         </div>
         
         {/* Breadcrumbs */}
-        <nav aria-label="Níveis da análise" className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
+        <nav className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
           <button 
             onClick={reset}
             className={cn(
-              "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
+              "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
               path.length === 0 
                 ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                 : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -200,7 +183,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <button 
                 onClick={() => setPath(path.slice(0, idx + 1))}
                 className={cn(
-                  "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
+                  "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
                   idx === path.length - 1 
                     ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -231,7 +214,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               </div>
             ) : drilldownData.length > 0 ? (
               <div className="space-y-2">
-                {drilldownData.map((item: DrilldownItem) => (
+                {drilldownData.map((item: any) => (
                   <button
                     key={item.id}
                     onClick={() => item.type !== 'job' && navigateTo(item)}
@@ -247,13 +230,13 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                       </div>
                       <div>
                         <p className="text-sm font-bold tracking-tight">{item.label}</p>
-                        {item.sublabel && <p className="text-xs text-muted-foreground uppercase">{item.sublabel}</p>}
+                        {item.sublabel && <p className="text-[10px] text-muted-foreground uppercase">{item.sublabel}</p>}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="text-sm font-black text-primary">{item.value}</p>
-                        <p className="text-xs font-bold text-muted-foreground uppercase">UNID.</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase">UNID.</p>
                       </div>
                       {item.type !== 'job' && (
                         <ChevronRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-primary transition-all group-hover:translate-x-1" />

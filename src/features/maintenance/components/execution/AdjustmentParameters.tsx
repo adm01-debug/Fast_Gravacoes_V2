@@ -1,6 +1,7 @@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { MoveHorizontal, PenTool, Zap, Thermometer, LucideIcon } from 'lucide-react';
+import { AdjustmentParameters as IAdjustmentParameters } from '../../hooks/types';
 import { TechnicalSheet } from '@/hooks/useTechnicalSheets';
 
 export interface AdjustmentParams {
@@ -49,18 +50,17 @@ export function AdjustmentParameters({
 
         return (
           <div key={param} className="space-y-2">
-            <Label htmlFor={`ajuste-${param}`} className="flex items-center gap-1 text-xs">
+            <Label className="flex items-center gap-1 text-xs">
               {Icon && <Icon className="h-3 w-3" />} {labels[param]}
             </Label>
             <Input
-              id={`ajuste-${param}`}
               placeholder={recommended || "Valor"}
               value={adjustmentParams[param]}
               onChange={(e) => setAdjustmentParams((prev) => ({ ...prev, [param]: e.target.value }))}
               className={activeAlerts.some(a => a.parameter_name === labels[param]) ? "border-destructive ring-destructive/20" : ""}
             />
             {range && (range.min || range.max) && (
-              <div className="text-xs text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
+              <div className="text-[10px] text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
                 <span>Mín: {range.min || '-'}</span>
                 <span>Máx: {range.max || '-'}</span>
               </div>
