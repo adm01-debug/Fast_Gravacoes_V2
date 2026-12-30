@@ -39,7 +39,7 @@ export function DashboardExport() {
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast.success('Dashboard exportado como imagem');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao exportar dashboard');
     } finally {
@@ -79,7 +79,7 @@ export function DashboardExport() {
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`dashboard-fastgravacoes-${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success('Dashboard exportado como PDF');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao exportar dashboard');
     } finally {
