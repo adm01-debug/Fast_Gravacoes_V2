@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect } from 'react';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -28,8 +23,8 @@ export function ChecklistManager() {
 
   // Get unique techniques from machines
   const techniques = useMemo(() => {
-    const uniqueTechniques = new Map<string, string>();
-    machines.forEach((m) => {
+    const uniqueTechniques = new Map();
+    machines.forEach((m: any) => {
       if (m.technique_id) {
         uniqueTechniques.set(m.technique_id, m.technique_id);
       }
@@ -38,7 +33,7 @@ export function ChecklistManager() {
   }, [machines]);
 
   const currentChecklist = useMemo(() => {
-    return checklists.find((c) =>
+    return checklists.find((c: any) =>
       c.maintenance_type_id === selectedTypeId &&
       (c.technique_id === selectedTechniqueId || (!c.technique_id && !selectedTechniqueId))
     );
@@ -83,7 +78,7 @@ export function ChecklistManager() {
     setIsSaving(true);
 
     try {
-      const type = maintenanceTypes.find((t) => t.id === selectedTypeId);
+      const type = maintenanceTypes.find((t: any) => t.id === selectedTypeId);
       const newVersion = (currentChecklist?.version || 0) + 1;
 
       let checklistId = currentChecklist?.id;
@@ -192,7 +187,7 @@ export function ChecklistManager() {
                 variant="outline"
                 size="sm"
                 onClick={handleToggleActive}
-                className={currentChecklist.is_active ? "text-destructive" : "text-success"}
+                className={currentChecklist.is_active ? "text-destructive" : "text-emerald-600"}
               >
                 {currentChecklist.is_active ? 'Desativar' : 'Ativar'}
               </Button>
@@ -209,7 +204,7 @@ export function ChecklistManager() {
                 <SelectValue placeholder="Selecione o tipo..." />
               </SelectTrigger>
               <SelectContent>
-                {maintenanceTypes.map((mType) => (
+                {maintenanceTypes.map((mType: any) => (
                   <SelectItem key={mType.id} value={mType.id}>
                     {mType.name}
                   </SelectItem>

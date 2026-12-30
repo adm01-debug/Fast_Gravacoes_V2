@@ -19,7 +19,7 @@ import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSect
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
-import { OfflineBanner, ConnectionStatus } from '@/hooks/useLocalStorage';
+import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
@@ -58,8 +58,7 @@ import {
   FileText,
   Brain,
   Users,
-  ShieldCheck,
-  KeyRound
+  ShieldCheck
 } from 'lucide-react';
 
 
@@ -121,7 +120,7 @@ const Index = () => {
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
   });
-  const { stats, machines, isLoading, isOperator, isCoordinator } = useOperatorDashboardData(dateRange);
+  const { stats, machines, isLoading, isOperator } = useOperatorDashboardData(dateRange);
   const { profile } = useAuth();
   useSmartDelayAlerts(); // Run background delay monitoring
   const {
@@ -210,8 +209,8 @@ const Index = () => {
         {/* Compact Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full gradient-primary motion-safe:animate-pulse-glow" />
-            <h1 className="text-display-lg tracking-tighter">
+            <div className="w-1.5 h-8 rounded-full gradient-primary animate-pulse-glow" />
+            <h1 className="text-3xl font-display font-black tracking-tighter">
               <span className="gradient-text">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
             </h1>
             <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase shadow-[0_0_15px_rgba(255,90,31,0.1)]">
@@ -229,17 +228,6 @@ const Index = () => {
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
             <DashboardExport />
-            {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
-            {isCoordinator && stats.delayed > 0 && (
-              <Badge 
-                variant="destructive" 
-                className="cursor-pointer animate-pulse"
-                onClick={() => navigate('/settings?tab=users')}
-              >
-                <KeyRound className="h-3.5 w-3.5 mr-1" />
-                Resets Pendentes
-              </Badge>
-            )}
             <ConnectionStatus />
             <VoiceButton className="no-export" />
             <FavoritesDropdown onNavigate={(path) => navigate(path)} className="no-export" />
@@ -322,7 +310,7 @@ const Index = () => {
         </ContentTransition>
 
         {/* Tabbed Dashboard Content - Takes remaining space */}
-        <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
           <TabsList className="w-full justify-start glass p-1 h-auto shrink-0 rounded-xl gap-1">
             <TabsTrigger value="overview" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <LayoutDashboard className="h-4 w-4" />
@@ -430,15 +418,6 @@ const Index = () => {
                     {bottomWidgets.map(w => renderWidget(w.id))}
                   </SortableWidgetSection>
                 </div>
-              </div>
-            </ScrollArea>
-          </TabsContent>
-          
-          {/* Jobs Tab */}
-          <TabsContent value="jobs" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="pr-2">
-                <RecentJobsTable />
               </div>
             </ScrollArea>
           </TabsContent>
