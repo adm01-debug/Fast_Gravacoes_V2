@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { EmptyState } from '@/components/ui/empty-state';
 import { TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 
 interface ReportConfigPanelProps {
@@ -11,9 +12,19 @@ interface ReportConfigPanelProps {
   onToggleColumn: (col: string) => void;
   reportData: Record<string, unknown>[] | undefined;
   isLoading: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
 }
 
-export function ReportConfigPanel({ selectedTable, selectedColumns, onToggleColumn, reportData, isLoading }: ReportConfigPanelProps) {
+export function ReportConfigPanel({
+  selectedTable,
+  selectedColumns,
+  onToggleColumn,
+  reportData,
+  isLoading,
+  isError = false,
+  onRetry,
+}: ReportConfigPanelProps) {
   return (
     <>
           {/* Step 2: Configuration */}
@@ -74,6 +85,18 @@ export function ReportConfigPanel({ selectedTable, selectedColumns, onToggleColu
                  </div>
                </CardHeader>
                <CardContent className="p-0">
+                  {isError ? (
+                    // Uma consulta que falhou nao pode ser anunciada como "Nenhum
+                    // dado para exibir": isso afirma ausencia de dado quando o que
+                    // houve foi erro de leitura (A.18.4).
+                    <EmptyState
+                      variant="error"
+                      size="sm"
+                      title="Não foi possível carregar a pré-visualização"
+                      description="A leitura dos registros falhou, então a tabela vazia não significa que não há dados. Nada foi alterado: tente novamente."
+                      action={onRetry ? { label: 'Tentar de novo', onClick: onRetry } : undefined}
+                    />
+                  ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
@@ -101,6 +124,7 @@ export function ReportConfigPanel({ selectedTable, selectedColumns, onToggleColu
                       </tbody>
                     </table>
                   </div>
+                  )}
                </CardContent>
             </Card>
           </div>

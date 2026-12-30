@@ -39,7 +39,7 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!goal || !formData) return;
+    if (!goal || !formData || periodoInvalido) return;
 
     updateGoal(
       { id: goal.id, ...formData },
@@ -51,7 +51,8 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
     type === 'efficiency' || type === 'loss_rate' ? 'Valor (%)' : 'Valor';
 
   const isPercent = formData?.goal_type === 'efficiency' || formData?.goal_type === 'loss_rate';
-  const periodoInvalido = !!formData && formData.period_end < formData.period_start;
+  const periodoInvalido =
+    !!formData && (!formData.period_start || !formData.period_end || formData.period_end < formData.period_start);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -102,7 +102,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
       toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
-    } catch (err) {
+    } catch {
       toast.error('Erro ao salvar checklist');
     } finally {
       setIsSubmitting(false);

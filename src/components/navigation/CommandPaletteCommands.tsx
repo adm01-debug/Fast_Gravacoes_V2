@@ -5,7 +5,7 @@ import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   LayoutDashboard, Calendar, Kanban, BarChart3, Users, Settings, Clock, FileText,
   Shield, Factory, ScanLine, Bell, Gauge, TrendingUp, Sparkles,
-  Moon, Sun, LogOut, Plus, RefreshCw, Download, Filter,
+  Moon, Sun, LogOut, Plus, RefreshCw, Filter,
   Keyboard, HelpCircle, Activity, Package, Layers } from "lucide-react";
 
 export type CommandCategory = "navigation" | "actions" | "settings" | "recent" | "contextual" | "jobs" | "search";

@@ -128,7 +128,7 @@ export const QRScanner = () => {
         () => {}
       );
       setIsScanning(true);
-    } catch (error) {
+    } catch {
       scanFeedback.scanRejected("Não foi possível acessar a câmera", "Libere a câmera no navegador ou digite o código manualmente.");
     }
   };
@@ -297,7 +297,7 @@ export const QRScanner = () => {
       setScannedJob(job);
       await recordScan(job.id, 'view');
       scanFeedback.scanAccepted(`Job ${job.order_number} identificado!`, "Escolha iniciar, pausar ou finalizar abaixo.");
-    } catch (error) {
+    } catch {
       scanFeedback.scanRejected("Erro ao processar QR Code", "Tente novamente; se persistir, avise o supervisor.");
     } finally {
       setIsLoading(false);

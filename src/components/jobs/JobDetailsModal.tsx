@@ -212,7 +212,7 @@ export function JobDetailsModal({
         await deleteJobMutation.mutateAsync(jobView.id);
         toast.success(t('jobs.jobDeleted'));
         onOpenChange(false);
-      } catch (error) {
+      } catch {
         // Error handled by mutation
       }
     }
@@ -230,7 +230,7 @@ export function JobDetailsModal({
         await archiveJobMutation.mutateAsync(jobView.id);
         toast.success('OS arquivada.');
         onOpenChange(false);
-      } catch (error) {
+      } catch {
         // Error handled by mutation
       }
     }

@@ -30,6 +30,8 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   const [shared, setShared] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [targetJobId, setTargetJobId] = useState('');
+  // A.11.30: depois de assumir ou ignorar, o alerta nao reaparece a cada render.
+  const [riscoResolvido, setRiscoResolvido] = useState(false);
   const updateJob = useUpdateJob();
   // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
   // OS aberta para receber a anotacao.
@@ -113,7 +115,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
 
   // Grava os parametros nas observacoes da OS escolhida: ficam visiveis no
   // detalhe da OS e no apontamento, onde o operador confirma na maquina.
-  const handleApplyParameters = async () => {
+  const handleApplyParameters = async (motivo?: string) => {
     if (!canApplyParameters) return;
     const job = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
     if (!job) return;
@@ -124,7 +126,8 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       .join('\n');
     const entrada =
       `[Parametros sugeridos pelo assistente em ${carimbo}]\n${bloco}` +
-      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.';
+      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' +
+      (motivo ? `\n${motivo}` : '');
     const notes = job.notes ? `${job.notes}\n\n${entrada}` : entrada;
 
     try {
@@ -138,6 +141,26 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     } catch {
       toast.error('Nao foi possivel anotar os parametros na OS. Tente de novo.');
     }
+  };
+
+  // A.11.30: "Assumir a altera\u00e7\u00e3o" s\u00f3 mostrava um toast \u2014 o aceite n\u00e3o ficava
+  // registrado em lugar nenhum. Quem autoriza um valor acima da refer\u00eancia
+  // precisa estar rastre\u00e1vel, ent\u00e3o o aceite vai para as observa\u00e7\u00f5es da OS
+  // pelo mesmo caminho dos par\u00e2metros.
+  const handleAssumeRisk = async () => {
+    const destino = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
+    const motivo = parametrosDeRisco[0]
+      ? `Risco assumido: ${parametrosDeRisco[0].nome} = ${parametrosDeRisco[0].valor}` +
+        ` (referencia citada: ${parametrosDeRisco[0].referencia.replace(/\u00a0/g, ' ')}).`
+      : undefined;
+    setRiscoResolvido(true);
+    if (!destino) {
+      toast.success('Aceite registrado nesta conversa. Nenhuma OS aberta para anotar.', {
+        description: 'Abra a OS da m\u00e1quina para deixar o aceite rastre\u00e1vel.',
+      });
+      return;
+    }
+    await handleApplyParameters(motivo);
   };
 
   const handleShare = async () => {
@@ -222,14 +245,14 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
-              {(parametrosDeRisco.length > 0) && (
+              {(parametrosDeRisco.length > 0 && !riscoResolvido) && (
                 <div className="mt-4">
                   <SafetyAlert
                     parameter={parametrosDeRisco[0].nome}
                     suggestedValue={parametrosDeRisco[0].valor}
                     limit={parametrosDeRisco[0].referencia}
-                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
-                    onCancel={() => toast.info('Sugestao ignorada')}
+                    onConfirm={() => { void handleAssumeRisk(); }}
+                    onCancel={() => { setRiscoResolvido(true); toast.info('Sugestao ignorada'); }}
                   />
                 </div>
               )}

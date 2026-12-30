@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -27,7 +26,6 @@ interface OEEHeatmapProps {
 }
 
 export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
-  const { t } = useTranslation();
 
   const dates = useMemo(() => {
     if (!data.length || !data[0].data.length) return [];

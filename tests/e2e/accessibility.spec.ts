@@ -17,6 +17,12 @@ const ROUTES = [
 ];
 
 test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
+  // O teste padrão do Playwright expira em 30 s. Só o login custa ~5-15 s
+  // (espera do sinal do Auth) e `/kanban` leva mais ~7 s só para montar; com
+  // isso o `analyze()` estourava o timeout e a rota saía como flaky/failed.
+  // O limite é do teste, não da regra: a varredura continua a mesma.
+  test.describe.configure({ timeout: 90_000 });
+
   for (const route of ROUTES) {
     test(`rota ${route} não deve apresentar violações críticas`, async ({ page }) => {
       // Todas as 4 rotas são protegidas (ProtectedRoute) — sem login elas
@@ -49,6 +55,10 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
               nodes: v.nodes.length,
               // Sem os alvos a contagem nao diz qual container falhou.
               targets: v.nodes.map((n) => n.target),
+              // O HTML do primeiro nó mostra qual atributo foi aplicado — o caso
+              // intermitente `aria-prohibited-attr` em `:root` só é diagnosticável
+              // com ele (nenhum código do app escreve aria-* em <html>).
+              html: v.nodes[0]?.html,
             })),
             null,
             2,
