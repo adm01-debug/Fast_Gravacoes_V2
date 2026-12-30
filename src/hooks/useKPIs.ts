@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useSchedulingData } from './useSchedulingData';
-import { DbJob, DbMachine, DbTechnique } from './useJobs';
+import { useJobs, useTechniques, useMachines, DbJob, DbMachine, DbTechnique } from './useJobs';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -82,13 +81,14 @@ export interface KPIData {
     inProgress: number;
     delayed: number;
   };
-  // Financial (Simulated for drill-down)
-  estimatedRevenue: number;
-  costOfLosses: number;
 }
 
 export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+  const { data: jobs, isLoading: jobsLoading } = useJobs();
+  const { data: techniques, isLoading: techniquesLoading } = useTechniques();
+  const { data: machines, isLoading: machinesLoading } = useMachines();
+
+  const isLoading = jobsLoading || techniquesLoading || machinesLoading;
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
@@ -180,7 +180,7 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
         totalPieces: totalPcs,
         lostPieces: lostPcs,
         avgDuration: techJobs.length > 0 
-          ? techJobs.reduce((sum, j) => sum + sanitizeNumber(j.estimated_duration), 0) / techJobs.length 
+          ? techJobs.reduce((sum, j) => sum + j.estimated_duration, 0) / techJobs.length 
           : 0,
         occupancyRate: techMachines.length > 0 
           ? (busyMachines / techMachines.length) * 100 
@@ -206,8 +206,6 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
       productivityByMachine,
       productivityByTechnique,
       todayStats,
-      estimatedRevenue: completedPieces * 2.5, // Mock $2.5 per piece
-      costOfLosses: lostPieces * 1.8, // Mock $1.8 loss per piece
     };
   }, [jobs, techniques, machines]);
 
