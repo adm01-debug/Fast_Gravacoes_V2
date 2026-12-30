@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
@@ -38,9 +39,12 @@ import { MachineFiltersBar } from '@/components/machines/MachineFiltersBar';
 import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import type { MachineInput } from '@/features/production/services/machinesService';
 
 export default function MachinesPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
     const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
@@ -68,6 +72,7 @@ export default function MachinesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [maquinaEmEdicao, setMaquinaEmEdicao] = useState<DbMachine | null>(null);
   const { create: createMachine, update: updateMachine, remove: removeMachine } = useMachineMutations();
+  const { confirm } = useConfirmation();
 
   // Lote de maquinas via useBulkActions: o hook fatia em blocos de 50, relata
   // quantas falharam (antes o catch engolia a causa) e invalida a lista.
@@ -81,6 +86,16 @@ export default function MachinesPage() {
   // a lista ja filtrada pela maquina citada.
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
+
+  // A.18.144: `?focus=<id>` vindo da busca abre a ficha da maquina (o
+  // destaque do cartao fica por conta do useDeepLinkFocus do MainLayout).
+  const focusMachineId = searchParams.get('focus');
+  const maquinaFocada = focusMachineId ? machines.find((m: DbMachine) => m.id === focusMachineId) ?? null : null;
+  const [maquinaAbertaPorLink, setMaquinaAbertaPorLink] = useState<string | null>(null);
+  if (maquinaFocada && maquinaFocada.id !== maquinaAbertaPorLink) {
+    setMaquinaAbertaPorLink(maquinaFocada.id);
+    setSelectedMachine(maquinaFocada);
+  }
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
@@ -125,6 +140,12 @@ export default function MachinesPage() {
     setFormOpen(true);
   };
 
+  const handleEditarMaquina = (maquina: DbMachine) => {
+    setSelectedMachine(null);
+    setMaquinaEmEdicao(maquina);
+    setFormOpen(true);
+  };
+
   const handleSubmitMaquina = (input: MachineInput) => {
     if (maquinaEmEdicao) {
       updateMachine.mutate({ id: maquinaEmEdicao.id, ...input }, {
@@ -135,8 +156,15 @@ export default function MachinesPage() {
     createMachine.mutate(input, { onSuccess: () => setFormOpen(false) });
   };
 
-  const handleRemoverMaquina = () => {
+  const handleRemoverMaquina = async () => {
     if (!maquinaEmEdicao) return;
+    const confirmado = await confirm({
+      title: `Remover a máquina ${maquinaEmEdicao.name}?`,
+      description: 'Se ela nunca teve OS nem manutenção, é apagada e não volta. Se já teve, é só desativada.',
+      confirmLabel: 'Remover',
+      variant: 'destructive',
+    });
+    if (!confirmado) return;
     removeMachine.mutate(maquinaEmEdicao.id, {
       onSuccess: (resultado) => {
         toast[resultado === 'deleted' ? 'success' : 'info'](
@@ -244,7 +272,7 @@ export default function MachinesPage() {
         />
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
-        <Tabs defaultValue="list" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <TabsList className="bg-muted/50 p-1 w-fit">
               <TabsTrigger value="list" className="gap-2">
@@ -348,6 +376,8 @@ export default function MachinesPage() {
           getTechniqueById={getTechniqueById}
           onStartMaintenance={handleStartMaintenance}
           onOpenCreateSchedule={() => setCreateScheduleModalOpen(true)}
+          // O UPDATE de `machines` só aceita coordinator e admin (isCoordinator já inclui admin).
+          onEdit={isCoordinator ? handleEditarMaquina : undefined}
         />
         {/* Execution Modal */}
         <MaintenanceExecutionModal
