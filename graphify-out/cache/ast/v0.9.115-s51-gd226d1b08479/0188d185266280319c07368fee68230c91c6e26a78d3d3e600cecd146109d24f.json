@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261001143300_seed_price_per_piece_sql", "label": "20261001143300_seed_price_per_piece.sql", "file_type": "code", "source_file": "supabase/migrations/20261001143300_seed_price_per_piece.sql", "source_location": null}], "edges": []}

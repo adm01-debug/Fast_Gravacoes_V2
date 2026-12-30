@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261127120000_isolate_public_has_role_sql", "label": "20261127120000_isolate_public_has_role.sql", "file_type": "code", "source_file": "supabase/migrations/20261127120000_isolate_public_has_role.sql", "source_location": null}], "edges": []}

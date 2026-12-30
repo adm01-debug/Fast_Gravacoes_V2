@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261028234500_maintenance_schedules_manager_sql", "label": "20261028234500_maintenance_schedules_manager.sql", "file_type": "code", "source_file": "supabase/migrations/20261028234500_maintenance_schedules_manager.sql", "source_location": null}], "edges": []}

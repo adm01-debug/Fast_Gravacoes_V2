@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "method": "Presença de termos esperados no snapshot; não mede precisão humana nem custo real.",
+  "profile": "all",
+  "questions": [
+    {
+      "id": "auth-guards",
+      "question": "Onde ficam os guards de autenticação?",
+      "profile": "security",
+      "expected_terms": [
+        "auth.ts"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "aal",
+      "question": "Onde AAL2 é tratado?",
+      "profile": "security",
+      "expected_terms": [
+        "aal2"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "protected-route",
+      "question": "Qual é a fronteira de rota protegida?",
+      "profile": "frontend",
+      "expected_terms": [
+        "protectedroute"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "routes",
+      "question": "Onde as rotas são declaradas?",
+      "profile": "frontend",
+      "expected_terms": [
+        "approutes"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "providers",
+      "question": "Onde está a árvore de providers?",
+      "profile": "frontend",
+      "expected_terms": [
+        "appproviders"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "jobs",
+      "question": "Que parte do sistema trata jobs?",
+      "profile": "all",
+      "expected_terms": [
+        "jobs"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "inventory",
+      "question": "Que parte trata estoque?",
+      "profile": "all",
+      "expected_terms": [
+        "inventory"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "production",
+      "question": "Que parte trata produção?",
+      "profile": "all",
+      "expected_terms": [
+        "production"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "maintenance",
+      "question": "Que parte trata manutenção?",
+      "profile": "all",
+      "expected_terms": [
+        "maintenance"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "analytics",
+      "question": "Que parte trata analytics?",
+      "profile": "all",
+      "expected_terms": [
+        "analytics"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "notifications",
+      "question": "Onde há notificações?",
+      "profile": "all",
+      "expected_terms": [
+        "notification"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "edge-functions",
+      "question": "Onde estão Edge Functions?",
+      "profile": "backend",
+      "expected_terms": [
+        "supabase/functions"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "migrations",
+      "question": "Onde está o histórico SQL?",
+      "profile": "backend",
+      "expected_terms": [
+        "migrations"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "create-operator",
+      "question": "Como operador é criado?",
+      "profile": "security",
+      "expected_terms": [
+        "create-operator"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "webhooks",
+      "question": "Onde webhooks são usados?",
+      "profile": "backend",
+      "expected_terms": [
+        "webhook"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "offline",
+      "question": "Onde está suporte offline?",
+      "profile": "frontend",
+      "expected_terms": [
+        "offline"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "sentry",
+      "question": "Onde está monitoramento?",
+      "profile": "frontend",
+      "expected_terms": [
+        "sentry"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "pdf",
+      "question": "Onde exportação PDF aparece?",
+      "profile": "all",
+      "expected_terms": [
+        "pdf"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "excel",
+      "question": "Onde exportação Excel aparece?",
+      "profile": "all",
+      "expected_terms": [
+        "excel"
+      ],
+      "missing_terms": [],
+      "pass": true
+    },
+    {
+      "id": "rls",
+      "question": "Onde RLS é mencionado?",
+      "profile": "backend",
+      "expected_terms": [
+        "rls"
+      ],
+      "missing_terms": [],
+      "pass": true
+    }
+  ],
+  "passed": 20,
+  "total": 20,
+  "skipped": 0
+}
