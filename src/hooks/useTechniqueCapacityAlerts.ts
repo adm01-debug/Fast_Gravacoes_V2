@@ -14,6 +14,21 @@ export interface CapacityMetric {
   scheduledJobs: number;
   totalMachines: number;
   status: 'normal' | 'warning' | 'critical';
+  /** Percentual de ocupacao a partir do qual a tecnica entra em alerta. */
+  warningLimit: number;
+  /** Percentual de ocupacao a partir do qual a tecnica entra em sobrecarga. */
+  criticalLimit: number;
+}
+
+const LIMITE_ALERTA_PADRAO = 90;
+const FOLGA_SOBRECARGA = 15;
+
+function limitesDeOcupacao(highThreshold: number | null | undefined) {
+  const warningLimit =
+    typeof highThreshold === 'number' && Number.isFinite(highThreshold) && highThreshold > 0
+      ? highThreshold
+      : LIMITE_ALERTA_PADRAO;
+  return { warningLimit, criticalLimit: warningLimit + FOLGA_SOBRECARGA };
 }
 
 /**
@@ -55,6 +70,11 @@ export function useTechniqueCapacityAlerts() {
       const capacity = dailyCapacityMinutes * (techniqueMachines.length || 1);
       const utilization = capacity > 0 ? (totalLoad / capacity) * 100 : 0;
 
+      // A.4.20: o limite de alerta e o cadastrado na tecnica (`high_threshold`,
+      // o "Excelente (>%) de aproveitamento" da tela de Tecnicas). Antes eram
+      // 90%/105% cravados e o limite configurado nao tinha efeito nenhum.
+      const { warningLimit, criticalLimit } = limitesDeOcupacao(technique.high_threshold);
+
       return {
         techniqueId: technique.id,
         techniqueName: technique.name,
@@ -62,7 +82,9 @@ export function useTechniqueCapacityAlerts() {
         activeJobs,
         scheduledJobs,
         totalMachines: techniqueMachines.length,
-        status: utilization >= 105 ? 'critical' : utilization >= 90 ? 'warning' : 'normal'
+        warningLimit,
+        criticalLimit,
+        status: utilization >= criticalLimit ? 'critical' : utilization >= warningLimit ? 'warning' : 'normal'
       } as CapacityMetric;
     });
   }, [jobs, techniques, machines, dailyCapacityMinutes]);
