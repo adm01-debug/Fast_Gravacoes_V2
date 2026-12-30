@@ -34,7 +34,6 @@ import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } fr
 import { useWeeklyDragDrop } from '@/features/jobs';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 
 // Helper components for DnD
 interface DraggableJobProps {
@@ -147,7 +146,7 @@ export default function WeeklyCalendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
@@ -304,19 +303,6 @@ export default function WeeklyCalendar() {
   };
 
   // Etapa 263: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
-  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
-  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
-  if (isLoadingJobs) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (schedulingError) {
     return (
       <MainLayout>
