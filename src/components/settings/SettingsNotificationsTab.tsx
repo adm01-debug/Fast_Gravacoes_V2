@@ -9,7 +9,6 @@ import { toast } from 'sonner';
 import { usePushSubscription } from '@/features/notifications';
 import { mensagemDoResultado, useTpmNotificationTest } from '@/features/notifications/hooks/useTpmNotificationTest';
 import { NotificationPreferencesPanel } from './NotificationPreferencesPanel';
-import { TPMNotificationPreferencesCard } from './TPMNotificationPreferencesCard';
 
 interface SettingsNotificationsTabProps {
   settings: { notifications: boolean; sounds: boolean };
@@ -59,7 +58,6 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
       </Card>
 
       <NotificationPreferencesPanel />
-      <TPMNotificationPreferencesCard />
 
       <Card className="glass-card">
         <CardHeader>
