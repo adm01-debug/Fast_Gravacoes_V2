@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Handshake
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -37,7 +37,6 @@ export const navGroups: NavGroup[] = [
       { icon: LayoutGrid, label: 'Kanban', href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: 'Pendências', href: '/pending', allowedRoles: COORD_ONLY },
       { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
-      { icon: Handshake, label: ROUTE_LABELS['/crm'], href: '/crm', allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -125,6 +124,7 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: 'Simulador de Stress', href: '/simulation', allowedRoles: STAFF_ONLY },
+  { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
 ];
