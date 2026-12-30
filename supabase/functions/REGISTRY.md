@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-33 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+35 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -26,16 +26,17 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
+| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
 | backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
 | bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
 | calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
 | calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
-| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC) | — | própria |
+| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC; reagendado sem chave no comando em `20261215170000`) | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
-| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC) | — | própria |
+| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
@@ -55,6 +56,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
 | tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
+| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
@@ -73,6 +75,9 @@ Versionados em `supabase/migrations/`:
   `app_private.functions_base_url()` e o secret é lido de
   `app_private.runtime_config` **na execução**, não no agendamento: nem a
   rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
+- `cleanup-security-logs-daily` e `cron-cleanup-daily` só passaram a usar esse
+  formato em `20261215170000`: até então o comando do job guardava
+  `service_role_key` e `cron_secret` em texto dentro de `cron.job.command`.
 - `cleanup-security-logs-daily` (06:00 UTC), `calculate-rankings-daily`
   (06:10), `calculate-inventory-intelligence-daily` (06:20) e
   `daily-maintenance-summary-daily` (06:35) — `20261204040000` (etapa 063).

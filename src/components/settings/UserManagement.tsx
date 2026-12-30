@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX } from 'lucide-react';
+import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -27,21 +28,24 @@ interface Profile {
 interface UserRole {
   id: string;
   user_id: string;
-  role: 'operator' | 'coordinator' | 'manager';
+  role: AppRole;
 }
 
-type AppRole = 'operator' | 'coordinator' | 'manager';
-
+// Os quatro valores do enum app_role. 'admin' existe em producao e precisa
+// aparecer com rotulo e cor, senao o cracha fica mudo e o seletor em branco
+// convida a rebaixar o administrador sem querer.
 const roleLabels: Record<AppRole, string> = {
   operator: 'Operador',
   coordinator: 'Coordenador',
   manager: 'Gerente',
+  admin: 'Administrador',
 };
 
 const roleColors: Record<AppRole, string> = {
   operator: 'bg-blue-500/10 text-blue-500',
   coordinator: 'bg-purple-500/10 text-purple-500',
   manager: 'bg-warning/10 text-warning',
+  admin: 'bg-red-500/10 text-red-500',
 };
 
 export function UserManagement() {
@@ -183,7 +187,7 @@ export function UserManagement() {
       setShowEditModal(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Erro ao atualizar usuário');
     },
   });
@@ -246,6 +250,34 @@ export function UserManagement() {
         error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
           ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
           : `Erro ao anonimizar: ${error.message}`,
+      );
+    },
+  });
+
+  // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
+  // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
+  const exportUserDataMutation = useMutation({
+    mutationFn: async (user: Profile) => {
+      const { data, error } = await supabase.rpc('export_user_data', { p_user_id: user.id });
+      if (error) throw error;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dados-do-titular-${user.id.slice(0, 8)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
+    onSuccess: () => {
+      toast.success('Arquivo com os dados do titular gerado.');
+    },
+    onError: (error: Error) => {
+      toast.error(
+        /MFA_REQUIRED/.test(error.message)
+          ? 'A exportação exige verificação em duas etapas. Ative o MFA e tente de novo.'
+          : `Erro ao exportar dados: ${error.message}`,
       );
     },
   });
@@ -489,9 +521,9 @@ export function UserManagement() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={roleColors[role]}>
+                    <Badge className={roleColors[role] ?? 'bg-muted text-muted-foreground'}>
                       <Shield className="h-3 w-3 mr-1" />
-                      {roleLabels[role]}
+                      {roleLabels[role] ?? role}
                     </Badge>
                     <Button
                       variant="ghost"
@@ -513,6 +545,22 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
+                    {isAdminViewer ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
+                        disabled={exportUserDataMutation.isPending}
+                        title="Exportar dados do titular (LGPD)"
+                        aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
+                      >
+                        {exportUserDataMutation.isPending && exportUserDataMutation.variables?.id === user.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileDown className="h-4 w-4" />
+                        )}
+                      </Button>
+                    ) : null}
                     {isAdminViewer ? (
                       <Button
                         variant="ghost"
@@ -573,6 +621,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -725,6 +774,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>

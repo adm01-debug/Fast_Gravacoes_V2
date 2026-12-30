@@ -126,7 +126,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                   </span>
                 </span>
                 <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
-                   {personalBest !== null ? `Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
+                   {personalBest !== null ? `${isAbovePB ? '★ ' : ''}Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
                 </span>
               </div>
             </div>
