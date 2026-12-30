@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs: marca chave Stripe como resolvida no progresso da auditoria (#227)",
-   "docs: fecha pendencia falsa de chave Stripe (sk_live_fast era ficticia) (#226)",
-   "fix(sw): nao intercepta requisicoes cross-origin (Google Fonts) (#225)",
-   "docs: versiona auditoria de PRs do agente (12 arquivos untracked) (#224)",
-   "fix: elimina ReDoS e sanitizacao incompleta (CodeQL HIGH x3) (#223)"
+   "fix: tracking público /track volta a funcionar (RPC SECURITY DEFINER) (#234)",
+   "fix(inventory): policies INSERT e DELETE para inventory_movements (#235)",
+   "fix: runTests usa --test-force-exit (evita pendência em unit tests com timers vivos) (#233)",
+   "docs: marca chave Stripe como resolvida na auditoria anterior (#226) (#232)",
+   "infra: cache npm no job de contratos do automation-local (#230)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

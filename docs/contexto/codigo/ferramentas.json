@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (1055)",
-   "SQL (254)",
-   "Markdown (83)",
+   "SQL (257)",
+   "Markdown (100)",
    "JavaScript (54)",
    "JSON (33)",
    "YAML (15)",
@@ -714,6 +714,10 @@
   {
    "pasta": "docs/estado",
    "arquivos_md": 20
+  },
+  {
+   "pasta": "docs/pendencias",
+   "arquivos_md": 17
   },
   {
    "pasta": "docs/agentes",

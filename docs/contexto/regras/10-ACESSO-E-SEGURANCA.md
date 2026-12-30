@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a3d0c082c8` · branch `main` · 2026-11-20 01:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `65e7fc5811` · branch `main` · 2026-11-20 20:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-20T01:14:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-20T19:37:41Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -14,7 +14,7 @@
 - Claims do JWT usados em políticas/funções: `aal`
 - Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_role`, `is_staff`
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-20T01:14:35Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-20T19:37:41Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -54,7 +54,7 @@
 | `geo_blocking_rules` | enabled | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `geo_blocking_settings` | enabled | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `inventory_items` | enabled | authenticated: has_any_active_role()<br>authenticated: (app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)) | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)) | authenticated: USING (app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)) | authenticated: (app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)) |
-| `inventory_movements` | enabled | authenticated: has_any_active_role() | — | — | — |
+| `inventory_movements` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK (has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid))) | — | authenticated: (has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid))) |
 | `ip_allowlist` | enabled | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)<br>public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `job_status_audit` | enabled | anon, authenticated: false<br>authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | anon, authenticated: WITH CHECK false | anon, authenticated: USING false | anon, authenticated: false |
 | `job_status_history` | enabled | authenticated: has_any_active_role() | — | — | — |
@@ -270,6 +270,7 @@
 - `get_cron_health`
 - `get_packaging_leaderboard`
 - `get_packaging_manifest`
+- `get_public_tracking`
 - `get_system_status_summary`
 - `get_user_role`
 - `handle_new_user`
@@ -290,6 +291,7 @@
 - `on_packaging_defect_create_rework_job`
 - `on_packaging_ready_create_shipment`
 - `purge_old_logs`
+- `rollback_inventory_stock`
 - `rollup_cron_p95_daily`
 - `snapshot_cron_health`
 - `trigger_auto_promotion`
@@ -319,6 +321,7 @@ Middleware matcher (Next.js): nenhum
 
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
+| grant | anon, authenticated | execute | `get_public_tracking`, `get_public_tracking` |
 | grant | authenticated | all | `packaging_waste` |
 | grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record` |
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment` |
@@ -338,7 +341,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks` |
 | revoke | anon, authenticated, public | execute | `get_user_role`, `increment_sheet_view_count` |
 | revoke | authenticated | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair` |
-| revoke | public | all | `get_cron_health` |
+| revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking` |
 | revoke | public | execute | `validate_stock_before_movement`, `log_job_status_change`, `check_and_notify_kpi_alert`, `audit_machine_changes`, `audit_job_changes`, `rollback_inventory_stock`, `audit_log_immutable`, `log_security_violation`, `compute_audit_hash`, `process_audit_log_hashing`, `calculate_audit_hash` |
 | revoke | public, anon | all | `app_private.has_role`, `app_private.has_role` |
 | revoke | public, anon, authenticated | execute | `has_role`, `archive_finished_jobs` |
@@ -347,8 +350,6 @@ Middleware matcher (Next.js): nenhum
 
 | Tabela | Problema | Arquivos |
 |---|---|---|
-| `inventory_movements` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/inventory/hooks/useInventory.ts` |
-| `inventory_movements` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/inventory/hooks/useInventory.ts` |
 | `profiles` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx` |
 | `tpm_notification_templates_published` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/maintenance/components/TPMNotificationTemplates.tsx` |
 

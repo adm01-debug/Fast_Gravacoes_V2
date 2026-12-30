@@ -2,11 +2,46 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a3d0c082c88e44bab100d15788d91cf6bd0e956f",
+  "commit": "65e7fc5811e910ae901b1013e9d958edbcd35378",
   "branch": "main",
-  "data_commit": "2026-11-19T22:23:57-03:00",
+  "data_commit": "2026-11-20T17:09:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "65e7fc5",
+    "data": "2026-11-20",
+    "assunto": "fix: tracking público /track volta a funcionar (RPC SECURITY DEFINER) (#234)"
+   },
+   {
+    "sha": "53cf28e",
+    "data": "2026-11-20",
+    "assunto": "fix(inventory): policies INSERT e DELETE para inventory_movements (#235)"
+   },
+   {
+    "sha": "d7111c9",
+    "data": "2026-11-20",
+    "assunto": "fix: runTests usa --test-force-exit (evita pendência em unit tests com timers vivos) (#233)"
+   },
+   {
+    "sha": "25e42b9",
+    "data": "2026-11-20",
+    "assunto": "docs: marca chave Stripe como resolvida na auditoria anterior (#226) (#232)"
+   },
+   {
+    "sha": "7e8a0f6",
+    "data": "2026-11-20",
+    "assunto": "infra: cache npm no job de contratos do automation-local (#230)"
+   },
+   {
+    "sha": "3d5df1f",
+    "data": "2026-11-20",
+    "assunto": "chore: remove interface ReportFilters morta (autofix obsoleto reaproveitado) (#231)"
+   },
+   {
+    "sha": "7ddd094",
+    "data": "2026-11-20",
+    "assunto": "chore: remove CSP report-only duplicado apos 48h sem violacoes (#228)"
+   },
    {
     "sha": "a3d0c08",
     "data": "2026-11-19",
@@ -96,45 +131,10 @@
     "sha": "ed61697",
     "data": "2026-11-18",
     "assunto": "fix: fila offline presa apos reload (race de mount no useOfflineSync) (#214)"
-   },
-   {
-    "sha": "c14eac6",
-    "data": "2026-11-18",
-    "assunto": "fix: trigger de conflito travava jobs ja sobrepostos em qualquer update (#212)"
-   },
-   {
-    "sha": "343ed14",
-    "data": "2026-11-17",
-    "assunto": "infra: dependabot agrupado + dependency review de CVE em dependencia nova (#205)"
-   },
-   {
-    "sha": "a334acf",
-    "data": "2026-11-17",
-    "assunto": "fix(audit): fecha 3 falsos negativos do gate (DISABLE RLS, drop/recreate, acento no nome) (#204)"
-   },
-   {
-    "sha": "381fe2e",
-    "data": "2026-11-17",
-    "assunto": "chore: fecha alertas transitivos (vitest 4.1.12 + overrides glob/postcss-selector-parser) (#203)"
-   },
-   {
-    "sha": "6714971",
-    "data": "2026-11-17",
-    "assunto": "chore: mermaid 11 -> 12 (traz katex 0.18.10 e fecha GHSA-238p-pmpm-9mq7) (#202)"
-   },
-   {
-    "sha": "a132a36",
-    "data": "2026-11-17",
-    "assunto": "fix: zod 3 -> 4.6.7 (alerta de seguranca high, sem patch na linha 3.x) (#201)"
-   },
-   {
-    "sha": "36befe4",
-    "data": "2026-11-17",
-    "assunto": "fix: limpa fatores TOTP orfaos no hook useMFA antes do enroll (#200)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 136,
+  "arquivos_mudados_7d": 131,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -239,6 +239,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "vercel.json",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 6
    },
@@ -251,11 +255,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": "tests/e2e/offline.spec.ts",
+    "arquivo": "src/pages/PublicTrackingPage.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "vercel.json",
+    "arquivo": "tests/e2e/offline.spec.ts",
     "mudancas": 6
    },
    {
@@ -283,10 +287,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/PublicTrackingPage.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/config.toml",
     "mudancas": 5
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 88
+    "commits": 95
    },
    {
     "autor": "devin-ai-integration[bot]",
@@ -327,9 +327,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1549,
+  "arquivos_total": 1569,
   "arquivos_codigo": 1119,
-  "linhas_codigo": 188157,
+  "linhas_codigo": 188137,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -339,12 +339,12 @@
   "hooks": 196,
   "edge_functions": 34,
   "tabelas": 133,
-  "migrations": 246,
+  "migrations": 249,
   "cron_jobs": 4,
   "testes": 123,
   "workflows": 12,
   "scripts": 41,
-  "docs_md": 83
+  "docs_md": 100
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -505,7 +505,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6390
+   "linhas": 6394
   },
   "src/lib": {
    "arquivos": 51,
@@ -517,7 +517,7 @@
   },
   "src/pages": {
    "arquivos": 58,
-   "linhas": 16829
+   "linhas": 16805
   },
   "src/providers": {
    "arquivos": 2,
@@ -567,7 +567,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6274
+   "linhas": 6278
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

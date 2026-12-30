@@ -7,27 +7,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-20 04:30:00 | succeeded | 4.02 | 1 row |
-| 2026-11-20 04:15:00 | succeeded | 3.78 | 1 row |
-| 2026-11-20 04:00:00 | succeeded | 3.79 | 1 row |
+| 2026-11-20 19:30:00 | succeeded | 5.87 | 1 row |
+| 2026-11-20 19:15:05 | failed | 120.82 | ERROR:  canceling statement due to statement timeout CONTEXT:  SQL statement "SELECT COUNT(*)                  FROM (         SELECT d.status,                SUM(CASE WHEN d.status = 'succeeded' THEN 1 ELSE 0 END)                  OVER (ORDER BY d.start_time DESC ROWS BETWEEN UNBOUNDED PRECEDING AND |
+| 2026-11-20 19:00:00 | succeeded | 10.06 | 1 row |
 
 
 ## 5 · cron-alert-email-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-20 04:30:00 | succeeded | 0.01 | 1 row |
-| 2026-11-20 04:00:00 | succeeded | 0.02 | 1 row |
-| 2026-11-20 03:30:00 | succeeded | 0.02 | 1 row |
+| 2026-11-20 19:30:00 | succeeded | 0.08 | 1 row |
+| 2026-11-20 19:00:00 | succeeded | 0.10 | 1 row |
+| 2026-11-20 18:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 6 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-20 04:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-20 04:30:00 | succeeded | 0.01 | 1 row |
-| 2026-11-20 04:25:00 | succeeded | 0.02 | 1 row |
+| 2026-11-20 19:35:00 | succeeded | 0.04 | 1 row |
+| 2026-11-20 19:30:00 | succeeded | 0.10 | 1 row |
+| 2026-11-20 19:25:00 | succeeded | 0.05 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -52,15 +52,15 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-20 04:35:00 | succeeded | 0.09 | 1 row |
-| 2026-11-20 04:30:00 | succeeded | 0.01 | 1 row |
-| 2026-11-20 04:25:00 | succeeded | 0.02 | 1 row |
+| 2026-11-20 19:35:00 | succeeded | 0.02 | 1 row |
+| 2026-11-20 19:30:00 | succeeded | 0.04 | 1 row |
+| 2026-11-20 19:25:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-20 04:35:00 | succeeded | 0.07 | 1 row |
-| 2026-11-20 04:30:00 | succeeded | 0.01 | 1 row |
-| 2026-11-20 04:25:00 | succeeded | 0.02 | 1 row |
+| 2026-11-20 19:35:00 | succeeded | 0.04 | 1 row |
+| 2026-11-20 19:30:00 | succeeded | 0.08 | 1 row |
+| 2026-11-20 19:25:00 | succeeded | 0.05 | 1 row |

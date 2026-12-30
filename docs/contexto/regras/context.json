@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a3d0c082c88e44bab100d15788d91cf6bd0e956f",
+  "sha": "65e7fc5811e910ae901b1013e9d958edbcd35378",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-20 01:41 UTC",
-  "files_total": 1547,
-  "code_files": 1376,
-  "code_lines": 203371
+  "generated_at": "2026-11-20 20:11 UTC",
+  "files_total": 1567,
+  "code_files": 1379,
+  "code_lines": 203513
  },
  "version": "1.3.2",
- "facts_hash": "426034a30e12beed",
+ "facts_hash": "d3326745505f4f37",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -282,7 +282,7 @@
   "languages": {
    ".tsx": 658,
    ".ts": 397,
-   ".sql": 254,
+   ".sql": 257,
    ".mjs": 50,
    ".py": 13,
    ".js": 4
@@ -11340,6 +11340,26 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Active roles can delete own inventory movements",
+    "table": "inventory_movements",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can insert inventory movements",
+    "table": "inventory_movements",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Active roles can view inventory movements",
     "table": "inventory_movements",
     "cmd": "SELECT",
@@ -15059,6 +15079,21 @@
      "packaging_tasks"
     ]
    },
+   "get_public_tracking": {
+    "args": "p_job_id uuid, p_order_number text",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "docs/contexto/supabase/functions/public/get_public_tracking__3190b676b3e11018.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce( jsonb_agg( jsonb_build_object( 'id', j.id, 'order_number', j.order_number, 'status', j.status, 'product', j.product, 'scheduled_date', j.scheduled_date, 'production_photos', j.production_photos, 'shipment', case when s.id is not null then jsonb_build_object( 'tracking_code', s.tracking_code, 'status', s.status, 'estimated_delivery', s.estimated_delivery, 'actual_delivery', s.actual_delivery, 'provider', case when p.id is not null then jsonb_build_object('name', p.name) else null end ) else null end ) ), '[]'::jsonb ) from public.jobs j left join public.shipments s on s.id = j.shipment_id left join public.shipping_providers p on p.id = s.provider_id where (p_job_id is not nul …",
+    "raises": [],
+    "tables": [
+     "jobs",
+     "shipments",
+     "shipping_providers"
+    ]
+   },
    "get_system_status_summary": {
     "args": "",
     "returns": "TABLE(total_jobs integer, healthy_jobs integer, failing_jobs integer, stale_jobs integer, last_capture timestamp with time zone, edge_status text, edge_last_check timestamp with time zone)",
@@ -15512,9 +15547,9 @@
     "returns": "trigger",
     "lang": "plpgsql",
     "src": "docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql",
-    "security_definer": false,
+    "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF (OLD.type = 'IN') THEN UPDATE public.inventory_items SET current_stock = current_stock - OLD.quantity, updated_at = now() WHERE id = OLD.item_id; ELSIF (OLD.type = 'OUT') THEN UPDATE public.inventory_items SET current_stock = current_stock + OLD.quantity, updated_at = now() WHERE id = OLD.item_id; -- ADJUST não tem rollback automático óbvio pois mudou para um valor absoluto END IF; RETURN OLD; END;",
+    "body": "BEGIN IF (OLD.type = 'IN') THEN UPDATE public.inventory_items SET current_stock = current_stock - OLD.quantity, updated_at = now() WHERE id = OLD.item_id; ELSIF (OLD.type = 'OUT') THEN UPDATE public.inventory_items SET current_stock = current_stock + OLD.quantity, updated_at = now() WHERE id = OLD.item_id; END IF; RETURN OLD; END;",
     "raises": [],
     "tables": [
      "inventory_items"
@@ -19039,6 +19074,9 @@
    "supabase/migrations/20261108000001_business_rules_ddl.sql",
    "supabase/migrations/20261109000001_fix_r3_3_revoke_public.sql",
    "supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql",
+   "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
+   "supabase/migrations/20261120173500_public_tracking_rpc.sql",
+   "supabase/migrations/20261120203000_public_tracking_remove_client.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -20647,6 +20685,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261120173500_public_tracking_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261120173500_public_tracking_rpc.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261120203000_public_tracking_remove_client.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261120203000_public_tracking_remove_client.sql"
    }
   ],
   "raises": [
@@ -28511,7 +28581,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 6390,
+   "lines": 6394,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -28677,7 +28747,7 @@
   {
    "module": "src/pages",
    "files": 58,
-   "lines": 16829,
+   "lines": 16805,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -29174,8 +29244,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 246,
-   "lines": 14558,
+   "files": 249,
+   "lines": 14720,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -29741,7 +29811,6 @@
      "src/hooks/useOfflineSync.ts",
      "src/lib/fetchAllRows.ts",
      "src/lib/retryWithBackoff.ts",
-     "src/pages/PublicTrackingPage.tsx",
      "src/pages/SettingsPage.tsx",
      "supabase/functions/auto-promote-jobs/index.ts",
      "supabase/functions/bitrix24-sync/index.ts",
@@ -31922,6 +31991,9 @@
    ],
    "get_packaging_leaderboard": [
     "src/features/packaging/components/PackagingLeaderboard.tsx"
+   ],
+   "get_public_tracking": [
+    "src/pages/PublicTrackingPage.tsx"
    ],
    "ghost_rpc": [
     "scripts/ai-context/gerar.unit.mjs",
@@ -36142,10 +36214,6 @@
    {
     "file": "src/pages/NotificationsPage.tsx",
     "text": "').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },"
-   },
-   {
-    "file": "src/pages/PublicTrackingPage.tsx",
-    "text": "`j` original não pode seqüestrar a consulta digitada."
    },
    {
     "file": "src/pages/SystemStatusPage.tsx",
@@ -51889,11 +51957,11 @@
    },
    {
     "file": "src/test/cspSync.test.ts",
-    "name": "mantem o connect-src identico nas tres politicas"
+    "name": "mantem o connect-src identico entre vercel.json e index.html"
    },
    {
     "file": "src/test/cspSync.test.ts",
-    "name": "mantem o script-src identico nas tres politicas (regressao: report-only sem unsafe-eval gerava ruido de eval em toda carga)"
+    "name": "mantem o script-src identico entre vercel.json e index.html"
    },
    {
     "file": "src/test/cspSync.test.ts",
@@ -51901,7 +51969,7 @@
    },
    {
     "file": "src/test/cspSync.test.ts",
-    "name": "nao declara upgrade-insecure-requests na politica report-only, onde o browser a ignora"
+    "name": "nao declara o header report-only (telemetria estabilizada em 48h)"
    },
    {
     "file": "src/test/dateUtils.test.ts",
@@ -55700,6 +55768,26 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Active roles can delete own inventory movements",
+    "table": "inventory_movements",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can insert inventory movements",
+    "table": "inventory_movements",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Active roles can view inventory movements",
     "table": "inventory_movements",
     "cmd": "SELECT",
@@ -59419,6 +59507,21 @@
      "packaging_tasks"
     ]
    },
+   "get_public_tracking": {
+    "args": "p_job_id uuid, p_order_number text",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "docs/contexto/supabase/functions/public/get_public_tracking__3190b676b3e11018.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "select coalesce( jsonb_agg( jsonb_build_object( 'id', j.id, 'order_number', j.order_number, 'status', j.status, 'product', j.product, 'scheduled_date', j.scheduled_date, 'production_photos', j.production_photos, 'shipment', case when s.id is not null then jsonb_build_object( 'tracking_code', s.tracking_code, 'status', s.status, 'estimated_delivery', s.estimated_delivery, 'actual_delivery', s.actual_delivery, 'provider', case when p.id is not null then jsonb_build_object('name', p.name) else null end ) else null end ) ), '[]'::jsonb ) from public.jobs j left join public.shipments s on s.id = j.shipment_id left join public.shipping_providers p on p.id = s.provider_id where (p_job_id is not nul …",
+    "raises": [],
+    "tables": [
+     "jobs",
+     "shipments",
+     "shipping_providers"
+    ]
+   },
    "get_system_status_summary": {
     "args": "",
     "returns": "TABLE(total_jobs integer, healthy_jobs integer, failing_jobs integer, stale_jobs integer, last_capture timestamp with time zone, edge_status text, edge_last_check timestamp with time zone)",
@@ -59872,9 +59975,9 @@
     "returns": "trigger",
     "lang": "plpgsql",
     "src": "docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql",
-    "security_definer": false,
+    "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF (OLD.type = 'IN') THEN UPDATE public.inventory_items SET current_stock = current_stock - OLD.quantity, updated_at = now() WHERE id = OLD.item_id; ELSIF (OLD.type = 'OUT') THEN UPDATE public.inventory_items SET current_stock = current_stock + OLD.quantity, updated_at = now() WHERE id = OLD.item_id; -- ADJUST não tem rollback automático óbvio pois mudou para um valor absoluto END IF; RETURN OLD; END;",
+    "body": "BEGIN IF (OLD.type = 'IN') THEN UPDATE public.inventory_items SET current_stock = current_stock - OLD.quantity, updated_at = now() WHERE id = OLD.item_id; ELSIF (OLD.type = 'OUT') THEN UPDATE public.inventory_items SET current_stock = current_stock + OLD.quantity, updated_at = now() WHERE id = OLD.item_id; END IF; RETURN OLD; END;",
     "raises": [],
     "tables": [
      "inventory_items"
@@ -62378,9 +62481,13 @@
     "SELECT": [
      "authenticated: has_any_active_role()"
     ],
-    "INSERT": [],
+    "INSERT": [
+     "authenticated: WITH CHECK (has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))"
+    ],
     "UPDATE": [],
-    "DELETE": []
+    "DELETE": [
+     "authenticated: (has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))"
+    ]
    },
    "ip_allowlist": {
     "rls": "enabled",
@@ -63804,20 +63911,6 @@
   },
   "risky": [
    {
-    "table": "inventory_movements",
-    "issue": "front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
-    "files": [
-     "src/features/inventory/hooks/useInventory.ts"
-    ]
-   },
-   {
-    "table": "inventory_movements",
-    "issue": "front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "files": [
-     "src/features/inventory/hooks/useInventory.ts"
-    ]
-   },
-   {
     "table": "profiles",
     "issue": "front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
     "files": [
@@ -63946,6 +64039,7 @@
    "get_cron_health",
    "get_packaging_leaderboard",
    "get_packaging_manifest",
+   "get_public_tracking",
    "get_system_status_summary",
    "get_user_role",
    "handle_new_user",
@@ -63966,6 +64060,7 @@
    "on_packaging_defect_create_rework_job",
    "on_packaging_ready_create_shipment",
    "purge_old_logs",
+   "rollback_inventory_stock",
    "rollup_cron_p95_daily",
    "snapshot_cron_health",
    "trigger_auto_promotion",
@@ -65453,6 +65548,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261120173500_public_tracking_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261120173500_public_tracking_rpc.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261120203000_public_tracking_remove_client.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261120203000_public_tracking_remove_client.sql"
    }
   ],
   "guards": [
@@ -66460,20 +66587,6 @@
     "msg": "tabela `erp_api_keys` usada no código não existe no banco real (snapshot)",
     "where": [
      "supabase/functions/erp-api/index.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`inventory_movements`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
-    "where": [
-     "src/features/inventory/hooks/useInventory.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`inventory_movements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
-    "where": [
-     "src/features/inventory/hooks/useInventory.ts"
     ]
    },
    {
@@ -86670,7 +86783,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6274,
+   "lines": 6278,
    "exports": [
     "type Json",
     "type Database",
@@ -88647,7 +88760,7 @@
   },
   "src/pages/LogisticsPage.tsx": {
    "path": "src/pages/LogisticsPage.tsx",
-   "lines": 432,
+   "lines": 435,
    "exports": [
     "function LogisticsPage"
    ],
@@ -89171,34 +89284,13 @@
   },
   "src/pages/PublicTrackingPage.tsx": {
    "path": "src/pages/PublicTrackingPage.tsx",
-   "lines": 333,
+   "lines": 311,
    "exports": [
     "function PublicTrackingPage"
    ],
-   "tables": [
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "select"
-    }
+   "rpc": [
+    "get_public_tracking"
    ],
-   "table_cols": {
-    "jobs": [
-     "id",
-     "order_number"
-    ]
-   },
    "status_values": [
     {
      "field": "status",
@@ -89220,9 +89312,6 @@
      "value": "finished",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "`j` original não pode seqüestrar a consulta digitada."
    ]
   },
   "src/pages/QRScannerPage.tsx": {
@@ -89234,7 +89323,7 @@
   },
   "src/pages/ReportBuilderPage.tsx": {
    "path": "src/pages/ReportBuilderPage.tsx",
-   "lines": 314,
+   "lines": 309,
    "exports": [
     "function ReportBuilderPage"
    ],
@@ -89778,17 +89867,17 @@
    "errors": [
     "${name} ausente na politica",
     "meta CSP ausente no index.html",
-    "politicas CSP ausentes no vercel.json"
+    "politica CSP enforce ausente no vercel.json"
    ],
    "rule_comments": [
     "(que refaz o pedido via fetch) era bloqueado. Este teste automatiza a regra."
    ],
    "tests": [
     "CSP",
-    "mantem o connect-src identico nas tres politicas",
-    "mantem o script-src identico nas tres politicas (regressao: report-only sem unsafe-eval gerava ruido de eval em toda carga)",
+    "mantem o connect-src identico entre vercel.json e index.html",
+    "mantem o script-src identico entre vercel.json e index.html",
     "libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch)",
-    "nao declara upgrade-insecure-requests na politica report-only, onde o browser a ignora"
+    "nao declara o header report-only (telemetria estabilizada em 48h)"
    ]
   },
   "src/test/dateUtils.test.ts": {
@@ -94450,6 +94539,18 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql": {
+   "path": "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
+   "lines": 59
+  },
+  "supabase/migrations/20261120173500_public_tracking_rpc.sql": {
+   "path": "supabase/migrations/20261120173500_public_tracking_rpc.sql",
+   "lines": 53
+  },
+  "supabase/migrations/20261120203000_public_tracking_remove_client.sql": {
+   "path": "supabase/migrations/20261120203000_public_tracking_remove_client.sql",
+   "lines": 50
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 95,
@@ -94888,10 +94989,96 @@
   }
  },
  "git": {
-  "sha": "a3d0c082c88e44bab100d15788d91cf6bd0e956f",
+  "sha": "65e7fc5811e910ae901b1013e9d958edbcd35378",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "65e7fc5",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "fix: tracking público /track volta a funcionar (RPC SECURITY DEFINER) (#234)",
+    "files": [
+     "docs/pendencias/F-001-tracking-p-blico-track-sem-acesso.md",
+     "docs/pendencias/F-002-reset-de-senha-inacess-vel.md",
+     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
+     "docs/pendencias/F-007-permissionmanager-in-cuo.md",
+     "docs/pendencias/F-008-web-push-sem-criptografia.md",
+     "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md",
+     "docs/pendencias/F-010-corrida-em-rejected-quantity.md",
+     "docs/pendencias/F-011-canais-tpm-de-teste-falsos-whatsapp-email-.md",
+     "docs/pendencias/F-012-assinatura-eletr-nica-falsa.md",
+     "docs/pendencias/F-013-upload-de-evid-ncia-bloqueado.md",
+     "docs/pendencias/F-014-jobqrcode-e-qrscanner-incompat-veis.md",
+     "docs/pendencias/F-015-kanbanboard-escreve-jobs-status-direto.md",
+     "docs/pendencias/F-016-troca-de-papel-quebrada.md",
+     "docs/pendencias/_linha-de-base.md",
+     "src/features/inventory/hooks/useLogistics.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/LogisticsPage.tsx",
+     "src/pages/PublicTrackingPage.tsx",
+     "supabase/migrations/20261120173500_public_tracking_rpc.sql",
+     "supabase/migrations/20261120203000_public_tracking_remove_client.sql"
+    ]
+   },
+   {
+    "sha": "53cf28e",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "fix(inventory): policies INSERT e DELETE para inventory_movements (#235)",
+    "files": [
+     "docs/pendencias/F-003-inventory-movements-sem-escrita.md",
+     "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql"
+    ]
+   },
+   {
+    "sha": "d7111c9",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "fix: runTests usa --test-force-exit (evita pendência em unit tests com timers vivos) (#233)",
+    "files": [
+     "scripts/automation.mjs"
+    ]
+   },
+   {
+    "sha": "25e42b9",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "docs: marca chave Stripe como resolvida na auditoria anterior (#226) (#232)",
+    "files": [
+     "analise-prs/auditorias-anteriores.md"
+    ]
+   },
+   {
+    "sha": "7e8a0f6",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "infra: cache npm no job de contratos do automation-local (#230)",
+    "files": [
+     ".github/workflows/automation-local.yml"
+    ]
+   },
+   {
+    "sha": "3d5df1f",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "chore: remove interface ReportFilters morta (autofix obsoleto reaproveitado) (#231)",
+    "files": [
+     "src/pages/ReportBuilderPage.tsx"
+    ]
+   },
+   {
+    "sha": "7ddd094",
+    "date": "2026-11-20",
+    "author": "adm01-debug",
+    "subject": "chore: remove CSP report-only duplicado apos 48h sem violacoes (#228)",
+    "files": [
+     "src/test/cspSync.test.ts",
+     "vercel.json"
+    ]
+   },
    {
     "sha": "a3d0c08",
     "date": "2026-11-19",
@@ -95165,118 +95352,31 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "a132a36",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: zod 3 -> 4.6.7 (alerta de seguranca high, sem patch na linha 3.x) (#201)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json",
-     "scripts/audit-gate.mjs",
-     "scripts/audit-gate.test.mjs",
-     "src/features/packaging/components/DefectTriageForm.tsx",
-     "src/features/packaging/components/PackagingRegisterForm.tsx",
-     "src/features/packaging/types/packaging.schema.ts",
-     "src/pages/AuthPage.tsx",
-     "src/pages/NewJobPage.tsx",
-     "src/pages/ResetPasswordPage.tsx",
-     "src/test/loadStress.test.ts",
-     "src/test/zodResolver.test.ts",
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/_shared/validation.ts"
-    ]
-   },
-   {
-    "sha": "36befe4",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: limpa fatores TOTP orfaos no hook useMFA antes do enroll (#200)",
-    "files": [
-     "src/features/auth/hooks/useMFA.test.tsx",
-     "src/features/auth/hooks/useMFA.ts"
-    ]
-   },
-   {
-    "sha": "599203e",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: limpa fatores TOTP orfaos antes do enroll (422 no 2FA) (#199)",
-    "files": [
-     "src/components/settings/TwoFactorSetup.test.tsx",
-     "src/components/settings/TwoFactorSetup.tsx"
-    ]
-   },
-   {
-    "sha": "f07be16",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: libera o Google Fonts no connect-src das tres politicas de CSP (#197)",
-    "files": [
-     "index.html",
-     "src/test/cspSync.test.ts",
-     "vercel.json"
-    ]
-   },
-   {
-    "sha": "bff18e0",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: libera o dominio de producao da Vercel no CORS das edge functions (#196)",
-    "files": [
-     "supabase/functions/_shared/cors.test.ts",
-     "supabase/functions/_shared/cors.ts"
-    ]
-   },
-   {
-    "sha": "c5a478c",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "fix: gera o QR do 2FA a partir do otpauth uri (#195)",
-    "files": [
-     "src/components/settings/TwoFactorSetup.test.tsx",
-     "src/components/settings/TwoFactorSetup.tsx"
-    ]
-   },
-   {
-    "sha": "a3290d5",
-    "date": "2026-11-17",
-    "author": "adm01-debug",
-    "subject": "docs: preserva #187 e registra incidente de CI (allowed_actions) + limpeza de workflows orfaos (#193)",
-    "files": [
-     "docs/prod-readiness.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "deno.lock",
-    7
+    6
    ],
    [
     "package-lock.json",
-    7
+    6
    ],
    [
     "package.json",
-    7
+    6
    ],
    [
-    "scripts/audit-gate.mjs",
-    3
-   ],
-   [
-    "analise-prs/progresso.json",
+    "src/pages/PublicTrackingPage.tsx",
     2
    ],
    [
-    "docs/prod-readiness.md",
+    "analise-prs/auditorias-anteriores.md",
     2
    ],
    [
-    ".github/workflows/ci.yml",
+    ".github/workflows/automation-local.yml",
     2
    ],
    [
@@ -95285,6 +95385,18 @@
    ],
    [
     "vercel.json",
+    2
+   ],
+   [
+    "analise-prs/progresso.json",
+    2
+   ],
+   [
+    ".github/workflows/ci.yml",
+    2
+   ],
+   [
+    "scripts/audit-gate.mjs",
     2
    ],
    [
@@ -95300,35 +95412,27 @@
     2
    ],
    [
-    "src/components/settings/TwoFactorSetup.test.tsx",
-    2
-   ],
-   [
-    "src/components/settings/TwoFactorSetup.tsx",
-    2
-   ],
-   [
-    "public/sw.js",
+    "docs/pendencias/F-001-tracking-p-blico-track-sem-acesso.md",
     1
    ],
    [
-    "analise-prs/RELATORIO_PRS.md",
+    "docs/pendencias/F-002-reset-de-senha-inacess-vel.md",
     1
    ],
    [
-    "analise-prs/baseline/baseline.md",
+    "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
     1
    ],
    [
-    "analise-prs/decisoes.md",
+    "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
     1
    ],
    [
-    "analise-prs/dossies/PR-119.md",
+    "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
     1
    ],
    [
-    "analise-prs/dossies/PR-120.md",
+    "docs/pendencias/F-007-permissionmanager-in-cuo.md",
     1
    ]
   ]
