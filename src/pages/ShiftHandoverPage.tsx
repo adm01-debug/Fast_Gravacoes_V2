@@ -35,6 +35,7 @@ import {
   ShiftHandover
 } from '@/hooks/useShiftHandover';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CreateHandoverModal from '@/components/shift/CreateHandoverModal';
 import HandoverDetailsModal from '@/components/shift/HandoverDetailsModal';
@@ -98,30 +99,20 @@ export default function ShiftHandoverPage() {
 
   const { acceptHandover } = useShiftHandoverMutations();
 
-  // Real-time subscription
-  useEffect(() => {
-    const channel = supabase
-      .channel('shift-handovers-realtime')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_handovers'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
-      })
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_pending_tasks'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  // Canal compartilhado (registry). O payload nao diz de qual tabela veio,
+  // entao cada invalidacao roda para os dois eventos -- e o custo e uma
+  // consulta em cache, nao um canal novo por visita a pagina.
+  useRealtimeChannel(
+    'shift-handovers-realtime',
+    [
+      { event: '*', table: 'shift_handovers' },
+      { event: '*', table: 'shift_pending_tasks' },
+    ],
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
+      queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
+    },
+  );
 
   // Stats
   const stats = useMemo(() => ({
