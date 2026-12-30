@@ -2,15 +2,6 @@ import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { createAppError } from '@/lib/errorHandling';
-
-const BITRIX_ERROR_CONTEXT = {
-  call: { entity: 'bitrix24', operation: 'api_call' },
-  oauth: { entity: 'bitrix24', operation: 'oauth_status' },
-  pull: { entity: 'bitrix24', operation: 'pull' },
-  push: { entity: 'bitrix24', operation: 'push' },
-  test: { entity: 'bitrix24', operation: 'test_connection' },
-};
 
 interface SyncResult {
   synced?: string[];
@@ -19,7 +10,6 @@ interface SyncResult {
   success?: boolean;
   skipped?: boolean;
   error?: string;
-  message?: string;
 }
 
 interface OAuthStatus {
@@ -31,10 +21,6 @@ interface OAuthStatus {
   authorizationUrl: string;
 }
 
-interface ClearTokensResult {
-  message: string;
-}
-
 export const useBitrix24Sync = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
@@ -42,62 +28,38 @@ export const useBitrix24Sync = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const callBitrixSync = useCallback(async <T = SyncResult>(action: string, body?: Record<string, unknown>, retryCount = 0): Promise<T> => {
-    const MAX_RETRIES = 3;
-    const RETRY_DELAY_MS = 1000;
+  const callBitrixSync = useCallback(async (action: string, body?: any): Promise<any> => {
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
     const url = `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=${action}`;
 
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
-        body: body ? JSON.stringify(body) : undefined
-      });
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Sync failed');
-      }
-
-      return result;
-    } catch (error: any) {
-      const appError = createAppError(error, { ...BITRIX_ERROR_CONTEXT.call, action });
-
-      // Retry on network errors or 5xx server errors
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      const isRetryable = errorMessage.includes('fetch') ||
-                          errorMessage.includes('network') ||
-                          errorMessage.includes('timeout') ||
-                          errorMessage.includes('500') ||
-                          errorMessage.includes('502') ||
-                          errorMessage.includes('503') ||
-                          errorMessage.includes('504');
-
-      if (isRetryable && retryCount < MAX_RETRIES) {
-        await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * Math.pow(2, retryCount)));
-        return callBitrixSync(action, body, retryCount + 1);
-      }
-
-      throw error;
+    const result = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(result.error || 'Sync failed');
     }
+
+    return result;
   }, []);
 
   const checkOAuthStatus = useCallback(async (): Promise<OAuthStatus> => {
     setIsLoading(true);
     try {
-      const result = await callBitrixSync<OAuthStatus>('oauth-status');
+      const result = await callBitrixSync('oauth-status');
       setOAuthStatus(result);
       return result;
     } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao verificar OAuth',
-        description: errorMessage,
+        description: error.message,
         variant: 'destructive'
       });
       throw error;
@@ -109,7 +71,7 @@ export const useBitrix24Sync = () => {
   const clearTokens = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await callBitrixSync<ClearTokensResult>('clear-tokens');
+      const result = await callBitrixSync('clear-tokens');
       toast({
         title: 'Tokens removidos',
         description: result.message
@@ -117,10 +79,9 @@ export const useBitrix24Sync = () => {
       await checkOAuthStatus();
       return result;
     } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao limpar tokens',
-        description: errorMessage,
+        description: error.message,
         variant: 'destructive'
       });
       throw error;
@@ -139,9 +100,8 @@ export const useBitrix24Sync = () => {
       });
       return result;
     } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
-      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired')) {
+      if (error.message.includes('invalid_token') || error.message.includes('expired')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -151,7 +111,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro de conexão',
-          description: errorMessage,
+          description: error.message,
           variant: 'destructive'
         });
       }
@@ -165,20 +125,19 @@ export const useBitrix24Sync = () => {
     setIsLoading(true);
     try {
       const result = await callBitrixSync('pull', { categoryId });
-
+      
       setLastSync(new Date());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-
+      
       toast({
         title: 'Sincronização concluída',
         description: `${result.synced?.length || 0} jobs sincronizados do Bitrix24.`
       });
-
+      
       return result;
     } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
-      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired') || errorMessage.includes('authentication')) {
+      if (error.message.includes('invalid_token') || error.message.includes('expired') || error.message.includes('authentication')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -188,7 +147,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro na sincronização',
-          description: errorMessage,
+          description: error.message,
           variant: 'destructive'
         });
       }
@@ -201,19 +160,19 @@ export const useBitrix24Sync = () => {
   const pushToBitrix = useCallback(async (jobId: string, status: string) => {
     try {
       const result = await callBitrixSync('push', { jobId, status });
-
+      
       if (!result.skipped) {
         toast({
           title: 'Status atualizado',
           description: 'Status sincronizado com Bitrix24.'
         });
       }
-
+      
       return result;
     } catch (error: any) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      console.error('Bitrix24 push error:', error);
       // Don't show error toast for non-Bitrix jobs
-      return { error: errorMessage };
+      return { error: error.message };
     }
   }, [callBitrixSync, toast]);
 
