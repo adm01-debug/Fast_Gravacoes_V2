@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback, useRef, forwardRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
@@ -32,52 +27,25 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  interface SpeechRecognitionResult {
-    isFinal: boolean;
-    [index: number]: { transcript: string };
-  }
-  interface SpeechRecognitionEventLike {
-    resultIndex: number;
-    results: SpeechRecognitionResult[];
-  }
-  interface SpeechRecognitionErrorEventLike {
-    error?: string;
-    message?: string;
-  }
-  interface SpeechRecognitionInstance {
-    continuous: boolean;
-    interimResults: boolean;
-    lang: string;
-    onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-    onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-    onend: (() => void) | null;
-    start: () => void;
-    stop: () => void;
-  }
-  type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
-
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionCtor;
-      webkitSpeechRecognition?: SpeechRecognitionCtor;
-    };
+    const w = window as unknown as Record<string, new () => unknown>;
     const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new SpeechRecognitionAPI();
+      recognitionRef.current = new (SpeechRecognitionAPI as new () => Record<string, unknown>)();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
+      recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
-
+        
         setTranscript(transcriptText);
         onTranscript?.(transcriptText);
 
@@ -93,7 +61,8 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (event: SpeechRecognitionErrorEvent) => {
+        if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
           title: 'Erro no reconhecimento de voz',
@@ -205,22 +174,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       description: 'Consultar jobs ativos',
     },
     {
-      pattern: /(?:ativar mapa de carga|ver carga)/i,
-      action: () => {
-        setLastCommand('Ativando visão de carga nominal no mapa.');
-        onCommand?.('heatmap:load');
-      },
-      description: 'Ativar mapa de carga',
-    },
-    {
-      pattern: /(?:ativar mapa térmico|ver temperatura)/i,
-      action: () => {
-        setLastCommand('Ativando visão de stress térmico no mapa.');
-        onCommand?.('heatmap:temp');
-      },
-      description: 'Ativar mapa térmico',
-    },
-    {
       pattern: /(?:ajuda|help|comandos)/i,
       action: () => {
         setShowFeedback(true);
@@ -259,12 +212,10 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       <Button
         size="icon"
         variant={isListening ? 'default' : 'outline'}
-        aria-label={isListening ? 'Parar comando de voz' : 'Ativar comando de voz'}
-        aria-pressed={isListening}
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
-          isListening && 'motion-safe:animate-pulse'
+          isListening && 'animate-pulse'
         )}
       >
         {isListening ? (
@@ -272,7 +223,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         ) : (
           <MicOff className="h-4 w-4" />
         )}
-
+        
         {isListening && (
           <motion.div
             className="absolute inset-0 rounded-md border-2 border-primary"
@@ -304,17 +255,17 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
                   </>
                 )}
               </span>
-              <button onClick={() => setShowFeedback(false)} aria-label="Fechar feedback de voz">
+              <button onClick={() => setShowFeedback(false)}>
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
-
+            
             {transcript && (
               <p className="text-sm text-muted-foreground italic mb-2">
                 "{transcript}"
               </p>
             )}
-
+            
             {lastCommand && (
               <p className="text-sm text-chart-2">
                 {lastCommand}
@@ -371,7 +322,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
     } else {
       speak(text);
       setIsSpeaking(true);
-
+      
       // Reset after speaking
       const duration = (text.length / 10) * 1000;
       setTimeout(() => setIsSpeaking(false), duration);
@@ -386,7 +337,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
       className="h-8 w-8"
       title={isSpeaking ? 'Parar' : 'Ouvir'}
     >
-      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
+      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary animate-pulse')} />
     </Button>
   );
 }
