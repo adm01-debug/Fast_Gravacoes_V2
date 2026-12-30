@@ -96,7 +96,7 @@ export function MaintenanceAlertsWidget() {
                     </Badge>
                   </div>
                   <p className="text-[10px] text-muted-foreground truncate">{schedule.name}</p>
-                  <p className="text-[9px] text-muted-foreground mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Vencimento: {formatDistanceToNow(new Date(schedule.next_due_at), { addSuffix: true, locale: ptBR })}
                   </p>
                 </div>
