@@ -38,17 +38,19 @@ describe('useDataExport', () => {
     const { result } = renderHook(() => useDataExport('jobs' as any));
     expect(result.current.isExporting).toBe(false);
 
-    // Mock successful export
+    // 1. Success
     const mockData = [{ id: '1', name: 'Job 1' }];
+    const mockOrder = vi.fn().mockResolvedValue({ data: mockData, error: null });
+    
     (supabase.from as any).mockReturnValue({
       select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: mockData, error: null }),
+      order: mockOrder,
     });
 
     const link = { click: vi.fn(), href: '', download: '', style: {} };
-    vi.spyOn(document, 'createElement').mockReturnValue(link as any);
-    vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
-    vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
+    const createSpy = vi.spyOn(document, 'createElement').mockReturnValue(link as any);
+    const appendSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
+    const removeSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
 
     await act(async () => {
       await result.current.exportData();
@@ -56,11 +58,8 @@ describe('useDataExport', () => {
 
     expect(toast.success).toHaveBeenCalledWith('1 registros exportados');
 
-    // Mock empty data
-    (supabase.from as any).mockReturnValue({
-      select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: [], error: null }),
-    });
+    // 2. Empty
+    mockOrder.mockResolvedValue({ data: [], error: null });
 
     await act(async () => {
       await result.current.exportData();
@@ -68,17 +67,18 @@ describe('useDataExport', () => {
 
     expect(toast.info).toHaveBeenCalledWith('Nenhum dado para exportar');
 
-    // Mock error
-    const mockError = { message: 'Database failure' };
-    (supabase.from as any).mockReturnValue({
-      select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: null, error: mockError }),
-    });
+    // 3. Error
+    const mockError = new Error('Connection failed');
+    mockOrder.mockResolvedValue({ data: null, error: mockError });
 
     await act(async () => {
       await result.current.exportData();
     });
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Database failure'));
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Connection failed'));
+    
+    createSpy.mockRestore();
+    appendSpy.mockRestore();
+    removeSpy.mockRestore();
   });
 });
