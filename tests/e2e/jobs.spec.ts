@@ -1,5 +1,12 @@
-import { test, expect } from '@playwright/test';
-import { expectContentOrDenied, login } from './helpers/e2e-setup';
+import { test, expect, Page } from '@playwright/test';
+
+async function login(page: Page) {
+  await page.goto('/auth');
+  await page.fill('input[type="email"]', 'admin@fastgravacoes.com.br');
+  await page.fill('input[type="password"]', 'Fast@2026!');
+  await page.click('button[type="submit"]');
+  await page.waitForURL('/');
+}
 
 test.describe('Jobs — CRUD and state transitions', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,11 +14,8 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('calendar page loads with job blocks', async ({ page }) => {
-    // /calendar não é uma rota registrada — só /calendar/daily|weekly|monthly.
-    // /calendar/daily é restrita a coordinator/manager — a conta E2E tem
-    // coordinator ativo (com MFA), então o conteúdo real deve carregar.
-    await page.goto('/calendar/daily');
-    await expectContentOrDenied(page, /calend|agenda|cronograma/i);
+    await page.goto('/calendar');
+    await expect(page.locator('h1, h2').filter({ hasText: /calend|agenda|cronograma/i }).first()).toBeVisible({ timeout: 10_000 });
   });
 
   test('quick job drawer opens and closes', async ({ page }) => {
