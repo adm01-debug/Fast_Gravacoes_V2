@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   FileQuestion,
   Search,
@@ -438,7 +439,7 @@ export const EmptyStates = {
         variant="no-data"
         title="Nenhuma ordem de produção"
         description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate("/new-job") }}
+        action={{ label: "Nova Ordem", onClick: () => navigate(ROUTE_PATHS.newJob) }}
       />
     );
   },
