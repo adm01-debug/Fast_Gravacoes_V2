@@ -1,17 +1,17 @@
 import { useState, useMemo } from "react";
+import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
-import { useSchedulingData } from "@/features/jobs";
-import { DbJob } from "@/features/jobs";
-import { Job } from "@/types/scheduling";
-import { useBottleneckPrediction, BottleneckAlert } from "@/hooks/useBottleneckPrediction";
-import { useLoadBalancing, LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
+import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
+import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
+
 import { useEfficiencyNotifications } from "@/features/notifications";
-import { EfficiencyAlertHistoryWidget } from "@/components/dashboard/EfficiencyAlertHistoryWidget";
-import { useStuckJobsDetection, StuckJob } from "@/features/jobs";
+import { useStuckJobsDetection } from "@/features/jobs";
+
 import { useOrphanedDataDetection } from "@/features/admin";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AlertJobCard } from "@/components/alerts/AlertJobCard";
@@ -44,14 +44,12 @@ export default function AlertsDashboard() {
     const rework = jobs.filter(job => job.status === 'rework');
     const urgent = jobs.filter(job => job.priority === 'urgent' && !['finished', 'cancelled'].includes(job.status));
     const atRisk = jobs.filter(job => {
-      if (!job.scheduled_date) return false;
-      const jobDate = new Date(job.scheduled_date);
-      const jobDateOnly = new Date(jobDate.getFullYear(), jobDate.getMonth(), jobDate.getDate());
-      return jobDateOnly.getTime() === today.getTime() && ['queue', 'ready', 'scheduled'].includes(job.status);
+      const jobDate = parseDateOnly(job.scheduled_date);
+      return !!jobDate && jobDate.getTime() === today.getTime() && ['queue', 'ready', 'scheduled'].includes(job.status);
     });
     const overdue = jobs.filter(job => {
-      if (!job.scheduled_date) return false;
-      return new Date(job.scheduled_date) < today && !['finished', 'cancelled'].includes(job.status);
+      const jobDate = parseDateOnly(job.scheduled_date);
+      return !!jobDate && jobDate < today && !['finished', 'cancelled'].includes(job.status);
     });
     return { delayed, rework, urgent, atRisk, overdue };
   }, [jobs]);
@@ -78,6 +76,7 @@ export default function AlertsDashboard() {
   ];
 
   return (
+    <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
       <Breadcrumbs />
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
@@ -152,5 +151,6 @@ export default function AlertsDashboard() {
         <CriticalSummaryCard totalAlerts={totalAlerts} criticalJobs={alertData.delayed.length + alertData.overdue.length} criticalBottlenecks={criticalCount ?? 0} stuckCriticalCount={stuckCritical} />
       </div>
     </div>
+    </MainLayout>
   );
 }

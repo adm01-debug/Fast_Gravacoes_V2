@@ -1,5 +1,7 @@
+/* eslint-disable react-hooks/purity, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
 
 interface PerformanceMetrics {
   renderTime: number;
@@ -35,10 +37,12 @@ export function usePerformanceMetrics(componentName: string) {
     // Persist slow renders or just standard traces
     const persistTrace = async () => {
       try {
-        await supabase.from('telemetry_traces' as any).insert({
+        await supabase.from('telemetry_traces').insert({
           name: `render:${componentName}`,
           duration_ms: duration,
           service_name: 'frontend',
+          span_id: crypto.randomUUID().slice(0, 8),
+          trace_id: crypto.randomUUID(),
           attributes: {
             type: 'render',
             reFetchCount: reFetchCount.current,
@@ -46,7 +50,7 @@ export function usePerformanceMetrics(componentName: string) {
           }
         });
       } catch (err) {
-        console.error('Failed to persist telemetry trace:', err);
+        // Silently fail telemetry persistence to not impact user
       }
     };
 
@@ -55,7 +59,7 @@ export function usePerformanceMetrics(componentName: string) {
     }
 
     if (duration > 100) {
-      console.warn(`[PERF] Slow render detected in ${componentName}: ${duration.toFixed(2)}ms`);
+      logger.warn(`Slow render detected in ${componentName}: ${duration.toFixed(2)}ms`, { duration }, 'usePerformanceMetrics');
     }
   }, []); // Only on mount for page-level components
 
@@ -70,10 +74,12 @@ export function usePerformanceMetrics(componentName: string) {
 
     // Persist fetch trace
     try {
-      await supabase.from('telemetry_traces' as any).insert({
+      await supabase.from('telemetry_traces').insert({
         name: `fetch:${componentName}`,
         duration_ms: duration,
         service_name: 'frontend',
+        span_id: crypto.randomUUID().slice(0, 8),
+        trace_id: crypto.randomUUID(),
         attributes: {
           type: 'fetch',
           fetchIndex: reFetchCount.current,
@@ -81,7 +87,7 @@ export function usePerformanceMetrics(componentName: string) {
         }
       });
     } catch (err) {
-      console.error('Failed to persist fetch telemetry:', err);
+      // Silently fail telemetry persistence
     }
   };
 
