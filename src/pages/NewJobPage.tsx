@@ -10,9 +10,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CalendarIcon, Plus, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
-import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
+import { calculateEstimatedTime } from '@/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -24,12 +24,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
 const jobSchema = z.object({
-  order_number: z.string().min(1, 'Número da OS é obrigatório').trim(),
-  client: z.string().min(1, 'Cliente é obrigatório').trim(),
-  product: z.string().min(1, 'Produto é obrigatório').trim(),
-  quantity: z.string().refine(v => !isNaN(parseInt(v, 10)) && parseInt(v, 10) > 0, {
-    message: 'Quantidade deve ser um número maior que zero'
-  }),
+  order_number: z.string().min(1, 'Número da OS é obrigatório'),
+  client: z.string().min(1, 'Cliente é obrigatório'),
+  product: z.string().min(1, 'Produto é obrigatório'),
+  quantity: z.string().min(1, 'Quantidade é obrigatória'),
   technique_id: z.string().min(1, 'Técnica é obrigatória'),
   machine_id: z.string().optional(),
   start_time: z.string().optional(),
@@ -46,7 +44,7 @@ export default function NewJobPage() {
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [date, setDate] = useState<Date>();
-
+  
   const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm<JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: {
@@ -69,11 +67,11 @@ export default function NewJobPage() {
 
   const onSubmit = async (data: JobFormValues) => {
     setIsSubmitting(true);
-
+    
     try {
       const selectedTechnique = techniques.find(t => t.id === data.technique_id);
       const estimatedDuration = calculateEstimatedTime({
-        quantity: parseInt(data.quantity, 10),
+        quantity: parseInt(data.quantity),
         techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
       });
 
@@ -81,7 +79,7 @@ export default function NewJobPage() {
         order_number: data.order_number,
         client: data.client,
         product: data.product,
-        quantity: parseInt(data.quantity, 10),
+        quantity: parseInt(data.quantity),
         technique_id: data.technique_id,
         machine_id: data.machine_id || null,
         scheduled_date: date ? format(date, 'yyyy-MM-dd') : null,
@@ -100,6 +98,7 @@ export default function NewJobPage() {
       refetchJobs();
       navigate('/');
     } catch (error) {
+      if (import.meta.env.DEV) console.error('Error creating job:', error);
       toast.error('Erro ao criar job');
     } finally {
       setIsSubmitting(false);
@@ -110,7 +109,7 @@ export default function NewJobPage() {
     <MainLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
         <Breadcrumbs />
-
+        
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
@@ -220,8 +219,8 @@ export default function NewJobPage() {
                   </div>
                 </div>
 
-                <MachineSuggestionPanel
-                  techniqueId={techniqueId}
+                <MachineSuggestionPanel 
+                  techniqueId={techniqueId} 
                   onSelectMachine={(id) => setValue('machine_id', id)}
                 />
               </div>
