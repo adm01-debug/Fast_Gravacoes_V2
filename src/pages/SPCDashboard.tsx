@@ -22,6 +22,7 @@ import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
+import { formatarNumero } from '@/lib/format';
 
 export default function SPCDashboard() {
   usePageTitle("SPC — Controle Estatístico");
@@ -247,7 +248,7 @@ export default function SPCDashboard() {
                  <TrendingUp className="h-5 w-5 text-warning" />
                  <Badge variant="outline" className="text-[10px] font-black uppercase text-warning border-warning/30">Capacidade</Badge>
               </div>
-              <p className="text-3xl font-black text-warning">{capability?.cpk?.toFixed(2) || '-'}</p>
+              <p className="text-3xl font-black text-warning">{formatarNumero(capability?.cpk, 2)}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Cpk (Índice Médio)</p>
             </CardContent>
           </Card>
@@ -339,11 +340,11 @@ export default function SPCDashboard() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cp registrado</p>
-                        <p className="text-xl font-black">{lastCapability.cp?.toFixed(2) ?? '-'}</p>
+                        <p className="text-xl font-black">{formatarNumero(lastCapability.cp, 2) ?? '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cpk registrado</p>
-                        <p className="text-xl font-black">{lastCapability.cpk?.toFixed(2) ?? '-'}</p>
+                        <p className="text-xl font-black">{formatarNumero(lastCapability.cpk, 2) ?? '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Amostras</p>
@@ -394,8 +395,8 @@ export default function SPCDashboard() {
                           <p className="text-xs font-bold uppercase">Ajuste de Tolerância</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
                             {capability && capability.cp >= 1.33
-                              ? `Com Cp de ${capability.cp.toFixed(2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
-                              : `Cp de ${(capability?.cp || 0).toFixed(2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
+                              ? `Com Cp de ${formatarNumero(capability.cp, 2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
+                              : `Cp de ${formatarNumero(capability?.cp, 2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
                           </p>
                         </div>
                       </div>
