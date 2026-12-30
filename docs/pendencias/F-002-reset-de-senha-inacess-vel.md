@@ -1,11 +1,10 @@
-﻿---
+---
 tipo: pendencia
 id: F-002
 titulo: Reset de senha inacessível
 prioridade: P1
 status: resolvida
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
-resolucao: auditoria 2026-11-22 — RLS INSERT libera anon + ResetPasswordPage usa updateUser real
 ---
 
 # F-002 - Reset de senha inacessível
@@ -13,20 +12,12 @@ resolucao: auditoria 2026-11-22 — RLS INSERT libera anon + ResetPasswordPage u
 ## Impacto no negocio
 Recuperação de senha falha para todos
 
-## Causa raiz
-AuthPage insert anon em password_reset_requests, policy exige auth
-
-## Onde
-supabase (policy) + src/pages/ResetPasswordPage.tsx
-
-## Criterio de aceite
-Comportamento verificado em producao, sem regressao.
-
-## Estado atual (2026-11-22)
-RESOLVIDA. Evidência:
-- Policy `Anyone can request password reset` em password_reset_requests roles {anon,authenticated} (INSERT) — verificada em produção via pg_policies.
-- `src/pages/ResetPasswordPage.tsx` executa `supabase.auth.updateUser` para redefinir a senha (fluxo padrão Supabase Auth), não escrita direta na tabela.
-- Fluxo de solicitação em `src/pages/AuthPage.tsx` (diálogo "Reset de senha" → solicitação para aprovação do gestor).
-
-## Ordem
-2 de 16 por impacto x custo.
+## Estado atual
+RESOLVIDA em produção (verificado 2026-11-20):
+- Migration 20261031184500_fix_password_reset_anon_policy.sql criou a policy
+  "Anyone can request password reset" (INSERT TO anon,authenticated WITH CHECK status='pending').
+- Migration 20261107000000_fix_permissive_insert_policies.sql removeu a policy permissiva
+  WITH CHECK(true) antiga ("Anyone can create password reset requests").
+- Evidência real: INSERT via REST com chave publishable (role anon) retornou 201 e o
+  registro 35faf000-b0d8-4479-ba08-2ded10a11940 foi persistido com status pending
+  (registro de teste removido em seguida).
