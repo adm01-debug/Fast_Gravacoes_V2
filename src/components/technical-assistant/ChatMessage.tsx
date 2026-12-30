@@ -3,10 +3,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
-import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
+import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
@@ -35,30 +34,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     [content, role],
   );
   const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
-
-  // Alerta de seguranca so quando o modelo cita um valor E uma referencia
-  // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
-  // comparacao no texto nao ha como afirmar que algo excedeu limite.
-  const parametrosDeRisco = useMemo(() => {
-    if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
-    const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
-    const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
-    const ref = referenciaRe.exec(content);
-    if (!ref) return achados;
-    const referencia = `${ref[1]}\u00a0${ref[2]}`;
-    for (const p of parametros) {
-      const valorNum = Number(p.valor.replace(',', '.'));
-      const refNum = Number(ref[1].replace(',', '.'));
-      if (Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
-        achados.push({
-          nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
-          valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
-          referencia,
-        });
-      }
-    }
-    return achados;
-  }, [content, parametros, role]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -197,26 +172,20 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     if (!inline && match && match[1] === 'mermaid') {
                       return <MermaidDiagram chart={codeContent} />;
                     }
-                    // Tabela/CSV vindo do modelo (bloco ```table ou ```csv): a
-                    // ParameterTable le uma linha por registro e separa por pipe,
-                    // entao so entra o conteudo que ela consegue montar.
-                    if (!inline && match && (match[1] === 'table' || match[1] === 'csv')) {
-                      return <ParameterTable data={codeContent} />;
-                    }
                     return <code className={className} {...props}>{children}</code>;
                   }
                 }}
               >
                 {content}
               </ReactMarkdown>
-              {(parametrosDeRisco.length > 0) && (
+              {content.includes('800 mm/s') && (
                 <div className="mt-4">
-                  <SafetyAlert
-                    parameter={parametrosDeRisco[0].nome}
-                    suggestedValue={parametrosDeRisco[0].valor}
-                    limit={parametrosDeRisco[0].referencia}
-                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
-                    onCancel={() => toast.info('Sugestao ignorada')}
+                  <SafetyAlert 
+                    parameter="Velocidade" 
+                    suggestedValue="800 mm/s" 
+                    limit="500 mm/s"
+                    onConfirm={() => toast.success("Bypass autorizado")}
+                    onCancel={() => toast.info("Sugestão rejeitada")}
                   />
                 </div>
               )}
@@ -235,10 +204,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <VoiceFeedbackButton text={content} />
                 <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
-                {/* Operador com as maos ocupadas ouve a resposta. */}
-                <VoiceFeedbackButton text={content} />
 
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 

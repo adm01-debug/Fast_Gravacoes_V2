@@ -4,11 +4,10 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
 import { eventoDoMonitor } from "./persistencia.ts";
 
@@ -67,17 +66,13 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
       body: JSON.stringify(event),
-      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // Swallow — Sentry outages must never fail the monitor.
   }
 }
 
-// `import.meta.main` evita abrir o listener quando o modulo e importado
-// pelo teste (etapa 213). A guarda foi perdida num merge e o step de teste da
-// cadeia de alerta voltou a morrer em NotCapable: Requires net access.
-if (import.meta.main) Deno.serve(async (req) => {
+Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -104,8 +99,6 @@ if (import.meta.main) Deno.serve(async (req) => {
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
-      // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
-      signal: AbortSignal.timeout(15_000),
     });
     health = (await res.json()) as HealthResponse;
     latencyMs = Date.now() - startedAt;

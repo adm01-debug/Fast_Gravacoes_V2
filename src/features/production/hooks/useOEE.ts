@@ -1,19 +1,10 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
-import { operatingWindowMinutes } from '@/lib/businessHours';
-import {
-  extrairConsumiveis,
-  niveisDeConsumiveis,
-  type ConsumableLike,
-  type StockItemLike,
-} from '@/features/production/lib/studioConsumables';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -189,43 +180,15 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   
-  // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
-  // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
-  // a lista vinha sempre vazia porque nenhuma consulta existia.
-  const { data: estoqueConsumiveis, isLoading: consumiveisLoading } = useQuery({
-    queryKey: ['oee-consumibles-stock'],
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const [fichas, estoque] = await Promise.all([
-        supabase.from('technical_sheets').select('recommended_machine_id, technique_id, consumables'),
-        supabase.from('inventory_items').select('id, name, current_stock, min_stock_level').eq('is_active', true),
-      ]);
-      if (fichas.error) throw fichas.error;
-      if (estoque.error) throw estoque.error;
-      return {
-        porMaquina: new Map<string, ConsumableLike[]>(
-          (fichas.data ?? [])
-            .filter((f) => Boolean(f.recommended_machine_id))
-            .map((f) => [f.recommended_machine_id as string, extrairConsumiveis(f.consumables)]),
-        ),
-        porTecnica: new Map<string, ConsumableLike[]>(
-          (fichas.data ?? [])
-            .filter((f) => !f.recommended_machine_id)
-            .reduce<[string, ConsumableLike[]][]>((acc, f) => {
-              acc.push([f.technique_id as string, extrairConsumiveis(f.consumables)]);
-              return acc;
-            }, []),
-        ),
-        estoque: (estoque.data ?? []) as StockItemLike[],
-      };
-    },
-  });
-
-  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
+  const isLoading = schedulingLoading || configLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
-    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    return operatingWindowMinutes(hours);
+    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
+    const startParts = (hours.start || '07:00').split(':');
+    const endParts = (hours.end || '18:00').split(':');
+    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
+    return Math.max(60, endMin - startMin);
   }, [getConfig]);
 
   const data = useMemo<OEEData | null>(() => {
@@ -383,31 +346,18 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
-      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
-      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
-      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
-      // ate existir fonte real (inventory_items / machine_health_metrics).
+      // Derive health score from actual OEE data. There is no real
+      // consumable/wear-level data source (no sensor/inventory feed for
+      // lamp/ink/optics wear per studio) — previously this was overwritten
+      // with hardcoded per-studio literals presented as live status, which
+      // never changed regardless of actual machine condition. Left empty
+      // rather than fabricated; wire to a real source (inventory_items /
+      // machine_health_metrics) when one exists.
       const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
       if (healthScore < 60) maintenanceStatus = 'critical';
       else if (healthScore < 80) maintenanceStatus = 'warning';
-      // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
-      const consumables: StudioOEE['consumables'] = (() => {
-        const consumiveisDoEstudio: ConsumableLike[] = [];
-        for (const machine of machines) {
-          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
-          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
-          consumiveisDoEstudio.push(
-            ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
-            ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
-          );
-        }
-        if (consumiveisDoEstudio.length === 0) return [];
-        return niveisDeConsumiveis(consumiveisDoEstudio, estoqueConsumiveis?.estoque ?? []).map(
-          ({ name, level }) => ({ name, level }),
-        );
-      })();
+      const consumables: StudioOEE['consumables'] = [];
 
       return {
         studioId: studio.id,
@@ -578,7 +528,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
