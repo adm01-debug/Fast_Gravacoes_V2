@@ -84,6 +84,37 @@ export const OEETechniqueComparison = memo(function OEETechniqueComparison({ tec
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <details className="mb-4 rounded-lg border bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela ({chartData.length})
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase">
+                  <th scope="col" className="py-1">Técnica</th>
+                  <th scope="col" className="py-1 text-right">Máq.</th>
+                  <th scope="col" className="py-1 text-right">OEE</th>
+                  <th scope="col" className="py-1 text-right">Disp.</th>
+                  <th scope="col" className="py-1 text-right">Perf.</th>
+                  <th scope="col" className="py-1 text-right">Qual.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chartData.map(t => (
+                  <tr key={`tab-${t.fullName}`} className="border-t">
+                    <th scope="row" className="py-1 text-left font-bold">{t.fullName}</th>
+                    <td className="py-1 text-right">{t.machineCount}</td>
+                    <td className="py-1 text-right font-black">{t.oee.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{t.availability.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{t.performance.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{t.quality.toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         {/* Detailed breakdown */}
         <div className="space-y-3">
