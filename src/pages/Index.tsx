@@ -1,54 +1,33 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { Helmet } from 'react-helmet-async';
+import { Suspense, lazy, useMemo, ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { DateRangePicker } from '@/components/ui/date-range-picker';
-import { DateRange } from 'react-day-picker';
-import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
-import { useOperatorDashboardData } from '@/features/production';
+import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
-// ... DailySummaryCard lazy loaded below
+import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLog';
-import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
-import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { QuickActions } from '@/components/dashboard/QuickActions';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
-import { usePerformanceMetrics } from '@/features/production';
+import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
+import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-const ActivityFeedWidget = lazyWithRetry(() => import('@/components/dashboard/ActivityFeedWidget').then(m => ({ default: m.ActivityFeedWidget })));
-const InventoryAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/InventoryAlertsWidget').then(m => ({ default: m.InventoryAlertsWidget })));
-const BufferPromotionStatus = lazyWithRetry(() => import('@/components/dashboard/BufferPromotionStatus').then(m => ({ default: m.BufferPromotionStatus })));
-const LiveMachineStatusPanel = lazyWithRetry(() => import('@/components/dashboard/LiveMachineStatusPanel').then(m => ({ default: m.LiveMachineStatusPanel })));
-const AutoShiftSummary = lazyWithRetry(() => import('@/components/shift/AutoShiftSummary').then(m => ({ default: m.AutoShiftSummary })));
-const QuickChat = lazyWithRetry(() => import('@/components/chat/QuickChat').then(m => ({ default: m.QuickChat })));
-const MaintenanceAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/MaintenanceAlertsWidget').then(m => ({ default: m.MaintenanceAlertsWidget })));
-const EnergyWidget = lazyWithRetry(() => import('@/components/dashboard/EnergyWidget').then(m => ({ default: m.EnergyWidget })));
-const PredictiveAnalyticsWidget = lazyWithRetry(() => import('@/components/dashboard/PredictiveAnalyticsWidget').then(m => ({ default: m.PredictiveAnalyticsWidget })));
-const ShiftHandoverWidget = lazyWithRetry(() => import('@/components/dashboard/ShiftHandoverWidget').then(m => ({ default: m.ShiftHandoverWidget })));
-const LeaderboardWidget = lazyWithRetry(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
-const OperatorGoalsWidget = lazyWithRetry(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
-const DailySummaryCard = lazyWithRetry(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
-const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/DashboardExport').then(m => ({ default: m.DashboardExport })));
+import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
+import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
+import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
+import { QuickChat } from '@/components/chat/QuickChat';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-import {
-  Calendar,
-  CheckCircle2,
-  AlertTriangle,
+import { 
+  Calendar, 
+  CheckCircle2, 
+  AlertTriangle, 
   Printer,
   User,
   Command,
@@ -58,12 +37,8 @@ import {
   Clock,
   Cpu,
   MessageCircle,
-  Brain,
-  Users,
-  ShieldCheck,
-  KeyRound
+  FileText
 } from 'lucide-react';
-
 
 // Type definitions for widget components
 interface WidgetComponentConfig {
@@ -72,16 +47,15 @@ interface WidgetComponentConfig {
 }
 
 // Lazy load heavy dashboard widgets
-const OccupancyChart = lazyWithRetry(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
-const RecentJobsTable = lazyWithRetry(() => import('@/components/dashboard/RecentJobsTable').then(m => ({ default: m.RecentJobsTable })));
-const CompactTimeline = lazyWithRetry(() => import('@/components/dashboard/CompactTimeline').then(m => ({ default: m.CompactTimeline })));
-const AlertsWidget = lazyWithRetry(() => import('@/components/dashboard/AlertsWidget').then(m => ({ default: m.AlertsWidget })));
-const BufferStatusWidget = lazyWithRetry(() => import('@/components/dashboard/BufferStatusWidget').then(m => ({ default: m.BufferStatusWidget })));
-const ConflictAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/ConflictAlertsWidget').then(m => ({ default: m.ConflictAlertsWidget })));
-const SmartSequencingWidget = lazyWithRetry(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
-const LoadBalancingWidget = lazyWithRetry(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
-const BottleneckWidget = lazyWithRetry(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
-const OEELoadTrendWidget = lazyWithRetry(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
+const OccupancyChart = lazy(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
+const RecentJobsTable = lazy(() => import('@/components/dashboard/RecentJobsTable').then(m => ({ default: m.RecentJobsTable })));
+const CompactTimeline = lazy(() => import('@/components/dashboard/CompactTimeline').then(m => ({ default: m.CompactTimeline })));
+const AlertsWidget = lazy(() => import('@/components/dashboard/AlertsWidget').then(m => ({ default: m.AlertsWidget })));
+const BufferStatusWidget = lazy(() => import('@/components/dashboard/BufferStatusWidget').then(m => ({ default: m.BufferStatusWidget })));
+const ConflictAlertsWidget = lazy(() => import('@/components/dashboard/ConflictAlertsWidget').then(m => ({ default: m.ConflictAlertsWidget })));
+const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
+const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
+const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
 
 // Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
@@ -108,7 +82,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
   sequencing: { component: SmartSequencingWidget, skeletonHeight: 'h-48' },
   loadbalancing: { component: LoadBalancingWidget, skeletonHeight: 'h-48' },
   bottleneck: { component: BottleneckWidget, skeletonHeight: 'h-48' },
-  trends: { component: OEELoadTrendWidget, skeletonHeight: 'h-64' },
   timeline: { component: CompactTimeline, skeletonHeight: 'h-40' },
   jobs: { component: RecentJobsTable, skeletonHeight: 'h-64' },
 };
@@ -118,14 +91,8 @@ const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', '
 
 const Index = () => {
   const { t } = useTranslation();
-  const { metrics } = usePerformanceMetrics('Dashboard');
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: startOfDay(new Date()),
-    to: endOfDay(new Date()),
-  });
-  const { stats, machines, isLoading, isOperator, isCoordinator } = useOperatorDashboardData(dateRange);
+  const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -135,18 +102,6 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
-
-  const handleToggleWidgetVisibility = useCallback((id: string) => {
-    toggleWidgetVisibility(id);
-  }, [toggleWidgetVisibility]);
-
-  const handleResetLayout = useCallback(() => {
-    resetLayout();
-  }, [resetLayout]);
-
-  const handleToggleEditMode = useCallback(() => {
-    setIsEditMode((prev: boolean) => !prev);
-  }, [setIsEditMode]);
 
   // Centralized filter for role-based widget visibility
   const filterWidgetsForRole = useMemo(() => {
@@ -166,7 +121,7 @@ const Index = () => {
   const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, filterWidgetsForRole]);
   const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, filterWidgetsForRole]);
 
-  const renderWidget = useCallback((widgetId: string) => {
+  const renderWidget = (widgetId: string) => {
     const config = WIDGET_COMPONENTS[widgetId];
     if (!config) return null;
 
@@ -176,22 +131,17 @@ const Index = () => {
         key={widgetId}
         id={widgetId}
         isEditMode={isEditMode}
-        onToggleVisibility={() => handleToggleWidgetVisibility(widgetId)}
+        onToggleVisibility={() => toggleWidgetVisibility(widgetId)}
       >
-        <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
+        <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
           <Component />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
       </DraggableWidget>
     );
-  }, [isEditMode, handleToggleWidgetVisibility]);
+  };
 
-  const handleReorder = useCallback((section: WidgetConfig['section'], activeId: string, overId: string) => {
-    reorderWidgets(section, activeId, overId);
-  }, [reorderWidgets]);
-
-  // #168/#169: a atividade vem da trilha real de auditoria (audit_log), que
-  // antes ficava desconectada — o painel nunca saía do estado vazio.
-  const { entries: activityEntries } = useRecentActivity();
+  // Activity log for tracking
+  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab
@@ -199,27 +149,20 @@ const Index = () => {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Dashboard | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
-        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
-        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
-        <meta property="og:type" content="website" />
-      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
-
-      <div className="h-full flex flex-col py-3 lg:py-4">
+      
+      <div className="container mx-auto p-4 sm:p-8 space-y-10 max-w-7xl animate-in fade-in duration-700">
         {/* Compact Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full gradient-primary motion-safe:animate-pulse-glow" />
-            <h1 className="text-display-lg tracking-tighter">
-              <span className="gradient-text">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-            </h1>
-            <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase shadow-[0_0_15px_rgba(255,90,31,0.1)]">
-               <ShieldCheck className="h-3 w-3" /> QUALIDADE + VELOCIDADE
-            </Badge>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 border-b border-border/40 pb-8">
+          <div className="flex items-center gap-5">
+            <div className="w-2 h-12 rounded-full bg-gradient-to-b from-primary to-primary-glow shadow-glow-primary/30" />
+            <div className="space-y-1">
+              <h1 className="text-4xl font-display font-black tracking-tighter leading-none uppercase bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-glow to-primary shadow-sm">
+                {t('dashboard.title')}
+              </h1>
+              <p className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-[0.4em]">{profile?.full_name || 'System Intelligence'}</p>
+            </div>
             <FavoriteButton path="/" name={t('dashboard.title')} />
             {isOperator && (
               <Badge variant="secondary" className="gap-1 text-xs glass">
@@ -228,67 +171,24 @@ const Index = () => {
               </Badge>
             )}
           </div>
-
+          
           <div className="flex items-center gap-2">
-            <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            {/* Reserva a caixa do botao real de exportacao em vez de uma largura
-                fixa: mesma borda, padding, icone, espacamento e rotulo (visivel
-                so a partir de `sm`), com o texto transparente. Assim o browser
-                calcula a largura e a Badge e o VoiceButton ao lado nao se
-                deslocam quando o chunk preguicoso resolve. */}
-            <Suspense
-              fallback={
-                <div
-                  aria-hidden
-                  className="inline-flex h-8 items-center gap-2 rounded-md border-2 border-transparent bg-muted/40 px-3 text-sm font-medium text-transparent animate-pulse no-export"
-                >
-                  <span className="h-4 w-4" />
-                  <span className="hidden sm:inline">Exportar</span>
-                </div>
-              }
-            >
-              <DashboardExport />
-            </Suspense>
-            {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
-            {isCoordinator && stats.delayed > 0 && (
-              <Badge 
-                variant="destructive" 
-                className="cursor-pointer animate-pulse"
-                onClick={() => navigate('/settings?tab=users')}
-              >
-                <KeyRound className="h-3.5 w-3.5 mr-1" />
-                Resets Pendentes
-              </Badge>
-            )}
             <ConnectionStatus />
-            <VoiceButton className="no-export" />
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} className="no-export" />
-            <Badge
-              variant="outline"
-              className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200 no-export"
-              onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
-            >
+            <VoiceButton className="hidden md:flex" />
+            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200">
               <Command className="h-3 w-3" />
               <span className="text-xs">⌘K</span>
             </Badge>
             <DashboardEditControls
               isEditMode={isEditMode}
               widgets={filteredWidgetsForControls}
-              onToggleEditMode={handleToggleEditMode}
-              onResetLayout={handleResetLayout}
-              onToggleWidget={handleToggleWidgetVisibility}
-              className="no-export"
+              onToggleEditMode={() => setIsEditMode(!isEditMode)}
+              onResetLayout={resetLayout}
+              onToggleWidget={toggleWidgetVisibility}
             />
           </div>
         </div>
-
-        <GamificationBanner />
-        {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
-            widgets editaveis (mais abaixo). A copia fixa daqui duplicava o
-            cartao na tela e quebrava a busca por ele nos testes. */}
-        <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
-          <BufferPromotionStatus />
-        </Suspense></SectionErrorBoundary>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -345,147 +245,95 @@ const Index = () => {
         </ContentTransition>
 
         {/* Tabbed Dashboard Content - Takes remaining space */}
-        <Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="w-full justify-start glass p-1 h-auto shrink-0 rounded-xl gap-1">
-            <TabsTrigger value="overview" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+          <TabsList className="inline-flex h-14 items-center justify-start rounded-2xl bg-muted/30 p-1.5 backdrop-blur-xl border border-border/40 shadow-inner gap-1">
+            <TabsTrigger value="overview" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <LayoutDashboard className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('dashboard.overview', 'Visão Geral')}</span>
+              <span className="hidden sm:inline">Visão Geral</span>
             </TabsTrigger>
             {!isOperator && (
-              <TabsTrigger value="efficiency" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+              <TabsTrigger value="efficiency" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
                 <TrendingUp className="h-4 w-4" />
-                <span className="hidden sm:inline">{t('dashboard.efficiency', 'Eficiência')}</span>
+                <span className="hidden sm:inline">Eficiência</span>
               </TabsTrigger>
             )}
-            <TabsTrigger value="timeline" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="timeline" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Clock className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('dashboard.timeline', 'Timeline')}</span>
+              <span className="hidden sm:inline">Timeline</span>
             </TabsTrigger>
-            <TabsTrigger value="machines" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="machines" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Cpu className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('machines.title', 'Máquinas')}</span>
+              <span className="hidden sm:inline">Máquinas</span>
             </TabsTrigger>
-            <TabsTrigger value="intelligence" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('intelligence.title', 'Inteligência')}</span>
-            </TabsTrigger>
-            <TabsTrigger value="team" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('team.title', 'Equipe')}</span>
-            </TabsTrigger>
-            <TabsTrigger value="chat" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="chat" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <MessageCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('common.chat', 'Chat')}</span>
+              <span className="hidden sm:inline">Chat</span>
             </TabsTrigger>
-            <TabsTrigger value="jobs" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="jobs" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Table2 className="h-4 w-4" />
-              <span className="hidden sm:inline">{t('jobs.title', 'Jobs')}</span>
+              <span className="hidden sm:inline">Jobs</span>
             </TabsTrigger>
           </TabsList>
 
-
           {/* Overview Tab - Main Dashboard */}
           <TabsContent value="overview" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="space-y-6 pb-20 pr-2">
-                {/* Main Dashboard Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Left Column: Stats & Trends */}
-                  <div className="lg:col-span-8 space-y-6">
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 h-full">
+              {/* Left Panel - Main Chart */}
+              <div className="xl:col-span-3 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
                     <SortableWidgetSection
-                      section="main"
                       widgets={mainWidgets}
-                      onReorder={handleReorder}
-                      className="space-y-6"
+                      section="main"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
                     >
-                      {mainWidgets.map(w => renderWidget(w.id))}
+                      {mainWidgets.map(widget => renderWidget(widget.id))}
                     </SortableWidgetSection>
                   </div>
+                </ScrollArea>
+              </div>
 
-                  {/* Right Column: Alerts & Side Widgets */}
-                  <div className="lg:col-span-4 space-y-6">
-                    <SectionErrorBoundary compact>
-                      <QuickActions />
-                    </SectionErrorBoundary>
-
-                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
-                      <AutoShiftSummary />
-                      <InventoryAlertsWidget />
-                    </Suspense></SectionErrorBoundary>
-
+              {/* Right Panel - Sidebar Widgets */}
+              <div className="xl:col-span-2 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
+                    <AutoShiftSummary />
+                    <ActivityFeedWidget />
+                    <DailySummaryCard />
                     <SortableWidgetSection
-                      section="sidebar"
                       widgets={sidebarWidgets}
-                      onReorder={handleReorder}
-                      className="space-y-6"
+                      section="sidebar"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
                     >
-                      {sidebarWidgets.map(w => renderWidget(w.id))}
-                    </SortableWidgetSection>
-
-                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
-                      <ActivityFeedWidget />
-                    </Suspense></SectionErrorBoundary>
-                  </div>
-                </div>
-
-                {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
-                {!isOperator && (
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
-                      {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h3>
-                    <SortableWidgetSection
-                      section="efficiency"
-                      widgets={efficiencyWidgets}
-                      direction="horizontal"
-                      onReorder={handleReorder}
-                      className="grid grid-cols-1 md:grid-cols-3 gap-6"
-                    >
-                      {efficiencyWidgets.map(w => renderWidget(w.id))}
+                      {sidebarWidgets.map(widget => renderWidget(widget.id))}
                     </SortableWidgetSection>
                   </div>
-                )}
-
-                {/* Full Width Footer Widgets */}
-                <div className="space-y-6">
-                  <SortableWidgetSection
-                    section="bottom"
-                    widgets={bottomWidgets}
-                    onReorder={handleReorder}
-                    className="space-y-6"
-                  >
-                    {bottomWidgets.map(w => renderWidget(w.id))}
-                  </SortableWidgetSection>
-                </div>
+                </ScrollArea>
               </div>
-            </ScrollArea>
-          </TabsContent>
-          
-          {/* Jobs Tab */}
-          <TabsContent value="jobs" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="pr-2">
-                <RecentJobsTable />
-              </div>
-            </ScrollArea>
+            </div>
           </TabsContent>
 
           {/* Efficiency Tab - For Coordinators/Managers */}
           {!isOperator && (
             <TabsContent value="efficiency" className="flex-1 mt-4 min-h-0">
               <ScrollArea className="h-full">
-                <div className="pr-2 space-y-6">
-                   <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
-                      <div className="max-w-md space-y-4">
-                        <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
-                        <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
-                      </div>
-                   </div>
-                   
-                   {activityEntries.length > 0 && (
+                <div className="pr-2">
+                  <SortableWidgetSection
+                    widgets={efficiencyWidgets}
+                    section="efficiency"
+                    direction="horizontal"
+                    onReorder={reorderWidgets}
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+                  >
+                    {efficiencyWidgets.map(widget => renderWidget(widget.id))}
+                  </SortableWidgetSection>
+                  
+                  {/* Activity Log */}
+                  {activityEntries.length > 0 && (
                     <div className="mt-6">
-                      <ActivityLog
+                      <ActivityLog 
                         entries={activityEntries}
                         title="Atividade Recente"
                         maxHeight="300px"
@@ -497,17 +345,6 @@ const Index = () => {
             </TabsContent>
           )}
 
-          {/* Timeline Tab */}
-          <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="pr-2">
-                <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
-                  <CompactTimeline />
-                </Suspense></SectionErrorBoundary>
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
           {/* Machines Tab - Live Status */}
           <TabsContent value="machines" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
@@ -517,49 +354,33 @@ const Index = () => {
             </ScrollArea>
           </TabsContent>
 
-          {/* Intelligence & Insights Tab */}
-          <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
-                <PredictiveAnalyticsWidget />
-                <OEELoadTrendWidget />
-                <AlertsWidget />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          {/* Team Tab */}
-          <TabsContent value="team" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
-                <LeaderboardWidget />
-                <ShiftHandoverWidget />
-                <OperatorGoalsWidget />
-                <DailySummaryCard />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
             <div className="h-full">
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
-                <QuickChat />
-              </Suspense></SectionErrorBoundary>
+              <QuickChat />
             </div>
+          </TabsContent>
+
+          {/* Timeline Tab */}
+          <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
+            <ScrollArea className="h-full">
+              <div className="pr-2">
+                {bottomWidgets.filter(w => w.id === 'timeline').map(widget => renderWidget(widget.id))}
+              </div>
+            </ScrollArea>
           </TabsContent>
 
           {/* Jobs Tab */}
           <TabsContent value="jobs" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
               <div className="pr-2">
-                <RecentJobsTable />
+                {bottomWidgets.filter(w => w.id === 'jobs').map(widget => renderWidget(widget.id))}
               </div>
             </ScrollArea>
           </TabsContent>
         </Tabs>
       </div>
-
+      
     </MainLayout>
   );
 };
