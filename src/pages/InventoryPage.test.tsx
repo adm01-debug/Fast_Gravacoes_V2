@@ -177,3 +177,128 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
 
 
 
+
+// Etapa 194: o estoque era somente leitura. O botão "Novo Item" tinha sido
+// removido da página ("não havia ação/modal de criação implementado") e
+// useInventory não tinha nenhuma mutation de inventory_items — dava para
+// movimentar quantidade, nunca cadastrar ou corrigir um material.
+describe('InventoryPage - cadastro e edição de material', () => {
+  const ITEM = {
+    id: 'item-1',
+    name: 'Tinta Azul',
+    category: 'ink',
+    current_stock: 10,
+    unit: 'L',
+    min_stock_level: 5,
+    location: 'A1',
+    specification: 'Premium',
+    price_per_unit: 50,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const baseHook = (over: Record<string, unknown> = {}) => ({
+    items: [ITEM],
+    isLoading: false,
+    recordMovement: vi.fn(),
+    deleteMovement: vi.fn(),
+    transferItems: vi.fn(),
+    isTransferring: false,
+    calculateAI: vi.fn(),
+    isCalculatingAI: false,
+    createItem: vi.fn().mockResolvedValue(ITEM),
+    isCreatingItem: false,
+    updateItem: vi.fn().mockResolvedValue(ITEM),
+    isUpdatingItem: false,
+    stats: { movementsCount24h: 0, inventoryValue: 0 },
+    ...over,
+  });
+
+  const renderPage = () => render(
+    <HelmetProvider>
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <InventoryPage />
+        </QueryClientProvider>
+      </MemoryRouter>
+    </HelmetProvider>
+  );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    queryClient.clear();
+  });
+
+  it('o botão Novo Item abre o formulário de cadastro', async () => {
+    vi.mocked(useInventory).mockReturnValue(baseHook() as any);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
+
+    expect(await screen.findByText('Novo material')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /cadastrar material/i })).toBeInTheDocument();
+  });
+
+  it('cadastrar grava os campos digitados, com nulo no que ficou vazio', async () => {
+    const createItem = vi.fn().mockResolvedValue(ITEM);
+    vi.mocked(useInventory).mockReturnValue(baseHook({ createItem }) as any);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
+    await screen.findByText('Novo material');
+
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Solvente 300' } });
+    fireEvent.change(screen.getByLabelText('Unidade'), { target: { value: 'L' } });
+    fireEvent.change(screen.getByLabelText('Estoque atual'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Mínimo'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Preço unitário (R$)'), { target: { value: '19.9' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar material/i }));
+
+    await waitFor(() => expect(createItem).toHaveBeenCalledTimes(1));
+    expect(createItem).toHaveBeenCalledWith({
+      name: 'Solvente 300',
+      category: 'consumable',
+      unit: 'L',
+      current_stock: 12,
+      min_stock_level: 3,
+      price_per_unit: 19.9,
+      location: null,
+      specification: null,
+    });
+  });
+
+  it('não grava sem nome e mostra o erro', async () => {
+    const createItem = vi.fn();
+    vi.mocked(useInventory).mockReturnValue(baseHook({ createItem }) as any);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
+    await screen.findByText('Novo material');
+    fireEvent.change(screen.getByLabelText('Unidade'), { target: { value: 'L' } });
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar material/i }));
+
+    expect(await screen.findByText('Informe o nome do material')).toBeInTheDocument();
+    expect(createItem).not.toHaveBeenCalled();
+  });
+
+  it('o lápis do cartão edita o material e envia o id', async () => {
+    const updateItem = vi.fn().mockResolvedValue(ITEM);
+    vi.mocked(useInventory).mockReturnValue(baseHook({ updateItem }) as any);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /editar tinta azul/i }));
+    expect(await screen.findByText('Editar material')).toBeInTheDocument();
+    // Abre com os valores do item, não em branco.
+    expect(screen.getByLabelText('Nome')).toHaveValue('Tinta Azul');
+
+    fireEvent.change(screen.getByLabelText('Estoque atual'), { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
+
+    await waitFor(() => expect(updateItem).toHaveBeenCalledTimes(1));
+    expect(updateItem).toHaveBeenCalledWith({
+      id: 'item-1',
+      values: expect.objectContaining({ name: 'Tinta Azul', current_stock: 7, location: 'A1' }),
+    });
+  });
+});

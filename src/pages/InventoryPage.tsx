@@ -20,6 +20,7 @@ import {
   Boxes,
   QrCode,
   BrainCircuit,
+  Plus,
 } from 'lucide-react';
 
 import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
@@ -32,6 +33,7 @@ import {
   BatchQRLabelModal,
   InventoryCard,
   InventoryHistoryTable,
+  InventoryItemFormModal,
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -39,10 +41,18 @@ import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement, stats } = useInventory();
+  const {
+    items, isLoading, recordMovement, stats,
+    createItem, isCreatingItem, updateItem, isUpdatingItem,
+  } = useInventory();
   const { data: movements } = useInventoryMovements();
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
+  // Cadastrar/editar material usa a mesma permissao que a RLS de
+  // inventory_items libera (admin, manager e coordinator).
+  const canManageItems = hasPermission('inventory:adjust');
+  const [itemFormOpen, setItemFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
@@ -127,8 +137,12 @@ export default function InventoryPage() {
                <QrCode className="h-4 w-4" />
                Etiquetas em Lote ({selectedItems.size})
              </Button>
-             {/* Botão "Novo Item" removido: não havia ação/modal de criação
-                 implementado — reintroduzir quando o formulário existir. */}
+             {canManageItems && (
+               <Button className="gap-2" onClick={() => { setEditingItem(null); setItemFormOpen(true); }}>
+                 <Plus className="h-4 w-4" />
+                 Novo Item
+               </Button>
+             )}
           </div>
         </div>
 
@@ -204,6 +218,7 @@ export default function InventoryPage() {
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
+                    onEdit={canManageItems ? (target: InventoryItem) => { setEditingItem(target); setItemFormOpen(true); } : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -271,6 +286,16 @@ export default function InventoryPage() {
         onOpenChange={setIsAIPredictionModalOpen}
         items={items as InventoryItem[]}
         movements={movements || []}
+      />
+
+      <InventoryItemFormModal
+        open={itemFormOpen}
+        onOpenChange={setItemFormOpen}
+        item={editingItem}
+        isSaving={isCreatingItem || isUpdatingItem}
+        onSubmit={(values) => editingItem
+          ? updateItem({ id: editingItem.id, values })
+          : createItem(values)}
       />
     </MainLayout>
   );
