@@ -5,14 +5,36 @@ import { ScanHistory } from "@/components/qrcode/ScanHistory";
 import { ScanStatsChart } from "@/components/qrcode/ScanStatsChart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
-import { QrCode, History, BarChart3 } from "lucide-react";
+import { QrCode, History, BarChart3, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useSmartBack } from "@/hooks/use-smart-back";
 
 const QRScannerPage = () => {
   const [activeTab, setActiveTab] = useState("scanner");
+  // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
+  // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
+  // historico interno (link direto), abre o painel em vez de repetir o scanner.
+  const { canGoBack, goBack } = useSmartBack("/dashboard");
 
   return (
     <MainLayout>
       <div className="container mx-auto p-4 sm:p-6 max-w-2xl">
+        <div className="flex items-center gap-2 mb-4">
+          {canGoBack ? (
+            <Button variant="ghost" size="sm" onClick={goBack} aria-label="Voltar">
+              <ArrowLeft className="h-4 w-4 mr-1" />
+              Voltar
+            </Button>
+          ) : (
+            <Button variant="ghost" size="sm" asChild aria-label="Ir para o painel">
+              <Link to="/dashboard">
+                <ArrowLeft className="h-4 w-4 mr-1" />
+                Painel
+              </Link>
+            </Button>
+          )}
+        </div>
         <Breadcrumbs className="mb-4" />
 
         <div className="mb-4 sm:mb-6 text-center">

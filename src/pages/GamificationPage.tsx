@@ -3,6 +3,7 @@ import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +16,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
@@ -44,10 +45,14 @@ export default function GamificationPage() {
     rewards,
     balance,
     isLoading,
+    error,
+    refetchAll,
     periodStart,
     periodEnd,
     redeemReward,
     redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption,
     calculateRankings,
     isCalculating
   } = useGamification(period);
@@ -66,6 +71,23 @@ export default function GamificationPage() {
   const getRewardIcon = (iconName: string) => {
     return achievementIcons[iconName] || Trophy;
   };
+
+  // Etapa 080: a falha de leitura caia no render normal com ranking vazio,
+  // zero conquista e saldo 0 — o operador lia isso como "perdi meus pontos".
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o ranking"
+            description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -215,6 +237,69 @@ export default function GamificationPage() {
               );
             })}
           </div>
+        )}
+
+        {activeTab === 'history' && canRecalculateRankings && (
+          <Card className="glass-card animate-fade-in-up">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ClipboardCheck className="h-5 w-5 text-primary" />
+                Resgates aguardando aprovação
+                {(pendingRedemptionsQuery.data?.length ?? 0) > 0 && (
+                  <Badge variant="secondary">{pendingRedemptionsQuery.data?.length}</Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {pendingRedemptionsQuery.data?.map((redemption) => (
+                  <div
+                    key={redemption.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-muted/30 border border-border/50"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={cn('p-2 rounded-lg bg-primary/10', redemption.reward?.color_class)}>
+                        {(() => {
+                          const Icon = getRewardIcon(redemption.reward?.icon || 'trophy');
+                          return <Icon className="h-5 w-5" />;
+                        })()}
+                      </div>
+                      <div>
+                        <p className="font-bold">{redemption.reward?.name || '---'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {redemption.operator_name || 'Operador'} ·{' '}
+                          {format(new Date(redemption.created_at || new Date()), "dd 'de' MMMM 'às' HH:mm", {
+                            locale: dateLocale,
+                          })}{' '}
+                          · {redemption.points_spent} PTS
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'approved' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Aprovar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'cancelled' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Recusar
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {(pendingRedemptionsQuery.data?.length ?? 0) === 0 && (
+                  <p className="text-muted-foreground text-sm">Nenhum resgate pendente de aprovação.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {activeTab === 'history' && (
