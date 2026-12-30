@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { logger } from "@/lib/logger";
@@ -12,9 +13,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Activity, AlertTriangle, Clock, Database, RefreshCw, Zap,
-  Trash2, Download, FileText, CalendarIcon, Layout, Monitor, Bug
+  Trash2, CalendarIcon, Layout, Monitor, Bug
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { TelemetryCharts } from "@/features/admin/components/telemetry/TelemetryCharts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -59,9 +59,7 @@ interface ErrorLog {
 type SeverityFilter = "all" | "slow" | "very_slow" | "error";
 type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
 
-// Escape hatch tipado para tabelas de telemetria ausentes nos types gerados
-type UntypedFrom = (table: string) => ReturnType<typeof supabase.from>;
-const untypedDb = supabase as unknown as { from: UntypedFrom };
+// Tabelas query_telemetry e telemetry_traces são acessadas diretamente via supabase tipado
 
 const attrStr = (attrs: Record<string, unknown> | null | undefined, key: string, fallback = ''): string => {
   const v = attrs?.[key];
@@ -80,33 +78,9 @@ export default function AdminTelemetriaPage() {
   const [activeTab, setActiveTab] = useState("queries");
   const [realtimeEnabled, setRealtimeEnabled] = useState(true);
 
-  useEffect(() => {
-    if (!realtimeEnabled) return;
-
-    const channel = supabase
-      .channel('admin-telemetry-realtime')
-      .on('postgres_changes', { event: 'INSERT', table: 'error_logs', schema: 'public' }, (payload) => {
-        toast.error(`Novo erro detectado: ${payload.new.message.substring(0, 50)}...`, {
-          description: payload.new.component_name || 'Global',
-          duration: 5000,
-        });
-        refetchErrors();
-      })
-      .on('postgres_changes', { event: 'INSERT', table: 'query_telemetry', schema: 'public' }, (payload) => {
-        if (payload.new.severity === 'very_slow' || payload.new.severity === 'error') {
-          toast.warning(`Performance Crítica: ${payload.new.operation} em ${payload.new.table_name || 'RPC'}`, {
-            description: `${payload.new.duration_ms}ms`,
-            duration: 5000,
-          });
-        }
-        refetchQueries();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [realtimeEnabled]);
+  // Etapa 042: sem assinatura de tempo real nestas tabelas, que ficaram fora da
+  // republicacao (etapa 041) por serem log puro. A atualizacao vem do refetchInterval
+  // das consultas abaixo (10 s e 15 s), que ja existia. Nao "consertar" de volta.
 
   const getTimeThreshold = (): { from: string; to: string } => {
     const now = new Date();
@@ -123,12 +97,12 @@ export default function AdminTelemetriaPage() {
     return { from: new Date(now.getTime() - offset).toISOString(), to };
   };
 
-  const { data: queryRows = [], isLoading: isLoadingQueries, refetch: refetchQueries } = useQuery<TelemetryRow[]>({
+  const { data: queryRows = [], refetch: refetchQueries } = useQuery<TelemetryRow[]>({
     queryKey: ["query-telemetry", severityFilter, timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
       let query = supabase
-        .from("query_telemetry" as any)
+        .from("query_telemetry")
         .select("*")
         .gte("created_at", from)
         .lte("created_at", to)
@@ -144,17 +118,17 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar telemetria de queries', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as TelemetryRow[]) || [];
+      return data ?? [];
     },
     refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
 
-  const { data: performanceRows = [], isLoading: isLoadingPerf, refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
+  const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
     queryKey: ["performance-telemetry", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
       const { data, error } = await supabase
-        .from("telemetry_traces" as any)
+        .from("telemetry_traces")
         .select("*")
         .gte("created_at", from)
         .lte("created_at", to)
@@ -170,7 +144,49 @@ export default function AdminTelemetriaPage() {
     enabled: activeTab === "performance",
   });
 
-  const { data: errorRows = [], isLoading: isLoadingErrors, refetch: refetchErrors } = useQuery<ErrorLog[]>({
+  // Etapa 075 (UI-17): o bloco de Web Vitals mostrava valores fixos e dizia
+  // que eram amostras reais. Agora le a media das amostras gravadas por
+  // `main.tsx` em `telemetry_traces` (service_name 'web-vitals').
+  const { data: vitalAverages } = useQuery({
+    queryKey: ["web-vitals-averages", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
+    queryFn: async () => {
+      const { from, to } = getTimeThreshold();
+      const { data, error } = await supabase
+        .from("telemetry_traces")
+        .select("name, duration_ms")
+        .eq("service_name", "web-vitals")
+        .gte("created_at", from)
+        .lte("created_at", to)
+        .limit(1000);
+
+      if (error) {
+        logger.error('Falha ao buscar Web Vitals', error, 'AdminTelemetria');
+        throw error;
+      }
+
+      const acc = new Map<string, { sum: number; count: number }>();
+      for (const row of (data ?? []) as { name: string; duration_ms: number }[]) {
+        const vital = row.name.replace('web-vital:', '');
+        const prev = acc.get(vital) ?? { sum: 0, count: 0 };
+        acc.set(vital, { sum: prev.sum + Number(row.duration_ms), count: prev.count + 1 });
+      }
+
+      const average = (vital: string): number | null => {
+        const entry = acc.get(vital);
+        return entry && entry.count > 0 ? entry.sum / entry.count : null;
+      };
+
+      return {
+        LCP: average('LCP'),
+        FID: average('FID'),
+        CLS: average('CLS'),
+        samples: [...acc.values()].reduce((total, entry) => total + entry.count, 0),
+      };
+    },
+    enabled: activeTab === "performance",
+  });
+
+  const { data: errorRows = [], refetch: refetchErrors } = useQuery<ErrorLog[]>({
     queryKey: ["error-logs", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -195,7 +211,7 @@ export default function AdminTelemetriaPage() {
   const handleCleanup = async () => {
     const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const { error } = await supabase
-      .from("query_telemetry" as any)
+      .from("query_telemetry")
       .delete()
       .lt("created_at", threshold);
     
@@ -224,7 +240,7 @@ export default function AdminTelemetriaPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Select value={timeFilter} onValueChange={(v: any) => setTimeFilter(v)}>
+            <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as TimeFilter)}>
               <SelectTrigger className="w-[140px] h-9 bg-background">
                 <CalendarIcon className="h-3.5 w-3.5 mr-2 opacity-50" />
                 <SelectValue />
@@ -360,7 +376,7 @@ export default function AdminTelemetriaPage() {
                   <Layout className="h-4 w-4" />
                   Histórico de Execução (SQL)
                 </CardTitle>
-                <Select value={severityFilter} onValueChange={(v: any) => setSeverityFilter(v)}>
+                <Select value={severityFilter} onValueChange={(v) => setSeverityFilter(v as SeverityFilter)}>
                   <SelectTrigger className="w-[120px] h-8 text-xs">
                     <SelectValue placeholder="Severidade" />
                   </SelectTrigger>
@@ -497,18 +513,26 @@ export default function AdminTelemetriaPage() {
                   <CardContent className="space-y-4">
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">LCP (Largest Contentful Paint)</span>
-                      <span className="font-bold text-green-500">1.2s</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.LCP != null ? `${(vitalAverages.LCP / 1000).toFixed(1)}s` : "-"}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">FID (First Input Delay)</span>
-                      <span className="font-bold text-green-500">12ms</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.FID != null ? `${vitalAverages.FID.toFixed(0)}ms` : "-"}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">CLS (Cumulative Layout Shift)</span>
-                      <span className="font-bold text-green-500">0.01</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.CLS != null ? vitalAverages.CLS.toFixed(2) : "-"}
+                      </span>
                     </div>
                     <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                      Métricas baseadas em amostras reais capturadas via User Timing API.
+                      {vitalAverages && vitalAverages.samples > 0
+                        ? `Média de ${vitalAverages.samples} amostra(s) real(is) coletada(s) neste período.`
+                        : "Nenhuma amostra real coletada neste período."}
                     </p>
                   </CardContent>
                 </Card>
@@ -556,16 +580,14 @@ export default function AdminTelemetriaPage() {
                             {err.stack && (
                               <div className="bg-muted/30 p-3 rounded-lg border">
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Stack Trace</p>
-                                <pre className="text-[10px] font-mono whitespace-pre-wrap break-all text-muted-foreground max-h-32 overflow-auto">
-                                  {err.stack}
-                                </pre>
+                                <StackTrace text={err.stack} />
                               </div>
                             )}
                             <div className="flex items-center justify-between text-[10px]">
                               <span className="font-mono text-muted-foreground truncate max-w-[300px]">{err.url}</span>
                               <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold" onClick={() => {
-                                console.log('Metadata:', err.metadata);
-                                toast.info('Metadata logado no console para depuração');
+                                logger.info('Error log metadata inspected', err.metadata, 'AdminTelemetriaPage');
+                                toast.info('Metadata registrado nos logs para depuração');
                               }}>
                                 Ver Metadata
                               </Button>
