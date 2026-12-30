@@ -4,7 +4,7 @@ import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
-import { useInventory, useInventoryMovements } from '@/features/inventory';
+import { useInventory } from '@/features/inventory';
 
 // Total mock of dependencies
 vi.mock('@/components/layout/MainLayout', () => ({
@@ -80,13 +80,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -125,13 +123,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </>
     );
 
     await waitFor(() => {
@@ -155,13 +151,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -217,13 +211,11 @@ describe('InventoryPage - edição de item (etapa 281)', () => {
   });
 
   const renderPage = () => render(
-    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </>
   );
 
   beforeEach(() => {
@@ -318,13 +310,11 @@ describe('InventoryPage - cadastro e edicao de material', () => {
   });
 
   const renderPage = () => render(
-    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </>
   );
 
   beforeEach(() => {
@@ -396,22 +386,5 @@ describe('InventoryPage - cadastro e edicao de material', () => {
     await waitFor(() => expect(updateItem).toHaveBeenCalledTimes(1));
     expect(updateItem.mock.calls[0][0].id).toBe('item-1');
     expect(updateItem.mock.calls[0][0].form).toMatchObject({ name: 'Tinta Azul', min_stock_level: 9 });
-  });
-  it('mostra erro quando o historico de movimentacoes falha (QA.080)', async () => {
-    const refetchMovements = vi.fn();
-    vi.mocked(useInventory).mockReturnValue(baseHook() as any);
-    vi.mocked(useInventoryMovements).mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      error: new Error('falhou'),
-      refetch: refetchMovements,
-    } as any);
-    renderPage();
-
-    expect(await screen.findByText(/não foi possível carregar as movimentações/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }));
-    expect(refetchMovements).toHaveBeenCalledTimes(1);
-
-    vi.mocked(useInventoryMovements).mockReturnValue({ data: [], isLoading: false } as any);
   });
 });

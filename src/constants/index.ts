@@ -17,10 +17,6 @@ export const JOB_STATUSES = {
   // AT.64: 'packaging' existe no enum do banco desde a etapa 180 e faltava
   // aqui — era a razão de a lista de status ter quatro definições paralelas.
   PACKAGING: 'packaging',
-  // Esperas: a OS existe mas ainda não pode começar. Ficam fora de 'queue' de
-  // propósito — o tempo de fila só conta com arte aprovada e material liberado.
-  WAITING_ART: 'waiting_art',
-  WAITING_MATERIAL: 'waiting_material',
 } as const;
 
 export type JobStatus = (typeof JOB_STATUSES)[keyof typeof JOB_STATUSES];
