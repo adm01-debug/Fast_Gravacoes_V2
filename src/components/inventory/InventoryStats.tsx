@@ -2,12 +2,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Package, AlertTriangle, ArrowLeftRight, TrendingDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatarMoedaCompacta } from '@/lib/format';
 import { InventoryItem } from '@/features/inventory';
 
 interface InventoryStatsProps {
   items: InventoryItem[];
   lowStockItems: InventoryItem[];
-  stats: any;
+  stats?: { movementsCount24h?: number; inventoryValue?: number } | null;
 }
 
 export function InventoryStats({ items, lowStockItems, stats }: InventoryStatsProps) {
@@ -58,7 +59,7 @@ export function InventoryStats({ items, lowStockItems, stats }: InventoryStatsPr
               <TrendingDown className="h-5 w-5 text-warning" />
             </div>
           </div>
-          <p className="text-3xl font-bold">R$ {((stats?.inventoryValue || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-3xl font-bold">{formatarMoedaCompacta(stats?.inventoryValue)}</p>
           <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Valor em Estoque</p>
         </CardContent>
       </Card>
