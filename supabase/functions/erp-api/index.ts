@@ -1,391 +1,205 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import {
-  ERPJobRequestSchema,
-  ERPJobPatchSchema,
-  ERPLotRequestSchema,
-  validateContract,
-} from "../_shared/contracts.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
-import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-
-function jsonResponse(req: Request, data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-  });
-}
-
-// Só este endpoint aceita o segredo de cron; o resto da API continua
-// aceitando apenas JWT de coordinator/manager/admin ou x-api-key.
-const ENDPOINTS_CRON = ['cadastros/snapshot'];
-
-async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
-  const authHeader = req.headers.get('authorization');
-  const apiKey = req.headers.get('x-api-key');
-
-  // Accept a Supabase user JWT, but only for an elevated role — this API
-  // exposes full ERP CRUD (jobs) and operator PII (profiles); any logged-in
-  // user's JWT previously passed this check regardless of role.
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.slice(7);
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    if (!error && user) {
-      const { data: roleRows } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('is_active', true);
-      const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-      if (roles.some((role: string) => ['coordinator', 'manager', 'admin'].includes(role))) {
-        return true;
-      }
-    }
-  }
-
-  // Accept configured API keys stored in DB
-  if (apiKey) {
-    const { data, error } = await supabase
-      .from('erp_api_keys')
-      .select('id, is_active')
-      .eq('key_hash', await hashKey(apiKey))
-      .eq('is_active', true)
-      .maybeSingle();
-    if (!error && data) {
-      // Auditoria de uso: best-effort e fora do caminho critico. A rota nao
-      // espera essa gravacao (era uma ida extra ao banco em toda chamada) e
-      // uma falha ao registrar nao invalida uma chave ja conferida.
-      const audit = Promise.resolve(
-        supabase
-          .from('erp_api_keys')
-          .update({ last_used_at: new Date().toISOString() })
-          .eq('id', data.id),
-      ).catch(() => {});
-      const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } })
-        .EdgeRuntime;
-      if (runtime?.waitUntil) {
-        runtime.waitUntil(audit);
-      }
-      return true;
-    }
-  }
-
-  return false;
-}
-
-async function hashKey(key: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(key);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-const API_DOCS = {
-  version: "1.0.0",
-  title: "API de Integração ERP - FAST GRAVAÇÕES",
-  description: "API REST para integração com sistemas ERP externos",
-  authentication: "Bearer token (Supabase JWT) ou x-api-key header",
-  endpoints: [
-    { method: "GET", path: "/jobs", description: "Lista jobs de produção" },
-    { method: "GET", path: "/jobs/:id", description: "Busca job por ID" },
-    { method: "POST", path: "/jobs", description: "Cria novo job" },
-    { method: "PATCH", path: "/jobs/:id", description: "Atualiza job existente" },
-    { method: "GET", path: "/machines", description: "Lista máquinas ativas" },
-    { method: "GET", path: "/operators", description: "Lista operadores" },
-    { method: "GET", path: "/production/summary", description: "Resumo de produção do dia" },
-    { method: "GET", path: "/lots", description: "Lista lotes" },
-    { method: "POST", path: "/lots", description: "Cria lote" },
-    { method: "GET", path: "/kpis", description: "KPIs de produção" },
-    {
-      method: "POST",
-      path: "/cadastros/snapshot",
-      description:
-        "Espelho local (somente leitura) do cadastro que vive em outro sistema: empresas e "
-        + "contatos (Singu V2), produtos/personalizações (Promo Gifts V4) e colaboradores "
-        + "(Departamento Pessoal V3). Requer x-cron-secret.",
-    },
-  ],
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key',
 };
 
-serve(async (req: Request) => {
+// API Documentation
+const API_DOCS = {
+  version: "1.0.0",
+  title: "API de Integração ERP - Sistema de Produção",
+  description: "API REST para integração com sistemas ERP externos",
+  baseUrl: "/functions/v1/erp-api",
+  authentication: "Bearer token ou x-api-key header",
+  endpoints: [
+    {
+      method: "GET",
+      path: "/jobs",
+      description: "Lista todos os jobs de produção",
+      params: {
+        status: "Filtrar por status (queue, scheduled, in_progress, completed, cancelled)",
+        date: "Filtrar por data (YYYY-MM-DD)",
+        limit: "Limite de registros (default: 100)",
+        offset: "Offset para paginação"
+      }
+    },
+    {
+      method: "GET",
+      path: "/jobs/:id",
+      description: "Busca um job específico por ID"
+    },
+    {
+      method: "POST",
+      path: "/jobs",
+      description: "Cria um novo job de produção",
+      body: {
+        order_number: "string (required)",
+        client: "string (required)",
+        product: "string (required)",
+        quantity: "number (required)",
+        technique_id: "string (required)",
+        priority: "string (low, medium, high, urgent)",
+        scheduled_date: "string (YYYY-MM-DD)",
+        notes: "string"
+      }
+    },
+    {
+      method: "PATCH",
+      path: "/jobs/:id",
+      description: "Atualiza um job existente"
+    },
+    {
+      method: "GET",
+      path: "/machines",
+      description: "Lista todas as máquinas"
+    },
+    {
+      method: "GET",
+      path: "/operators",
+      description: "Lista todos os operadores"
+    },
+    {
+      method: "GET",
+      path: "/production/summary",
+      description: "Resumo de produção do dia",
+      params: {
+        date: "Data do resumo (YYYY-MM-DD, default: hoje)"
+      }
+    },
+    {
+      method: "GET",
+      path: "/lots",
+      description: "Lista lotes de produção"
+    },
+    {
+      method: "POST",
+      path: "/lots",
+      description: "Cria um novo lote"
+    },
+    {
+      method: "GET",
+      path: "/kpis",
+      description: "Retorna KPIs de produção"
+    }
+  ]
+};
+
+serve(async (req) => {
+  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
-  const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
   const pathParts = url.pathname.split('/').filter(Boolean);
-  const erpIndex = pathParts.indexOf('erp-api');
-  const apiPath = erpIndex !== -1 ? pathParts.slice(erpIndex + 1) : [];
+  
+  // Remove 'functions/v1/erp-api' prefix
+  const apiPath = pathParts.slice(pathParts.indexOf('erp-api') + 1);
   const endpoint = apiPath[0] || '';
   const resourceId = apiPath[1];
-  const log = createLogger({ fn: "erp-api", requestId, method: req.method, path: apiPath.join('/') });
-  const jsonHeaders = withRequestId({ ...getCorsHeaders(req), 'Content-Type': 'application/json' }, requestId);
 
-  log.info("request.received");
+  console.log(`[ERP-API] ${req.method} /${apiPath.join('/')} - ${new Date().toISOString()}`);
 
+  // Initialize Supabase client
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabase = createClient(supabaseUrl, supabaseKey);
 
-  if (endpoint === '' || endpoint === 'docs') {
-    return jsonResponse(req, API_DOCS);
-  }
-
-  let isAuthorized: boolean;
-  try {
-    const { requireCronSecret } = await import('../_shared/cronAuth.ts');
-    const viaCron =
-      ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
-      requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
-    isAuthorized = viaCron || (await validateApiKey(req, supabase));
-  } catch (authError: unknown) {
-    log.error("auth.error", authError);
-    return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
-  }
-  if (!isAuthorized) {
-    log.warn("auth.unauthorized");
-    return new Response(JSON.stringify({ error: 'Unauthorized', message: 'Missing or invalid authentication', requestId }), { status: 401, headers: jsonHeaders });
+  // Check authentication (API key or Bearer token)
+  const authHeader = req.headers.get('authorization');
+  const apiKey = req.headers.get('x-api-key');
+  
+  // For now, accept service role requests or validate API key
+  // In production, implement proper API key validation
+  if (!authHeader && !apiKey) {
+    // Allow docs endpoint without auth
+    if (endpoint !== 'docs' && endpoint !== '') {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized', message: 'Missing authentication' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
   }
 
   try {
+    // Route handling
     switch (endpoint) {
+      case '':
+      case 'docs':
+        return new Response(
+          JSON.stringify(API_DOCS, null, 2),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+
       case 'jobs':
         return await handleJobs(req, supabase, resourceId, url);
+
       case 'machines':
         return await handleMachines(req, supabase);
+
       case 'operators':
         return await handleOperators(req, supabase);
+
       case 'lots':
         return await handleLots(req, supabase, resourceId, url);
+
       case 'production':
-        if (apiPath[1] === 'summary') return await handleProductionSummary(req, supabase, url);
-        break;
-      case 'kpis':
-        return await handleKPIs(req, supabase, url);
-      case 'cadastros':
-        if (apiPath[1] === 'snapshot') {
-          return await handleCadastrosSnapshot(req, supabase, url);
+        if (apiPath[1] === 'summary') {
+          return await handleProductionSummary(req, supabase, url);
         }
         break;
+
+      case 'kpis':
+        return await handleKPIs(req, supabase, url);
+
       default:
-        return new Response(JSON.stringify({ error: 'Not Found', message: `Endpoint /${endpoint} not found`, requestId }), { status: 404, headers: jsonHeaders });
+        return new Response(
+          JSON.stringify({ error: 'Not Found', message: `Endpoint /${endpoint} not found` }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
     }
   } catch (error: unknown) {
-    log.error("handler.error", error);
-    // Erro de dado (classe 22) ou de integridade (classe 23: FK, unique, check)
-    // vem do corpo enviado, nao do servidor. Sem 4xx explicito um technique_id
-    // inexistente vira 500 e o integrador retenta para sempre em vez de tratar
-    // como falha permanente do evento.
-    const pg = error as { code?: string; message?: string; details?: string } | null;
-    if (pg && typeof pg.code === "string" && /^(22|23)/.test(pg.code)) {
-      return new Response(JSON.stringify({
-        error: pg.message ?? 'Invalid data',
-        code: pg.code,
-        details: pg.details,
-        requestId,
-      }), { status: 400, headers: jsonHeaders });
-    }
-    return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[ERP-API] Error:', errorMessage);
+    return new Response(
+      JSON.stringify({ error: 'Internal Server Error', message: errorMessage }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
-  return new Response(JSON.stringify({ error: 'Not Found', requestId }), { status: 404, headers: jsonHeaders });
+  return new Response(
+    JSON.stringify({ error: 'Not Found' }),
+    { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
 });
 
-// ---------------------------------------------------------------------------
-// Espelho local dos cadastros que NÃO pertencem a este sistema.
-//
-// O Fast_Gravacoes_V2 não é dono destes dados, e ter um cadastro próprio
-// editável aqui criava duas verdades sobre o mesmo fornecedor/cliente/produto.
-// A fonte continua sendo: Singu V2 (empresas e contatos), Promo Gifts V4
-// (produtos e como podem ser personalizados) e Departamento Pessoal V3
-// (colaboradores da Promo Brindes e cargos). Este endpoint grava o espelho
-// somente leitura em `cadastros_espelho`, de onde a tela lê.
-//
-// Por que aqui e não direto do navegador: o Fast_Gravacoes_V2 não tem o que
-// precisa para ser dono desses dados. Quem sabe das tabelas externas é
-// `app_private.cadastros_espelho_fonte()`, preenchido no banco de origem pelo
-// coletor que já está do lado de lá. A chave de leitura não fica no bundle
-// (`VITE_*` é público), e o SQL não pode rodar no navegador de qualquer jeito.
-// ---------------------------------------------------------------------------
-
-const ORIGENS_CADASTRO = ['singu_empresas', 'singu_contatos', 'promo_produtos', 'dp_colaboradores'] as const;
-type OrigemCadastro = (typeof ORIGENS_CADASTRO)[number];
-
-/** Traduz o retorno do banco de origem (colunas em pt/en) para o espelho. */
-function normalizarRegistro(origem: OrigemCadastro, r: Record<string, unknown>) {
-  const txt = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
-  const idOrigem = txt(r.id) ?? txt(r.id_origem);
-
-  if (origem === 'singu_empresas') {
-    const razao = txt(r.razao_social);
-    const fantasia = txt(r.nome_fantasia);
-    const nomeCrm = txt(r.nome_crm);
-    return {
-      id_origem: idOrigem,
-      nome: razao ?? fantasia ?? nomeCrm,
-      documento: txt(r.cnpj)?.replace(/\D/g, '') ?? null,
-      // Uma empresa do Singu é cliente, fornecedor e/ou transportadora ao mesmo
-      // tempo — são papéis sobre o MESMO registro, não cadastros separados.
-      papeis: [
-        r.is_customer === true ? 'cliente' : null,
-        r.is_supplier === true ? 'fornecedor' : null,
-        r.is_carrier === true ? 'transportadora' : null,
-      ].filter((p): p is string => p !== null),
-      detalhe: {
-        nome_fantasia: fantasia,
-        nome_crm: nomeCrm,
-        cnpj: txt(r.cnpj),
-        inscricao_estadual: txt(r.inscricao_estadual),
-        email: txt(r.email),
-        phone: txt(r.phone),
-        website: txt(r.website),
-        industry: txt(r.industry),
-        city: txt(r.city),
-        state: txt(r.state),
-        logo_url: txt(r.logo_url),
-      },
-      atualizado_em: txt(r.updated_at),
-    };
-  }
-
-  if (origem === 'singu_contatos') {
-    return {
-      id_origem: idOrigem,
-      nome: txt(r.full_name) ?? txt(r.first_name) ?? txt(r.email),
-      documento: txt(r.cpf)?.replace(/\D/g, '') ?? null,
-      papeis: [],
-      detalhe: {
-        empresa_id_origem: txt(r.company_id),
-        email: txt(r.email),
-        phone: txt(r.phone),
-        whatsapp: txt(r.whatsapp),
-        cargo: txt(r.cargo) ?? txt(r.role_title) ?? txt(r.role),
-        departamento: txt(r.departamento),
-        linkedin: txt(r.linkedin),
-      },
-      atualizado_em: txt(r.updated_at),
-    };
-  }
-
-  if (origem === 'promo_produtos') {
-    return {
-      id_origem: idOrigem,
-      nome: txt(r.nome) ?? txt(r.name),
-      documento: txt(r.sku) ?? txt(r.codigo),
-      papeis: [],
-      // `detalhe` carrega a ficha inteira, inclusive as técnicas de
-      // personalização possíveis — é o que a tela usa para não prometer
-      // personalização que o produto não tem.
-      detalhe: (r.detalhe ?? r) as Record<string, unknown>,
-      atualizado_em: txt(r.atualizado_em) ?? txt(r.updated_at),
-    };
-  }
-
-  // dp_colaboradores
-  return {
-    id_origem: idOrigem,
-    nome: txt(r.nome) ?? txt(r.nome_completo) ?? txt(r.full_name),
-    documento: txt(r.cpf)?.replace(/\D/g, '') ?? null,
-    papeis: [],
-    detalhe: {
-      cargo: txt(r.cargo) ?? txt(r.cargo_nome),
-      cargo_id: txt(r.cargo_id),
-      departamento: txt(r.departamento) ?? txt(r.setor),
-      email: txt(r.email),
-      phone: txt(r.telefone) ?? txt(r.phone),
-      admissao: txt(r.data_admissao) ?? txt(r.admissao),
-      ativo: r.ativo ?? r.status,
-    },
-    atualizado_em: txt(r.atualizado_em) ?? txt(r.updated_at),
-  };
-}
-
-async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): Promise<Response> {
-  if (req.method !== 'POST') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-
-  // Autenticação (CRON_SECRET) já resolvida em ENDPOINTS_CRON antes do switch.
-  const alvo = url.searchParams.get('origem');
-  if (alvo && !ORIGENS_CADASTRO.includes(alvo as OrigemCadastro)) {
-    return jsonResponse(req, { error: 'Origem desconhecida', origens: ORIGENS_CADASTRO }, 400);
-  }
-  const origens: OrigemCadastro[] = alvo ? [alvo as OrigemCadastro] : [...ORIGENS_CADASTRO];
-
-  const { data: fontes, error: erroFonte } = await supabase.rpc('executar_fonte_cadastros', { p_origem: alvo });
-  if (erroFonte) {
-    // Fonte ausente/indisponível não é "espelho vazio": reporta e mantém o
-    // espelho anterior intacto, senão a tela perde os dados por um erro de rede.
-    return jsonResponse(req, { error: 'Fonte indisponível', detalhe: erroFonte.message }, 503);
-  }
-
-  const resultados: Record<string, { gravados: number; erro?: string }> = {};
-  for (const origem of origens) {
-    const bruto = (fontes ?? []).filter((f: { origem: string }) => f.origem === origem);
-    if (bruto.length === 0) {
-      resultados[origem] = { gravados: 0, erro: 'sem fonte configurada' };
-      continue;
-    }
-    const registros: Record<string, unknown>[] = [];
-    for (const f of bruto) {
-      const linhas = Array.isArray(f.registros) ? f.registros : [];
-      for (const linha of linhas) {
-        const reg = normalizarRegistro(origem, linha as Record<string, unknown>);
-        if (!reg.id_origem) continue;
-        registros.push({
-          ...reg,
-          id: `${origem}:${reg.id_origem}`,
-          origem,
-          sincronizado_em: new Date().toISOString(),
-        });
-      }
-    }
-    if (registros.length === 0) {
-      resultados[origem] = { gravados: 0, erro: 'fonte respondeu sem registros' };
-      continue;
-    }
-    const { error } = await supabase.from('cadastros_espelho').upsert(registros, { onConflict: 'id' });
-    if (error) {
-      resultados[origem] = { gravados: 0, erro: error.message };
-      continue;
-    }
-    resultados[origem] = { gravados: registros.length };
-  }
-
-  const falhas = Object.values(resultados).filter((r) => r.erro).length;
-  await supabase.rpc('marcar_execucao_sync', {
-    p_integracao: 'cadastros',
-    p_sucesso: falhas === 0,
-    p_resultado: JSON.stringify(resultados),
-  });
-  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
-}
-
-async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
+async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL) {
   const method = req.method;
 
   if (method === 'GET') {
     if (jobId) {
+      // Get single job
       const { data, error } = await supabase
         .from('jobs')
-        .select('*, machine:machines(name, code), technique:techniques(name)')
+        .select(`*, machine:machines(name, code), technique:techniques(name)`)
         .eq('id', jobId)
         .single();
+
       if (error) throw error;
-      return jsonResponse(req, data);
+      return jsonResponse(data);
     }
 
+    // List jobs with filters
     const status = url.searchParams.get('status');
     const date = url.searchParams.get('date');
-    const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
-    const parsedOffset = parseInt(url.searchParams.get('offset') || '0', 10);
-    // Clamp limit to [1, 200] so zero/negative values can't break .range().
-    const limit = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 100, 1), 200);
-    const offset = Math.max(Number.isFinite(parsedOffset) ? parsedOffset : 0, 0);
+    const limit = parseInt(url.searchParams.get('limit') || '100');
+    const offset = parseInt(url.searchParams.get('offset') || '0');
 
     let query = supabase
       .from('jobs')
-      .select('*, machine:machines(name, code), technique:techniques(name)', { count: 'exact' })
+      .select(`*, machine:machines(name, code), technique:techniques(name)`, { count: 'exact' })
       .order('created_at', { ascending: false })
       .range(offset, offset + limit - 1);
 
@@ -394,212 +208,217 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
     const { data, error, count } = await query;
     if (error) throw error;
-    return jsonResponse(req, { data, total: count, limit, offset });
-  }
 
-  // Resposta ao ERP com colunas explicitas. `select()` devolvia a linha
-  // inteira e, na OS arquivada, isso significava o service_role lendo
-  // archived_jobs.children (o pacote de filhos do arquivamento) e entregando-o
-  // ao integrador por cima da policy de leitura da tabela.
-  const ERP_JOB_ECHO_COLUMNS =
-    'id, order_number, client, product, quantity, produced_quantity, status, priority, ' +
-    'technique_id, machine_id, operator_id, scheduled_date, start_time, end_time, ' +
-    'actual_start_time, actual_end_time, estimated_duration, gravure_color, lost_pieces, ' +
-    'loss_category, delay_reason, rework_reason, cancel_reason, external_ref, notes, ' +
-    'production_photos, product_category_id, parent_job_id, shipment_id, shipping_status, ' +
-    'sort_order, created_at, updated_at';
+    return jsonResponse({ data, total: count, limit, offset });
+  }
 
   if (method === 'POST') {
     const body = await req.json();
-    const validation = await validateContract(ERPJobRequestSchema, body);
-    if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
-    }
-
-    // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
-    // vez de estourar o indice unico parcial em external_ref.
-    const externalRef = (validation.data as { external_ref?: string }).external_ref;
-    if (externalRef) {
-      const { data: existing, error: findError } = await supabase
-        .from('jobs')
-              .select(ERP_JOB_ECHO_COLUMNS)
-        .eq('external_ref', externalRef)
-        .maybeSingle();
-      if (findError) throw findError;
-      if (existing) return jsonResponse(req, existing);
-
-      // OS arquivada saiu de jobs e voltaria a nascer como pedido novo: o ERP
-      // reenvia enquanto o pedido nao estiver concluido do lado dele. A
-      // referencia fica guardada em archived_jobs, entao o reenvio e' atendido
-      // pelo historico em vez de recriar a OS.
-      const { data: archived, error: archivedError } = await supabase
-        .from('archived_jobs')
-              .select(ERP_JOB_ECHO_COLUMNS)
-        .eq('external_ref', externalRef)
-        .maybeSingle();
-      if (archivedError) throw archivedError;
-      if (archived) return jsonResponse(req, archived);
+    
+    // Validate required fields
+    const required = ['order_number', 'client', 'product', 'quantity', 'technique_id'];
+    for (const field of required) {
+      if (!body[field]) {
+        return jsonResponse({ error: `Missing required field: ${field}` }, 400);
+      }
     }
 
     const { data, error } = await supabase
       .from('jobs')
-      .insert({ ...validation.data, status: 'queue' } as any)
-          .select(ERP_JOB_ECHO_COLUMNS)
+      .insert({
+        order_number: body.order_number,
+        client: body.client,
+        product: body.product,
+        quantity: body.quantity,
+        technique_id: body.technique_id,
+        priority: body.priority || 'medium',
+        scheduled_date: body.scheduled_date,
+        machine_id: body.machine_id,
+        notes: body.notes,
+        status: 'queue'
+      })
+      .select()
       .single();
 
-    if (error) {
-      // Corrida entre duas entregas simultaneas: a outra transacao gravou
-      // primeiro; devolve o job dela como sucesso.
-      if (error.code === '23505' && externalRef) {
-        const { data: raced } = await supabase
-          .from('jobs')
-                  .select(ERP_JOB_ECHO_COLUMNS)
-          .eq('external_ref', externalRef)
-          .maybeSingle();
-        if (raced) return jsonResponse(req, raced);
-      }
-      throw error;
-    }
-    return jsonResponse(req, data, 201);
+    if (error) throw error;
+    return jsonResponse(data, 201);
   }
 
   if (method === 'PATCH' && jobId) {
     const body = await req.json();
-    const validation = await validateContract(ERPJobPatchSchema, body);
-    if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
-    }
-
     const { data, error } = await supabase
       .from('jobs')
-      .update(validation.data)
+      .update(body)
       .eq('id', jobId)
       .select()
       .single();
 
     if (error) throw error;
-    return jsonResponse(req, data);
+    return jsonResponse(data);
   }
 
-  return jsonResponse(req, { error: 'Method not allowed' }, 405);
+  return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
-async function handleMachines(req: Request, supabase: any): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const { data, error } = await supabase.from('machines').select('*, technique:techniques(name)').eq('is_active', true).order('name');
+async function handleMachines(req: Request, supabase: any) {
+  if (req.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const { data, error } = await supabase
+    .from('machines')
+    .select(`*, technique:techniques(name)`)
+    .eq('is_active', true)
+    .order('name');
+
   if (error) throw error;
-  return jsonResponse(req, data);
+  return jsonResponse(data);
 }
 
-async function handleOperators(req: Request, supabase: any): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const { data, error } = await supabase.from('profiles').select('id, full_name, created_at').order('full_name');
+async function handleOperators(req: Request, supabase: any) {
+  if (req.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select(`id, full_name, phone, created_at`)
+    .order('full_name');
+
   if (error) throw error;
-  return jsonResponse(req, data);
+  return jsonResponse(data);
 }
 
-async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
+async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL) {
   if (req.method === 'GET') {
     if (lotId) {
-      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
+      const { data, error } = await supabase
+        .from('production_lots')
+        .select('*')
+        .eq('id', lotId)
+        .single();
+
       if (error) throw error;
-      return jsonResponse(req, data);
+      return jsonResponse(data);
     }
-    const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
-    const limit = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 100, 1), 200);
-    const { data, error } = await supabase.from('production_lots').select('*').order('created_at', { ascending: false }).limit(limit);
+
+    const limit = parseInt(url.searchParams.get('limit') || '100');
+    const { data, error } = await supabase
+      .from('production_lots')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
     if (error) throw error;
-    return jsonResponse(req, data);
+    return jsonResponse(data);
   }
 
   if (req.method === 'POST') {
     const body = await req.json();
-    const validation = await validateContract(ERPLotRequestSchema, body);
-    if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
-    }
-    // `product_name` e obrigatorio na tabela. Quando o ERP nao manda, puxa do
-    // job vinculado (jobs.product) em vez de deixar o insert estourar.
-    const lote = { ...validation.data } as Record<string, unknown>;
-    if (!lote.product_name) {
-      const { data: job, error: jobError } = await supabase
-        .from('jobs')
-        .select('product')
-        .eq('id', lote.job_id)
-        .maybeSingle();
-      if (jobError) throw jobError;
-      if (!job?.product) {
-        return jsonResponse(
-          req,
-          {
-            error: 'VALIDATION_ERROR',
-            message: 'product_name is required when the linked job has no product',
-          },
-          400,
-        );
-      }
-      lote.product_name = job.product;
-    }
+    const { data, error } = await supabase
+      .from('production_lots')
+      .insert(body)
+      .select()
+      .single();
 
-    const { data, error } = await supabase.from('production_lots').insert(lote).select().single();
     if (error) throw error;
-    return jsonResponse(req, data, 201);
+    return jsonResponse(data, 201);
   }
 
-  return jsonResponse(req, { error: 'Method not allowed' }, 405);
+  return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
-async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+async function handleProductionSummary(req: Request, supabase: any, url: URL) {
+  if (req.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
   const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
-  const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
+
+  const { data: jobs, error } = await supabase
+    .from('jobs')
+    .select('status, quantity, produced_quantity, lost_pieces')
+    .eq('scheduled_date', date);
+
   if (error) throw error;
+
   const summary = {
     date,
     total_jobs: jobs.length,
-    completed: jobs.filter((j: { status: string }) => j.status === 'finished').length,
-    in_progress: jobs.filter((j: { status: string }) => j.status === 'production').length,
-    pending: jobs.filter((j: { status: string }) => ['queue', 'ready', 'scheduled'].includes(j.status)).length,
-    total_planned: jobs.reduce((s: number, j: { quantity: number }) => s + (j.quantity || 0), 0),
-    total_produced: jobs.reduce((s: number, j: { produced_quantity: number }) => s + (j.produced_quantity || 0), 0),
-    total_losses: jobs.reduce((s: number, j: { lost_pieces: number }) => s + (j.lost_pieces || 0), 0),
-    efficiency: 0,
+    completed: jobs.filter((j: any) => j.status === 'completed').length,
+    in_progress: jobs.filter((j: any) => j.status === 'in_progress').length,
+    pending: jobs.filter((j: any) => ['queue', 'scheduled'].includes(j.status)).length,
+    total_planned: jobs.reduce((sum: number, j: any) => sum + (j.quantity || 0), 0),
+    total_produced: jobs.reduce((sum: number, j: any) => sum + (j.produced_quantity || 0), 0),
+    total_losses: jobs.reduce((sum: number, j: any) => sum + (j.lost_pieces || 0), 0),
+    efficiency: 0
   };
-  const total_planned = summary.total_planned;
-  if (total_planned > 0) summary.efficiency = Math.round((summary.total_produced / total_planned) * 100);
-  return jsonResponse(req, summary);
+
+  if (summary.total_planned > 0) {
+    summary.efficiency = Math.round((summary.total_produced / summary.total_planned) * 100);
+  }
+
+  return jsonResponse(summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
-  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+async function handleKPIs(req: Request, supabase: any, url: URL) {
+  if (req.method !== 'GET') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
   const today = new Date().toISOString().split('T')[0];
-  const [jobsResult, machinesResult, alertsResult] = await Promise.all([
-    supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', today).limit(1000),
-    supabase.from('machines').select('*', { count: 'exact', head: true }).eq('is_active', true),
-    supabase.from('spc_alerts').select('*', { count: 'exact', head: true }).is('resolved_at', null),
-  ]);
-  if (jobsResult.error) throw jobsResult.error;
-  if (machinesResult.error) throw machinesResult.error;
-  if (alertsResult.error) throw alertsResult.error;
-  const { data: todayJobs } = jobsResult;
-  const { count: machinesCount } = machinesResult;
-  const { count: alertsCount } = alertsResult;
+  
+  // Get today's jobs
+  const { data: todayJobs } = await supabase
+    .from('jobs')
+    .select('status, quantity, produced_quantity, lost_pieces, actual_start_time, actual_end_time')
+    .eq('scheduled_date', today);
+
+  // Get machines count
+  const { count: machinesCount } = await supabase
+    .from('machines')
+    .select('*', { count: 'exact', head: true })
+    .eq('is_active', true);
+
+  // Get active alerts
+  const { count: alertsCount } = await supabase
+    .from('spc_alerts')
+    .select('*', { count: 'exact', head: true })
+    .is('resolved_at', null);
+
   const jobs = todayJobs || [];
-  const totalPlanned = jobs.reduce((s: number, j: { quantity: number }) => s + (j.quantity || 0), 0);
-  const totalProduced = jobs.reduce((s: number, j: { produced_quantity: number }) => s + (j.produced_quantity || 0), 0);
-  const totalLosses = jobs.reduce((s: number, j: { lost_pieces: number }) => s + (j.lost_pieces || 0), 0);
-  return jsonResponse(req, {
+  const totalPlanned = jobs.reduce((sum: number, j: any) => sum + (j.quantity || 0), 0);
+  const totalProduced = jobs.reduce((sum: number, j: any) => sum + (j.produced_quantity || 0), 0);
+  const totalLosses = jobs.reduce((sum: number, j: any) => sum + (j.lost_pieces || 0), 0);
+
+  return jsonResponse({
     date: today,
     production: {
       jobs_total: jobs.length,
-      jobs_completed: jobs.filter((j: { status: string }) => j.status === 'finished').length,
-      jobs_in_progress: jobs.filter((j: { status: string }) => j.status === 'production').length,
+      jobs_completed: jobs.filter((j: any) => j.status === 'completed').length,
+      jobs_in_progress: jobs.filter((j: any) => j.status === 'in_progress').length,
       planned_quantity: totalPlanned,
       produced_quantity: totalProduced,
       losses: totalLosses,
       efficiency_percent: totalPlanned > 0 ? Math.round((totalProduced / totalPlanned) * 100) : 0,
-      yield_percent: totalProduced > 0 ? Math.round(((totalProduced - totalLosses) / totalProduced) * 100) : 100,
+      yield_percent: totalProduced > 0 ? Math.round(((totalProduced - totalLosses) / totalProduced) * 100) : 100
     },
-    resources: { machines_active: machinesCount || 0, active_alerts: alertsCount || 0 },
+    resources: {
+      machines_active: machinesCount || 0,
+      active_alerts: alertsCount || 0
+    }
   });
+}
+
+function jsonResponse(data: any, status = 200) {
+  return new Response(
+    JSON.stringify(data),
+    { 
+      status, 
+      headers: { 
+        ...corsHeaders, 
+        'Content-Type': 'application/json' 
+      } 
+    }
+  );
 }
