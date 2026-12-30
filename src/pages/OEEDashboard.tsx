@@ -399,7 +399,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
+                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 
