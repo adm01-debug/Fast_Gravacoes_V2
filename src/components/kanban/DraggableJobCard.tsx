@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Clock, Play, Pause, CheckCircle2, MessageSquare, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
+import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
-import { useJobInventoryCheck } from '@/hooks/useJobInventoryCheck';
+import { useJobInventoryCheck } from '@/features/jobs';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -135,16 +135,22 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         borderLeftColor: technique?.color || undefined,
       }}
       className={cn(
-        "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-200",
+        "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-300",
         "bg-card/40 backdrop-blur-md border-border/40 shadow-sm",
-        "hover:bg-card/70 hover:border-primary/30 hover:shadow-xl hover:-translate-y-0.5",
-        "active:scale-95 transition-all duration-300",
+        "hover:bg-card/70 hover:border-primary/40 hover:shadow-2xl hover:-translate-y-1",
+        "active:scale-95",
+        "relative overflow-hidden group",
         isDragging && "opacity-50 shadow-2xl scale-105 z-50 ring-2 ring-primary",
         isSorting && "cursor-grabbing",
-        isSelected && "ring-2 ring-primary bg-primary/5"
+        isSelected && "ring-2 ring-primary bg-primary/10"
       )}
       onClick={onClick}
     >
+      {/* Background Glow Effect */}
+      <div 
+        className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
+        style={{ background: `radial-gradient(circle at 50% 0%, ${technique?.color || 'var(--primary)'}, transparent 70%)` }}
+      />
       {/* Top row: grip + priority + aging + technique */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5">
