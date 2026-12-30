@@ -1,6 +1,4 @@
-import { useState, useMemo, useRef } from "react";
-import { useFuseSearch } from "@/hooks/useFuseSearch";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,10 +21,8 @@ import {
   ChevronDown,
   RotateCcw
 } from "lucide-react";
-import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
+import { useJobs, useTechniques, useMachines, DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
 import { JobStatus } from "@/types/scheduling";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
 type SortDirection = 'asc' | 'desc';
@@ -57,37 +53,36 @@ export default function PendingQueue() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Fetch real data from Supabase
-  const { 
-    jobs, 
-    techniques, 
-    isLoading: isLoadingJobs,
-    isLoadingTechniques,
-    getTechniqueById,
-    getMachineById
-  } = useSchedulingData();
+  const { data: jobs = [], isLoading: isLoadingJobs } = useJobs();
+  const { data: techniques = [], isLoading: isLoadingTechniques } = useTechniques();
+  const { data: machines = [] } = useMachines();
+
+  // Helper functions
+  const getTechniqueById = (id: string): DbTechnique | undefined => {
+    return techniques.find(t => t.id === id);
+  };
+
+  const getMachineById = (id: string): DbMachine | undefined => {
+    return machines.find(m => m.id === id);
+  };
 
   // Filter pending jobs (queue, ready, scheduled, delayed, rework)
   const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
 
-  // Pre-filter by status first
-  const pendingJobs = useMemo(() => {
-    return jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
-  }, [jobs]);
-
-  // Apply Fuse.js fuzzy search
-  const fuseSearchedJobs = useFuseSearch(pendingJobs, searchTerm, {
-    keys: ['order_number', 'client', 'product'],
-    threshold: 0.3,
-  });
-
   const filteredJobs = useMemo(() => {
-    return fuseSearchedJobs
+    return jobs
+      .filter(job => pendingStatuses.includes(job.status as JobStatus))
       .filter(job => {
+        const matchesSearch = 
+          job.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.product.toLowerCase().includes(searchTerm.toLowerCase());
+        
         const matchesTechnique = selectedTechnique === "all" || job.technique_id === selectedTechnique;
         const matchesStatus = selectedStatus === "all" || job.status === selectedStatus;
         const matchesPriority = selectedPriority === "all" || job.priority === selectedPriority;
 
-        return matchesTechnique && matchesStatus && matchesPriority;
+        return matchesSearch && matchesTechnique && matchesStatus && matchesPriority;
       })
       .sort((a, b) => {
         let comparison = 0;
@@ -149,15 +144,6 @@ export default function PendingQueue() {
     rework: filteredJobs.filter(j => j.status === 'rework').length,
   }), [filteredJobs]);
 
-  // Virtualization
-  const tableContainerRef = useRef<HTMLDivElement>(null);
-  const rowVirtualizer = useVirtualizer({
-    count: filteredJobs.length,
-    getScrollElement: () => tableContainerRef.current,
-    estimateSize: () => 52,
-    overscan: 10,
-  });
-
   const handleJobClick = (dbJob: DbJob) => {
     setSelectedJob(dbJob);
     setIsModalOpen(true);
@@ -182,8 +168,6 @@ export default function PendingQueue() {
   return (
     <MainLayout>
       <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
-        <Breadcrumbs />
-        
         <JobDetailsModal 
           job={selectedJob} 
           open={isModalOpen} 
@@ -331,16 +315,15 @@ export default function PendingQueue() {
           </CardContent>
         </Card>
 
-        {/* Virtualized Table */}
+        {/* Table */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              {/* Fixed Header */}
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/50 hover:bg-transparent">
                     <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors w-[100px]"
+                      className="cursor-pointer hover:text-foreground transition-colors"
                       onClick={() => handleSort('orderNumber')}
                     >
                       <div className="flex items-center gap-2">
@@ -387,107 +370,72 @@ export default function PendingQueue() {
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
-              </Table>
-
-              {/* Virtualized Body */}
-              {filteredJobs.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Nenhum job pendente encontrado.
-                </div>
-              ) : (
-                <div
-                  ref={tableContainerRef}
-                  className="max-h-[600px] overflow-auto"
-                >
-                  <div
-                    style={{
-                      height: `${rowVirtualizer.getTotalSize()}px`,
-                      width: "100%",
-                      position: "relative",
-                    }}
-                  >
-                    <Table>
-                      <TableBody>
-                        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                          const job = filteredJobs[virtualRow.index];
-                          const technique = getTechniqueById(job.technique_id);
-                          const machine = job.machine_id ? getMachineById(job.machine_id) : null;
-
-                          return (
-                            <TableRow
-                              key={job.id}
-                              data-index={virtualRow.index}
-                              ref={rowVirtualizer.measureElement}
-                              className="border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
-                              onClick={() => handleJobClick(job)}
-                              style={{
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                                width: "100%",
-                                height: `${virtualRow.size}px`,
-                                transform: `translateY(${virtualRow.start}px)`,
+                <TableBody>
+                  {filteredJobs.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                        Nenhum job pendente encontrado.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredJobs.map((job) => {
+                      const technique = getTechniqueById(job.technique_id);
+                      const machine = job.machine_id ? getMachineById(job.machine_id) : null;
+                      
+                      return (
+                        <TableRow 
+                          key={job.id} 
+                          className="border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
+                          onClick={() => handleJobClick(job)}
+                        >
+                          <TableCell className="font-medium text-foreground text-xs sm:text-sm">
+                            {job.order_number}
+                          </TableCell>
+                          <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">{job.client}</TableCell>
+                          <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">
+                            {job.product}
+                          </TableCell>
+                          <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
+                            {job.quantity.toLocaleString()}
+                          </TableCell>
+                          <TableCell className="hidden lg:table-cell">
+                            <Badge 
+                              variant="outline" 
+                              className="text-xs"
+                              style={{ 
+                                backgroundColor: `${technique?.color}20`,
+                                borderColor: `${technique?.color}50`,
+                                color: technique?.color 
                               }}
                             >
-                              <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
-                                {job.order_number}
-                              </TableCell>
-                              <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">
-                                {job.client}
-                              </TableCell>
-                              <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">
-                                {job.product}
-                              </TableCell>
-                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                {job.quantity.toLocaleString()}
-                              </TableCell>
-                              <TableCell className="hidden lg:table-cell">
-                                <Badge 
-                                  variant="outline" 
-                                  className="text-xs"
-                                  style={{ 
-                                    backgroundColor: `${technique?.color}20`,
-                                    borderColor: `${technique?.color}50`,
-                                    color: technique?.color 
-                                  }}
-                                >
-                                  {technique?.short_name || technique?.name}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">
-                                {machine?.code || '-'}
-                              </TableCell>
-                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="h-3 w-3 text-muted-foreground" />
-                                  {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <Badge className={`${priorityColors[job.priority]} border text-xs`}>
-                                  <span className="hidden sm:inline">{priorityLabels[job.priority]}</span>
-                                  <span className="sm:hidden">{job.priority.charAt(0).toUpperCase()}</span>
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <StatusBadge status={job.status} />
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
+                              {technique?.short_name || technique?.name}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">
+                            {machine?.code || '-'}
+                          </TableCell>
+                          <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3 text-muted-foreground" />
+                              {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={`${priorityColors[job.priority]} border text-xs`}>
+                              <span className="hidden sm:inline">{priorityLabels[job.priority]}</span>
+                              <span className="sm:hidden">{job.priority.charAt(0).toUpperCase()}</span>
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge status={job.status} />
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
             </div>
-            
-            {/* Info */}
-            {filteredJobs.length > 0 && (
-              <div className="px-4 py-3 border-t border-border/30 text-xs text-muted-foreground">
-                {filteredJobs.length} jobs pendentes
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
