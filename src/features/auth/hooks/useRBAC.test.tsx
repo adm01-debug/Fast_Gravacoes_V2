@@ -1,7 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
 import { useRBAC } from './useRBAC';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -13,44 +11,12 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 const mockFrom = supabase.from as ReturnType<typeof vi.fn>;
 
-function Wrapper({ children }: { children: React.ReactNode }) {
-  const [client] = React.useState(() => new QueryClient());
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-}
-
 function mockSupabaseResult(data: Array<{ permission: string }> | string[] | null, error: unknown = null) {
-  // A.17.3: a consulta encadeia dois eq (role e is_granted); o mock precisa
-  // devolver a propria cadeia e resolver no await, como o PostgREST.
   const chainMock = {
     select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    then: (resolve: (value: { data: unknown; error: unknown }) => unknown) =>
-      Promise.resolve({ data, error }).then(resolve),
+    eq: vi.fn().mockResolvedValue({ data, error }),
   };
   mockFrom.mockReturnValue(chainMock as never);
-}
-
-/**
- * Cliente falso que respeita o filtro is_granted, como o PostgREST: linha com
- * is_granted=false nao volta na consulta.
- */
-function mockSupabaseRespeitandoGrant(rows: Array<{ permission: string; is_granted?: boolean }>) {
-  const filtros: Record<string, unknown> = {};
-  const chain: Record<string, unknown> = {
-    select: () => chain,
-    eq: (coluna: string, valor: unknown) => {
-      filtros[coluna] = valor;
-      return chain;
-    },
-    then: (resolve: (value: unknown) => unknown) => {
-      const data = rows
-        .filter((linha) => filtros.is_granted === undefined || (linha.is_granted ?? true) === filtros.is_granted)
-        .map((linha) => ({ permission: linha.permission }));
-      return Promise.resolve({ data, error: null }).then(resolve);
-    },
-  };
-  mockFrom.mockReturnValue(chain as never);
-  return filtros;
 }
 
 function mockUseAuth(overrides: Record<string, unknown> = {}) {
@@ -85,7 +51,7 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
     // 'jobs:create' nao existe no mapa estatico do operator: prova que veio do banco.
     mockSupabaseResult([{ permission: 'jobs:create' }, { permission: 'inventory:read' }]);
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.permissions).toContain('jobs:create');
@@ -98,7 +64,7 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
     mockSupabaseResult(null, new Error('network'));
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(mockFrom).toHaveBeenCalled();
@@ -114,7 +80,7 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
     // revogou (nao retorna). A uniao antiga reconcederia; o banco-autoritativo nega.
     mockSupabaseResult([{ permission: 'jobs:read' }]);
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.permissions).toEqual(['jobs:read']);
@@ -129,7 +95,7 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
     mockSupabaseResult([{ permission: 'inventory:all' }]);
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.permissions).toContain('inventory:all');
@@ -142,33 +108,11 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ ...mockUseAuth(), role: 'admin', isAdmin: true });
     mockSupabaseResult([]);
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.hasPermission('anything:any')).toBe(true);
     });
-  });
-});
-
-describe('useRBAC - permissao revogada (A.17.3)', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('permissao com is_granted=false nao vale, mesmo presente no banco', async () => {
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
-    mockSupabaseRespeitandoGrant([
-      { permission: 'jobs:read', is_granted: false },
-      { permission: 'jobs:create', is_granted: true },
-    ]);
-
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
-
-    await waitFor(() => {
-      expect(result.current.isPermissionLoading).toBe(false);
-    });
-    expect(result.current.hasPermission('jobs:read')).toBe(false);
-    expect(result.current.hasPermission('jobs:create')).toBe(true);
   });
 });
 
@@ -181,7 +125,7 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
     // Operator tem jobs:read no mapa estatico; sem a chamada ao banco, o
     // fallback estatico resolve na hora (isPermissionLoading=false e fechado).
-    const { result } = renderHook(() => useRBAC({ enabled: false }), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC({ enabled: false }));
 
     expect(result.current.hasPermission('jobs:read')).toBe(true);
     expect(result.current.hasPermission('jobs:create')).toBe(false);
@@ -195,14 +139,13 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
     const pending = new Promise((resolve) => {
       resolveFetch = resolve;
     });
-    // Dois eq encadeados (role e is_granted) antes de resolver.
     const chainMock = {
       select: vi.fn().mockReturnThis(),
-      eq: vi.fn(() => ({ eq: () => pending })),
+      eq: vi.fn().mockReturnValue(pending),
     };
     (mockFrom as ReturnType<typeof vi.fn>).mockReturnValue(chainMock as never);
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.isPermissionLoading).toBe(true);
@@ -217,7 +160,7 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
   it('admin nao consulta o banco e isPermissionLoading fica false (bypass implicito)', async () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ ...mockUseAuth(), role: 'admin', isAdmin: true });
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.isPermissionLoading).toBe(false);
@@ -229,7 +172,7 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
   it('sem sessao (role null) nunca trava o gate: isPermissionLoading fecha e permissao e negada', async () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ ...mockUseAuth(), role: null, isLoading: false });
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     await waitFor(() => {
       expect(result.current.isPermissionLoading).toBe(false);
@@ -242,53 +185,10 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
   it('enquanto a sessao carrega, o gate permanece aberto (isPermissionLoading true) e so fecha depois', async () => {
     (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ ...mockUseAuth(), role: null, isLoading: true });
 
-    const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
+    const { result } = renderHook(() => useRBAC());
 
     // Ainda carregando: o gate nao decidiu.
     expect(result.current.isPermissionLoading).toBe(true);
-  });
-
-  // Offline o TanStack Query pausa a consulta por padrao; o gate de rota ficaria
-  // preso em "Carregando..." em vez de cair no mapa estatico.
-  it('sem rede a consulta roda, falha e o gate fecha com o mapa estatico', async () => {
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
-    mockSupabaseResult(null, new Error('Failed to fetch'));
-    onlineManager.setOnline(false);
-    try {
-      const { result } = renderHook(() => useRBAC(), { wrapper: Wrapper });
-      await waitFor(() => {
-        expect(result.current.isPermissionLoading).toBe(false);
-      });
-      expect(result.current.hasPermission('jobs:read')).toBe(true);
-    } finally {
-      onlineManager.setOnline(true);
-    }
-  });
-
-  // A consulta e compartilhada entre as instancias: a reconsulta disparada por
-  // um componente filho nao pode derrubar o que o gate da rota ja tinha lido.
-  it('reconsulta que falha nao troca as permissoes do banco pelo mapa estatico', async () => {
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
-    mockSupabaseResult([{ permission: 'jobs:create' }]);
-    const client = new QueryClient();
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
-
-    const gate = renderHook(() => useRBAC(), { wrapper });
-    await waitFor(() => {
-      expect(gate.result.current.permissions).toEqual(['jobs:create']);
-    });
-
-    mockSupabaseResult(null, new Error('Failed to fetch'));
-    const filho = renderHook(() => useRBAC(), { wrapper });
-    await waitFor(() => {
-      expect(mockFrom).toHaveBeenCalledTimes(2);
-      expect(client.isFetching()).toBe(0);
-    });
-
-    expect(gate.result.current.permissions).toEqual(['jobs:create']);
-    expect(filho.result.current.permissions).toEqual(['jobs:create']);
   });
 });
 

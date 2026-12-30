@@ -6,7 +6,7 @@ import { useAuth } from "@/features/auth";
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useGoalAlerts } from '@/features/notifications/hooks/useGoalAlerts';
 import { useOEEAlerts } from "@/features/production";
-import { useTPMAlertListener } from '@/features/notifications/hooks/useTPMNotifications';
+import { useTPMNotifications } from '@/features/notifications/hooks/useTPMNotifications';
 import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 
 interface JobPayload {
@@ -155,7 +155,7 @@ export const NotificationIntegrator = () => {
   // Goal, OEE and TPM Alerts Hooks (Self-contained)
   useGoalAlerts({ enableNotifications: isRealtimeAlertEnabled('goalAlerts') });
   useOEEAlerts(); // Internal OEEAlerts already handles throttling and dispatch
-  useTPMAlertListener(); // Único listener de alertas de manutenção
+  useTPMNotifications(); // Already listens to maintenance alerts via realtime
 
   useEffect(() => {
     const cleanup = setInterval(() => {
