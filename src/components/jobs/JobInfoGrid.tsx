@@ -1,6 +1,6 @@
 import { InfoRow } from "./JobInfoRow";
 import { parseDateOnly } from "@/lib/dateUtils";
-import { Calendar, Clock, User, Package, Palette, Building, Undo2, AlertTriangle, Repeat, PackageX } from "lucide-react";
+import { Calendar, CalendarClock, Clock, User, Package, Palette, Building, Undo2, AlertTriangle, Repeat, PackageX } from "lucide-react";
 import { DbJob, DbMachine } from "@/features/jobs";
 import { useJobReworkChain, parseReworkReason } from "@/features/jobs/hooks/useJobReworkChain";
 import { useTranslation } from "react-i18next";
@@ -81,6 +81,12 @@ export function JobInfoGrid({ job, machine }: JobInfoGridProps) {
           label={t('jobs.scheduledDate')}
           value={job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : t('common.notScheduled')}
           color="bg-indicator-info/20"
+        />
+        <InfoRow
+          icon={CalendarClock}
+          label="Data-limite de despacho"
+          value={job.dispatch_deadline ? (parseDateOnly(job.dispatch_deadline)?.toLocaleDateString('pt-BR') ?? '-') : t('common.notDefined')}
+          color="bg-indicator-danger/20"
         />
         <InfoRow
           icon={Clock}
