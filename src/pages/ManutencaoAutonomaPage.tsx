@@ -11,11 +11,11 @@ import { AutonomousChecklistForm } from '@/features/maintenance/components/Auton
 import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
 import { AutonomousChecklistTemplatesManager } from '@/features/maintenance/components/AutonomousChecklistTemplatesManager';
 import { CorrigirRegistroAutonomoDialog } from '@/features/maintenance/components/CorrigirRegistroAutonomoDialog';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { useRegistrosAutonomos, type RegistroAutonomo } from '@/hooks/useManutencaoAutonoma';
 import { resumoRespostas } from '@/lib/manutencaoAutonoma';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { useAuth, useRBAC } from '@/features/auth';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 function dataHora(iso: string): string {
   const d = new Date(iso);
@@ -40,8 +40,12 @@ export default function ManutencaoAutonomaPage() {
   const { user } = useAuth();
   const [emCorrecao, setEmCorrecao] = useState<RegistroAutonomo | null>(null);
   const { data: registros, isLoading } = useRegistrosAutonomos();
+
+  // A.18b.61: titulo da aba + meta description pelo caminho unico
+  // (usePageTitle), em vez de um segundo mecanismo (react-helmet-async).
   usePageTitle(ROUTE_LABELS['/manutencao-autonoma'], {
-    description: 'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
+    description:
+      'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
   });
 
   // Quem a policy de UPDATE deixa salvar: o autor do registro, o gestor e o
@@ -51,6 +55,7 @@ export default function ManutencaoAutonomaPage() {
 
   return (
     <MainLayout>
+
       <div className="space-y-6">
         <PageHeader
           title="Manutenção Autônoma"
