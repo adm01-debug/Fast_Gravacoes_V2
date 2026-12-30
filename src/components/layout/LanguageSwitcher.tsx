@@ -1,4 +1,3 @@
-import React, { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,7 +9,7 @@ import {
 import { Globe } from 'lucide-react';
 import { supportedLanguages } from '@/i18n';
 
-export const LanguageSwitcher = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(function LanguageSwitcher(props, ref) {
+export function LanguageSwitcher() {
   const { i18n } = useTranslation();
 
   const currentLanguage = supportedLanguages.find(
@@ -43,4 +42,4 @@ export const LanguageSwitcher = forwardRef<HTMLDivElement, React.HTMLAttributes<
       </DropdownMenuContent>
     </DropdownMenu>
   );
-});
+}
