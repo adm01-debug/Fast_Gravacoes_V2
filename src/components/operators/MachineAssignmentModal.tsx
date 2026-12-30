@@ -1,12 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -26,7 +17,7 @@ interface MachineAssignmentModalProps {
 
 export function MachineAssignmentModal({ operator, open, onOpenChange }: MachineAssignmentModalProps) {
   const { machines, techniques, isLoading: loadingMachines } = useSchedulingData();
-  const { assignments, assignMachine, unassignMachine, canManageMachines, isLoading: loadingAssignments } = useOperatorMachines();
+  const { assignments, assignMachine, unassignMachine, isLoading: loadingAssignments } = useOperatorMachines();
   const [selectedMachines, setSelectedMachines] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
 
@@ -77,9 +68,6 @@ export function MachineAssignmentModal({ operator, open, onOpenChange }: Machine
       }
 
       onOpenChange(false);
-    } catch {
-      // O toast de erro sai no onError da mutation; o modal fica aberto com a
-      // selecao para nao dar como salvo o que a RLS recusou.
     } finally {
       setIsSaving(false);
     }
@@ -138,7 +126,6 @@ export function MachineAssignmentModal({ operator, open, onOpenChange }: Machine
                             id={`machine-assign-${machine.id}`}
                             checked={selectedMachines.has(machine.id)}
                             onCheckedChange={() => handleToggleMachine(machine.id)}
-                            disabled={!canManageMachines}
                             aria-label={machine.name}
                           />
                           <div className="flex-1 min-w-0">
@@ -155,15 +142,13 @@ export function MachineAssignmentModal({ operator, open, onOpenChange }: Machine
 
             <div className="flex items-center justify-between pt-4 border-t">
               <p className="text-sm text-muted-foreground">
-                {canManageMachines
-                  ? `${selectedMachines.size} máquina(s) selecionada(s)`
-                  : 'Somente coordenadores podem alterar a alocação de máquinas.'}
+                {selectedMachines.size} máquina(s) selecionada(s)
               </p>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleSave} disabled={!canManageMachines || isSaving}>
+                <Button onClick={handleSave} disabled={isSaving}>
                   {isSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Salvar
                 </Button>
