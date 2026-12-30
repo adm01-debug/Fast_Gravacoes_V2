@@ -4,7 +4,8 @@ import React from 'react';
 import { CreateShipmentModal } from './CreateShipmentModal';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
+const { infoSpy } = vi.hoisted(() => ({ infoSpy: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: (...a: unknown[]) => infoSpy(...a) } }));
 vi.mock('lucide-react', () => ({ Truck: () => null }));
 
 // A.18.122: o rascunho do embarque e gravado por usuario.
@@ -93,6 +94,38 @@ describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
     expect((container.querySelector('#tracking') as HTMLInputElement).value).toBe('LOG-999');
     expect((container.querySelector('#dest') as HTMLInputElement).value).toBe('Campinas - SP');
     expect((container.querySelector('#freight') as HTMLInputElement).value).toBe('42.5');
+  });
+
+  it('oferece Descartar no aviso de rascunho restaurado e limpa os campos', async () => {
+    localStorage.setItem(
+      CHAVE,
+      JSON.stringify({
+        values: {
+          jobId: '',
+          providerId: '',
+          trackingCode: 'LOG-999',
+          destination: 'Campinas - SP',
+          freightCost: '42.5',
+          insuranceCost: '0',
+          taxCost: '0',
+        },
+        saved_at: '2026-12-15T10:00:00.000Z',
+      }),
+    );
+
+    const { container } = abrir();
+    const chamada = infoSpy.mock.calls.find((c) => String(c[0]).includes('Rascunho restaurado'));
+    expect(chamada).toBeTruthy();
+    const acao = (chamada![1] as { action?: { label: string; onClick: () => void } }).action;
+    expect(acao?.label).toBe('Descartar');
+
+    await act(async () => {
+      acao!.onClick();
+    });
+
+    expect(localStorage.getItem(CHAVE)).toBeNull();
+    expect((container.querySelector('#tracking') as HTMLInputElement).value).toBe('');
+    expect((container.querySelector('#dest') as HTMLInputElement).value).toBe('');
   });
 
   it('mantem o rascunho quando o envio falha', async () => {
