@@ -184,3 +184,7 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Notification close handler
+self.addEventListener('notificationclose', (event) => {
+});
