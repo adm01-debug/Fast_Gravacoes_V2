@@ -108,7 +108,7 @@ export function MLNotificationSettings() {
 
         {/* Risk Level Settings */}
         <div className="space-y-4">
-          <h3 className="font-medium text-sm text-muted-foreground">Por Nível de Risco</h3>
+          <h4 className="font-medium text-sm text-muted-foreground">Por Nível de Risco</h4>
 
           <NotificationToggle
             icon={<AlertCircle className="h-5 w-5 text-destructive" />}
@@ -142,7 +142,7 @@ export function MLNotificationSettings() {
 
         {/* Prediction Type Settings */}
         <div className="space-y-4 pt-4 border-t border-border">
-          <h3 className="font-medium text-sm text-muted-foreground">Por Tipo de Predição</h3>
+          <h4 className="font-medium text-sm text-muted-foreground">Por Tipo de Predição</h4>
 
           <NotificationToggle
             icon={<AlertCircle className="h-5 w-5 text-destructive" />}
