@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, ShieldCheck } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -108,7 +107,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <button className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -123,17 +121,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   <ThumbsDown className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </div>
-            
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
-                <FileJson className="h-3 w-3" />
-                Gerar JSON
-              </Button>
-              <Button size="sm" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95">
-                <Zap className="h-3 w-3" />
-                Aplicar Parâmetros
-              </Button>
             </div>
           </div>
         )}
