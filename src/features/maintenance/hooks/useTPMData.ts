@@ -1,8 +1,7 @@
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-import { logger } from '@/lib/logger';
 import {
   MaintenanceType,
   MaintenanceSchedule,
@@ -15,25 +14,54 @@ export function useTPMData() {
   const queryClient = useQueryClient();
 
   // Realtime subscriptions for TPM data
-  useRealtimeChannel('tpm-schedules-changes', [{ table: 'maintenance_schedules' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-  });
+  useEffect(() => {
+    const schedulesChannel = supabase
+      .channel('tpm-schedules-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_schedules' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+        }
+      )
+      .subscribe();
 
-  useRealtimeChannel('tpm-records-changes', [{ table: 'maintenance_records' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-  });
+    const recordsChannel = supabase
+      .channel('tpm-records-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_records' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+        }
+      )
+      .subscribe();
 
-  useRealtimeChannel('tpm-alerts-changes', [{ table: 'maintenance_alerts' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-  });
+    const alertsChannel = supabase
+      .channel('tpm-alerts-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_alerts' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(schedulesChannel);
+      supabase.removeChannel(recordsChannel);
+      supabase.removeChannel(alertsChannel);
+    };
+  }, [queryClient]);
 
   // Fetch maintenance types
-  const { data: maintenanceTypes = [], isLoading: loadingTypes, error: typesError } = useQuery({
+  const { data: maintenanceTypes = [], isLoading: loadingTypes } = useQuery({
     queryKey: ['maintenance-types'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('maintenance_types')
-        .select('id, name, description, default_interval_days, color, created_at')
+        .select('*')
         .order('name');
       if (error) throw error;
       return data as MaintenanceType[];
@@ -43,7 +71,7 @@ export function useTPMData() {
   });
 
   // Fetch schedules with machine info
-  const { data: schedules = [], isLoading: loadingSchedules, error: schedulesError } = useQuery({
+  const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
     queryKey: ['maintenance-schedules'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -52,21 +80,18 @@ export function useTPMData() {
         .eq('is_active', true)
         .order('next_due_at');
       if (error) throw error;
-      return data.map((s) => {
-        const row = s as Record<string, unknown>;
-        return {
-          ...row,
-          machine: row.machines,
-          maintenance_type: row.maintenance_types,
-        };
-      }) as MaintenanceSchedule[];
+      return data.map((s: Record<string, any>) => ({
+        ...s,
+        machine: s.machines,
+        maintenance_type: s.maintenance_types,
+      })) as MaintenanceSchedule[];
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
   });
 
   // Fetch checklists
-  const { data: checklists = [], isLoading: loadingChecklists, error: checklistsError } = useQuery({
+  const { data: checklists = [], isLoading: loadingChecklists } = useQuery({
     queryKey: ['maintenance-checklists'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -75,20 +100,17 @@ export function useTPMData() {
         .eq('is_active', true)
         .order('name');
       if (error) throw error;
-      return data.map((c) => {
-        const row = c as Record<string, unknown>;
-        return {
-          ...row,
-          items: (row.maintenance_checklist_items as unknown[]) || [],
-        };
-      }) as MaintenanceChecklist[];
+      return data.map((c: Record<string, any>) => ({
+        ...c,
+        items: c.maintenance_checklist_items || [],
+      })) as MaintenanceChecklist[];
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
 
   // Fetch maintenance records
-  const { data: records = [], isLoading: loadingRecords, error: recordsError } = useQuery({
+  const { data: records = [], isLoading: loadingRecords } = useQuery({
     queryKey: ['maintenance-records'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -97,13 +119,10 @@ export function useTPMData() {
         .order('started_at', { ascending: false })
         .limit(200);
       if (error) throw error;
-      return data.map((r) => {
-        const row = r as Record<string, unknown>;
-        return {
-          ...row,
-          machine: row.machines,
-        };
-      }) as MaintenanceRecord[];
+      return data.map((r: Record<string, any>) => ({
+        ...r,
+        machine: r.machines,
+      })) as MaintenanceRecord[];
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
@@ -128,21 +147,21 @@ export function useTPMData() {
 
       const { data: parts, error: partsError } = await supabase
         .from('tpm_execution_parts')
-        .select('id, execution_id, part_name, part_code, quantity, unit, cost, created_at')
+        .select('*')
         .eq('execution_id', recordId);
 
       if (partsError) throw partsError;
 
       const { data: supplies, error: suppliesError } = await supabase
         .from('tpm_execution_supplies')
-        .select('id, execution_id, name, quantity, alternative_used, original_recommended_id, created_at')
+        .select('*')
         .eq('execution_id', recordId);
 
       if (suppliesError) throw suppliesError;
 
       const { data: executionAlerts, error: alertsError } = await supabase
         .from('tpm_execution_alerts')
-        .select('id, execution_id, alert_type, parameter_name, expected_range, actual_value, severity, description, evidence_urls, resolved, created_at, is_critical')
+        .select('*')
         .eq('execution_id', recordId);
 
       if (alertsError) throw alertsError;
@@ -151,19 +170,15 @@ export function useTPMData() {
         ? await supabase.from('technical_sheets').select('*, techniques(*), product_categories(*), machines(*)').eq('id', record.technical_sheet_id).single()
         : { data: null, error: null };
 
-      if (sheetError) {
-        logger.warn('Falha ao carregar ficha tecnica do registro de manutencao', sheetError, 'useTPMData');
-      }
-
       return {
         ...record,
         machine: record.machines,
         maintenance_type: record.maintenance_types,
         technical_sheet: technicalSheet,
-        responses: responses.map((r) => {
-          const row = r as Record<string, unknown>;
-          return { ...row, item: row.maintenance_checklist_items };
-        }),
+        responses: responses.map((r: { maintenance_checklist_items: any }) => ({
+          ...r,
+          item: r.maintenance_checklist_items
+        })),
         parts,
         supplies_used: supplies,
         execution_alerts: executionAlerts
@@ -171,7 +186,7 @@ export function useTPMData() {
   };
 
   // Fetch alerts
-  const { data: alerts = [], isLoading: loadingAlerts, error: alertsError } = useQuery({
+  const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
     queryKey: ['maintenance-alerts'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -180,10 +195,10 @@ export function useTPMData() {
         .eq('is_resolved', false)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data.map((a) => {
-        const row = a as Record<string, unknown>;
-        return { ...row, machine: row.machines };
-      }) as MaintenanceAlert[];
+      return data.map((a: Record<string, any>) => ({
+        ...a,
+        machine: a.machines,
+      })) as MaintenanceAlert[];
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
@@ -195,7 +210,7 @@ export function useTPMData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('machines')
-        .select('id, code, name, technique_id, is_active, created_at')
+        .select('*')
         .eq('is_active', true)
         .order('name');
       if (error) throw error;
@@ -205,11 +220,6 @@ export function useTPMData() {
     ...defaultQueryOptions,
   });
 
-  // Etapa 295: sem expor a falha, a tela de manutencao ficava vazia e o
-  // gestor lia "nenhum agendamento" quando a leitura tinha falhado.
-  const error = typesError ?? schedulesError ?? checklistsError ?? recordsError ?? alertsError ?? null;
-  const refetchAll = () => queryClient.invalidateQueries();
-
   return {
     maintenanceTypes,
     schedules,
@@ -217,8 +227,6 @@ export function useTPMData() {
     records,
     alerts,
     machines,
-    error,
-    refetchAll,
     isLoading: loadingTypes || loadingSchedules || loadingChecklists || loadingRecords || loadingAlerts,
     fetchRecordDetails,
   };
