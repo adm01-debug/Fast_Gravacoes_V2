@@ -2,12 +2,12 @@ import { memo, useMemo, useState, useCallback } from 'react';
 import { format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Clock, MapPin, Package, User, ChevronRight, AlertCircle } from 'lucide-react';
+import { Clock, MapPin, Package, User, ChevronRight, AlertCircle, Play, Pause, Check } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { toSpoken } from '@/lib/a11y';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { HoverLift } from '@/components/ui/micro-interactions';
 import { useIsMobile } from '@/hooks/use-device';
@@ -34,9 +34,6 @@ const statusConfig: Record<JobStatus, { label: string; color: string; bgColor: s
   delayed: { label: 'Atrasado', color: 'text-status-delayed', bgColor: 'bg-status-delayed/15' },
   rework: { label: 'Retrabalho', color: 'text-status-rework', bgColor: 'bg-status-rework/15' },
   buffer: { label: 'Buffer', color: 'text-indigo-500', bgColor: 'bg-indigo-500/15' },
-  packaging: { label: 'Embalagem', color: 'text-cyan-500', bgColor: 'bg-cyan-500/15' },
-  waiting_art: { label: 'Aguardando arte', color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-500/15' },
-  waiting_material: { label: 'Aguardando material', color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-500/15' },
 };
 
 interface JobCardProps {
@@ -62,14 +59,12 @@ const JobCard = memo(function JobCard({ job, machine, technique, onClick, onStat
 
   const cardContent = (
     <Card
-      // A.18.138: fechar o detalhe devolve foco e destaque para este cartao.
-      data-focus-id={job.id}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       role="button"
       tabIndex={0}
-      aria-label={`Job OS ${toSpoken(job.order_number)} - ${job.client} - ${status.label} - das ${toSpoken(job.start_time || '00:00')} as ${toSpoken(job.end_time || '00:00')}`}
+      aria-label={`Job ${job.order_number} - ${job.client} - ${status.label}`}
       onKeyDown={(e) => e.key === 'Enter' && onClick()}
       className={cn(
         "cursor-pointer transition-all duration-fast border-l-4 group relative",
