@@ -1,7 +1,5 @@
 {
   "common": {
-    "efficiency": "Eficiencia",
-    "product": "Producto",
     "reportExported": "¡Informe exportado!",
     "report": "Informe",
     "period": "Período",
@@ -11,7 +9,7 @@
     "last90Days": "Últimos 90 dias",
     "performance": "Rendimiento",
     "viewDetails": "Ver Detalles",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "Fast Gravações",
     "loading": "Cargando...",
     "error": "Error",
     "success": "Éxito",
@@ -69,7 +67,6 @@
     "delay": "Retraso",
     "responsible": "Responsable",
     "items": "ítems",
-    "piecesShort": "PZAS",
     "close": "Cerrar",
     "finish": "Finalizar",
     "skip": "Omitir"
@@ -187,13 +184,7 @@
     "lossRate": "Tasa de Pérdida",
     "averageTime": "Tiempo Promedio",
     "goals": "Metas",
-    "evolution": "Evolución",
-    "operatorRemoved": "Operador eliminado",
-    "operatorRemovedDesc": "El operador fue eliminado del sistema con éxito.",
-    "operatorActivated": "Operador activado",
-    "operatorActivatedDesc": "El operador ha sido reactivado y puede acceder al sistema.",
-    "operatorDeactivated": "Operador desactivado",
-    "operatorDeactivatedDesc": "El operador ha sido desactivado temporalmente."
+    "evolution": "Evolución"
   },
   "machines": {
     "title": "Máquinas",
@@ -283,14 +274,7 @@
       "description": "Overall Equipment Effectiveness - Eficiencia Global de los Equipos",
       "loadingError": "No se pudieron cargar los datos de OEE.",
       "consolidated": "OEE Consolidado",
-      "aiPerformanceInsight": "Su planta está operando <span class='text-primary font-bold'>{{val}} por encima</span> del punto de referencia del último trimestre. La técnica <span class='font-bold text-foreground'>{{tech}}</span> es la destacada con un <span class='text-indicator-success font-bold'>{{avg}}%</span> de eficiencia global.",
-      "losses": "Pérdidas",
-      "loss": "PÉRDIDA",
-      "estCost": "Costo Est.",
-      "highImpact": "Alto Impacto",
-      "materialCost": "Costo Material",
-      "machineHour": "Hora Máquina",
-      "noLosses": "Ninguna pérdida registrada en el período",
+      "aiPerformanceInsight": "Su planta está operando {{val}} por encima del punto de referencia. La técnica {{tech}} es la destacada con un {{avg}}% de eficiencia global.",
       "availability": "Disponibilidad",
       "availabilityShort": "Disponib.",
       "performanceBottleneck": "Cuello de Botella de Rendimiento",

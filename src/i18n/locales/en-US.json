@@ -1,7 +1,5 @@
 {
   "common": {
-    "efficiency": "Efficiency",
-    "product": "Product",
     "reportExported": "Report exported!",
     "report": "Report",
     "period": "Period",
@@ -11,7 +9,7 @@
     "last90Days": "Last 90 days",
     "performance": "Performance",
     "viewDetails": "View Details",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "Fast Gravações",
     "loading": "Loading...",
     "error": "Error",
     "success": "Success",
@@ -69,7 +67,6 @@
     "delay": "Delay",
     "responsible": "Responsible",
     "items": "items",
-    "piecesShort": "PCS",
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip"
@@ -187,13 +184,7 @@
     "lossRate": "Loss Rate",
     "averageTime": "Average Time",
     "goals": "Goals",
-    "evolution": "Evolution",
-    "operatorRemoved": "Operator removed",
-    "operatorRemovedDesc": "The operator was successfully removed from the system.",
-    "operatorActivated": "Operator activated",
-    "operatorActivatedDesc": "The operator has been reactivated and can access the system.",
-    "operatorDeactivated": "Operator deactivated",
-    "operatorDeactivatedDesc": "The operator has been temporarily deactivated."
+    "evolution": "Evolution"
   },
   "machines": {
     "title": "Machines",
@@ -283,14 +274,7 @@
       "description": "Overall Equipment Effectiveness",
       "loadingError": "Unable to load OEE data.",
       "consolidated": "Consolidated OEE",
-      "aiPerformanceInsight": "Your plant is operating <span class='text-primary font-bold'>{{val}} above</span> the benchmark of the last quarter. The <span class='font-bold text-foreground'>{{tech}}</span> technique is the highlight with <span class='text-indicator-success font-bold'>{{avg}}%</span> overall efficiency.",
-      "losses": "Losses",
-      "loss": "LOSS",
-      "estCost": "Est. Cost",
-      "highImpact": "High Impact",
-      "materialCost": "Material Cost",
-      "machineHour": "Machine Hour",
-      "noLosses": "No losses recorded in the period",
+      "aiPerformanceInsight": "Your plant is operating {{val}} above the benchmark. The {{tech}} technique is the highlight with {{avg}}% overall efficiency.",
       "availability": "Availability",
       "availabilityShort": "Avail.",
       "performanceBottleneck": "Performance Bottleneck",
