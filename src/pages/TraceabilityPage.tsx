@@ -242,7 +242,7 @@ export default function TraceabilityPage() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Rastreabilidade | Qualidade + Velocidade</title>
+        <title>Rastreabilidade | Sistema de Produção</title>
       </Helmet>
 
       <div className="space-y-6 pb-20">

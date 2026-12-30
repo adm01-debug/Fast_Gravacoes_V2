@@ -99,14 +99,10 @@ export default function AuthPage() {
 
           <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between h-full w-full">
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center gap-3">
-              <div 
-                className="w-[58px] h-[58px] bg-[#FF5A1F] grid place-items-center font-black text-2xl rounded-md text-white shadow-lg glow-primary"
-                role="img"
-                aria-label="Logo FAST GRAVAÇÕES"
-              >F</div>
+              <div className="w-11 h-11 bg-[#FF5A1F] grid place-items-center font-black text-xl rounded-md text-white">F</div>
               <div>
-                <h1 className="text-xl font-extrabold tracking-tight uppercase leading-none">FAST GRAVAÇÕES</h1>
-                <p className="text-[11px] text-zinc-500 tracking-[0.2em] font-black uppercase mt-1">Qualidade + Velocidade</p>
+                <h1 className="text-base font-extrabold tracking-tight uppercase leading-none">FAST GRAVAÇÕES</h1>
+                <p className="text-[10px] text-zinc-500 tracking-[0.2em] font-medium uppercase mt-1">Sistema de Produção</p>
               </div>
             </motion.div>
 
@@ -144,12 +140,9 @@ export default function AuthPage() {
         {/* RIGHT — Login form */}
         <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
           {/* Mobile brand */}
-          <div className="lg:hidden flex items-center gap-3 mb-10">
-            <div className="w-[48px] h-[48px] bg-[#FF5A1F] grid place-items-center font-black text-xl rounded-md">F</div>
-            <div className="flex flex-col">
-              <span className="font-extrabold tracking-tight uppercase text-lg leading-none">FAST GRAVAÇÕES</span>
-              <span className="text-[9px] text-zinc-500 tracking-[0.2em] font-black uppercase mt-1">Qualidade + Velocidade</span>
-            </div>
+          <div className="lg:hidden flex items-center gap-2 mb-10">
+            <div className="w-9 h-9 bg-[#FF5A1F] grid place-items-center font-black rounded-md">F</div>
+            <span className="font-extrabold tracking-tight uppercase">FAST GRAVAÇÕES</span>
           </div>
 
           {/* Top utility */}

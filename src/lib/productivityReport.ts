@@ -294,7 +294,7 @@ export function generateProductivityReport(data: ProductivityReportData): void {
       { align: 'center' }
     );
     doc.text(
-      'FAST GRAVAÇÕES | Qualidade + Velocidade',
+      'Sistema de Gestão de Produtividade',
       margin,
       pageHeight - 10
     );
