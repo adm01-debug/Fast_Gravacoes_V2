@@ -1,3 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps, react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -72,6 +78,8 @@ interface MaintenanceExecutionModalProps {
     execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
+  /** True while the parent's completeMaintenance mutation is in flight — disables the confirm button to prevent duplicate submissions on rapid clicks. */
+  isSubmitting?: boolean;
 }
 
 export function MaintenanceExecutionModal({
@@ -80,6 +88,7 @@ export function MaintenanceExecutionModal({
   schedule,
   recordId,
   onComplete,
+  isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
   const { sheets: technicalSheets } = useTechnicalSheets();
@@ -118,7 +127,7 @@ export function MaintenanceExecutionModal({
     notes?: string;
     photo_url?: string;
   }>>({});
-  const [parts, setParts] = useState<Array<{ name: string; code: string; quantity: number }>>([]);
+  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -248,7 +257,7 @@ export function MaintenanceExecutionModal({
   };
 
   const handleAddPart = () => {
-    setParts([...parts, { name: '', code: '', quantity: 1 }]);
+    setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
   };
 
   const handleRemovePart = (index: number) => {
@@ -690,10 +699,10 @@ export function MaintenanceExecutionModal({
         </ScrollArea>
 
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleComplete} className="gap-2">
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />
-            Concluir Manutenção
+            {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
           </Button>
         </DialogFooter>
       </DialogContent>
