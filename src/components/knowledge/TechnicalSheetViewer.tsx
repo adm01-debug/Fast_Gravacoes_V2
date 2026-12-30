@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 
   FileDown,
-
+  Layers,
   History } from 'lucide-react';
 import {
   useTechnicalSheetDetails,
@@ -14,11 +14,13 @@ import {
   useTechnicalSheetMutations
 } from '@/hooks/useTechnicalSheets';
 import { useInventory } from '@/features/inventory';
+import { useChecklistProgress } from '@/hooks/technical-sheets/useChecklistProgress';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { toast } from 'sonner';
 import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
 import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
 import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
+import { TechnicalSheetVersionsTab } from '@/components/knowledge/TechnicalSheetVersionsTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -28,22 +30,30 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
+  const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { items: inventoryItems } = useInventory();
-  const { toggleFavorite } = useTechnicalSheetMutations();
+  const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  // A.12.3: o progresso do checklist vivia so em useState, depois so no
+  // navegador. Agora fica no banco por ficha+usuario (vale entre aparelhos e
+  // deixa o coordenador ver a execucao), com o navegador como cache offline.
+  const {
+    concluidos: passosConcluidos,
+    persistidoNoBanco,
+    erroDeGravacao,
+    definir: definirPassos,
+    limpar: limparPassos,
+  } = useChecklistProgress(sheetId);
+  const completedSteps = new Set(passosConcluidos);
   const [showQR, setShowQR] = useState(false);
   const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
-    setCompletedSteps(prev => {
-      const next = new Set(prev);
-      if (next.has(stepId)) next.delete(stepId);
-      else next.add(stepId);
-      return next;
-    });
+    const proximos = passosConcluidos.includes(stepId)
+      ? passosConcluidos.filter((id) => id !== stepId)
+      : [...passosConcluidos, stepId];
+    void definirPassos(proximos);
   };
 
   const handleExportPDF = async () => {
@@ -180,20 +190,29 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
           isFavorite={favorites.includes(sheetId)}
           onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
           checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setCompletedSteps(new Set()); }}
+          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) void limparPassos(); }}
           progress={progress}
           completedCount={completedSteps.size}
           onShowQR={() => setShowQR(!showQR)}
           onExportPDF={handleExportPDF}
           onEdit={onEdit}
           onDuplicate={onDuplicate}
+          onStatusChange={(status) => {
+            if (status === 'published' && sheet.status !== 'published') {
+              toast('Publicando deixa esta ficha disponível para toda a equipe.', {
+                description: 'Rascunhos ficam restritos ao editor.',
+              });
+            }
+            updateSheet.mutate({ id: sheetId, status });
+          }}
+          isUpdatingStatus={updateSheet.isPending}
         />
         <Separator />
 
         <CardContent className="flex-1 overflow-hidden p-0">
           <Tabs defaultValue="sheet" className="h-full flex flex-col">
             <div className="px-6 pt-2">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="sheet" className="gap-2">
                   <FileDown className="h-4 w-4" />
                   Ficha Técnica
@@ -202,10 +221,28 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                   <History className="h-4 w-4" />
                   Histórico de Auditoria
                 </TabsTrigger>
+                <TabsTrigger value="versions" className="gap-2">
+                  <Layers className="h-4 w-4" />
+                  Versões
+                </TabsTrigger>
               </TabsList>
             </div>
 
             <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
+              {checklistMode && erroDeGravacao && (
+                <div
+                  role="status"
+                  data-testid="checklist-progresso-aviso"
+                  className="mx-6 mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {erroDeGravacao}
+                </div>
+              )}
+              {checklistMode && persistidoNoBanco && !erroDeGravacao && (
+                <p className="mx-6 mt-2 text-xs text-muted-foreground" data-testid="checklist-progresso-sincronizado">
+                  Progresso salvo na ficha: continua em qualquer aparelho deste usu?rio.
+                </p>
+              )}
               <TechnicalSheetTab
                 sheet={sheet}
                 steps={steps}
@@ -225,6 +262,14 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
               <TechnicalSheetHistoryTab
                 auditLogs={auditLogs}
                 isLoading={isLoadingAudit}
+                isError={isAuditError}
+              />
+            </TabsContent>
+
+            <TabsContent value="versions" className="flex-1 overflow-hidden m-0 border-none p-0">
+              <TechnicalSheetVersionsTab
+                sheetId={sheetId}
+                currentSheet={sheet as unknown as Record<string, unknown>}
               />
             </TabsContent>
           </Tabs>
