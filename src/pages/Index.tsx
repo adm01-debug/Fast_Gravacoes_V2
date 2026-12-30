@@ -1,6 +1,4 @@
 import { Suspense, lazy, useMemo, ComponentType } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
@@ -11,20 +9,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
-import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
 import { Badge } from '@/components/ui/badge';
-import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
-import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
-import { FloatingAIAssistant } from '@/components/ai/FloatingAIAssistant';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { 
   Calendar, 
   CheckCircle2, 
   AlertTriangle, 
   Printer,
-  User,
-  Command
+  User
 } from 'lucide-react';
 
 // Type definitions for widget components
@@ -75,7 +66,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
 const Index = () => {
-  const { t } = useTranslation();
   const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
   const {
@@ -125,73 +115,43 @@ const Index = () => {
     );
   };
 
-  // Activity log for tracking
-  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
-  const navigate = useNavigate();
-
   return (
     <MainLayout>
-      {/* Offline Banner */}
-      <OfflineBanner />
-      
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        {/* Page Header with Enhanced Navigation */}
+        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-bold">
-                <span className="gradient-text">{t('dashboard.title')}</span>
-              </h1>
-              <FavoriteButton path="/" name={t('dashboard.title')} />
-            </div>
+            <h1 className="text-3xl font-display font-bold">
+              <span className="gradient-text">Dashboard</span>
+            </h1>
             <div className="flex items-center gap-2">
               <p className="text-muted-foreground">
                 {isOperator 
-                  ? `${t('operators.assignedMachines')} (${machines.length})`
-                  : t('dashboard.weeklyOverview')
+                  ? `Suas máquinas atribuídas (${machines.length})`
+                  : 'Visão geral do departamento de gravação'
                 }
               </p>
               {isOperator && (
                 <Badge variant="secondary" className="gap-1">
                   <User className="h-3 w-3" />
-                  {profile?.full_name || t('operators.title')}
+                  {profile?.full_name || 'Operador'}
                 </Badge>
               )}
             </div>
           </div>
-          
-          <div className="flex items-center gap-3">
-            {/* Connection Status */}
-            <ConnectionStatus />
-            
-            {/* Voice Command */}
-            <VoiceButton 
-              className="hidden md:flex"
-            />
-            
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-            
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
-            
-            <DashboardEditControls
-              isEditMode={isEditMode}
-              widgets={filteredWidgetsForControls}
-              onToggleEditMode={() => setIsEditMode(!isEditMode)}
-              onResetLayout={resetLayout}
-              onToggleWidget={toggleWidgetVisibility}
-            />
-          </div>
+          <DashboardEditControls
+            isEditMode={isEditMode}
+            widgets={filteredWidgetsForControls}
+            onToggleEditMode={() => setIsEditMode(!isEditMode)}
+            onResetLayout={resetLayout}
+            onToggleWidget={toggleWidgetVisibility}
+          />
         </div>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
           <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 text-center text-sm text-primary animate-fade-in">
-            {t('common.edit')} - {t('kanban.dragHint')}
+            Modo de edição ativo - Arraste os widgets para reorganizar
           </div>
         )}
 
@@ -206,35 +166,35 @@ const Index = () => {
           ) : (
             <>
               <StatsCard
-                title={t('dashboard.jobsQueue')}
+                title="Agendados Hoje"
                 value={stats.todayScheduled.toString()}
-                subtitle={`${stats.scheduled} ${t('jobs.statuses.scheduled')}`}
+                subtitle={`${stats.scheduled} total agendados`}
                 icon={Calendar}
-                variant="primary"
+                variant="blue"
                 className="stagger-1"
               />
               <StatsCard
-                title={t('dashboard.jobsInProduction')}
+                title="Em Produção"
                 value={stats.inProgress.toString()}
-                subtitle={`${machines.length} ${t('machines.title')}`}
+                subtitle={`de ${machines.length} máquinas`}
                 icon={Printer}
-                variant="info"
+                variant="cyan"
                 className="stagger-2"
               />
               <StatsCard
-                title={t('dashboard.jobsFinished')}
+                title="Finalizados Hoje"
                 value={stats.todayCompleted.toString()}
-                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} ${t('jobs.producedQuantity')}`}
+                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} peças total`}
                 icon={CheckCircle2}
-                variant="success"
+                variant="green"
                 className="stagger-3"
               />
               <StatsCard
-                title={t('alerts.types.warning')}
+                title="Atrasados"
                 value={stats.delayed.toString()}
-                subtitle={stats.delayed > 0 ? t('alerts.types.warning') : t('common.success')}
+                subtitle={stats.delayed > 0 ? "Atenção necessária" : "Tudo em dia"}
                 icon={AlertTriangle}
-                variant="warning"
+                variant="purple"
                 className="stagger-4"
               />
             </>
@@ -256,10 +216,7 @@ const Index = () => {
           </div>
 
           {/* Right - Sidebar widgets */}
-          <div className="xl:col-span-2 space-y-6">
-            {/* Daily Summary Card - visible to all */}
-            <DailySummaryCard />
-            
+          <div className="xl:col-span-2">
             <SortableWidgetSection
               widgets={sidebarWidgets}
               section="sidebar"
@@ -275,7 +232,7 @@ const Index = () => {
         {!isOperator && efficiencyWidgets.length > 0 && (
           <div className="space-y-4">
             <h2 className="text-xl font-display font-semibold text-foreground">
-              {t('dashboard.efficiency')}
+              Eficiência Operacional
             </h2>
             <SortableWidgetSection
               widgets={efficiencyWidgets}
@@ -298,21 +255,7 @@ const Index = () => {
         >
           {bottomWidgets.map(widget => renderWidget(widget.id))}
         </SortableWidgetSection>
-
-        {/* Activity Log Section */}
-        {!isOperator && activityEntries.length > 0 && (
-          <div className="mt-8">
-            <ActivityLog 
-              entries={activityEntries}
-              title="Atividade Recente"
-              maxHeight="300px"
-            />
-          </div>
-        )}
       </div>
-      
-      {/* Floating AI Assistant */}
-      <FloatingAIAssistant />
     </MainLayout>
   );
 };

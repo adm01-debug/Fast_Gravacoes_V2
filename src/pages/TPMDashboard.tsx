@@ -1,30 +1,19 @@
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/hooks/useTPM';
-import { useTPMNotifications } from '@/hooks/useTPMNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
 import { TPMCalendar } from '@/components/tpm/TPMCalendar';
 import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
 import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
-import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip } from '@/components/ui/kpi-tooltip';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function TPMDashboard() {
-  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
     maintenanceTypes,
@@ -39,9 +28,6 @@ export default function TPMDashboard() {
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
-  
-  // Initialize TPM notifications listener
-  useTPMNotifications();
 
   const handleStartMaintenance = (scheduleId: string) => {
     if (!user || !profile) {
@@ -57,64 +43,36 @@ export default function TPMDashboard() {
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
-          <Skeleton className="h-10 w-64" />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-28" />)}
-          </div>
-          <Skeleton className="h-[400px]" />
+      <div className="space-y-6 p-6">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
         </div>
-      </MainLayout>
+        <Skeleton className="h-[400px]" />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <Helmet>
         <title>TPM - Manutenção Preventiva | Sistema de Gravação</title>
       </Helmet>
 
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <Breadcrumbs />
-        
+      <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
+        <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-bold">
-                <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
-              </h1>
-              <FavoriteButton 
-                path="/tpm" 
-                name="TPM" 
-              />
-            </div>
+            <h1 className="text-3xl font-display font-bold">TPM - Manutenção Preventiva</h1>
             <p className="text-muted-foreground">
               Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <VoiceButton />
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
-                  <Settings className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-                <TPMNotificationSettings />
-              </SheetContent>
-            </Sheet>
+          <div className="flex gap-3">
             <Button 
               variant="outline" 
               onClick={() => checkAndGenerateAlerts.mutate()}
               disabled={checkAndGenerateAlerts.isPending}
-              className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300"
             >
               <RefreshCw className={`h-4 w-4 mr-2 ${checkAndGenerateAlerts.isPending ? 'animate-spin' : ''}`} />
               Verificar Alertas
@@ -130,24 +88,24 @@ export default function TPMDashboard() {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          <Card className="glass-card hover-lift stagger-1 hover:shadow-glow-primary hover:border-primary/30 transition-all duration-300 group">
+          <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 group-hover:shadow-glow-primary transition-all duration-300">
+                <div className="p-3 rounded-xl bg-primary/10">
                   <CalendarCheck className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Agendadas</p>
-                  <p className="text-2xl font-bold font-display gradient-text">{stats.totalScheduled}</p>
+                  <p className="text-2xl font-bold font-display">{stats.totalScheduled}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-2 hover:shadow-[0_0_20px_hsl(210_90%_50%/0.3)] hover:border-blue-500/30 transition-all duration-300 group">
+          <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-blue-500/10 group-hover:bg-blue-500/20 group-hover:shadow-[0_0_15px_hsl(210_90%_50%/0.4)] transition-all duration-300">
+                <div className="p-3 rounded-xl bg-blue-500/10">
                   <Wrench className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
@@ -158,10 +116,10 @@ export default function TPMDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-3 hover:shadow-[0_0_20px_hsl(38_92%_50%/0.3)] hover:border-amber-500/30 transition-all duration-300 group">
+          <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 group-hover:shadow-[0_0_15px_hsl(38_92%_50%/0.4)] transition-all duration-300">
+                <div className="p-3 rounded-xl bg-amber-500/10">
                   <Clock className="h-6 w-6 text-amber-500" />
                 </div>
                 <div>
@@ -172,24 +130,24 @@ export default function TPMDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-4 hover:shadow-glow-primary hover:border-primary/30 transition-all duration-300 group">
+          <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 group-hover:shadow-glow-primary transition-all duration-300">
-                  <AlertTriangle className="h-6 w-6 text-primary" />
+                <div className="p-3 rounded-xl bg-red-500/10">
+                  <AlertTriangle className="h-6 w-6 text-red-500" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Atrasadas</p>
-                  <p className="text-2xl font-bold font-display text-primary">{stats.overdue}</p>
+                  <p className="text-2xl font-bold font-display text-red-500">{stats.overdue}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-5 hover:shadow-glow-success hover:border-emerald-500/30 transition-all duration-300 group">
+          <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 group-hover:shadow-glow-success transition-all duration-300">
+                <div className="p-3 rounded-xl bg-emerald-500/10">
                   <CheckCircle className="h-6 w-6 text-emerald-500" />
                 </div>
                 <div>
@@ -206,24 +164,20 @@ export default function TPMDashboard() {
 
         {/* Main Content */}
         <Tabs defaultValue="calendar" className="space-y-6">
-          <TabsList className="glass-card p-1">
-            <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Calendário
-            </TabsTrigger>
-            <TabsTrigger value="list" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Lista
-            </TabsTrigger>
-            <TabsTrigger value="alerts" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+          <TabsList className="bg-muted/50">
+            <TabsTrigger value="calendar">Calendário</TabsTrigger>
+            <TabsTrigger value="list">Lista</TabsTrigger>
+            <TabsTrigger value="alerts">
               Alertas
               {stats.activeAlerts > 0 && (
-                <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-destructive text-destructive-foreground animate-pulse">
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-destructive text-destructive-foreground">
                   {stats.activeAlerts}
                 </span>
               )}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="calendar" className="space-y-6 animate-fade-in">
+          <TabsContent value="calendar" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
                 <TPMCalendar 
@@ -239,14 +193,14 @@ export default function TPMDashboard() {
             </div>
           </TabsContent>
 
-          <TabsContent value="list" className="animate-fade-in">
+          <TabsContent value="list">
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
             />
           </TabsContent>
 
-          <TabsContent value="alerts" className="animate-fade-in">
+          <TabsContent value="alerts">
             <TPMAlertsPanel
               alerts={alerts}
               onResolve={(id) => resolveAlert.mutate(id)}
@@ -255,6 +209,6 @@ export default function TPMDashboard() {
           </TabsContent>
         </Tabs>
       </div>
-    </MainLayout>
+    </>
   );
 }

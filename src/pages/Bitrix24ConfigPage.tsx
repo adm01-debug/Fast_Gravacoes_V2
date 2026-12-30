@@ -33,7 +33,6 @@ import {
 import { Bitrix24SyncPanel } from '@/components/integrations/Bitrix24SyncPanel';
 import { Bitrix24SyncHistory } from '@/components/integrations/Bitrix24SyncHistory';
 import { useToast } from '@/hooks/use-toast';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 interface FieldInfo {
   type: string;
@@ -122,11 +121,10 @@ const Bitrix24ConfigPage = () => {
         title: 'Campos carregados',
         description: `${result.totalCustomFields || 0} campos personalizados encontrados.`
       });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao carregar campos',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -139,12 +137,11 @@ const Bitrix24ConfigPage = () => {
     try {
       const result = await callBitrixSync('list-mappings');
       setAllMappings(result.mappings || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching mappings:', error);
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao carregar mapeamentos',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -172,11 +169,10 @@ const Bitrix24ConfigPage = () => {
       setAddDialogOpen(false);
       setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 });
       await fetchMappings();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao salvar',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -195,11 +191,10 @@ const Bitrix24ConfigPage = () => {
         description: 'O mapeamento foi removido com sucesso.'
       });
       await fetchMappings();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao remover',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -254,7 +249,6 @@ const Bitrix24ConfigPage = () => {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
