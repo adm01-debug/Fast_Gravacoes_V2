@@ -4,7 +4,7 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
-import { Helmet } from 'react-helmet-async';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
@@ -36,18 +36,36 @@ import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDia
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useReauth } from '@/contexts/ReauthContext';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
+  usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
+  const { requireReauth } = useReauth();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
+  const operatorUserIds = useMemo(() => operators.map(op => op.user_id), [operators]);
+  // Espelho de 2FA por operador: so coordenador/gestor leem (policy), e quem
+  // nao tem linha vale como "nao ativado/desconhecido", nunca como erro.
+  const {
+    canRead: canReadMfa,
+    statusByUser: mfaStatusByUser,
+    isLoading: isLoadingMfa,
+    error: mfaError,
+  } = useMfaStatus(operatorUserIds);
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // A.18b.16: "Adicionar Operador" na paleta existia sem acao. O endereco
+  // /operators?novo=1 abre a tela com o cadastro ja aberto — o estado nasce
+  // ligado, sem efeito de sincronizacao.
+  const novoPorLink = useDeepLinkFlag('novo');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(novoPorLink);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   // A.18.49 / A.18.47: filtros na URL — recarregar/Voltar/colar link preserva a
@@ -138,11 +156,6 @@ export default function OperatorsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
-        </Helmet>
-
         {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
         <PageHeader
           showBreadcrumbs={false}
@@ -204,7 +217,7 @@ export default function OperatorsPage() {
                 />
               </div>
               <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar operadores por status" className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
                 <SelectContent>
@@ -217,7 +230,7 @@ export default function OperatorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger aria-label="Filtrar operadores por turno" className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,6 +297,11 @@ export default function OperatorsPage() {
                     assignedMachines={getAssignedMachines(operator.user_id)}
                     isOnline={isOnline(operator.user_id)}
                     lastSeen={getLastSeen(operator.user_id)}
+                    mfa={canReadMfa ? {
+                      isLoading: isLoadingMfa,
+                      unavailable: Boolean(mfaError),
+                      status: mfaStatusByUser.get(operator.user_id),
+                    } : undefined}
                     onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
                     onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
                     onOpenEdit={() => handleOpenEdit(operator)}
@@ -359,23 +377,31 @@ export default function OperatorsPage() {
           onToggleClose={() => setOperatorToToggle(null)}
           onRemoveConfirm={(reason) => {
             if (operatorToRemove) {
-              removeOperator({
-                operatorId: operatorToRemove.user_id,
-                operatorName: operatorToRemove.full_name,
-                reason
+              const alvo = operatorToRemove;
+              // A.15.5: remover operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                removeOperator({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  reason
+                });
+                setOperatorToRemove(null);
               });
-              setOperatorToRemove(null);
             }
           }}
           onToggleConfirm={(reason) => {
             if (operatorToToggle) {
-              toggleActive({
-                operatorId: operatorToToggle.user_id,
-                operatorName: operatorToToggle.full_name,
-                isActive: !operatorToToggle.is_active,
-                reason
+              const alvo = operatorToToggle;
+              // A.15.5: desativar/reativar operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                toggleActive({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  isActive: !alvo.is_active,
+                  reason
+                });
+                setOperatorToToggle(null);
               });
-              setOperatorToToggle(null);
             }
           }}
         />

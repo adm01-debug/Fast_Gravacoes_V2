@@ -1,7 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { reportException } from "@/lib/crashReporting";
+import { registrarErroNoBanco, reportarErroDeBoundary } from "@/components/error/boundaryTelemetry";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -26,38 +25,10 @@ export class AuthErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-
-    reportException(error, {
-      source: 'auth-error-boundary',
-      componentStack: errorInfo.componentStack,
-    });
-    this.logErrorToSupabase(error, errorInfo);
-
-    // Etapa 210 (OBS-01): a tela de login nao chegava a nenhum envio externo.
-    import('@/lib/errorMonitoring').then(({ captureException }) => {
-      captureException(error, { boundary: 'AuthErrorBoundary', componentStack: errorInfo.componentStack });
-    });
-  }
-
-  private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-
-      await supabase.from('error_logs').insert({
-        message: error.message,
-        stack: error.stack,
-        component_name: 'AuthErrorBoundary',
-        url: window.location.href,
-        user_id: session?.user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch {
-      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
-    }
+    // A.18b.38 — canal único de telemetria (Sentry + logger + monitoring) e a
+    // gravação em `error_logs` deixam de ser código repetido neste limite.
+    reportarErroDeBoundary('auth-error-boundary', error, errorInfo);
+    void registrarErroNoBanco('AuthErrorBoundary', error, errorInfo);
   }
 
   private handleReset = () => {
