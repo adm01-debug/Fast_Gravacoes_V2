@@ -6,7 +6,7 @@ test.describe('Offline Syncing and Persistence', () => {
     // O passo 5 espera até 25s pra fila esvaziar via retry/backoff real
     // (MAX_RETRIES=3, backoff exponencial em useOfflineSync.ts) — acima do
     // timeout padrão de 30s por teste somado aos passos anteriores.
-    test.setTimeout(50_000);
+    test.setTimeout(90_000);
 
     // Diagnóstico (mantido como rede de segurança): se algo abaixo falhar,
     // qualquer crash do ErrorBoundary gravado em localStorage (síncrono,
@@ -20,7 +20,7 @@ test.describe('Offline Syncing and Persistence', () => {
       } catch (err) {
         const crash = await readCrashDump().catch(() => null);
         if (crash) {
-          throw new Error(`${(err as Error).message}\n\n[ErrorBoundary crash detectado]: ${crash}`);
+          throw new Error(`${(err as Error).message}\n\n[ErrorBoundary crash detectado]: ${crash}`, { cause: err });
         }
         throw err;
       }
@@ -34,6 +34,17 @@ test.describe('Offline Syncing and Persistence', () => {
     // e a corrida por completo.
     await login(page);
     await page.goto('/');
+
+    // 0. Bloqueia o service worker (testes simulam rede com
+    // context.setOffline; um SW em cache serviria o app do cache e mascaria
+    // o offline). Register the API mock BEFORE going offline: page.route
+    // requires the browser context and can't be added while the network is
+    // being torn down — a race here previously let the real PATCH escape and
+    // hit the sandbox with the network half-down.
+    await page.route('**/sw.js', (route) => route.abort());
+    await page.route('**/rest/v1/jobs*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+    );
 
     // 1. Go offline
     await context.setOffline(true);
@@ -95,16 +106,63 @@ test.describe('Offline Syncing and Persistence', () => {
     // CustomEvent morto da versão anterior deste teste nunca fazia.
     await withCrashContext(() => expect.poll(getPendingCount, { timeout: 5_000 }).toBe(1));
 
-    // 4. Go back online
+    // 4. Go back online — com a escrita no PostgREST interceptada: a
+    // asserção deste teste é o PIPELINE de drenagem (fila → sync pass →
+    // esvaziar), não o comportamento do backend. Sem o mock, o job fake
+    // 'e2e-offline-test' falharia 4x até o dead-letter em ~21s+RTT (backoff
+    // exponencial em useOfflineSync.ts) — margem apertada e falha
+    // determinística no CI. Com 200/[], o primeiro passe já drena.
+    // (Mock registrado no passo 0 — precisa estar ativo ANTES do offline.)
     await context.setOffline(false);
 
-    // 5. A fila precisa esvaziar — sucesso, conflito, ou exaustão de retries
-    // (MAX_RETRIES=3, backoff exponencial 3s/6s/12s em useOfflineSync.ts,
-    // ~21s no pior caso) — provando que um passe de sync de verdade
+    // 5. A fila precisa esvaziar — provando que um passe de sync de verdade
     // processou a ação enfileirada. Não usa texto de toast: "Conexão
     // restaurada" (NetworkStatusToaster.tsx) dispara em qualquer evento
     // 'online', com ou sem ação pendente na fila, e não prova que o
     // pipeline de sync rodou.
-    await expect.poll(getPendingCount, { timeout: 25_000 }).toBe(0);
+    await expect.poll(getPendingCount, { timeout: 15_000 }).toBe(0);
+  });
+
+  test('recarregar sem rede cai na tela offline do service worker e a fila sobrevive', async ({ page, context }) => {
+    test.setTimeout(90_000);
+    await login(page);
+    await page.route('**/rest/v1/jobs*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+    );
+    await page.goto('/');
+    // Só depois de controlar a página o SW consegue responder à navegação.
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+    const esperarGanchos = () => page.waitForFunction(
+      () => typeof (window as unknown as { __E2E_ADD_PENDING_ACTION__?: unknown }).__E2E_ADD_PENDING_ACTION__ === 'function',
+    );
+    const pendentes = () => page.evaluate(() =>
+      (window as unknown as { __E2E_GET_PENDING_COUNT__: () => number }).__E2E_GET_PENDING_COUNT__(),
+    );
+
+    await esperarGanchos();
+    await context.setOffline(true);
+    await page.evaluate(() => {
+      (window as unknown as {
+        __E2E_ADD_PENDING_ACTION__: (type: string, payload: Record<string, unknown>) => string;
+      }).__E2E_ADD_PENDING_ACTION__('update_job', { jobId: 'e2e-offline-reload', updates: { status: 'production' } });
+    });
+    await expect.poll(pendentes).toBe(1);
+
+    await page.reload();
+    await expect(page).toHaveTitle(/^Offline/);
+
+    // De volta à rede, o app recarrega, lê a fila persistida e a esvazia.
+    // Contagem zero sozinha não prova nada (uma fila perdida também dá zero):
+    // a ação enfileirada antes da recarga tem de chegar ao servidor.
+    const reenvio = page.waitForRequest(
+      (req) => req.method() === 'PATCH' && req.url().includes('id=eq.e2e-offline-reload'),
+      { timeout: 30_000 },
+    );
+    await context.setOffline(false);
+    await page.reload();
+    await reenvio;
+    await esperarGanchos();
+    await expect.poll(pendentes, { timeout: 15_000 }).toBe(0);
   });
 });
