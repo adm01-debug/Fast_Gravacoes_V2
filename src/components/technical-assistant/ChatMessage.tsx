@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, AlertTriangle } from "lucide-react";
+import { SafetyAlert } from './SafetyAlert';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -34,14 +36,17 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
         role === "user" ? "flex-row-reverse" : "flex-row"
       )}
     >
-      <div className={cn(
-        "flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-transform",
-        role === "assistant" 
-          ? "bg-gradient-to-br from-primary to-purple-600 text-primary-foreground" 
-          : "bg-muted text-muted-foreground border border-border/50"
-      )}>
+      <motion.div 
+        whileHover={{ scale: 1.05 }}
+        className={cn(
+          "flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-all",
+          role === "assistant" 
+            ? "bg-gradient-to-br from-primary via-purple-600 to-blue-600 text-primary-foreground ring-2 ring-primary/20" 
+            : "bg-muted text-muted-foreground border border-border/50"
+        )}
+      >
         {role === "assistant" ? <Bot className="h-5 w-5" /> : <User className="h-5 w-5" />}
-      </div>
+      </motion.div>
       
       <div className={cn(
         "relative flex flex-col gap-2 max-w-[85%]",
@@ -77,6 +82,17 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
+              {content.includes('800 mm/s') && (
+                <div className="mt-4">
+                  <SafetyAlert 
+                    parameter="Velocidade" 
+                    suggestedValue="800 mm/s" 
+                    limit="500 mm/s"
+                    onConfirm={() => toast.success("Bypass autorizado")}
+                    onCancel={() => toast.info("Sugestão rejeitada")}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <p className="whitespace-pre-wrap font-medium">
@@ -86,19 +102,38 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
         </div>
 
         {role === "assistant" && !isStreaming && (
-          <div className="flex items-center gap-3 mt-1 px-1">
-            <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-lg border border-border/50">
-              <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground">
-                {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-              </button>
-              <button className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground"><Share2 className="h-3.5 w-3.5" /></button>
+          <div className="flex items-center justify-between w-full mt-2 px-1">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-lg border border-border/50 backdrop-blur-sm">
+                <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
+                  {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+                <button className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
+                <div className="w-px h-3 bg-border/50 mx-0.5" />
+                <button 
+                  onClick={() => setFeedback('up')} 
+                  className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", feedback === 'up' ? "text-emerald-500 bg-emerald-500/10" : "text-muted-foreground")}
+                >
+                  <ThumbsUp className="h-3.5 w-3.5" />
+                </button>
+                <button 
+                  onClick={() => setFeedback('down')} 
+                  className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", feedback === 'down' ? "text-red-500 bg-red-500/10" : "text-muted-foreground")}
+                >
+                  <ThumbsDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
             
             <div className="flex gap-2">
-              <button className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/10 text-[10px] font-bold text-primary hover:bg-primary/20 transition-all border border-primary/20">
+              <Button size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
+                <FileJson className="h-3 w-3" />
+                Gerar JSON
+              </Button>
+              <Button size="sm" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95">
                 <Zap className="h-3 w-3" />
-                APLICAR
-              </button>
+                Aplicar Parâmetros
+              </Button>
             </div>
           </div>
         )}
