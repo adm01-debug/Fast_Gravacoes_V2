@@ -1,10 +1,9 @@
-import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Target } from 'lucide-react';
-import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from '@/lib/recharts';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 
-export const ProductionRadarChart = memo(({ operator }: { operator: OperatorProductivityMetrics }) => {
+export function ProductionRadarChart({ operator }: { operator: OperatorProductivityMetrics }) {
   const radarData = [
     { metric: 'Eficiência', value: operator.efficiencyScore, fullMark: 100 },
     { metric: 'Volume', value: Math.min(100, operator.totalJobsCompleted * 10), fullMark: 100 },
@@ -31,31 +30,7 @@ export const ProductionRadarChart = memo(({ operator }: { operator: OperatorProd
             <Radar name={operator.operatorName} dataKey="value" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
           </RadarChart>
         </ResponsiveContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">Valor</th><th scope="col" className="py-1 text-right">Máximo</th></tr>
-              </thead>
-              <tbody>
-          {(radarData || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.metric}</th>
-            <td className="py-1 text-right">{d.value.toFixed(1)}</td>
-            <td className="py-1 text-right">{d.fullMark}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </CardContent>
     </Card>
   );
-});
-
-ProductionRadarChart.displayName = 'ProductionRadarChart';
+}

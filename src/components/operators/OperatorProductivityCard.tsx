@@ -5,32 +5,17 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { useMemo } from 'react';
-import { OperatorProductivityMetrics, useOperatorRankings } from '@/features/production';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
-import { useOperatorGoals } from '@/features/production';
+import { useOperatorGoals } from '@/hooks/useOperatorGoals';
 
 interface OperatorProductivityCardProps {
   operator: OperatorProductivityMetrics;
   goals?: ReturnType<typeof useOperatorGoals>['activeGoals'];
   onAddGoal?: () => void;
-  teamAverage?: number;
 }
 
-export function OperatorProductivityCard({ operator, goals = [], onAddGoal, teamAverage }: OperatorProductivityCardProps) {
-  // A.8.42: o recorde era `efficiencyScore * 1.1` — numero inventado que subia
-  // junto com a eficiencia, entao o operador nunca conseguia alcancar. Agora sai
-  // do historico real de `operator_rankings` (melhor eficiencia registrada).
-  const { rankings } = useOperatorRankings();
-  const personalBest = useMemo(() => {
-    const historico = rankings
-      .filter((r) => r.operatorId === operator.operatorId)
-      .map((r) => r.efficiencyRate);
-    return historico.length > 0 ? Math.max(...historico) : null;
-  }, [rankings, operator.operatorId]);
-  const isAboveTeam = teamAverage ? operator.efficiencyScore > teamAverage : false;
-  const isAbovePB = personalBest !== null && operator.efficiencyScore >= personalBest;
-
+export function OperatorProductivityCard({ operator, goals = [], onAddGoal }: OperatorProductivityCardProps) {
   const getEfficiencyColor = (score: number) => {
     if (score >= 80) return 'text-success';
     if (score >= 60) return 'text-warning';
@@ -53,7 +38,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
               {operator.operatorName.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-
+          
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="font-semibold truncate">{operator.operatorName}</h3>
@@ -61,7 +46,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                 {operator.isActive ? 'Ativo' : 'Inativo'}
               </Badge>
             </div>
-
+            
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
               <span>{operator.assignedMachines} máquina(s)</span>
               {operator.machineNames.length > 0 && (
@@ -86,49 +71,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                   {operator.efficiencyScore.toFixed(1)}%
                 </span>
               </div>
-              <div className="relative h-2 w-full">
-                <Progress value={operator.efficiencyScore} className={`h-full ${getEfficiencyBg(operator.efficiencyScore)}`} />
-                {/* Ghost PB Indicator */}
-                {personalBest !== null && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div
-                      className="absolute top-0 w-0.5 h-4 -top-1 bg-warning/40 border-l border-warning transition-all duration-500"
-                      style={{ left: `${Math.min(99, personalBest)}%` }}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-[10px] font-bold">Personal Best (Recorde): {personalBest.toFixed(1)}%</p>
-                  </TooltipContent>
-                </Tooltip>
-                )}
-
-                {/* Team Average Indicator */}
-                {teamAverage !== undefined && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div
-                        className="absolute top-0 w-0.5 h-4 -top-1 bg-blue-500/40 border-l border-blue-500 transition-all duration-500"
-                        style={{ left: `${Math.min(99, teamAverage)}%` }}
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-[10px] font-bold">Média do Time: {teamAverage.toFixed(1)}%</p>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-              </div>
-              <div className="flex justify-between mt-2">
-                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
-                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> vs Time:
-                  <span className={isAboveTeam ? "text-success font-bold" : "text-destructive font-bold"}>
-                    {isAboveTeam ? '+' : ''}{(operator.efficiencyScore - (teamAverage || 0)).toFixed(1)}%
-                  </span>
-                </span>
-                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
-                   {personalBest !== null ? `Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
-                </span>
-              </div>
+              <Progress value={operator.efficiencyScore} className={`h-2 ${getEfficiencyBg(operator.efficiencyScore)}`} />
             </div>
 
             {goals.length > 0 && (
