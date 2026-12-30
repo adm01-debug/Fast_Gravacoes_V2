@@ -68,7 +68,7 @@ export default function PublicTrackingPage() {
 
       const selectClause = `
           *,
-          shipment:shipments!jobs_shipment_id_fkey(
+          shipment:shipments(
             tracking_code,
             status,
             estimated_delivery,
