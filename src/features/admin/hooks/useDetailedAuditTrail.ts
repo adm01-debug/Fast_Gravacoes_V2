@@ -114,25 +114,14 @@ export function useDetailedAuditTrail() {
         .from('machine_event_audit')
         .select(`
           *,
+          profiles:performed_by(full_name),
           machines:machine_id(name)
         `)
         .order('performed_at', { ascending: false })
         .limit(10);
 
       if (error) throw error;
-
-      // performed_by aponta para auth.users: mesmo caso do changed_by acima.
-      const rows = (data ?? []) as unknown as MachineEventAudit[];
-      const actorIds = [...new Set(rows.map(r => r.performed_by).filter(Boolean))];
-      const { data: profiles } = actorIds.length
-        ? await supabase.from('profiles').select('id, full_name').in('id', actorIds)
-        : { data: [] as { id: string; full_name: string | null }[] };
-      const profileById = new Map((profiles ?? []).map(p => [p.id, p.full_name]));
-
-      return rows.map((row): MachineEventAudit => ({
-        ...row,
-        profiles: row.performed_by ? { full_name: profileById.get(row.performed_by) ?? null } : undefined,
-      }));
+      return ((data ?? []) as unknown as MachineEventAudit[]);
     },
     staleTime: 30000,
   });
