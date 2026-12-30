@@ -174,7 +174,7 @@ export function ProductionRegistrationModal({
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);

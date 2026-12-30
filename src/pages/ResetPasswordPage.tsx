@@ -44,9 +44,7 @@ export default function ResetPasswordPage() {
       const accessToken = hashParams.get('access_token');
       const type = hashParams.get('type');
 
-      // `invite` e o tipo do link do convite de usuario (painel de Auth do
-      // Supabase): o convidado define a primeira senha nesta mesma tela.
-      if ((type === 'recovery' || type === 'invite') && accessToken) {
+      if (type === 'recovery' && accessToken) {
         // Set the session from the recovery token
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,
@@ -112,30 +110,30 @@ export default function ResetPasswordPage() {
 
   if (isCheckingSession) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!isValidSession) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center">
             <p className="text-muted-foreground">{t('auth.invalidResetLink', 'Link inválido ou expirado')}</p>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   if (isSuccess) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center space-y-4">
@@ -149,12 +147,12 @@ export default function ResetPasswordPage() {
             </div>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
       {/* A.18.90: rota publica fora do MainLayout — sem skip link quem usa
           teclado tabulava os enfeites de fundo antes de achar o formulario. */}
       <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o formulário de nova senha', target: '#main-content' }]} />
@@ -267,6 +265,6 @@ export default function ResetPasswordPage() {
           </form>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }
