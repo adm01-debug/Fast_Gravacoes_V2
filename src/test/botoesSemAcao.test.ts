@@ -8,8 +8,9 @@ import path from 'path';
  *
  * Botão que parece clicável e não faz nada é o defeito que mais faz o sistema
  * parecer quebrado. A varredura encontrou 20 candidatos em 946 `<Button>`;
- * destes, 11 estavam realmente mortos (sem nenhum tratador de clique em
- * nenhum ancestral) e foram resolvidos: 2 ligados a destino real, 9 removidos.
+ * destes, 11 estavam realmente mortos. Os 2 primeiros foram ligados a destino
+ * real; os outros 9 ganharam função de verdade (etapa reaberta a pedido do
+ * dono: o que faltava era a função, não o botão).
  *
  * Este teste mantém a linha de base dos que sobram, cada um com o motivo de
  * ficar. Botão novo sem ação muda a lista e faz a CI acusar, nomeando o arquivo.
@@ -33,19 +34,23 @@ const LINHA_DE_BASE: Record<string, string> = {
     'falso positivo: a string <Button> está num comentário',
   'src/components/layout/AppSidebar.tsx:198':
     'falso positivo: a string <Button> está num comentário',
-  'src/components/layout/ThemeToggle.tsx:76':
+  'src/components/layout/ThemeToggle.tsx:80':
+
     'placeholder disabled enquanto o tema não montou',
-  'src/components/layout/sidebar/NavButton.tsx:38':
-    'falso positivo: a string <Button> está num comentário',
   'src/components/reports/ReportSourcePanel.tsx:241':
     'disabled de propósito: a automação de relatório não existe ainda',
   'src/components/scheduling/StuckJobsPanel.tsx:72':
     'a div da linha abre o JobDetailsModal; o clique do botão borbulha',
-  'src/pages/GamificationPage.tsx:212':
+  'src/pages/GamificationPage.tsx:215':
     'falso positivo: o >= dentro de cn() corta a leitura das props; tem onClick',
 };
 
 function varrer(): string[] {
+  // Comentários saem antes da varredura: citação de `<Button>` em explicação
+  // não é botão na tela.
+  const semComentario = (txt: string) =>
+    txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+
   const arquivos = execSync("git ls-files 'src/**/*.tsx'", { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter((f) => f && !f.includes('.test.'));
@@ -53,24 +58,23 @@ function varrer(): string[] {
   const suspeitos: string[] = [];
   for (const arq of arquivos) {
     if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
-    // Etapa 301: o scanner lia dentro de comentarios e acusava o exemplo
-    // "<a><button>" citado num comentario como botao sem acao.
-    const txt = readFileSync(path.join(root, arq), 'utf8')
-      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\/\/.*$/gm, '');
     // Etapa 301: <button> nativo minusculo tambem e botao. O HyperInsights
     // tinha um <button> sem onClick que a varredura de <Button> nao via.
     // ReDoS: o grupo com alternativas aninhadas sobre [^>"'] explode em
     // entrada hostil. A varredura de atributos nao precisa disso: um
     // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
+    const bruto = readFileSync(path.join(root, arq), 'utf8');
+    const txt = semComentario(bruto);
     const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
+
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
       if (ACOES.some((a) => m![2].includes(a))) continue;
       const antes = txt.slice(Math.max(0, m.index - 200), m.index);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
-      suspeitos.push(`${arq}:${txt.slice(0, m.index).split('\n').length}`);
+      // A linha é localizada no texto bruto para o número bater com o editor.
+      const linha = bruto.slice(0, bruto.indexOf(m[0])).split('\n').length;
+      suspeitos.push(`${arq}:${linha}`);
     }
   }
   return suspeitos;
@@ -92,6 +96,13 @@ describe('botões sem ação (etapa 084)', () => {
       path.join(root, 'src/features/analytics/components/bi/BIAIInsights.tsx'), 'utf8');
     // O botão de ação do insight só renderiza quando há para onde ir.
     expect(insights).toContain('insight.actionHref &&');
+
+    // Etapa 303: "Aplicar Parametros" anota os parametros sugeridos na OS.
+    const chat = readFileSync(
+      path.join(root, 'src/components/technical-assistant/ChatMessage.tsx'), 'utf8');
+    expect(chat).toContain('Aplicar Parametros');
+    expect(chat).toContain('void handleApplyParameters()');
+    expect(chat).toContain('updateJob.mutateAsync({ jobId: job.id, data: { notes } })');
   });
 
   // Etapa 303: a lista abaixo e do que continua SEM destino. Quando um rotulo
@@ -110,7 +121,12 @@ describe('botões sem ação (etapa 084)', () => {
       // porque voltaram a ter destino real: disparam fast:twin-reset e
       // fast:twin-whatif, que o CostSimulationCard escuta e obedece.
       ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
+      // Etapa 303: "Aplicar Parametros" saiu desta lista porque voltou a ter
+      // destino real: `handleApplyParameters` anota os parametros sugeridos nas
+      // observacoes da OS escolhida (`updateJob.mutateAsync({ notes })`). O
+      // rotulo estava aqui com acento e o da tela nao tem, entao esta entrada
+      // nunca disparava: a guarda dele agora vive em
+      // 'os botões que foram ligados continuam com destino'.
       // Etapa 303: "Gerar JSON" saiu desta lista porque voltou a ter destino
       // real: handleExportJson baixa o diagnostico em .json (antes so copiava).
       // Etapa 303: "Gerar PDF Técnico" saiu desta lista porque voltou a ter
@@ -123,6 +139,7 @@ describe('botões sem ação (etapa 084)', () => {
     for (const [arq, rotulo] of removidos) {
       const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));
       expect(fonte, `${arq} voltou a prometer "${rotulo}"`).not.toContain(rotulo);
+
     }
   });
 });
