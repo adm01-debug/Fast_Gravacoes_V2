@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useEffect } from 'react';
 import { createAppError } from '@/lib/errorHandling';
 import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
-import { machinesService } from '../services/machinesService';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
+import { machinesService } from '../index';
 
 const MACHINES_ERROR_CONTEXT = { entity: 'machines', operation: 'fetch' };
 
@@ -21,11 +22,18 @@ export function useMachines() {
     staleTime: STALE_TIMES.STATIC,
   });
 
-  useRealtimeChannel('machines-changes', [{ table: 'machines' }], () => {
-    // A.2.3: prefixo ['machines'] — atinge 'active' (aqui) e 'all' (tela de
-    // agendamento). Invalidar só QUERY_KEYS.MACHINES deixava o agendamento velho.
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES_ROOT });
-  });
+  useEffect(() => {
+    const channel = supabase
+      .channel('machines-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'machines' }, () => {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   return query;
 }
