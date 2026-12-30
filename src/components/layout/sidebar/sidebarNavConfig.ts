@@ -1,18 +1,17 @@
 import {
   Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
-  BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity, 
+  BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity, FileDown,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck,
-  Factory, PackageCheck
+  Factory
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
-import { type AppRole } from '@/features/auth';
 
 // Define common role sets
-const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
-const STAFF_ONLY: AppRole[] = ['coordinator', 'manager', 'admin'];
-const COORD_ONLY: AppRole[] = ['coordinator', 'admin'];
+const ALL_ROLES = ['coordinator', 'manager', 'operator'];
+const STAFF_ONLY = ['coordinator', 'manager'];
+const COORD_ONLY = ['coordinator'];
 
 export const navGroups: NavGroup[] = [
   { 
@@ -42,7 +41,7 @@ export const navGroups: NavGroup[] = [
     label: 'Analytics', 
     items: [
       { icon: BarChart3, label: 'BI Executivo', href: '/bi', allowedRoles: STAFF_ONLY },
-      { icon: Factory, label: 'Produção 10/10', href: '/executive', allowedRoles: STAFF_ONLY },
+      { icon: Factory, label: 'Fábrica 13/10', href: '/executive', allowedRoles: STAFF_ONLY },
       { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder', allowedRoles: STAFF_ONLY },
       { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis', allowedRoles: STAFF_ONLY },
       { icon: Gauge, label: 'OEE', href: '/oee', allowedRoles: STAFF_ONLY },
@@ -60,7 +59,6 @@ export const navGroups: NavGroup[] = [
       { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
       { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY },
-      { icon: PackageCheck, label: 'Manuseio e Embalagem', href: '/packaging', allowedRoles: ALL_ROLES },
       { icon: Package, label: 'Estoque', href: '/inventory', allowedRoles: STAFF_ONLY },
       { icon: Package, label: 'Rastreabilidade', href: '/traceability', allowedRoles: STAFF_ONLY },
     ]
