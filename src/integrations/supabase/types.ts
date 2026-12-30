@@ -437,6 +437,99 @@ export type Database = {
         }
         Relationships: []
       }
+      cron_health_history: {
+        Row: {
+          active: boolean | null
+          captured_at: string
+          consecutive_failures: number
+          created_at: string
+          expected_interval_minutes: number | null
+          id: string
+          is_stale: boolean
+          jobid: number
+          jobname: string | null
+          last_duration_ms: number | null
+          last_error: string | null
+          last_run: string | null
+          last_status: string | null
+          schedule: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          captured_at?: string
+          consecutive_failures?: number
+          created_at?: string
+          expected_interval_minutes?: number | null
+          id?: string
+          is_stale?: boolean
+          jobid: number
+          jobname?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_run?: string | null
+          last_status?: string | null
+          schedule?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          captured_at?: string
+          consecutive_failures?: number
+          created_at?: string
+          expected_interval_minutes?: number | null
+          id?: string
+          is_stale?: boolean
+          jobid?: number
+          jobname?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_run?: string | null
+          last_status?: string | null
+          schedule?: string | null
+        }
+        Relationships: []
+      }
+      cron_p95_daily: {
+        Row: {
+          avg_ms: number | null
+          created_at: string
+          day: string
+          failure_rate_pct: number
+          id: string
+          jobid: number
+          jobname: string | null
+          max_ms: number | null
+          p95_ms: number | null
+          samples: number
+          updated_at: string
+        }
+        Insert: {
+          avg_ms?: number | null
+          created_at?: string
+          day: string
+          failure_rate_pct?: number
+          id?: string
+          jobid: number
+          jobname?: string | null
+          max_ms?: number | null
+          p95_ms?: number | null
+          samples?: number
+          updated_at?: string
+        }
+        Update: {
+          avg_ms?: number | null
+          created_at?: string
+          day?: string
+          failure_rate_pct?: number
+          id?: string
+          jobid?: number
+          jobname?: string | null
+          max_ms?: number | null
+          p95_ms?: number | null
+          samples?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -561,6 +654,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      edge_health_history: {
+        Row: {
+          captured_at: string
+          checks: Json
+          created_at: string
+          id: string
+          latency_ms: number | null
+          source: string
+          status: string
+        }
+        Insert: {
+          captured_at?: string
+          checks?: Json
+          created_at?: string
+          id?: string
+          latency_ms?: number | null
+          source?: string
+          status: string
+        }
+        Update: {
+          captured_at?: string
+          checks?: Json
+          created_at?: string
+          id?: string
+          latency_ms?: number | null
+          source?: string
+          status?: string
+        }
+        Relationships: []
       }
       efficiency_alert_history: {
         Row: {
@@ -2719,6 +2842,36 @@ export type Database = {
           },
         ]
       }
+      packaging_equipment: {
+        Row: {
+          created_at: string | null
+          id: string
+          last_maintenance_at: string | null
+          name: string
+          next_maintenance_at: string | null
+          status: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          last_maintenance_at?: string | null
+          name: string
+          next_maintenance_at?: string | null
+          status?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          last_maintenance_at?: string | null
+          name?: string
+          next_maintenance_at?: string | null
+          status?: string | null
+          type?: string
+        }
+        Relationships: []
+      }
       packaging_settings: {
         Row: {
           created_at: string
@@ -2929,6 +3082,41 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: true
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packaging_waste: {
+        Row: {
+          created_at: string | null
+          id: string
+          material_type: string
+          operator_id: string | null
+          task_id: string | null
+          weight_kg: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          material_type: string
+          operator_id?: string | null
+          task_id?: string | null
+          weight_kg: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          material_type?: string
+          operator_id?: string | null
+          task_id?: string | null
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_waste_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_tasks"
             referencedColumns: ["id"]
           },
         ]
@@ -5790,6 +5978,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_reassign_stale_packaging_tasks: { Args: never; Returns: undefined }
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
@@ -5817,6 +6006,56 @@ export type Database = {
           _previous_hash: string
         }
         Returns: string
+      }
+      cron_expected_interval_minutes: {
+        Args: { _schedule: string }
+        Returns: number
+      }
+      get_cron_health: {
+        Args: never
+        Returns: {
+          active: boolean
+          consecutive_failures: number
+          jobid: number
+          jobname: string
+          last_duration_ms: number
+          last_error: string
+          last_run: string
+          last_status: string
+          schedule: string
+        }[]
+      }
+      get_packaging_leaderboard: {
+        Args: never
+        Returns: {
+          avg_time_minutes: number
+          operator_name: string
+          quality_rate: number
+          tasks_completed: number
+        }[]
+      }
+      get_packaging_manifest: {
+        Args: { p_task_ids: string[] }
+        Returns: {
+          client_name: string
+          order_number: string
+          package_type: string
+          packages_count: number
+          shipping_address: string
+          total_weight: number
+        }[]
+      }
+      get_system_status_summary: {
+        Args: never
+        Returns: {
+          edge_last_check: string
+          edge_status: string
+          failing_jobs: number
+          healthy_jobs: number
+          last_capture: string
+          stale_jobs: number
+          total_jobs: number
+        }[]
       }
       get_user_role: {
         Args: { _user_id: string }
@@ -5863,6 +6102,8 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
+      rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
+      snapshot_cron_health: { Args: never; Returns: number }
       test_rls_policies: {
         Args: { p_role: string; p_table_name: string; p_test_user_id: string }
         Returns: {
