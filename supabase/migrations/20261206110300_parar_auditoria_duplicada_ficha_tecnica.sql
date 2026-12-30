@@ -18,10 +18,8 @@
 --     technical_sheet_audit_logs nao tem tela nenhuma.
 -- Logo o gatilho redundante e tr_log_technical_sheet_changes.
 --
--- A funcao log_technical_sheet_change() so era usada por esse gatilho
--- (unica ocorrencia em docs/contexto/supabase/triggers.md), por isso cai junto.
--- DROP sem CASCADE: se existir dependencia viva, a migration falha em vez de
--- destruir em silencio.
+-- A funcao log_technical_sheet_change() so era usada por esse gatilho e FICA no
+-- banco (regra do dono: funcao orfa nao e apagada); so o gatilho redundante cai.
 --
 -- NAO mexe em public.technical_sheet_audit_logs: as linhas ja gravadas sao
 -- historico e apagar a tabela e decisao do dono.
@@ -29,7 +27,5 @@
 BEGIN;
 
 DROP TRIGGER IF EXISTS tr_log_technical_sheet_changes ON public.technical_sheets;
-
-DROP FUNCTION IF EXISTS public.log_technical_sheet_change();
 
 COMMIT;
