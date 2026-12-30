@@ -3,9 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { validateIPRequestSchema } from "../_shared/validation.ts";
+import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 function ipv4ToInt(ip: string): number | null {
