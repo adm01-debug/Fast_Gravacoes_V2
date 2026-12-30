@@ -4,14 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { BarChart3, PieChart as PieChartIcon, Users, Activity } from "lucide-react";
-import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell, Legend } from "@/lib/recharts";
+import { BarChart3, PieChart as PieChartIcon, Users, Activity, RotateCcw } from "lucide-react";
+import { format, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const actionColors: Record<string, string> = {
@@ -33,11 +34,11 @@ const actionLabels: Record<string, string> = {
 export const ScanStatsChart = () => {
   const [period, setPeriod] = useState<"7" | "14" | "30">("7");
 
-  const { data: scans, isLoading } = useQuery({
+  const { data: scans, isLoading, error, refetch } = useQuery({
     queryKey: ["scan-stats", period],
     queryFn: async () => {
-      const startDate = subDays(new Date(), parseInt(period));
-      
+      const startDate = subDays(new Date(), parseInt(period, 10));
+
       const { data, error } = await supabase
         .from("qr_scan_history")
         .select("*")
@@ -67,7 +68,7 @@ export const ScanStatsChart = () => {
   // Stats by operator
   const operatorStats = useMemo(() => {
     if (!scans) return [];
-    
+
     const stats = new Map<string, { name: string; scans: number }>();
     scans.forEach((scan) => {
       const current = stats.get(scan.operator_id) || { name: scan.operator_name, scans: 0 };
@@ -83,7 +84,7 @@ export const ScanStatsChart = () => {
   // Stats by action type
   const actionStats = useMemo(() => {
     if (!scans) return [];
-    
+
     const stats = new Map<string, number>();
     scans.forEach((scan) => {
       stats.set(scan.action, (stats.get(scan.action) || 0) + 1);
@@ -100,11 +101,11 @@ export const ScanStatsChart = () => {
   // Stats by day
   const dailyStats = useMemo(() => {
     if (!scans) return [];
-    
+
     const stats = new Map<string, { date: string; scans: number }>();
-    
+
     // Initialize all days in period
-    for (let i = parseInt(period) - 1; i >= 0; i--) {
+    for (let i = parseInt(period, 10) - 1; i >= 0; i--) {
       const date = format(subDays(new Date(), i), "dd/MM", { locale: ptBR });
       stats.set(date, { date, scans: 0 });
     }
@@ -143,6 +144,28 @@ export const ScanStatsChart = () => {
     );
   }
 
+  // Etapa 169: falha de leitura exibia "Nenhum dado disponivel" nos tres graficos.
+  if (error) {
+    return (
+      <Card className="glass-card border-border/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            Estatísticas de Scans
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as estatísticas"
+            description="A leitura dos scans do período falhou, então os gráficos mostrariam zero sem significar que não houve leitura. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
   const totalScans = scans?.length || 0;
   const uniqueOperators = new Set(scans?.map((s) => s.operator_id)).size;
 
@@ -162,7 +185,7 @@ export const ScanStatsChart = () => {
             </TabsList>
           </Tabs>
         </div>
-        
+
         {/* Summary stats */}
         <div className="grid grid-cols-2 gap-3 mt-4">
           <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
