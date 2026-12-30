@@ -1,5 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesUpdate } from '@/integrations/supabase/types';
+import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 
 interface PendingAction {
@@ -11,15 +13,15 @@ interface PendingAction {
 }
 
 interface CachedData {
-  jobs: unknown[];
-  machines: unknown[];
-  techniques: unknown[];
+  jobs: any[];
+  machines: any[];
+  techniques: any[];
   lastSyncedAt: string | null;
 }
 
 const STORAGE_KEYS = {
-  PENDING_ACTIONS: 'gravurapro_pending_actions',
-  CACHED_DATA: 'gravurapro_cached_data',
+  PENDING_ACTIONS: 'fastgravacoes_pending_actions',
+  CACHED_DATA: 'fastgravacoes_cached_data',
 };
 
 const MAX_RETRIES = 3;
@@ -39,7 +41,8 @@ export function useOfflineSync() {
         setPendingActions(JSON.parse(stored));
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error loading pending actions:', error);
+      logger.warn('Falha ao carregar ações offline do localStorage', error, 'useOfflineSync');
+      localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
     }
   }, []);
 
@@ -55,7 +58,8 @@ export function useOfflineSync() {
         }
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error loading cached data:', error);
+      logger.warn('Falha ao carregar dados em cache do localStorage', error, 'useOfflineSync');
+      localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
     }
   }, []);
 
@@ -64,7 +68,7 @@ export function useOfflineSync() {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error saving pending actions:', error);
+      logger.error('Falha ao salvar ações offline (quota excedida?)', error, 'useOfflineSync');
     }
   }, [pendingActions]);
 
@@ -93,12 +97,14 @@ export function useOfflineSync() {
     };
   }, []);
 
-  // Sync pending actions when coming back online
+  // Sync pending actions when coming back online (kept in a ref to avoid
+  // re-running the effect on every pendingActions/cacheData change).
+  const syncRef = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => {
     if (isOnline && pendingActions.length > 0) {
-      syncPendingActions();
+      syncRef.current?.();
     }
-  }, [isOnline]);
+  }, [isOnline, pendingActions.length]);
 
   // Cache essential data for offline use
   const cacheData = useCallback(async () => {
@@ -121,10 +127,9 @@ export function useOfflineSync() {
       setCachedData(newCachedData);
       setLastSyncedAt(new Date());
       localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
-      
-      if (import.meta.env.DEV) console.log('Data cached successfully for offline use');
+
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error caching data:', error);
+      logger.error('Falha ao armazenar dados em cache offline', error, 'useOfflineSync');
     }
   }, [isOnline]);
 
@@ -155,7 +160,7 @@ export function useOfflineSync() {
     try {
       switch (action.type) {
         case 'update_job': {
-          const { jobId, updates } = action.payload as { jobId: string; updates: Record<string, unknown> };
+          const { jobId, updates } = action.payload as { jobId: string; updates: TablesUpdate<'jobs'> };
           const { error } = await supabase
             .from('jobs')
             .update(updates)
@@ -179,7 +184,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'completed',
+              status: 'finished',
               actual_end_time: new Date().toISOString(),
             })
             .eq('id', jobId);
@@ -209,13 +214,12 @@ export function useOfflineSync() {
         }
 
         default:
-          if (import.meta.env.DEV) console.warn('Unknown action type:', action.type);
           return false;
       }
 
       return true;
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error processing action:', error);
+      logger.warn(`Pending action ${action.type} failed (retry ${action.retryCount})`, error, 'useOfflineSync');
       return false;
     }
   };
@@ -231,7 +235,7 @@ export function useOfflineSync() {
 
     for (const action of pendingActions) {
       const success = await processPendingAction(action);
-      
+
       if (success) {
         successCount++;
       } else {
@@ -242,7 +246,6 @@ export function useOfflineSync() {
           });
         } else {
           failCount++;
-          if (import.meta.env.DEV) console.error('Action exceeded max retries:', action);
         }
       }
     }
@@ -260,10 +263,14 @@ export function useOfflineSync() {
     await cacheData();
   }, [isOnline, pendingActions, isSyncing, cacheData]);
 
+  useEffect(() => {
+    syncRef.current = syncPendingActions;
+  }, [syncPendingActions]);
+
   // Update job offline (for operators)
   const updateJobOffline = useCallback((
     jobId: string,
-    updates: Record<string, unknown>
+    updates: TablesUpdate<'jobs'>
   ) => {
     if (isOnline) {
       // If online, update directly
@@ -274,7 +281,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: unknown) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -307,7 +314,7 @@ export function useOfflineSync() {
           lost_pieces: lostPieces,
           notes,
           production_photos: photos,
-          status: 'completed',
+          status: 'finished',
           actual_end_time: new Date().toISOString(),
         })
         .eq('id', jobId);
@@ -322,7 +329,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: unknown) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {
@@ -331,7 +338,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'completed',
+              status: 'finished',
             };
           }
           return job;
