@@ -17,6 +17,7 @@ import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -41,6 +42,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   const [isUploading, setIsUploading] = useState(false);
   const [removendo, setRemovendo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { confirm } = useConfirmation();
   // Comparacao com `>` fora das props: `>=` dentro de atributo JSX corta a
   // leitura das props seguintes pela varredura de botoes (etapa 084).
   const fotoNoLimite = fotos.length > MAX_FOTOS - 1;
@@ -85,7 +87,16 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    if (
+      !(await confirm({
+        title: 'Excluir esta foto?',
+        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
+        confirmLabel: 'Excluir foto',
+        variant: 'destructive',
+      }))
+    ) {
+      return;
+    }
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
