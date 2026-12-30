@@ -144,7 +144,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                     e.stopPropagation();
                     setFile(null);
                   }}
-                >
+                 aria-label="Remover arquivo selecionado">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
