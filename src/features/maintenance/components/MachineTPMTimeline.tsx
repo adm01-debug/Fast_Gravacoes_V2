@@ -5,12 +5,12 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   CheckCircle2, Clock, Wrench, Package,
-  User, AlertTriangle, Eye
+  Camera, User, ArrowRight, AlertTriangle, Eye
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { ExecutionDetailsModal } from './ExecutionDetailsModal';
-import { formatarMoeda } from "@/lib/format";
 
 interface MachineTimelineProps {
   machineId: string;
@@ -51,13 +51,13 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
         machineRecords.map((record, index: number) => (
           <div key={record.id} className="relative flex items-start gap-6 stagger-fade-in" style={{ animationDelay: `${index * 50}ms` }}>
             {/* Dot/Icon */}
-            <div role="button" tabIndex={0} aria-label="Ver detalhes do registro" className="absolute left-0 flex items-center justify-center w-10 h-10 rounded-full bg-background border-2 border-border shadow-sm z-10 cursor-pointer hover:border-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => handleViewDetails(record.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleViewDetails(record.id); } }}>
+            <div className="absolute left-0 flex items-center justify-center w-10 h-10 rounded-full bg-background border-2 border-border shadow-sm z-10 cursor-pointer hover:border-primary transition-colors" onClick={() => handleViewDetails(record.id)}>
               {getStatusIcon(record.status)}
             </div>
 
             <Card className="flex-1 ml-12 hover:shadow-md transition-shadow border-primary/5 group relative">
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button size="icon" variant="ghost" onClick={() => handleViewDetails(record.id)} aria-label="Visualizar">
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleViewDetails(record.id)}>
                   <Eye className="h-4 w-4" />
                 </Button>
               </div>
@@ -89,7 +89,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                 <div className="flex flex-wrap gap-3">
                   <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Package className="h-3 w-3" />
-                    {record.total_cost > 0 ? `${formatarMoeda(record.total_cost)} em peças` : 'Sem troca de peças'}
+                    {record.total_cost > 0 ? `R$ ${record.total_cost.toFixed(2)} em peças` : 'Sem troca de peças'}
                   </div>
                   <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Clock className="h-3 w-3" />
