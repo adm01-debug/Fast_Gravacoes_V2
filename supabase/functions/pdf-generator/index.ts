@@ -3,7 +3,7 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
+import { parseOrError, pdfGeneratorSchema } from "../_shared/validation.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -88,11 +88,10 @@ Deno.serve(async (req) => {
     });
     if (corpoPdf.response) return corpoPdf.response;
     const { type, data, options } = corpoPdf.data;
-    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
     let textContent: Uint8Array;
 
-    switch (type as AllowedType) {
+    switch (type) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -104,7 +103,7 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent!.buffer as ArrayBuffer, {
+    return new Response(textContent.buffer as ArrayBuffer, {
       headers: {
         ...cors,
         // Honesto: o corpo é texto UTF-8, não um PDF binário.

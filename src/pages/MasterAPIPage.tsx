@@ -62,7 +62,7 @@ export default function MasterAPIPage() {
         {/* A.18.37: titulo e selo de chaves no PageHeader (o breadcrumb vem do MainLayout). */}
         <PageHeader
           showBreadcrumbs={false}
-          title="Master API Hub"
+          title="API Mestre"
           description="Conecte sua fábrica a qualquer ERP, CRM ou BI Externo"
           actions={
             <Badge
@@ -98,7 +98,7 @@ export default function MasterAPIPage() {
                     <Webhook className="h-6 w-6" />
                  </div>
                  <div>
-                    <h4 className="font-bold text-sm">Recebimento de webhooks</h4>
+                    <h2 className="font-bold text-sm">Recebimento de webhooks</h2>
                     <p className="text-xs text-muted-foreground mt-1">
                        URL: <code className="font-mono">{apiBase.replace('/erp-api', '/webhook-handler')}</code> — o histórico do que chegou de cada sistema externo fica na aba <strong>API Health &amp; Logs</strong>.
                     </p>
