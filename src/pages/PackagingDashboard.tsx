@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
-import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
 import { PackagingQueueList } from '@/features/packaging/components/PackagingQueueList';
 import { PackagingStatsCards } from '@/features/packaging/components/PackagingStatsCards';
 import { PackagingTaskDetail } from '@/features/packaging/components/PackagingTaskDetail';
@@ -37,12 +36,11 @@ export default function PackagingDashboard() {
   const { user } = useAuth();
   const { data: allTasks, isLoading } = usePackagingQueue();
   const { data: settings } = usePackagingSettings();
-  const { data: slaOverrides } = usePackagingSlaOverrides();
 
   const overdueTasks = useMemo(() => {
     if (!settings || !allTasks) return [];
-    return allTasks.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
-  }, [allTasks, settings, slaOverrides]);
+    return allTasks.filter(t => computeSla(t, settings).level === 'overdue');
+  }, [allTasks, settings]);
   const overdueCount = overdueTasks.length;
 
   const mineCount = useMemo(() => {
@@ -53,7 +51,7 @@ export default function PackagingDashboard() {
   const filteredTasks = useMemo(() => {
     let list = allTasks ?? [];
     if (mineOnly && user) list = list.filter(t => t.assigned_to === user.id);
-    if (overdueOnly && settings) list = list.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
+    if (overdueOnly && settings) list = list.filter(t => computeSla(t, settings).level === 'overdue');
     const term = debouncedSearch.trim().toLowerCase();
     if (term) {
       list = list.filter(t => {
@@ -66,7 +64,7 @@ export default function PackagingDashboard() {
       });
     }
     return list;
-  }, [allTasks, overdueOnly, mineOnly, settings, slaOverrides, user, debouncedSearch]);
+  }, [allTasks, overdueOnly, mineOnly, settings, user, debouncedSearch]);
 
   const grouped = useMemo(() => {
     const list = filteredTasks;
@@ -164,7 +162,7 @@ export default function PackagingDashboard() {
             disabled={!settings || !allTasks || overdueCount === 0}
             onClick={() => {
               if (!settings || !allTasks) return;
-              const rows = allTasks.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
+              const rows = allTasks.filter(t => computeSla(t, settings).level === 'overdue');
               if (rows.length === 0) {
                 toast.info('Nenhuma tarefa com SLA vencido para exportar.');
                 return;
@@ -179,7 +177,7 @@ export default function PackagingDashboard() {
               };
               const lines = [headers.join(';')];
               for (const t of rows) {
-                const sla = computeSla(t, settings, slaOverrides);
+                const sla = computeSla(t, settings);
                 lines.push([
                   t.id,
                   t.jobs?.order_number ?? '',
