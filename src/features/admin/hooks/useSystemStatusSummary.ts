@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { intervaloAuto } from '@/lib/queryConfig';
-import { useDocumentVisible } from '@/hooks/useDocumentVisible';
 
 /**
  * Resumo agregado da saúde do sistema (`public.get_system_status_summary`).
@@ -58,11 +57,14 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
 }
 
 export function useSystemStatusSummary(enabled = true) {
-  const abaVisivel = useDocumentVisible();
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
-    enabled: enabled && abaVisivel,
+<<<<<<< HEAD
     refetchInterval: () => intervaloAuto(120_000),
+=======
+    enabled,
+    refetchInterval: 120_000,
+>>>>>>> e644aab429 (fix(monitoramento): pausa polling dos quatro hooks com aba oculta (A.19.17))
     retry: false,
     queryFn: async () => {
       const { data, error } = await (

@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subHours, startOfHour, format } from "date-fns";
 import { intervaloAuto } from '@/lib/queryConfig';
-import { useDocumentVisible } from '@/hooks/useDocumentVisible';
 
 export type MonitoringWindow = "1h" | "24h" | "7d";
 
@@ -28,11 +27,14 @@ export interface MonitoringSnapshot {
 }
 
 export function useMonitoringData(windowKey: MonitoringWindow, enabled = true) {
-  const abaVisivel = useDocumentVisible();
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
-    enabled: enabled && abaVisivel,
+<<<<<<< HEAD
     refetchInterval: () => intervaloAuto(30_000),
+=======
+    enabled,
+    refetchInterval: 30_000,
+>>>>>>> e644aab429 (fix(monitoramento): pausa polling dos quatro hooks com aba oculta (A.19.17))
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();
 
