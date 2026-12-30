@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Download, Printer, Tag, Copy } from 'lucide-react';
-import { ProductionLot } from '@/hooks/useTraceability';
+import { ProductionLot } from '@/features/inventory';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -192,11 +192,11 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
             <div className="space-y-1.5">
               <Label className="text-xs">Zoom Visualizador</Label>
               <div className="flex items-center gap-2 pt-1">
-                <Slider 
-                  value={[zoom]} 
-                  min={0.3} 
-                  max={1.5} 
-                  step={0.1} 
+                <Slider
+                  value={[zoom]}
+                  min={0.3}
+                  max={1.5}
+                  step={0.1}
                   onValueChange={([v]) => setZoom(v)}
                   className="w-full"
                 />
