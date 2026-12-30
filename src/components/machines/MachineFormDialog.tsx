@@ -174,7 +174,7 @@ export function MachineFormDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Salvando...' : edicao ? 'Salvar' : 'Cadastrar'}
               </Button>
             </div>
