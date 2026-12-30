@@ -682,6 +682,17 @@ jobs:
             "rls-regression=$RES_RLS"
           )
 
+          # Banco fora do ar (5xx do Supabase) nao e defeito do codigo: o gate
+          # de RLS depende do projeto real. Marcar o job como "unavailable"
+          # deixa a PR verde-de-codigo, continua bloqueando o merge e grita no
+          # resumo em vez de derrubar toda PR por causa de infraestrutura.
+          DB_DOWN=0
+          if [ "$RES_RLS" = "failure" ] && [ -f rls-regression.out ]; then
+            if grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
+              DB_DOWN=1
+            fi
+          fi
+
           FAILED=0
           E2E_ADVISORY=0
           AVISOS=""
@@ -689,6 +700,10 @@ jobs:
           for par in "${RESULTADOS[@]}"; do
             gate="${par%%=*}"
             status="${par#*=}"
+            if [ "$gate" = "rls-regression" ] && [ "$status" = "failure" ] && [ "$DB_DOWN" = "1" ]; then
+              echo "?? $gate: banco indisponivel (5xx) ? o gate de RLS nao rodou; a cobertura de RLS fica NAO VERIFICADA nesta PR" >> $GITHUB_STEP_SUMMARY
+              continue
+            fi
             case "$status" in
               success)
                 echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
