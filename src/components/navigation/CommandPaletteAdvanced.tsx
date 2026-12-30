@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands, filterCommandsByRole } from "./CommandPaletteCommands";
 import { useCommandEntities } from "./useCommandEntities";
+import { useKeyboardShortcuts } from "@/components/shortcuts/KeyboardShortcuts";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -33,6 +34,8 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 }
 
 export function CommandPaletteAdvanced() {
+  // N63: a entrada "Ver Atalhos de Teclado" agora abre o dialogo de verdade.
+  const { showHelp: showShortcutsHelp } = useKeyboardShortcuts();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [recentCommands, setRecentCommands] = React.useState<string[]>([]);
@@ -87,7 +90,7 @@ export function CommandPaletteAdvanced() {
   // Agora sai da mesma lista de papeis do menu lateral.
   const allCommands = React.useMemo(
     () => filterCommandsByRole(
-      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }),
+      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen, showShortcutsHelp }),
       role,
     ),
     [theme, navigate, signOut, setTheme, confirmIfDirty, role],

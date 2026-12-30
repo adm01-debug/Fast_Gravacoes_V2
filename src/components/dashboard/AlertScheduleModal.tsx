@@ -14,6 +14,12 @@ import { clickableProps } from '@/lib/a11y';
 import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 import { jobsService } from '@/features/jobs/services/jobsService';
 
+// Jornada de agendamento usada pelo modal. Era 7h-20h cravado em varios pontos
+// e divergia do calculo de ocupacao, que usava 13h em outro lugar.
+const WORK_WINDOW_START = 7 * 60;
+const WORK_WINDOW_END = 20 * 60;
+const WORK_WINDOW_MINUTES = WORK_WINDOW_END - WORK_WINDOW_START;
+
 interface Job {
   id: string;
   order_number: string;
@@ -74,7 +80,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const machineOccupancy = useMemo(() => {
     if (!scheduleDate) return {};
-    const WORK_DAY_MINUTES = 13 * 60;
+    const WORK_DAY_MINUTES = WORK_WINDOW_MINUTES;
     const occupancy: Record<string, { occupiedMinutes: number; jobCount: number; plannedOnlyCount: number; percentage: number }> = {};
     availableMachines.forEach(machine => {
       const machineJobs = jobs.filter(job => job.machine_id === machine.id && job.scheduled_date === scheduleDate && MACHINE_BLOCKING_STATUSES.includes(job.status));
@@ -89,7 +95,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const suggestion = useMemo(() => {
     if (!selectedJob || !scheduleDate || availableMachines.length === 0) return null;
-    const WORK_START = 7 * 60, WORK_END = 20 * 60, duration = selectedJob.estimated_duration;
+    const WORK_START = WORK_WINDOW_START, WORK_END = WORK_WINDOW_END, duration = selectedJob.estimated_duration;
     let bestMachine: string | null = null, bestTime: string | null = null, lowestOccupancy = Infinity;
     for (const machine of availableMachines) {
       const machineJobs = jobs.filter(job => job.machine_id === machine.id && job.scheduled_date === scheduleDate && job.start_time && MACHINE_BLOCKING_STATUSES.includes(job.status))
@@ -99,7 +105,11 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
       if (foundSlot === null && currentTime + duration <= WORK_END) foundSlot = currentTime;
       if (foundSlot !== null) { const occ = machineOccupancy[machine.id]?.percentage || 0; if (occ < lowestOccupancy) { lowestOccupancy = occ; bestMachine = machine.id; bestTime = `${String(Math.floor(foundSlot / 60)).padStart(2, '0')}:${String(foundSlot % 60).padStart(2, '0')}`; } }
     }
-    if (bestMachine && bestTime) { const machine = availableMachines.find(m => m.id === bestMachine); return { machineId: bestMachine, machineName: machine?.name || '', time: bestTime, occupancy: lowestOccupancy }; }
+    if (bestMachine && bestTime) {
+      const machine = availableMachines.find(m => m.id === bestMachine);
+      const slotStart = timeToMinutes(bestTime);
+      return { machineId: bestMachine, machineName: machine?.name || '', time: bestTime, occupancy: lowestOccupancy, slotStart, slotEnd: Math.min(WORK_WINDOW_END, slotStart + (selectedJob.estimated_duration || 0)) };
+    }
     return null;
   }, [selectedJob, scheduleDate, availableMachines, jobs, machineOccupancy]);
 
@@ -112,11 +122,11 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const freeSlots = useMemo(() => {
     if (!selectedMachineId || !scheduleDate) return [];
-    const WORK_START = 7 * 60, WORK_END = 20 * 60, MIN = 15;
+    const WORK_START = WORK_WINDOW_START, WORK_END = WORK_WINDOW_END, MIN = 15;
     const slots: { start: string; end: string; duration: number }[] = [];
     let currentTime = WORK_START;
     for (const job of machineScheduledJobs) { if (job.startMinutes > currentTime) { const gap = job.startMinutes - currentTime; if (gap >= MIN) slots.push({ start: minutesToTime(currentTime), end: minutesToTime(job.startMinutes), duration: gap }); } currentTime = Math.max(currentTime, job.endMinutes); }
-    if (currentTime < WORK_END) { const rem = WORK_END - currentTime; if (rem >= MIN) slots.push({ start: minutesToTime(currentTime), end: '20:00', duration: rem }); }
+    if (currentTime < WORK_END) { const rem = WORK_END - currentTime; if (rem >= MIN) slots.push({ start: minutesToTime(currentTime), end: minutesToTime(WORK_WINDOW_END), duration: rem }); }
     return slots.sort((a, b) => b.duration - a.duration);
   }, [selectedMachineId, scheduleDate, machineScheduledJobs]);
 
@@ -189,7 +199,17 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
-                    <Button size="sm" variant="ghost" className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground">Analisar Otimização</Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleOpenOptimization();
+                      }}
+                    >
+                      Analisar Otimização
+                    </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1"><span className="font-medium text-foreground">{suggestion.machineName}</span>{' às '}<span className="font-medium text-foreground">{suggestion.time}</span>{' • '}{suggestion.occupancy}% ocupação</p>
                 </div>
@@ -271,7 +291,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Zap className="h-5 w-5 text-yellow-400" />
-              Análise de Otimização IA: OS {selectedJob?.order_number}
+              Encaixe Sugerido na Agenda: OS {selectedJob?.order_number}
             </DialogTitle>
             <DialogDescription>
               Comparativo de impacto entre o sequenciamento atual e a sugestão otimizada.
@@ -296,42 +316,54 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                   <div className="absolute top-0 right-0 p-2 opacity-10">
                     <TrendingUp className="h-10 w-10 text-primary" />
                   </div>
-                  <h4 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Sugestão IA</h4>
+                  {/* A.3.22: o cartao exibia "OEE Projetado" = ocupacao - 12, conta que
+                      nao tem relacao com OEE (ocupacao e tempo tomado; OEE e
+                      disponibilidade x performance x qualidade). Sem medicao real de
+                      OEE para a maquina, o numero honesto e a capacidade que sobra. */}
+                  <h4 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h4>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
-                    <p className="text-3xl font-bold text-primary">{Math.max(0, suggestion.occupancy - 12)}%</p>
-                    <p className="text-[10px] text-primary/70 uppercase">OEE Projetado (+12%)</p>
+                    <p className="text-3xl font-bold text-primary">{Math.max(0, 100 - suggestion.occupancy)}%</p>
+                    <p className="text-[10px] text-primary/70 uppercase">Após alocar esta OS</p>
                   </div>
                 </Card>
               </div>
 
+              {/* A.3.22: "Economia Setup ~15m", "Lead Time -10%" e "Confiabilidade Alta"
+                  eram numeros cravados, sem nenhuma medicao por tras. O que o modal
+                  realmente calcula e o encaixe na agenda: janela sugerida, folga
+                  antes do proximo servico e ocupacao que sobra na maquina. */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-center">
-                  <p className="text-[9px] text-yellow-500/70 uppercase font-bold mb-1">Economia Setup</p>
-                  <p className="text-xl font-bold text-yellow-500">~15m</p>
+                  <p className="text-[9px] text-yellow-500/70 uppercase font-bold mb-1">Janela Sugerida</p>
+                  <p className="text-xl font-bold text-yellow-500">
+                    {suggestion.time}–{minutesToTime(suggestion.slotEnd)}
+                  </p>
                 </div>
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
-                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Lead Time</p>
-                  <p className="text-xl font-bold text-blue-500">-{Math.round((selectedJob?.estimated_duration ?? 0) * 0.1)}m</p>
+                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Início da Jornada</p>
+                  <p className="text-xl font-bold text-blue-500">
+                    +{Math.max(0, suggestion.slotStart - WORK_WINDOW_START)}m
+                  </p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Confiabilidade</p>
-                  <p className="text-xl font-bold text-green-500">Alta</p>
+                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Ocupação da Máquina</p>
+                  <p className="text-xl font-bold text-green-500">{suggestion.occupancy}%</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
                 <h4 className="text-xs font-bold mb-2 flex items-center gap-2">
                   <Info className="h-3.5 w-3.5" />
-                  Recomendações IA
+                  Por que este encaixe
                 </h4>
                 <ul className="text-[11px] space-y-2 text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-primary mt-1.5" />
-                    Esta máquina ({suggestion.machineName}) possui o melhor setup histórico para a técnica exigida.
+                    A máquina {suggestion.machineName} é a menos ocupada entre as que executam esta técnica hoje ({suggestion.occupancy}% do dia).
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-primary mt-1.5" />
-                    O horário sugerido ({suggestion.time}) reduz o tempo de ociosidade entre turnos em 20%.
+                    Às {suggestion.time} a máquina está livre pelo tempo estimado da OS; o horário foi calculado sobre os agendamentos reais do dia, não por estimativa.
                   </li>
                   {suggestion.occupancy > 80 && (
                     <li className="flex items-start gap-2 text-orange-400 font-medium">
@@ -354,7 +386,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 setShowOptimizationModal(false);
               }}
             >
-              Aplicar Sugestão IA
+              Aplicar Sugestão
               <Check className="h-4 w-4" />
             </Button>
           </DialogFooter>
