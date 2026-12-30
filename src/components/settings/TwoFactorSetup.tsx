@@ -37,7 +37,7 @@ export function TwoFactorSetup() {
       if (error) throw error;
       setMfaFactors(data?.totp || []);
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error fetching MFA factors:', error);
+      console.error('Error fetching MFA factors:', error);
     } finally {
       setIsLoading(false);
     }
@@ -62,7 +62,7 @@ export function TwoFactorSetup() {
         setShowEnrollDialog(true);
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error enrolling TOTP:', error);
+      console.error('Error enrolling TOTP:', error);
       const message = error instanceof Error ? error.message : 'Erro ao configurar 2FA';
       toast.error(message);
     } finally {
@@ -105,7 +105,7 @@ export function TwoFactorSetup() {
       setVerifyCode('');
       fetchMfaFactors();
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error verifying TOTP:', error);
+      console.error('Error verifying TOTP:', error);
       const message = error instanceof Error ? error.message : 'Código inválido';
       toast.error(message);
     } finally {
@@ -156,7 +156,7 @@ export function TwoFactorSetup() {
       setDisableCode('');
       fetchMfaFactors();
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error disabling 2FA:', error);
+      console.error('Error disabling 2FA:', error);
       const message = error instanceof Error ? error.message : 'Código inválido';
       toast.error(message);
     } finally {
