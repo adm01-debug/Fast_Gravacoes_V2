@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth';
 import { useLocation } from 'react-router-dom';
 import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { resetFlowOnboarding } from './FlowOnboarding';
 
 const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
 
@@ -37,6 +38,8 @@ export const restartOnboarding = (userId?: string | null) => {
   } catch {
     /* ignore */
   }
+  // A.18.139: "Refazer tour" tambem traz de volta as dicas de fluxo (A.18.139).
+  resetFlowOnboarding(undefined, userId === undefined ? undefined : userId ?? 'anon');
   window.dispatchEvent(new CustomEvent('onboarding:restart'));
 };
 

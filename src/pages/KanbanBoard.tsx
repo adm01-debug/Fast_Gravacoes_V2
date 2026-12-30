@@ -9,6 +9,8 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +44,6 @@ import { toast } from 'sonner';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -74,6 +75,7 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 
 export default function KanbanBoard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   // A.18.41: `window.confirm` bloqueia a thread e não respeita o tema nem o
   // leitor de tela. Este é o mesmo diálogo usado pelo resto do sistema.
   const { confirm } = useConfirmation();
@@ -166,8 +168,6 @@ export default function KanbanBoard() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
-  // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
-  useHighlightAfterClose(isJobModalOpen, activeJobDeepLinked?.id);
 
   const handleJobsUpdate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -495,6 +495,7 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
+          <FlowOnboarding flow="kanban" userId={user?.id} />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
