@@ -11,7 +11,6 @@ import {
   SEVERITY_LABELS,
   DECISION_LABELS,
   type DefectTriageForm,
-  type DefectTriageFormInput,
   type PackagingDefectType,
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
@@ -20,27 +19,23 @@ import { useState } from 'react';
 import { packagingService } from '../services/packagingService';
 import { toast } from 'sonner';
 
-export interface DefectTriagePayload extends DefectTriageForm {
-  requestId: string;
-}
-
 interface Props {
   taskId: string;
-  onSubmit: (values: DefectTriagePayload) => Promise<void> | void;
+  onSubmit: (values: DefectTriageForm) => Promise<void> | void;
   submitting?: boolean;
 }
 
 export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
   const [uploading, setUploading] = useState(false);
-  const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
+  const form = useForm<DefectTriageForm>({
     resolver: zodResolver(defectTriageFormSchema),
     defaultValues: {
       quantity: 1,
       defect_type: 'other',
       severity: 'minor',
+      decision: 'discard',
       photo_url: '',
       notes: '',
-      loss_reason: '',
     },
   });
 
@@ -58,15 +53,8 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
     }
   };
 
-  const handleFormSubmit = async (values: DefectTriageForm) => {
-    // request_id: chave de idempotência única por submissão. O React Query reusa as
-    // mesmas variables no retry automático; a RPC (F-010) retorna sem efeito se a
-    // mesma chave já foi processada, evitando defeito/quantidade duplicados.
-    await onSubmit({ ...values, requestId: crypto.randomUUID() });
-  };
-
   return (
-    <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="quantity">Quantidade</Label>
@@ -78,7 +66,7 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
         <div>
           <Label>Tipo de defeito</Label>
           <Select
-            value={form.watch('defect_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
+            value={form.watch('defect_type')}
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -106,81 +94,35 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
         <div>
           <Label>Decisão</Label>
           <Select
-            value={form.watch('decision') ?? ''}
+            value={form.watch('decision')}
             onValueChange={(v) => form.setValue('decision', v as PackagingDefectDecision)}
           >
-            <SelectTrigger><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(DECISION_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          {form.formState.errors.decision && (
-            <p className="text-xs text-destructive mt-1">{form.formState.errors.decision.message}</p>
-          )}
         </div>
       </div>
-      {form.watch('decision') === 'rework' && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-          Ao registrar, um novo pedido de <strong>retrabalho</strong> será criado automaticamente
-          na fila de produção com a mesma técnica e cliente, na quantidade defeituosa informada.
-        </div>
-      )}
       <div>
-        {(() => {
-          const photoRequired = form.watch('severity') === 'critical' || form.watch('decision') === 'rework';
-          return (
-            <>
-              <Label htmlFor="defect-photo">
-                Foto {photoRequired ? <span className="text-destructive">*</span> : '(opcional)'}
-              </Label>
-              <Input
-                id="defect-photo"
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-              />
-              {photoRequired && !form.watch('photo_url') && (
-                <p className="text-xs text-amber-400 mt-1">
-                  Anexe uma foto para {form.watch('severity') === 'critical' ? 'defeitos críticos' : 'pedidos de retrabalho'}.
-                </p>
-              )}
-              {form.watch('photo_url') && (
-                <p className="text-xs text-muted-foreground mt-1">Foto anexada.</p>
-              )}
-              {form.formState.errors.photo_url && (
-                <p className="text-xs text-destructive mt-1">{form.formState.errors.photo_url.message}</p>
-              )}
-            </>
-          );
-        })()}
+        <Label htmlFor="defect-photo">Foto (opcional)</Label>
+        <Input
+          id="defect-photo"
+          type="file"
+          accept="image/*"
+          disabled={uploading}
+          onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+        />
+        {form.watch('photo_url') && (
+          <p className="text-xs text-muted-foreground mt-1">Foto anexada.</p>
+        )}
       </div>
       <div>
         <Label htmlFor="notes">Observações</Label>
         <Textarea id="notes" rows={3} {...form.register('notes')} />
-        {form.formState.errors.notes && (
-          <p className="text-xs text-destructive mt-1">{form.formState.errors.notes.message}</p>
-        )}
       </div>
-      <div>
-        <Label htmlFor="loss_reason">Motivo da perda</Label>
-        <Textarea
-          id="loss_reason"
-          rows={2}
-          placeholder="Obrigatório quando a rejeição superar 5% da quantidade recebida"
-          {...form.register('loss_reason')}
-        />
-        {form.formState.errors.loss_reason && (
-          <p className="text-xs text-destructive mt-1">{form.formState.errors.loss_reason.message}</p>
-        )}
-      </div>
-      {form.watch('severity') === 'critical' && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
-          Defeito crítico: a tarefa será colocada em <strong>espera</strong> e o coordenador deve ser notificado.
-        </div>
-      )}
       <Button type="submit" disabled={submitting || uploading} className="w-full">
         {submitting ? 'Registrando…' : 'Registrar defeito'}
       </Button>
