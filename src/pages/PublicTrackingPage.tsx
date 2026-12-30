@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,10 +13,11 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
+  ArrowRight,
   ShieldCheck,
+  Building,
   Calendar,
-  Hash,
-    XCircle
+  Hash
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
@@ -24,27 +25,11 @@ import { parseDateOnly } from '@/lib/dateUtils';
 import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
-interface TrackingJob {
-  id: string;
-  order_number: string;
-  status: string;
-  product: string | null;
-  scheduled_date: string | null;
-  production_photos?: string[] | null;
-  shipment?: {
-    tracking_code?: string | null;
-    status?: string | null;
-    estimated_delivery?: string | null;
-    actual_delivery?: string | null;
-    provider?: { name?: string | null } | null;
-  } | null;
-}
-
 export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
-  const [job, setJob] = useState<TrackingJob | null>(null);
+  const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,45 +48,45 @@ export default function PublicTrackingPage() {
     setJob(null);
 
     try {
-      // Tracking público usa a RPC get_public_tracking (SECURITY DEFINER):
-      // expõe só os campos de rastreio, sem reabrir SELECT anon em `jobs`.
-      // O `j=<jobId>` da etiqueta resolve o job exato mesmo quando vários
-      // jobs dividem o mesmo order_number; num novo search manual o `j`
-      // original não seqüestra a consulta digitada.
-      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const isUUID = UUID_RE.test(safeQuery);
-      const jobIdParam = e ? null : searchParams.get('j');
+      // Use separate parameterized queries instead of embedding user input in filter string
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
+
+      const selectClause = `
+          *,
+          shipment:shipments(
+            tracking_code,
+            status,
+            estimated_delivery,
+            actual_delivery,
+            provider:shipping_providers(name)
+          )
+        `;
 
       let data = null;
       let supabaseError = null;
-      let typed: TrackingJob[] = [];
 
-      if (jobIdParam && UUID_RE.test(jobIdParam)) {
+      if (isUUID) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: jobIdParam ?? undefined, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
-      if (!supabaseError && typed.length === 0 && isUUID) {
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', safeQuery)
+          .maybeSingle());
+      } else {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
-      if (!supabaseError && typed.length === 0) {
-        ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: undefined, p_order_number: safeQuery }));
-        typed = (data ?? []) as unknown as TrackingJob[];
+          .from('jobs')
+          .select(selectClause)
+          .eq('order_number', safeQuery)
+          .maybeSingle());
       }
 
       if (supabaseError) throw supabaseError;
 
-      if (typed.length === 0) {
+      if (!data) {
         setError(t('tracking.orderNotFound'));
       } else {
-        setJob(typed[0]);
+        setJob(data);
       }
-    } catch {
+    } catch (err: any) {
       setError(t('tracking.errorFetching'));
 
     } finally {
@@ -117,7 +102,7 @@ export default function PublicTrackingPage() {
   });
 
   const getStatusInfo = (status: string) => {
-    const maps: Record<string, { label: string, color: string, icon: React.ComponentType<{ className?: string }> }> = {
+    const maps: Record<string, { label: string, color: string, icon: any }> = {
       queue: { label: t('jobs.statuses.queue'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
       ready: { label: t('jobs.statuses.ready'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Package },
       scheduled: { label: t('jobs.statuses.scheduled'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Calendar },
@@ -125,7 +110,6 @@ export default function PublicTrackingPage() {
       paused: { label: t('jobs.statuses.paused'), color: 'bg-gray-500/10 text-gray-500 border-gray-500/20', icon: AlertTriangle },
       finished: { label: t('jobs.statuses.finished'), color: 'bg-green-500/10 text-green-500 border-green-500/20', icon: CheckCircle2 },
       rework: { label: 'Rework', color: 'bg-purple-500/10 text-purple-500 border-purple-500/20', icon: AlertTriangle },
-            cancelled: { label: t('jobs.statuses.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: XCircle },
     };
     return maps[status] || maps.queue;
   };
@@ -147,7 +131,7 @@ export default function PublicTrackingPage() {
             <ShieldCheck className="h-3 w-3" />
             {t('tracking.portalName')}
           </div>
-          <h1 className="text-4xl sm:text-5xl text-title font-black tracking-tighter mb-4">
+          <h1 className="text-4xl sm:text-5xl font-display font-black tracking-tighter mb-4">
             {t('tracking.title')}
           </h1>
           <p className="text-muted-foreground max-w-md mx-auto">
@@ -253,6 +237,13 @@ export default function PublicTrackingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-4">
                     <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.client')}</p>
+                      <div className="flex items-center gap-2 text-lg font-bold">
+                        <Building className="h-5 w-5 text-primary/70" />
+                        {job.client}
+                      </div>
+                    </div>
+                    <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.product')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Package className="h-5 w-5 text-primary/70" />
@@ -266,7 +257,7 @@ export default function PublicTrackingPage() {
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (
@@ -274,7 +265,7 @@ export default function PublicTrackingPage() {
                         <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.shippingStatus')} ({job.shipment.provider?.name})</p>
                         <div className="flex items-center gap-2 text-lg font-bold">
                           <Truck className="h-5 w-5 text-primary/70" />
-                          {(job.shipment.status && shippingStatusMap[job.shipment.status]) || t('logistics.status.pending')}
+                          {shippingStatusMap[job.shipment.status] || t('logistics.status.pending')}
                         </div>
                       </div>
                     )}
@@ -307,6 +298,6 @@ export default function PublicTrackingPage() {
   );
 }
 
-function cn(...inputs: Array<string | false | null | undefined>) {
+function cn(...inputs: any[]) {
   return inputs.filter(Boolean).join(' ');
 }
