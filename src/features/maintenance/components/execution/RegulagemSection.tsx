@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { StoredImage } from '@/components/ui/StoredImage';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { AdjustmentParameters } from '@/features/maintenance/components/execution/AdjustmentParameters';
@@ -101,7 +102,7 @@ export function RegulagemSection({
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
-                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                  <StoredImage key={i} value={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
                                 ))}
                               </div>
                             )}
