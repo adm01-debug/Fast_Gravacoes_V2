@@ -1,16 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-
-// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
-// deno-lint-ignore no-explicit-any
-export type WebhookDeps = { createClient?: (url: string, key: string) => any };
-
-export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
+export const handler = async (req: Request): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -20,24 +14,10 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = (deps.createClient ?? createClient)(
+    const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-
-    // Rate limit: 120 webhooks/min per source IP.
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: "webhook-handler",
-      identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
-      max: 120,
-      windowSeconds: 60,
-      corsHeaders: withRequestId(getCorsHeaders(req), requestId),
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited");
-      return rateLimited;
-    }
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
@@ -156,7 +136,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
 };
 
 if (import.meta.main) {
-  serve((req) => handler(req));
+  serve(handler);
 }
 
 // deno-lint-ignore no-explicit-any
@@ -176,7 +156,7 @@ async function processBitrix24Webhook(supabase: Supa, event: string, data: Event
     sync_type: 'webhook',
     status: 'partial',
     triggered_by: 'webhook',
-    error_message: 'logged_only: endpoint legado — o mapeamento Bitrix24 → jobs roda em bitrix24-sync?action=webhook',
+    error_message: 'logged_only: Bitrix24 → jobs mapping not yet implemented',
     details: { event, data },
     completed_at: new Date().toISOString(),
   });
@@ -189,7 +169,7 @@ async function processBitrix24Webhook(supabase: Supa, event: string, data: Event
     event,
     processed: false,
     status: 'logged_only',
-    detail: 'endpoint legado — use bitrix24-sync?action=webhook (mapeia deals em jobs)',
+    detail: 'Bitrix24 → jobs mapping not yet implemented',
     timestamp: new Date().toISOString(),
   };
 }
