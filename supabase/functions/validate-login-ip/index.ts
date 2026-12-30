@@ -2,8 +2,8 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { validateIPRequestSchema } from "../_shared/validation.ts";
@@ -46,15 +46,13 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // A.21.2/QA.019: a trava compara com WEBHOOK_API_KEY/CRON_API_KEY, que
-    // nunca existiram nos secrets — a function respondia 401 sempre. O guard
-    // padrao do repo e o CRON_SECRET (x-cron-secret ou Bearer), fail-closed
-    // porque escreve em login_audit com service role.
-    const semSegredo = requireCronSecret(req, {
+    // A.21.2: mesma porta de CRON_SECRET usada pelas demais functions de cron
+    // (x-cron-secret ou Bearer <secret>, fail-closed se o segredo nao existir).
+    const unauthorized = requireCronSecret(req, {
       failClosed: true,
       corsHeaders: getCorsHeaders(req),
     });
-    if (semSegredo) return semSegredo;
+    if (unauthorized) return unauthorized;
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
