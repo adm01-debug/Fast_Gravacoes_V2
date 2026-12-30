@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileDown, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import { toast } from 'sonner';
 import {
   DropdownMenu,
@@ -19,6 +17,8 @@ export function DashboardExport() {
     try {
       const dashboard = document.querySelector('main');
       if (!dashboard) throw new Error('Dashboard element not found');
+
+      const { default: html2canvas } = await import('html2canvas');
 
       // Hide elements that shouldn't be in the export
       const elementsToHide = document.querySelectorAll('.no-export');
@@ -39,7 +39,7 @@ export function DashboardExport() {
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast.success('Dashboard exportado como imagem');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao exportar dashboard');
     } finally {
@@ -52,6 +52,11 @@ export function DashboardExport() {
     try {
       const dashboard = document.querySelector('main');
       if (!dashboard) throw new Error('Dashboard element not found');
+
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
 
       const elementsToHide = document.querySelectorAll('.no-export');
       elementsToHide.forEach(el => (el as HTMLElement).style.display = 'none');
@@ -74,7 +79,7 @@ export function DashboardExport() {
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`dashboard-fastgravacoes-${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success('Dashboard exportado como PDF');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao exportar dashboard');
     } finally {
