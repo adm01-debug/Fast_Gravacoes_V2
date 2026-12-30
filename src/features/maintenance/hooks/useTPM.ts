@@ -18,7 +18,8 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    isError,
+    error,
+    refetchAll,
     fetchRecordDetails,
   } = useTPMData();
 
@@ -51,7 +52,8 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    isError,
+    error,
+    refetchAll,
     fetchRecordDetails,
 
     // Helpers
