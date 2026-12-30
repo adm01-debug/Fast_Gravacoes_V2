@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Zap, Target, AlertCircle } from 'lucide-react';
+import { Sparkles, ArrowRight, Zap, Target, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface OEERecommendationsProps {
@@ -95,6 +96,11 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
               <p className="text-xs text-muted-foreground leading-relaxed mb-6">
                 {rec.description}
               </p>
+              
+              <Button variant="ghost" size="sm" className="w-full justify-between text-[10px] font-black uppercase hover:bg-primary/10 hover:text-primary">
+                Agendar Intervenção
+                <ArrowRight className="h-3 w-3" />
+              </Button>
             </CardContent>
           </Card>
         ))}
