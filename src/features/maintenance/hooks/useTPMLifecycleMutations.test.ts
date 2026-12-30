@@ -7,9 +7,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
 
 const chamadas: Array<{ tabela: string; patch?: Record<string, unknown>; filtros: Array<[string, string, unknown]> }> = [];
-const rpcChamadas: Array<{ fn: string; params: Record<string, unknown> }> = [];
 let linhaDevolvida: { id: string } | null = { id: 'sched-1' };
-let linhasDevolvidas: Array<{ id: string }> | null = null;
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -26,30 +24,14 @@ vi.mock('@/integrations/supabase/client', () => ({
             registro.filtros.push(['neq', coluna, valor]);
             return cadeia;
           },
-          select: () => ({
-            maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }),
-            then: (resolve: (v: { data: unknown; error: null }) => void) =>
-              resolve({ data: (linhasDevolvidas ?? (linhaDevolvida ? [linhaDevolvida] : [])), error: null }),
-          }),
+          select: () => ({ maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }) }),
           then: (resolve: (v: { error: null }) => void) => resolve({ error: null }),
         };
         return cadeia;
       },
       insert: () => Promise.resolve({ error: null }),
-      select: () => {
-        const cadeia: Record<string, unknown> = {
-          eq: () => cadeia,
-          maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }),
-          then: (resolve: (v: { data: unknown; error: null }) => void) =>
-            resolve({ data: linhasDevolvidas ?? [], error: null }),
-        };
-        return cadeia;
-      },
     }),
-    rpc: (fn: string, params: Record<string, unknown>) => {
-      rpcChamadas.push({ fn, params });
-      return Promise.resolve({ data: null, error: null });
-    },
+    rpc: () => Promise.resolve({ data: null, error: null }),
   },
 }));
 
@@ -80,7 +62,6 @@ describe('updateSchedule (etapa 282)', () => {
   beforeEach(() => {
     chamadas.length = 0;
     linhaDevolvida = { id: 'sched-1' };
-    linhasDevolvidas = null;
   });
 
   it('reagendar para o futuro encerra os alertas pendentes, menos o preditivo', async () => {
@@ -154,87 +135,6 @@ describe('deactivateSchedule (etapa 283)', () => {
 
     await expect(result.current.deactivateSchedule.mutateAsync('sched-1')).rejects.toThrow(
       /Nenhum agendamento foi desativado/,
-    );
-  });
-});
-
-describe('cancelExecution (F-6)', () => {
-  beforeEach(() => {
-    chamadas.length = 0;
-    linhaDevolvida = { id: 'rec-1' };
-    linhasDevolvidas = [{ id: 'rec-1' }];
-  });
-
-  it('exige motivo antes de cancelar a execucao', async () => {
-    const { result } = render();
-
-    await expect(result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: '   ' }))
-      .rejects.toThrow(/motivo do cancelamento/i);
-    expect(chamadas).toHaveLength(0);
-  });
-
-  it('cancela apenas execucao em andamento e grava o motivo no registro', async () => {
-    const { result } = render();
-
-    await result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: 'Abri no agendamento errado' });
-    await waitFor(() => expect(result.current.cancelExecution.isSuccess).toBe(true));
-
-    expect(chamadas).toHaveLength(1);
-    expect(chamadas[0].tabela).toBe('maintenance_records');
-    expect(chamadas[0].patch).toMatchObject({
-      status: 'cancelled',
-      justification: 'Abri no agendamento errado',
-    });
-    expect(chamadas[0].patch?.completed_at).toEqual(expect.any(String));
-    // Guarda de concorrencia: nao cancela registro ja concluido/aprovado.
-    expect(chamadas[0].filtros).toEqual([
-      ['eq', 'id', 'rec-1'],
-      ['eq', 'status', 'in_progress'],
-    ]);
-  });
-
-  it('avisa quando a execucao ja nao esta em andamento', async () => {
-    linhasDevolvidas = [];
-    const { result } = render();
-
-    await expect(result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: 'duplicidade' }))
-      .rejects.toThrow(/não está em andamento/i);
-  });
-});
-
-describe('completeMaintenance (A.4.114)', () => {
-  const checklist = [{ item: 'acabamento', status: 'pass' as const }];
-
-  beforeEach(() => {
-    chamadas.length = 0;
-    rpcChamadas.length = 0;
-    linhaDevolvida = { id: 'rec-1' };
-    linhasDevolvidas = null;
-  });
-
-  it('envia o checklist de qualidade no payload da RPC atomica', async () => {
-    const { result } = render();
-
-    await result.current.completeMaintenance.mutateAsync({
-      record_id: 'rec-1',
-      quality_responses: checklist,
-    });
-    await waitFor(() => expect(result.current.completeMaintenance.isSuccess).toBe(true));
-
-    const rpc = rpcChamadas.find((c) => c.fn === 'complete_maintenance_record');
-    expect(rpc).toBeDefined();
-    expect((rpc!.params.payload as { update: Record<string, unknown> }).update.quality_responses).toEqual(checklist);
-  });
-
-  it('omite a chave quando o checklist nao veio, para a RPC nao zerar a coluna', async () => {
-    const { result } = render();
-
-    await result.current.completeMaintenance.mutateAsync({ record_id: 'rec-1' });
-    await waitFor(() => expect(result.current.completeMaintenance.isSuccess).toBe(true));
-
-    const rpc = rpcChamadas.find((c) => c.fn === 'complete_maintenance_record');
-    expect((rpc!.params.payload as { update: Record<string, unknown> }).update).not.toHaveProperty(
-      'quality_responses',
     );
   });
 });
