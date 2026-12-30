@@ -2,7 +2,6 @@ import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { Clock } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,13 +21,13 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/features/jobs';
-import { useMachineUtilization } from '@/features/production';
-import { DbJob } from '@/features/jobs';
+import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
+import { useMachineUtilization } from '@/hooks/useMachineUtilization';
+import { DbJob } from '@/hooks/useJobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
@@ -88,9 +87,9 @@ export default function DailyCalendar() {
   const dayJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
       return (
-        !!jobDate &&
         jobDate.getDate() === selectedDate.getDate() &&
         jobDate.getMonth() === selectedDate.getMonth() &&
         jobDate.getFullYear() === selectedDate.getFullYear()
@@ -164,7 +163,7 @@ export default function DailyCalendar() {
       dayJobs,
       machines,
       `agenda-${format(selectedDate, 'yyyy-MM-dd')}.ics`,
-      `FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
+      `FAST GRAVAÇÕES — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
     );
     toast.success('Calendário iCal exportado');
   };
@@ -209,8 +208,8 @@ export default function DailyCalendar() {
 
         <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader
-            title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
-            subtitle="Visualização completa da agenda por máquina | QUALIDADE + VELOCIDADE"
+            title="Calendário Diário"
+            subtitle="Visualização completa da agenda por máquina"
             selectedDate={selectedDate}
             onDateChange={setSelectedDate}
             onPrev={() => setSelectedDate(subDays(selectedDate, 1))}
