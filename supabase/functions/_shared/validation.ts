@@ -517,62 +517,6 @@ export const authHookPasswordVerificationSchema = z.object({
 
 export type AuthHookPasswordVerificationPayload = z.infer<typeof authHookPasswordVerificationSchema>;
 
-/**
- * `image-optimizer` — os dois parâmetros de QUERY. O corpo é binário (os bytes
- * da imagem), então não há schema de corpo: o que faltava validar era isto, que
- * antes era clampado em silêncio por um `inteiroEntre` local.
- *
- * Vazio ou ausente cai no padrão (1920 / 82), que é o que o chamador que não
- * passa nada já recebia; valor que não é número inteiro na faixa é recusado.
- */
-const INTEIRO_EM_TEXTO = /^\d+$/;
-
-export const imageOptimizerQuerySchema = z.object({
-  maxDimension: z
-    .string()
-    .regex(INTEIRO_EM_TEXTO, 'maxDimension precisa ser um número inteiro')
-    .transform(Number)
-    .refine((n) => n >= 320 && n <= 4096, 'maxDimension fora da faixa 320–4096')
-    .optional()
-    .default(1920),
-  quality: z
-    .string()
-    .regex(INTEIRO_EM_TEXTO, 'quality precisa ser um número inteiro')
-    .transform(Number)
-    .refine((n) => n >= 1 && n <= 100, 'quality fora da faixa 1–100')
-    .optional()
-    .default(82),
-});
-
-export type ImageOptimizerQuery = z.infer<typeof imageOptimizerQuerySchema>;
-
-/**
- * `csp-report` — relatório de violação de CSP que o navegador envia. O schema
- * morava no `index.ts`, que chama `Deno.serve` no topo do módulo e por isso não
- * podia ser importado em teste; aqui ele fica exercitável como os outros.
- *
- * Sem `passthrough` de propósito: campo não declarado é descartado, e o `raw`
- * que vai para o banco fica limitado ao que tem `max()` próprio.
- */
-export const cspReportSchema = z.object({
-  "csp-report": z.object({
-    "document-uri": z.string().max(2048).optional(),
-    referrer: z.string().max(2048).optional(),
-    "violated-directive": z.string().max(512).optional(),
-    "effective-directive": z.string().max(512).optional(),
-    "original-policy": z.string().max(4096).optional(),
-    "blocked-uri": z.union([z.string().max(2048), z.number()]).optional(),
-    "source-file": z.string().max(2048).optional(),
-    "line-number": z.number().optional(),
-    "column-number": z.number().optional(),
-    "status-code": z.number().optional(),
-    disposition: z.enum(["enforce", "report", "reporting"]).optional(),
-    "script-sample": z.string().max(1024).optional(),
-  }),
-});
-
-export type CspReportPayload = z.infer<typeof cspReportSchema>;
-
 // --- Helper de validação (antigo `_shared/validate.ts`) ------------------
 // Fonte única de validação das Edge Functions: os schemas e o `parseOrError`
 // vivem juntos para não haver dois módulos com a mesma responsabilidade.
