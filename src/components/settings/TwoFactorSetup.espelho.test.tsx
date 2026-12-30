@@ -52,6 +52,9 @@ async function ativar2FA() {
   render(<TwoFactorSetup />);
   await userEvent.click(await screen.findByRole('button', { name: /configurar/i }));
   await waitFor(() => screen.getByTestId('totp-qr'));
+  // A.15.7: o enroll agora tem duas etapas — o campo do codigo so aparece
+  // depois de confirmar que o QR foi lido.
+  await userEvent.click(screen.getByRole('button', { name: /já escaneei/i }));
   await userEvent.type(screen.getByLabelText(/digite o código do app/i), '123456');
   await userEvent.click(screen.getByRole('button', { name: /verificar e ativar/i }));
 }
