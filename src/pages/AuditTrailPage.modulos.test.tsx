@@ -14,7 +14,8 @@ vi.mock('@/features/admin/components/audit/AuditEntryCard', () => ({ AuditEntryC
 vi.mock('@/features/admin/components/audit/AuditChainStatus', () => ({ AuditChainStatus: () => null }));
 vi.mock('@/features/admin/components/audit/AuditAIAdvisor', () => ({ AuditAIAdvisor: () => null }));
 vi.mock('@/features/admin/components/audit/AuditTrailDrawer', () => ({ AuditTrailDrawer: () => null }));
-vi.mock('@/features/admin/components/audit/AuditDataImportTab', () => ({ AuditDataImportTab: () => null }));
+vi.mock('@/features/admin/components/audit/AuditDataImportTab', () => ({ AuditDataImportTab: () => <div>import-lotes</div> }));
+vi.mock('@/features/admin/components/audit/AuditDataImportPanel', () => ({ AuditDataImportPanel: () => <div>import-cadastro</div> }));
 vi.mock('@/features/auth/hooks/useRBAC', () => ({ useRBAC: () => ({ isManager: false, isAdmin: false }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -126,5 +127,23 @@ describe('AuditTrailPage — alterações por módulo', () => {
     );
     // A trilha do audit_log continua somada mesmo sem as tabelas laterais.
     expect(eventosDe('Ordens de serviço')).toContain('2 eventos');
+  });
+});
+
+// O painel de importacao de cadastro (maquinas e itens de inventario) ficou
+// pronto em src/features/admin/components/audit/AuditDataImportPanel.tsx e
+// nunca foi montado em tela. A aba de importacao agora cobre as duas coisas:
+// lotes (AuditDataImportTab) e cadastro (AuditDataImportPanel).
+describe('AuditTrailPage - aba de importacao', () => {
+  it('mostra a importacao de lotes e a de cadastro na mesma aba', async () => {
+    (supabase.from as unknown as ReturnType<typeof vi.fn>).mockImplementation(() =>
+      construtor({ data: [] }),
+    );
+
+    renderizar();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Importa/i }));
+
+    await waitFor(() => expect(screen.getByText('import-lotes')).toBeInTheDocument());
+    expect(screen.getByText('import-cadastro')).toBeInTheDocument();
   });
 });
