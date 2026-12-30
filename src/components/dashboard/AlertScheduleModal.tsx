@@ -189,17 +189,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleOpenOptimization();
-                      }}
-                    >
-                      Analisar Otimização
-                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground">Analisar Otimização</Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1"><span className="font-medium text-foreground">{suggestion.machineName}</span>{' às '}<span className="font-medium text-foreground">{suggestion.time}</span>{' • '}{suggestion.occupancy}% ocupação</p>
                 </div>
