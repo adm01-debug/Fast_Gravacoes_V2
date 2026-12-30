@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye } from 'lucide-react';
+import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { MachineOEE, getOEEColor } from '@/features/production';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPanel';
@@ -70,8 +70,8 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         trend: m.oee - (m.previousOee || 0)
       }))
       .sort((a, b) => {
-        const aVal = a[sortField as keyof typeof a];
-        const bVal = b[sortField as keyof typeof b];
+        const aVal = (a as any)[sortField];
+        const bVal = (b as any)[sortField];
         const dir = sortDirection === 'asc' ? 1 : -1;
 
         if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -173,8 +173,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </CardHeader>
 
       <CardContent className="p-0 sm:p-6">
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- região rolável focável (WCAG scrollable-region-focusable) */}
-        <div className="rounded-md border-x sm:border overflow-x-auto" role="region" aria-label="Tabela de OEE por máquina" tabIndex={0}>
+        <div className="rounded-md border-x sm:border overflow-x-auto">
           <Table className="min-w-[800px] sm:min-w-full">
             <TableHeader>
               <TableRow>
@@ -274,10 +273,10 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                     <TableCell>
                       <div className={cn(
                         "flex items-center gap-1 font-bold",
-                        machine.trend >= 0 ? "text-success" : "text-destructive"
+                        (machine as any).trend >= 0 ? "text-success" : "text-destructive"
                       )}>
-                        {machine.trend > 0 ? <TrendingUp className="h-3 w-3" /> : machine.trend < 0 ? <TrendingDown className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
-                        {Math.abs(machine.trend).toFixed(1)}%
+                        {(machine as any).trend > 0 ? <TrendingUp className="h-3 w-3" /> : (machine as any).trend < 0 ? <TrendingDown className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
+                        {Math.abs((machine as any).trend).toFixed(1)}%
                       </div>
                     </TableCell>
                     <TableCell>
@@ -295,7 +294,6 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Ver detalhes da máquina ${machine.machineName}`}
                         onClick={() => {
                           setSelectedMachineId(machine.machineId);
                           setDetailsOpen(true);
