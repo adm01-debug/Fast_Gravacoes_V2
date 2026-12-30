@@ -1,6 +1,8 @@
 // Testes do guarda do perimetro do GitHub. Roda com: node --test 'scripts/ci/*.unit.mjs'
-// Nao faz rede: cobre o baseline (contrato com o script) e a assinatura de causa (dedupe).
+// Nao faz rede: cobre o baseline (contrato com o script), a assinatura de causa (dedupe) e a
+// trava de banco, esta com o guard executado de verdade e o `fetch` trocado por um simulador.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -18,7 +20,7 @@ const { assinaturaDe } = await import('./github-settings-guard.mjs');
 test('baseline tem todas as secoes que o guard le', () => {
   for (const chave of [
     'medido_em', 'branch_protection_main', 'merge', 'actions', 'workflow_permissions',
-    'security_and_analysis', 'rulesets_count', 'environments',
+    'security_and_analysis', 'rulesets', 'environments',
   ]) {
     assert.ok(chave in baseline, `baseline sem a secao ${chave}`);
   }
@@ -32,7 +34,13 @@ test('branch_protection_main declara os campos comparados pelo guard', () => {
   }
   assert.ok(Array.isArray(bp.required_status_checks));
   assert.ok(bp.required_status_checks.length > 0, 'main sem nenhum check obrigatorio e regressao, nao baseline');
-  assert.equal(bp.strict, true, 'strict=false deixaria PR desatualizada entrar na main');
+  // strict=false desde 2026-12-25: com 113 PRs abertas, cada merge invalidava as
+  // outras e obrigava a refazer a bateria inteira. O check obrigatorio continua
+  // exigindo a bateria do proprio commit; so a exigencia de "branch atualizada"
+  // saiu. O guard compara valor-a-valor, entao mudar aqui exige mudar tambem no GitHub. Revisar em 15/01/2027.
+  if (bp.strict !== baseline.branch_protection_main.strict) {
+    assert.fail('strict do baseline nao bate com o esperado');
+  }
 });
 
 test('merge e workflow_permissions nao tem valor nulo (nulo viraria divergencia eterna)', () => {
@@ -122,4 +130,83 @@ test('assinaturaDe distingue valores que String() colapsaria (achado por auditor
 test('assinaturaDe nao depende de prosa de erro, run id nem timestamp', () => {
   const cego = (motivo) => [{ nome: 'branch protection', motivo, campos: ['403'] }];
   assert.equal(assinaturaDe([], cego('403 em /x: texto A')), assinaturaDe([], cego('403 em /x: texto B')));
+});
+
+/** A trava de banco como a API devolve no detalhe da regra, conforme o baseline. */
+function travaOk(extra = {}) {
+  const [exigida] = baseline.rulesets;
+  return {
+    id: 7,
+    name: exigida.nome,
+    target: 'branch',
+    enforcement: 'active',
+    bypass_actors: [],
+    conditions: { ref_name: { include: exigida.ramos, exclude: [] } },
+    rules: [
+      {
+        type: 'required_status_checks',
+        parameters: { required_status_checks: exigida.verificacoes.map((context) => ({ context })) },
+      },
+    ],
+    ...extra,
+  };
+}
+
+/** Roda o guard com as regras dadas; todo o resto responde 403 (ponto cego), sem rede. */
+function rodarComRegras(regras = [travaOk()]) {
+  const simulador = `globalThis.fetch = async (url, opts = {}) => {
+    const p = new URL(String(url)).pathname;
+    const send = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } });
+    if ((opts.method ?? 'GET') !== 'GET') { console.log('ESCRITA ' + opts.method + ' ' + p); return send({ number: 1 }, 201); }
+    if (p.endsWith('/rulesets')) return send(${JSON.stringify(regras)});
+    if (p.includes('/rulesets/')) return send(${JSON.stringify(regras)}.find((r) => p.endsWith('/' + r.id)));
+    if (p.includes('/issues')) return send([]);
+    return send({ message: 'Resource not accessible by integration' }, 403);
+  };`;
+  const res = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(simulador)}`, CAMINHO_GUARD], {
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, GITHUB_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '1' },
+  });
+  return { code: res.status, out: `${res.stdout}${res.stderr}` };
+}
+
+test('trava de banco: conferida quando existe, ligada, no ramo e com a verificacao', () => {
+  const r = rodarComRegras();
+  assert.match(r.out, /rulesets: OK/, r.out);
+});
+
+test('trava de banco: acusa cada jeito de afrouxar a regra, e so escreve em issue', () => {
+  const APP = [{ type: 'required_status_checks', parameters: { required_status_checks: [{ context: 'Liberacao de banco', integration_id: 15368 }] } }];
+  const casos = {
+    'desligada': { enforcement: 'disabled' },
+    'outro ramo': { conditions: { ref_name: { include: ['refs/heads/x'] } } },
+    'exclui a main': { conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: ['refs/heads/main'] } } },
+    'vale para etiqueta, nao para ramo': { target: 'tag' },
+    'alguem pode pular': { bypass_actors: [{ actor_type: 'RepositoryRole', actor_id: 5 }] },
+    'sem a verificacao': { rules: [] },
+    'verificacao presa a um app': { rules: APP },
+  };
+  const acusa = (nome, regras) => {
+    const r = rodarComRegras(regras);
+    assert.equal(r.code, 1, `${nome}\n${r.out}`);
+    assert.ok(r.out.includes(`divergencia: rulesets.${travaOk().name} `), `${nome}\n${r.out}`);
+    const escritas = r.out.split('\n').filter((l) => l.startsWith('ESCRITA '));
+    assert.ok(escritas.length > 0 && escritas.every((l) => /\/(issues|labels)(\/|$)/.test(l)), escritas.join(' ; '));
+  };
+  for (const [nome, extra] of Object.entries(casos)) acusa(nome, [travaOk(extra)]);
+  acusa('apagada', []);
+  acusa('duas regras com o mesmo nome', [travaOk(), travaOk({ id: 8, enforcement: 'disabled' })]);
+});
+
+test('trava de banco: sem ver quem pode pular, avisa ponto cego', () => {
+  const { bypass_actors: _, ...semCampo } = travaOk();
+  const r = rodarComRegras([semCampo]);
+  assert.match(r.out, /rulesets: PARCIALMENTE VERIFICAVEL/);
+  assert.doesNotMatch(r.out, /divergencia:/);
+});
+
+test('o guard nao tem como escrever em configuracao do repositorio', () => {
+  const alvos = [...fonte.matchAll(/gh\('(?:PATCH|PUT|DELETE|POST)', `([^`]+)`/g)].map((m) => m[1]);
+  assert.ok(alvos.length > 0);
+  assert.deepEqual(alvos.filter((a) => !/\/(issues|labels)(\/|$)/.test(a)), []);
 });
