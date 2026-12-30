@@ -15,7 +15,13 @@ import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Shield, ShieldCheck, ShieldOff, Loader2, Copy, QrCode, Key, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { Stepper } from '@/components/ui/stepper';
 import { gravarEspelhoMfa } from '@/features/auth/services/mfaMirror';
+
+const PASSOS_ENROLL = [
+  { id: 1, title: 'Ler o QR code', description: 'Escaneie com o app autenticador' },
+  { id: 2, title: 'Confirmar código', description: 'Digite os 6 dígitos gerados' },
+];
 
 export function TwoFactorSetup() {
   const { t } = useTranslation();
@@ -23,6 +29,10 @@ export function TwoFactorSetup() {
   const [isLoading, setIsLoading] = useState(true);
   const [mfaFactors, setMfaFactors] = useState<Array<{ id: string; status: string; factor_type: string; friendly_name?: string }>>([]);
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
+  // A.15.7: o enroll era uma tela unica (QR + codigo juntos). Dividido em duas
+  // etapas, o usuario pode voltar do codigo para o QR sem perder o fator
+  // criado — `enrollData` continua guardado e o GoTrue nao refaz o enroll.
+  const [etapaEnroll, setEtapaEnroll] = useState<1 | 2>(1);
   const [showDisableDialog, setShowDisableDialog] = useState(false);
   // `uri` guarda o otpauth:// do fator. Nunca use `totp.qr_code` aqui: ele é um
   // SVG pronto (vários KB) e o QRCodeSVG tenta codificá-lo como payload,
@@ -82,6 +92,7 @@ export function TwoFactorSetup() {
           secret: data.totp.secret,
           id: data.id,
         });
+        setEtapaEnroll(1);
         setShowEnrollDialog(true);
       }
     } catch (error) {
@@ -289,59 +300,86 @@ export function TwoFactorSetup() {
 
           {enrollData && (
             <div className="space-y-4">
-              <div className="flex justify-center p-4 bg-white rounded-lg">
-                <QRCodeSVG value={enrollData.uri} size={200} />
-              </div>
+              <Stepper
+                steps={PASSOS_ENROLL}
+                current={etapaEnroll}
+                maxReached={etapaEnroll}
+                onStepClick={(passo) => setEtapaEnroll(passo === 2 ? 2 : 1)}
+              />
 
-              <div className="space-y-2">
-                <Label className="text-xs text-muted-foreground">
-                  Ou digite manualmente a chave:
-                </Label>
-                <div className="flex gap-2">
-                  <code className="flex-1 p-2 bg-muted rounded text-xs font-mono break-all">
-                    {enrollData.secret}
-                  </code>
-                  <Button variant="outline" size="icon" onClick={copySecret}>
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
+              <div role="region" aria-label={`Etapa ${etapaEnroll} de 2`} className="space-y-4">
+                {etapaEnroll === 1 && (
+                  <>
+                    <div className="flex justify-center p-4 bg-white rounded-lg">
+                      <QRCodeSVG value={enrollData.uri} size={200} />
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="verify-code">Digite o código do app</Label>
-                <Input
-                  id="verify-code"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={verifyCode}
-                  onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ''))}
-                  className="text-center text-2xl tracking-widest"
-                />
+                    <div className="space-y-2">
+                      <Label className="text-xs text-muted-foreground">
+                        Ou digite manualmente a chave:
+                      </Label>
+                      <div className="flex gap-2">
+                        <code className="flex-1 p-2 bg-muted rounded text-xs font-mono break-all">
+                          {enrollData.secret}
+                        </code>
+                        <Button variant="outline" size="icon" onClick={copySecret} aria-label="Copiar chave">
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {etapaEnroll === 2 && (
+                  <div className="space-y-2">
+                    <Label htmlFor="verify-code">Digite o código do app</Label>
+                    <Input
+                      id="verify-code"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={6}
+                      placeholder="000000"
+                      value={verifyCode}
+                      onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ''))}
+                      className="text-center text-2xl tracking-widest"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex gap-2 justify-end">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowEnrollDialog(false);
-                    setEnrollData(null);
-                    setVerifyCode('');
-                  }}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  onClick={handleVerifyAndEnable}
-                  disabled={verifyCode.length !== 6 || isEnrolling}
-                >
-                  {isEnrolling ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  ) : null}
-                  Verificar e Ativar
-                </Button>
+                {etapaEnroll === 1 ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowEnrollDialog(false);
+                        setEnrollData(null);
+                        setVerifyCode('');
+                        setEtapaEnroll(1);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button onClick={() => setEtapaEnroll(2)}>Já escaneei</Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="outline" onClick={() => setEtapaEnroll(1)}>
+                      Voltar
+                    </Button>
+                    <Button
+                      onClick={handleVerifyAndEnable}
+                      disabled={verifyCode.length !== 6 || isEnrolling}
+                    >
+                      {isEnrolling ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : null}
+                      Verificar e Ativar
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           )}

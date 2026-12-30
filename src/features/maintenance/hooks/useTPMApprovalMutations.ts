@@ -58,9 +58,11 @@ export function useTPMApprovalMutations({ schedules, alerts }: UseTPMMutationsPr
       // RPC transacional: registro + agendamento + alertas numa só
       // transação (migration 20261028233000). Se qualquer escrita falhar,
       // nada é commitado — não existe estado "aprovado sem next_due_at".
+      // O aprovador e gravado pelo banco a partir de auth.uid()
+      // (migration 20261205121000): mandar data.approver_id daqui permitia
+      // registrar "aprovado por" alguem que nao aprovou.
       const { error: approveError } = await supabase.rpc('approve_maintenance_record' as never, {
         p_record_id: data.record_id,
-        p_approver_id: data.approver_id,
         p_next_due: nextDue,
         p_schedule_id: scheduleData?.id ?? null,
       } as never);
@@ -162,7 +164,6 @@ export function useTPMApprovalMutations({ schedules, alerts }: UseTPMMutationsPr
         // agendamento + alertas commitam juntos por registro.
         const { error: approveError } = await supabase.rpc('approve_maintenance_record' as never, {
           p_record_id: id,
-          p_approver_id: data.approver_id,
           p_next_due: nextDue,
           p_schedule_id: record.schedule?.id ?? null,
         } as never);

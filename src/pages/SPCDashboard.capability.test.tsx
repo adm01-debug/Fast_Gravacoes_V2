@@ -95,6 +95,8 @@ function renderPage() {
 
 describe('SPCDashboard — histórico de capacidade', () => {
   const mutate = vi.fn();
+  const updateMutate = vi.fn();
+  const deleteMutate = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -104,6 +106,8 @@ describe('SPCDashboard — histórico de capacidade', () => {
     vi.mocked(useSPCCapability).mockReturnValue({ data: null, isLoading: false, isError: false } as never);
     vi.mocked(useSPCMutations).mockReturnValue({
       createParameter: { mutate: vi.fn(), isPending: false },
+      updateParameter: { mutate: updateMutate, isPending: false },
+      deleteMeasurement: { mutate: deleteMutate, isPending: false },
       addMeasurement: { mutate: vi.fn(), isPending: false },
       acknowledgeAlert: { mutate: vi.fn() },
       calculateControlLimits: { mutate: vi.fn(), isPending: false },
@@ -190,5 +194,38 @@ describe('SPCDashboard — histórico de capacidade', () => {
     fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
 
     expect(screen.getByText(/Não foi possível carregar o histórico de capacidade/)).toBeInTheDocument();
+  });
+
+  // A.9.9/A.9.50: antes o parâmetro só podia ser criado — corrigir limite ou
+  // tirar uma amostra errada exigia SQL direto no banco.
+  it('edita o parâmetro pela lista e envia os novos limites', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByLabelText('Editar parâmetro Diâmetro base'));
+    expect(await screen.findByText('Editar Parâmetro de Controle')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Salvar/i }));
+
+    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
+    expect(updateMutate.mock.calls[0][0].id).toBe('param-1');
+  });
+
+  it('anula uma amostra errada exigindo motivo', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
+    fireEvent.click(await screen.findByLabelText('Anular amostra 1'));
+
+    const anular = screen.getByRole('button', { name: 'Anular' });
+    expect(anular).toBeDisabled();
+
+    fireEvent.change(screen.getByPlaceholderText(/instrumento descalibrado/i), {
+      target: { value: 'Leitura fora do padrão' },
+    });
+    fireEvent.click(anular);
+
+    await waitFor(() => expect(deleteMutate).toHaveBeenCalledTimes(1));
+    expect(deleteMutate.mock.calls[0][0].measurement.id).toBe('m-1');
+    expect(deleteMutate.mock.calls[0][0].reason).toBe('Leitura fora do padrão');
   });
 });

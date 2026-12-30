@@ -86,6 +86,9 @@ export const ERPJobPatchSchema = z.object({
   priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
   produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(),
   lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(),
+  // R1.2: o banco (trg_validate_job_cancel_reason) recusa status 'cancelled'
+  // sem motivo; sem este campo o ERP nao tinha como informa-lo.
+  cancel_reason: z.string().trim().max(2000).optional(),
 }).strict();
 
 // Production Lots
