@@ -1,16 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { validateFileMagicBytes } from '@/lib/file-validation';
 import type {
   PackagingTask,
   PackagingTaskStatus,
   DefectTriageForm,
   PackagingRegisterForm,
 } from '../types/packaging.schema';
-
-/** Teto de tamanho da foto de defeito (mesmo limite do balde, etapa 023). */
-export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
-
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -98,9 +93,15 @@ export const packagingService = {
   },
 
   async assignToMe(taskId: string): Promise<void> {
-    // RPC atomica (F-010): assume a tarefa preservando on_hold (defeito critico
-    // aguardando coordenador) e valida papel ativo + autorizacao no banco.
-    const { error } = await supabase.rpc('assign_packaging_task', { p_task_id: taskId });
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Não autenticado');
+
+    // Optimistic lock: only take if unassigned or already mine.
+    const { error } = await db
+      .from('packaging_tasks')
+      .update({ assigned_to: user.id, status: 'in_triage', started_at: new Date().toISOString() })
+      .eq('id', taskId)
+      .or(`assigned_to.is.null,assigned_to.eq.${user.id}`);
     if (error) throw error;
   },
 
@@ -162,44 +163,39 @@ export const packagingService = {
     return (data ?? []) as PackagingDefectRow[];
   },
 
-  async recordDefect(
-    taskId: string,
-    form: DefectTriageForm & { requestId?: string },
-  ): Promise<void> {
-    // Operação única e atômica no banco: INSERT do defeito + incremento de
-    // rejected_quantity na mesma transação (evita duplicação em retry) com a
-    // mesma checagem de autorização da policy RLS (F-010). p_request_id é a
-    // chave de idempotência gerada no form; um retry do React Query com a
-    // mesma chave não registra defeito/quantidade duplicados.
-    const { error } = await supabase.rpc('record_packaging_defect', {
-      p_task_id: taskId,
-      p_quantity: form.quantity,
-      p_defect_type: form.defect_type,
-      p_severity: form.severity,
-      p_decision: form.decision,
-      p_photo_url: form.photo_url || undefined,
-      p_notes: form.notes ?? undefined,
-      p_loss_reason: form.loss_reason || undefined,
-      p_request_id: form.requestId || undefined,
-    });
-    if (error) throw error;
-  },
-
-  async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
+  async recordDefect(taskId: string, form: DefectTriageForm): Promise<void> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
 
-    // Etapa 146: valida o conteúdo real antes de enviar (defesa no serviço,
-    // porque a restrição do balde sozinha não barra um .exe renomeado).
-    const validation = await validateFileMagicBytes(file);
-    if (!validation.isValid) {
-      throw new Error(validation.error ?? 'Arquivo inválido');
-    }
-    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
-      throw new Error('Foto muito grande (máximo 10 MB)');
-    }
+    const { error } = await db.from('packaging_defects').insert({
+      packaging_task_id: taskId,
+      quantity: form.quantity,
+      defect_type: form.defect_type,
+      severity: form.severity,
+      decision: form.decision,
+      photo_url: form.photo_url || null,
+      notes: form.notes ?? null,
+      reported_by: user.id,
+    });
+    if (error) throw error;
 
-    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
+    // Increment rejected count on parent task
+    const { data: task } = await db
+      .from('packaging_tasks')
+      .select('rejected_quantity')
+      .eq('id', taskId)
+      .single();
+    if (task) {
+      const current = (task as { rejected_quantity: number }).rejected_quantity ?? 0;
+      await db
+        .from('packaging_tasks')
+        .update({ rejected_quantity: current + form.quantity })
+        .eq('id', taskId);
+    }
+  },
+
+  async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
+    const path = `packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
       cacheControl: '3600',
       upsert: false,
@@ -207,9 +203,7 @@ export const packagingService = {
     if (error) throw error;
     const { data } = await supabase.storage
       .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 5);
-    // Etapa 021: o registro guarda o caminho; a URL curta serve só para a
-    // pré-visualização imediata.
-    return data?.signedUrl || path;
+      .createSignedUrl(path, 60 * 60 * 24 * 30);
+    return data?.signedUrl ?? '';
   },
 };
