@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -6,20 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
-import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound, Chrome } from 'lucide-react';
-import { lovable } from '@/integrations/lovable/index';
+import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound } from 'lucide-react';
 import { z } from 'zod';
 import { useTheme } from 'next-themes';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
-import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
-import { PasskeyLoginButton } from '@/components/auth/PasskeyLoginButton';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -45,7 +39,6 @@ export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
@@ -55,24 +48,9 @@ export default function AuthPage() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [isSendingReset, setIsSendingReset] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<string | null>(null);
-
-  // Load remembered email
-  useEffect(() => {
-    const savedEmail = localStorage.getItem('rememberedEmail');
-    if (savedEmail) {
-      setLoginEmail(savedEmail);
-      setRememberMe(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      navigate('/', { replace: true });
-    }
-  }, [user, navigate]);
 
   if (user) {
+    navigate('/');
     return null;
   }
 
@@ -93,49 +71,17 @@ export default function AuthPage() {
       }
     }
 
-    // Handle remember me
-    if (rememberMe) {
-      localStorage.setItem('rememberedEmail', loginEmail);
-    } else {
-      localStorage.removeItem('rememberedEmail');
-    }
-
     setIsLoading(true);
     const { error } = await signIn(loginEmail, loginPassword);
 
     if (error) {
-      const lockoutError = error as Error & { isLockout?: boolean; remainingMinutes?: number; lockoutMinutes?: number };
-      if (lockoutError.isLockout) {
-        const minutes = lockoutError.remainingMinutes || lockoutError.lockoutMinutes || 0;
-        toast.error('Conta Bloqueada', {
-          description: `Muitas tentativas falhas. Tente novamente em ${minutes} minuto(s).`,
-          duration: 10000,
-        });
-      } else {
-        toast.error(t('auth.loginError'));
-      }
+      toast.error(t('auth.loginError'));
       setIsLoading(false);
       return;
     }
 
     toast.success(t('auth.loginSuccess'));
     navigate('/');
-  };
-
-  const handleGoogleLogin = async () => {
-    setSocialLoading('google');
-    try {
-      const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) {
-        toast.error('Erro ao conectar com Google');
-      }
-    } catch {
-      toast.error('Erro ao iniciar login social');
-    } finally {
-      setSocialLoading(null);
-    }
   };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -154,23 +100,17 @@ export default function AuthPage() {
     }
 
     setIsSendingReset(true);
-    
-    // Create a password reset request for manager approval
-    const { error } = await supabase
-      .from('password_reset_requests')
-      .insert({
-        user_email: forgotEmail.trim().toLowerCase(),
-        requested_by_name: null, // Anonymous request
-      });
+    const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail, {
+      redirectTo: `${window.location.origin}/auth`,
+    });
 
     if (error) {
-      if (import.meta.env.DEV) console.error('Error creating reset request:', error);
       toast.error(t('errors.generic'));
       setIsSendingReset(false);
       return;
     }
 
-    toast.success(t('auth.resetRequestSent', 'Solicitação enviada! Aguarde aprovação do gestor.'));
+    toast.success(t('common.success'));
     setShowForgotPassword(false);
     setForgotEmail('');
     setIsSendingReset(false);
@@ -212,40 +152,34 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
-      </div>
-      
-      <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/50 p-4 relative">
+      <div className="absolute top-4 right-4 flex items-center gap-2">
         <LanguageSwitcher />
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="h-9 w-9 rounded-lg"
+          className="h-9 w-9"
         >
           <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </Button>
       </div>
 
-      <div className="w-full max-w-md space-y-8 animate-fade-in relative z-10">
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent mb-4 shadow-xl shadow-primary/25">
-            <Printer className="h-10 w-10 text-white" />
+      <div className="w-full max-w-md space-y-8 animate-fade-in">
+        <div className="text-center space-y-2">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl gradient-primary mb-4 shadow-lg shadow-primary/30">
+            <Printer className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-4xl font-display font-bold tracking-tight">
-            <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">{t('common.appName')}</span>
+          <h1 className="text-3xl font-display font-bold">
+            <span className="gradient-text">{t('common.appName')}</span>
           </h1>
-          <p className="text-muted-foreground text-lg">
-            Sistema de Gestão de Produção
+          <p className="text-muted-foreground">
+            {t('dashboard.welcome', { name: '' }).replace(', !', '')}
           </p>
         </div>
 
-        <Card variant="elevated" className="border-border/50">
+        <Card className="glass-card border-border/50 card-shadow">
           <CardContent className="pt-6">
             <Tabs defaultValue="login" className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
@@ -254,54 +188,40 @@ export default function AuthPage() {
               </TabsList>
 
               <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-5">
+                <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-sm font-medium">{t('auth.email')}</Label>
+                    <Label htmlFor="login-email">{t('auth.email')}</Label>
                     <Input
                       id="login-email"
                       type="email"
                       placeholder={t('auth.email')}
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
                     {errors.login_email && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.login_email}</p>
+                      <p className="text-xs text-destructive">{errors.login_email}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-sm font-medium">{t('auth.password')}</Label>
-                    <PasswordInput
+                    <Label htmlFor="login-password">{t('auth.password')}</Label>
+                    <Input
                       id="login-password"
+                      type="password"
                       placeholder="••••••••"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
                     {errors.login_password && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.login_password}</p>
+                      <p className="text-xs text-destructive">{errors.login_password}</p>
                     )}
                   </div>
 
-                  {/* Remember Me */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="remember-me" 
-                        checked={rememberMe}
-                        onCheckedChange={(checked) => setRememberMe(checked === true)}
-                      />
-                      <Label 
-                        htmlFor="remember-me" 
-                        className="text-sm font-normal text-muted-foreground cursor-pointer"
-                      >
-                        Lembrar meu e-mail
-                      </Label>
-                    </div>
-                  </div>
-
-                  <Button type="submit" variant="gradient" className="w-full h-11" disabled={isLoading || !!socialLoading}>
+                  <Button type="submit" className="w-full gradient-primary" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -315,41 +235,10 @@ export default function AuthPage() {
                     )}
                   </Button>
 
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <span className="bg-card px-2 text-muted-foreground">ou</span>
-                    </div>
-                  </div>
-
-                  <PasskeyLoginButton 
-                    email={loginEmail}
-                    onSuccess={() => navigate('/')}
-                    className="w-full"
-                  />
-
-                   {/* Social Login Button */}
-                   <Button
-                     type="button"
-                     variant="outline"
-                     className="w-full h-11 gap-2"
-                     onClick={handleGoogleLogin}
-                     disabled={isLoading || !!socialLoading}
-                   >
-                     {socialLoading === 'google' ? (
-                       <Loader2 className="h-4 w-4 animate-spin" />
-                     ) : (
-                       <Chrome className="h-4 w-4" />
-                     )}
-                     Entrar com Google
-                   </Button>
-
                   <Button
                     type="button"
                     variant="link"
-                    className="w-full text-muted-foreground hover:text-primary transition-colors"
+                    className="w-full text-muted-foreground hover:text-primary"
                     onClick={() => setShowForgotPassword(true)}
                   >
                     {t('auth.forgotPassword')}
@@ -358,67 +247,72 @@ export default function AuthPage() {
               </TabsContent>
 
               <TabsContent value="signup">
-                <form onSubmit={handleSignup} className="space-y-5">
+                <form onSubmit={handleSignup} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-name" className="text-sm font-medium">{t('operators.fullName')}</Label>
+                    <Label htmlFor="signup-name">{t('operators.fullName')}</Label>
                     <Input
                       id="signup-name"
                       type="text"
                       placeholder={t('operators.fullName')}
                       value={signupName}
                       onChange={(e) => setSignupName(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
                     {errors.signup_fullName && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.signup_fullName}</p>
+                      <p className="text-xs text-destructive">{errors.signup_fullName}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email" className="text-sm font-medium">{t('auth.email')}</Label>
+                    <Label htmlFor="signup-email">{t('auth.email')}</Label>
                     <Input
                       id="signup-email"
                       type="email"
                       placeholder={t('auth.email')}
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
                     {errors.signup_email && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.signup_email}</p>
+                      <p className="text-xs text-destructive">{errors.signup_email}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password" className="text-sm font-medium">{t('auth.password')}</Label>
-                    <PasswordInput
+                    <Label htmlFor="signup-password">{t('auth.password')}</Label>
+                    <Input
                       id="signup-password"
+                      type="password"
                       placeholder="••••••••"
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
-                    <PasswordStrengthIndicator password={signupPassword} />
                     {errors.signup_password && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.signup_password}</p>
+                      <p className="text-xs text-destructive">{errors.signup_password}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-confirm" className="text-sm font-medium">{t('auth.confirmPassword')}</Label>
-                    <PasswordInput
+                    <Label htmlFor="signup-confirm">{t('auth.confirmPassword')}</Label>
+                    <Input
                       id="signup-confirm"
+                      type="password"
                       placeholder="••••••••"
                       value={signupConfirmPassword}
                       onChange={(e) => setSignupConfirmPassword(e.target.value)}
+                      className="bg-background"
                       disabled={isLoading}
                     />
                     {errors.signup_confirmPassword && (
-                      <p className="text-xs text-destructive animate-fade-in">{errors.signup_confirmPassword}</p>
+                      <p className="text-xs text-destructive">{errors.signup_confirmPassword}</p>
                     )}
                   </div>
 
-                  <Button type="submit" variant="gradient" className="w-full h-11" disabled={isLoading}>
+                  <Button type="submit" className="w-full gradient-primary" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -446,7 +340,7 @@ export default function AuthPage() {
               {t('auth.resetPassword')}
             </DialogTitle>
             <DialogDescription>
-              {t('auth.resetNeedsApproval', 'Digite seu e-mail. A solicitação será enviada para aprovação do gestor.')}
+              {t('auth.forgotPassword')}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleForgotPassword} className="space-y-4">
@@ -461,9 +355,6 @@ export default function AuthPage() {
                 disabled={isSendingReset}
                 autoFocus
               />
-              <p className="text-xs text-muted-foreground">
-                {t('auth.resetApprovalNote', 'Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.')}
-              </p>
             </div>
             <div className="flex gap-2 justify-end">
               <Button
@@ -481,7 +372,7 @@ export default function AuthPage() {
                     {t('common.loading')}
                   </>
                 ) : (
-                  t('auth.sendRequest', 'Enviar Solicitação')
+                  t('common.confirm')
                 )}
               </Button>
             </div>
