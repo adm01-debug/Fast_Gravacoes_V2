@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { intervaloAuto } from '@/lib/queryConfig';
 
 /**
  * Snapshots de `public.system_metrics`, gravados pelo `metrics-collector`
@@ -65,7 +66,7 @@ export function useSystemMetrics(limit = 20, refreshKey = 0) {
     // `refetch()` explicito.
     queryKey: ["system-metrics", limit],
     staleTime: 0,
-    refetchInterval: 60_000,
+    refetchInterval: () => intervaloAuto(60_000),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("system_metrics")
