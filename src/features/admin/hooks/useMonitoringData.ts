@@ -67,10 +67,29 @@ export function useMonitoringData(windowKey: MonitoringWindow) {
           .limit(1000),
       ]);
 
-      const rls = rlsRes.data ?? [];
+      // O erro das consultas era ignorado e o painel caía em zeros, que se leem como
+      // "sistema saudável" justamente quando nada foi medido. Falha em qualquer uma
+      // das cinco leituras precisa rejeitar para a página mostrar o estado de erro.
+      const falha = [rlsRes, errorsRes, slowRes, loginRes, avgRes].find((res) => res.error)?.error;
+      if (falha) throw new Error(falha.message);
+
+      const rls = (rlsRes.data ?? []).map((r) => ({
+        ...r,
+        user_email: (r.user_email as string | null) ?? null,
+      }));
       const errors = errorsRes.data ?? [];
-      const slow = slowRes.data ?? [];
-      const logins = loginRes.data ?? [];
+      const slow = (slowRes.data ?? []).map((r) => ({
+        ...r,
+        table_name: r.table_name as string | null,
+        severity: r.severity as string | null,
+      }));
+      const logins = (loginRes.data ?? []).map((r) => ({
+        id: r.id,
+        created_at: r.created_at,
+        user_email: r.user_email,
+        failure_reason: r.failure_reason,
+        ip_address: r.ip_address == null ? null : String(r.ip_address),
+      }));
       const durations = (avgRes.data ?? []).map((r) => r.duration_ms ?? 0);
       const avgMs = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
 
