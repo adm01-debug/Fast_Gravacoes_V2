@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ritmoDaOs } from "./kioskIndicators";
 import {
   Play,
   Pause,
@@ -19,7 +22,6 @@ import {
   History,
   Activity,
   Zap,
-  DollarSign,
   Target,
   Eye,
   EyeOff
@@ -38,6 +40,9 @@ interface KioskJob {
   machine?: string;
   orderNumber?: string;
   actualStartTime?: string;
+  /** Fim previsto da OS (jobs.end_time). Usado pelo badge de ritmo. */
+  endTime?: string;
+  machineId?: string;
 }
 
 interface KioskModeProps {
@@ -49,6 +54,10 @@ interface KioskModeProps {
   onCompleteProduction: (jobId: string) => void;
   onRefresh: () => void;
   isOnline?: boolean;
+  /** A.8.41: OEE (30 dias) por id de maquina, vindo de useOEE. */
+  oeePorMaquina?: Map<string, number>;
+  /** A.8.41: consumo de energia do mes por id de maquina, em kWh. */
+  energiaPorMaquina?: Map<string, number>;
 }
 
 export function KioskMode({
@@ -60,6 +69,8 @@ export function KioskMode({
   onCompleteProduction,
   onRefresh,
   isOnline = true,
+  oeePorMaquina,
+  energiaPorMaquina,
 }: KioskModeProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [isFocusMode, setIsFocusMode] = React.useState(false);
@@ -158,13 +169,20 @@ export function KioskMode({
               size="icon"
               onClick={() => setIsFocusMode(!isFocusMode)}
               title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
+              aria-label={isFocusMode ? "Desativar modo foco" : "Ativar modo foco"}
+              aria-pressed={isFocusMode}
             >
               {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="icon" onClick={onRefresh}>
+            <Button variant="outline" size="icon" onClick={onRefresh} aria-label="Atualizar dados do painel">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" onClick={toggleFullscreen}>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Sair da tela cheia" : "Entrar em tela cheia"}
+            >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </Button>
           </div>
@@ -329,20 +347,38 @@ export function KioskMode({
                       <span>{status.label}</span>
                     </div>
 
-                    {/* Extra Info Pills */}
+                    {/* A.8.41: indicadores reais da maquina. So aparecem quando
+                        existe dado — um selo com "—" nao informa nada ao operador. */}
                     <div className="flex flex-wrap gap-1.5 mb-4">
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Activity className="h-2.5 w-2.5" /> OEE
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <History className="h-2.5 w-2.5" /> Hist.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Zap className="h-2.5 w-2.5" /> Ener.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <DollarSign className="h-2.5 w-2.5" /> ABC
-                       </Badge>
+                      {(() => {
+                        const oee = job.machineId ? oeePorMaquina?.get(job.machineId) : undefined;
+                        const energia = job.machineId ? energiaPorMaquina?.get(job.machineId) : undefined;
+                        const ritmo = ritmoDaOs(job);
+                        return (
+                          <>
+                            {oee !== undefined && (
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
+                                <Activity className="h-2.5 w-2.5" /> OEE {Math.round(oee)}%
+                              </Badge>
+                            )}
+                            {ritmo && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[11px] flex items-center gap-1", ritmo.classe)}>
+                                    <History className="h-2.5 w-2.5" /> {ritmo.texto}
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>{ritmo.detalhe}</TooltipContent>
+                              </Tooltip>
+                            )}
+                            {energia !== undefined && (
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
+                                <Zap className="h-2.5 w-2.5" /> {energia.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh
+                              </Badge>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     {/* Actions */}
@@ -406,5 +442,19 @@ export function KioskMode({
   );
 }
 
-// Etapa 084: KioskModeButton era um <Button> sem acao, exportado e nunca
-// importado por ninguem. A entrada real do modo kiosk e a rota /kiosk.
+// Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
+// Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
+// único de entrada — OperatorView usa este componente em vez de repetir o
+// botao com o próprio navigate().
+export function KioskModeButton({ className }: { className?: string }) {
+
+  return (
+    <Button variant="outline" size="sm" asChild className={cn('gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30', className)}>
+      <Link to="/kiosk" aria-label="Abrir modo quiosque">
+        <Maximize className="h-4 w-4" />
+        <span className="hidden sm:inline">Modo Kiosk</span>
+      </Link>
+
+    </Button>
+  );
+}

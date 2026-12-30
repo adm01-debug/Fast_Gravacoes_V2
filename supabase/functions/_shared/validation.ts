@@ -22,6 +22,7 @@ export const stripeDataSchema = z.object({
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
   machine_id: z.string().uuid().optional(),
+  machine_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 export type MLPredictionPayload = z.infer<typeof mlPredictionPayloadSchema>;
@@ -37,7 +38,14 @@ export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSch
 
 export const lockoutRequestSchema = z.object({
   email: z.string().email("E-mail inválido"),
-  action: z.enum(["check", "record_failure", "record_success"]),
+  // `record_failure` saiu na etapa 058: era o navegador contando a falha de
+  // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
+  // Quem conta agora e o gancho de autenticacao do Supabase
+  // (`record_server_failure`), que so roda no servidor.
+  action: z.enum(["check", "record_success", "record_server_failure"]),
+  // A senha so e exigida em `record_server_failure`, onde a funcao confere no
+  // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
+  password: z.string().max(1024).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
@@ -113,3 +121,23 @@ export const updateOperatorSchema = z.object({
 });
 
 export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
+
+/**
+ * A.10.56 — corpo aceito por `send-push-notification`. A funcao desestruturava
+ * o JSON confiando no tipo TypeScript, que nao existe em runtime: titulo sem
+ * teto entrava em `push_notifications.title` e `data` podia levar qualquer
+ * tamanho para dentro do payload cifrado de cada inscricao. Os limites seguem
+ * o que a notificacao nativa exibe; campos desconhecidos sao descartados.
+ */
+export const pushNotificationPayloadSchema = z.object({
+  user_id: z.string().uuid('user_id inválido').optional(),
+  title: z.string().trim().min(1, 'Título é obrigatório').max(120, 'Título muito longo'),
+  body: z.string().trim().min(1, 'Mensagem é obrigatória').max(500, 'Mensagem muito longa'),
+  icon: z.string().trim().max(500, 'Ícone muito longo').optional(),
+  data: z.record(z.string(), z.unknown())
+    .refine((d) => JSON.stringify(d).length <= 2048, 'data muito grande (máx. 2 KB)')
+    .optional(),
+  broadcast: z.boolean().optional(),
+});
+
+export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSchema>;
