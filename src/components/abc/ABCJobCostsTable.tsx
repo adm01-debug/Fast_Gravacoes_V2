@@ -24,7 +24,7 @@ export function ABCJobCostsTable({
     <Card className="card-glass">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-title">
+          <CardTitle className="flex items-center gap-2 text-lg font-display">
             <Calculator className="h-5 w-5 text-primary" />
             Custos por Job
           </CardTitle>
@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table caption="Custos por pedido (curva ABC)">
+            <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
