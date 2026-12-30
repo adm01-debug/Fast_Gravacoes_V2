@@ -183,8 +183,10 @@ describe('SPCDashboard — histórico de capacidade', () => {
     renderPage();
     fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
 
-    expect(screen.getByText('1.42')).toBeInTheDocument();
-    expect(screen.getByText('1.21')).toBeInTheDocument();
+    // A.18b.73: Cp/Cpk passam por formatarNumero — ponto decimal (1.42) não é
+    // pt-BR; a tela mostra 1,42.
+    expect(screen.getByText('1,42')).toBeInTheDocument();
+    expect(screen.getByText('1,21')).toBeInTheDocument();
   });
 
   it('mostra erro de carregamento do histórico sem quebrar a tela', () => {
