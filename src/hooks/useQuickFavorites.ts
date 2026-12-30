@@ -3,12 +3,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
-import { showErrorToast, createAppError } from '@/lib/errorHandling';
-
-const FAVORITES_ERROR_CONTEXT = {
-  fetch: { entity: 'user_favorites', operation: 'fetch' },
-  save: { entity: 'user_favorites', operation: 'save' },
-};
 
 export interface QuickFavorite {
   id: string;
@@ -54,30 +48,23 @@ export function useQuickFavorites() {
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
       
-      try {
-        const { data, error } = await supabase
-          .from('user_favorites')
-          .select('favorites')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        
-        if (error) {
-          const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-          if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
-          return DEFAULT_FAVORITES;
-        }
-        
-        // Return default favorites if no data or null
-        if (!data?.favorites) {
-          return DEFAULT_FAVORITES;
-        }
-        
-        return data.favorites as unknown as QuickFavorite[];
-      } catch (error) {
-        const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-        if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
+      const { data, error } = await supabase
+        .from('user_favorites')
+        .select('favorites')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      
+      if (error) {
+        console.error('Error fetching favorites:', error);
         return DEFAULT_FAVORITES;
       }
+      
+      // Return default favorites if no data or null
+      if (!data?.favorites) {
+        return DEFAULT_FAVORITES;
+      }
+      
+      return data.favorites as unknown as QuickFavorite[];
     },
     enabled: !!user?.id,
     staleTime: 1000 * 60 * 5, // 5 minutes
@@ -100,7 +87,7 @@ export function useQuickFavorites() {
         try {
           const parsed = JSON.parse(localStorageFavorites) as QuickFavorite[];
           if (Array.isArray(parsed) && parsed.length > 0) {
-            if (import.meta.env.DEV) console.log('Migrating favorites from localStorage to database:', parsed);
+            console.log('Migrating favorites from localStorage to database:', parsed);
             
             // Save to database
             supabase
@@ -111,14 +98,14 @@ export function useQuickFavorites() {
               }], { onConflict: 'user_id' })
               .then(({ error }) => {
                 if (error) {
-                  if (import.meta.env.DEV) console.error('Error migrating favorites:', error);
+                  console.error('Error migrating favorites:', error);
                   toast({
                     title: 'Erro na migração',
                     description: 'Não foi possível migrar seus favoritos para a nuvem.',
                     variant: 'destructive',
                   });
                 } else {
-                  if (import.meta.env.DEV) console.log('Successfully migrated favorites to database');
+                  console.log('Successfully migrated favorites to database');
                   // Update query cache
                   queryClient.setQueryData(['user-favorites', user.id], parsed);
                   // Clean up localStorage
@@ -131,7 +118,7 @@ export function useQuickFavorites() {
               });
           }
         } catch (e) {
-          if (import.meta.env.DEV) console.error('Error parsing localStorage favorites:', e);
+          console.error('Error parsing localStorage favorites:', e);
         }
       }
     }
@@ -154,7 +141,7 @@ export function useQuickFavorites() {
           filter: `user_id=eq.${user.id}`,
         },
         (payload) => {
-          if (import.meta.env.DEV) console.log('Favorites updated from another device/tab:', payload);
+          console.log('Favorites updated from another device/tab:', payload);
           if (payload.new && 'favorites' in payload.new) {
             queryClient.setQueryData(
               ['user-favorites', user.id],

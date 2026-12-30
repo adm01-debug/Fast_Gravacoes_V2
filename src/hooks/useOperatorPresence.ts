@@ -1,12 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { createAppError } from '@/lib/errorHandling';
-
-const PRESENCE_ERROR_CONTEXT = {
-  track: { entity: 'operator_presence', operation: 'track' },
-  sync: { entity: 'operator_presence', operation: 'sync' },
-};
 
 interface PresenceState {
   [key: string]: {
@@ -44,7 +38,7 @@ export function useOperatorPresence() {
       .on('presence', { event: 'join' }, ({ newPresences }) => {
         setOnlineUsers((prev) => {
           const updated = new Set(prev);
-          (newPresences as Array<{ user_id?: string }>).forEach((presence) => {
+          newPresences.forEach((presence: any) => {
             if (presence.user_id) {
               updated.add(presence.user_id);
             }
@@ -56,13 +50,13 @@ export function useOperatorPresence() {
         const now = new Date();
         setOnlineUsers((prev) => {
           const updated = new Set(prev);
-          (leftPresences as Array<{ user_id?: string }>).forEach((presence) => {
+          leftPresences.forEach((presence: any) => {
             if (presence.user_id) {
               updated.delete(presence.user_id);
               // Track last seen time when user leaves
               setLastSeen((prevLastSeen) => {
                 const newMap = new Map(prevLastSeen);
-                newMap.set(presence.user_id!, now);
+                newMap.set(presence.user_id, now);
                 return newMap;
               });
             }
@@ -72,16 +66,11 @@ export function useOperatorPresence() {
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          try {
-            await channel.track({
-              user_id: user.id,
-              online_at: new Date().toISOString(),
-            });
-            setIsTracking(true);
-          } catch (error) {
-            const appError = createAppError(error, PRESENCE_ERROR_CONTEXT.track);
-            if (import.meta.env.DEV) console.error('[useOperatorPresence:track]', appError);
-          }
+          await channel.track({
+            user_id: user.id,
+            online_at: new Date().toISOString(),
+          });
+          setIsTracking(true);
         }
       });
 
