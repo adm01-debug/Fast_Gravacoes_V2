@@ -107,7 +107,6 @@ export function MachineFiltersBar({ filters, onApply }: MachineFiltersBarProps) 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6"
                     aria-label={`Marcar ${filtro.name} como padrão`}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -121,7 +120,7 @@ export function MachineFiltersBar({ filters, onApply }: MachineFiltersBarProps) 
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-destructive"
+                  className="text-destructive"
                   aria-label={`Excluir filtro ${filtro.name}`}
                   onClick={(e) => {
                     e.stopPropagation();

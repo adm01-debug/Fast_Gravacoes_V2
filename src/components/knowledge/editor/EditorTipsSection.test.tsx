@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EditorTipsSection } from './EditorTipsSection';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 const DICAS = [
   { id: 't1', technical_sheet_id: 's1', tip_type: 'tip' as const, content: 'Usar lamina nova' },
@@ -19,6 +20,7 @@ describe('EditorTipsSection — edicao de dica (A.12.1)', () => {
         onDelete={vi.fn()}
         isAdding={false}
       />,
+        { wrapper: ConfirmationProvider },
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Editar dica: Usar lamina nova/i }));
@@ -41,6 +43,7 @@ describe('EditorTipsSection — edicao de dica (A.12.1)', () => {
         onDelete={vi.fn()}
         isAdding={false}
       />,
+        { wrapper: ConfirmationProvider },
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Editar dica: Usar lamina nova/i }));

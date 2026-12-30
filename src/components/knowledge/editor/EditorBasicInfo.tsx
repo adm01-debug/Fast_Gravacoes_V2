@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { SheetCatalogManagerDialog } from '../SheetCatalogManagerDialog';
+import { ReferenceImageField } from './ReferenceImageField';
 import type { SheetCatalogKind } from '@/hooks/technical-sheets/useSheetCatalogMutations';
 
 export interface EditorFormData {
@@ -374,12 +375,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     const newList = formData.quality_checklist.filter((_, i) => i !== index);
                     setFormData({ ...formData, quality_checklist: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -419,7 +420,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
               <div key={item.id} className="flex items-start gap-3 p-3 bg-secondary/10 rounded-lg border border-border/50">
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase">Nome</Label>
+                    <Label htmlFor={`${campoUid}-1`} className="text-xs uppercase">Nome</Label>
                     <Input id={`${campoUid}-1`}
                       value={item.name}
                       onChange={(e) => {
@@ -432,7 +433,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase">Quantidade Sugerida</Label>
+                    <Label htmlFor={`${campoUid}-2`} className="text-xs uppercase">Quantidade Sugerida</Label>
                     <Input id={`${campoUid}-2`}
                       value={item.quantity}
                       onChange={(e) => {
@@ -445,7 +446,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-3`} className="text-[10px] uppercase">Alternativa Compatível</Label>
+                    <Label htmlFor={`${campoUid}-3`} className="text-xs uppercase">Alternativa Compatível</Label>
                     <Input id={`${campoUid}-3`}
                       value={item.alternative}
                       onChange={(e) => {
@@ -462,12 +463,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
                   onClick={() => {
                     const newList = formData.consumables.filter((_, i) => i !== index);
                     setFormData({ ...formData, consumables: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -483,24 +484,20 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             Padrões Visuais de Qualidade
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-24`}>URL da Imagem - Padrão de Ouro</Label>
-              <Input id={`${campoUid}-24`}
-                value={formData.gold_standard_image_url}
-                onChange={(e) => setFormData({ ...formData, gold_standard_image_url: e.target.value })}
-                placeholder="https://exemplo.com/imagem-ouro.jpg"
-              />
-              <p className="text-[10px] text-muted-foreground">URL da imagem que representa o resultado perfeito.</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-25`}>URL da Imagem - Padrão de Falha</Label>
-              <Input id={`${campoUid}-25`}
-                value={formData.failure_standard_image_url}
-                onChange={(e) => setFormData({ ...formData, failure_standard_image_url: e.target.value })}
-                placeholder="https://exemplo.com/imagem-falha.jpg"
-              />
-              <p className="text-[10px] text-muted-foreground">URL da imagem que representa erros a serem evitados.</p>
-            </div>
+            <ReferenceImageField
+              id={`${campoUid}-24`}
+              label="Imagem - Padrão de Ouro"
+              description="Imagem que representa o resultado perfeito."
+              value={formData.gold_standard_image_url}
+              onChange={(gold_standard_image_url) => setFormData({ ...formData, gold_standard_image_url })}
+            />
+            <ReferenceImageField
+              id={`${campoUid}-25`}
+              label="Imagem - Padrão de Falha"
+              description="Imagem que representa erros a serem evitados."
+              value={formData.failure_standard_image_url}
+              onChange={(failure_standard_image_url) => setFormData({ ...formData, failure_standard_image_url })}
+            />
           </div>
         </div>
 

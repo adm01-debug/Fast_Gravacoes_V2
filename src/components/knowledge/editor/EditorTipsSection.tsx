@@ -5,11 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { TechnicalSheetTip } from '@/hooks/useTechnicalSheets';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 type TipoDica = 'tip' | 'warning' | 'important';
 
@@ -27,6 +24,16 @@ interface EditorTipsSectionProps {
 export function EditorTipsSection({ tips, sheetId, onAdd, onUpdate, onDelete, isAdding, isUpdating = false }: EditorTipsSectionProps) {
   const [newTip, setNewTip] = useState({ tip_type: 'tip' as TipoDica, content: '' });
   const [editing, setEditing] = useState<{ id: string; tip_type: TipoDica; content: string } | null>(null);
+  const { confirm } = useConfirmation();
+
+  const pedirRemocao = async (tip: TechnicalSheetTip) => {
+    const confirmado = await confirm({
+      title: 'Remover dica?',
+      description: 'Esta dica será removida permanentemente.',
+      confirmLabel: 'Remover',
+    });
+    if (confirmado) onDelete(tip.id);
+  };
 
   const handleAdd = async () => {
     if (!newTip.content) return;
@@ -54,32 +61,12 @@ export function EditorTipsSection({ tips, sheetId, onAdd, onUpdate, onDelete, is
               {tip.tip_type === 'tip' ? '💡 Dica' : tip.tip_type === 'warning' ? '⚠️ Aviso' : '❗ Importante'}
             </Badge>
             <span className="flex-1 text-sm">{tip.content}</span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              aria-label={`Editar dica: ${tip.content}`}
-              onClick={() => setEditing({ id: tip.id, tip_type: tip.tip_type, content: tip.content })}
-            >
+            <Button variant="ghost" size="icon" aria-label={`Editar dica: ${tip.content}`} onClick={() => setEditing({ id: tip.id, tip_type: tip.tip_type, content: tip.content })}>
               <Pencil className="h-3 w-3" />
             </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Remover dica">
-                  <Trash2 className="h-3 w-3 text-destructive" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Remover dica?</AlertDialogTitle>
-                  <AlertDialogDescription>Esta dica será removida permanentemente.</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => onDelete(tip.id)}>Remover</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button variant="ghost" size="icon" aria-label="Remover dica" onClick={() => void pedirRemocao(tip)}>
+              <Trash2 className="h-3 w-3 text-destructive" />
+            </Button>
           </div>
         ))}
       </div>

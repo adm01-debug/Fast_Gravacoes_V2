@@ -41,7 +41,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
 
   return (
     <div className="flex flex-wrap gap-1 items-center">
-      <span className="text-[10px] uppercase font-bold text-muted-foreground mr-2 tracking-widest">Carga:</span>
+      <span className="text-xs uppercase font-bold text-muted-foreground mr-2 tracking-widest">Carga:</span>
       {machines.map((machine) => {
         const value = utilization[machine.id] || 0;
         const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
@@ -67,7 +67,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
                   <span className="font-mono font-bold">{Math.round(value * 100)}%</span>
                 </div>
                 <p className={cn(
-                  "text-[10px] font-bold uppercase",
+                  "text-xs font-bold uppercase",
                   value > 0.8 ? "text-destructive" : value > 0.5 ? "text-warning" : "text-success"
                 )}>
                   Carga {getHeatLabel(value)}

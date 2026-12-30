@@ -39,7 +39,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
             </div>
             Genealogia do Lote
           </DialogTitle>
-          <DialogDescription id="lot-genealogy-description" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+          <DialogDescription id="lot-genealogy-description" className="font-bold uppercase text-xs tracking-widest text-muted-foreground">
             Mapeamento 360° de componentes e produtos derivados (Audit Ready)
           </DialogDescription>
         </DialogHeader>
@@ -80,7 +80,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                           <p className="text-xs font-bold truncate opacity-80">{item.component_lot?.product_name || item.component_name}</p>
                         </div>
                         <div className="text-right shrink-0 ml-3">
-                           <div className="text-[10px] font-black text-blue-600">{item.quantity_used} {item.unit}</div>
+                           <div className="text-xs font-black text-blue-600">{item.quantity_used} {item.unit}</div>
                            <Badge variant="outline" className="text-[11px] h-3.5 mt-1 border-blue-500/10">VERIFICADO</Badge>
                         </div>
                       </CardContent>
@@ -89,7 +89,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                 )) : (
                   <div className="col-span-full border-2 border-dashed border-blue-500/10 rounded-2xl py-8 flex flex-col items-center justify-center opacity-40 bg-blue-500/[0.02]">
                     <Layers className="h-8 w-8 mb-2 text-blue-500" />
-                    <p className="text-[10px] uppercase font-black tracking-widest text-blue-500">Sem componentes vinculados</p>
+                    <p className="text-xs uppercase font-black tracking-widest text-blue-500">Sem componentes vinculados</p>
                   </div>
                 )}
               </div>
@@ -112,10 +112,10 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                     <div className="w-20 h-20 rounded-3xl bg-primary/20 flex items-center justify-center mb-6 shadow-inner">
                       <Package className="h-10 w-10 text-primary animate-float" />
                     </div>
-                    <Badge className="mb-3 uppercase tracking-[0.2em] text-[10px] font-black px-4 py-1 bg-primary text-primary-foreground">
+                    <Badge className="mb-3 uppercase tracking-[0.2em] text-xs font-black px-4 py-1 bg-primary text-primary-foreground">
                        Status: {lot.status}
                     </Badge>
-                    <h4 className="font-mono font-black text-2xl tracking-tighter text-foreground leading-none">{lot.lot_number}</h4>
+                    <h3 className="font-mono font-black text-2xl tracking-tighter text-foreground leading-none">{lot.lot_number}</h3>
                     <p className="text-sm font-black text-muted-foreground mt-2 uppercase tracking-tight">{lot.product_name}</p>
 
                     <div className="grid grid-cols-2 gap-8 mt-8 w-full border-t border-primary/10 pt-6">
@@ -164,7 +164,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                           <p className="text-xs font-bold truncate opacity-80">{item.lot?.product_name || 'Produto Final'}</p>
                         </div>
                         <div className="shrink-0 ml-3 text-right">
-                           <div className="text-[10px] font-black text-success">{item.quantity_used} {item.unit}</div>
+                           <div className="text-xs font-black text-success">{item.quantity_used} {item.unit}</div>
                            <Badge variant="outline" className="text-[11px] h-3.5 mt-1 border-success/10 uppercase">Derivado</Badge>
                         </div>
                       </CardContent>
@@ -173,7 +173,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                 )) : (
                   <div className="col-span-full border-2 border-dashed border-success/10 rounded-2xl py-8 flex flex-col items-center justify-center opacity-40 bg-success/[0.02]">
                     <Package className="h-8 w-8 mb-2 text-success" />
-                    <p className="text-[10px] uppercase font-black tracking-widest text-success">Lote Final (Sem derivações)</p>
+                    <p className="text-xs uppercase font-black tracking-widest text-success">Lote Final (Sem derivações)</p>
                   </div>
                 )}
               </div>
@@ -186,7 +186,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                       <Layers className="h-4 w-4 text-success" />
                    </div>
                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-tighter">Chain Consistency</p>
+                      <p className="text-xs font-black uppercase tracking-tighter">Chain Consistency</p>
                       <p className="text-[11px] text-muted-foreground">Integridade verificada via Master API Industrial</p>
                    </div>
                 </div>

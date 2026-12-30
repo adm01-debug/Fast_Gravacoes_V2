@@ -132,7 +132,7 @@ const WebhookLogsPanelComponent = () => {
         ) : (
           <>
             <ScrollArea className="max-h-80">
-              <Table>
+              <Table caption="Registros de webhooks recebidos">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Recebido em</TableHead>
@@ -149,7 +149,7 @@ const WebhookLogsPanelComponent = () => {
                         {formatarRecebimento(log.created_at)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="text-[10px] uppercase">{log.source}</Badge>
+                        <Badge variant="secondary" className="text-xs uppercase">{log.source}</Badge>
                       </TableCell>
                       <TableCell className="text-xs font-bold">{log.event}</TableCell>
                       <TableCell className="text-xs">

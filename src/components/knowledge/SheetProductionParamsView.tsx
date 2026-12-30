@@ -47,7 +47,7 @@ export function SheetProductionParamsView({ sheet }: SheetProductionParamsViewPr
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {linhas.map((linha) => (
           <div key={linha.label} className="p-2 rounded bg-background border border-border/30">
-            <dt className="text-[10px] font-bold uppercase text-muted-foreground">{linha.label}</dt>
+            <dt className="text-xs font-bold uppercase text-muted-foreground">{linha.label}</dt>
             <dd className="text-xs font-mono break-words">{linha.value}</dd>
           </div>
         ))}
