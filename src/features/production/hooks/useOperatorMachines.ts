@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast, traduzirErroParaUsuario } from '@/lib/errorHandling';
+import { showErrorToast, createAppError } from '@/lib/errorHandling';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useAuth, useRBAC } from '@/features/auth';
 
@@ -45,7 +45,8 @@ export function useOperatorMachines(operatorId?: string) {
         if (error) throw error;
         return data as OperatorMachine[];
       } catch (error) {
-        throw traduzirErroParaUsuario(error, OPERATOR_MACHINES_CONTEXT.fetch);
+        const appError = createAppError(error, OPERATOR_MACHINES_CONTEXT.fetch);
+        throw error;
       }
     },
     enabled: isAuthenticated,
@@ -74,7 +75,8 @@ export function useOperatorMachines(operatorId?: string) {
 
         if (error) throw error;
       } catch (error) {
-        throw traduzirErroParaUsuario(error, OPERATOR_MACHINES_CONTEXT.assign);
+        const appError = createAppError(error, OPERATOR_MACHINES_CONTEXT.assign);
+        throw error;
       }
     },
     onSuccess: () => {
@@ -103,7 +105,8 @@ export function useOperatorMachines(operatorId?: string) {
           throw new Error('Nenhuma máquina foi removida. Verifique sua permissão (coordenador).');
         }
       } catch (error) {
-        throw traduzirErroParaUsuario(error, OPERATOR_MACHINES_CONTEXT.unassign);
+        const appError = createAppError(error, OPERATOR_MACHINES_CONTEXT.unassign);
+        throw error;
       }
     },
     onSuccess: () => {
