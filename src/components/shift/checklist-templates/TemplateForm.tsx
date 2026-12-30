@@ -1,6 +1,6 @@
 import { useState, useId } from 'react';
 import { Plus, X, GripVertical, Save } from 'lucide-react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -83,7 +83,7 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
             <div key={index} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md group">
               <GripVertical className="h-4 w-4 text-muted-foreground" />
               <span className="flex-1 text-sm">{item.description || '(vazio)'}</span>
-              <Button type="button" variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveItem(index)} aria-label="Excluir">
+              <Button type="button" variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleRemoveItem(index)}>
                 <X className="h-3 w-3" />
               </Button>
             </div>
@@ -91,7 +91,7 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
         </div>
         <div className="flex gap-2">
           <Input placeholder="Novo item do checklist..." value={newItemText} onChange={(e) => setNewItemText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddItem(); } }} />
-          <Button type="button" variant="outline" onClick={handleAddItem} aria-label="Adicionar item"><Plus className="h-4 w-4" /></Button>
+          <Button type="button" variant="outline" onClick={handleAddItem}><Plus className="h-4 w-4" /></Button>
         </div>
       </div>
       <div className="flex items-center justify-between">
@@ -102,9 +102,9 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
       </div>
       <div className="flex justify-end gap-2 pt-4">
         <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-        <LoadingButton onClick={onSubmit} isLoading={isPending}>
+        <Button onClick={onSubmit} disabled={isPending}>
           <Save className="h-4 w-4 mr-2" />{isEditing ? 'Atualizar' : 'Criar'} Template
-        </LoadingButton>
+        </Button>
       </div>
     </div>
   );
