@@ -43,7 +43,10 @@ Leitura correta dos números:
   verdes (RELATORIO_CI.md §7 — prova com links de runs).
 - Conta E2E completa (papéis + fator TOTP verified) e suíte E2E verde.
 - Auth dual-header nos crons versionados; has_role corrigido;
-  geo_blocking reconstruída; complete_maintenance_record
+  tabelas geo_blocking_* reconstruídas com policies CRUD (atenção:
+  só o schema/admin — nenhuma function ou fluxo de login consulta
+  geo_blocking, então o bloqueio ainda não é aplicado em runtime;
+  ver seção C); complete_maintenance_record
   transacional+idempotente; audit chain com advisory lock.
 - Pacote de navegação UX (PR #103 + correções #104/#110): Voltar
   seguro, dirty-guard, modais no histórico, breadcrumbs, restauração de
@@ -57,8 +60,10 @@ Leitura correta dos números:
 
 ### A. Depende do Joaquim (fora do repo)
 
-- Rotação de credenciais expostas no passado: service-role key, DB
-  password, tokens Bitrix/Resend/Twilio (post-mortem 10/09).
+- Rotação de credenciais: service-role key e DB password (expostas
+  conforme post-mortem 10/09 — que lista só essas duas); rotação
+  precaucional dos tokens Bitrix/Resend/Twilio (sem evidência de
+  exposição no post-mortem).
 - `verify_jwt=false` em bitrix24-sync (PENDENCIAS.md item 2).
 - PITR/restore testado, monitor externo/SLOs, reviewers de Environments,
   alertas Sentry, branch protection com checks required.
@@ -100,8 +105,12 @@ Leitura correta dos números:
 - BI de perdas: `produced_quantity || quantity` em FuturisticBI.tsx:108,
   LossesTable.tsx:87, KPIDashboard.tsx:111, MachineComparisonPage.tsx:68,
   ShiftSummaryCard.tsx:22-29 e shiftReportPdf.ts:50-55 — job sem produção
-  registrada conta como 100% produzido, subestimando a taxa de perda
-  (achado ALTO de jul/2026 ainda ativo).
+  registrada conta como 100% produzido: nos três primeiros subestima a
+  taxa de perda; no ShiftSummaryCard e no PDF só infla o total de
+  peças exibido; e o mesmo fallback sai para o Bitrix em
+  bitrix24-sync/index.ts:667-670 (UF_CRM_PRODUCED_QTY recebe a
+  quantidade planejada quando a produzida é null/0), corrompendo o
+  deal externo (achado ALTO de jul/2026 ainda ativo).
 - TPM: `correction_requested` é terminal — nenhuma ação reabre ou
   ressubmete o registro e o TPMExecutionHistory não tem branch para
   esse status; o técnico não consegue corrigir.
@@ -118,11 +127,11 @@ Leitura correta dos números:
   KanbanBoard escreve `jobs.status` direto (bypass do jobsService);
   botões inertes: "Novo Item" (InventoryPage), "Aplicar Sequenciamento"/
   "Mover OS" (KanbanAIAdvisor), MachineQRDialog "Enviar" (toast fake).
-- WhatsApp do TPM é stub ativo: TPMNotificationSettings.tsx permite
-  habilitar e testar o canal, mas useTPMNotifications.ts só grava o log
-  com `status: 'success'` e tosta sucesso sem enviar nada (diferente
-  dos placeholders Twilio da seção E — este é um fluxo visível que
-  finge funcionar).
+- Canais TPM de teste falsos (WhatsApp e E-mail): TPMNotificationSettings
+  permite habilitar e testar os dois, mas useTPMNotifications.ts:203-225
+  só grava o log com `status: 'success'` e tosta sucesso — o único ramo
+  de envio real é `channel === 'push'` (diferente dos placeholders
+  Twilio da seção E — fluxo visível que finge funcionar).
 - PredictiveHealthCard.tsx:88 multiplica `confidence` (escala 0-100,
   conforme ml-predictions/index.ts:152-155,240-243) por 100 de novo —
   confiabilidade de 60% aparece como 6000% no TPMDashboard.
@@ -135,6 +144,82 @@ Leitura correta dos números:
   policies SELECT versionadas, mas useInventory.ts:110-115,128-134,
   159-170 faz INSERT/DELETE do browser — o fluxo de movimentação de
   estoque não consegue gravar (P1).
+- Bloqueio de IP inócuo: BlockedIPsPanel insere em `blocked_ips` e
+  confirma "IP bloqueado com sucesso", mas só a function órfã
+  rate-limit-check consulta a tabela — o login usa check-login-lockout,
+  que não lê blocked_ips (P1, controle de segurança falso).
+- Troca de papel quebrada: UserManagement.tsx:103 faz upsert com
+  onConflict 'user_id', mas o schema só tem UNIQUE(user_id, role) —
+  retorna 42P10 após o profile já ter sido salvo (P2).
+- Reset de senha inacessível: AuthPage.tsx:135-139 insere em
+  password_reset_requests como anon, mas a policy versionada
+  (20260712231426:35-41) é TO authenticated exigindo email do JWT —
+  todo "Esqueci minha senha" é negado com 42501 (P1).
+- Portal público /track sem acesso: PublicTrackingPage consulta `jobs`
+  com o client anon, mas 20251214203346:40-47 restringe SELECT a
+  authenticated — links de tracking públicos voltam "não encontrado"
+  (P1).
+- Corrida em rejected_quantity: packagingService.recordDefect:183-193
+  faz read-modify-write no cliente — dois operadores simultâneos
+  perdem um defeito (lost update).
+- Ranking de operadores mistura períodos: useOperatorRankings.ts:26-30
+  filtra só por ranking_type e retorna todos os períodos históricos —
+  leaderboard duplica operadores e mostra vários 1º lugares.
+- Geo-blocking sem enforcement: geo_blocking_* só é lida/escrita pelo
+  painel admin — nenhuma function ou fluxo de login aplica o bloqueio
+  (P1, mesmo padrão de controle falso do blocked_ips).
+- Allowlist de IP inócua: IPAllowlist confirma CRUD de ip_allowlist,
+  mas só a function órfã validate-login-ip a consulta — o login não
+  verifica a lista (P1).
+- PermissionManager inócuo: grava role_permissions, mas a autorização
+  real sai do mapa hard-coded ROLE_PERMISSIONS (useRBAC.tsx:6,140) e
+  de allowedRoles nas rotas — a tela de permissões não muda nada (P1).
+- Corrida ao assumir tarefa: packagingService.assignToMe atualiza só a
+  linha ainda livre mas não lê o retorno — quem perde a corrida recebe
+  sucesso e não sabe que a tarefa já era de outro.
+- SSE do assistente perde fragmentos: TechnicalAssistantPage.tsx:100
+  faz chunk.split('\\n') por chunk de rede — um `data:` cortado no meio
+  é descartado (a versão correta com buffer existe em
+  TechnicalAssistant.tsx, mas não é a página roteada em /assistant).
+- Exportações inertes no calendário: WeeklyCalendar.tsx:348-349 passa
+  onExportPdf/onExportICal vazios ao CalendarToolbar — o menu exporta
+  sem fazer nada.
+- buffer_size da config ignorado: a UI exibe o alvo por técnica de
+  getConfig('buffer_size'), mas auto-promote-jobs calcula com constante
+  própria — o alvo configurado nunca é honrado (P2).
+- Exportação "PDF" falsa: ExecutionDetailsModal chama pdf-generator,
+  embrulha o retorno (que agora é text/plain honesto) em Blob
+  application/pdf, baixa .pdf e tosta "PDF gerado com sucesso" — o
+  arquivo baixado é texto com extensão errada.
+- Assinatura eletrônica falsa: ElectronicSignatureDialog aceita
+  qualquer senha não-vazia (sem validar contra Supabase Auth) e ainda
+  registra "assinada" na trilha — gate de segurança de status em
+  TraceabilityPage é bypassável (P1).
+- Resumo de turno errado: AutoShiftSummary só tem dois ramos (>=14h =
+  Tarde 14-22, senão Manhã 7-14) — o turno da noite (22-06) do modelo
+  de handover não existe e o período 22-24 aparece como Tarde.
+- "QR Lote" inerte: TraceabilityPage guarda a seleção em labelLots mas
+  nenhum JSX renderiza o LotLabelPrint importado — o clique não imprime
+  nada.
+- "Verificar Alertas" truncado: useTPMAlertMutations.ts:70-75 chama
+  ml-predictions batch_analyze sem machine_id; a function processa só
+  as primeiras 10 máquinas (MAX_BATCH_SIZE) e devolve warning — as
+  outras ~42 nunca são analisadas.
+- Convite de usuário inutilizável: UserManagement.tsx:142-162 chama
+  supabase.auth.admin.inviteUserByEmail com o client publishable — a
+  API admin do GoTrue exige service key, então todo convite falha.
+- Thresholds de alerta ignorados: Settings → Alertas persiste 8
+  thresholds configuráveis, mas quase nenhum é lido fora do formulário
+  (bottleneckRiskMinutes é o único com consumidor claro) — lowBuffer,
+  criticalBuffer, delayedJobMinutes e os dois OEE não afetam nada.
+- "Impressoras" fake: PackagingDashboard.tsx:215-225 finge descoberta
+  e tosta "ZEBRA-GK420t encontrada e conectada" após 1,5s sem nenhuma
+  conexão real.
+- "Gerar Manifesto de Carga" inerte: PackagingDashboard.tsx:274-281 só
+  tosta sucesso — não cria documento, download ou registro.
+- Sync logística parcial: useLogistics.ts:79-88 e :115-123 atualizam o
+  job vinculado sem checar o erro retornado — falha de escrita deixa
+  shipping_status divergente entre shipments e jobs em silêncio.
 
 ### D. Dívida estrutural (multi-sprint)
 
