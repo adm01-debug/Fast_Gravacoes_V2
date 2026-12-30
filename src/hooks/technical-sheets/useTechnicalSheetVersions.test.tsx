@@ -177,7 +177,7 @@ describe('useRestoreTechnicalSheetVersion', () => {
       machine_settings: { temperatura: 150 },
       updated_by: 'user-1',
     });
-    expect(vi.mocked(toast.success)).toHaveBeenCalledWith('Versão 1 restaurada.');
+    expect(vi.mocked(toast.success)).toHaveBeenCalledWith('Registro 1 restaurado.');
   });
 
   it('não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)', async () => {
