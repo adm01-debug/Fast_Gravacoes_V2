@@ -24,29 +24,29 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'shifts:read', 'shifts:manage',
     'bitrix:read', 'bitrix:sync',
     'audit:read',
+    'inventory:read', 'inventory:transfer', 'inventory:adjust', 'inventory:delete',
   ],
   manager: [
-    // Full access (Manager is now a Super-Admin like role as requested)
-    'jobs:read', 'jobs:create', 'jobs:update', 'jobs:delete',
-    'machines:read', 'machines:create', 'machines:update', 'machines:delete',
-    'operators:read', 'operators:create', 'operators:update', 'operators:delete',
-    'users:read', 'users:create', 'users:update', 'users:delete', 'users:change_role',
+    // Most access except user management and some sensitive operations
+    'jobs:read', 'jobs:create', 'jobs:update',
+    'machines:read', 'machines:update',
+    'operators:read',
+    'users:read',
     'reports:read', 'reports:export',
-    'settings:read', 'settings:update',
-    'maintenance:read', 'maintenance:create', 'maintenance:update', 'maintenance:delete',
+    'settings:read',
+    'maintenance:read', 'maintenance:create', 'maintenance:update',
     'quality:read', 'quality:create', 'quality:update',
     'traceability:read', 'traceability:create',
-    'technical_sheets:read', 'technical_sheets:create', 'technical_sheets:update', 'technical_sheets:delete',
-    'technical_sheets:approve',
-    'goals:read', 'goals:create', 'goals:update', 'goals:delete',
-    'gamification:read', 'gamification:manage',
+    'technical_sheets:read', 'technical_sheets:update', 'technical_sheets:approve',
+    'goals:read', 'goals:create', 'goals:update',
+    'gamification:read',
     'alerts:read', 'alerts:resolve',
-    'energy:read', 'energy:manage',
+    'energy:read',
     'spc:read', 'spc:manage',
     'shifts:read', 'shifts:manage',
-    'bitrix:read', 'bitrix:sync',
+    'bitrix:read',
     'audit:read',
-    'security:read', 'security:manage'
+    'inventory:read', 'inventory:transfer', 'inventory:adjust',
   ],
   operator: [
     // Limited access - only their own data and assigned machines
@@ -59,6 +59,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'alerts:read',
     'shifts:read',
     'maintenance:read', // Can view maintenance schedules
+    'inventory:read',
   ],
 };
 
@@ -80,6 +81,7 @@ const ROUTE_PERMISSIONS: Record<string, string[]> = {
   '/spc': ['spc:read'],
   '/shifts': ['shifts:read'],
   '/bitrix': ['bitrix:read'],
+  '/inventory': ['inventory:read'],
 };
 
 export interface RBACResult {

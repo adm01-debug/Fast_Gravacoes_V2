@@ -1,349 +1,392 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, 
-  Users, Wrench, ShieldAlert, Timer, ArrowUpRight, Zap, Download, FileText, FileSpreadsheet,
-  Settings2, ChevronRight, Search, LayoutGrid, Beaker
+  TrendingUp, Activity, Gauge, Target, 
+  CheckCircle, PieChart, LineChart, Printer, 
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock, TrendingDown
 } from 'lucide-react';
 import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from 'recharts';
-import { 
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { format, parseISO } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
+
+import { format } from 'date-fns';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
 import { useTPM } from '@/hooks/useTPM';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
-import { useDataExport } from '@/hooks/useDataExport';
 import { Button } from '@/components/ui/button';
-
-const CHART_COLORS = {
-  primary: '#0ea5e9',
-  success: '#10b981',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  purple: '#8b5cf6',
-  cyan: '#06b6d4',
-};
-
-const GRADIENTS = {
-  primary: 'from-primary/20 via-primary/5 to-transparent',
-  success: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
-  warning: 'from-amber-500/20 via-amber-500/5 to-transparent',
-  danger: 'from-rose-500/20 via-rose-500/5 to-transparent',
-};
+import { useNavigate } from 'react-router-dom';
+import { DrillDownDialog } from './drilldown/DrillDownDialog';
+import { LossesTable } from './losses/LossesTable';
+import { DelaysAnalysis } from './delays/DelaysAnalysis';
+import { FuturisticStatCard } from './FuturisticStatCard';
+import { useBIExport } from '@/hooks/useBIExport';
+import { BITooltip } from './BITooltip';
+import { BIEmptyState } from './BIEmptyState';
+import { BIAIInsights } from './BIAIInsights';
+import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
 interface FuturisticBIProps {
-  biMetrics: any;
-  kpis: any;
-  oeeData: any;
+  biMetrics: {
+    toDoJobs: number;
+    periodLossRate: number;
+    periodJobsList: any[];
+    dailyTrend: any[];
+    statusDistribution: any[];
+    machineUtilization: any[];
+    periodCompletedJobs: number;
+    periodCompletedPieces: number;
+    periodLostPieces: number;
+  };
+  kpis: {
+    inProgressJobs: number;
+    delayedJobs: number;
+  };
+  oeeData: {
+    overallAvailability: number;
+    overallOEE: number;
+    overallPerformance: number;
+    overallQuality: number;
+  };
 }
 
 export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const jobsWithLosses = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => (j.lost_pieces || 0) > 0)
+      .sort((a: any, b: any) => (b.lost_pieces || 0) - (a.lost_pieces || 0))
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const delayedJobsList = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => j.status === 'delayed')
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
+    baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
+  }, [baseHandleExport, jobsWithLosses, delayedJobsList]);
+
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
   const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
+  const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({ produced: true, lost: true });
+
+  const toggleSeries = (key: string) => {
+    setVisibleSeries(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleDrillDown = (title: string, segment: string) => {
     setDrillDownTitle(title);
-    setDrillDownJobs([
-      { id: '1', order_number: 'OS-2024-501', product: 'Premium Bottle', status: 'production', quantity: 150, operator: 'John Doe' },
-      { id: '2', order_number: 'OS-2024-502', product: 'Executive Pen', status: 'finished', quantity: 500, operator: 'Jane Smith' },
-      { id: '3', order_number: 'OS-2024-503', product: 'Tech Backpack', status: 'delayed', quantity: 85, operator: 'Mike Wilson' },
-    ]);
+    if (biMetrics.periodJobsList) {
+      const filtered = biMetrics.periodJobsList.filter((j: any) => {
+        if (segment === 'all') return true;
+        const s = segment.toLowerCase();
+        return (
+          j.status === s || 
+          j.machine_id === segment || 
+          j.technique_id === segment ||
+          (s === 'lost' && (j.lost_pieces || 0) > 0) ||
+          (s === 'delayed' && j.status === 'delayed') ||
+          (s === 'revenue' && j.status === 'finished') ||
+          (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
+          (s === 'production' && j.status === 'production') ||
+          (segment.includes('Studio') && (
+            (segment === 'Studio Alfa' && j.technique_id?.includes('Laser')) ||
+            (segment === 'Studio Beta' && j.technique_id?.includes('UV')) ||
+            (segment === 'Studio Gamma' && !j.technique_id?.includes('Laser') && !j.technique_id?.includes('UV'))
+          ))
+        );
+      }).map((j: any) => ({
+        id: j.id,
+        order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
+        product: j.product_name || 'Produto',
+        status: j.status,
+        quantity: j.quantity,
+        efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
+      }));
+      setDrillDownJobs(filtered);
+    } else {
+      setDrillDownJobs([]);
+    }
     setDrillDownOpen(true);
   };
 
   const studioData = useMemo(() => {
-    return [
-      { name: 'Studio Alfa', jobs: biMetrics.periodJobs * 0.45, utilization: 88, color: CHART_COLORS.primary },
-      { name: 'Studio Beta', jobs: biMetrics.periodJobs * 0.35, utilization: 76, color: CHART_COLORS.purple },
-      { name: 'Studio Gamma', jobs: biMetrics.periodJobs * 0.20, utilization: 62, color: CHART_COLORS.cyan },
-    ];
-  }, [biMetrics.periodJobs]);
+    if (!biMetrics.machineUtilization) return [];
+    const machineGroups: Record<string, any[]> = {};
+    biMetrics.machineUtilization.forEach((m: any) => {
+      const studioName = m.technique.includes('Laser') ? 'Studio Alfa' : 
+                        m.technique.includes('UV') ? 'Studio Beta' : 
+                        'Studio Gamma';
+      if (!machineGroups[studioName]) machineGroups[studioName] = [];
+      machineGroups[studioName].push(m);
+    });
+    return Object.entries(machineGroups).map(([name, machines]) => {
+      const totalJobs = machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
+      const avgUtilization = machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / machines.length;
+      return {
+        name,
+        jobs: totalJobs,
+        utilization: avgUtilization,
+        color: name === 'Studio Alfa' ? CHART_COLORS.primary : name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
+      };
+    }).sort((a, b) => b.jobs - a.jobs);
+  }, [biMetrics.machineUtilization]);
+
+  const balanceMetrics = useMemo(() => {
+    if (studioData.length < 2) return { score: 100, status: 'Equilibrado', color: 'text-success' };
+    const values = studioData.map(s => s.jobs);
+    const max = Math.max(...values);
+    const min = Math.min(...values);
+    const diff = max - min;
+    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const deviation = (diff / avg) * 100;
+    let status = 'Equilibrado';
+    let color = 'text-success';
+    if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
+    else if (deviation > 25) { status = 'Atenção'; color = 'text-warning'; }
+    return { score: Math.max(0, 100 - deviation), status, color, deviation };
+  }, [studioData]);
+
+  if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
+    return <div className="py-12"><BIEmptyState /></div>;
+  }
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-10">
-      {/* Top Layer: Executive Core KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <FuturisticStatCard 
-          title="Global OEE Score" 
-          value={`${oeeData.overallOEE.toFixed(1)}%`} 
-          subtitle="Target: 85%" icon={Gauge} trend="up" trendValue="+2.4%" gradient={GRADIENTS.primary}
+          title="Pedidos a Fazer" 
+          value={biMetrics.toDoJobs || 0} 
+          subtitle="Aguardando Início"
+          icon={Package} 
+          gradient={GRADIENTS.purple}
+          glowColor="purple"
+          onExport={(format) => handleExport(format, 'Pedidos_A_Fazer')}
+          onClick={() => handleDrillDown('PEDIDOS AGUARDANDO', 'queue')}
         />
         <FuturisticStatCard 
-          title="Active Workload" 
+          title="Em Produção" 
           value={kpis.inProgressJobs} 
-          subtitle="Utilization: 92%" icon={Zap} gradient={GRADIENTS.success}
+          subtitle="Tempo Real"
+          icon={Zap} 
+          gradient={GRADIENTS.success}
+          glowColor="success"
+          onExport={(format) => handleExport(format, 'Producao_Atual')}
+          onClick={() => handleDrillDown('PEDIDOS EM PRODUÇÃO', 'production')}
         />
         <FuturisticStatCard 
-          title="Critical Delays" 
+          title="Atrasos Críticos" 
           value={kpis.delayedJobs} 
-          subtitle="High Priority: 3" icon={ShieldAlert} variant="danger" gradient={GRADIENTS.danger}
+          subtitle="Intervenção"
+          icon={ShieldAlert} 
+          variant="danger"
+          gradient={GRADIENTS.danger}
+          glowColor="danger"
+          onExport={(format) => handleExport(format, 'Atrasos_Criticos')}
+          onClick={() => handleDrillDown('PEDIDOS ATRASADOS', 'delayed')}
         />
         <FuturisticStatCard 
-          title="Material Yield" 
-          value={`${(100 - biMetrics.periodLossRate).toFixed(1)}%`} 
-          subtitle="Loss Rate: 0.8%" icon={Target} trend="up" gradient={GRADIENTS.warning}
+          title="Receita Estimada" 
+          value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`} 
+          subtitle="Projeção"
+          icon={TrendingUp} 
+          gradient={GRADIENTS.primary}
+          glowColor="primary"
+          onExport={(format) => handleExport(format, 'Receita_Estimada')}
+          onClick={() => handleDrillDown('PROJEÇÃO DE RECEITA', 'revenue')}
+        />
+        <FuturisticStatCard 
+          title="Balanceamento" 
+          value={`${balanceMetrics.score.toFixed(0)}%`} 
+          subtitle={balanceMetrics.status}
+          icon={RefreshCcw} 
+          variant={balanceMetrics.score < 70 ? 'danger' : balanceMetrics.score < 90 ? 'warning' : 'success'}
+          gradient={balanceMetrics.score < 70 ? GRADIENTS.danger : balanceMetrics.score < 90 ? GRADIENTS.warning : GRADIENTS.success}
+          glowColor={balanceMetrics.score < 70 ? 'danger' : balanceMetrics.score < 90 ? 'warning' : 'success'}
+          onExport={(format) => handleExport(format, 'Load_Balancing')}
+          onClick={() => navigate('/admin/telemetria')}
         />
       </div>
 
-      {/* Primary Analytics Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Production Telemetry */}
-        <Card className="lg:col-span-2 border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden group">
-          <CardHeader className="p-8 pb-0 flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-4">
-              <div className="p-3 rounded-2xl bg-primary/10 shadow-glow-primary/5 text-primary">
-                <Activity className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <span className="font-display tracking-tight text-2xl font-black uppercase gradient-text">Production Telemetry</span>
-                <Badge variant="outline" className="border-primary/20 text-primary animate-pulse text-[9px] font-black tracking-widest">LIVE DATA FEED</Badge>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-3">
+              <Activity className="h-5 w-5 text-primary" />
+              <span className="font-display tracking-wider uppercase">Fluxo de Produção</span>
             </CardTitle>
+            <div className="flex items-center gap-4 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
+                      <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Visibilidade Produção</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
+                      <span className="text-[10px] font-bold text-white/70">PERDAS</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Visibilidade Perdas</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </CardHeader>
-          <CardContent className="p-8">
+          <CardContent>
             <ResponsiveContainer width="100%" height={350}>
               <AreaChart data={biMetrics.dailyTrend}>
                 <defs>
-                  <linearGradient id="glowPrimary" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
+                  <linearGradient id="colorProduced" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.6}/>
+                    <stop offset="40%" stopColor={CHART_COLORS.primary} stopOpacity={0.2}/>
+                    <stop offset="100%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
                   </linearGradient>
+                  <linearGradient id="colorLost" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={CHART_COLORS.danger} stopOpacity={0.6}/>
+                    <stop offset="40%" stopColor={CHART_COLORS.danger} stopOpacity={0.2}/>
+                    <stop offset="100%" stopColor={CHART_COLORS.danger} stopOpacity={0}/>
+                  </linearGradient>
+                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: 'bold' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: 'bold' }} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', backdropFilter: 'blur(12px)' }}
-                  itemStyle={{ color: '#fff', fontSize: '12px', fontWeight: 'bold' }}
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
+                <XAxis 
+                  dataKey="date" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 600 }} 
+                  dy={10}
                 />
-                <Area type="monotone" dataKey="produced" stroke={CHART_COLORS.primary} strokeWidth={4} fill="url(#glowPrimary)" />
-                <Area type="monotone" dataKey="lost" stroke={CHART_COLORS.danger} strokeWidth={2} fill="rgba(239, 44, 44, 0.1)" strokeDasharray="5 5" />
+                <YAxis 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 600 }} 
+                />
+                <RechartsTooltip 
+                  content={<BITooltip showPercentage />} 
+                  cursor={{ stroke: 'rgba(14, 165, 233, 0.3)', strokeWidth: 1, strokeDasharray: '5 5' }} 
+                />
+                {visibleSeries.produced && (
+                  <Area 
+                    type="monotone" 
+                    dataKey="produced" 
+                    stroke={CHART_COLORS.primary} 
+                    strokeWidth={4} 
+                    fillOpacity={1} 
+                    fill="url(#colorProduced)" 
+                    animationDuration={2500}
+                    strokeLinecap="round"
+                    filter="url(#glow)"
+                    activeDot={{ r: 8, stroke: CHART_COLORS.primary, strokeWidth: 3, fill: '#fff' }}
+                  />
+                )}
+                {visibleSeries.lost && (
+                  <Area 
+                    type="monotone" 
+                    dataKey="lost" 
+                    stroke={CHART_COLORS.danger} 
+                    strokeWidth={3} 
+                    fillOpacity={1} 
+                    fill="url(#colorLost)" 
+                    animationDuration={2500}
+                    strokeLinecap="round"
+                    filter="url(#glow)"
+                    activeDot={{ r: 6, stroke: CHART_COLORS.danger, strokeWidth: 3, fill: '#fff' }}
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Operational Status Matrix */}
-        <Card className="border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden group border-l-4 border-l-primary/50">
-          <CardHeader className="p-8 pb-0">
-            <CardTitle className="flex items-center gap-4 text-2xl font-black font-display uppercase tracking-tight gradient-text">
-              <div className="p-3 rounded-2xl bg-primary/10 text-primary">
-                <LayoutGrid className="h-6 w-6" />
-              </div>
-              Status Matrix
+        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
+              <PieChart className="h-5 w-5 text-primary" />
+              <span className="font-display tracking-wider uppercase">Distribuição de Status</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-8">
-            <ResponsiveContainer width="100%" height={260}>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
               <RechartsPieChart>
-                <Pie 
-                  data={biMetrics.statusDistribution} innerRadius={70} outerRadius={90} 
-                  paddingAngle={8} dataKey="value" stroke="none"
-                  onClick={(d: any) => handleDrillDown(`PEDIDOS: ${d.name}`, d.name)}
-                >
-                  {biMetrics.statusDistribution.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.9} className="hover:fill-opacity-100 transition-all cursor-pointer" />
-                  ))}
+                <Pie data={biMetrics.statusDistribution} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                  {biMetrics.statusDistribution.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
-                <Tooltip />
+                <RechartsTooltip content={<BITooltip />} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" />
               </RechartsPieChart>
             </ResponsiveContainer>
-            <div className="space-y-3 mt-6">
-              {biMetrics.statusDistribution.map((s: any) => (
-                <div key={s.name} className="flex items-center justify-between p-3 rounded-xl bg-background/20 border border-white/5 hover:bg-background/40 transition-all group/item cursor-pointer" onClick={() => handleDrillDown(s.name, s.name)}>
-                  <div className="flex items-center gap-3">
-                    <div className="w-2.5 h-2.5 rounded-full shadow-glow" style={{ backgroundColor: s.color }} />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-hover/item:text-foreground transition-colors">{s.name}</span>
-                  </div>
-                  <span className="text-sm font-black text-foreground/80">{s.value}</span>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Secondary Insight Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Studio Performance */}
-        <Card className="border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden group">
-          <CardHeader className="p-8 pb-4 flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-4 text-2xl font-black font-display uppercase tracking-tight gradient-text">
-              <div className="p-3 rounded-2xl bg-primary/10 text-primary shadow-glow-primary/5">
-                <Printer className="h-6 w-6" />
-              </div>
-              Studio Capacity
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <LossesTable 
+          jobs={jobsWithLosses} 
+          onExport={handleExport} 
+          onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
+        />
+        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
+              <Gauge className="h-5 w-5 text-primary" />
+              <span className="font-display tracking-wider uppercase">Eficiência Geral</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-8 pt-0">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-              {studioData.map((studio) => (
-                <div key={studio.name} className="p-6 rounded-3xl bg-background/30 border border-white/5 space-y-3 hover:border-primary/30 transition-all group/card">
-                  <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">{studio.name}</p>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black font-display text-foreground/80 group-hover/card:text-primary transition-colors">{studio.jobs.toFixed(0)}</span>
-                    <span className="text-xs font-black text-primary/60 tracking-widest">{studio.utilization}%</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-primary/5 rounded-full overflow-hidden">
-                    <motion.div initial={{ width: 0 }} animate={{ width: `${studio.utilization}%` }} transition={{ duration: 1.5 }} className="h-full bg-primary" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Intelligence Hub: Losses & Health */}
-        <Card className="border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden group border-l-4 border-l-rose-500/50">
-          <CardHeader className="p-8 pb-4">
-            <CardTitle className="flex items-center gap-4 text-2xl font-black font-display uppercase tracking-tight gradient-text">
-              <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-500">
-                <Target className="h-6 w-6" />
-              </div>
-              Loss Intelligence
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8 pt-0">
-            <div className="flex items-center justify-between p-8 rounded-[2rem] bg-rose-500/[0.03] border border-rose-500/10 mb-8 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent opacity-30" />
-              <div className="space-y-2 relative z-10">
-                <p className="text-[10px] font-black uppercase text-rose-500/70 tracking-widest">Estimated Impact</p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-black font-display text-rose-500/90">R$ {(biMetrics.periodLostPieces * 3.5).toLocaleString('pt-BR')}</span>
-                  <span className="text-xs font-bold text-rose-500/50 uppercase">Currency</span>
-                </div>
-              </div>
-              <div className="text-right relative z-10">
-                <p className="text-[10px] font-black uppercase text-muted-foreground/60 tracking-widest">Total Scrap Count</p>
-                <p className="text-2xl font-black text-foreground/80">{biMetrics.periodLostPieces} <span className="text-xs font-bold text-muted-foreground uppercase">Units</span></p>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-amber-500/5 border border-amber-500/10 space-y-2">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-amber-500" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-600/70">Critical Risks</span>
-                </div>
-                <p className="text-xl font-black">03 <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Detected</span></p>
-              </div>
-              <div className="p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 space-y-2">
-                <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-emerald-500" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600/70">Asset Health</span>
-                </div>
-                <p className="text-xl font-black">98.2% <span className="text-xs font-bold text-muted-foreground uppercase tracking-tighter">Up-time</span></p>
-              </div>
-            </div>
+          <CardContent className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={[
+                { subject: 'OEE', A: oeeData.overallOEE },
+                { subject: 'Disp.', A: oeeData.overallAvailability },
+                { subject: 'Perf.', A: oeeData.overallPerformance },
+                { subject: 'Qual.', A: oeeData.overallQuality },
+                { subject: 'Meta', A: 90 },
+              ]}>
+                <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }} />
+                <Radar name="Atual" dataKey="A" stroke={CHART_COLORS.primary} fill={CHART_COLORS.primary} fillOpacity={0.6} />
+                <RechartsTooltip content={<BITooltip />} />
+              </RadarChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
 
-      {/* Drill-Down Intelligence Modal */}
-      <Dialog open={drillDownOpen} onOpenChange={setDrillDownOpen}>
-        <DialogContent className="max-w-4xl border-border/40 bg-background/95 backdrop-blur-xl shadow-3xl rounded-[2.5rem] p-0 overflow-hidden ring-1 ring-white/10">
-          <DialogHeader className="p-8 border-b border-white/5 bg-primary/5">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary/10 rounded-2xl text-primary"><Search className="h-6 w-6" /></div>
-              <div className="space-y-1">
-                <DialogTitle className="text-3xl font-black font-display uppercase tracking-tight text-foreground/90">{drillDownTitle}</DialogTitle>
-                <DialogDescription className="text-xs font-bold uppercase tracking-widest text-primary/60 italic leading-none">Quantum Intelligence Drill-Down Analysis</DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-          <div className="p-8">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-b border-white/5 hover:bg-transparent">
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6">Reference ID</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6">Technical Product</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6">Active Status</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6">Load Count</TableHead>
-                  <TableHead className="text-[10px] font-black uppercase tracking-widest py-6 text-right">Operator Unit</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {drillDownJobs.map((job) => (
-                  <TableRow key={job.id} className="border-b border-white/5 group hover:bg-primary/[0.03] transition-all">
-                    <TableCell className="py-6 font-black font-mono text-primary/80">{job.order_number}</TableCell>
-                    <TableCell className="py-6 font-bold text-foreground/70 uppercase tracking-tight text-xs">{job.product}</TableCell>
-                    <TableCell className="py-6">
-                      <Badge variant="outline" className={cn(
-                        "text-[9px] font-black uppercase tracking-tighter px-3 py-1 rounded-full",
-                        job.status === 'production' ? "bg-primary/10 text-primary border-primary/20" :
-                        job.status === 'finished' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" :
-                        "bg-rose-500/10 text-rose-500 border-rose-500/20 shadow-glow-rose/10"
-                      )}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="py-6 font-black text-foreground/80">{job.quantity}</TableCell>
-                    <TableCell className="py-6 text-right font-bold text-muted-foreground text-xs uppercase">{job.operator}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
+      <DrillDownDialog open={drillDownOpen} onOpenChange={setDrillDownOpen} title={drillDownTitle} jobs={drillDownJobs} onExport={(format) => handleExport(format, `DrillDown_${drillDownTitle}`)} />
     </motion.div>
-  );
-}
-
-function FuturisticStatCard({ title, value, subtitle, icon: Icon, trend, trendValue, gradient, variant }: any) {
-  return (
-    <Card className={cn(
-      "border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden group hover:shadow-glow-primary/5 transition-all duration-500 ring-1 ring-white/5 relative h-full",
-      variant === 'danger' && "border-rose-500/20 shadow-glow-rose/5"
-    )}>
-      <div className={cn("absolute inset-0 bg-gradient-to-br pointer-events-none opacity-40", gradient)} />
-      <CardContent className="p-8 relative z-10 space-y-6">
-        <div className="flex items-start justify-between">
-          <div className={cn("p-4 rounded-2xl bg-primary/10 shadow-inner group-hover:scale-110 transition-transform duration-500", variant === 'danger' && "bg-rose-500/10")}>
-            <Icon className={cn("h-6 w-6 text-primary", variant === 'danger' && "text-rose-500")} />
-          </div>
-          {trend && (
-            <div className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/50 border border-white/5 backdrop-blur-md transition-all group-hover:bg-primary/10", trend === 'up' ? "text-emerald-500" : "text-rose-500")}>
-              {trend === 'up' ? <ArrowUpRight className="h-3.5 w-3.5" /> : <TrendingUp className="h-3.5 w-3.5 rotate-180" />}
-              <span className="text-[10px] font-black uppercase tracking-widest">{trendValue || '8.2%'}</span>
-            </div>
-          )}
-        </div>
-        <div className="space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground opacity-60 group-hover:opacity-100 transition-opacity">{title}</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-4xl font-black font-display tracking-tight text-foreground/90 group-hover:gradient-text transition-all duration-500">{value}</h3>
-          </div>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest italic">{subtitle}</p>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
