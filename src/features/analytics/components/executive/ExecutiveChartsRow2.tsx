@@ -41,12 +41,12 @@ export function ExecutiveChartsRow2({ kpis, techniques, machines, onTechniqueSel
                       paddingAngle={2}
                       dataKey="count"
                       nameKey="technique"
-                      label={({ technique, percent }) =>
-                        `${technique} ${(percent * 100).toFixed(0)}%`
+                      label={({ name, percent }) =>
+                        `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
                       }
                       labelLine={false}
-                      onClick={(data) => {
-                        const technique = techniques?.find(t => t.short_name === data.technique || t.name === data.technique);
+                      onClick={(data: { name?: string }) => {
+                        const technique = techniques?.find(t => t.short_name === data.name || t.name === data.name);
                         if (technique) {
                           onTechniqueSelect(technique.id);
                           toast.success(`Filtrando por técnica: ${technique.name}`);
@@ -62,6 +62,28 @@ export function ExecutiveChartsRow2({ kpis, techniques, machines, onTechniqueSel
                   </PieChart>
                 </ResponsiveContainer>
               </div>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <caption className="sr-only">Servicos por tecnica</caption>
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Técnica</th><th scope="col" className="py-1 text-right">Serviços</th></tr>
+                    </thead>
+                    <tbody>
+                {(kpis.techniqueDistribution || []).map((d) => (
+                  <tr key={`tab-${d.technique}`} className="border-t border-white/5">
+                    <th scope="row" className="py-1 text-left font-bold">{d.technique}</th>
+                    <td className="py-1 text-right">{d.count}</td>
+                  </tr>
+                ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </CardContent>
           </Card>
 
