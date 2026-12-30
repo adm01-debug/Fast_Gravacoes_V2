@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, X, Loader2 } from "lucide-react";
+import { Bell, BellOff, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
+import { usePushNotifications } from "@/features/notifications";
 import { useAuth } from "@/features/auth";
 
 interface PushNotificationPromptProps {
@@ -99,7 +99,8 @@ export function PushNotificationPrompt({
                     </h4>
                     <Button
                       variant="ghost"
-                      size="icon" className="-mt-1 -mr-2"
+                      size="icon"
+                      className="h-6 w-6 -mt-1 -mr-2"
                       onClick={handleDismiss}
                     >
                       <X className="w-4 h-4" />
@@ -142,6 +143,48 @@ export function PushNotificationPrompt({
   );
 }
 
-// Etapa 199: PushNotificationToggle saiu. O comentario dizia "pode ser usado em
-// settings ou header" e nunca foi: nenhum consumidor em todo o src. O que esta
-// integrado e o PushNotificationPrompt acima.
+/**
+ * Toggle button para ativar/desativar notificações
+ * Pode ser usado em settings ou header
+ */
+export function PushNotificationToggle() {
+  const {
+    isSupported,
+    isSubscribed,
+    permission,
+    isLoading,
+    requestPermission,
+    unsubscribe
+  } = usePushNotifications();
+
+  if (!isSupported) {
+    return null;
+  }
+
+  const handleToggle = async () => {
+    if (isSubscribed) {
+      await unsubscribe();
+    } else {
+      await requestPermission();
+    }
+  };
+
+  return (
+    <Button
+      variant={isSubscribed ? "default" : "outline"}
+      size="sm"
+      onClick={handleToggle}
+      disabled={isLoading || permission === "denied"}
+      className="gap-2"
+    >
+      {isLoading ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : isSubscribed ? (
+        <Bell className="w-4 h-4" />
+      ) : (
+        <BellOff className="w-4 h-4" />
+      )}
+      {isSubscribed ? "Notificações Ativas" : "Ativar Notificações"}
+    </Button>
+  );
+}
