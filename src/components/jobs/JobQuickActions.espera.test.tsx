@@ -50,3 +50,42 @@ describe('JobQuickActions - esperas de arte e material', () => {
     },
   );
 });
+
+describe('JobQuickActions - só oferece o que o banco aceita', () => {
+  it.each([
+    ['ready', 'Iniciar Produção'],
+    ['scheduled', 'Iniciar Produção'],
+    ['paused', 'Retomar'],
+    ['delayed', 'Retomar'],
+    ['rework', 'Retomar'],
+  ])('OS em %s oferece "%s"', (status, rotulo) => {
+    const handleAction = renderAcoes(status);
+
+    fireEvent.click(screen.getByRole('button', { name: rotulo }));
+
+    expect(handleAction).toHaveBeenCalledWith('start');
+  });
+
+  it.each(['queue', 'production', 'finished', 'cancelled'])('OS em %s não oferece iniciar nem retomar', (status) => {
+    renderAcoes(status);
+
+    expect(screen.queryByRole('button', { name: /Iniciar Produção|Retomar/ })).toBeNull();
+  });
+
+  it('retrabalho só é oferecido em produção', () => {
+    const handleAction = renderAcoes('production');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar Retrabalho' }));
+
+    expect(handleAction).toHaveBeenCalledWith('rework');
+  });
+
+  it.each(['queue', 'scheduled', 'ready', 'paused', 'delayed', 'rework', 'finished', 'cancelled'])(
+    'OS em %s não oferece retrabalho',
+    (status) => {
+      renderAcoes(status);
+
+      expect(screen.queryByRole('button', { name: 'Marcar Retrabalho' })).toBeNull();
+    },
+  );
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -56,8 +56,13 @@ vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 
 // O gancho entre as quick actions e o início de produção.
 vi.mock('./JobQuickActions', () => ({
-  JobQuickActions: ({ handleAction }: { handleAction: (a: string) => void }) => (
-    <button type="button" onClick={() => handleAction('start')}>iniciar-producao</button>
+  JobQuickActions: ({ handleAction, semFinalizar }: { handleAction: (a: string) => void; semFinalizar?: boolean }) => (
+    <>
+      <button type="button" onClick={() => handleAction('start')}>iniciar-producao</button>
+      <button type="button" onClick={() => handleAction('pause')}>pausar</button>
+      {!semFinalizar && <button type="button" onClick={() => handleAction('finish')}>finalizar</button>}
+      <button type="button" onClick={() => handleAction('rework')}>retrabalho</button>
+    </>
   ),
 }));
 
@@ -107,10 +112,12 @@ vi.mock('@/components/ui/select', () => ({
   SelectValue: () => null,
 }));
 
-// O checklist real busca dados; aqui basta o contrato: só chama onComplete ao concluir.
+// O checklist real busca dados; aqui basta o contrato: ao concluir chama onComplete e se fecha.
 vi.mock('@/components/operator/PreProductionChecklistModal', () => ({
-  PreProductionChecklistModal: ({ jobId, open, onComplete }: { jobId: string | null; open: boolean; onComplete: (id: string) => void }) =>
-    jobId && open ? <button type="button" onClick={() => onComplete(jobId)}>concluir-checklist</button> : null,
+  PreProductionChecklistModal: ({ jobId, open, onOpenChange, onComplete }: { jobId: string | null; open: boolean; onOpenChange: (v: boolean) => void; onComplete: (id: string) => void }) =>
+    jobId && open
+      ? <button type="button" onClick={() => { onComplete(jobId); onOpenChange(false); }}>concluir-checklist</button>
+      : null,
 }));
 
 import { JobDetailsModal } from './JobDetailsModal';
@@ -151,12 +158,94 @@ describe('JobDetailsModal - iniciar produção exige o checklist (R1.5)', () => 
     fireEvent.click(screen.getByText('concluir-checklist'));
     expect(onStatusChange).toHaveBeenCalledTimes(1);
     expect(onStatusChange).toHaveBeenCalledWith('job-1', 'production');
+    expect(updateStatusMutateAsync).not.toHaveBeenCalled();
   });
 
-  it('retomar uma OS pausada não repete o checklist', () => {
-    const { onStatusChange } = renderModal({ status: 'paused' });
+  it.each(['paused', 'delayed', 'rework'])('retomar uma OS em %s não repete o checklist', (status) => {
+    const { onStatusChange } = renderModal({ status });
     fireEvent.click(screen.getByText('iniciar-producao'));
     expect(onStatusChange).toHaveBeenCalledWith('job-1', 'production');
     expect(screen.queryByText('concluir-checklist')).toBeNull();
+    expect(updateStatusMutateAsync).not.toHaveBeenCalled();
+  });
+});
+
+// A maioria das telas abre o detalhe sem `onStatusChange`.
+function TelaSemOnStatusChange({ inicial, zeraAoFechar }: { inicial: Record<string, unknown>; zeraAoFechar: boolean }) {
+  const [job, setJob] = React.useState<Record<string, unknown> | null>(inicial);
+  const [aberto, setAberto] = React.useState(true);
+  return (
+    <JobDetailsModal
+      job={job as never}
+      open={aberto}
+      onOpenChange={(v) => { setAberto(v); if (!v && zeraAoFechar) setJob(null); }}
+    />
+  );
+}
+
+function renderSemProp(status: string, zeraAoFechar = false) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } } });
+  const linha = { ...baseJob, status };
+  client.setQueryData([QUERY_KEYS.JOBS, 'byId', linha.id], linha);
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <TelaSemOnStatusChange inicial={linha} zeraAoFechar={zeraAoFechar} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('JobDetailsModal sem onStatusChange - grava direto pelo serviço', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    updateStatusMutateAsync.mockResolvedValue({ id: 'job-1' });
+  });
+
+  it.each([
+    ['paused', 'iniciar-producao', 'production'],
+    ['delayed', 'iniciar-producao', 'production'],
+    ['rework', 'iniciar-producao', 'production'],
+    ['production', 'pausar', 'paused'],
+    ['production', 'retrabalho', 'rework'],
+  ])('OS em %s: "%s" grava %s uma única vez e avisa', async (status, botao, destino) => {
+    renderSemProp(status);
+    fireEvent.click(screen.getByText(botao));
+
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+    expect(updateStatusMutateAsync).toHaveBeenCalledTimes(1);
+    expect(updateStatusMutateAsync).toHaveBeenCalledWith({ jobId: 'job-1', status: destino });
+    expect(screen.queryByText('concluir-checklist')).toBeNull();
+  });
+
+  it.each([
+    ['ready', false],
+    ['scheduled', false],
+    ['ready', true],
+  ])('OS em %s (tela zera a OS ao fechar: %s): só inicia depois do checklist', async (status, zeraAoFechar) => {
+    renderSemProp(status, zeraAoFechar);
+    fireEvent.click(screen.getByText('iniciar-producao'));
+    expect(updateStatusMutateAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('concluir-checklist'));
+
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledTimes(1));
+    expect(updateStatusMutateAsync).toHaveBeenCalledTimes(1);
+    expect(updateStatusMutateAsync).toHaveBeenCalledWith({ jobId: 'job-1', status: 'production' });
+    expect(screen.queryByText('concluir-checklist')).toBeNull();
+  });
+
+  it('não oferece Finalizar: ali não há registro de quantidade e perdas', () => {
+    renderSemProp('production');
+    expect(screen.queryByText('finalizar')).toBeNull();
+  });
+
+  it('não avisa sucesso quando o banco recusa', async () => {
+    updateStatusMutateAsync.mockRejectedValue(new Error('Transicao de status invalida'));
+    renderSemProp('delayed');
+    fireEvent.click(screen.getByText('iniciar-producao'));
+
+    await waitFor(() => expect(updateStatusMutateAsync).toHaveBeenCalledTimes(1));
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });

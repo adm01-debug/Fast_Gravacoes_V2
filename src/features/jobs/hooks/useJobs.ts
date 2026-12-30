@@ -80,14 +80,14 @@ export function __resetJobsRealtimeCoalescingForTests() {
   pendingClients.clear();
 }
 
-function useJobsList(queryKey: readonly string[], ler: () => ReturnType<typeof jobsService.getAll>) {
+export function useJobs() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey,
+    queryKey: QUERY_KEYS.JOBS,
     queryFn: async () => {
       try {
-        return await ler();
+        return await jobsService.getAll();
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
       }
@@ -111,19 +111,6 @@ function useJobsList(queryKey: readonly string[], ler: () => ReturnType<typeof j
   return query;
 }
 
-export function useJobs() {
-  return useJobsList(QUERY_KEYS.JOBS, () => jobsService.getAll());
-}
-
-/**
- * OS não finalizadas (qualquer data) e as finalizadas dos últimos 30 dias — para
- * quem só trabalha com o que está em aberto, sem o histórico disputar o teto de
- * `getAll`. Mesma chave e formato de `useSchedulingData`: o cache é um só.
- */
-export function useRecentJobs() {
-  return useJobsList(QUERY_KEYS.JOBS_RECENT, () => jobsService.getAll({ recentOnly: true }));
-}
-
 export function useUpdateJobStatus() {
   const queryClient = useQueryClient();
 
@@ -135,9 +122,11 @@ export function useUpdateJobStatus() {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_dados, { jobId }) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
+      // Leitura do detalhe da OS: `[JOBS, 'byId', id]` é aninhada e o prefixo acima não a alcança.
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.JOBS, 'byId', jobId] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
   });
@@ -221,7 +210,7 @@ export interface BufferTechniqueStatus {
 }
 
 export function useBufferStatus() {
-  const { data: jobs } = useRecentJobs();
+  const { data: jobs } = useJobs();
   const { data: techniques } = useTechniques();
 
   return useMemo(() => {
