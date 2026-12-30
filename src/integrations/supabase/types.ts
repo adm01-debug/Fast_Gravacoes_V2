@@ -437,6 +437,57 @@ export type Database = {
         }
         Relationships: []
       }
+      cron_health_history: {
+        Row: {
+          active: boolean | null
+          captured_at: string
+          consecutive_failures: number
+          created_at: string
+          expected_interval_minutes: number | null
+          id: string
+          is_stale: boolean
+          jobid: number
+          jobname: string | null
+          last_duration_ms: number | null
+          last_error: string | null
+          last_run: string | null
+          last_status: string | null
+          schedule: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          captured_at?: string
+          consecutive_failures?: number
+          created_at?: string
+          expected_interval_minutes?: number | null
+          id?: string
+          is_stale?: boolean
+          jobid: number
+          jobname?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_run?: string | null
+          last_status?: string | null
+          schedule?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          captured_at?: string
+          consecutive_failures?: number
+          created_at?: string
+          expected_interval_minutes?: number | null
+          id?: string
+          is_stale?: boolean
+          jobid?: number
+          jobname?: string | null
+          last_duration_ms?: number | null
+          last_error?: string | null
+          last_run?: string | null
+          last_status?: string | null
+          schedule?: string | null
+        }
+        Relationships: []
+      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -5818,6 +5869,24 @@ export type Database = {
         }
         Returns: string
       }
+      cron_expected_interval_minutes: {
+        Args: { _schedule: string }
+        Returns: number
+      }
+      get_cron_health: {
+        Args: never
+        Returns: {
+          active: boolean
+          consecutive_failures: number
+          jobid: number
+          jobname: string
+          last_duration_ms: number
+          last_error: string
+          last_run: string
+          last_status: string
+          schedule: string
+        }[]
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -5863,6 +5932,7 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
+      snapshot_cron_health: { Args: never; Returns: number }
       test_rls_policies: {
         Args: { p_role: string; p_table_name: string; p_test_user_id: string }
         Returns: {

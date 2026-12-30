@@ -43,6 +43,8 @@ import {
   type AlertThresholds,
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
+import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
 
 function StatCard({
   title,
@@ -210,6 +212,11 @@ export default function SystemMonitoringPage() {
             Icon={GaugeIcon}
           />
         </div>
+
+        <CronHealthCard />
+
+        <CronHealthHistoryCard />
+
 
         <Card>
           <CardHeader>
