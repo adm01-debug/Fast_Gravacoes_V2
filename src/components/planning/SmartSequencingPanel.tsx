@@ -14,7 +14,6 @@ import {
 import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useQueryClient } from '@tanstack/react-query';
 
 /** Âncora usada por quem precisa levar o operador até este painel (ex.: botão "IA Otimizar"). */
 export const SMART_SEQUENCING_PANEL_ID = 'smart-sequencing-panel';
@@ -26,8 +25,7 @@ interface SmartSequencingPanelProps {
 export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
   const { suggestions, totalSavings, hasSuggestions, applySequencing, isApplying } = useSmartSequencing();
   const [suggestionToDetail, setSuggestionToDetail] = useState<SequencingSuggestion | null>(null);
-  const queryClient = useQueryClient();
-
+  
   if (!hasSuggestions) {
     return null;
   }

@@ -170,7 +170,7 @@ const TechnicalAssistantPage = () => {
         diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch (error) {
+    } catch {
       toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 

@@ -70,6 +70,13 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Baseline de código morto — impedir import sem uso
+        # O `@typescript-eslint/no-unused-vars` está `off`, então o `npm run lint`
+        # não pega import/variável sem uso. O baseline agora roda no deploy; sem
+        # rodar também na PR, o erro só aparece depois do merge (foi o que
+        # aconteceu no #723 -> deploy da main vermelho).
+        run: npm run quality:unused
+
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
@@ -126,6 +133,13 @@ jobs:
         # (ex.: SSR-only em SPA Vite) vivem no ALLOWED_PACKAGES com justificativa
         # e plano de remoção — ver scripts/audit-gate.mjs.
         run: node scripts/audit-gate.mjs
+
+      - name: Auditoria estática do repositório (regressão vs baseline)
+        # A.21.24: `npm run audit` existia e ninguém rodava. Roda em modo estrito:
+        # reprova achado NOVO crítico/alto contra scripts/audit/baseline.json.
+        # O baseline só aceita herança média/baixa — `--baseline` recusa congelar
+        # crítica/alta sem --baseline-forcado.
+        run: npm run audit -- --estrito
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
@@ -474,7 +488,16 @@ jobs:
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
-    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
+    #
+    # So roda na main. A suíte é serializada por `ci-e2e-global` e cada push de
+    # outra branch cancela a vez de quem está na fila. Em PR isso deixava o
+    # check "E2E Tests (Playwright)" eternamente `pending` — `gh pr checks` não
+    # propaga `conclusion=cancelled` — e o merge reclamava de "required status
+    # checks expected" mesmo com Quality Gate e Contratos da automação local
+    # verdes. Com 20 branches ativas nenhum PR fechava. A cobertura continua
+    # garantida: todo PR roda build, unit, simulação e RLS, e a suíte E2E chega
+    # na main logo após o merge.
+    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && github.ref == 'refs/heads/main'"
     permissions:
       contents: read
     concurrency:
