@@ -1,6 +1,7 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,7 +34,15 @@ import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
 // Helper components for DnD
-function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: any) {
+interface DraggableJobProps {
+  job: DbJob;
+  isConflict: boolean;
+  onClick: () => void;
+  statusColorsSolid: Record<JobStatus, string>;
+  statusLabels: Record<JobStatus, string>;
+  updateStatus: (args: { jobId: string; status: JobStatus }) => void;
+}
+function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: DraggableJobProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: job.id,
   });
@@ -54,7 +63,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               'border transition-all duration-200 hover:scale-[1.02]',
               'focus:outline-none focus:ring-2 focus:ring-primary/40',
               statusColorsSolid[job.status as JobStatus],
-              isConflict && 'ring-2 ring-destructive/70 animate-pulse'
+              isConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse'
             )}
           >
             <span className="text-white/90 inline-flex items-center gap-1">
@@ -104,7 +113,12 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
   );
 }
 
-function DroppableCell({ children, id, isToday }: any) {
+interface DroppableCellProps {
+  children: React.ReactNode;
+  id: string;
+  isToday: boolean;
+}
+function DroppableCell({ children, id, isToday }: DroppableCellProps) {
   const { isOver, setNodeRef } = useDroppable({
     id,
   });
@@ -158,9 +172,8 @@ export default function WeeklyCalendar() {
   const weekJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      if (!job.scheduled_date) return false;
-      const jobDate = new Date(job.scheduled_date);
-      return jobDate >= weekStart && jobDate <= weekEnd;
+      const jobDate = parseDateOnly(job.scheduled_date);
+      return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
 
@@ -179,7 +192,7 @@ export default function WeeklyCalendar() {
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)!.machines.push(m);
+      map.get(tech.id)?.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [filteredMachines, techniques, prefs.groupBy]);
@@ -187,9 +200,10 @@ export default function WeeklyCalendar() {
   const jobsByMachineAndDay = useMemo(() => {
     const grouped: Record<string, Record<string, DbJob[]>> = {};
     weekJobs.forEach((job) => {
-      if (!job.machine_id || !job.scheduled_date) return;
+      const jobDate = parseDateOnly(job.scheduled_date);
+      if (!job.machine_id || !jobDate) return;
       if (!grouped[job.machine_id]) grouped[job.machine_id] = {};
-      const dayKey = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
+      const dayKey = format(jobDate, 'yyyy-MM-dd');
       if (!grouped[job.machine_id][dayKey]) grouped[job.machine_id][dayKey] = [];
       grouped[job.machine_id][dayKey].push(job);
     });
@@ -350,7 +364,7 @@ export default function WeeklyCalendar() {
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span className="hidden sm:inline">
                   Semana {format(weekStart, 'ww', { locale: ptBR })} de {format(weekStart, 'yyyy')}
