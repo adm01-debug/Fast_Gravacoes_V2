@@ -12,6 +12,13 @@ import type {
 // HEIC porque o navegador nao entrega o tipo real dele em file-type.
 const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+// Teto de tamanho da foto de defeito. E o mesmo limite do balde
+// `production-photos` (10 MB, migration 20261129260000_etapa023_limites_dos_buckets.sql:18):
+// sem esta checagem a foto subia inteira pela rede da fabrica para o storage
+// recusar no fim, e o operador via um erro do Supabase em vez de saber que a
+// foto e grande demais.
+export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
+
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
 // without polluting the codebase with `any` casts.
@@ -22,6 +29,7 @@ type PgBuilder = {
   eq: (col: string, val: unknown) => PgBuilder;
   in: (col: string, vals: unknown[]) => PgBuilder;
   or: (filter: string) => PgBuilder;
+  limit: (count: number) => PgBuilder;
   maybeSingle: () => Promise<PgResult>;
   single: () => Promise<PgResult>;
   then: PromiseLike<PgResult>['then'];
@@ -61,6 +69,13 @@ export interface PackagingDefectRow {
   updated_at: string;
 }
 
+/**
+ * A.7.3 ? teto explicito da fila de embalagem. Antes de `limit`, a resposta
+ * vinha cortada no max-rows do projeto (~1000) sem ninguem saber: a fila
+ * parecia ter menos tarefas do que tem. Mesmo tratamento de `getAll` de OS.
+ */
+export const PACKAGING_QUEUE_LIMIT = 1000;
+
 export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
     let query = db
@@ -76,12 +91,20 @@ export const packagingService = {
       }
     }
 
-    const { data, error } = await query;
+    const { data, error } = await query.limit(PACKAGING_QUEUE_LIMIT);
     if (error) {
       logger.error('packagingService.listTasks failed', error, 'packagingService');
       throw error;
     }
     return (data ?? []) as PackagingTaskWithJob[];
+  },
+
+  /**
+   * A.7.3 ? a fila estourou o teto? Alimenta o aviso de lista parcial na tela
+   * (mesmo padrao de `JobsTruncationAlert`).
+   */
+  isQueueTruncated(tasks: PackagingTaskWithJob[] | undefined): boolean {
+    return (tasks?.length ?? 0) >= PACKAGING_QUEUE_LIMIT;
   },
 
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
@@ -108,16 +131,20 @@ export const packagingService = {
    * Bulk-assign multiple packaging tasks to a single user.
    * - Overrides current assignee (used for SLA rescue).
    * - Leaves status untouched (does not force in_triage) so an already-in-progress task keeps its state.
-   * - Returns count of rows affected client-side.
+   * - Returns the real number of rows updated by the database (A.7.9/A.7.19:
+   *   antes devolvia `taskIds.length`, contando tambem as tarefas que a RLS
+   *   ou um id inexistente deixaram de fora — o toast anunciava mais do que
+   *   aconteceu).
    */
   async bulkAssign(taskIds: string[], userId: string): Promise<number> {
     if (taskIds.length === 0) return 0;
-    const { error } = await db
+    const { data, error } = await db
       .from('packaging_tasks')
       .update({ assigned_to: userId })
-      .in('id', taskIds);
+      .in('id', taskIds)
+      .select('id');
     if (error) throw error;
-    return taskIds.length;
+    return Array.isArray(data) ? data.length : 0;
   },
 
   async updateStatus(
@@ -197,15 +224,28 @@ export const packagingService = {
       throw new Error(validation.error ?? 'Arquivo inválido.');
     }
 
-    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
+    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
+      throw new Error('Foto muito grande (máximo 10 MB). Tire outra com menos resolução.');
+    }
+
+    // AT.104: o nome vinha do cliente direto para o caminho do objeto — um
+    // nome com "../" escrevia fora da pasta da tarefa e um nome com "/" criava
+    // subpasta. O caminho agora é só uuid + extensão derivada do tipo já
+    // validado por magic bytes.
+    const EXTENSAO_POR_TIPO: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    };
+    const extensao = EXTENSAO_POR_TIPO[file.type] ?? 'jpg';
+    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}.${extensao}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
       cacheControl: '3600',
       upsert: false,
     });
     if (error) throw error;
-    const { data } = await supabase.storage
-      .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 24 * 30);
-    return data?.signedUrl ?? '';
+    // Devolve o caminho do objeto, nao a URL assinada: a assinatura expirava
+    // e a evidencia deixava de abrir (etapa 021).
+    return path;
   },
 };
