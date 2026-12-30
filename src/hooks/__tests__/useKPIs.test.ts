@@ -1,48 +1,47 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { calculateEstimatedTime, formatDuration } from '../useKPIs';
 
-describe('useKPIs utils', () => {
+describe('useKPIs utility functions', () => {
   describe('calculateEstimatedTime', () => {
-    it('should calculate base time correctly', () => {
+    it('should calculate time correctly with base values', () => {
       const result = calculateEstimatedTime({
         quantity: 100,
-        techniqueSetupTime: 15,
+        techniqueSetupTime: 20,
         baseTimePerPiece: 30, // 3000 seconds = 50 mins
       });
-      // 15 setup + 50 production = 65
-      expect(result).toBe(65);
+      // 20 + 50 = 70
+      expect(result).toBe(70);
     });
 
-    it('should apply complexity factor', () => {
+    it('should handle complexity factors', () => {
       const result = calculateEstimatedTime({
         quantity: 100,
-        techniqueSetupTime: 10,
-        baseTimePerPiece: 60, // 6000 seconds = 100 mins
-        complexityFactor: 2, // 200 mins
+        techniqueSetupTime: 20,
+        baseTimePerPiece: 30,
+        complexityFactor: 2, // 6000 seconds = 100 mins
       });
-      expect(result).toBe(210);
+      // 20 + 100 = 120
+      expect(result).toBe(120);
     });
 
-    it('should apply color adjustment', () => {
-      // 100 pieces * 60s = 6000s = 100 mins
-      // 2 colors = 1 + (2-1)*0.15 = 1.15
-      // 100 * 1.15 = 115 mins
-      // 115 + 10 setup = 125
+    it('should handle multiple colors', () => {
       const result = calculateEstimatedTime({
         quantity: 100,
-        techniqueSetupTime: 10,
-        baseTimePerPiece: 60,
-        colorCount: 2,
+        techniqueSetupTime: 20,
+        baseTimePerPiece: 30,
+        colorCount: 3, // 1 + (3-1)*0.15 = 1.3x
       });
-      expect(result).toBe(125);
+      // 50 * 1.3 = 65
+      // 20 + 65 = 85
+      expect(result).toBe(85);
     });
 
     it('should handle zero quantity', () => {
       const result = calculateEstimatedTime({
         quantity: 0,
-        techniqueSetupTime: 20,
+        techniqueSetupTime: 15,
       });
-      expect(result).toBe(20);
+      expect(result).toBe(15);
     });
   });
 
@@ -62,3 +61,4 @@ describe('useKPIs utils', () => {
     });
   });
 });
+

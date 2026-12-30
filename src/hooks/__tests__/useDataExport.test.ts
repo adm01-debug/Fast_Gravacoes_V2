@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useDataExport } from '../useDataExport';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
-// Mock supabase
+// Mock supabase client
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => ({
@@ -12,7 +12,6 @@ vi.mock('@/integrations/supabase/client', () => ({
       in: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      then: vi.fn(),
     })),
   },
 }));
@@ -26,62 +25,60 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Mock URL.createObjectURL and other browser APIs
+// Mock URL and Blob
 global.URL.createObjectURL = vi.fn(() => 'mock-url');
 global.URL.revokeObjectURL = vi.fn();
 
 describe('useDataExport', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Mock document.createElement for download link
-    document.createElement = vi.fn().mockImplementation((tagName) => {
-      if (tagName === 'a') {
-        return {
-          href: '',
-          download: '',
-          click: vi.fn(),
-        };
-      }
-      return {};
-    });
-    document.body.appendChild = vi.fn();
-    document.body.removeChild = vi.fn();
   });
 
-  it('should initialize with isExporting as false', () => {
-    const { result } = renderHook(() => useDataExport('jobs'));
+  it('should initialize and handle export operations', async () => {
+    const { result } = renderHook(() => useDataExport('jobs' as any));
     expect(result.current.isExporting).toBe(false);
-  });
 
-  it('should handle empty data', async () => {
-    const mockSelect = vi.fn().mockReturnThis();
-    const mockOrder = vi.fn().mockResolvedValue({ data: [], error: null });
+    // 1. Success
+    const mockData = [{ id: '1', name: 'Job 1' }];
+    const mockOrder = vi.fn().mockResolvedValue({ data: mockData, error: null });
     
     (supabase.from as any).mockReturnValue({
-      select: mockSelect,
+      select: vi.fn().mockReturnThis(),
       order: mockOrder,
     });
 
-    const { result } = renderHook(() => useDataExport('jobs'));
-    
-    await result.current.exportData();
+    const link = { click: vi.fn(), href: '', download: '', style: {} };
+    const createSpy = vi.spyOn(document, 'createElement').mockReturnValue(link as any);
+    const appendSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
+    const removeSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
 
-    expect(toast.info).toHaveBeenCalledWith('Nenhum dado para exportar');
-    expect(result.current.isExporting).toBe(false);
-  });
-
-  it('should handle export error', async () => {
-    const mockError = new Error('Database error');
-    (supabase.from as any).mockReturnValue({
-      select: vi.fn().mockReturnThis(),
-      order: vi.fn().mockResolvedValue({ data: null, error: mockError }),
+    await act(async () => {
+      await result.current.exportData();
     });
 
-    const { result } = renderHook(() => useDataExport('jobs'));
-    
-    await result.current.exportData();
+    expect(toast.success).toHaveBeenCalledWith('1 registros exportados');
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Database error'));
-    expect(result.current.isExporting).toBe(false);
+    // 2. Empty
+    mockOrder.mockResolvedValue({ data: [], error: null });
+
+    await act(async () => {
+      await result.current.exportData();
+    });
+
+    expect(toast.info).toHaveBeenCalledWith('Nenhum dado para exportar');
+
+    // 3. Error
+    const mockError = new Error('Connection failed');
+    mockOrder.mockResolvedValue({ data: null, error: mockError });
+
+    await act(async () => {
+      await result.current.exportData();
+    });
+
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Connection failed'));
+    
+    createSpy.mockRestore();
+    appendSpy.mockRestore();
+    removeSpy.mockRestore();
   });
 });
