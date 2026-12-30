@@ -8,11 +8,20 @@ import esES from './locales/es-ES.json';
 
 // Resources estruturados corretamente com namespaces
 export const resources = {
+  'pt': {
+    translation: ptBR,
+  },
   'pt-BR': {
     translation: ptBR,
   },
+  'en': {
+    translation: enUS,
+  },
   'en-US': {
     translation: enUS,
+  },
+  'es': {
+    translation: esES,
   },
   'es-ES': {
     translation: esES,
@@ -31,11 +40,16 @@ i18n
   .init({
     resources,
     lng: 'pt-BR', // Idioma padrão
-    fallbackLng: 'pt-BR',
-    supportedLngs: ['pt-BR', 'en-US', 'es-ES'],
+    fallbackLng: {
+      'pt': ['pt-BR'],
+      'default': ['pt-BR']
+    },
+    supportedLngs: ['pt-BR', 'pt', 'en-US', 'en', 'es-ES', 'es'],
+    nonExplicitSupportedLngs: true,
+    load: 'currentOnly',
     ns: ['translation'],
     defaultNS: 'translation',
-    
+
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
@@ -49,7 +63,7 @@ i18n
     react: {
       useSuspense: false,
     },
-    
+
     // Debug em dev
     debug: import.meta.env.DEV,
   });
