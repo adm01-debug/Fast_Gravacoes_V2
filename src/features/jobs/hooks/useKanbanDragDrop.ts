@@ -198,8 +198,6 @@ function getStatusLabel(status: JobStatus): string {
     'rework': 'Retrabalho',
     'buffer': 'Buffer',
     'packaging': 'Embalagem',
-    'waiting_art': 'Aguardando arte',
-    'waiting_material': 'Aguardando material',
   };
   return labels[status] || status;
 }
