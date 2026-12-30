@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSchedulingData } from '@/features/jobs';
+import { useAuth } from '@/features/auth';
 import {
   History,
   Play,
@@ -43,7 +43,7 @@ export default function OperatorHistoryPage() {
 
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
-    const cutoff = subDays(new Date(), parseInt(periodDays));
+    const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
