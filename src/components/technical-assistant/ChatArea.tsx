@@ -5,10 +5,9 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -21,6 +20,7 @@ import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
 import { fichasComLimites } from "./parameterLimits";
 import { useMachines } from "@/features/production";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -96,6 +96,10 @@ export function ChatArea({
   // cair no limite que a propria IA citou no texto (A.11.44).
   const { sheets } = useTechnicalSheets();
   const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
+
+  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
+  // reabrir a conversa.
+  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -276,18 +280,22 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
+              {/* A.11.19/A.11.48: o selo "ELITE" e o "System Online" com ponto
+                  verde eram fixos no codigo e nao mediam nada. Fica so o estado
+                  real da conexao do navegador. */}
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
-                <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
+                <span className="flex items-center gap-1">
+                  <span className={cn("w-1.5 h-1.5 rounded-full", online ? "bg-success" : "bg-destructive")} aria-hidden="true" />
+                  {online ? "Conectado" : "Sem conexao"}
+                </span>
                 <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -311,10 +319,10 @@ export function ChatArea({
                 </div>
                 <h3 className="text-xl font-medium text-foreground">Selecione ou crie uma conversa</h3>
                 <p className="text-sm text-muted-foreground max-w-md">Use o painel lateral para criar uma nova conversa ou retomar uma conversa anterior.</p>
-                <Button onClick={onNewConversation} disabled={isCreating}>
+                <LoadingButton onClick={onNewConversation} isLoading={isCreating}>
                   <Plus className="h-4 w-4 mr-2" />
                   Iniciar Nova Conversa
-                </Button>
+                </LoadingButton>
                 <div className="flex justify-center gap-4 mt-8 opacity-50 grayscale hover:grayscale-0 transition-all">
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -388,6 +396,12 @@ export function ChatArea({
                       jobs={openJobs}
                       fichas={fichasDeLimites}
                       machines={machinesDoChat}
+                      rating={message.id ? (votos.get(message.id) ?? null) : null}
+                      onAvaliar={
+                        message.id
+                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
+                          : undefined
+                      }
                     />
                   );
                 })}
@@ -440,7 +454,7 @@ export function ChatArea({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
@@ -464,7 +478,7 @@ export function ChatArea({
                       aria-pressed={isListening}
                       aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
                       className={cn(
-                        "h-8 w-8 rounded-xl transition-all",
+                        "rounded-xl transition-all",
                         isListening
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
