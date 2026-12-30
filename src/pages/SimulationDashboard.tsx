@@ -41,8 +41,8 @@ export default function SimulationDashboard() {
       });
       setResults(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
-      setSimulationError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
+      setError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
+      setSimulationError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
 
     } finally {
       setIsLoading(false);
