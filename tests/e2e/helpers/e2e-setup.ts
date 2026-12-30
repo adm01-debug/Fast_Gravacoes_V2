@@ -74,7 +74,7 @@ export async function dismissOverlays(page: Page): Promise<void> {
 }
 
 /** Sinais de negação de acesso que a aplicação mostra. */
-const PADRAO_NEGACAO = /acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i;
+const PADRAO_NEGACAO = /acesso negado|sem permiss[ãa]o|sem acesso a esta [áa]rea|forbidden|acesso restrito/i;
 
 /**
  * Etapa 211 — o conteúdo TEM de aparecer, e a negação NÃO.

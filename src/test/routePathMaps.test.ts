@@ -53,3 +53,71 @@ describe('mapas com chave de rota', () => {
     expect(keys.filter((key) => !routes.has(key))).toEqual(['/rota-que-nao-existe']);
   });
 });
+
+/**
+ * Etapa 299 — rota sem nenhuma porta de entrada (NAV-01/NAV-03).
+ *
+ * Já houve rota publicada que o usuário não conseguia alcançar por lugar
+ * nenhum da interface, e link de menu apontando para rota que não existe.
+ * Este teste fecha os dois lados: todo `href` do menu tem rota, e toda rota
+ * tem uma porta de entrada (menu, tecla de atalho, paleta de comandos,
+ * redirecionamento ou link interno).
+ */
+const navConfigFile = path.join(srcDir, 'components/layout/sidebar/sidebarNavConfig.ts');
+
+// Portas de entrada que legitimamente não são menu. Cada uma com o motivo —
+// exceção sem motivo escrito vira exceção esquecida.
+const SEM_MENU: Record<string, string> = {
+  '/': 'a raiz é o próprio redirecionamento para o painel do papel',
+  '/auth': 'tela de login — só aparece quando não há sessão',
+  '/reset-password': 'chega por link de e-mail, não por clique no sistema',
+  '/mfa-enrollment': 'forced pela ProtectedRoute quando o papel exige MFA',
+  '/track': 'página pública de rastreamento, compartilhada por link',
+  '/install': 'convite do PWA — aberta pelo navegador, não pelo menu',
+  '/kiosk': 'entrada pelo botão de quiosque do painel do operador',
+  '/packaging/kiosk': 'entrada pelo painel de embalagem',
+  '/abc': 'atalho antigo que redireciona para /abc-costing',
+  '*': 'rota de erro 404',
+};
+
+function menuTargets(): string[] {
+  const source = readFileSync(navConfigFile, 'utf8');
+  return [...source.matchAll(/href:\s*'\/([^']*)'/g)].map((m) => `/${m[1]}`);
+}
+
+function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
+  const padrao = new RegExp(`['"\`]${rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'm');
+  return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
+}
+
+describe('menus e rotas apontam para o que existe (etapa 299)', () => {
+  const routes = registeredRoutes();
+
+  it('todo destino do menu tem rota registrada', () => {
+    const quebrados = menuTargets().filter((href) => !routes.has(href));
+    expect(quebrados).toEqual([]);
+  });
+
+  it('toda rota tem porta de entrada ou exceção com motivo', () => {
+    const semEntrada = [...routes]
+      .filter((rota) => !(rota in SEM_MENU))
+      .filter((rota) => !menuTargets().includes(rota))
+      .filter((rota) => !temPortaDeEntrada(rota, routes));
+
+    expect(semEntrada).toEqual([]);
+  });
+
+  it('a checagem reprova uma rota sem porta de entrada', () => {
+    const routesFake = new Set([...routes, '/rota-inventada-etapa-299']);
+    const semEntrada = ['/rota-inventada-etapa-299']
+      .filter((rota) => !(rota in SEM_MENU))
+      .filter((rota) => !menuTargets().includes(rota))
+      .filter((rota) => !temPortaDeEntrada(rota, routesFake));
+    expect(semEntrada).toEqual(['/rota-inventada-etapa-299']);
+  });
+
+  it('as exceções sem menu continuam sendo rotas de verdade', () => {
+    const fantasmas = Object.keys(SEM_MENU).filter((rota) => rota !== '*' && !routes.has(rota));
+    expect(fantasmas).toEqual([]);
+  });
+});

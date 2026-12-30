@@ -51,8 +51,13 @@ export function PackagingSlaOverridesManager() {
   const { data: techniques } = useTechniquesData();
   const { data: settings } = usePackagingSettings();
   const { save, remove } = usePackagingSlaOverrideMutations();
-  const { isCoordinator, isManager, isAdmin } = useRBAC();
-  const canManageSla = isCoordinator || isManager || isAdmin;
+  const { isCoordinator, isManager } = useRBAC();
+  // R2.4: as policies de escrita de packaging_sla_overrides (insert_coord,
+  // update_coord, delete_coord) liberam coordinator e manager e NAO incluem
+  // admin — app_private.has_role compara o papel exato, sem hierarquia. Um
+  // admin puro via os botoes ativos e recebia erro do banco ou nenhum efeito.
+  // Ate a policy incluir admin (DDL, depende do dono), a tela espelha o banco.
+  const canManageSla = isCoordinator || isManager;
 
   const defaults = {
     triage: settings?.sla_triage_hours ?? 4,

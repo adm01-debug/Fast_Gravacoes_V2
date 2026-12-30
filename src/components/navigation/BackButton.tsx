@@ -12,6 +12,7 @@ import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
 import { useDevice } from "@/hooks/use-device";
 import { SoundFeedback } from "@/lib/soundFeedback";
 import { useSmartBack } from "@/hooks/use-smart-back";
+import { paiDaRota } from "@/lib/navHierarchy";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
 import { hasActiveDialogSentinel } from "./DialogHistoryGuard";
 import { trackNavBack, trackDeepLinkExit } from "@/lib/navTelemetry";
@@ -26,15 +27,21 @@ import {
 
 interface BackButtonProps {
   className?: string;
-  /** Destino quando não há entrada interna para voltar (deep-link). */
+  /**
+   * Destino quando não há entrada interna para voltar (deep-link).
+   * Sem isso, o pai lógico da rota atual é usado (src/lib/navHierarchy.ts).
+   */
   fallbackTo?: string;
 }
 
-export function BackButton({ className, fallbackTo = '/' }: BackButtonProps) {
+export function BackButton({ className, fallbackTo }: BackButtonProps) {
   const location = useLocation();
   const { trigger } = useHapticFeedback();
   const { isMobile } = useDevice();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(fallbackTo);
+  // G24: deep-link caia sempre em `/`. O pai logico da rota devolve o
+  // usuario ao grupo de onde abriu (ex.: /operators/productivity -> /operators).
+  const destino = fallbackTo ?? paiDaRota(location.pathname);
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(destino);
   const { confirmIfDirty } = useDirtyGuard();
   const [visible, setVisible] = useState(false);
 

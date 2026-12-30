@@ -237,7 +237,9 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
+      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia — o dia fica sem leitura.
+      if (totalActual <= 0) continue;
+      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
