@@ -6,7 +6,7 @@ import {
   ehJidDeGrupo,
   enviarAvisoAColaboradores,
   gruposConfigurados,
-  contatosPorUsuario,
+  telefonesPorUsuario,
   type ConsultaDePerfis,
   enviarPorZapp,
   telefoneWhatsApp,
@@ -59,18 +59,15 @@ Deno.test("texto do aviso: assunto na primeira linha e teto do WhatsApp", () => 
   assertEquals(textoDoAviso("t", "x".repeat(9000)).length, LIMITE_TEXTO_WHATSAPP);
 });
 
-Deno.test("corpo: colaborador por e-mail ou id do DP, grupo por chave ou por JID", () => {
-  const colaborador = corpoDoEnvio({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi");
+Deno.test("corpo: colaborador por telefone, grupo por chave ou por JID", () => {
+  const colaborador = corpoDoEnvio({ kind: "telefone", numero: "5511999998888" }, "oi");
   assertEquals(colaborador, {
     action: "send",
     project: PROJETO_NO_ZAPP,
     audience: "collaborator",
-    recipients: [{ email: "ana@promobrindes.com.br" }],
+    recipients: [{ phone: "5511999998888" }],
     text: "oi",
   });
-
-  const porIdDoDp = corpoDoEnvio({ kind: "colaborador", colaboradorId: "dp-77" }, "oi");
-  assertEquals(porIdDoDp.recipients, [{ collaborator_id: "dp-77" }]);
 
   const porJid = corpoDoEnvio({ kind: "grupo", chave: "120363041234567890@g.us" }, "oi", "req-1");
   assertEquals(porJid.group_jids, ["120363041234567890@g.us"]);
@@ -88,7 +85,7 @@ Deno.test("envio: desligado não faz rede", async () => {
     chamou = true;
     return Promise.resolve(new Response("{}", { status: 200 }));
   }) as unknown as typeof fetch;
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "oi", {
     env: ENV({}),
     fetcher,
   });
@@ -98,7 +95,7 @@ Deno.test("envio: desligado não faz rede", async () => {
 });
 
 Deno.test("envio: texto vazio não faz rede", async () => {
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "   ", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "   ", {
     env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }),
     fetcher: resposta(200, ENTREGUE),
   });
@@ -115,7 +112,7 @@ Deno.test("envio: usa a porta única (external-send-message, x-cron-secret)", as
     return Promise.resolve(new Response(JSON.stringify(ENTREGUE), { status: 200 }));
   }) as unknown as typeof fetch;
 
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "Olá equipe", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "Olá equipe", {
     env: ENV({ ZAPP_API_URL: "https://z/zapp/", ZAPP_API_KEY: "chave" }),
     fetcher,
     requestId: "push-1",
@@ -132,7 +129,7 @@ Deno.test("envio: usa a porta única (external-send-message, x-cron-secret)", as
     action: "send",
     project: PROJETO_NO_ZAPP,
     audience: "collaborator",
-    recipients: [{ email: "ana@promobrindes.com.br" }],
+    recipients: [{ phone: "5511999998888" }],
     text: "Olá equipe",
     request_id: "push-1",
   });
@@ -163,7 +160,7 @@ Deno.test("envio: grupo vai como group_jids e nome vai como group_keys", async (
 });
 
 Deno.test("envio: duplicate da porta é sucesso sem reenvio", async () => {
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "oi", {
     env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }),
     fetcher: resposta(200, {
       ok: true,
@@ -180,7 +177,7 @@ Deno.test("envio: duplicate da porta é sucesso sem reenvio", async () => {
 
 Deno.test("envio: recusa vira resultado, não exceção", async () => {
   for (const status of [400, 401, 410, 502, 503]) {
-    const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi", {
+    const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "oi", {
       env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }),
       fetcher: resposta(status, { ok: false, error: "invalid_number" }),
     });
@@ -191,7 +188,7 @@ Deno.test("envio: recusa vira resultado, não exceção", async () => {
 });
 
 Deno.test("envio: 200 sem ok=true é recusa (falha fechada da porta)", async () => {
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "oi", {
     env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }),
     fetcher: resposta(200, { delivered: 0, failed: 0, results: [] }),
   });
@@ -201,7 +198,7 @@ Deno.test("envio: 200 sem ok=true é recusa (falha fechada da porta)", async () 
 
 Deno.test("envio: queda de rede vira resultado, não exceção", async () => {
   const fetcher = (() => Promise.reject(new Error("ECONNRESET"))) as unknown as typeof fetch;
-  const r = await enviarPorZapp({ kind: "colaborador", email: "ana@promobrindes.com.br" }, "oi", {
+  const r = await enviarPorZapp({ kind: "telefone", numero: "5511999998888" }, "oi", {
     env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }),
     fetcher,
   });
@@ -211,7 +208,7 @@ Deno.test("envio: queda de rede vira resultado, não exceção", async () => {
 });
 
 function leitorDePerfis(
-  perfis: Array<{ id: string; email: string | null }>,
+  perfis: Array<{ id: string; phone: string | null }>,
   erro: unknown = null,
 ): ConsultaDePerfis {
   return {
@@ -246,7 +243,7 @@ Deno.test("grupos configurados: chaves e JIDs válidos, sem repetição", () => 
   );
 });
 
-Deno.test("contatos por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
+Deno.test("telefones por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
   let pedidos: string[] = [];
   const perfis: ConsultaDePerfis = {
     from: () => ({
@@ -256,9 +253,9 @@ Deno.test("contatos por usuário: normaliza, ignora inválido e lê só os pedid
           return Promise.resolve({
             error: null,
             data: [
-              { id: "u1", email: " Ana@PromoBrindes.com.br " },
-              { id: "u2", email: "sem-arroba" },
-              { id: "u3", email: null },
+              { id: "u1", phone: "(11) 99999-8888" },
+              { id: "u2", phone: "123" },
+              { id: "u3", phone: null },
             ],
           });
         },
@@ -266,13 +263,13 @@ Deno.test("contatos por usuário: normaliza, ignora inválido e lê só os pedid
     }),
   };
 
-  const mapa = await contatosPorUsuario(perfis, ["u1", "u2", "u1", "u3"]);
+  const mapa = await telefonesPorUsuario(perfis, ["u1", "u2", "u1", "u3"]);
   assertEquals(pedidos, ["u1", "u2", "u3"]);
-  assertEquals([...mapa.entries()], [["u1", "ana@promobrindes.com.br"]]);
+  assertEquals([...mapa.entries()], [["u1", "5511999998888"]]);
 });
 
-Deno.test("contatos por usuário: falha de leitura vira mapa vazio, não exceção", async () => {
-  const mapa = await contatosPorUsuario(leitorDePerfis([], new Error("boom")), ["u1"]);
+Deno.test("telefones por usuário: falha de leitura vira mapa vazio, não exceção", async () => {
+  const mapa = await telefonesPorUsuario(leitorDePerfis([], new Error("boom")), ["u1"]);
   assertEquals(mapa.size, 0);
 });
 
@@ -284,7 +281,7 @@ Deno.test("aviso a colaboradores: desligado não faz rede", async () => {
   }) as unknown as typeof fetch;
 
   const r = await enviarAvisoAColaboradores(
-    leitorDePerfis([{ id: "u1", email: "ana@promobrindes.com.br" }]),
+    leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
     { userIds: ["u1"], titulo: "t", corpo: "c", requestId: "alerta-0" },
     { env: ENV({}), fetcher },
   );
@@ -297,9 +294,9 @@ Deno.test("aviso a colaboradores: um envio por contato e um por grupo", async ()
   const { fetcher, corpos } = fetcherQueConta();
   const r = await enviarAvisoAColaboradores(
     leitorDePerfis([
-      { id: "u1", email: "ana@promobrindes.com.br" },
-      { id: "u2", email: "ana@promobrindes.com.br" },
-      { id: "u3", email: null },
+      { id: "u1", phone: "11 99999-8888" },
+      { id: "u2", phone: "11 99999-8888" },
+      { id: "u3", phone: null },
     ]),
     {
       userIds: ["u1", "u2", "u3"],
@@ -320,13 +317,13 @@ Deno.test("aviso a colaboradores: um envio por contato e um por grupo", async ()
   assert(r.ligado);
   assertEquals([r.enviados, r.falhas, r.semTelefone], [2, 0, 1]);
   assertEquals(corpos.map((c) => c.audience), ["collaborator", "group"]);
-  assertEquals(corpos[0].recipients, [{ email: "ana@promobrindes.com.br" }]);
+  assertEquals(corpos[0].recipients, [{ phone: "5511999998888" }]);
   assertEquals(corpos[1].group_jids, ["120363041234567890@g.us"]);
   assertEquals(corpos[0].text, "OS atrasada\n\nGravação 12 parou");
   // Um id por destinatario: repetir o mesmo id faria o Zapp devolver
   // `duplicate` no segundo e o aviso sumiria em silencio.
   assertEquals(corpos.map((c) => c.request_id), [
-    "alerta-1:ana@promobrindes.com.br",
+    "alerta-1:5511999998888",
     "alerta-1:120363041234567890@g.us",
   ]);
 });
@@ -334,7 +331,7 @@ Deno.test("aviso a colaboradores: um envio por contato e um por grupo", async ()
 Deno.test("aviso a colaboradores: falha de envio é contabilizada, não lançada", async () => {
   const fetcher = (() => Promise.reject(new Error("ECONNRESET"))) as unknown as typeof fetch;
   const r = await enviarAvisoAColaboradores(
-    leitorDePerfis([{ id: "u1", email: "ana@promobrindes.com.br" }]),
+    leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
     { userIds: ["u1"], titulo: "t", corpo: "c", requestId: "alerta-2", grupos: ["120363041234567890@g.us"] },
     { env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }), fetcher },
   );
