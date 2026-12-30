@@ -57,15 +57,6 @@ interface EmptyStateProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   illustration?: boolean;
-  /**
-   * Etapa 17: quando o EmptyState ocupa a tela inteira (carregamento falhou,
-   * lista vazia de uma rota), a pagina fica sem h1 nenhum: o foco
-   * pos-navegacao do MainLayout procura `#main-content-scroll h1` e desiste, e
-   * o leitor de tela nao anuncia o estado. Com `titleAs="h1"` o proprio titulo
-   * do estado e o h1 da tela. O default (`h3`) preserva os 148 usos atuais,
-   * onde o titulo e um bloco dentro de uma pagina que ja tem h1.
-   */
-  titleAs?: "h1" | "h2" | "h3";
 }
 
 // SVG Illustrations for empty states
@@ -346,14 +337,12 @@ export function EmptyState({
   className,
   size = "md",
   illustration = true,
-  titleAs = "h3",
 }: EmptyStateProps) {
   const config = variantConfig[variant];
   const sizes = sizeClasses[size];
   const illustrationKey = config.illustration;
 
   const displayTitle = title || config.title;
-  const TitleTag = motion[titleAs];
   const isErrorVariant = variant === "error";
   const displayDescription = description || config.description;
 
@@ -400,14 +389,14 @@ export function EmptyState({
         </motion.div>
       )}
 
-      <TitleTag
+      <motion.h3
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
         className={cn("text-title font-semibold text-foreground mb-1.5", sizes.title)}
       >
         {displayTitle}
-      </TitleTag>
+      </motion.h3>
 
       <motion.p
         initial={{ opacity: 0 }}

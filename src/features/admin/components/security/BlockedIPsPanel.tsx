@@ -142,7 +142,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table caption="IPs bloqueados">
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -204,7 +204,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table caption="IPs com bloqueio expirado">
+                <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -253,7 +253,7 @@ export function BlockedIPsPanel() {
 
           <TabsContent value="history">
             <ScrollArea className="h-[400px]">
-              <Table caption="Historico de IPs bloqueados">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>IP</TableHead>
