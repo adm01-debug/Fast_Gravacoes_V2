@@ -4,17 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { History, CheckCircle2, AlertCircle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
+import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
 import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 interface SyncDetails {
   synced_ids?: string[];
   failed_ids?: string[];
-  [key: string]: unknown;
+  [key: string]: any;
 }
 
 interface SyncHistoryItem {
@@ -40,7 +39,16 @@ export const Bitrix24SyncHistory = () => {
   const { data: history, isLoading } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
-      const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=history&limit=50`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          }
+        }
+      );
       const data = await response.json();
       return data.history as SyncHistoryItem[];
     },
@@ -102,7 +110,7 @@ export const Bitrix24SyncHistory = () => {
     let avgTimeSeconds = 0;
     if (completedSyncs.length > 0) {
       const totalSeconds = completedSyncs.reduce((acc, item) => {
-        const diff = differenceInSeconds(parseISO(item.completed_at ?? item.started_at), parseISO(item.started_at));
+        const diff = differenceInSeconds(parseISO(item.completed_at!), parseISO(item.started_at));
         return acc + Math.max(0, diff);
       }, 0);
       avgTimeSeconds = Math.round(totalSeconds / completedSyncs.length);
@@ -130,6 +138,18 @@ export const Bitrix24SyncHistory = () => {
     return secs > 0 ? `${minutes}m ${secs}s` : `${minutes}m`;
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'success':
+        return <CheckCircle2 className="h-4 w-4 text-green-400" />;
+      case 'partial':
+        return <AlertTriangle className="h-4 w-4 text-yellow-400" />;
+      case 'error':
+        return <AlertCircle className="h-4 w-4 text-red-400" />;
+      default:
+        return null;
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
