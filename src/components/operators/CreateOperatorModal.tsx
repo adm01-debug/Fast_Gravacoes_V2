@@ -6,7 +6,9 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, UserPlus } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 
@@ -67,7 +69,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -76,7 +78,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       const response = await supabase.functions.invoke('create-operator', {
         body: formData,
       });
@@ -85,18 +87,18 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
         throw new Error(response.error.message);
       }
 
-      if (response.data?.error) {
-        throw new Error(response.data.error);
+      const apiError = response.data?.error;
+      if (apiError) {
+        // Erros novos (middleware comum) trazem {code,message}; antigos, string.
+        throw new Error(typeof apiError === 'string' ? apiError : apiError.message);
       }
 
       toast.success('Operador criado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: ['operators'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating operator:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao criar operador';
-      toast.error(message);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao criar operador');
     } finally {
       setIsLoading(false);
     }
