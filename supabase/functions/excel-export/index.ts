@@ -1,156 +1,162 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
-
-// Only allow export from these tables
-const ALLOWED_TABLES = [
-  'jobs',
-  'machines',
-  'techniques',
-  'maintenance_schedules',
-  'maintenance_records',
-  'production_lots',
-  'energy_consumption',
-  'spc_measurements',
-  'operator_rankings',
-  'shift_handovers',
-];
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import {
+  COLUNAS_PERMITIDAS,
+  colunaDeOrdem,
+  colunasValidas,
+  lerEmPaginas,
+  lerFiltros,
+  TETO_DE_LINHAS,
+} from "./consulta.ts";
+import { excelExportSchema, parseOrError } from "../_shared/validation.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "excel-export", requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-    // Verify the requesting user is authenticated
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
+    // duplicada. Contrato preservado: coordinator/manager/admin (sem AAL2).
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey,
+      requestId,
+      corsHeaders: cors,
+    });
+    if (!auth.ok) {
+      log.warn("auth.rejected");
+      return auth.response;
+    }
+
+    const forbidden = requireRole(auth.ctx, ['coordinator', 'manager', 'admin'], { requestId, corsHeaders: cors });
+    if (forbidden) {
+      log.warn("guard.rejected", { roles: auth.ctx.roles });
+      return forbidden;
+    }
+
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    // A.16.50/A.16.59: exportar planilha le a tabela inteira e nao tinha teto.
+    const rateLimited = await checkRateLimit(adminClient, {
+      endpoint: "excel-export",
+      identity: {
+        userId: auth.ctx.userId,
+        email: auth.ctx.email,
+        ip: req.headers.get("x-forwarded-for"),
+      },
+      max: 20,
+      windowSeconds: 300,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
+    }
+
+    // Formato do pedido: `excelExportSchema` (contrato compartilhado). Quais
+    // colunas e filtros cada tabela aceita é decidido em `consulta.ts`.
+    const corpoExport = await parseOrError(excelExportSchema, req, {
+      corsHeaders: cors,
+      requestId,
+      mensagemLegada: "Tabela não permitida para exportação",
+    });
+    if (corpoExport.response) return corpoExport.response;
+    const { table, filters, columns } = corpoExport.data;
+
+    // Só colunas da lista da tabela.
+    if (columns !== undefined && columns !== null && !colunasValidas(table, columns)) {
+      return new Response(JSON.stringify({ error: "Parâmetro 'columns' inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
+    const filterEntries = lerFiltros(table, filters);
+    if (!filterEntries) {
+      return new Response(JSON.stringify({ error: "Filtro inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    // `table` foi validado contra a allowlist acima — o nome é literalmente um
+    // dos valores permitidos; o alias tipado evita propagar `unknown` ao builder.
+    const tableName: string = table;
+    const pedidas = colunasValidas(table, columns) && columns.length > 0
+      ? columns
+      : [...COLUNAS_PERMITIDAS[tableName]];
+    // `id` entra na leitura para deduplicar páginas; o CSV leva só `pedidas`.
+    const selecao = [...new Set(["id", ...pedidas])].join(",");
+
+    // Teto porque exportação sem limite estoura tempo/memória da função.
+    const { linhas: data, cortado } = await lerEmPaginas((de, ate) => {
+      let query = adminClient
+        .from(tableName)
+        .select(selecao)
+        .order(colunaDeOrdem(tableName), { ascending: false })
+        .order("id", { ascending: false })
+        .range(de, ate);
+      filterEntries.forEach(([key, value]) => {
+        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
+        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value as string);
+      });
+      return query;
     });
 
-    const { data: { user } } = await userClient.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    // Check user role - only coordinators and managers can export
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: roleRows, error: roleError } = await adminClient
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .eq('is_active', true);
-
-    if (roleError) {
-      // Surface backend failures as 500, not a misleading "permission denied".
-      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    const allowedRoles = ['coordinator', 'manager', 'admin'];
-    const hasExportRole = (roleRows ?? []).some((r: { role: string }) => allowedRoles.includes(r.role));
-    if (!hasExportRole) {
-      return new Response(JSON.stringify({ error: "Permissão insuficiente" }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    const { table, filters, columns } = await req.json();
-
-    // Validate table name against allowlist
-    if (!table || !ALLOWED_TABLES.includes(table)) {
-      return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    // Validate caller-supplied columns: only plain identifiers are allowed.
-    // This blocks embedded-relation selects (e.g. "*, user_roles(role)") that
-    // would exfiltrate joined data through the service-role client.
-    const COLUMN_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-    if (columns !== undefined && columns !== null) {
-      if (!Array.isArray(columns) || !columns.every((c: unknown) => typeof c === "string" && COLUMN_RE.test(c))) {
-        return new Response(JSON.stringify({ error: "Parâmetro 'columns' inválido" }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // Build query using service role for data access
-    let query = adminClient.from(table).select(columns?.join(",") || "*");
-
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        query = query.eq(key, value);
-      });
-    }
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
+    if (data.length === 0) {
       return new Response("", {
         headers: {
-          ...getCorsHeaders(req),
+          ...cors,
           "Content-Type": "text/csv",
-          "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
+          "Content-Disposition": `attachment; filename="${tableName}-export-${Date.now()}.csv"`,
         },
       });
     }
 
-    // Convert to CSV
-    const headers = columns || Object.keys(data[0] || {});
+    // Convert to CSV. Cells starting with = + - @ are formula-injection
+    // vectors in Excel/Sheets (e.g. =HYPERLINK(...)) — prefix with a quote
+    // so they render as literal text instead of executing on open.
     const csvContent = [
-      headers.join(","),
-      ...data.map((row: Record<string, unknown>) => 
-        headers.map((h: string) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+      pedidas.join(","),
+      ...data.map((row) =>
+        pedidas.map((h) => {
+          const raw = String(row[h] ?? "");
+          const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+          return `"${safe.replace(/"/g, '""')}"`;
+        }).join(",")
       ),
     ].join("\n");
 
     return new Response(csvContent, {
       headers: {
-        ...getCorsHeaders(req),
+        ...cors,
         "Content-Type": "text/csv",
-        "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
+        "Content-Disposition": `attachment; filename="${tableName}-export-${Date.now()}.csv"`,
+        // O navegador só lê cabeçalho próprio quando ele é exposto.
+        ...(cortado
+          ? { "X-Export-Truncated": String(TETO_DE_LINHAS), "Access-Control-Expose-Headers": "X-Export-Truncated" }
+          : {}),
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), {
+    console.error('Excel export error:', error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 });
