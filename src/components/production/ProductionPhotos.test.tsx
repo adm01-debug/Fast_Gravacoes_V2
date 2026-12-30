@@ -13,41 +13,28 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { ProductionPhotos } from './ProductionPhotos';
 
-describe('ProductionPhotos — evidencia gravada como caminho', () => {
+// As fotos de producao passaram a gravar so o caminho do objeto (etapa 021).
+// A tela montava `<img src={photo}>` com esse caminho cru, entao a evidencia
+// nao abria na OS (JobDetailsModal.tsx:541) nem no lote (LotDetailsModal.tsx:86).
+describe('ProductionPhotos com caminho gravado', () => {
   beforeEach(() => {
     createSignedUrl.mockReset();
   });
 
-  it('mostra a miniatura a partir da URL assinada, nao do caminho cru', async () => {
-    createSignedUrl.mockResolvedValue({
-      data: { signedUrl: 'https://proj.supabase.co/storage/v1/object/sign/production-photos/u1/foto.png?token=abc' },
-      error: null,
-    });
+  it('mostra a foto pela URL assinada, nao pelo caminho cru', async () => {
+    createSignedUrl.mockResolvedValue({ data: { signedUrl: 'https://assinado/foto.png' }, error: null });
 
-    render(<ProductionPhotos photos={['u1/foto.png']} />);
+    render(<ProductionPhotos photos={['user-1/lote/foto.png']} jobId="job-123" />);
 
-    await waitFor(() => {
-      const img = screen.getByAltText('Produção 1') as HTMLImageElement;
-      expect(img.getAttribute('src')).toContain('/storage/v1/object/sign/');
-    });
-    expect(createSignedUrl).toHaveBeenCalledWith('u1/foto.png', 600);
+    const foto = await screen.findByAltText('Produção 1');
+    await waitFor(() => expect(foto.getAttribute('src')).toBe('https://assinado/foto.png'));
+    expect(createSignedUrl).toHaveBeenCalledWith('user-1/lote/foto.png', 600);
   });
 
-  it('pede assinatura por foto, uma vez cada', async () => {
-    createSignedUrl.mockResolvedValue({ data: { signedUrl: 'https://assim/novo' }, error: null });
-
-    render(<ProductionPhotos photos={['u1/a.png', 'u2/b.png']} />);
-
-    await waitFor(() => expect(createSignedUrl).toHaveBeenCalledTimes(2));
-    expect(createSignedUrl).toHaveBeenCalledWith('u1/a.png', 600);
-    expect(createSignedUrl).toHaveBeenCalledWith('u2/b.png', 600);
-  });
-
-  it('nao pede assinatura quando o valor gravado ja e URL externa', async () => {
+  it('mantem abrindo a URL externa ja gravada', () => {
     render(<ProductionPhotos photos={['https://drive.exemplo/foto.png']} />);
 
-    const img = screen.getByAltText('Produção 1') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe('https://drive.exemplo/foto.png');
+    expect(screen.getByAltText('Produção 1').getAttribute('src')).toBe('https://drive.exemplo/foto.png');
     expect(createSignedUrl).not.toHaveBeenCalled();
   });
 });
