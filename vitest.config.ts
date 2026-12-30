@@ -1,0 +1,95 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react-swc';
+import path from 'path';
+
+// Dummy Supabase env vars for the test environment. The real `.env` is
+// gitignored, so CI (and any contributor without a local .env) needs
+// these placeholders so `createClient` doesn't throw at module load.
+const TEST_ENV_DEFAULTS = {
+  VITE_SUPABASE_URL: 'http://localhost:54321',
+  VITE_SUPABASE_PUBLISHABLE_KEY: 'test-anon-key',
+  VITE_SUPABASE_PROJECT_ID: 'test-project',
+};
+for (const [k, v] of Object.entries(TEST_ENV_DEFAULTS)) {
+  if (!process.env[k]) process.env[k] = v;
+}
+
+// Pin the timezone so date assertions are identical on every machine and in
+// CI. We pin the USERS' timezone (Brazil): in UTC, date-only bugs that show
+// the previous day to Brazilian users stay invisible.
+// Workers inherit this env, so every test file sees America/Sao_Paulo.
+process.env.TZ = 'America/Sao_Paulo';
+
+export default defineConfig({
+  plugins: [react()],
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(process.env.VITE_SUPABASE_URL),
+    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(process.env.VITE_SUPABASE_PUBLISHABLE_KEY),
+    'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(process.env.VITE_SUPABASE_PROJECT_ID),
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**', '**/supabase/functions/**', '**/scripts/**'],
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      // As suites de contrato importam os schemas REAIS de
+            // supabase/functions/_shared/contracts.ts, que puxa o zod via npm (Deno).
+      // Redireciona para o zod do package.json (mesma API, v3.x).
+            'npm:zod': 'zod',
+            // Etapa 144 passou a fixar a versao no specifier (npm:zod@4.6.7);
+            // o alias acima so casa com o nome sem versao.
+            'npm:zod@4.6.7': 'zod',
+    },
+    // Use the forks pool to isolate large simulation suites (500+ cases).
+    // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
+    pool: 'forks',
+    // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
+    // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
+    // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" e saia com codigo 1 mesmo com 3089/3089
+    // testes verdes (run 48654139019). Devolver `false` descarta o log dentro
+    // do worker e o RPC nao fica pendente. `error` e `warn` continuam sendo
+    // impressos, porque e ali que aparece o diagnostico de teste vermelho.
+    onConsoleLog(_log, type) {
+      return type === 'error' || type === 'warn';
+    },
+    // A #671 manteve o forward de error/warn para o diagnostico de teste
+    // vermelho, mas isso reabre o mesmo race: o RPC de "onUserConsoleLog"
+    // pode ficar pendente no fechamento do worker quando o log e um
+    // error/warn (ex.: SectionErrorBoundary chamando console.error),
+    // disparando "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" (run 48713686346, 1 erro com
+    // 3184/3184 testes verdes). So ignora essa classe especifica de erro
+    // de teardown; qualquer outro erro/rejeicao nao tratada continua
+    // reprovando a run normalmente.
+    onUnhandledError(error) {
+      if (error.name === 'EnvironmentTeardownError') {
+        return false;
+      }
+    },
+    testTimeout: 30_000,
+    hookTimeout: 10_000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov', 'json-summary'],
+      thresholds: {
+        // Ratchet travado ~1pt abaixo do medido em 01/10/2026
+        // (35.4 lines / 33.5 stmts / 28.7 funcs / 27.2 branches).
+        // Só subir, nunca descer.
+        lines: 34,
+        functions: 27,
+        branches: 26,
+        statements: 32,
+      },
+      exclude: [
+        '**/node_modules/**',
+        '**/dist/**',
+        'src/test/**',
+        'src/**/*.d.ts',
+        'src/integrations/**',
+      ],
+    },
+  },
+});
