@@ -125,3 +125,60 @@ Deno.test("technical-assistant: item malformado e descartado sem derrubar o hist
   ]);
   assertEquals(saida, [{ role: "user", content: "ok" }]);
 });
+
+// A.11.31: o toggle "Diagnostic Mode" do chat existia so como efeito visual.
+// Com `modo: "diagnostico"` o roteiro de diagnostico tem de chegar ao prompt
+// enviado ao gateway; sem ele, o prompt continua generico.
+Deno.test({
+  name: "technical-assistant: modo diagnostico entra no prompt do gateway",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const original = globalThis.fetch;
+    const prompts: string[] = [];
+    Deno.env.set("LOVABLE_API_KEY", "chave-de-teste");
+    globalThis.fetch = ((_url: string | URL | Request, init?: RequestInit) => {
+      const corpo = JSON.parse(String(init?.body ?? "{}"));
+      prompts.push(corpo.messages[0].content);
+      return Promise.resolve(new Response(null, { status: 200 }));
+    }) as typeof fetch;
+
+    try {
+      const comModo = await handler(
+        new Request("http://localhost:8000", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer fake-token" },
+          body: JSON.stringify({
+            messages: [{ role: "user", content: "o eixo Z esta vibrando" }],
+            modo: "diagnostico",
+          }),
+        }),
+        {
+          createUserClient: () => userClient("user-a", "a@fast.com"),
+          createAdminClient: () => adminClient(),
+        } as HandlerDeps,
+      );
+      await comModo.body?.cancel();
+
+      const semModo = await handler(
+        new Request("http://localhost:8000", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer fake-token" },
+          body: JSON.stringify({ messages: [{ role: "user", content: "o eixo Z esta vibrando" }] }),
+        }),
+        {
+          createUserClient: () => userClient("user-a", "a@fast.com"),
+          createAdminClient: () => adminClient(),
+        } as HandlerDeps,
+      );
+      await semModo.body?.cancel();
+
+      assertEquals(prompts.length, 2);
+      assertEquals(prompts[0].includes("MODO DIAGNOSTICO ATIVO"), true);
+      assertEquals(prompts[1].includes("MODO DIAGNOSTICO ATIVO"), false);
+    } finally {
+      globalThis.fetch = original;
+      Deno.env.delete("LOVABLE_API_KEY");
+    }
+  },
+});
