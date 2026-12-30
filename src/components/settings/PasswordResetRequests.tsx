@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +26,6 @@ import {
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { approvePasswordResetSchema, CorpoInvalidoError, exigirContrato } from '@/contracts/edgeFunctions';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Check, X, Clock, Loader2, KeyRound, Mail, AlertCircle } from 'lucide-react';
@@ -54,7 +53,7 @@ export function PasswordResetRequests() {
 
   const locale = i18n.language === 'pt-BR' ? ptBR : i18n.language === 'es-ES' ? es : enUS;
 
-  const { data: requests, isLoading, isError, refetch } = useQuery({
+  const { data: requests, isLoading } = useQuery({
     queryKey: ['password-reset-requests'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -70,13 +69,13 @@ export function PasswordResetRequests() {
 
   const approveMutation = useMutation({
     mutationFn: async (requestId: string) => {
-      const body = {
-        requestId,
-        action: 'approve',
-        redirectUrl: `${window.location.origin}/reset-password`,
-      };
-      exigirContrato(approvePasswordResetSchema, body);
-      const { data, error } = await supabase.functions.invoke('approve-password-reset', { body });
+      const { data, error } = await supabase.functions.invoke('approve-password-reset', {
+        body: {
+          requestId,
+          action: 'approve',
+          redirectUrl: `${window.location.origin}/reset-password`,
+        },
+      });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -87,22 +86,19 @@ export function PasswordResetRequests() {
       queryClient.invalidateQueries({ queryKey: ['password-reset-requests'] });
     },
     onError: (error: Error) => {
-      showErrorToast(
-        error,
-        error instanceof CorpoInvalidoError ? error.message : t('settings.resetApproveError', 'Erro ao aprovar solicitação'),
-      );
+      showErrorToast(error, t('settings.resetApproveError', 'Erro ao aprovar solicitação'));
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: async ({ requestId, reason }: { requestId: string; reason: string }) => {
-      const body = {
-        requestId,
-        action: 'reject',
-        rejectionReason: reason,
-      };
-      exigirContrato(approvePasswordResetSchema, body);
-      const { data, error } = await supabase.functions.invoke('approve-password-reset', { body });
+      const { data, error } = await supabase.functions.invoke('approve-password-reset', {
+        body: {
+          requestId,
+          action: 'reject',
+          rejectionReason: reason,
+        },
+      });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -116,10 +112,7 @@ export function PasswordResetRequests() {
       setSelectedRequest(null);
     },
     onError: (error: Error) => {
-      showErrorToast(
-        error,
-        error instanceof CorpoInvalidoError ? error.message : t('settings.resetRejectError', 'Erro ao rejeitar solicitação'),
-      );
+      showErrorToast(error, t('settings.resetRejectError', 'Erro ao rejeitar solicitação'));
     },
   });
 
@@ -197,24 +190,14 @@ export function PasswordResetRequests() {
           </div>
         </CardHeader>
         <CardContent>
-          {isError ? (
-            // F-002: sem isto a fila vazia nao distingue "ninguem pediu" de
-            // "a policy barrou a leitura" — foi assim que o admin ficou sem ver nada.
-            <div className="text-center py-8 text-muted-foreground">
-              <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
-                {t('common.retry', 'Tentar de novo')}
-              </Button>
-            </div>
-          ) : !requests || requests.length === 0 ? (
+          {!requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.noResetRequests', 'Nenhuma solicitação de reset de senha')}</p>
             </div>
           ) : (
             <ScrollArea className="h-[400px]">
-              <Table caption="Solicitacoes de redefinicao de senha">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth.email', 'E-mail')}</TableHead>
@@ -262,11 +245,11 @@ export function PasswordResetRequests() {
                         <TableCell className="text-right">
                           {isPending && (
                             <div className="flex gap-2 justify-end">
-                              <LoadingButton
+                              <Button
                                 size="sm"
                                 variant="default"
                                 onClick={() => handleApprove(request)}
-                                isLoading={approveMutation.isPending}
+                                disabled={approveMutation.isPending}
                                 className="gap-1"
                               >
                                 {approveMutation.isPending ? (
@@ -275,17 +258,17 @@ export function PasswordResetRequests() {
                                   <Check className="h-3 w-3" />
                                 )}
                                 {t('common.approve', 'Aprovar')}
-                              </LoadingButton>
-                              <LoadingButton
+                              </Button>
+                              <Button
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleRejectClick(request)}
-                                isLoading={rejectMutation.isPending}
+                                disabled={rejectMutation.isPending}
                                 className="gap-1"
                               >
                                 <X className="h-3 w-3" />
                                 {t('common.reject', 'Rejeitar')}
-                              </LoadingButton>
+                              </Button>
                             </div>
                           )}
                           {request.status === 'rejected' && request.rejection_reason && (
@@ -331,16 +314,16 @@ export function PasswordResetRequests() {
             <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
               {t('common.cancel', 'Cancelar')}
             </Button>
-            <LoadingButton
+            <Button
               variant="destructive"
               onClick={handleRejectConfirm}
-              isLoading={rejectMutation.isPending}
+              disabled={rejectMutation.isPending}
             >
               {rejectMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : null}
               {t('common.reject', 'Rejeitar')}
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
