@@ -72,14 +72,13 @@ interface MainContentProps {
 
 export function MainContent({ children, className, id = "main-content" }: MainContentProps) {
   return (
-    <main
+    <div
       id={id}
-      role="main"
       tabIndex={-1}
-      className={cn("outline-none", className)}
+      className={cn("outline-none flex-1", className)}
     >
       {children}
-    </main>
+    </div>
   );
 }
 
@@ -98,8 +97,8 @@ export function useLiveAnnounce() {
   const context = React.useContext(LiveRegionContext);
   if (!context) {
     // Return a no-op if not in provider
-    return (message: string, priority?: 'polite' | 'assertive') => {
-      console.warn('useLiveAnnounce called outside of AccessibilityProvider');
+    return (_message: string, _priority?: 'polite' | 'assertive') => {
+      // no-op outside provider
     };
   }
   return context.announce;
@@ -112,8 +111,8 @@ interface AccessibilityProviderProps {
 export function AccessibilityProvider({ children }: AccessibilityProviderProps) {
   const [politeMessage, setPoliteMessage] = React.useState('');
   const [assertiveMessage, setAssertiveMessage] = React.useState('');
-  const politeTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
-  const assertiveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const politeTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const assertiveTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const announce = React.useCallback((message: string, priority: 'polite' | 'assertive' = 'polite') => {
     if (priority === 'assertive') {
