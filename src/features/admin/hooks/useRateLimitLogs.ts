@@ -1,7 +1,13 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import {
+  cursorDaUltimaPagina,
+  filtroKeyset,
+  juntarPaginasSemDuplicata,
+  type CursorDePagina,
+} from '@/lib/paginacaoKeyset';
 
 export interface RateLimitLog {
   id: string;
@@ -70,6 +76,19 @@ export function useRateLimitLogs(limit = 100) {
   });
 }
 
+/**
+ * Mesmo critério que o login aplica em supabase/functions/check-login-lockout:
+ * só barra IP permanente ou com validade ainda no futuro. Bloqueio vencido
+ * (ou sem validade e não permanente) continua na tabela mas não barra ninguém.
+ */
+export function isBlockedIPActive(
+  ip: Pick<BlockedIP, 'is_permanent' | 'expires_at' | 'unblocked_at'>,
+  now: Date = new Date()
+): boolean {
+  if (ip.unblocked_at) return false;
+  return ip.is_permanent || (!!ip.expires_at && new Date(ip.expires_at) > now);
+}
+
 export function useBlockedIPs() {
   return useQuery({
     queryKey: ['blocked-ips'],
@@ -78,6 +97,7 @@ export function useBlockedIPs() {
         .from('blocked_ips')
         .select('*')
         .is('unblocked_at', null)
+        .or(`is_permanent.eq.true,expires_at.gt.${new Date().toISOString()}`)
         .order('blocked_at', { ascending: false });
 
       if (error) throw error;
@@ -118,19 +138,32 @@ export function useRateLimitSettings() {
 }
 
 export function useSecurityEvents(limit = 100) {
-  return useQuery({
+  // A.16.11: keyset (created_at, id) em vez de lista truncada. `data` continua
+  // sendo a lista achatada para os consumidores que so contam eventos.
+  const consulta = useInfiniteQuery({
     queryKey: ['security-events', limit],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    initialPageParam: undefined as CursorDePagina | undefined,
+    queryFn: async ({ pageParam }) => {
+      let query = supabase
         .from('security_events')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(limit);
+        .order('id', { ascending: false });
 
+      const keyset = filtroKeyset(pageParam);
+      if (keyset) query = query.or(keyset);
+
+      const { data, error } = await query.limit(limit);
       if (error) throw error;
       return data as SecurityEvent[];
     },
+    getNextPageParam: (ultima) => cursorDaUltimaPagina(ultima, limit),
   });
+
+  return {
+    ...consulta,
+    data: consulta.data ? juntarPaginasSemDuplicata(consulta.data.pages) : undefined,
+  };
 }
 
 export function useBlockIP() {
@@ -191,6 +224,7 @@ export function useUnblockIP() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blocked-ips'] });
+      queryClient.invalidateQueries({ queryKey: ['blocked-ips-history'] });
       toast.success('IP desbloqueado com sucesso');
     },
     onError: (error: Error) => {
