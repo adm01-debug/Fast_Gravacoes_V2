@@ -162,26 +162,27 @@ export default function BIDashboard() {
         try { return isWithinInterval(parseISO(j.actual_end_time), { start: startOfDay(date), end: endOfDay(date) }); }
         catch { return false; }
       });
-      const produced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
+      // Null produced_quantity means "not recorded" — not "fully produced".
+      const produced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
       const lost = dayJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       dailyTrend.push({
-        date: format(date, 'dd/MM', { locale: ptBR }), 
+        date: format(date, 'dd/MM', { locale: ptBR }),
         fullDate: format(date, 'dd MMM', { locale: ptBR }),
-        jobs: dayJobs.length, 
-        produced, 
-        lost, 
-        efficiency: produced > 0 ? ((produced - lost) / produced * 100) : 0,
+        jobs: dayJobs.length,
+        produced,
+        lost,
+        efficiency: produced > 0 ? Math.max(0, (produced - lost) / produced * 100) : 0,
       });
     }
 
     const techniquePerformance = techniques.map(tech => {
       const techJobs = filteredJobs.filter(j => j.technique_id === tech.id && j.status === 'finished');
-      const totalProduced = techJobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
+      const totalProduced = techJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
       const totalLost = techJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       return {
         id: tech.id, name: tech.short_name || tech.name, jobs: techJobs.length,
         produced: totalProduced, lost: totalLost, machines: machines.filter(m => m.technique_id === tech.id).length,
-        quality: totalProduced > 0 ? ((totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
+        quality: totalProduced > 0 ? Math.max(0, (totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
       };
     }).filter(t => t.jobs > 0).sort((a, b) => b.produced - a.produced);
 
@@ -200,7 +201,7 @@ export default function BIDashboard() {
     }).filter(m => m.totalJobs > 0).sort((a, b) => b.utilization - a.utilization);
 
     const periodCompletedJobs = filteredJobs.filter(j => j.status === 'finished').length;
-    const periodCompletedPieces = filteredJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
+    const periodCompletedPieces = filteredJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
     const periodLostPieces = filteredJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
     const totalAttempted = periodCompletedPieces + periodLostPieces;
     const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
@@ -307,10 +308,10 @@ export default function BIDashboard() {
             isLoading={isLoading} 
           />
         ) : (
-          <BINormalView 
-            biMetrics={biMetrics} 
-            kpis={kpis} 
-            oeeData={oeeData} 
+          <BINormalView
+            biMetrics={biMetrics}
+            kpis={kpis}
+            oeeData={oeeData}
             getPeriodLabel={getPeriodLabel}
             onDrillDown={handleDrillDown}
           />

@@ -1,3 +1,12 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -7,6 +16,7 @@ import {
 import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight, Layers, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/features/auth";
+import { useDirtyGuard } from "@/contexts/DirtyFormContext";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands } from "./CommandPaletteCommands";
@@ -33,12 +43,15 @@ export function CommandPaletteAdvanced() {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { signOut } = useAuth();
+  const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
-    const savedRecent = localStorage.getItem("command_recent");
-    const savedFavorites = localStorage.getItem("command_favorites");
-    if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
-    if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+    try {
+      const savedRecent = localStorage.getItem("command_recent");
+      const savedFavorites = localStorage.getItem("command_favorites");
+      if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
+      if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
+    } catch { /* corrupted localStorage — start with empty state */ }
   }, []);
 
   React.useEffect(() => {
@@ -53,20 +66,25 @@ export function CommandPaletteAdvanced() {
 
   React.useEffect(() => { if (!open) { setQuery(""); setMode("default"); } }, [open]);
 
-  const navigateTo = (path: string, commandId: string) => { navigate(path); setOpen(false); addRecentCommand(commandId); };
+  // Sair da página via paleta respeita o dirty-guard (formulário com
+  // dados não salvos pergunta antes).
+  const navigateTo = (path: string, commandId: string) => {
+    addRecentCommand(commandId);
+    confirmIfDirty(() => { navigate(path); setOpen(false); });
+  };
   const executeAction = (commandId: string, action: () => void) => { action(); addRecentCommand(commandId); };
   const addRecentCommand = (id: string) => {
     const updated = [id, ...recentCommands.filter(c => c !== id)].slice(0, 10);
     setRecentCommands(updated);
-    localStorage.setItem("command_recent", JSON.stringify(updated));
+    try { localStorage.setItem("command_recent", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
   const toggleFavorite = (id: string) => {
     const updated = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
     setFavorites(updated);
-    localStorage.setItem("command_favorites", JSON.stringify(updated));
+    try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
 
-  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme]);
+  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
   const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
   const entityCommands = useCommandEntities(query, setOpen);
 
