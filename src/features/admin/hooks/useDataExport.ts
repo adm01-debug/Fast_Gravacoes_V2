@@ -1,11 +1,9 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
@@ -45,7 +43,7 @@ function convertToCSV(data: Record<string, unknown>[], columns?: string[]): stri
     keys.map(key => {
       const value = row[key];
       if (value === null || value === undefined) return '';
-      const str = sanitizeCsvCell(String(value));
+      const str = String(value);
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -109,7 +107,7 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(10000);
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
       const { data, error } = await query;
       if (error) throw error;
@@ -131,7 +129,8 @@ export function useDataExport(tableName: TableName) {
 
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro na exportação: ${message}`);
     } finally {
       setIsExporting(false);
     }
@@ -140,7 +139,7 @@ export function useDataExport(tableName: TableName) {
   const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
-      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(10000);
+      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
 
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);

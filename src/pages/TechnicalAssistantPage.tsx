@@ -18,7 +18,8 @@ import { ChatArea } from "@/components/technical-assistant/ChatArea";
 import { TechnicalTelemetryPanel } from "@/components/technical-assistant/TechnicalTelemetryPanel";
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/technical-assistant`;
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -83,8 +84,9 @@ const TechnicalAssistantPage = () => {
   };
 
   const streamChat = async (userMessages: { role: string; content: string }[]) => {
-    const resp = await edgeFunctionFetch("technical-assistant", {
+    const resp = await fetch(CHAT_URL, {
       method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
       body: JSON.stringify({ messages: userMessages }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");

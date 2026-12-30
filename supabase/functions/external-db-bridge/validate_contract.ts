@@ -46,8 +46,7 @@ async function testBridge() {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${SERVICE_ROLE_KEY}`
         },
-        body: JSON.stringify(test.payload),
-        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify(test.payload)
       });
 
       const body = await response.json();

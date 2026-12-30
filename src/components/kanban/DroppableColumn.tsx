@@ -53,7 +53,6 @@ const statusOrder: Record<JobStatus, number> = {
   'finished': 7,
   'cancelled': 8,
   'buffer': 9,
-  'packaging': 10,
 };
 
 const WIP_LIMITS: Record<string, number> = {
@@ -92,7 +91,7 @@ export function DroppableColumn({
         }
         const entityStored = localStorage.getItem('entity-thresholds');
         if (entityStored) {
-          try { setEntityThresholds(JSON.parse(entityStored)); } catch { /* corrupted */ }
+          setEntityThresholds(JSON.parse(entityStored));
         }
   }, []);
 
