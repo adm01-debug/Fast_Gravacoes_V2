@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
 import { toast } from 'sonner';
-import { format, isValid as isValidDate } from 'date-fns';
+import { parseISO, format, isValid } from 'date-fns';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
 const LOAD_BALANCING_ERROR_CONTEXT = {
@@ -71,9 +71,9 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
           .from('jobs')
           .update({ machine_id: suggestion.suggestedMachineId })
           .eq('id', suggestion.jobId);
-
+        
         if (error) throw error;
-
+        
         return {
           success: true,
           jobId: suggestion.jobId,
@@ -83,6 +83,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
         };
       } catch (error) {
         const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion);
+        if (import.meta.env.DEV) console.error('[applySuggestion]', appError);
         throw error;
       }
     },
@@ -107,9 +108,9 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
               .from('jobs')
               .update({ machine_id: suggestion.suggestedMachineId })
               .eq('id', suggestion.jobId);
-
+            
             if (error) throw error;
-
+            
             return {
               success: true,
               jobId: suggestion.jobId,
@@ -119,6 +120,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
             };
           } catch (error) {
             const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple);
+            if (import.meta.env.DEV) console.error('[applyMultipleSuggestions]', appError);
             return {
               success: false,
               jobId: suggestion.jobId,
@@ -129,15 +131,15 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
           }
         })
       );
-
+      
       return results;
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-
+      
       const successful = results.filter(r => r.success).length;
       const failed = results.filter(r => !r.success).length;
-
+      
       if (successful > 0 && failed === 0) {
         toast.success(`${successful} job(s) redistribuído(s) com sucesso`);
       } else if (successful > 0 && failed > 0) {
@@ -156,8 +158,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       return { byTechnique: [], suggestions: [], isLoading: true };
     }
 
-    // Validate and use targetDate, fallback to today if invalid
-    const date = targetDate && isValidDate(targetDate) ? targetDate : new Date();
+    const date = targetDate || new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
 
     // Calculate load per machine
@@ -167,13 +168,11 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
-      const dailyCapacity = technique.medium_threshold || DAILY_CAPACITY_MINUTES;
-
       machineLoads.set(machine.id, {
         machine,
         technique,
         scheduledMinutes: 0,
-        availableMinutes: dailyCapacity,
+        availableMinutes: DAILY_CAPACITY_MINUTES,
         occupancyRate: 0,
         jobCount: 0,
         jobs: []
@@ -198,9 +197,8 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      const dailyCapacity = load.technique.medium_threshold || DAILY_CAPACITY_MINUTES;
-      load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
-      load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
+      load.occupancyRate = Math.min(100, (load.scheduledMinutes / DAILY_CAPACITY_MINUTES) * 100);
+      load.availableMinutes = Math.max(0, DAILY_CAPACITY_MINUTES - load.scheduledMinutes);
     });
 
     // Group by technique and find imbalances
@@ -234,13 +232,13 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
         overloaded.forEach(overMachine => {
           // Get movable jobs (not in production, not urgent priority)
-          const movableJobs = overMachine.jobs.filter(j =>
-            !['production', 'finished'].includes(j.status) &&
+          const movableJobs = overMachine.jobs.filter(j => 
+            !['production', 'finished'].includes(j.status) && 
             j.priority !== 'urgent'
           );
 
           movableJobs.forEach(job => {
-            const bestTarget = underloaded.find(m =>
+            const bestTarget = underloaded.find(m => 
               m.availableMinutes >= job.estimated_duration
             );
 
