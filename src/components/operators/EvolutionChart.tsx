@@ -7,7 +7,7 @@ import { TrendingUp as TrendingUpIcon } from 'lucide-react';
 import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
   Legend, Line, Area, AreaChart,
-} from '@/lib/recharts';
+} from 'recharts';
 import { format } from 'date-fns';
 
 function calculateLinearRegression(data: { x: number; y: number }[]) {
@@ -34,7 +34,7 @@ export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedO
   const FORECAST_DAYS = 7;
 
   const { chartData, trendDirection, forecastValue } = useMemo(() => {
-    const baseData = selectedOperatorId === 'all'
+    let baseData = selectedOperatorId === 'all'
       ? overallDailyData
       : evolutionData.find(o => o.operatorId === selectedOperatorId)?.dailyData || [];
 
