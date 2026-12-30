@@ -18,6 +18,8 @@
 --   * posicao    = ordem por total_points (empate desempata por produzido).
 --
 -- Idempotente: recalcula o periodo e faz UPSERT por (operator, tipo, periodo).
+-- A tabela tem `calculated_at` (nao created_at/updated_at): e a coluna que
+-- useGamification e o widget do dashboard leem como "quando foi apurado".
 
 CREATE OR REPLACE FUNCTION public.refresh_operator_rankings(p_type TEXT)
 RETURNS void
@@ -96,12 +98,12 @@ BEGIN
   INSERT INTO public.operator_rankings (
     operator_id, ranking_type, position, total_points,
     total_produced, efficiency_rate, quality_rate,
-    period_start, period_end, created_at, updated_at
+    period_start, period_end, calculated_at
   )
   SELECT
     r.operator_id, p_type, r.posicao, r.pontos,
     r.produzido, LEAST(r.eficiencia, 999.99), LEAST(r.qualidade, 999.99),
-    v_inicio, v_fim, now(), now()
+    v_inicio, v_fim, now()
   FROM ranqueado r
   ON CONFLICT (operator_id, ranking_type, period_start, period_end)
   DO UPDATE SET
@@ -110,7 +112,7 @@ BEGIN
     total_produced = EXCLUDED.total_produced,
     efficiency_rate = EXCLUDED.efficiency_rate,
     quality_rate = EXCLUDED.quality_rate,
-    updated_at = now();
+    calculated_at = now();
 END;
 $$;
 
