@@ -10,6 +10,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
+// Mock acrescentado na integracao: a #567 trouxe `useAuth` para OperatorGoalsTab
+// (so o papel exato 'coordinator' gerencia meta — admin nao herda) e este teste
+// veio da #525/#542, escritas antes disso.
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'coordinator' }) }));
 
 const goalsResult = {
   goals: [],
