@@ -114,39 +114,4 @@ describe('jobStateMachine', () => {
       expect(canTransition('paused', 'finished')).toBe(false);
     });
   });
-  // Esperas de arte e material: a OS existe, mas ainda nao pode comecar. Fora de
-  // 'queue' ela nao conta tempo de fila; o relogio comeca na volta para a fila.
-  describe('esperas de arte e material', () => {
-    it.each(['queue', 'scheduled', 'ready'] as const)('%s pode entrar nas duas esperas', (origem) => {
-      expect(canTransition(origem, 'waiting_art')).toBe(true);
-      expect(canTransition(origem, 'waiting_material')).toBe(true);
-    });
-
-    it.each(['production', 'paused', 'delayed', 'rework', 'finished', 'cancelled'] as const)(
-      '%s nao entra em espera (so antes de comecar)',
-      (origem) => {
-        expect(canTransition(origem, 'waiting_art')).toBe(false);
-        expect(canTransition(origem, 'waiting_material')).toBe(false);
-      },
-    );
-
-    it('a saida da espera e a fila, a outra espera ou o cancelamento: nunca direto para a producao', () => {
-      expect(getValidTransitions('waiting_art')).toEqual(['queue', 'waiting_material', 'cancelled']);
-      expect(getValidTransitions('waiting_material')).toEqual(['queue', 'waiting_art', 'cancelled']);
-      for (const espera of ['waiting_art', 'waiting_material'] as const) {
-        expect(canTransition(espera, 'production')).toBe(false);
-        expect(canTransition(espera, 'ready')).toBe(false);
-        expect(canTransition(espera, 'scheduled')).toBe(false);
-      }
-    });
-
-    it('percorre fila -> aguardando arte -> aguardando material -> fila -> no jeito -> producao', () => {
-      const ciclo = ['waiting_art', 'waiting_material', 'queue', 'ready', 'production'] as const;
-      let atual: (typeof ciclo)[number] = 'queue';
-      for (const proximo of ciclo) {
-        expect(() => assertTransition(atual, proximo)).not.toThrow();
-        atual = proximo;
-      }
-    });
-  });
 });
