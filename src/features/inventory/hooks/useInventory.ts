@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
+import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
@@ -28,6 +29,10 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
+  /** Etapa 281: item fora de linha some da reposicao e mantem o historico. */
+  is_active?: boolean;
+  deactivated_at?: string | null;
+  deactivated_by?: string | null;
 }
 
 export interface InventoryMovement {
@@ -47,6 +52,11 @@ export function useInventory() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
+  // A policy `Inventory items managed by managers/coordinators` so permite
+  // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
+  // nao pode produziria erro de RLS no envio.
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const canManageItems = isAdmin || isManager || isCoordinator;
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -75,6 +85,32 @@ export function useInventory() {
     },
   });
 
+  // Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o
+  // comentario "Botao Novo Item removido: nao havia acao/modal de criacao".
+  const createItemMutation = useMutation({
+    mutationFn: async (form: InventoryItemFormData) => {
+      // O insert volta sem erro e sem linha quando a policy esconde o registro:
+      // sem exigir o id de volta a tela confirmaria um cadastro que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .insert([toInventoryItemRow(form)])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi criado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item cadastrado. O saldo começa em zero e sobe pelas movimentações.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar item');
+    },
+  });
+
   const movementsQuery = useInventoryMovements();
   const movements = movementsQuery.data || [];
 
@@ -86,6 +122,64 @@ export function useInventory() {
     return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
   }, [movements, itemsQuery.data]);
 
+  // Edicao do item de catalogo (etapa 281, parte de editar). `current_stock`
+  // nao entra pelo mesmo motivo do cadastro: o saldo vem das movimentacoes.
+  const updateItemMutation = useMutation({
+    mutationFn: async ({ id, form }: { id: string; form: InventoryItemFormData }) => {
+      // Mesmo cuidado do insert: update escondido pela policy volta sem erro e
+      // sem linha, e a tela confirmaria uma edicao que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update(toInventoryItemRow(form))
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item atualizado.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
+    },
+  });
+  /**
+   * Etapa 281: desativar em vez de excluir. Excluir apagaria a referencia que
+   * `inventory_movements` guarda e o consumo historico deixaria de fechar; o
+   * item desativado some das listas de reposicao e mantem o historico.
+   */
+  const setItemActiveMutation = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update({
+          is_active: active,
+          deactivated_at: active ? null : new Date().toISOString(),
+          deactivated_by: active ? null : userData?.user?.id ?? null,
+        })
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permiss?o (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: (_id, { active }) => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success(active ? 'Item reativado.' : 'Item desativado. O hist?rico de movimenta??es continua dispon?vel.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar situa??o do item');
+    },
+  });
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
       // Validação de segurança: estoque insuficiente
@@ -181,6 +275,17 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
+    // "estoque vazio" e acaba afirmando que nao existe material.
+    error: itemsQuery.error,
+    refetch: itemsQuery.refetch,
+    canManageItems,
+    createItem: createItemMutation.mutateAsync,
+    isCreatingItem: createItemMutation.isPending,
+    updateItem: updateItemMutation.mutateAsync,
+    isUpdatingItem: updateItemMutation.isPending,
+    setItemActive: setItemActiveMutation.mutateAsync,
+    isSettingItemActive: setItemActiveMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
