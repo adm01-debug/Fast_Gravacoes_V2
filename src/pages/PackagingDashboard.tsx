@@ -1,20 +1,43 @@
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
+import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
 import { PackagingQueueList } from '@/features/packaging/components/PackagingQueueList';
 import { PackagingStatsCards } from '@/features/packaging/components/PackagingStatsCards';
 import { PackagingTaskDetail } from '@/features/packaging/components/PackagingTaskDetail';
 import { PackagingQualityDashboard } from '@/features/packaging/components/PackagingQualityDashboard';
+import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
-import { Package as PackageIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { Button } from '@/components/ui/button';
+import { Toggle } from '@/components/ui/toggle';
+import { Badge } from '@/components/ui/badge';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [reassignOpen, setReassignOpen] = useState(false);
   const { data: allTasks, isLoading } = usePackagingQueue();
+  const { data: settings } = usePackagingSettings();
+
+  const overdueTasks = useMemo(() => {
+    if (!settings || !allTasks) return [];
+    return allTasks.filter(t => computeSla(t, settings).level === 'overdue');
+  }, [allTasks, settings]);
+  const overdueCount = overdueTasks.length;
+
+  const filteredTasks = useMemo(() => {
+    const list = allTasks ?? [];
+    if (!overdueOnly || !settings) return list;
+    return list.filter(t => computeSla(t, settings).level === 'overdue');
+  }, [allTasks, overdueOnly, settings]);
 
   const grouped = useMemo(() => {
-    const list = allTasks ?? [];
+    const list = filteredTasks;
     const today = new Date().toISOString().slice(0, 10);
     return {
       pending: list.filter(t => t.status === 'pending'),
@@ -22,7 +45,7 @@ export default function PackagingDashboard() {
       triage: list.filter(t => t.status === 'in_triage'),
       completedToday: list.filter(t => t.status === 'ready_to_ship' && (t.completed_at ?? '').startsWith(today)),
     };
-  }, [allTasks]);
+  }, [filteredTasks]);
 
   return (
     <>
@@ -34,12 +57,98 @@ export default function PackagingDashboard() {
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
-          <div>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold">Manuseio e Embalagem</h1>
             <p className="text-sm text-muted-foreground">
               Triagem final, embalagem e liberação para expedição.
             </p>
           </div>
+          <Button asChild variant="outline">
+            <Link to="/packaging/kiosk">
+              <Monitor className="h-4 w-4 mr-2" />
+              Modo Kiosk
+            </Link>
+          </Button>
+        </div>
+
+        <div className="flex items-center justify-end">
+          <Toggle
+            pressed={overdueOnly}
+            onPressedChange={setOverdueOnly}
+            aria-label="Filtrar somente SLA vencido"
+            variant="outline"
+            size="sm"
+          >
+            <OverdueIcon className="h-4 w-4 mr-2" />
+            Somente SLA vencido
+            {overdueCount > 0 && (
+              <Badge variant="destructive" className="ml-2">{overdueCount}</Badge>
+            )}
+          </Toggle>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            disabled={!settings || !allTasks || overdueCount === 0}
+            onClick={() => {
+              if (!settings || !allTasks) return;
+              const rows = allTasks.filter(t => computeSla(t, settings).level === 'overdue');
+              if (rows.length === 0) {
+                toast.info('Nenhuma tarefa com SLA vencido para exportar.');
+                return;
+              }
+              const headers = [
+                'task_id','pedido','cliente','produto','status','recebidas',
+                'atribuido_a','criado_em','iniciado_em','horas_decorridas','sla_horas','atraso_horas'
+              ];
+              const escape = (v: unknown) => {
+                const s = v === null || v === undefined ? '' : String(v);
+                return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+              };
+              const lines = [headers.join(';')];
+              for (const t of rows) {
+                const sla = computeSla(t, settings);
+                lines.push([
+                  t.id,
+                  t.jobs?.order_number ?? '',
+                  t.jobs?.client ?? '',
+                  t.jobs?.product ?? '',
+                  t.status,
+                  t.received_quantity ?? 0,
+                  t.assigned_to ?? '',
+                  t.created_at,
+                  t.started_at ?? '',
+                  sla.elapsedHours.toFixed(2),
+                  sla.slaHours.toFixed(2),
+                  Math.max(0, sla.elapsedHours - sla.slaHours).toFixed(2),
+                ].map(escape).join(';'));
+              }
+              const csv = '\uFEFF' + lines.join('\n');
+              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `packaging-sla-vencido-${new Date().toISOString().slice(0, 10)}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              toast.success(`Exportadas ${rows.length} tarefa(s) com SLA vencido.`);
+            }}
+          >
+            <DownloadIcon className="h-4 w-4 mr-2" />
+            Exportar SLA vencido
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            disabled={overdueCount === 0}
+            onClick={() => setReassignOpen(true)}
+          >
+            <UsersIcon className="h-4 w-4 mr-2" />
+            Reatribuir SLA vencido
+          </Button>
         </div>
 
         <PackagingStatsCards tasks={allTasks ?? []} />
@@ -86,14 +195,22 @@ export default function PackagingDashboard() {
               onOpen={setOpenTaskId}
             />
           </TabsContent>
-          <TabsContent value="quality" className="mt-4">
+          <TabsContent value="quality" className="mt-4 space-y-4">
             <PackagingQualityDashboard />
+            <PackagingThroughputTable days={30} />
           </TabsContent>
         </Tabs>
 
         <PackagingTaskDetail
           taskId={openTaskId}
           onOpenChange={(open) => { if (!open) setOpenTaskId(null); }}
+        />
+
+        <BulkReassignDialog
+          open={reassignOpen}
+          onOpenChange={setReassignOpen}
+          taskIds={overdueTasks.map(t => t.id)}
+          title="Reatribuir tarefas com SLA vencido"
         />
       </div>
     </>

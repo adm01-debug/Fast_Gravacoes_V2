@@ -94,9 +94,32 @@ export const packagingService = {
     if (error) throw error;
   },
 
-  async updateStatus(taskId: string, status: PackagingTaskStatus): Promise<void> {
+  /**
+   * Bulk-assign multiple packaging tasks to a single user.
+   * - Overrides current assignee (used for SLA rescue).
+   * - Leaves status untouched (does not force in_triage) so an already-in-progress task keeps its state.
+   * - Returns count of rows affected client-side.
+   */
+  async bulkAssign(taskIds: string[], userId: string): Promise<number> {
+    if (taskIds.length === 0) return 0;
+    const { error } = await db
+      .from('packaging_tasks')
+      .update({ assigned_to: userId })
+      .in('id', taskIds);
+    if (error) throw error;
+    return taskIds.length;
+  },
+
+  async updateStatus(
+    taskId: string,
+    status: PackagingTaskStatus,
+    extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
+  ): Promise<void> {
     const patch: Record<string, unknown> = { status };
     if (status === 'ready_to_ship') patch.completed_at = new Date().toISOString();
+    if (extra?.delay_reason) patch.delay_reason = extra.delay_reason;
+    if (extra?.delay_category) patch.delay_category = extra.delay_category;
+    if (typeof extra?.was_overdue === 'boolean') patch.was_overdue_on_complete = extra.was_overdue;
     const { error } = await db
       .from('packaging_tasks')
       .update(patch)
