@@ -16,8 +16,10 @@ import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -34,6 +36,7 @@ export default function TPMDashboard() {
     isLoading,
     createSchedule,
     startMaintenance,
+    completeMaintenance,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
@@ -84,8 +87,9 @@ export default function TPMDashboard() {
                 <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
               </h1>
               <FavoriteButton 
-                path="/tpm" 
-                name="TPM" 
+                pageId="tpm" 
+                pageName="TPM" 
+                pageUrl="/tpm" 
               />
             </div>
             <p className="text-muted-foreground">

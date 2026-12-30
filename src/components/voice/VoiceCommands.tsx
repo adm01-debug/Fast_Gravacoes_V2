@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, forwardRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -27,21 +27,20 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
+  const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as Record<string, new () => unknown>;
-    const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new (SpeechRecognitionAPI as new () => Record<string, unknown>)();
+      recognitionRef.current = new SpeechRecognitionAPI();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
+      recognitionRef.current.onresult = (event) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -61,8 +60,8 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: SpeechRecognitionErrorEvent) => {
-        if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
           title: 'Erro no reconhecimento de voz',
@@ -115,13 +114,13 @@ export function useVoiceCommands({
 }
 
 // Voice Button Component
-export const VoiceButton = forwardRef<HTMLDivElement, {
-  onCommand?: (transcript: string) => void;
-  className?: string;
-}>(function VoiceButton({
+export function VoiceButton({
   onCommand,
   className,
-}, ref) {
+}: {
+  onCommand?: (transcript: string) => void;
+  className?: string;
+}) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
 
@@ -260,7 +259,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       </AnimatePresence>
     </div>
   );
-});
+}
 
 // Voice Feedback (Text-to-Speech)
 export function useVoiceFeedback() {

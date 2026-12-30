@@ -93,10 +93,9 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating operator:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao criar operador';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error creating operator:', error);
+      toast.error(error.message || 'Erro ao criar operador');
     } finally {
       setIsLoading(false);
     }
