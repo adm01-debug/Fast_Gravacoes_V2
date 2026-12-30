@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye } from 'lucide-react';
 import { MachineOEE, getOEEColor } from '@/features/production';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPanel';
@@ -173,7 +173,10 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </CardHeader>
 
       <CardContent className="p-0 sm:p-6">
-        <div className="rounded-md border-x sm:border overflow-x-auto">
+        {/* A rolagem horizontal fica no wrapper da propria Table (tabIndex so quando
+            transborda); manter overflow + tabIndex aqui criaria uma segunda parada
+            de Tab para a mesma tabela. */}
+        <div className="rounded-md border-x sm:border" role="region" aria-label="Tabela de OEE por máquina">
           <Table className="min-w-[800px] sm:min-w-full">
             <TableHeader>
               <TableRow>
@@ -294,6 +297,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={`Ver detalhes da máquina ${machine.machineName}`}
                         onClick={() => {
                           setSelectedMachineId(machine.machineId);
                           setDetailsOpen(true);
