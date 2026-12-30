@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 // Prova de ponta a ponta da etapa 216: o cartão da máquina na tela de Máquinas
 // abre o MachineDetailsModal, que calcula o OEE real somente com os jobs
@@ -105,9 +104,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   it('abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela', () => {
     render(
       <MemoryRouter>
-        <ConfirmationProvider>
-          <MachinesPage />
-        </ConfirmationProvider>
+        <MachinesPage />
       </MemoryRouter>,
     );
 
@@ -143,9 +140,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   it('encosta o botão de detalhes na faixa de controles, ao lado do QR', () => {
     render(
       <MemoryRouter>
-        <ConfirmationProvider>
-          <MachinesPage />
-        </ConfirmationProvider>
+        <MachinesPage />
       </MemoryRouter>,
     );
 
@@ -179,9 +174,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
     render(
       <MemoryRouter>
-        <ConfirmationProvider>
-          <MachinesPage />
-        </ConfirmationProvider>
+        <MachinesPage />
       </MemoryRouter>,
     );
 
@@ -198,9 +191,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   it('abre a lista filtrada quando chega ?maquina= do chat', () => {
     render(
       <MemoryRouter initialEntries={['/machines?maquina=Laser%20Alpha']}>
-        <ConfirmationProvider>
-          <MachinesPage />
-        </ConfirmationProvider>
+        <MachinesPage />
       </MemoryRouter>,
     );
 

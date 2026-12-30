@@ -12,7 +12,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { PaginationControls } from '@/components/ui/pagination-controls';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { useSchedulingData } from '@/features/jobs';
 import { usePagination } from '@/hooks/usePagination';
 import {
@@ -192,38 +191,42 @@ export default function OperatorHistoryPage() {
           procurar botao (componente antes orfao, agora montado). */}
       <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="space-y-6">
-        {/* A.18.37: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Histórico de Ações"
-          description="Timeline detalhada de todas as ações dos operadores"
-          actions={
-            <>
-              <Select value={selectedOperator} onValueChange={setSelectedOperator}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Operador" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os operadores</SelectItem>
-                  {operatorOptions.map(op => (
-                    <SelectItem key={op.id} value={op.id}>{op.nome}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={periodDays} onValueChange={setPeriodDays}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Últimas 24h</SelectItem>
-                  <SelectItem value="7">Últimos 7 dias</SelectItem>
-                  <SelectItem value="30">Últimos 30 dias</SelectItem>
-                  <SelectItem value="90">Últimos 90 dias</SelectItem>
-                </SelectContent>
-              </Select>
-            </>
-          }
-        />
+        <Breadcrumbs />
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <History className="h-6 w-6 text-primary" />
+            <div>
+              <h1 className="text-2xl text-title font-bold gradient-text">Histórico de Ações</h1>
+              <p className="text-muted-foreground">Timeline detalhada de todas as ações dos operadores</p>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <Select value={selectedOperator} onValueChange={setSelectedOperator}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Operador" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os operadores</SelectItem>
+                {operatorOptions.map(op => (
+                  <SelectItem key={op.id} value={op.id}>{op.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={periodDays} onValueChange={setPeriodDays}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">Últimas 24h</SelectItem>
+                <SelectItem value="7">Últimos 7 dias</SelectItem>
+                <SelectItem value="30">Últimos 30 dias</SelectItem>
+                <SelectItem value="90">Últimos 90 dias</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
