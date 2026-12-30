@@ -46,6 +46,18 @@ additional_redirect_urls = [
   "https://*-adm01-debug.vercel.app/reset-password",
 ]
 
+# A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
+# Exige papel admin/coordinator/manager E aal2 do chamador.
+[functions.admin-reset-mfa]
+verify_jwt = true
+
+# AT.28: assinatura eletronica validada no servidor. A senha vai para o Auth
+# (signInWithPassword) e a operacao roda na RPC apply_signed_lot_status_bulk,
+# as duas no servidor; antes o navegador conferia a senha por fetch cru e
+# aplicava o UPDATE no client, sem transacao com a auditoria.
+[functions.apply-signed-lot-status]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 

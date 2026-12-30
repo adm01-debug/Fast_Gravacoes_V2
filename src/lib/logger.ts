@@ -109,14 +109,11 @@ async function loadCurrentUserId(supabase: {
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user?.id ?? null;
-    // Só considera resolvido quando existe sessão. Antes marcava `userIdLoaded`
-    // mesmo sem usuário: um evento registrado no boot (fora da sessão) prendia o
-    // carimbo em null e toda linha seguinte ia sem `user_id`, ficando invisível
-    // no painel de erros, que filtra por dono.
-    if (userId) {
-      currentUserId = userId;
-      userIdLoaded = true;
-    }
+    // A.20.61: o cache acompanha a sessão atual. Antes, sem sessão,
+    // `userIdLoaded` ficava falso e o id gravado em toda linha era o da sessão
+    // anterior; com o evento de auth o cache também é limpo no logout.
+    currentUserId = userId;
+    userIdLoaded = Boolean(userId);
   } catch {
     // Sem sessão legível: a linha é gravada sem dono, como antes.
   }
