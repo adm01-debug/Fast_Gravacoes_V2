@@ -26,3 +26,12 @@ export function rotaTemVoltarMobile(pathname: string): boolean {
 export function deveRenderizarBarraMobile(dispositivo: { isMobile: boolean; isTablet: boolean }): boolean {
   return dispositivo.isMobile || dispositivo.isTablet;
 }
+
+/**
+ * A.18.116: o fim da pagina precisa de respiro do tamanho da barra inferior
+ * sempre que ela existe: celular E tablet. Antes o respiro era `md:pb-4`, que
+ * zera o espaco no tablet e deixa a barra por cima do ultimo botao.
+ */
+export function precisaRespiroInferiorDaBarra(dispositivo: { isMobile: boolean; isTablet: boolean }): boolean {
+  return deveRenderizarBarraMobile(dispositivo);
+}
