@@ -44,12 +44,20 @@ Este arquivo é o registro de **o que foi conferido no código**, com `arquivo:l
 | `_lote-07` — "Master API Hub" / chaves `erp_api_keys` | `src/pages/MasterAPIPage.tsx:91,240` — `ErpApiKeysPanel` emite/revoga chaves reais e a página relê ao abrir a aba de uso. O `sk_live_fast_XXXX` literal saiu |
 | `_lote-06`/`_lote-07` — `CyberResilienceScore`, `AICyberAdvisor`, `AuditAIAdvisor` | Arquivos **removidos** do repositório (eram valor/array literal sem fonte de dados) |
 | `_lote-07` — "Feature flags" | `src/features/admin/hooks/useFeatureFlags.ts` + `FeatureFlagsPanel.tsx` persistem no banco; o `FeatureFlagsContext.tsx` em memória tem apenas o teste como consumidor de `isEnabled()` |
+| `_lote-09` — respostas de voz com números fixos ("92% de eficiência", "8 jobs") | `src/components/voice/VoiceCommands.tsx` — achado A.18b.138: `respostaDeEficienciaDeMaquina(machine)` monta a frase a partir de dado real e a contagem de OS sai de `supabase.from('jobs').count` com `status = 'production'` na hora do comando (`contagemEmProducao`, `enabled: false` + `refetch()`), com mensagem própria quando a consulta falha |
+| `_lote-09` — "Visualizar Logs Completos" da telemetria | `src/components/technical-assistant/TechnicalTelemetryPanel.tsx:399` é `<Link to="/admin/telemetria">`, não texto morto; `TechnicalTelemetryPanel.test.tsx:125` asserta o destino |
+| `_lote-07` — `CodeQualityDashboard` / `useCodeQualityMetrics.ts` com `TEST_FILES` e `HOOKS` literais | Os dois arquivos **não existem** no repositório; o painel real é coberto por `src/test/codeQualityPanel.test.ts`. Item desatualizado |
+| `_lote-07` — `backup-scheduler`, `cleanup-security-logs`, `cron-cleanup` sem `cron.schedule` versionado | Existem: `supabase/migrations/20261203270000_f116_agendar_backup.sql` agenda o backup e `20261205125000_f063_agendar_cron_cleanup.sql` agenda as rotinas de limpeza |
+| Design system — link "Documentação completa" para `/docs/HOOKS_API.md` | O arquivo existe: `public/docs/HOOKS_API.md`, 174 linhas, atualizado em 08/12/2026 e extraído do código real dos hooks. O relatório de 29/11 que o dava como ausente está vencido |
+| Varredura transversal de órfãos (além dos `_lote`) | 0 `TODO`/`FIXME`/`WIP` reais em `src/`; 0 `mock` fora de teste; 0 `onClick` vazio fora de teste; 58 rotas declaradas × links/navegações do `src/` → 0 destino inexistente (os 2 achados eram falso positivo: um texto `/...` e um arquivo estático em `public/docs/`) |
 
 ## 2. Achado real corrigido nesta passada
 
 | Item | Estado anterior | Correção |
 |---|---|---|
 | `_lote-01` — "Detecção de jobs travados dentro da edge function" | `supabase/functions/auto-promote-jobs/index.ts` detectava OS em `ready` há +4h e terminava em `console.warn`, com o comentário *"In a real scenario, we might want to alert someone"* | PR #695: `notifyStuckJobs()` grava em `push_notifications` (`data->>type = 'stuck_jobs'`) para `user_roles` ativo `coordinator`/`manager`, dedupe 6h; `dispatch_pending_push()` despacha como Web Push |
+| `_lote-09` — alerta de segurança do chat ("Assumir a alteração") | `ChatMessage.tsx` tinha `onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}`: nada era gravado e o alerta voltava a cada render, mesmo depois de "Ignorar" | PR #699: `handleAssumeRisk()` grava o aceite em `jobs.notes` (`Risco assumido: <parâmetro> = <valor> (referência citada: <ref>).`) via `useUpdateJob`; `riscoResolvido` esconde o alerta depois de assumir **ou** ignorar. Sem OS aberta o aceite fica só na conversa e o toast diz isso |
+| `_lote-09` — toggle "Diagnostic Mode" do chat | `ChatArea.tsx` só trocava o `className` do rótulo: `onSend` não recebia o estado, a página não repassava nada e a função não sabia do modo | PR #700: `onSend(text?, documento?, diagnostico?)` nos três pontos de envio; a página manda `modo: "diagnostico"` e `technical-assistant/index.ts` anexa ao prompt um roteiro de diagnóstico (sintoma → causas prováveis → como verificar → correção → se persistir) |
 
 ## 3. Continuam REAIS — funcionalidade nunca existiu
 

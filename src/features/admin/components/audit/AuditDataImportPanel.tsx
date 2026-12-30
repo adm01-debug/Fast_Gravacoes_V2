@@ -140,7 +140,7 @@ export function AuditDataImportPanel() {
             </div>
 
             <div className="overflow-x-auto rounded-md border">
-              <Table>
+              <Table caption="Pre-visualizacao dos dados de importacao">
                 <TableHeader>
                   <TableRow>
                     {preview.columns.map((column) => (

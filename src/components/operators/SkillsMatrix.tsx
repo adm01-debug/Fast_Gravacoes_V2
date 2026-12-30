@@ -59,7 +59,7 @@ export function SkillsMatrix() {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table caption="Matriz de habilidades por operador">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-[200px]">Operador</TableHead>
