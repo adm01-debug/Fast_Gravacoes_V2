@@ -10,7 +10,7 @@ const holder = vi.hoisted(() => ({
   realtime: null as RealtimeMock | null,
 }));
 
-vi.mock('../index', () => ({
+vi.mock('../services/machinesService', () => ({
   machinesService: { getActive: (...args: unknown[]) => holder.getActiveMock(...args) },
 }));
 
