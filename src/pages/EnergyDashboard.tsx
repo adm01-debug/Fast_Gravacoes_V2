@@ -14,11 +14,10 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { BatteryCharging, Zap, TrendingUp, TrendingDown, AlertTriangle, DollarSign, Gauge, Plus, CheckCircle, Command, Leaf, Factory } from 'lucide-react';
+import { BatteryCharging, Zap, TrendingUp, TrendingDown, DollarSign, Gauge, Plus, Command, Leaf, Factory } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
 
 
@@ -28,7 +27,7 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, alerts, stats, isLoading, addConsumption, resolveAlert } = useEnergy(dateRange);
+  const { consumption, stats, isLoading, addConsumption } = useEnergy(dateRange);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -164,6 +163,15 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                     </tr>
                   ))}
+                  {/* Etapas 110/272 (UI-23): sem leitura a tabela mostrava so o
+                      cabecalho, sem dizer se faltava cadastro ou periodo. */}
+                  {consumption.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-8 px-2 text-center text-muted-foreground">
+                        Nenhuma leitura registrada neste período.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
