@@ -12,7 +12,7 @@ vi.mock('@/lib/errorHandling', () => ({
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn() },
+  supabase: { from: vi.fn(), rpc: vi.fn() },
 }));
 
 import { useABCMutations } from './useABCMutations';
@@ -33,11 +33,15 @@ function createWrapper() {
 
 const PERIODO_ABERTO = { period_start: '2020-01-01', period_end: '2999-12-31' };
 
-const atividade = (id: string, technique_id: string | null): ABCActivity => ({
+const atividade = (
+  id: string,
+  technique_id: string | null,
+  cost_driver: ABCActivity['cost_driver'] = 'quantity',
+): ABCActivity => ({
   id,
   name: `Atividade ${id}`,
   description: null,
-  cost_driver: 'quantity',
+  cost_driver,
   technique_id,
   is_active: true,
   created_at: '2026-01-01T00:00:00Z',
@@ -66,27 +70,37 @@ const job = (technique_id: string | null): Job =>
 
 const tecnica = (id: string) => ({ id } as unknown as Technique);
 
-let linhasInseridas: { activity_id: string }[] = [];
+let linhasInseridas: { activity_id: string; driver_quantity: number }[] = [];
+
+let rpcMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   linhasInseridas = [];
-  const deleteEq = vi.fn().mockResolvedValue({ error: null });
-  const del = vi.fn(() => ({ eq: deleteEq }));
-  const insert = vi.fn((rows: { activity_id: string }[]) => {
-    linhasInseridas = rows;
+  // AT.46: o custo do job e trocado por uma RPC transacional
+  // (replace_abc_job_costs), nao mais por delete + insert separados.
+  rpcMock = vi.fn((_fn: string, args: { p_costs: { activity_id: string; driver_quantity: number }[] }) => {
+    linhasInseridas = args.p_costs;
     return Promise.resolve({ error: null });
   });
-  (supabase.from as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({ delete: del, insert }));
+  (supabase.rpc as unknown as ReturnType<typeof vi.fn>).mockImplementation(rpcMock);
 });
 
-async function calcular(techniques: Technique[], jobs: Job[]) {
+async function calcular(
+  techniques: Technique[],
+  jobs: Job[],
+  extras: { laborHoursFactor?: number; atividades?: ABCActivity[] } = {},
+) {
+  const atividades =
+    extras.atividades ??
+    [atividade('generica', null), atividade('laser', 'tecnica-laser'), atividade('bordado', 'tecnica-bordado')];
   const { result } = renderHook(
     () =>
       useABCMutations({
-        activities: [atividade('generica', null), atividade('laser', 'tecnica-laser'), atividade('bordado', 'tecnica-bordado')],
-        activityRates: [taxa('generica'), taxa('laser'), taxa('bordado')],
+        activities: atividades,
+        activityRates: atividades.map((a) => taxa(a.id)),
         jobs,
         techniques,
+        laborHoursFactor: extras.laborHoursFactor,
       }),
     { wrapper: createWrapper() },
   );
@@ -106,5 +120,39 @@ describe('useABCMutations — custo ABC por tecnica', () => {
 
     await waitFor(() => expect(linhasInseridas.length).toBe(1));
     expect(linhasInseridas[0].activity_id).toBe('generica');
+  });
+
+  it('grava por RPC transacional: nada de delete/insert solto (AT.46)', async () => {
+    await calcular([tecnica('tecnica-laser')], [job('tecnica-laser')]);
+
+    await waitFor(() => expect(rpcMock).toHaveBeenCalled());
+    const [fn, args] = rpcMock.mock.calls[0];
+    expect(fn).toBe('replace_abc_job_costs');
+    expect(args.p_job_id).toBe('job-1');
+    expect(supabase.from).not.toHaveBeenCalledWith('abc_job_costs');
+  });
+});
+
+// AT.46b: o fator de mao de obra era 1,2 fixo no codigo. Agora vem de
+// abc_settings; sem ele, o padrao continua 1,2.
+describe('useABCMutations ? fator de mao de obra configuravel', () => {
+  it('usa o fator configurado para converter horas de producao em mao de obra', async () => {
+    await calcular([tecnica('tecnica-laser')], [job('tecnica-laser')], {
+      laborHoursFactor: 2,
+      atividades: [atividade('mao-de-obra', null, 'labor_hours')],
+    });
+
+    await waitFor(() => expect(linhasInseridas.length).toBe(1));
+    // estimated_duration 60 min = 1h de producao; 1h x fator 2 = 2h de mao de obra.
+    expect(linhasInseridas[0].driver_quantity).toBe(2);
+  });
+
+  it('sem fator informado, mantem o padrao 1,2', async () => {
+    await calcular([tecnica('tecnica-laser')], [job('tecnica-laser')], {
+      atividades: [atividade('mao-de-obra', null, 'labor_hours')],
+    });
+
+    await waitFor(() => expect(linhasInseridas.length).toBe(1));
+    expect(linhasInseridas[0].driver_quantity).toBeCloseTo(1.2, 5);
   });
 });
