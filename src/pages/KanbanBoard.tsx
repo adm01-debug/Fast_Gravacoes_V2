@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
@@ -30,6 +30,9 @@ import {
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
+// Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
+// Kanban escondia OS excedentes como se fossem todas.
+import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -50,6 +53,13 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
 ];
 
+// A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
+// o que a máquina de estados aceita (canTransition).
+const ALL_KANBAN_COLUMNS: { status: JobStatus; label: string }[] = [
+  ...statusColumns.map(c => ({ status: c.status, label: c.label })),
+  ...exceptionStatuses.map(c => ({ status: c.status, label: c.label })),
+];
+
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
   'start': { status: 'production', label: 'Em Produção' },
   'pause': { status: 'paused', label: 'Pausado' },
@@ -61,16 +71,43 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
+  // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
+  // numero no campo de busca para achar a mesma OS.
+  const [searchParams] = useSearchParams();
+  const orderFromUrl = searchParams.get('os') ?? '';
+  // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
+  // valer tambem quando o Kanban ja esta montado em outra aba.
+  const filtroDaUrl = searchParams.get('filtros');
+  const paramsDeFiltro = `${searchParams.get('tecnica') ?? ''}|${searchParams.get('prioridade') ?? ''}|${searchParams.get('maquina') ?? ''}|${filtroDaUrl ?? ''}`;
+
   // Filters (initialized from localStorage)
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(orderFromUrl);
+
+  // O parametro pode chegar depois de o componente montar (navegacao interna):
+  // ajusta no render, sem efeito, para nao piscar a lista inteira antes.
+  const [orderAplicada, setOrderAplicada] = useState(orderFromUrl);
+  if (orderFromUrl && orderFromUrl !== orderAplicada) {
+    setOrderAplicada(orderFromUrl);
+    setSearchTerm(orderFromUrl);
+  }
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
+  const [selectedTechnique, setSelectedTechnique] = useState(() => searchParams.get('tecnica') || safeGetItem('kanban-filter-technique', 'all'));
+  const [selectedPriority, setSelectedPriority] = useState(() => searchParams.get('prioridade') || safeGetItem('kanban-filter-priority', 'all'));
+  const [selectedMachine, setSelectedMachine] = useState(() => searchParams.get('maquina') || safeGetItem('kanban-filter-machine', 'all'));
   const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
   const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+
+  // Aplicar no render (sem efeito) quando a URL muda com o Kanban ja montado.
+  const [filtrosAplicados, setFiltrosAplicados] = useState(paramsDeFiltro);
+  if (paramsDeFiltro !== filtrosAplicados) {
+    setFiltrosAplicados(paramsDeFiltro);
+    if (searchParams.get('tecnica')) setSelectedTechnique(searchParams.get('tecnica') as string);
+    if (searchParams.get('prioridade')) setSelectedPriority(searchParams.get('prioridade') as string);
+    if (searchParams.get('maquina')) setSelectedMachine(searchParams.get('maquina') as string);
+  }
 
   // Persist filters on change
   useEffect(() => {
@@ -93,6 +130,7 @@ export default function KanbanBoard() {
   const {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
+    error: schedulingError, refetchAll,
     getTechniqueById, getMachineById
   } = useSchedulingData();
 
@@ -154,13 +192,15 @@ export default function KanbanBoard() {
 
   // Quick actions
   const handleQuickAction = useCallback(async (jobId: string, action: string) => {
-    const mapping = quickActionMap[action];
+    // A.3.4: acao move:<status> vem do menu Mover para — teclado e acessibilidade,
+    // sem precisar arrastar o cartao entre colunas.
+    const mapping = action.startsWith('move:')
+      ? {
+          status: action.slice(5) as JobStatus,
+          label: ALL_KANBAN_COLUMNS.find(c => c.status === action.slice(5))?.label ?? action.slice(5),
+        }
+      : quickActionMap[action];
     if (!mapping) return;
-
-    const updateData: TablesUpdate<'jobs'> = {
-      status: mapping.status,
-      updated_at: new Date().toISOString(),
-    };
 
     const job = jobs.find(j => j.id === jobId);
     if (!job) return;
@@ -174,15 +214,14 @@ export default function KanbanBoard() {
       return;
     }
 
-    if (mapping.status === 'production' && !job.actual_start_time) {
-      updateData.actual_start_time = new Date().toISOString();
-    }
-    if (mapping.status === 'finished' && !job.actual_end_time) {
-      updateData.actual_end_time = new Date().toISOString();
-    }
+    // Etapa 051: inicio, fim, operador e validacao de transicao sao
+    // carimbados por jobsService.updateStatus - as copias locais nao
+    // respeitavam a retomada nem atribuiam o operador.
 
     try {
-      await jobsService.update(jobId, updateData);
+      await jobsService.updateStatus(jobId, mapping.status, undefined, {
+        expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+      });
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -191,13 +230,16 @@ export default function KanbanBoard() {
       action: {
         label: 'Desfazer',
         onClick: async () => {
-          if (job) {
-            await jobsService.update(jobId, {
-              status: job.status,
-              updated_at: new Date().toISOString()
+          if (!job) return;
+          try {
+            await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
+              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
             });
-            handleJobsUpdate();
+          } catch {
+            toast.error('Nao foi possivel desfazer: o job ja avancou');
+            return;
           }
+          handleJobsUpdate();
         }
       }
     });
@@ -218,14 +260,10 @@ export default function KanbanBoard() {
         return;
       }
 
-      const updateData: TablesUpdate<'jobs'> = {
-        status: targetStatus,
-        updated_at: new Date().toISOString()
-      };
-      if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
-      if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
+      // Etapa 051: uma unica implementacao de carimbo (updateStatus).
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, updateData)));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, targetStatus as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -242,7 +280,8 @@ export default function KanbanBoard() {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, { status: 'rework', updated_at: new Date().toISOString() })));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, 'rework' as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -332,12 +371,29 @@ export default function KanbanBoard() {
     );
   }
 
+  // Etapa 259: falha de leitura deixava o quadro vazio, indistinguivel de "nenhuma OS".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o quadro"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o quadro não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   const renderColumns = (jobsForColumns: DbJob[], getJobsByStatusFn: (s: JobStatus) => DbJob[]) => (
     <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-thin">
       {[...statusColumns, ...exceptionStatuses].map((column) => (
         <DroppableColumn
           key={column.status}
           {...column}
+          moveTargets={ALL_KANBAN_COLUMNS}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
           getMachineById={getMachineById}
@@ -386,6 +442,8 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
+
+          <JobsTruncationAlert filters={{ recentOnly: true }} />
 
           {/* Planning Efficiency Dashboard */}
           <motion.div
@@ -489,6 +547,7 @@ export default function KanbanBoard() {
                           <DroppableColumn
                             key={`${group.id}-${column.status}`}
                             {...column}
+                            moveTargets={ALL_KANBAN_COLUMNS}
                             jobs={columnJobs}
                             getTechniqueById={getTechniqueById}
                             getMachineById={getMachineById}
@@ -543,6 +602,7 @@ export default function KanbanBoard() {
                     <DroppableColumn
                       key={column.status}
                       {...column}
+                      moveTargets={ALL_KANBAN_COLUMNS}
                       jobs={getJobsByStatus(column.status)}
                       getTechniqueById={getTechniqueById}
                       getMachineById={getMachineById}
