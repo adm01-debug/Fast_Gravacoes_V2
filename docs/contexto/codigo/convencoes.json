@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (56)"
+  ],
+  "componentes": [
+   "src/components (446)",
+   "src/features (177)",
+   "src/pages (57)"
+  ],
+  "hooks": [
+   "src/features (142)",
+   "src/hooks (88)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (75)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (639)",
+   "outro (23)",
+   "tests/ (22)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (13)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (12)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (92%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (97%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 23,
+ "extensao_componentes": [
+  ".tsx (697)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)",
+   "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
+   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
+   "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)",
+   "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
