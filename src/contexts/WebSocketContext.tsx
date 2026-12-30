@@ -1,73 +1,60 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useRef } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface WebSocketContextType {
   status: ConnectionStatus;
-  send: (message: any) => void;
-  subscribe: (channel: string, callback: (data: any) => void) => () => void;
-  lastMessage: any;
+  subscribe: (channelName: string, callback: (payload: Record<string, unknown>) => void) => () => void;
 }
 
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
 
-export function WebSocketProvider({ children, url }: { children: ReactNode; url?: string }) {
-  const [status, setStatus] = useState<ConnectionStatus>('disconnected');
-  const [socket, setSocket] = useState<WebSocket | null>(null);
-  const [lastMessage, setLastMessage] = useState<any>(null);
-  const [subscribers, setSubscribers] = useState<Map<string, Set<(data: any) => void>>>(new Map());
+export function WebSocketProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const channelsRef = useRef<Map<string, RealtimeChannel>>(new Map());
 
   useEffect(() => {
-    if (!url) return;
-    
-    const ws = new WebSocket(url);
-    
-    ws.onopen = () => setStatus('connected');
-    ws.onclose = () => setStatus('disconnected');
-    ws.onerror = () => setStatus('error');
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      setLastMessage(data);
-      const channelSubs = subscribers.get(data.channel);
-      channelSubs?.forEach(cb => cb(data));
-    };
-
-    setSocket(ws);
-    return () => ws.close();
-  }, [url]);
-
-  const send = useCallback((message: any) => {
-    if (socket?.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify(message));
-    }
-  }, [socket]);
-
-  const subscribe = useCallback((channel: string, callback: (data: any) => void) => {
-    setSubscribers(prev => {
-      const newMap = new Map(prev);
-      if (!newMap.has(channel)) newMap.set(channel, new Set());
-      newMap.get(channel)!.add(callback);
-      return newMap;
-    });
+    // Monitor overall connection status via a heartbeat channel
+    const heartbeat = supabase.channel('heartbeat')
+      .on('presence', { event: 'sync' }, () => setStatus('connected'))
+      .subscribe((s) => {
+        if (s === 'SUBSCRIBED') setStatus('connected');
+        else if (s === 'CLOSED') setStatus('disconnected');
+        else if (s === 'CHANNEL_ERROR') setStatus('error');
+      });
 
     return () => {
-      setSubscribers(prev => {
-        const newMap = new Map(prev);
-        newMap.get(channel)?.delete(callback);
-        return newMap;
-      });
+      supabase.removeChannel(heartbeat);
+    };
+  }, []);
+
+  const subscribe = useCallback((channelName: string, callback: (payload: Record<string, unknown>) => void) => {
+    const channel = supabase
+      .channel(channelName)
+      .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
+        callback(payload as unknown as Record<string, unknown>);
+      })
+      .subscribe();
+
+    channelsRef.current.set(channelName, channel);
+
+    return () => {
+      supabase.removeChannel(channel);
+      channelsRef.current.delete(channelName);
     };
   }, []);
 
   return (
-    <WebSocketContext.Provider value={{ status, send, subscribe, lastMessage }}>
+    <WebSocketContext.Provider value={{ status, subscribe }}>
       {children}
     </WebSocketContext.Provider>
   );
 }
 
-export function useWebSocket() {
-  const context = useContext(WebSocketContext);
-  if (!context) throw new Error('useWebSocket must be used within WebSocketProvider');
-  return context;
+export function useWebSocketContext() {
+  const ctx = useContext(WebSocketContext);
+  if (!ctx) throw new Error('useWebSocketContext must be used within WebSocketProvider');
+  return ctx;
 }
