@@ -1,6 +1,5 @@
-/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import React from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import * as React from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -8,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
+  Clock,
   User,
   Edit,
   Trash2,
@@ -23,7 +23,6 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
-import { useAuditTrail } from "@/features/admin/hooks/useAuditTrail";
 
 
 interface ActivityLogProps {
@@ -54,18 +53,14 @@ export function ActivityLog({
   showGrouping = true,
   className,
 }: ActivityLogProps) {
-  // Group entries by date — compute reference dates outside useMemo to avoid
-  // calling impure Date constructors inside the memoized computation.
-  const todayStr = new Date().toDateString();
-  const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
-
+  // Group entries by date
   const groupedEntries = React.useMemo(() => {
     if (!showGrouping) return { all: entries };
 
     return entries.reduce((groups, entry) => {
       const date = new Date(entry.timestamp).toDateString();
-      const today = todayStr;
-      const yesterday = yesterdayStr;
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
 
       let groupKey: string;
       if (date === today) {
@@ -86,8 +81,7 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-
-  }, [entries, showGrouping, todayStr, yesterdayStr]);
+  }, [entries, showGrouping]);
 
   return (
     <Card className={className}>
@@ -237,70 +231,3 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
 }
 
 export { useActivityLog } from "@/features/admin";
-
-const ACAO_PARA_TIPO: Record<string, ActivityType> = {
-  INSERT: 'create',
-  UPDATE: 'update',
-  DELETE: 'delete',
-  LOGIN: 'login',
-  LOGOUT: 'logout',
-  EXPORT: 'view',
-};
-
-const ROTULO_ENTIDADE: Record<string, string> = {
-  jobs: 'OS',
-  machines: 'Máquina',
-  profiles: 'Usuário',
-  techniques: 'Técnica',
-  user_roles: 'Permissão',
-};
-
-interface AuditRowLike {
-  id: string;
-  entity_type: string;
-  entity_id: string;
-  action: string;
-  actor_id: string | null;
-  actor_email: string | null;
-  changed_fields: string[] | null;
-  old_values: Record<string, unknown> | null;
-  new_values: Record<string, unknown> | null;
-  created_at: string;
-  actor_name?: string;
-}
-
-function descreverMudanca(
-  campo: string,
-  antes: Record<string, unknown> | null,
-  depois: Record<string, unknown> | null,
-): { field: string; from?: string; to?: string } {
-  const texto = (v: unknown) => (v === null || v === undefined ? undefined : String(v));
-  return { field: campo, from: texto(antes?.[campo]), to: texto(depois?.[campo]) };
-}
-
-/** Trilha real de auditoria, no formato do componente `ActivityLog`. */
-export function useRecentActivity(limit = 20): { entries: ActivityLogEntry[]; isLoading: boolean } {
-  const { data, isLoading } = useAuditTrail({ limit });
-
-  const entries = React.useMemo<ActivityLogEntry[]>(() => {
-    const rows = (data ?? []) as unknown as AuditRowLike[];
-    return rows.map((row) => {
-      const entidade = ROTULO_ENTIDADE[row.entity_type] ?? row.entity_type;
-      const tipo = ACAO_PARA_TIPO[row.action] ?? 'update';
-      const campos = row.changed_fields ?? [];
-      return {
-        id: row.id,
-        type: tipo,
-        title: `${entidade} ${row.entity_id.slice(0, 8)} — ${row.action}`,
-        description: campos.length > 0 ? `Campos: ${campos.join(', ')}` : undefined,
-        user: row.actor_email || row.actor_name
-          ? { name: row.actor_email || row.actor_name || '' }
-          : undefined,
-        timestamp: new Date(row.created_at),
-        changes: campos.slice(0, 8).map((c) => descreverMudanca(c, row.old_values, row.new_values)),
-      };
-    });
-  }, [data]);
-
-  return { entries, isLoading };
-}
