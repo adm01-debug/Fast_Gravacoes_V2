@@ -206,7 +206,7 @@ export function AutonomousChecklistForm() {
           <EmptyState
             icon={<ClipboardCheck className="h-8 w-8" aria-hidden="true" />}
             title="Nenhum checklist cadastrado para esta máquina"
-            description="O checklist é cadastrado pela coordenação em autonomous_checklist_templates. Até existir um modelo ativo, não há rotina a registrar aqui."
+            description="A coordenação cadastra o checklist desta máquina nesta mesma tela, em “Modelos de checklist”. Até existir um modelo ativo, não há rotina a registrar aqui."
           />
         )}
 

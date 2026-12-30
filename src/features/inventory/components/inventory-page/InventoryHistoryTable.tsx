@@ -154,6 +154,7 @@ export function InventoryHistoryTable() {
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
+          <caption className="sr-only">Historico de movimentacoes de estoque</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               <th className="text-left p-4 font-black uppercase tracking-tighter text-muted-foreground">Data/Hora</th>
