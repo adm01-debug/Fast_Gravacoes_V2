@@ -4,6 +4,18 @@ Regras do dono para qualquer agente de IA; vencem `docs/` (relatórios, auditori
 histórico). Detalhe em `docs/agentes/<tema>.md`, citado aqui como "ler quando"; divergiu da realidade →
 corrija no mesmo PR do fix. Sempre em PT-BR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Fast_Gravacoes_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Fast_Gravacoes_V2/<nome-curto>`**:
+  `git -C ~/projetos/Fast_Gravacoes_V2 worktree add ~/projetos/_worktrees/Fast_Gravacoes_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 Sistema ~80% pronto, em manutenção. O dono não é dev: decide negócio, o agente executa a engenharia
