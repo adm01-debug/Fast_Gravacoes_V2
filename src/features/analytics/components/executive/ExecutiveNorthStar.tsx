@@ -89,7 +89,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                     <TrendingUp className="h-5 w-5 text-warning" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm">Onde está o ganho</h3>
+                    <h4 className="font-bold text-sm">Onde está o ganho</h4>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       {piorMaquina && melhorMaquina && piorMaquina.machine !== melhorMaquina.machine ? (
                         <>
