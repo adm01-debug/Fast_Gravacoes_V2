@@ -348,7 +348,7 @@ export type Database = {
           created_at: string
           expires_at: string | null
           id: string
-          ip_address: any
+          ip_address: unknown
           is_permanent: boolean
           reason: string
           request_count_at_block: number | null
@@ -361,7 +361,7 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
-          ip_address: any
+          ip_address: unknown
           is_permanent?: boolean
           reason: string
           request_count_at_block?: number | null
@@ -374,12 +374,36 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           is_permanent?: boolean
           reason?: string
           request_count_at_block?: number | null
           unblocked_at?: string | null
           unblocked_by?: string | null
+        }
+        Relationships: []
+      }
+      business_config: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
         }
         Relationships: []
       }
@@ -456,6 +480,39 @@ export type Database = {
           created_at?: string
           id?: string
           layout?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dashboard_presets: {
+        Row: {
+          created_at: string
+          dashboard_id: string
+          filters: Json
+          id: string
+          is_default: boolean | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dashboard_id: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dashboard_id?: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name?: string
           updated_at?: string
           user_id?: string
         }
@@ -777,6 +834,36 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_flags: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_enabled: boolean | null
+          name: string
+          rules: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name: string
+          rules?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name?: string
+          rules?: Json | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       gamification_rewards: {
         Row: {
           color_class: string | null
@@ -850,7 +937,7 @@ export type Database = {
           country_name: string | null
           created_at: string
           id: string
-          ip_address: any
+          ip_address: unknown
           request_path: string | null
           user_agent: string | null
           user_id: string | null
@@ -861,7 +948,7 @@ export type Database = {
           country_name?: string | null
           created_at?: string
           id?: string
-          ip_address: any
+          ip_address: unknown
           request_path?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -872,7 +959,7 @@ export type Database = {
           country_name?: string | null
           created_at?: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           request_path?: string | null
           user_agent?: string | null
           user_id?: string | null
@@ -1045,6 +1132,13 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventory_movements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ip_allowlist: {
@@ -1054,7 +1148,7 @@ export type Database = {
           description: string | null
           expires_at: string | null
           id: string
-          ip_address: any
+          ip_address: unknown
           is_active: boolean
           is_global: boolean
           user_id: string | null
@@ -1065,7 +1159,7 @@ export type Database = {
           description?: string | null
           expires_at?: string | null
           id?: string
-          ip_address: any
+          ip_address: unknown
           is_active?: boolean
           is_global?: boolean
           user_id?: string | null
@@ -1076,12 +1170,59 @@ export type Database = {
           description?: string | null
           expires_at?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           is_active?: boolean
           is_global?: boolean
           user_id?: string | null
         }
         Relationships: []
+      }
+      job_status_audit: {
+        Row: {
+          changed_at: string | null
+          changed_by: string | null
+          id: string
+          job_id: string
+          new_lost_pieces: number | null
+          new_produced_quantity: number | null
+          new_status: string | null
+          old_lost_pieces: number | null
+          old_produced_quantity: number | null
+          old_status: string | null
+        }
+        Insert: {
+          changed_at?: string | null
+          changed_by?: string | null
+          id?: string
+          job_id: string
+          new_lost_pieces?: number | null
+          new_produced_quantity?: number | null
+          new_status?: string | null
+          old_lost_pieces?: number | null
+          old_produced_quantity?: number | null
+          old_status?: string | null
+        }
+        Update: {
+          changed_at?: string | null
+          changed_by?: string | null
+          id?: string
+          job_id?: string
+          new_lost_pieces?: number | null
+          new_produced_quantity?: number | null
+          new_status?: string | null
+          old_lost_pieces?: number | null
+          old_produced_quantity?: number | null
+          old_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_status_audit_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_status_history: {
         Row: {
@@ -1246,12 +1387,53 @@ export type Database = {
           },
         ]
       }
+      kpi_alerts: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_resolved: boolean | null
+          machine_id: string | null
+          metric_name: string
+          metric_value: number
+          severity: string | null
+          threshold: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name: string
+          metric_value: number
+          severity?: string | null
+          threshold: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name?: string
+          metric_value?: number
+          severity?: string | null
+          threshold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kpi_alerts_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       login_audit: {
         Row: {
           created_at: string
           failure_reason: string | null
           id: string
-          ip_address: any
+          ip_address: unknown
           login_status: string
           user_agent: string | null
           user_email: string
@@ -1261,7 +1443,7 @@ export type Database = {
           created_at?: string
           failure_reason?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           login_status: string
           user_agent?: string | null
           user_email: string
@@ -1271,7 +1453,7 @@ export type Database = {
           created_at?: string
           failure_reason?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           login_status?: string
           user_agent?: string | null
           user_email?: string
@@ -1533,6 +1715,44 @@ export type Database = {
           },
           {
             foreignKeyName: "machine_downtime_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      machine_event_audit: {
+        Row: {
+          event_type: string
+          id: string
+          machine_id: string
+          new_value: string | null
+          old_value: string | null
+          performed_at: string | null
+          performed_by: string | null
+        }
+        Insert: {
+          event_type: string
+          id?: string
+          machine_id: string
+          new_value?: string | null
+          old_value?: string | null
+          performed_at?: string | null
+          performed_by?: string | null
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          machine_id?: string
+          new_value?: string | null
+          old_value?: string | null
+          performed_at?: string | null
+          performed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "machine_event_audit_machine_id_fkey"
             columns: ["machine_id"]
             isOneToOne: false
             referencedRelation: "machines"
@@ -2147,7 +2367,7 @@ export type Database = {
           email_sent: boolean
           email_sent_at: string | null
           id: string
-          ip_address: any
+          ip_address: unknown
           user_agent: string | null
           user_id: string
         }
@@ -2159,7 +2379,7 @@ export type Database = {
           email_sent?: boolean
           email_sent_at?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           user_agent?: string | null
           user_id: string
         }
@@ -2171,7 +2391,7 @@ export type Database = {
           email_sent?: boolean
           email_sent_at?: string | null
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           user_agent?: string | null
           user_id?: string
         }
@@ -2596,25 +2816,31 @@ export type Database = {
           created_at: string | null
           id: string
           job_id: string
+          loss_type: string | null
           notes: string | null
           operator_id: string | null
           quantity: number
+          shift: string | null
         }
         Insert: {
           created_at?: string | null
           id?: string
           job_id: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Update: {
           created_at?: string | null
           id?: string
           job_id?: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Relationships: [
           {
@@ -2866,7 +3092,7 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
-          ip_address: any
+          ip_address: unknown
           is_blocked: boolean
           request_count: number
           user_email: string | null
@@ -2878,7 +3104,7 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
-          ip_address: any
+          ip_address: unknown
           is_blocked?: boolean
           request_count?: number
           user_email?: string | null
@@ -2890,7 +3116,7 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           is_blocked?: boolean
           request_count?: number
           user_email?: string | null
@@ -3085,7 +3311,7 @@ export type Database = {
           details: Json | null
           event_type: string
           id: string
-          ip_address: any
+          ip_address: unknown
           severity: string
           user_agent: string | null
           user_email: string | null
@@ -3096,7 +3322,7 @@ export type Database = {
           details?: Json | null
           event_type: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           severity?: string
           user_agent?: string | null
           user_email?: string | null
@@ -3107,7 +3333,7 @@ export type Database = {
           details?: Json | null
           event_type?: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           severity?: string
           user_agent?: string | null
           user_email?: string | null
@@ -4354,6 +4580,45 @@ export type Database = {
         }
         Relationships: []
       }
+      telemetry_traces: {
+        Row: {
+          attributes: Json | null
+          created_at: string | null
+          duration_ms: number | null
+          id: string
+          name: string
+          parent_span_id: string | null
+          service_name: string
+          span_id: string
+          status: string | null
+          trace_id: string
+        }
+        Insert: {
+          attributes?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          name: string
+          parent_span_id?: string | null
+          service_name: string
+          span_id: string
+          status?: string | null
+          trace_id: string
+        }
+        Update: {
+          attributes?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          name?: string
+          parent_span_id?: string | null
+          service_name?: string
+          span_id?: string
+          status?: string | null
+          trace_id?: string
+        }
+        Relationships: []
+      }
       tpm_execution_alerts: {
         Row: {
           actual_value: string | null
@@ -4956,7 +5221,7 @@ export type Database = {
           device_type: string | null
           first_seen_at: string
           id: string
-          ip_address: any
+          ip_address: unknown
           is_trusted: boolean
           last_seen_at: string
           os_name: string | null
@@ -4972,7 +5237,7 @@ export type Database = {
           device_type?: string | null
           first_seen_at?: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           is_trusted?: boolean
           last_seen_at?: string
           os_name?: string | null
@@ -4988,7 +5253,7 @@ export type Database = {
           device_type?: string | null
           first_seen_at?: string
           id?: string
-          ip_address?: any
+          ip_address?: unknown
           is_trusted?: boolean
           last_seen_at?: string
           os_name?: string | null
@@ -5183,6 +5448,36 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_logs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          event: string
+          id: string
+          payload: Json | null
+          source: string
+          status_code: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          event: string
+          id?: string
+          payload?: Json | null
+          source: string
+          status_code?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          event?: string
+          id?: string
+          payload?: Json | null
+          source?: string
+          status_code?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -5191,6 +5486,16 @@ export type Database = {
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
+      }
+      check_and_notify_kpi_alert: {
+        Args: {
+          p_machine_id: string
+          p_metric_name: string
+          p_metric_value: number
+          p_severity: string
+          p_threshold: number
+        }
+        Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
       compute_audit_hash: {

@@ -7,8 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Download, Printer, Tag, Copy } from 'lucide-react';
-import { ProductionLot } from '@/hooks/useTraceability';
+import { ProductionLot } from '@/features/inventory';
 import { format } from 'date-fns';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 
 interface LotLabelPrintProps {
@@ -32,6 +33,12 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
 
   const config = LABEL_CONFIGS[labelSize];
 
+  const escHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const escAttr = (s: string) =>
+    escHtml(s).replace(/"/g, '&quot;');
+
   const generateQrValue = (lot: ProductionLot) => {
     return `LOT:${lot.lot_number}`;
   };
@@ -51,33 +58,33 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
         page-break-inside:avoid;break-inside:avoid;
       ">
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;">
-          <div id="qr-placeholder-${lot.id}" data-value="${qrValue}" data-size="${cfg.qrSize}"></div>
+          <div id="qr-placeholder-${lot.id}" data-value="${escAttr(qrValue)}" data-size="${cfg.qrSize}"></div>
         </div>
         <div style="text-align:${isLandscape ? 'left' : 'center'};flex:1;min-width:0;overflow:hidden;">
           <div style="font-size:${isLandscape ? '13px' : '16px'};font-weight:bold;margin-bottom:4px;word-break:break-word;">
-            ${lot.lot_number}
+            ${escHtml(lot.lot_number)}
           </div>
           <div style="font-size:${isLandscape ? '11px' : '13px'};color:#333;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            ${lot.product_name}
+            ${escHtml(lot.product_name)}
           </div>
           <div style="font-size:${isLandscape ? '10px' : '11px'};color:#666;margin-bottom:2px;">
             Qtd: ${lot.quantity} un
           </div>
           <div style="font-size:${isLandscape ? '10px' : '11px'};color:#666;margin-bottom:2px;">
-            Produção: ${format(new Date(lot.production_date), 'dd/MM/yyyy')}
+            Produção: ${format(parseDateOnly(lot.production_date)!, 'dd/MM/yyyy')}
           </div>
           ${lot.expiration_date ? `
             <div style="font-size:${isLandscape ? '10px' : '11px'};color:#c00;font-weight:bold;">
-              Val: ${format(new Date(lot.expiration_date), 'dd/MM/yyyy')}
+              Val: ${format(parseDateOnly(lot.expiration_date)!, 'dd/MM/yyyy')}
             </div>
           ` : ''}
           ${lot.job ? `
             <div style="font-size:${isLandscape ? '9px' : '10px'};color:#999;margin-top:4px;">
-              OS: ${lot.job.order_number}
+              OS: ${escHtml(lot.job.order_number)}
             </div>
           ` : ''}
           <div style="font-size:8px;color:#bbb;margin-top:6px;">
-            ${lot.lot_number}
+            ${escHtml(lot.lot_number)}
           </div>
         </div>
       </div>
@@ -100,7 +107,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
       <html>
         <head>
           <title>Etiquetas - ${lots.length} lote(s)</title>
-          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"><\/script>
+          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
           <style>
             @page { size: auto; margin: 5mm; }
             body {
@@ -118,14 +125,14 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
           <script>
             document.querySelectorAll('[id^="qr-placeholder-"]').forEach(el => {
               const value = el.dataset.value;
-              const size = parseInt(el.dataset.size);
+              const size = parseInt(el.dataset.size, 10);
               const canvas = document.createElement('canvas');
               QRCode.toCanvas(canvas, value, { width: size, margin: 1, errorCorrectionLevel: 'H' }, () => {
                 el.appendChild(canvas);
               });
             });
             setTimeout(() => { window.print(); }, 800);
-          <\/script>
+          </script>
         </body>
       </html>
     `);
@@ -186,7 +193,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
                 min={1}
                 max={50}
                 value={copies}
-                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value, 10) || 1))}
               />
             </div>
             <div className="space-y-1.5">
@@ -238,11 +245,11 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
                     <div style={{ fontSize: `${12 * zoom}px` }} className="text-muted-foreground truncate">{lots[0].product_name}</div>
                     <div style={{ fontSize: `${10 * zoom}px` }} className="text-muted-foreground font-medium">Qtd: {lots[0].quantity} un</div>
                     <div style={{ fontSize: `${10 * zoom}px` }} className="text-muted-foreground">
-                      {format(new Date(lots[0].production_date), 'dd/MM/yyyy')}
+                      {format(parseDateOnly(lots[0].production_date)!, 'dd/MM/yyyy')}
                     </div>
                     {lots[0].expiration_date && (
                       <div style={{ fontSize: `${10 * zoom}px` }} className="text-destructive font-bold">
-                        Val: {format(new Date(lots[0].expiration_date), 'dd/MM/yyyy')}
+                        Val: {format(parseDateOnly(lots[0].expiration_date)!, 'dd/MM/yyyy')}
                       </div>
                     )}
                   </div>

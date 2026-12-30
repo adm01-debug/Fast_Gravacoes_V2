@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
-import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/hooks/useExecutiveDashboard';
+import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
-import { ExecutiveKPICardsGrid } from '@/components/bi/executive/ExecutiveKPICards';
+import { ExecutiveKPICardsGrid } from '@/features/analytics/components/bi/executive/ExecutiveKPICards';
 import {
   Dialog,
   DialogContent,
@@ -144,18 +145,18 @@ export default function ExecutiveDashboard() {
   if (isLoading) {
     return (
       <MainLayout>
-        <div className="p-6 space-y-6">
-          <div className="flex justify-between items-center">
-            <Skeleton className="h-10 w-64" />
-            <Skeleton className="h-10 w-32" />
+        <div className="p-4 sm:p-6 lg:p-8 space-y-8">
+          <div className="flex justify-between items-center mb-6">
+            <div className="space-y-2">
+              <Skeleton className="h-10 w-64" />
+              <Skeleton className="h-4 w-48" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-32" />
+              <Skeleton className="h-10 w-32" />
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Skeleton className="h-80" />
-            <Skeleton className="h-80" />
-          </div>
+          <DashboardSkeleton rows={5} columns={5} />
         </div>
       </MainLayout>
     );
@@ -232,10 +233,10 @@ export default function ExecutiveDashboard() {
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
         <Helmet>
-          <title>Fábrica Autônoma 360 | Dashboard Executivo</title>
-          <meta name="description" content="Orquestração Inteligente & Governança de Dados Industrial de Alta Performance. Visualize KPIs de produção, eficiência e qualidade em tempo real." />
-          <meta property="og:title" content="Dashboard Executivo - Fast Gravações" />
-          <meta property="og:description" content="Monitoramento autônomo e orquestrado da performance industrial." />
+          <title>FAST GRAVAÇÕES | Dashboard Executivo</title>
+          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE" />
+          <meta property="og:title" content="Dashboard Executivo - FAST GRAVAÇÕES" />
+          <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
         </Helmet>
         <Breadcrumbs className="mb-0" />
 
@@ -248,12 +249,12 @@ export default function ExecutiveDashboard() {
               </div>
               <div>
                 <h1 className="text-3xl sm:text-4xl font-display font-black tracking-tighter">
-                  <span className="gradient-text animate-pulse-glow">Fábrica Autônoma 360</span>
+                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
                 </h1>
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Status: Hyper-Quantum 13/10
+                    QUALIDADE + VELOCIDADE
                   </Badge>
                   <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-500/20">
                     Governança Total Ativa
@@ -261,8 +262,8 @@ export default function ExecutiveDashboard() {
                 </div>
               </div>
             </div>
-            <p className="text-muted-foreground text-sm font-medium italic pl-1">
-              Orquestração Inteligente & Governança de Dados Industrial de Alta Performance
+            <p className="text-muted-foreground text-sm font-black uppercase tracking-widest opacity-70">
+              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </p>
           </div>
 
