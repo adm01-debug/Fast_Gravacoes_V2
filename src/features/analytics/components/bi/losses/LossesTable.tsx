@@ -66,7 +66,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-[350px] pr-4">
-          <Table>
+          <Table caption="Perdas por ordem">
             <TableHeader>
               <TableRow className="border-white/10 hover:bg-transparent">
                 <TableHead className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('jobs.orderNumber', 'OS')} / {t('common.product', 'Produto')}</TableHead>

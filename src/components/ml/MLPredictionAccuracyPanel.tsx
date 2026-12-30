@@ -189,7 +189,7 @@ export function MLPredictionAccuracyPanel({
             Nenhuma previsão foi fechada no período selecionado, então ainda não há taxa de acerto para o modelo.
           </p>
         ) : (
-          <Table>
+          <Table caption="Acuracia das previsoes por maquina">
             <TableHeader>
               <TableRow>
                 <TableHead>Máquina</TableHead>
