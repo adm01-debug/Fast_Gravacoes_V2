@@ -183,7 +183,7 @@ export function UserManagement() {
       setShowEditModal(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Erro ao atualizar usuário');
     },
   });

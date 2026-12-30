@@ -45,7 +45,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch (_e) {
+    } catch {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,

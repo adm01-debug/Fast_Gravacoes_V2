@@ -264,7 +264,7 @@ export function ChecklistManager() {
       if (error) throw error;
       toast.success(`Checklist ${currentChecklist.is_active ? 'desativado' : 'ativado'}`);
       queryClient.invalidateQueries({ queryKey: ['maintenance-checklists'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao alterar status');
     }
   };

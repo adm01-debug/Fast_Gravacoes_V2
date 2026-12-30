@@ -8,7 +8,6 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
-const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
 
 function getClientIp(req: Request): string | null {
   const forwardedFor = req.headers.get('x-forwarded-for');
@@ -28,11 +27,6 @@ interface LockoutRecord {
 }
 
 // Calculate lockout duration with exponential backoff
-function calculateLockoutMinutes(lockoutCount: number): number {
-  // 1, 2, 4, 8, 16, 32... minutes (max 24 hours)
-  const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount);
-  return Math.min(minutes, 24 * 60); // Max 24 hours
-}
 
 // IPv4-only general-prefix CIDR match (any /0-/32) — mesma semântica da
 // allowlist original em validate-login-ip, agora enforçada no gate real.
