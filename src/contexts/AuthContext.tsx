@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
@@ -15,15 +15,13 @@ async function checkLockout(email: string, ipAddress?: string): Promise<{
     const { data, error } = await supabase.functions.invoke('check-login-lockout', {
       body: { email, ip_address: ipAddress, action: 'check' }
     });
-    
+
     if (error) {
-      if (import.meta.env.DEV) console.error('Lockout check error:', error);
       return { locked: false };
     }
-    
+
     return data;
   } catch (err) {
-    if (import.meta.env.DEV) console.error('Lockout check failed:', err);
     return { locked: false };
   }
 }
@@ -36,21 +34,19 @@ async function recordLoginAttempt(email: string, success: boolean, ipAddress?: s
 }> {
   try {
     const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-      body: { 
-        email, 
-        ip_address: ipAddress, 
-        action: success ? 'record_success' : 'record_failure' 
+      body: {
+        email,
+        ip_address: ipAddress,
+        action: success ? 'record_success' : 'record_failure'
       }
     });
-    
+
     if (error) {
-      if (import.meta.env.DEV) console.error('Record attempt error:', error);
       return {};
     }
-    
+
     return data;
   } catch (err) {
-    if (import.meta.env.DEV) console.error('Record attempt failed:', err);
     return {};
   }
 }
@@ -98,53 +94,120 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { checkDevice } = useDeviceDetection();
+  
+  // Session Management Refs
+  const lastActivityRef = useRef<Date>(new Date());
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const ACTIVITY_TIMEOUT_MINUTES = 60;
+  const REFRESH_INTERVAL_MINUTES = 30;
 
   const fetchUserData = async (userId: string) => {
-    console.log('[AuthContext] Fetching user data for:', userId);
+
     try {
       // Fetch profile
-      console.log('[AuthContext] Fetching profile...');
+
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();
 
-      if (profileError) console.error('[AuthContext] Profile fetch error:', profileError);
       if (profileData) {
-        console.log('[AuthContext] Profile found:', profileData);
+
         setProfile(profileData as Profile);
       } else {
-        console.log('[AuthContext] No profile found');
+
       }
 
       // Fetch role using RPC
-      console.log('[AuthContext] Fetching role via RPC get_user_role...');
+
       const { data: roleData, error: roleError } = await supabase
         .rpc('get_user_role', { _user_id: userId });
 
       if (roleError) {
-        console.error('[AuthContext] Role RPC error:', roleError);
+
       }
-      
+
       if (roleData) {
-        console.log('[AuthContext] Role found:', roleData);
+
         setRole(roleData as AppRole);
       } else {
-        console.warn('[AuthContext] No role returned for user');
+
       }
     } catch (error) {
-      console.error('[AuthContext] Error in fetchUserData:', error);
+      console.error("Error fetching user data:", error);
     }
   };
 
+  // Session Management Logic
+  const updateActivity = useCallback(() => {
+    lastActivityRef.current = new Date();
+  }, []);
+
+  const isSessionActive = useCallback(() => {
+    const now = new Date();
+    const diffMs = now.getTime() - lastActivityRef.current.getTime();
+    const diffMinutes = diffMs / (1000 * 60);
+    return diffMinutes < ACTIVITY_TIMEOUT_MINUTES;
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase.auth.refreshSession();
+      if (error) {
+        const isAuthError = error.message.includes('refresh_token_not_found') || 
+                           error.message.includes('Invalid Refresh Token');
+        if (isAuthError || !isSessionActive()) {
+          await signOut();
+        }
+        return;
+      }
+      if (!data.session) await signOut();
+    } catch (error) {
+      console.error("Critical session refresh error:", error);
+    }
+  }, [user, isSessionActive]);
+
   useEffect(() => {
-    console.log('[AuthContext] Mounting AuthProvider, checking session...');
+    if (!user) return;
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach(event => window.addEventListener(event, updateActivity, { passive: true }));
     
+    refreshIntervalRef.current = setInterval(() => {
+      if (isSessionActive()) refreshSession();
+    }, REFRESH_INTERVAL_MINUTES * 60 * 1000);
+
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState === 'visible') {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          await signOut();
+          return;
+        }
+        const expiresAt = session.expires_at;
+        if (expiresAt) {
+          const diffHours = (new Date(expiresAt * 1000).getTime() - new Date().getTime()) / (1000 * 60 * 60);
+          if (diffHours < 1) await refreshSession();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      events.forEach(event => window.removeEventListener(event, updateActivity));
+      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [user, updateActivity, isSessionActive, refreshSession]);
+
+  useEffect(() => {
+
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        console.log('[AuthContext] Auth state change:', event, session?.user?.id);
+
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -157,26 +220,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null);
           setRole(null);
         }
-        
+
         setIsLoading(false);
       }
     );
 
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session }, error }) => {
-      console.log('[AuthContext] Initial getSession result:', session?.user?.id, error);
+
       setSession(session);
       setUser(session?.user ?? null);
 
       if (session?.user) {
         fetchUserData(session.user.id);
       }
-      
+
       setIsLoading(false);
     });
 
     return () => {
-      console.log('[AuthContext] Unmounting AuthProvider');
+
       subscription.unsubscribe();
     };
   }, []);
@@ -184,11 +247,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string) => {
     // Get client IP for lockout tracking
     const ipAddress = await getClientIP();
-    
+
     // Check if account is locked
     const lockoutStatus = await checkLockout(email, ipAddress);
     if (lockoutStatus.locked) {
-      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as Error & { 
+      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as Error & {
         isLockout: boolean;
         remainingMinutes: number;
       };
@@ -196,16 +259,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
       return { error: lockoutError };
     }
-    
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    
+
     // Record login attempt result
     if (error) {
       const result = await recordLoginAttempt(email, false, ipAddress);
-      
+
       // If account is now locked, return specific error
       if (result.locked) {
         const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as Error & {
@@ -216,7 +279,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         lockoutError.lockoutMinutes = result.lockout_minutes || 0;
         return { error: lockoutError };
       }
-      
+
       // Show remaining attempts warning
       if (result.attempts_remaining !== undefined && result.attempts_remaining <= 2) {
         toast.warning(`Atenção: ${result.attempts_remaining} tentativa(s) restante(s)`, {
@@ -224,13 +287,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           duration: 5000,
         });
       }
-      
+
       return { error };
     }
-    
+
     // Login successful - reset lockout
     await recordLoginAttempt(email, true, ipAddress);
-    
+
     // Se login bem-sucedido, verificar dispositivo
     if (data.user) {
       try {
@@ -239,13 +302,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .select('full_name')
           .eq('id', data.user.id)
           .maybeSingle();
-        
+
         const result = await checkDevice(
-          data.user.id, 
+          data.user.id,
           data.user.email || email,
           profileData?.full_name || undefined
         );
-        
+
         if (result.isNewDevice) {
           toast.info('Novo dispositivo detectado', {
             description: 'Um email de alerta foi enviado para sua caixa de entrada.',
@@ -253,27 +316,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         }
       } catch (deviceError) {
-        if (import.meta.env.DEV) console.error('Error checking device:', deviceError);
       }
     }
-    
+
     return { error: null };
   };
 
-  const signUp = async (email: string, password: string, fullName: string) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName,
-        },
-      },
-    });
-    return { error };
+  const signUp = async (_email: string, _password: string, _fullName: string) => {
+    // Cadastro público desabilitado — sistema de uso exclusivo Promo Brindes.
+    // Novos usuários devem ser criados pelo gestor no painel administrativo.
+    return { error: new Error('Cadastro público desabilitado. Solicite acesso ao gestor.') };
   };
 
   const signOut = async () => {
