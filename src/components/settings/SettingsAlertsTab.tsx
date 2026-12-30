@@ -6,8 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, Save, RotateCcw, Settings2 } from 'lucide-react';
-import { useTechniques } from '@/features/jobs';
-import { useMachines } from '@/features/production';
+import { useMachines, useTechniques } from '@/hooks/useJobs';
 import { useState } from 'react';
 
 interface AlertThresholds {
@@ -52,7 +51,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
           {fields.map(f => (
             <div key={f.key} className="space-y-2">
               <Label>{f.label}</Label>
-              <Input type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value, 10))} />
+              <Input type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value))} />
               <p className="text-xs text-muted-foreground">{f.desc}</p>
             </div>
           ))}
@@ -66,7 +65,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
             <h4 className="text-sm font-bold">Configuração por Máquina ou Técnica</h4>
           </div>
           <p className="text-xs text-muted-foreground">Define limites de gargalo específicos para equipamentos ou processos específicos.</p>
-
+          
           <div className="flex flex-wrap gap-4 items-end">
             <div className="space-y-2 flex-1 min-w-[200px]">
               <Label>Entidade</Label>
@@ -89,19 +88,19 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
                 </SelectContent>
               </Select>
             </div>
-
+            
             <div className="space-y-2 w-[150px]">
               <Label>Limite (min)</Label>
-              <Input
-                type="number"
-                value={entityValue}
-                onChange={(e) => setEntityValue(parseInt(e.target.value, 10))}
+              <Input 
+                type="number" 
+                value={entityValue} 
+                onChange={(e) => setEntityValue(parseInt(e.target.value))}
                 disabled={!selectedEntity}
               />
             </div>
-
-            <Button
-              variant="secondary"
+            
+            <Button 
+              variant="secondary" 
               disabled={!selectedEntity}
               onClick={() => onEntityThresholdChange?.(selectedEntity, entityValue)}
             >
