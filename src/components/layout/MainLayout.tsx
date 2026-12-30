@@ -78,7 +78,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
   // historico/pai logico -> telemetria), agora numa implementacao so.
-  const { voltar } = useBackNavigation({ origin: 'swipe' });
+  const { voltar, destino: destinoVoltar } = useBackNavigation({ origin: 'swipe' });
 
 
   // A.18.130: guarda a tela atual para o card "continuar onde parei".
@@ -137,7 +137,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const gestoVoltarAtivo = useGestoVoltarPreferencia();
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
+  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack, fromEdge } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -197,15 +197,19 @@ export function MainLayout({ children }: MainLayoutProps) {
               swiping={swipingBack}
               direction={swipeDirection}
               distance={swipeDistance}
+              fromEdge={fromEdge}
+              destinoFallback={destinoVoltar}
             />
           </Suspense>
 
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
+            // A.14.8: no papel sobrava espaço reservado ao cabeçalho e ao menu fixos.
             // A.18.116: a barra inferior rende no celular E no tablet
             // (deveRenderizarBarraMobile, ate 1023px). Com `md:pb-4` o respiro
             // sumia em 768-1023px e a barra fixa cobria o fim do conteudo.
+            "print-header-spacing",
             "pb-24 lg:pb-4",
             "px-4 sm:px-6 lg:px-8",
             "min-h-0",
