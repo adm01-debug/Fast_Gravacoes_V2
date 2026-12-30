@@ -8,12 +8,12 @@
 //
 // Docs: https://supabase.com/docs/guides/functions
 
-import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
-import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
-import { authenticate, jsonError, jsonOk, requireRole } from '../_shared/auth.ts';
-import { handleCorsPreflight, getCorsHeaders } from '../_shared/cors.ts';
-import { getOrCreateRequestId } from '../_shared/logger.ts';
+import { authenticate, jsonError, jsonOk, requireRole } from "../_shared/auth.ts";
+import { handleCorsPreflight, getCorsHeaders } from "../_shared/cors.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
 
 const PAPEIS_PERMITIDOS = ['admin', 'manager', 'coordinator', 'operator'] as const;
 const CANAIS_COM_PONTE = ['email', 'whatsapp'] as const;

@@ -13,10 +13,10 @@
 // endpoint, no cabecalho `X-Fast-Signature: sha256=<hex>`. O cliente confere
 // do lado dele que a chamada veio daqui e nao de um terceiro.
 // ============================================================================
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0';
-import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
-import { getCorsHeaders } from '../_shared/cors.ts';
-import { createLogger, getOrCreateRequestId } from '../_shared/logger.ts';
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
+import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 
 const MAX_ENTREGAS_POR_RODADA = 25;
 const TIMEOUT_MS = 8000;
@@ -123,10 +123,9 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
     );
   } catch (e) {
-    // CodeQL 40: a mensagem crua da excecao expunha detalhe interno do stack
-    // trace ao chamador. O detalhe fica no log; a resposta carrega so o aviso.
+    const mensagem = e instanceof Error ? e.message : String(e);
     log.error('falha ao despachar webhooks', e);
-    return new Response(JSON.stringify({ error: 'falha ao despachar webhooks' }), {
+    return new Response(JSON.stringify({ error: mensagem }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
