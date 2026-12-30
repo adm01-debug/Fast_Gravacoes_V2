@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import { auditRowFromDb, auditLogEntrySchema, type AuditLogEntry } from '@/lib/schemas/auditLog';
 
 vi.mock('@/components/layout/MainLayout', () => ({
@@ -11,9 +10,6 @@ vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null 
 vi.mock('@/features/admin/components/audit/AuditFilters', () => ({ AuditFilters: () => null }));
 vi.mock('@/features/admin/components/audit/AuditChainStatus', () => ({ AuditChainStatus: () => null }));
 vi.mock('@/features/admin/components/audit/AuditAIAdvisor', () => ({ AuditAIAdvisor: () => null }));
-// A aba de arquivadas e' condicionada ao papel: sem este mock, useRBAC chama
-// useAuth e lanca fora do AuthProvider.
-vi.mock('@/features/auth/hooks/useRBAC', () => ({ useRBAC: () => ({ isManager: false, isAdmin: false }) }));
 
 const linha = {
   id: '5e1f97a3-c237-4a5f-8ef0-9cfa7d1277e1',
@@ -55,21 +51,13 @@ describe('AuditTrailPage — trilha por entidade', () => {
   });
 
   it('a gaveta fica fechada e sem consulta por entidade antes do clique', () => {
-    render(
-      <MemoryRouter>
-        <AuditTrailPage />
-      </MemoryRouter>,
-    );
+    render(<AuditTrailPage />);
     expect(screen.queryByText('Trilha de Auditoria')).toBeNull();
     expect(useEntityAuditTrail).toHaveBeenCalledWith('', undefined, expect.anything());
   });
 
   it('clicar na linha da tabela abre a gaveta e consulta a entidade daquela linha', () => {
-    render(
-      <MemoryRouter>
-        <AuditTrailPage />
-      </MemoryRouter>,
-    );
+    render(<AuditTrailPage />);
     const linhaClicavel = screen.getByLabelText(/Ver trilha completa de jobs c8b0bd55/);
     fireEvent.click(linhaClicavel);
 
@@ -82,11 +70,7 @@ describe('AuditTrailPage — trilha por entidade', () => {
   });
 
   it('os botoes de exportacao da gaveta respeitam o formato escolhido', () => {
-    render(
-      <MemoryRouter>
-        <AuditTrailPage />
-      </MemoryRouter>,
-    );
+    render(<AuditTrailPage />);
     fireEvent.click(screen.getByLabelText(/Ver trilha completa de jobs c8b0bd55/));
 
     fireEvent.click(screen.getByRole('button', { name: 'CSV' }));

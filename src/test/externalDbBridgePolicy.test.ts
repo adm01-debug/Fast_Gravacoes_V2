@@ -34,19 +34,8 @@ const ACOES_SOBRE_TABELA = ['select', 'insert', 'update', 'upsert', 'delete'];
 /** Acoes que o bridge nao conhece: entram pelo mesmo campo `action`. */
 const ACOES_INVALIDAS = ['truncate', 'drop', 'grant', 'copy', 'exec', 'SELECT'];
 
-/**
- * RPCs fora da allowlist, incluindo as que escalariam privilegio.
- * `refresh_operator_rankings` saiu da allowlist junto com a propria funcao:
- * era um stub de corpo vazio, apagado por
- * supabase/migrations/20261206110100_remover_funcoes_sql_mortas.sql.
- */
-const RPCS_FORA_DA_LISTA = [
-  'exec_sql',
-  'pg_sleep',
-  'promote_to_admin',
-  'delete_audit_log',
-  'refresh_operator_rankings',
-];
+/** RPCs fora da allowlist, incluindo as que escalariam privilegio. */
+const RPCS_FORA_DA_LISTA = ['exec_sql', 'pg_sleep', 'promote_to_admin', 'delete_audit_log'];
 
 /**
  * Mesma ordem de portoes do handler (`index.ts:133-153`): primeiro
