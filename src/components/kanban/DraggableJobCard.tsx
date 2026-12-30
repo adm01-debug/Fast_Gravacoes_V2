@@ -51,7 +51,7 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
-  const { lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
+  const { lowStockItems, outOfStockItems, isCheckUnavailable } = useJobInventoryCheck(job.technique_id);
 
   const {
     attributes,
@@ -270,6 +270,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       )}
 
       {/* Stock warning */}
+      {isCheckUnavailable && job.status !== 'finished' && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          <Badge variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-muted text-muted-foreground">
+            ESTOQUE NÃO CONFERIDO
+          </Badge>
+        </div>
+      )}
       {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
         <div className="mt-2 flex flex-wrap gap-1">
           {outOfStockItems.map(item => (
