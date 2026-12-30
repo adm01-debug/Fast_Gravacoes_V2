@@ -1,21 +1,18 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 const MAX_FAILED_ATTEMPTS = 5;
 const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
 
 interface LockoutRequest {
   email: string;
+  ip_address?: string;
   action: 'check' | 'record_failure' | 'record_success';
-}
-
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  return realIp ? realIp.trim() : null;
 }
 
 interface LockoutRecord {
@@ -37,7 +34,7 @@ function calculateLockoutMinutes(lockoutCount: number): number {
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
@@ -45,38 +42,16 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { email, action }: LockoutRequest = await req.json();
-    // Server-derived — a client-supplied IP would let an attacker spoof/rotate
-    // to evade IP-based lockout, or frame another IP as the failing source.
-    const ip_address = getClientIp(req);
+    const { email, ip_address, action }: LockoutRequest = await req.json();
 
     if (!email || !action) {
       return new Response(
         JSON.stringify({ error: 'Email and action are required' }),
-        { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-
-    // record_success must prove the caller actually holds a session for this
-    // email — otherwise anyone could call action=record_success for any
-    // email to reset their own (or a stranger's) failed-attempt counter and
-    // brute-force indefinitely without ever having valid credentials.
-    if (action === 'record_success') {
-      const authHeader = req.headers.get('Authorization');
-      const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-      const userClient = authHeader
-        ? createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: authHeader } } })
-        : null;
-      const { data: { user } } = userClient ? await userClient.auth.getUser() : { data: { user: null } };
-      if (!user || user.email?.toLowerCase().trim() !== normalizedEmail) {
-        return new Response(
-          JSON.stringify({ error: 'Não autorizado' }),
-          { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-        );
-      }
-    }
 
     // Get current lockout status for email
     const { data: emailLockout, error: emailError } = await supabase
@@ -130,7 +105,7 @@ serve(async (req) => {
               failed_attempts: emailLockout.failed_attempts,
               message: `Conta bloqueada por ${remainingMinutes} minuto(s) devido a múltiplas tentativas falhas.`
             }),
-            { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
       }
@@ -153,7 +128,7 @@ serve(async (req) => {
               failed_attempts: ipLockout.failed_attempts,
               message: `IP bloqueado por ${remainingMinutes} minuto(s) devido a múltiplas tentativas falhas.`
             }),
-            { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
       }
@@ -165,7 +140,7 @@ serve(async (req) => {
           failed_attempts: emailLockout?.failed_attempts || 0,
           attempts_remaining: MAX_FAILED_ATTEMPTS - (emailLockout?.failed_attempts || 0)
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -174,7 +149,7 @@ serve(async (req) => {
       const currentAttempts = (emailLockout?.failed_attempts || 0) + 1;
       const currentLockoutCount = emailLockout?.lockout_count || 0;
 
-      const updateData: Record<string, string | number> = {
+      let updateData: any = {
         failed_attempts: currentAttempts,
         last_failed_at: now.toISOString(),
       };
@@ -225,7 +200,7 @@ serve(async (req) => {
         const ipAttempts = (ipLockout?.failed_attempts || 0) + 1;
         const ipLockoutCount = ipLockout?.lockout_count || 0;
 
-        const ipUpdateData: Record<string, string | number> = {
+        let ipUpdateData: any = {
           failed_attempts: ipAttempts,
           last_failed_at: now.toISOString(),
         };
@@ -266,7 +241,7 @@ serve(async (req) => {
             ? `Conta bloqueada por ${lockoutMinutes} minuto(s) devido a ${MAX_FAILED_ATTEMPTS} tentativas falhas.`
             : `Tentativa falha. ${MAX_FAILED_ATTEMPTS - currentAttempts} tentativa(s) restante(s).`
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -304,13 +279,13 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({ reset: true }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     return new Response(
       JSON.stringify({ error: 'Invalid action' }),
-      { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
@@ -319,7 +294,7 @@ serve(async (req) => {
     // Fail open - don't block login if there's an error
     return new Response(
       JSON.stringify({ locked: false, error: 'Internal error' }),
-      { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
