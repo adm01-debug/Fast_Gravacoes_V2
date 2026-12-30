@@ -6809,6 +6809,10 @@ export type Database = {
         }
         Returns: string
       }
+      replace_abc_job_costs: {
+        Args: { p_job_id: string; p_costs: Json }
+        Returns: number
+      }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       update_shipment_status: {
