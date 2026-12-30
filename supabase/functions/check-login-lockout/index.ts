@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -114,7 +114,9 @@ serve(async (req) => {
 
     const parsed = await parseOrError(lockoutRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
     if (parsed.response) return parsed.response;
-    const { email, action } = parsed.data;
+    const { email, action, password } = parsed.data;
+    // A contagem de falha aceita dois nomes; internamente vale um so.
+    const acaoEfetiva: string = action === 'record_server_failure' ? 'record_failure' : action;
     // Server-derived — a client-supplied IP would let an attacker spoof/rotate
     // to evade IP-based lockout, or frame another IP as the failing source.
     const ip_address = getClientIp(req);
@@ -427,19 +429,64 @@ serve(async (req) => {
       );
     }
 
+    // Etapa 058 (corrigido no R2 da auditoria de 2026-11-28): contar falha
+    // e escrita privilegiada. Sem prova de que a senha esta mesmo errada,
+    // qualquer um travaria a conta de um colega so enviando o e-mail dele --
+    // e qualquer um zeraria o proprio contador so chamando record_success.
+    // `record_failure` e o nome interno antigo: exigimos a senha nos dois.
+    // A prova: se o Supabase Auth devolver sessao, a senha esta CERTA e a
+    // tentativa nao conta (so a propria pessoa acerta). Se devolver 400,
+    // a senha esta errada e a falha e legitima.
+    let senhaConferida = false;
+    if (acaoEfetiva === 'record_failure') {
+      if (!password) {
+        return new Response(
+          JSON.stringify({ error: 'Senha obrigatoria para registrar falha' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+      const conferencia = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: supabaseAnonKey },
+        body: JSON.stringify({ email: normalizedEmail, password }),
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (conferencia.ok) {
+        // Senha correta: nao ha falha a registrar. Devolve o estado atual
+        // para o cliente nao travar um login que ja seria valido.
+        return new Response(
+          JSON.stringify({ locked: false, senha_correta: true }),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (conferencia.status === 429) {
+        // Cota do Auth esgotada: nao da para provar nada, entao nao conta.
+        return new Response(
+          JSON.stringify({ locked: false, senha_conferida: false }),
+          { status: 503, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
+      senhaConferida = true;
+    }
+
     // RECORD_FAILURE action - increment failed attempts.
     // Anti-flood: a linha do IP é UNIQUE(identifier, identifier_type) —
     // o contador failed_attempts dela acumula as falhas do IP na janela
     // de lockout. >20 já indica abuso antes do lock duro (que dispara em
     // MAX_FAILED_ATTEMPTS*2); o guard anterior contava LINHAS e era
     // código morto (a UNIQUE impede >1 linha por IP).
-    if (action === 'record_failure' && ip_address && (ipLockout?.failed_attempts ?? 0) > 20) {
+    if (acaoEfetiva === 'record_failure' && ip_address && (ipLockout?.failed_attempts ?? 0) > 20) {
       return new Response(
         JSON.stringify({ error: 'Too many requests from this IP' }),
         { status: 429, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
-    if (action === 'record_failure') {
+    if (acaoEfetiva === 'record_failure' && senhaConferida) {
       const currentAttempts = (emailLockout?.failed_attempts || 0) + 1;
       const currentLockoutCount = emailLockout?.lockout_count || 0;
 
