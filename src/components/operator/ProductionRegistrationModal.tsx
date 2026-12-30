@@ -36,6 +36,7 @@ import {
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -205,16 +206,17 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    // A.18b.42/A.18b.43: `window.confirm` nativo ignora o tema e nao e navegavel
-    // por teclado; a exclusao pede o mesmo dialogo do resto do sistema.
-    const seguir = await confirm({
-      title: 'Excluir foto do servidor?',
-      description: 'A foto sera apagada permanentemente do servidor e desta OS.',
-      confirmLabel: 'Excluir foto',
-      cancelLabel: 'Cancelar',
-      variant: 'destructive',
-    });
-    if (!seguir) return;
+    if (
+      !(await confirm({
+        title: 'Excluir permanentemente esta foto do servidor?',
+        description: 'A foto sai do servidor e não pode ser recuperada.',
+        confirmLabel: 'Excluir',
+        cancelLabel: 'Cancelar',
+        variant: 'destructive',
+      }))
+    ) {
+      return;
+    }
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
