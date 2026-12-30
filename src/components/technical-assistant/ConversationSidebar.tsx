@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,10 +47,10 @@ export function ConversationSidebar({
             <MessageSquare className="h-5 w-5 text-primary" />
             Conversas
           </CardTitle>
-          <LoadingButton size="sm" onClick={onNew} isLoading={isCreating}>
+          <Button size="sm" onClick={onNew} disabled={isCreating}>
             <Plus className="h-4 w-4 mr-1" />
             Nova
-          </LoadingButton>
+          </Button>
         </div>
       </CardHeader>
       <CardContent className="flex-1 p-0 overflow-hidden flex flex-col">
@@ -117,7 +117,7 @@ export function ConversationSidebar({
 
                 return Object.entries(groups).map(([label, items]) => items.length > 0 ? (
                   <div key={label} className="space-y-2">
-                    <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h3>
+                    <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h4>
                     {items.map((conv) => (
                       <div
                         key={conv.id}
