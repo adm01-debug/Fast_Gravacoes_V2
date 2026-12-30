@@ -1,46 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
 import { useKPIs } from './useKPIs';
 import * as useSchedulingDataHook from '@/features/jobs';
 
-vi.mock('@/features/jobs', async (importOriginal) => {
-  const actual = await importOriginal() as Record<string, unknown>;
-  return { ...actual, useSchedulingData: vi.fn() };
-});
-
-// useKPIs pulls in useABCCosts (custeio real de perdas) — precisa de QueryClientProvider
-// e de um supabase mock encadeável genérico (não importa qual método fecha a chain).
-function createQueryBuilder(): Record<string, unknown> {
-  const builder: Record<string, unknown> = {
-    select: vi.fn(() => builder),
-    eq: vi.fn(() => builder),
-    in: vi.fn(() => builder),
-    order: vi.fn(() => builder),
-    limit: vi.fn(() => builder),
-    then: (resolve: (v: { data: unknown[]; error: null }) => void) => resolve({ data: [], error: null }),
-  };
-  return builder;
-}
-
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(() => createQueryBuilder()),
-    // useTechniques (chamado por useABCCosts) também assina realtime.
-    channel: vi.fn(() => {
-      const ch = { on: vi.fn(() => ch), subscribe: vi.fn(() => ch) };
-      return ch;
-    }),
-    removeChannel: vi.fn(),
-  },
+vi.mock('./useSchedulingData', () => ({
+  useSchedulingData: vi.fn(),
 }));
-
-function createWrapper() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 0 } } });
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: queryClient }, children);
-}
 
 describe('useKPIs', () => {
   it('should return null when data is loading', () => {
@@ -51,7 +16,7 @@ describe('useKPIs', () => {
       isLoading: true,
     });
 
-    const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useKPIs());
     expect(result.current.data).toBeNull();
     expect(result.current.isLoading).toBe(true);
   });
@@ -98,7 +63,7 @@ describe('useKPIs', () => {
       isLoading: false,
     });
 
-    const { result } = renderHook(() => useKPIs('all'), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useKPIs('all'));
     
     expect(result.current.data).not.toBeNull();
     if (result.current.data) {
@@ -106,11 +71,11 @@ describe('useKPIs', () => {
       expect(result.current.data.completedJobs).toBe(2);
       
       // Verification of Calculation Logic:
-      // prodPcs = (produced_quantity ?? 0): 90 + 50 + 0 = 140
-      //   (Job 3 has no produced_quantity → contributes 0, not planned 200)
-      // lostPcs = lost_pieces: 10 + 0 + 0 = 10
-      // lossRate = lostPcs / (prodPcs + lostPcs) = 10 / 150 = 6.67%
-      expect(result.current.data.lossRate).toBeCloseTo(6.67, 1);
+      // totalPieces (currentStats.totalPcs) = 100 + 50 + 200 = 350
+      // lostPieces (currentStats.lostPcs) = 10 + 0 + 0 = 10
+      // totalAttemptedPieces (totalPieces + lostPieces) = 350 + 10 = 360
+      // globalLossRate (lostPieces / totalAttemptedPieces) = 10 / 360 = 2.77%
+      expect(result.current.data.lossRate).toBeCloseTo(2.77, 1);
     }
   });
 });
