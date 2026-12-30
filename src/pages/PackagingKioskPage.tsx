@@ -107,8 +107,24 @@ export default function PackagingKioskPage() {
 
       <main className="p-6">
         {isLoading ? (
-          <div className="flex items-center justify-center py-24 text-muted-foreground">
-            <Loader2 className="h-6 w-6 animate-spin mr-2" /> Carregando fila…
+          /* A.18.80: esqueleto com a forma dos cartoes da fila, igual ao quiosque de producao. */
+          <div role="status" aria-busy="true" aria-label="Carregando fila de embalagem">
+            <span className="sr-only">Carregando fila…</span>
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <li key={i} className="rounded-xl border-2 border-border bg-card p-5 shadow-sm space-y-3">
+                  <div className="h-3 w-16 bg-muted animate-pulse rounded" />
+                  <div className="h-7 w-40 bg-muted animate-pulse rounded" />
+                  <div className="h-4 w-3/4 bg-muted animate-pulse rounded" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="h-14 bg-muted animate-pulse rounded-md" />
+                    <div className="h-14 bg-muted animate-pulse rounded-md" />
+                  </div>
+                  <div className="h-16 w-full bg-muted animate-pulse rounded-lg" />
+                  <div className="h-14 w-full bg-muted animate-pulse rounded-lg" />
+                </li>
+              ))}
+            </ul>
           </div>
         ) : error ? (
           /* Etapa 294: sem este ramo, a falha de leitura caia no "Fila zerada"
