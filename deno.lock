@@ -90,11 +90,8 @@
     "npm:react-day-picker@^8.10.1": "8.10.2_date-fns@3.6.0_react@18.3.1",
     "npm:react-dom@^18.3.1": "18.3.1_react@18.3.1",
     "npm:react-helmet-async@^2.0.5": "2.0.5_react@18.3.1",
-    "npm:react-hook-form@^7.93.0": "7.93.0_@types+react@18.3.32_react@18.3.1",
-    "npm:react-i18next@^18.0.3": "18.0.3_@types+react@18.3.32_i18next@27.2.12__typescript@5.9.3_react@18.3.1_typescript@5.9.3",
     "npm:react-joyride@^3.2.0": "3.2.0_react@18.3.1_react-dom@18.3.1__react@18.3.1_@types+react@18.3.32",
     "npm:react-markdown@^10.1.0": "10.1.0_@types+react@18.3.32_react@18.3.1",
-    "npm:react-router-dom@^7.18.7": "7.18.7_react@18.3.1_react-dom@18.3.1__react@18.3.1_@types+react@18.3.32",
     "npm:react@^18.3.1": "18.3.1",
     "npm:recharts@^2.15.4": "2.15.4_react@18.3.1_react-dom@18.3.1__react@18.3.1",
     "npm:remark-gfm@^4.0.1": "4.0.1",
@@ -108,7 +105,7 @@
     "npm:typescript@^5.8.3": "5.9.3",
     "npm:vite@^7.3.8": "7.3.8_@types+node@22.20.7",
     "npm:vitest@^4.1.12": "4.1.12_@types+node@22.20.7_@vitest+coverage-v8@4.1.12_jsdom@29.1.1_vite@7.3.8__@types+node@22.20.7",
-    "npm:web-vitals@^4.2.4": "4.2.4",
+    "npm:web-vitals@^6.2.3": "6.2.3",
     "npm:zod@^4.6.7": "4.6.7"
   },
   "jsr": {
@@ -2014,7 +2011,7 @@
       "dependencies": [
         "@sentry/conventions",
         "@sentry/core",
-        "web-vitals@6.2.3"
+        "web-vitals"
       ]
     },
     "@sentry/browser@11.27.0": {
@@ -7284,9 +7281,6 @@
         "xml-name-validator"
       ]
     },
-    "web-vitals@4.2.4": {
-      "integrity": "sha512-r4DIlprAGwJ7YM11VZp4R884m0Vmgr6EAKe3P+kO0PPj3Unqyvv59rczf6UiGcb9Z8QxZVcqKNwv/g0WNdWwsw=="
-    },
     "web-vitals@6.2.3": {
       "integrity": "sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A=="
     },
@@ -7520,7 +7514,8 @@
     "https://deno.land/x/zod@v3.22.4/index.ts": "d27aabd973613985574bc31f39e45cb5d856aa122ef094a9f38a463b8ef1a268",
     "https://deno.land/x/zod@v3.22.4/locales/en.ts": "a7a25cd23563ccb5e0eed214d9b31846305ddbcdb9c5c8f508b108943366ab4c",
     "https://deno.land/x/zod@v3.22.4/mod.ts": "64e55237cb4410e17d968cd08975566059f27638ebb0b86048031b987ba251c4",
-    "https://deno.land/x/zod@v3.22.4/types.ts": "724185522fafe43ee56a52333958764c8c8cd6ad4effa27b42651df873fc151e"
+    "https://deno.land/x/zod@v3.22.4/types.ts": "724185522fafe43ee56a52333958764c8c8cd6ad4effa27b42651df873fc151e",
+    "https://esm.sh/@supabase/supabase-js@2.45.0": "36ae57c3f2dc3f94fd122a846b40a87114d29bb2f47e910cb46bee5575febf2e"
   },
   "workspace": {
     "packageJson": {
@@ -7610,11 +7605,11 @@
         "npm:qrcode.react@^4.2.0",
         "npm:react-day-picker@^8.10.1",
         "npm:react-dom@^18.3.1",
-        "npm:react-hook-form@^7.93.0",
-        "npm:react-i18next@^18.0.3",
+        "npm:react-hook-form@^7.94.0",
+        "npm:react-i18next@^18.0.4",
         "npm:react-joyride@^3.2.0",
         "npm:react-markdown@^10.1.0",
-        "npm:react-router-dom@^7.18.7",
+        "npm:react-router-dom@^7.18.8",
         "npm:react@^18.3.1",
         "npm:recharts@^2.15.4",
         "npm:remark-gfm@^4.0.1",
@@ -7628,7 +7623,7 @@
         "npm:typescript@^5.8.3",
         "npm:vite@^7.3.8",
         "npm:vitest@^4.1.12",
-        "npm:web-vitals@^4.2.4",
+        "npm:web-vitals@^6.2.3",
         "npm:zod@^4.6.7"
       ],
       "overrides": {
