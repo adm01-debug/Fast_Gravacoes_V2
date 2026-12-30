@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
+import { fichasComLimites } from "./parameterLimits";
+import { useMachines } from "@/features/production";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -33,15 +37,18 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string, documento?: DocumentoAnalisado | null) => void;
+  onSend: (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
+  /** Estado real da edge (health check) — antes o header dizia "System Online" fixo. */
+  saudeAssistente?: 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
 }
 
 export function ChatArea({
   selectedConversationId, messages, isStreaming, isLoadingMessages,
-  input, onInputChange, onSend, onNewConversation, isCreating, suggestions
+  input, onInputChange, onSend, onNewConversation, isCreating, suggestions,
+  saudeAssistente = 'verificando',
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -69,15 +76,34 @@ export function ChatArea({
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+    const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
   const { data: allJobs } = useJobs();
+  // A.11.5: a resposta do assistente cita maquina pelo nome/codigo - o chat
+  // precisa da lista para transformar a citacao em link.
+  const { data: allMachines } = useMachines();
+  const machinesDoChat = useMemo(
+    () => (allMachines ?? []).map((m: { id: string; name: string; code?: string | null }) => ({
+      id: m.id,
+      name: m.name,
+      code: m.code ?? null,
+    })),
+    [allMachines],
+  );
   const openJobs = useMemo(
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
+  // cair no limite que a propria IA citou no texto (A.11.44).
+  const { sheets } = useTechnicalSheets();
+  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
+
+  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
+  // reabrir a conversa.
+  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -235,7 +261,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento); setDocumento(null); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento, diagnosticMode); setDocumento(null); }
   };
 
   const highlightText = (text: string) => {
@@ -258,10 +284,24 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
+                {saudeAssistente === 'operacional' && (
+                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[11px]">Operacional</Badge>
+                )}
+                {saudeAssistente === 'sem-provedor' && (
+                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-destructive/20 text-[11px]">Sem IA</Badge>
+                )}
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
+                <span className="flex items-center gap-1">
+                  <span className={`w-1.5 h-1.5 rounded-full ${saudeAssistente === 'operacional' ? 'bg-success' : saudeAssistente === 'verificando' ? 'bg-warning' : 'bg-destructive'}`} />
+                  {saudeAssistente === 'operacional'
+                    ? "System Online"
+                    : saudeAssistente === 'verificando'
+                      ? "Verificando"
+                      : saudeAssistente === 'sem-provedor'
+                        ? "IA nao configurada"
+                        : "System Offline"}
+                </span>
                 <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
                 <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
@@ -269,7 +309,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -293,10 +333,10 @@ export function ChatArea({
                 </div>
                 <h3 className="text-xl font-medium text-foreground">Selecione ou crie uma conversa</h3>
                 <p className="text-sm text-muted-foreground max-w-md">Use o painel lateral para criar uma nova conversa ou retomar uma conversa anterior.</p>
-                <Button onClick={onNewConversation} disabled={isCreating}>
+                <LoadingButton onClick={onNewConversation} isLoading={isCreating}>
                   <Plus className="h-4 w-4 mr-2" />
                   Iniciar Nova Conversa
-                </Button>
+                </LoadingButton>
                 <div className="flex justify-center gap-4 mt-8 opacity-50 grayscale hover:grayscale-0 transition-all">
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -339,7 +379,7 @@ export function ChatArea({
                     <Button
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
-                      onClick={() => onSend(suggestion.question)}
+                      onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
                         <suggestion.icon className="h-5 w-5 text-primary" />
@@ -368,6 +408,14 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
+                      rating={message.id ? (votos.get(message.id) ?? null) : null}
+                      onAvaliar={
+                        message.id
+                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
+                          : undefined
+                      }
                     />
                   );
                 })}
@@ -420,7 +468,7 @@ export function ChatArea({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
@@ -444,19 +492,19 @@ export function ChatArea({
                       aria-pressed={isListening}
                       aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
                       className={cn(
-                        "h-8 w-8 rounded-xl transition-all",
+                        "rounded-xl transition-all",
                         isListening
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                       )}
-                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                      title={isListening ? (isDictating ? 'Transcrevendo — clique para parar' : 'Ouvindo — clique para parar') : 'Entrada por Voz'}
                     >
                       {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
                 <Button
-                  onClick={() => { onSend(undefined, documento); setDocumento(null); }}
+                  onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
