@@ -32,13 +32,9 @@ export function useSessionManager() {
       const { data, error } = await supabase.auth.refreshSession();
 
       if (error) {
-        console.error("Session refresh error:", error);
+
         // If refresh fails and session is inactive, sign out
-        // Only sign out on definitive auth errors, not network issues
-        const isAuthError = error.message.includes('refresh_token_not_found') || 
-                           error.message.includes('Invalid Refresh Token');
-                           
-        if (isAuthError || !isSessionActive()) {
+        if (!isSessionActive()) {
           await signOut();
         }
         return;
@@ -48,7 +44,6 @@ export function useSessionManager() {
         await signOut();
       }
     } catch (error) {
-      console.error("Critical session refresh error:", error);
     }
   }, [user, isSessionActive, signOut]);
 
