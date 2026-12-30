@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Database } from '@/integrations/supabase/types';
+import { Database, Json } from '@/integrations/supabase/types';
 
 type PublicTables = keyof Database['public']['Tables'];
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -45,7 +45,12 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import * as XLSX from 'xlsx';
+import { downloadWorkbook, objectsToRows } from '@/lib/excel';
+
+interface ReportFilters {
+  status: string;
+  dateRange?: DateRange;
+}
 
 
 const REPORT_TABLES = [
@@ -109,7 +114,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -144,7 +151,7 @@ export default function ReportBuilderPage() {
           columns: selectedColumns,
           format_type: formatType,
           user_id: user.id,
-          filters: { status: selectedStatus, dateRange } as any
+          filters: { status: selectedStatus, dateRange } as unknown as Json
         })
         .select()
         .single();
@@ -184,7 +191,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -220,9 +229,9 @@ export default function ReportBuilderPage() {
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFontSize(22);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 20, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+        doc.text(`QUALIDADE + VELOCIDADE | MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
 
         doc.setFontSize(18);
         doc.setTextColor(14, 165, 233); // Primary color
@@ -255,16 +264,16 @@ export default function ReportBuilderPage() {
             const pageCount = doc.getNumberOfPages();
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Página ${data.pageNumber} de ${pageCount} - Fast Gravações Industrial Intelligence`, 105, 285, { align: 'center' });
+            doc.text(`Página ${data.pageNumber} de ${pageCount} - FAST GRAVAÇÕES Industrial Intelligence`, 105, 285, { align: 'center' });
           }
         });
 
         doc.save(`relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       } else if (formatType === 'excel') {
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório");
-        XLSX.writeFile(workbook, `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+        await downloadWorkbook(
+          [{ name: 'Relatório', rows: objectsToRows(data as unknown as Array<Record<string, unknown>>) }],
+          `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
+        );
       }
 
       toast.success(`${data.length} registros exportados!`);
@@ -283,11 +292,11 @@ export default function ReportBuilderPage() {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl text-title font-black flex items-center gap-3 tracking-tighter uppercase">
               <FileDown className="h-8 w-8 text-primary" />
-              Construtor de Relatórios
+              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
-            <p className="text-muted-foreground mt-1">Geração dinâmica de dados e exportação personalizada</p>
+            <p className="text-muted-foreground mt-1 font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
           </div>
           <Button
             className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
@@ -462,14 +471,15 @@ export default function ReportBuilderPage() {
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
-                    {savedTemplates.map((template: any) => (
+                    {savedTemplates.map((template) => (
                       <button
                         key={template.id}
                         onClick={() => {
-                          setSelectedTable(template.table_name);
-                          setSelectedColumns(template.columns);
-                          setFormatType(template.format_type as any);
-                          if (template.filters?.status) setSelectedStatus(template.filters.status);
+                          setSelectedTable(template.table_name as PublicTables);
+                          setSelectedColumns(template.columns as string[]);
+                          setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
+                          const filters = template.filters as { status?: string } | null;
+                          if (filters?.status) setSelectedStatus(filters.status);
                           toast.success(`Template "${template.name}" aplicado`);
                         }}
                         className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
@@ -510,13 +520,13 @@ export default function ReportBuilderPage() {
                 </CardContent>
              </Card>
 
-             <Card className="glass-card border-amber-500/20 bg-amber-500/5">
+             <Card className="glass-card border-warning/20 bg-warning/5">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-warning">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Select value={formatType} onValueChange={(v: any) => setFormatType(v)}>
-                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
+                  <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
+                    <SelectTrigger className="bg-background/50 border-warning/20 text-warning font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -549,10 +559,14 @@ export default function ReportBuilderPage() {
                   {TABLE_COLUMNS[selectedTable].map((col) => (
                     <div
                       key={col}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Alternar coluna ${col}`}
+                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         selectedColumns.includes(col) ? 'bg-primary/5 border-primary/40 shadow-inner' : 'bg-background border-border/50 hover:border-primary/20'
                       }`}
                       onClick={() => toggleColumn(col)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleColumn(col); } }}
                     >
                       <Checkbox
                         id={col}
