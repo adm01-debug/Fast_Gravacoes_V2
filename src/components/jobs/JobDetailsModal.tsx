@@ -65,6 +65,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
+import { useAnuncioAcessivel } from "@/hooks/useLiveAnnounce";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
 // Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
@@ -80,7 +81,7 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   quantity: true,
 });
 
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'first-piece', 'losses', 'photos', 'costs', 'traceability', 'history'] as const;
+const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
 type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
@@ -123,6 +124,8 @@ export function JobDetailsModal({
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
   const { isManager, isAdmin } = useAuth();
+  // A.18.87: a confirmacao do salvamento tambem vai para a regiao aria-live.
+  const anunciar = useAnuncioAcessivel();
   const queryClient = useQueryClient();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
@@ -221,6 +224,7 @@ export function JobDetailsModal({
         data: payload,
       });
       toast.success(t('jobs.jobUpdated'));
+      anunciar.sucesso('OS atualizada');
       setIsEditing(false);
     } catch (error) {
       const conflito = error instanceof JobConflictError
@@ -265,6 +269,7 @@ export function JobDetailsModal({
         // sobrescrita que o usuario acabou de autorizar.
         await updateJobMutation.mutateAsync({ jobId: jobView.id, expectedUpdatedAt: null, data: payload });
         toast.success(t('jobs.jobUpdated'));
+        anunciar.sucesso('OS atualizada');
         setIsEditing(false);
       } catch {
         // Demais erros: tratados pelo handler da mutation.
@@ -326,7 +331,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
+      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -464,17 +469,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </Button>
+                    </LoadingButton>
                   )}
                   <Button
                     variant="outline"
@@ -649,7 +654,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
@@ -761,7 +766,9 @@ export function JobDetailsModal({
           <DialogHeader>
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
+              O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
+              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
+              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
