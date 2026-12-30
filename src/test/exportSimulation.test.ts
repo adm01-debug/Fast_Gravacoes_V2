@@ -12,15 +12,15 @@ import { exportOEETabledData } from '@/lib/oeeExport';
 
 // ---------- Mocks ----------
 vi.mock('jspdf', () => {
-  const save = vi.fn();
-  const text = vi.fn();
-  const setFontSize = vi.fn();
-  const autoTable = vi.fn();
-  return {
-    jsPDF: vi.fn().mockImplementation(() => ({ save, text, setFontSize, autoTable })),
-  };
+  class MockJsPDF {
+    save = vi.fn();
+    text = vi.fn();
+    setFontSize = vi.fn();
+    autoTable = vi.fn();
+  }
+  return { jsPDF: MockJsPDF, default: MockJsPDF };
 });
-vi.mock('jspdf-autotable', () => ({}));
+vi.mock('jspdf-autotable', () => ({ default: vi.fn() }));
 
 // jsdom lacks URL.createObjectURL
 beforeEach(() => {
@@ -183,18 +183,76 @@ describe('oeeExport — simulação de cenários', () => {
 // ================================================================
 // GAP DETECTION — falhas conhecidas / recomendações
 // ================================================================
-describe('exportSimulation — gaps detectados', () => {
-  it('GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo', () => {
-    // Este teste documenta a lacuna: a implementação atual não previne CSV injection.
-    // Excel/Sheets interpretariam =cmd como fórmula. Mitigação: prefixar com "'".
-    const row: InventoryMovementExportRow = {
-      id: 'x',
-      created_at: '2026-01-01T00:00:00Z',
-      type: 'IN',
-      quantity: 1,
-      reason: '=cmd|"/c calc"!A1',
-    };
-    expect(() => exportInventoryMovementsToCSV([row])).not.toThrow();
-    // TODO: quando escapamento for adicionado, validar prefixo "'".
+describe('exportSimulation — CSV injection neutralizada', () => {
+  it.each(['=cmd|"/c calc"!A1', '+1+1', '-2+3', '@SUM(A1:A9)'])(
+    'prefixa com apóstrofo a célula maliciosa %s',
+    async (payload) => {
+      const blobs: Blob[] = [];
+      URL.createObjectURL = vi.fn((blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:mock';
+      });
+
+      const row: InventoryMovementExportRow = {
+        id: 'x',
+        created_at: '2026-01-01T00:00:00Z',
+        type: 'IN',
+        quantity: 1,
+        reason: payload,
+      };
+
+      exportInventoryMovementsToCSV([row]);
+
+      expect(blobs).toHaveLength(1);
+      const csv = await blobs[0].text();
+      const escaped = `"'${payload.replace(/"/g, '""')}"`;
+      expect(csv).toContain(escaped);
+    },
+  );
+});
+
+// A.5.21: o teste acima so prova que o export do estoque escapa a celula.
+// O CSV de OEE (src/lib/oeeExport.ts) tambem aceita nome de maquina digitado
+// pelo admin e precisa prefixar apostrofo antes de o Excel interpretar como
+// formula. Aqui o arquivo gerado e lido de verdade, celula por celula.
+describe('exportOEETabledData ? CSV injection neutralizada no nome da maquina', () => {
+  const capturarCsv = async (nomes: string[]): Promise<string> => {
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:mock';
+    });
+    exportOEETabledData(
+      {
+        byMachine: nomes.map((machineName) => ({
+          machineName,
+          availability: 90,
+          performance: 80,
+          quality: 70,
+          oee: 50.4,
+        })),
+      },
+      'csv',
+    );
+    expect(blobs).toHaveLength(1);
+    return blobs[0].text();
+  };
+
+  const payloads = ['=cmd|"/c calc"!A1', '+1+1', '-2+3', '@SUM(A1:A9)'];
+
+  it.each(payloads)('prefixa com apostrofo a celula maliciosa %s', async (payload) => {
+    const csv = await capturarCsv([payload]);
+    expect(csv).toContain(`"'${payload.replace(/"/g, '""')}"`);
+  });
+
+  it('nome com aspas e escapado e continua com apostrofo na frente', async () => {
+    const csv = await capturarCsv(['=HYPERLINK("http://evil","x")']);
+    expect(csv).toContain('"\'=HYPERLINK(""http://evil"",""x"")"');
+  });
+
+  it('nome comum nao recebe apostrofo', async () => {
+    const csv = await capturarCsv(['M?quina 12']);
+    expect(csv).toContain('"M?quina 12"');
+    expect(csv).not.toContain("'M?quina 12");
   });
 });
