@@ -1,18 +1,19 @@
-import { createClient } from "npm:@supabase/supabase-js";
+// A.21.58: era um script solto que chamava testBridge() no topo do modulo —
+// ninguem executava e, se alguem rodasse, batia na bridge em producao com
+// service role. Virou funcao exportada (import.meta.main abaixo).
 
 const EDGE_FUNCTION_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/external-db-bridge`;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-async function testBridge() {
+export async function testBridge(): Promise<number> {
   console.log("🚀 Starting Edge Function Contract Validation...");
-  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_ROLE_KEY);
 
-  const tests = [
+  const contratos = [
     {
       name: "Select Action Contract",
       payload: {
         action: "select",
-        table: "job_status_audit",
+        table: "jobs",
         params: { limit: 1 }
       },
       validate: (res: any) => res.data && Array.isArray(res.data) && res.meta && typeof res.meta.duration_ms === "number"
@@ -27,6 +28,16 @@ async function testBridge() {
       validate: (res: any) => res.data !== undefined && res.meta
     },
     {
+      name: "Blocked Table Contract",
+      payload: {
+        action: "select",
+        // job_status_audit e a trilha de alteracao de OS: fica fora da
+        // allowlist (SEG-04) e precisa responder 400, nunca dados.
+        table: "job_status_audit"
+      },
+      validate: (res: any) => res.error && res.telemetry && res.telemetry.severity === "error"
+    },
+    {
       name: "Error Handling Contract",
       payload: {
         action: "select",
@@ -37,7 +48,7 @@ async function testBridge() {
   ];
 
   let passed = 0;
-  for (const test of tests) {
+  for (const test of contratos) {
     try {
       console.log(`\nTesting: ${test.name}...`);
       const response = await fetch(EDGE_FUNCTION_URL, {
@@ -62,8 +73,11 @@ async function testBridge() {
     }
   }
 
-  console.log(`\n📊 Summary: ${passed}/${tests.length} tests passed.`);
-  if (passed !== tests.length) Deno.exit(1);
+  console.log(`\n📊 Summary: ${passed}/${contratos.length} tests passed.`);
+  return passed;
 }
 
-testBridge();
+if (import.meta.main) {
+  const passaram = await testBridge();
+  if (passaram === 0) Deno.exit(1);
+}
