@@ -10,7 +10,7 @@ import {
   validateContract,
 } from "../_shared/contracts.ts";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
@@ -135,8 +135,9 @@ const API_DOCS = {
 };
 
 serve(async (req: Request) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
@@ -637,7 +638,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([

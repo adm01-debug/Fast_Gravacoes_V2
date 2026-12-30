@@ -1,13 +1,14 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
+const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
 
 function getClientIp(req: Request): string | null {
   const forwardedFor = req.headers.get('x-forwarded-for');
@@ -27,6 +28,11 @@ interface LockoutRecord {
 }
 
 // Calculate lockout duration with exponential backoff
+function calculateLockoutMinutes(lockoutCount: number): number {
+  // 1, 2, 4, 8, 16, 32... minutes (max 24 hours)
+  const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount);
+  return Math.min(minutes, 24 * 60); // Max 24 hours
+}
 
 // IPv4-only general-prefix CIDR match (any /0-/32) — mesma semântica da
 // allowlist original em validate-login-ip, agora enforçada no gate real.
@@ -188,8 +194,9 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
 // `serve` do topo abria a porta 8000 e o teste morria em NotCapable.
 if (import.meta.main) {
   serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
