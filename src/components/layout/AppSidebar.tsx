@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Printer, Plus, LogOut } from 'lucide-react';
@@ -9,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -27,7 +25,6 @@ export function AppSidebar() {
   const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
-  const { unreadCount: notificationCount } = useNotifications();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -50,15 +47,7 @@ export function AppSidebar() {
   }, [role]);
 
   const filteredAdminNavItems = isCoordinator ? adminNavItems : [];
-  const isActive = useCallback((href: string) => {
-    if (href === '/') return location.pathname === '/';
-    return location.pathname.startsWith(href);
-  }, [location.pathname]);
-
-  const activeGroup = useMemo(() => {
-    return navGroups.find(g => g.items.some(i => isActive(i.href)));
-  }, [isActive]);
-
+  const isActive = useCallback((href: string) => href === '/' ? location.pathname === '/' : location.pathname.startsWith(href), [location.pathname]);
   const handleNewJobPrefetch = useCallback(() => { prefetchRoute('/new-job'); }, []);
 
   const { ref: swipeRef } = useSwipeGesture<HTMLDivElement>({ onSwipeRight: () => { if (isMobile && !mobileOpen) setMobileOpen(true); }, onSwipeLeft: () => { if (isMobile && mobileOpen) setMobileOpen(false); }, threshold: 50, disabled: !isMobile });
@@ -80,7 +69,7 @@ export function AppSidebar() {
           isMobile && (mobileOpen ? 'translate-x-0' : '-translate-x-full'),
           isMobile && 'flex'
         )}
-        role="navigation" aria-label="Menu principal" id="main-navigation"
+        role="navigation" aria-label="Menu principal" id="navigation"
       >
         {/* Header */}
         <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
@@ -107,33 +96,8 @@ export function AppSidebar() {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative" id="main-navigation">
-          {filteredNavGroups.map((group, index) => {
-            const isGroupActive = activeGroup?.id === group.id;
-            return (
-              <div key={group.id} className="relative py-0.5">
-                {isGroupActive && !collapsed && (
-                  <motion.div
-                    layoutId="active-group-indicator"
-                    className="absolute -left-2 top-0.5 bottom-0.5 w-1.5 gradient-primary rounded-r-full z-10 shadow-[0_0_10px_hsl(var(--primary)/0.4)]"
-                    initial={{ opacity: 0, x: -5 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
-                  />
-                )}
-                <NavGroupComponent
-                  group={group}
-                  collapsed={collapsed}
-                  isMobile={isMobile}
-                  isActive={isActive}
-                  alertCount={alertCount}
-                  notificationCount={notificationCount}
-                  openGroups={openGroups}
-                  toggleGroup={toggleGroup}
-                />
-              </div>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1" id="main-navigation">
+          {filteredNavGroups.map(group => <NavGroupComponent key={group.id} group={group} collapsed={collapsed} isMobile={isMobile} isActive={isActive} alertCount={alertCount} openGroups={openGroups} toggleGroup={toggleGroup} />)}
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
@@ -147,10 +111,10 @@ export function AppSidebar() {
           {(!collapsed || isMobile) && <div className="mb-2 px-1"><LanguageSwitcher /></div>}
           <div className={cn('flex items-center gap-3 rounded-lg p-2', collapsed && !isMobile && 'justify-center p-2')}>
             <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">{profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-            {(!collapsed || isMobile) && <div className="flex-1 min-w-0"><p className="text-sm font-bold text-sidebar-foreground truncate tracking-tight">{profile?.full_name || 'Usuário'}</p><p className="text-[10px] font-black text-primary/60 uppercase tracking-widest truncate">{role === 'coordinator' ? 'Coordenador' : role === 'manager' ? 'Gestão' : 'Operador'}</p></div>}
+            {(!collapsed || isMobile) && <div className="flex-1 min-w-0"><p className="text-sm font-medium text-sidebar-foreground truncate">{profile?.full_name || 'Usuário'}</p><p className="text-xs text-sidebar-foreground/40 truncate capitalize">{role === 'coordinator' ? 'Coordenador' : role === 'manager' ? 'Gestão' : 'Operador'}</p></div>}
           </div>
-          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-3 font-bold text-xs uppercase tracking-widest text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive focus:ring-offset-2 transition-all duration-300', collapsed && !isMobile && 'px-0')}>
-            <LogOut className="h-3.5 w-3.5" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
+          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-2 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary focus:ring-offset-2', collapsed && !isMobile && 'px-0')}>
+            <LogOut className="h-4 w-4" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
           </Button>
         </div>
       </aside>
