@@ -2,17 +2,9 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Zap, Info } from 'lucide-react';
-import { StoredImage } from '@/components/ui/StoredImage';
-
-export interface RiskAlert {
-  description: string;
-  expected_range?: string;
-  evidence_urls: string[];
-  is_critical_risk?: boolean;
-}
 
 interface AlertRiskPanelProps {
-  alerts: RiskAlert[];
+  alerts: any[];
   onEvidenceUpload: (index: number, file: File) => void;
   isUploading: boolean;
 }
@@ -59,7 +51,7 @@ export function AlertRiskPanel({ alerts, onEvidenceUpload, isUploading }: AlertR
               <div className="flex flex-wrap gap-2 pt-2 border-t border-destructive/10">
                 {alert.evidence_urls.map((url: string, pIdx: number) => (
                   <div key={pIdx} className="relative h-12 w-12 rounded border border-destructive/20 overflow-hidden">
-                    <StoredImage value={url} alt="Evidência" className="h-full w-full object-cover" />
+                    <img src={url} alt="Evidência" className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>
