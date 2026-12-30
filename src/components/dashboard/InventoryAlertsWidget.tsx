@@ -1,19 +1,16 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useInventory } from '@/features/inventory';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, ArrowRight } from 'lucide-react';
+import { Package, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 export function InventoryAlertsWidget() {
   const { items, isLoading } = useInventory();
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
 
-  // Item desativado saiu de linha: nao entra no alerta de reposicao.
-  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
+  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
 
   if (isLoading) return null;
   if (lowStockItems.length === 0) return null;
@@ -41,7 +38,7 @@ export function InventoryAlertsWidget() {
               </div>
               <div className="text-right">
                 <p className="text-xs font-black text-red-500">{item.current_stock} {item.unit}</p>
-                <p className="text-[11px] text-muted-foreground">Mín: {item.min_stock_level}</p>
+                <p className="text-[9px] text-muted-foreground">Mín: {item.min_stock_level}</p>
               </div>
             </div>
           ))}
@@ -49,7 +46,7 @@ export function InventoryAlertsWidget() {
         <Button
           variant="ghost"
           className="w-full h-9 text-[10px] uppercase font-bold text-muted-foreground hover:text-primary rounded-none border-t border-border/30"
-          onPointerDown={avancarImediato} onClick={() => navigate('/inventory')}
+          onClick={() => navigate('/inventory')}
         >
           Gerenciar Estoque <ArrowRight className="ml-1 h-3 w-3" />
         </Button>
