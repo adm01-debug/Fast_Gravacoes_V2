@@ -25,6 +25,10 @@ export const useTechnicalSheetMutations = () => {
           settings_ranges: sheet.settings_ranges || {},
           ink_specifications: sheet.ink_specifications || null,
           tooling_specifications: sheet.tooling_specifications || null,
+          gap_specifications: sheet.gap_specifications || null,
+          challenges_notes: sheet.challenges_notes || null,
+          failure_scenarios: sheet.failure_scenarios || null,
+          quality_requirements: sheet.quality_requirements || null,
           version: 1,
           created_by: userData.user?.id,
           updated_by: userData.user?.id
@@ -41,13 +45,14 @@ export const useTechnicalSheetMutations = () => {
     },
     onError: (error: Error) => {
       const appError = createAppError(error, { entity: 'technical_sheets', operation: 'create' });
-      if (import.meta.env.DEV) console.error('[createSheet]', appError);
       toast({ title: 'Erro ao criar ficha', description: error.message, variant: 'destructive' });
     }
   });
 
   const updateSheet = useMutation({
-    mutationFn: async ({ id, ...sheet }: Partial<TechnicalSheet> & { id: string }) => {
+    mutationFn: async ({ id, techniques, machines, product_categories, materials, ...sheet }: Partial<TechnicalSheet> & { id: string }) => {
+      // Strip joined relations — not columns on `technical_sheets`.
+      void techniques; void machines; void product_categories; void materials;
       const { data: userData } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('technical_sheets')
@@ -63,7 +68,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onError: (error: Error) => {
       const appError = createAppError(error, { entity: 'technical_sheets', operation: 'update' });
-      if (import.meta.env.DEV) console.error('[updateSheet]', appError);
       toast({ title: 'Erro ao atualizar', description: error.message, variant: 'destructive' });
     }
   });
@@ -83,7 +87,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onError: (error: Error) => {
       const appError = createAppError(error, { entity: 'technical_sheets', operation: 'delete' });
-      if (import.meta.env.DEV) console.error('[deleteSheet]', appError);
       toast({ title: 'Erro ao remover', description: error.message, variant: 'destructive' });
     }
   });
@@ -112,7 +115,9 @@ export const useTechnicalSheetMutations = () => {
   });
 
   const updateStep = useMutation({
-    mutationFn: async ({ id, ...step }: Partial<TechnicalSheetStep> & { id: string }) => {
+    mutationFn: async ({ id, image_url, ...step }: Partial<TechnicalSheetStep> & { id: string }) => {
+      // `image_url` is not a column on `technical_sheet_steps`.
+      void image_url;
       const { error } = await supabase
         .from('technical_sheet_steps')
         .update(step)
@@ -209,6 +214,30 @@ export const useTechnicalSheetMutations = () => {
     }
   });
 
+  const toggleFavorite = useMutation({
+    mutationFn: async ({ sheetId, isFavorite }: { sheetId: string; isFavorite: boolean }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+
+      if (isFavorite) {
+        const { error } = await supabase
+          .from('technical_sheet_favorites')
+          .delete()
+          .eq('user_id', userData.user.id)
+          .eq('technical_sheet_id', sheetId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('technical_sheet_favorites')
+          .insert([{ user_id: userData.user.id, technical_sheet_id: sheetId }]);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-favorites'] });
+    }
+  });
+
   return {
     createSheet,
     updateSheet,
@@ -219,6 +248,7 @@ export const useTechnicalSheetMutations = () => {
     addMaterial,
     deleteMaterial,
     addTip,
-    deleteTip
+    deleteTip,
+    toggleFavorite
   };
 };
