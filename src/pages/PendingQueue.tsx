@@ -1,13 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { TablesUpdate } from '@/integrations/supabase/types';import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
 import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { useIsDesktop } from "@/hooks/use-device";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,10 +40,13 @@ import { JobStatus } from "@/types/scheduling";
 import { canTransition } from "@/features/jobs/services/jobStateMachine";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { usePagination } from "@/hooks/usePagination";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
+import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
 import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
@@ -61,9 +65,16 @@ export default function PendingQueue() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
+  // Valor inicial pelo tamanho da tela, mas acompanha redimensionamento:
+  // antes o modo ficava congelado no primeiro render e a tabela aparecia
+  // espremida no celular (ou grade solta no desktop) sem correcao.
+  const isDesktop = useIsDesktop();
   const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
-    return window.innerWidth < 1024 ? 'grid' : 'table';
+    return isDesktop ? 'table' : 'grid';
   });
+  useEffect(() => {
+    setViewMode(isDesktop ? 'table' : 'grid');
+  }, [isDesktop]);
   const [selectedAISuggestion, setSelectedAISuggestion] = useState<
     | { type: 'setup'; data: SequencingSuggestion }
     | { type: 'balancing'; data: LoadBalancingSuggestion }
@@ -196,14 +207,41 @@ export default function PendingQueue() {
   }, [filteredJobs, seqSuggestions]);
 
 
+  // A fila cresce sem limite; a tabela renderizava todas as OS de uma vez.
+  // A pagina corta a lista ja ordenada e a virtualizacao conta so a pagina.
+  const pagination = usePagination(filteredJobs, {
+    resetKey: `${searchTerm}|${selectedTechnique}|${selectedPriority}|${selectedStatus}`,
+  });
+  const pagedJobs = pagination.pageItems;
+
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
-    count: filteredJobs.length,
+    count: pagedJobs.length,
     getScrollElement: () => tableContainerRef.current,
     estimateSize: () => 52,
     overscan: 10,
   });
+
+  const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
+
+  const handleDuplicateJob = (dbJob: DbJob) => {
+    const { id: _id, created_at: _c, updated_at: _u, ...resto } = dbJob as unknown as Record<string, unknown>;
+    duplicateRecord({
+      record: resto,
+      options: {
+        // OS duplicada nasce fechada no fluxo: sem numero, sem apontamento e
+        // com status inicial, senao entra na fila ja "em producao".
+        overrides: {
+          status: 'pending',
+          order_number: null,
+          is_urgent: false,
+          scheduled_date: null,
+          completed_at: null,
+        },
+      },
+    });
+  };
 
   const handleJobClick = (dbJob: DbJob) => {
     setSelectedJob(dbJob);
@@ -221,12 +259,19 @@ export default function PendingQueue() {
 
 
 
+  // "Selecionar todos" vale para a pagina em tela: marcar a fila inteira sem
+  // ver (e depois clicar em Excluir) apagava OS que o usuario nunca conferiu.
   const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
+    const allOnPageSelected = pagedJobs.length > 0 && pagedJobs.every(j => selectedJobs.has(j.id));
+    setSelectedJobs(prev => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        pagedJobs.forEach(j => next.delete(j.id));
+      } else {
+        pagedJobs.forEach(j => next.add(j.id));
+      }
+      return next;
+    });
   };
 
   // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
@@ -291,17 +336,17 @@ export default function PendingQueue() {
           return;
         }
 
-        const updateData: TablesUpdate<'jobs'> = {
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
-      }
-
-        await Promise.all(
-          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
+        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
+        // updated_at, valida a transicao do status real e faz o carimbo de inicio
+        // da producao do mesmo jeito que o resto do sistema.
+        const results = await Promise.allSettled(
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
         );
+        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
+        if (failed.length > 0) {
+          throw failed[0].reason;
+        }
+
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());
@@ -334,7 +379,7 @@ export default function PendingQueue() {
           <EmptyState
             variant="error"
             title="Não foi possível carregar a fila"
-            description="A leitura dos jobs falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
+            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
           />
         </div>
@@ -371,10 +416,7 @@ export default function PendingQueue() {
                       <AlertDialogDescription asChild>
                         <div className="space-y-2 text-sm">
                           <p>
-                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela:
-                                                      perdas de produção, expedições, tarefas de embalagem, histórico de leitura de QR, checklist
-                                                      de pré-produção, custos ABC e a trilha de auditoria de status.
-                          </p>
+                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela: tarefas de embalagem, histórico de leitura de QR, checklist de pré-produção, custos ABC e a trilha de auditoria de status. Perdas de produção e expedições NÃO são apagadas: a OS com perda ou expedição registrada é recusada pelo banco e aparece na lista de não excluídas abaixo.</p>
                           {bulkDeleteBlocked.length > 0 && (
                             <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
                               <p className="font-medium text-warning">
@@ -612,18 +654,28 @@ export default function PendingQueue() {
           <CardContent className="p-0">
             <PendingJobsView
               viewMode={viewMode}
-              filteredJobs={filteredJobs}
+              filteredJobs={pagedJobs}
               rowVirtualizer={rowVirtualizer}
               tableContainerRef={tableContainerRef}
               selectedJobs={selectedJobs}
               jobsInOptimizedSequence={jobsInOptimizedSequence}
               jobsWithBalancingSuggestion={jobsWithBalancingSuggestion}
               onJobClick={handleJobClick}
+              onDuplicateJob={handleDuplicateJob}
+              isDuplicating={isDuplicating}
               onSelectJob={handleSelectJob}
               onSelectAll={handleSelectAll}
               onSort={handleSort}
               sortField={sortField}
               sortDirection={sortDirection}
+            />
+            <PaginationControls
+              totalItems={filteredJobs.length}
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="OS"
             />
           </CardContent>
         </Card>

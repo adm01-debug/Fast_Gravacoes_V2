@@ -18,6 +18,8 @@ vi.mock('@/features/inventory', async (importOriginal) => {
   return {
     ...actual,
     useLogistics: () => ({
+      providers: { data: [], isLoading: false },
+      archiveShipment: { mutate: vi.fn(), isPending: false },
       shipments: {
         data: [
           { id: 'ship-delivered', job_id: 'job-1', tracking_code: 'OLD-TRACK', status: 'delivered', actual_delivery: '2026-11-10T12:00:00.000Z', job: { id: 'job-1', order_number: 'OS-001', client: 'Cliente A' } },
@@ -36,6 +38,8 @@ vi.mock('@/components/layout/MainLayout', () => ({
 vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
 vi.mock('@/components/logistics/CreateShipmentModal', () => ({ CreateShipmentModal: () => null }));
 vi.mock('@/components/logistics/EditShipmentModal', () => ({ EditShipmentModal: () => null }));
+vi.mock('@/components/logistics/ShippingProviderModal', () => ({ ShippingProviderModal: () => null }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
 vi.mock('@/components/ui/button', () => ({ Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} /> }));
 vi.mock('@/components/ui/card', () => ({
   Card: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
@@ -98,5 +102,24 @@ describe('LogisticsPage - atalho "Marcar como Entregue" (F-010/Devin)', () => {
     // O card do envio entregue nao renderiza o atalho: nao ha como
     // regravar a data. So existe o atalho do envio em transito.
     expect(screen.getAllByText('Marcar como Entregue')).toHaveLength(1);
+  });
+
+  // Etapa 073: a aba de custos trazia dois cartoes escritos no codigo —
+  // "Margem Logistica 8.4%" com um conselho assinado como se fosse de IA
+  // ("trocando a transportadora padrao pela Expresso Veloz ... economizara
+  // 15%") e "Conformidade Fiscal" com 100% e Zero fixos. Numero inventado em
+  // tela de gestao vira decisao de negocio errada. Os mocks de Tabs deste
+  // arquivo renderizam todas as abas, entao o conteudo da aba de custos esta
+  // no DOM e a ausencia e verificavel.
+  it('nao mostra numero inventado na aba de custos', () => {
+    renderWithProviders();
+
+    expect(screen.queryByText(/Margem Logística/i)).toBeNull();
+    expect(screen.queryByText(/8\.4%/)).toBeNull();
+    expect(screen.queryByText(/A IA identificou/i)).toBeNull();
+    expect(screen.queryByText(/Expresso Veloz/i)).toBeNull();
+    expect(screen.queryByText(/Conformidade Fiscal/i)).toBeNull();
+    // O detalhamento de custos, que vem de dado real, continua na tela.
+    expect(screen.getByText(/Detalhamento de Custos Logísticos/i)).toBeInTheDocument();
   });
 });

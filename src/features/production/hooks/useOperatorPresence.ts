@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/features/auth';
 import { createAppError } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { usePresenceChannel } from '@/lib/realtimeChannel';
 
 const PRESENCE_ERROR_CONTEXT = {
@@ -80,7 +81,10 @@ export function useOperatorPresence() {
         if (!cancelled) setIsTracking(true);
       })
       .catch((error) => {
-        createAppError(error, PRESENCE_ERROR_CONTEXT.track);
+        // A.2.43: o createAppError era criado e jogado fora. Presenca que nao
+        // registra = operador aparece offline sem ninguem saber por que.
+        const appError = createAppError(error, PRESENCE_ERROR_CONTEXT.track);
+        logger.warn('Falha ao registrar presenca do operador', appError, 'useOperatorPresence');
       });
 
     return () => {
