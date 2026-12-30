@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
+import { formatDateOnly } from '@/lib/dateUtils';
+import { formatarMoeda } from "@/lib/format";
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -39,9 +41,9 @@ export function ABCActivityRatesCard({
     rate_per_unit: '',
   });
 
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
   const periodStart = `${currentMonth}-01`;
-  const periodEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
+  const periodEnd = formatDateOnly(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
 
   const handleEdit = (activity: ABCActivity) => {
     const currentRate = activityRates.find(
@@ -145,7 +147,7 @@ export function ABCActivityRatesCard({
                       <>
                         <Badge variant="outline">{pool.name}</Badge>
                         <span className="font-mono font-semibold text-primary">
-                          R$ {Number(currentRate?.rate_per_unit || 0).toFixed(4)}
+                          {formatarMoeda(Number(currentRate?.rate_per_unit || 0), { casasDecimais: 4 })}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           /{costDriverLabels[activity.cost_driver]?.toLowerCase() || 'unidade'}

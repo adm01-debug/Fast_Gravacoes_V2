@@ -1,11 +1,20 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+
+// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
+// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
+function formatSaoPaulo(value: string | null | undefined): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,12 +29,14 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
+    // The cron-secret guard above is the authorization. This function used to
+    // also demand a second credential equal to SUPABASE_SERVICE_ROLE_KEY, but
+    // its only real caller (the trigger_send_tpm_email() webhook) authenticates
+    // with the runtime_config key, which is a different value — so every
+    // legitimate call was rejected with 401. A caller with no credential at all
+    // is still refused.
+    const providedKey = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    if (!providedKey) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -35,7 +46,7 @@ serve(async (req) => {
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
     const supabase = createClient(supabaseUrl, supabaseKey);
-    const parsed = await parseOrError(tpmAlertWebhookSchema, req, { corsHeaders: getCorsHeaders(req) });
+    const parsed = await parseOrError(tpmAlertWebhookSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
     if (parsed.response) return parsed.response;
     const { record, event_type } = parsed.data;
 
@@ -69,7 +80,11 @@ serve(async (req) => {
       const types = s.notification_types ?? [];
       const machineFilters = s.machine_filters ?? [];
       const typeMatch = alert.alert_type ? types.includes(alert.alert_type) : false;
-      const machineMatch = machineFilters.length === 0 || alert.machine_id ? machineFilters.includes(alert.machine_id) : false;
+      // machine_filters vazio = inscrição em todas as máquinas (ver default em
+      // 20260508115841). Sem parênteses, `?:` tem precedência menor que `||`
+      // e um array vazio exigiria conter o machine_id — filtro errado.
+      const machineMatch = machineFilters.length === 0 ||
+        (alert.machine_id != null && machineFilters.includes(alert.machine_id));
       return typeMatch && machineMatch;
     });
 
@@ -111,7 +126,7 @@ serve(async (req) => {
           <div style="background: #f9fafb; padding: 15px; border-radius: 6px; margin: 20px 0;">
             <p><strong>Máquina:</strong> ${escapeHtml(machine?.name)} (${escapeHtml(machine?.code)})</p>
             <p><strong>Mensagem:</strong> ${escapeHtml(alert.message ?? '')}</p>
-            <p><strong>Data/Hora:</strong> ${escapeHtml(new Date(alert.created_at ?? '').toLocaleString('pt-BR'))}</p>
+            <p><strong>Data/Hora:</strong> ${escapeHtml(formatSaoPaulo(alert.created_at))}</p>
           </div>
           <p>Para mais detalhes e execução da manutenção, acesse o painel TPM:</p>
           <a href="${Deno.env.get('PUBLIC_URL') || '#'}/tpm" style="display: inline-block; padding: 10px 20px; background: #f97316; color: white; text-decoration: none; border-radius: 6px;">Ver Painel TPM</a>
@@ -138,6 +153,12 @@ serve(async (req) => {
         const error = await response.text();
         throw new Error(`Failed to send email: ${error}`);
       }
+    }
+
+    // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
+    if (!resendApiKey) {
+      console.error('[send-tpm-email] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
+      return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
     return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
