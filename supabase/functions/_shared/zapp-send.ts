@@ -26,7 +26,12 @@ export const LIMITE_TEXTO_WHATSAPP = 4096;
 export const PROJETO_NO_ZAPP = "fast_gravacoes";
 
 export type ZappDestino =
-  | { kind: "telefone"; numero: string }
+  /**
+   * Colaborador, identificado pelo CONTATO no Singu: e-mail (`profiles.email`)
+   * ou id do colaborador no DP. A porta do Zapp resolve o numero — telefone
+   * solto e' recusado por ela.
+   */
+  | { kind: "colaborador"; email?: string; colaboradorId?: string }
   /** `chave` = `group_key` do Zapp, nome exato do grupo ou JID (`…@g.us`). */
   | { kind: "grupo"; chave: string };
 
@@ -126,9 +131,13 @@ export function corpoDoEnvio(
   };
   if (requestId) corpo.request_id = requestId;
 
-  if (destino.kind === "telefone") {
+  if (destino.kind === "colaborador") {
     corpo.audience = "collaborator";
-    corpo.recipients = [{ phone: destino.numero }];
+    corpo.recipients = [
+      destino.colaboradorId
+        ? { collaborator_id: destino.colaboradorId }
+        : { email: destino.email },
+    ];
     return corpo;
   }
 
@@ -158,7 +167,9 @@ export async function enviarPorZapp(
   const conteudo = (texto ?? "").trim();
   if (!conteudo) return { ok: false, motivo: "texto_vazio" };
 
-  const alvo = destino.kind === "telefone" ? destino.numero : destino.chave;
+  const alvo = destino.kind === "colaborador"
+    ? (destino.colaboradorId || destino.email)
+    : destino.chave;
   if (!alvo) return { ok: false, motivo: "destino_invalido" };
 
   let resposta: Response;
@@ -237,11 +248,11 @@ export function gruposConfigurados(env: (nome: string) => string | undefined): s
 }
 
 /**
- * Telefones do WhatsApp por `user_id`, a partir de `profiles.phone`. Leitura que
- * falha volta como mapa vazio: telefone é canal adicional, nunca bloqueia o
- * aviso principal (push/e-mail/Central).
+ * E-mail do colaborador (`profiles.email`), que e' o contato que a porta do
+ * Zapp usa para resolver o WhatsApp dele. Leitura que falha volta como mapa
+ * vazio: o canal e' adicional, nunca bloqueia o aviso por push/e-mail/Central.
  */
-export async function telefonesPorUsuario(
+export async function contatosPorUsuario(
   perfis: ConsultaDePerfis,
   userIds: string[],
 ): Promise<Map<string, string>> {
@@ -250,26 +261,27 @@ export async function telefonesPorUsuario(
   if (ids.length === 0) return mapa;
 
   try {
-    const { data, error } = await perfis.from("profiles").select("id, phone").in("id", ids);
+    const { data, error } = await perfis.from("profiles").select("id, email").in("id", ids);
     if (error) {
       console.error(JSON.stringify({
         level: "error",
         source: "zapp-send",
-        msg: "falha ao ler profiles.phone",
+        msg: "falha ao ler profiles.email",
         detalhe: error instanceof Error ? error.message : String(error),
       }));
       return mapa;
     }
-    for (const perfil of (data ?? []) as Array<{ id?: unknown; phone?: unknown }>) {
+    for (const perfil of (data ?? []) as Array<{ id?: unknown; email?: unknown }>) {
       if (typeof perfil?.id !== "string") continue;
-      const numero = telefoneWhatsApp(perfil.phone);
-      if (numero) mapa.set(perfil.id, numero);
+      if (typeof perfil.email !== "string") continue;
+      const email = perfil.email.trim().toLowerCase();
+      if (email.includes("@")) mapa.set(perfil.id, email);
     }
   } catch (err) {
     console.error(JSON.stringify({
       level: "error",
       source: "zapp-send",
-      msg: "exceção ao ler profiles.phone",
+      msg: "excecao ao ler profiles.email",
       detalhe: err instanceof Error ? err.message : String(err),
     }));
   }
@@ -277,14 +289,18 @@ export async function telefonesPorUsuario(
 }
 
 export interface AvisoAColaboradores {
-  /** Destinatários 1:1, por `user_id`. */
+  /**
+   * Destinatarios 1:1, por `user_id` (colaborador). O telefone NUNCA vai aqui:
+   * a porta do Zapp recusa telefone solto e o destino e' resolvido pelo
+   * cadastro: e-mail (`profiles.email`) ou id do colaborador no DP.
+   */
   userIds?: string[];
   /** Chaves de grupo; quando omitido, usa `ZAPP_GROUP_IDS`. */
   grupos?: string[];
   titulo: string;
   corpo: string;
-  /** `request_id` do contrato; quando omitido o Zapp gera um e a retentativa duplica. */
-  requestId?: string;
+  /** `request_id` do contrato; obrigatorio para a retentativa nao duplicar. */
+  requestId: string;
 }
 
 export interface ResultadoAvisoAColaboradores {
@@ -310,28 +326,46 @@ export async function enviarAvisoAColaboradores(
     return { ligado: false, enviados: 0, falhas: 0, semTelefone: 0 };
   }
 
-  const telefones = await telefonesPorUsuario(perfis, aviso.userIds ?? []);
+  const contatos = await contatosPorUsuario(perfis, aviso.userIds ?? []);
   const grupos = (aviso.grupos ?? gruposConfigurados(env))
     .map((chave) => destinoPorGrupo(chave))
     .filter((destino): destino is { kind: "grupo"; chave: string } => destino !== null);
 
-  // `request_id` do aviso vale para todos os destinatários: o contrato é único
-  // por (request_id, destinatário), então repetir a retentativa não duplica.
-  const opcoesEnvio: ZappEnvioOpcoes = { ...opcoes, requestId: opcoes.requestId ?? aviso.requestId };
+  // `request_id` por destinatario: um id unico para todos fazia o primeiro
+  // destinatario consumir o id e os demais voltarem como `duplicate`, entao o
+  // aviso sumia em silencio. O sufixo e' o proprio destino, logo a retentativa
+  // do MESMO destinatario continua idempotente.
+  const idBase = (opcoes.requestId ?? aviso.requestId ?? '').trim();
+  if (!idBase) {
+    console.error(JSON.stringify({
+      level: 'error',
+      source: 'zapp-send',
+      msg: 'aviso sem request_id: a retentativa vai duplicar no WhatsApp',
+      titulo: aviso.titulo,
+    }));
+  }
+  const idDoDestino = (destino: ZappDestino): string | undefined => {
+    if (!idBase) return undefined;
+    const sufixo = destino.kind === 'colaborador'
+      ? (destino.colaboradorId || destino.email || '')
+      : destino.chave;
+    return `${idBase}:${sufixo}`;
+  };
 
   let enviados = 0;
   let falhas = 0;
-  for (const numero of new Set(telefones.values())) {
-    const envio = await enviarPorZapp({ kind: "telefone", numero }, texto, opcoesEnvio);
+  for (const email of new Set(contatos.values())) {
+    const destino: ZappDestino = { kind: 'colaborador', email };
+    const envio = await enviarPorZapp(destino, texto, { ...opcoes, requestId: idDoDestino(destino) });
     if (envio.ok) enviados++;
     else falhas++;
   }
   for (const grupo of grupos) {
-    const envio = await enviarPorZapp(grupo, texto, opcoesEnvio);
+    const envio = await enviarPorZapp(grupo, texto, { ...opcoes, requestId: idDoDestino(grupo) });
     if (envio.ok) enviados++;
     else falhas++;
   }
 
-  const semTelefone = (aviso.userIds ?? []).length - telefones.size;
-  return { ligado: true, enviados, falhas, semTelefone: Math.max(semTelefone, 0) };
+  const semContato = (aviso.userIds ?? []).length - contatos.size;
+  return { ligado: true, enviados, falhas, semTelefone: Math.max(semContato, 0) };
 }
