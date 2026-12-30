@@ -28,6 +28,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Independente de cwd: tudo deriva da localização deste arquivo.
 const ROOT = join(__dirname, '..');
 const SRC_DIR = join(ROOT, 'src');
+// Etapa 214 (TST-06/CI-03): o servidor entra na mesma trava. Baseline única
+// (soma das raízes) — a dívida que já existe fica congelada e visível, e
+// qualquer `any` novo no servidor reprova como no aplicativo.
+const FUNCTIONS_DIR = join(ROOT, 'supabase/functions');
 const BASELINE_FILE = join(ROOT, '.any-baseline.json');
 const KNOWN_FLAGS = new Set(['--update', '--force', '--list']);
 
@@ -49,7 +53,7 @@ async function loadTs() {
 export function isCounted(rel) {
   if (!/\.(ts|tsx|mts|cts)$/.test(rel)) return false;
   if (/\.(test|spec)\./.test(basename(rel))) return false;
-  return rel !== 'src/integrations/supabase/types.ts';
+  return rel !== 'src/integrations/supabase/types.ts' && rel !== 'supabase/functions/deno.lock';
 }
 
 /** Linhas (1-based) de cada `any` em posição de tipo no código-fonte dado. */
@@ -134,7 +138,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 2;
   }
   const ts = await loadTs();
-  const hits = collectAny(ts, SRC_DIR, ROOT);
+  const hits = [
+    ...collectAny(ts, SRC_DIR, ROOT),
+    ...(existsSync(FUNCTIONS_DIR) ? collectAny(ts, FUNCTIONS_DIR, ROOT) : []),
+  ];
   const current = hits.length;
   const prev = readBaseline(BASELINE_FILE);
 
