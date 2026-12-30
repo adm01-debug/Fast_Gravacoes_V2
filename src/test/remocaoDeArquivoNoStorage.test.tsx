@@ -15,11 +15,6 @@ vi.mock('@/lib/storage', () => ({
   removeStoredFile: (...args: unknown[]) => removeStoredFile(...args),
 }));
 
-const confirmar = vi.hoisted(() => vi.fn());
-vi.mock('@/contexts/ConfirmationContext', () => ({
-  useConfirmation: () => ({ confirm: async (...args: unknown[]) => confirmar(...args) }),
-}));
-
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
 const toastBase = vi.fn();
@@ -80,13 +75,14 @@ vi.mock('@/features/jobs', () => ({
 
 import { useDocuments } from '@/hooks/useDocuments';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   // A.18.41: a confirmacao da lixeira passou a ser o dialogo do sistema.
   return (
     <QueryClientProvider client={client}>
-      {children}
+      <ConfirmationProvider>{children}</ConfirmationProvider>
     </QueryClientProvider>
   );
 }
@@ -103,8 +99,6 @@ async function enviarFoto(rotuloBotao: RegExp) {
 
 describe('remocao de arquivo do Storage (foto e documento)', () => {
   beforeEach(() => {
-    confirmar.mockReset();
-    confirmar.mockResolvedValue(true);
     removeStoredFile.mockReset();
     removeStoredFile.mockResolvedValue(true);
     leituraFileUrl.mockReset();
@@ -167,12 +161,9 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    await waitFor(() => expect(confirmar).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
-    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Excluir foto do servidor?',
-      variant: 'destructive',
-    }));
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
   });
@@ -187,7 +178,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
       fireEvent.click(lixeira);
     });
     // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
-    await waitFor(() => expect(confirmar).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
