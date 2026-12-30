@@ -2,11 +2,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { CodeBlock } from '@/components/ui/code-block';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { ChevronRight, Edit, Eye, HelpCircle, Minimize, MousePointer2, Settings, Tag, Trash2 } from 'lucide-react';
-import { StatusBadge } from '@/components/ui/status-badge';
 
 const sampleData = [
   { id: "INV001", status: "Pago", method: "Cartão de Crédito", amount: "R$ 250,00" },
@@ -56,7 +54,7 @@ export function ActionTable() {
       <CardContent>
         <Table>
           <TableHeader><TableRow><TableHead>Fatura</TableHead><TableHead>Status</TableHead><TableHead>Método</TableHead><TableHead className="text-right">Valor</TableHead><TableHead className="text-center">Ações</TableHead></TableRow></TableHeader>
-          <TableBody>{sampleData.map((invoice) => (<TableRow key={invoice.id}><TableCell className="font-medium">{invoice.id}</TableCell><TableCell><Badge variant={invoice.status === "Pago" ? "default" : invoice.status === "Pendente" ? "secondary" : "destructive"}>{invoice.status}</Badge></TableCell><TableCell>{invoice.method}</TableCell><TableCell className="text-right">{invoice.amount}</TableCell><TableCell className="text-center"><div className="flex items-center justify-center gap-2"><Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="h-4 w-4" /></Button><Button variant="ghost" size="icon" className="h-8 w-8"><Edit className="h-4 w-4" /></Button><Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button></div></TableCell></TableRow>))}</TableBody>
+          <TableBody>{sampleData.map((invoice) => (<TableRow key={invoice.id}><TableCell className="font-medium">{invoice.id}</TableCell><TableCell><Badge variant={invoice.status === "Pago" ? "default" : invoice.status === "Pendente" ? "secondary" : "destructive"}>{invoice.status}</Badge></TableCell><TableCell>{invoice.method}</TableCell><TableCell className="text-right">{invoice.amount}</TableCell><TableCell className="text-center"><div className="flex items-center justify-center gap-2"><Button variant="ghost" size="icon-sm"><Eye className="h-4 w-4" /></Button><Button variant="ghost" size="icon-sm"><Edit className="h-4 w-4" /></Button><Button variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button></div></TableCell></TableRow>))}</TableBody>
         </Table>
       </CardContent>
     </Card>
@@ -112,12 +110,12 @@ export function TableUsageGuide() {
       <CardHeader><CardTitle className="flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary" />Guia de Uso</CardTitle><CardDescription>Quando usar cada estilo de tabela</CardDescription></CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Básica</h4><p className="text-xs text-muted-foreground">Listas simples de dados sem muita interação.</p></div>
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Zebrada</h4><p className="text-xs text-muted-foreground">Tabelas com muitas linhas para melhor legibilidade.</p></div>
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Badges</h4><p className="text-xs text-muted-foreground">Quando há status ou categorias para destacar.</p></div>
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Ações</h4><p className="text-xs text-muted-foreground">Quando cada linha requer operações CRUD.</p></div>
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Compacta</h4><p className="text-xs text-muted-foreground">Para exibir muitos dados em espaço limitado.</p></div>
-          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Seleção</h4><p className="text-xs text-muted-foreground">Para ações em lote (excluir, exportar, etc).</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Básica</h3><p className="text-xs text-muted-foreground">Listas simples de dados sem muita interação.</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Zebrada</h3><p className="text-xs text-muted-foreground">Tabelas com muitas linhas para melhor legibilidade.</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Badges</h3><p className="text-xs text-muted-foreground">Quando há status ou categorias para destacar.</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Ações</h3><p className="text-xs text-muted-foreground">Quando cada linha requer operações CRUD.</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Compacta</h3><p className="text-xs text-muted-foreground">Para exibir muitos dados em espaço limitado.</p></div>
+          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Seleção</h3><p className="text-xs text-muted-foreground">Para ações em lote (excluir, exportar, etc).</p></div>
         </div>
       </CardContent>
     </Card>
