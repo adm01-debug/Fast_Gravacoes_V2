@@ -57,8 +57,9 @@ export function ElectronicSignatureDialog({
       toast.error('Senha de assinatura é obrigatória');
       return;
     }
-    if (!reason) {
-      toast.error('O motivo da alteração é obrigatório para auditoria');
+    // Mesma regra da RPC (apply_signed_lot_status_bulk): 5+ caracteres sem as pontas.
+    if (reason.trim().length < 5) {
+      toast.error('O motivo da alteração é obrigatório para auditoria (mínimo de 5 caracteres)');
       return;
     }
 
