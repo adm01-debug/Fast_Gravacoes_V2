@@ -35,7 +35,7 @@ Onde fica e quem chama? → `codigo/`. Pode fazer isso? → `regras/`.
 | `00-INDEX.md` | `scripts/regras_negocio/indice.py` | o `manifest.json` de cada pasta |
 
 Orquestração: `.github/workflows/contexto.yml` — um job por produtor, a cada push em `main` que toque
-código/banco/scripts e a cada 10 min (minuto 3). Só comita quando algo mudou; métricas voláteis do banco
+código/banco/scripts e a cada 30 min (minutos 3 e 33). Só comita quando algo mudou; métricas voláteis do banco
 no máximo 1×/h. O push usa `GITHUB_TOKEN`, que não dispara outros workflows (anti-loop), e a branch tem
 `vercel.json` com `ignoreCommand` para a Vercel não fazer preview deploy dela.
 
