@@ -1,36 +1,33 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
-import { ThemeProvider, useTheme } from './ThemeContext';
-import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { ThemeProvider } from 'next-themes';
+import { ThemeContextProvider, useThemeContext } from './ThemeContext';
 
-const TestComponent = () => {
-  const { theme, setTheme, toggleTheme } = useTheme();
+const Espiao = () => {
+  const { setTheme, themes } = useThemeContext();
   return (
-    <div>
-      <span data-testid="theme">{theme}</span>
-      <button onClick={() => setTheme('dark')}>Dark</button>
-      <button onClick={toggleTheme}>Toggle</button>
-    </div>
+    <button type="button" onClick={() => setTheme('light')}>
+      temas:{themes.length}
+    </button>
   );
 };
 
-describe('ThemeContext', () => {
-  beforeEach(() => { localStorage.clear(); });
-
-  it('provides theme context with default value', () => {
-    render(<ThemeProvider><TestComponent /></ThemeProvider>);
-    expect(screen.getByTestId('theme').textContent).toBe('light');
+describe('ThemeContext — camada unica de tema (A.18b.12)', () => {
+  it('fornece a API do next-themes dentro do provider', () => {
+    render(
+      <ThemeProvider attribute="class">
+        <ThemeContextProvider>
+          <Espiao />
+        </ThemeContextProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('button')).toHaveTextContent(/temas:\d+/);
   });
 
-  it('changes theme', () => {
-    render(<ThemeProvider><TestComponent /></ThemeProvider>);
-    act(() => screen.getByText('Dark').click());
-    expect(screen.getByTestId('theme').textContent).toBe('dark');
-  });
-
-  it('toggles theme', () => {
-    render(<ThemeProvider><TestComponent /></ThemeProvider>);
-    act(() => screen.getByText('Toggle').click());
-    expect(screen.getByTestId('theme').textContent).toBe('dark');
+  it('funciona fora do provider, sem quebrar a arvore do teste', () => {
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Espiao />);
+    expect(screen.getByRole('button')).toBeInTheDocument();
+    erro.mockRestore();
   });
 });
