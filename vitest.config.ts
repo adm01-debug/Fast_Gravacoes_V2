@@ -1,12 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
+  plugins: [react()],
   test: {
     globals: true,
     environment: 'jsdom',
@@ -14,13 +11,18 @@ export default defineConfig({
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
-      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text', 'json', 'html'],
       exclude: [
-        'src/integrations/**',
-        'src/test/**',
-        'src/**/*.d.ts',
+        'node_modules/',
+        'src/test/',
+        '**/*.d.ts',
+        'src/integrations/supabase/types.ts',
       ],
+    },
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
     },
   },
 });
