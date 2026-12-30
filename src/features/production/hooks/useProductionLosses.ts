@@ -86,10 +86,6 @@ export function useProductionLosses(jobId?: string, filters?: { shift?: string; 
         }
       }
 
-      // Detalhe e contador na mesma transação: o trigger
-      // trg_production_losses_contador (migration 20261129210000) chama
-      // public.increment_job_lost_pieces dentro deste INSERT. Se o insert falhar,
-      // jobs.lost_pieces não muda e a nova tentativa não conta em dobro.
       const { data: result, error } = await supabase
         .from('production_losses')
         .insert({ ...data, shift })
@@ -98,6 +94,25 @@ export function useProductionLosses(jobId?: string, filters?: { shift?: string; 
 
       if (error) throw error;
 
+      // Use atomic SQL increment to avoid lost-update race condition
+      const { error: rpcError } = await supabase.rpc('increment_job_lost_pieces' as any, {
+        p_job_id: data.job_id,
+        p_amount: data.quantity,
+      });
+
+      if (rpcError) {
+        // Fallback: read-modify-write (less safe under concurrency)
+        const { data: job } = await supabase
+          .from('jobs')
+          .select('lost_pieces')
+          .eq('id', data.job_id)
+          .single();
+        await supabase
+          .from('jobs')
+          .update({ lost_pieces: (job?.lost_pieces || 0) + data.quantity })
+          .eq('id', data.job_id);
+      }
+
       return result;
     },
     onSuccess: () => {
@@ -105,8 +120,8 @@ export function useProductionLosses(jobId?: string, filters?: { shift?: string; 
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       toast.success('Perda registrada com sucesso');
     },
-    onError: () => {
-      toast.error('Erro ao registrar perda. Tente novamente.');
+    onError: (error: Error) => {
+      toast.error('Erro ao registrar perda: ' + error.message);
     }
   });
 
@@ -114,7 +129,5 @@ export function useProductionLosses(jobId?: string, filters?: { shift?: string; 
     losses,
     isLoading,
     recordLoss: recordLoss.mutate,
-      recordLossAsync: recordLoss.mutateAsync,
-      isRecording: recordLoss.isPending,
   };
 }

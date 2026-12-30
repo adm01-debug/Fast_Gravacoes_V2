@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -111,7 +110,7 @@ export function QuickJobDrawer({
 
       if (error) {
         if (error.message?.includes('Conflito de agendamento')) {
-          toast.error('Conflito de agendamento: máquina já possui job neste horário.');
+          toast.error(error.message);
           return;
         }
         throw error;
