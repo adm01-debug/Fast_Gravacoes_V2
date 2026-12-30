@@ -1,9 +1,8 @@
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate, requireElevatedAal2 } from "../_shared/auth.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
 import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 // Logica pura num modulo proprio para ser testavel: index.ts chama Deno.serve
 // no topo e nao e importavel fora do Deno (etapa 209).
 import {
@@ -16,21 +15,14 @@ export { buildTelemetryPayload, classifySeverity, validateColumns };
 
 export { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
-/**
- * Persist telemetry to the database (fire-and-forget).
- *
- * A.9.53/A.9.106: a RLS de `query_telemetry` so aceita INSERT de `authenticated`
- * (`auth.uid() IS NOT NULL`); com a service_role o `auth.uid()` e nulo e o
- * insert era recusado — por isso a tabela nunca teve linha. O registro vai com
- * o token do proprio usuario da requisicao quando ele existe.
- */
+/** Persist telemetry to the database (fire-and-forget) */
 export async function emitTelemetry(
   supabaseUrl: string,
-  supabaseKey: string,
+  serviceRoleKey: string,
   payload: TelemetryPayload
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
     const { error } = await supabase.from("query_telemetry").insert(payload);
     if (error) {
       console.error("[emitTelemetry] Insert error:", error.message);
@@ -71,40 +63,14 @@ if (import.meta.main) {
         log.warn("auth.rejected");
         return auth.response;
       }
-      // BD-12 (etapas 218..223) removeu a policy de INSERT do navegador nas
-      // trilhas: com o token do usuário o insert em `query_telemetry` passou a
-      // ser recusado e o bridge ficou sem registrar nada. A trilha agora só
-      // aceita escrita de servidor — a identidade segue vinculada porque o
-      // payload leva `userId` de `auth.ctx` (ver `buildTelemetryPayload`).
-      const telemetryKey = serviceRoleKey;
 
       // Este bridge roda com service-role (bypass de RLS) — restrito a
       // admin/manager. Contrato preservado; elevacao para AAL2 fica como
       // evolucao futura do plano-mestre.
-      const forbidden = requireElevatedAal2(auth.ctx, { requestId, corsHeaders: cors }, ["admin", "manager"]);
+      const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
       if (forbidden) {
         log.warn("guard.rejected", { roles: auth.ctx.roles });
         return forbidden;
-      }
-
-      // A.16.50/A.16.59: o bridge roda com service-role (bypass de RLS) e nao
-      // tinha teto por chamador.
-      const rateClient = createClient(supabaseUrl, serviceRoleKey);
-      const rateLimited = await checkRateLimit(rateClient, {
-        endpoint: "external-db-bridge",
-        identity: {
-          userId: auth.ctx.userId,
-          email: auth.ctx.email,
-          ip: req.headers.get("x-forwarded-for"),
-        },
-        max: 120,
-        windowSeconds: 60,
-        corsHeaders: cors,
-        requestId,
-      });
-      if (rateLimited) {
-        log.warn("rate_limited", { userId: auth.ctx.userId });
-        return rateLimited;
       }
 
       const body = await req.json();
@@ -227,7 +193,7 @@ if (import.meta.main) {
 
       // Only persist telemetry for slow/error queries
       if (telemetry.severity !== "normal") {
-        emitTelemetry(supabaseUrl, telemetryKey, telemetry).catch(console.error);
+        emitTelemetry(supabaseUrl, serviceRoleKey, telemetry).catch(console.error);
       }
 
       if (errorMessage) {
