@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -28,9 +27,6 @@ import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 
-const EFFICIENCY_TABS = ['sequencing', 'balancing', 'bottlenecks', 'performance', 'history'] as const;
-type EfficiencyTab = (typeof EFFICIENCY_TABS)[number];
-
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
   const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
@@ -38,8 +34,7 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
   const { data: oeeData, error: oeeError } = useOEE(30);
-  // A.18.45: a aba vai para a URL - link enviado por outra pessoa abre direto nela.
-  const [activeTab, setActiveTab] = useTabParam<EfficiencyTab>('sequencing', EFFICIENCY_TABS);
+  const [activeTab, setActiveTab] = useState('sequencing');
   const [isOptimizing, setIsOptimizing] = useState(false);
 
   /**
