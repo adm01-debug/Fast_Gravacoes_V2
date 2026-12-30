@@ -257,11 +257,14 @@ export function useSmartSequencingWithActions() {
       const totalQuantity = optimizedSequence.reduce((acc, job) => acc + (job.quantity || 0), 0);
 
       // Use dynamic thresholds from technique
-      const lowT = technique.low_threshold || 300;
-      const medT = technique.medium_threshold || 480;
-      const highT = technique.high_threshold || 600;
+      // A.3.27: estes campos guardam PERCENTUAL de ocupação da técnica desde
+      // 12/05/2026 — não minutos. O risco sai da fração ocupada do dia útil.
+      const lowT = technique.low_threshold || 30;
+      const medT = technique.medium_threshold || 70;
+      const dailyCapacityMinutes = 11 * 60; // 07:00 - 18:00
+      const occupancyPercentage = (totalMinutes / dailyCapacityMinutes) * 100;
 
-      const bottleneckRisk = totalMinutes > medT ? 'high' : totalMinutes > lowT ? 'medium' : 'low';
+      const bottleneckRisk = occupancyPercentage > medT ? 'high' : occupancyPercentage > lowT ? 'medium' : 'low';
 
       if (estimatedSavings > 0) {
         result.push({
