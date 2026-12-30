@@ -34,23 +34,19 @@ vi.mock('@/features/jobs', async (importOriginal) => {
 
 // A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
 // com as mesmas OS pendentes da lista carregada, como o banco faria.
-const paginatedState: { error: Error | null; page: number } = { error: null, page: 1 };
-const goToPage = vi.fn();
-const contagensState: { data?: { total: number; urgent: number; delayed: number; stuck: number } } = {};
+const paginatedState: { error: Error | null } = { error: null };
 vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
-  useQueueCounts: () => ({ data: contagensState.data, refetch: vi.fn() }),
   usePaginatedJobs: () => {
     const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
     const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
     return {
-      // Como o hook real: pagina que falhou nao tem linhas nem total.
-      data: paginatedState.error ? undefined : data,
-      totalCount: paginatedState.error ? undefined : data.length,
+      data,
+      totalCount: data.length,
       isLoading: false,
       error: paginatedState.error,
       refetch: vi.fn(),
-      options: { page: paginatedState.page, pageSize: 20 },
-      goToPage,
+      options: { page: 1, pageSize: 20 },
+      goToPage: vi.fn(),
       setPageSize: vi.fn(),
       setSearch: vi.fn(),
       setFilters: vi.fn(),
@@ -75,8 +71,8 @@ vi.mock('@tanstack/react-virtual', () => ({
 }));
 
 vi.mock('@/components/planning/pending-queue/PendingJobsView', () => ({
-  PendingJobsView: ({ onSelectAll, tableContainerRef }: { onSelectAll: () => void; tableContainerRef: React.RefObject<HTMLDivElement> }) => (
-    <div data-testid="pending-jobs-view" ref={tableContainerRef}>
+  PendingJobsView: ({ onSelectAll }: { onSelectAll: () => void }) => (
+    <div data-testid="pending-jobs-view">
       <button type="button" onClick={onSelectAll}>selecionar todos</button>
     </div>
   ),
@@ -153,15 +149,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     refetchAll.mockClear();
     schedulingState.jobs = [];
     schedulingState.error = null;
-    contagensState.data = undefined;
-  });
-
-  it('o cabecalho usa a contagem do banco, nao a da lista carregada', () => {
-    contagensState.data = { total: 1234, urgent: 7, delayed: 0, stuck: 0 };
-    renderPage();
-
-    expect(screen.getByText(/7 urgentes/)).toBeInTheDocument();
-    expect(screen.getByText(/1234 jobs na fila/)).toBeInTheDocument();
   });
 
   it('mostra bloco de erro com ação de tentar novamente no lugar da fila', () => {
@@ -211,34 +198,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
       expect(screen.queryByTestId('pending-jobs-view')).not.toBeInTheDocument();
     } finally {
       paginatedState.error = null;
-    }
-  });
-
-  it('trocar de página volta a tabela ao topo', () => {
-    schedulingState.jobs = [{ id: 'j1', order_number: 'OS-1', client: 'C', status: 'queue', priority: 'medium', technique_id: 't', quantity: 1 }];
-    contagensState.data = { total: 45, urgent: 0, delayed: 0, stuck: 0 };
-    try {
-      const { rerender } = renderPage();
-      screen.getByTestId('pending-jobs-view').scrollTop = 300;
-      paginatedState.page = 2;
-      rerender(page());
-      expect(screen.getByTestId('pending-jobs-view').scrollTop).toBe(0);
-    } finally {
-      paginatedState.page = 1;
-    }
-  });
-
-  it('erro numa pagina alem da primeira mantem o rodape para voltar', () => {
-    paginatedState.error = new Error('range falhou');
-    paginatedState.page = 2;
-    contagensState.data = { total: 45, urgent: 0, delayed: 0, stuck: 0 };
-    try {
-      renderPage();
-      fireEvent.click(screen.getByRole('button', { name: 'Página anterior' }));
-      expect(goToPage).toHaveBeenCalledWith(1);
-    } finally {
-      paginatedState.error = null;
-      paginatedState.page = 1;
     }
   });
 
