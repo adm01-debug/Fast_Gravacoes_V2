@@ -644,6 +644,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate das etapas 252/253 (gatilhos de public.jobs) executado pelo job rls-regression em .github/workflows/ci.yml. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-7206065f1e26100f",
       "kind": "legacy",
       "files": [
@@ -1020,6 +1035,37 @@
       "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
+      "id": "legacy-ci-navigation",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-navigation.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299 (NAV-01/NAV-03). Referências literais: package.json:quality:navigation, .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-ci-navigation-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-navigation.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de navegação (etapa 299); referência literal: package.json:test:scripts (glob scripts/*.test.mjs). O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-ci-inject-sw-version-unit",
       "kind": "legacy",
       "files": [
@@ -1033,6 +1079,54 @@
         "manual"
       ],
       "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
+    },
+    {
+      "id": "auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a configuracao [auth] do supabase/config.toml (etapa 297). Depende do config real do projeto; roda manualmente e no job de qualidade."
+    },
+    {
+      "id": "realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a publicacao supabase_realtime contra as assinaturas do app (etapa 298). Com SUPABASE_DB_URL compara com o banco; sem ela roda em modo static."
+    },
+    {
+      "id": "npm-pins-das-edges",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava os imports npm: das Edge Functions contra o package.json e o deno.lock (etapa 299). Em 05/12 a CI morreu no deno check --frozen porque o codigo pedia supabase-js 2.119.0 e o lockfile resolve 2.120.0; o verde local so existia por causa do cache do Deno."
     }
   ],
   "ci": [
