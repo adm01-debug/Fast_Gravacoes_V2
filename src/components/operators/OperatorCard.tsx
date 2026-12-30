@@ -195,11 +195,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             variant="ghost"
                             onClick={() => onToggle()}
                             aria-label={operator.is_active ? `Desativar ${operator.full_name || 'operador'}` : `Reativar ${operator.full_name || 'operador'}`}
-                            className={`h-8 w-8 ${
-                              operator.is_active
-                                ? 'text-muted-foreground hover:text-warning hover:bg-warning/10'
-                                : 'text-success hover:text-success hover:bg-success/10'
-                            }`}
+                            className="${ operator.is_active ? 'text-muted-foreground hover:text-warning hover:bg-warning/10' : 'text-success hover:text-success hover:bg-success/10' }"
                           >
                             <Power className="h-4 w-4" />
                           </Button>
@@ -215,7 +211,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             variant="ghost"
                             onClick={() => onRemove()}
                             aria-label={`Remover ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -229,7 +225,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             variant="ghost"
                             onClick={() => onShowQR()}
                             aria-label={`Crachá digital (QR) de ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10"
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10"
                           >
                             <QrCodeIcon className="h-4 w-4" />
                           </Button>
@@ -247,7 +243,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
 
                             }}
                             aria-label={`Visualizar perfil de ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8 text-primary"
+                            className="text-primary"
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -262,7 +258,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                             variant="ghost"
                             onClick={onOpenSkills}
                             aria-label={`Competências técnicas de ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8 text-primary hover:bg-primary/10"
+                            className="text-primary hover:bg-primary/10"
                           >
                             <ShieldCheck className="h-4 w-4" />
                           </Button>
@@ -272,13 +268,7 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
 
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => onOpenEdit()}
-                            aria-label={`Editar ${operator.full_name || 'operador'}`}
-                            className="h-8 w-8"
-                          >
+                          <Button size="icon" variant="ghost" onClick={() => onOpenEdit()} aria-label={`Editar ${operator.full_name || 'operador'}`}>
                             <Pencil className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
