@@ -8,10 +8,5 @@
  * entrada do lado do ERP e o espelho de cadastros (`/cadastros/snapshot`), o
  * mesmo que o CadastrosEspelhoPanel dispara no botao de atualizar.
  */
-export const endpointDeSync = (integracao: string): string | null => {
-  // O Bitrix24 foi substituído pelo CRM nativo (`crm_negocios`): o pull
-  // legado não é mais disparado. Agendamentos antigos continuam listados
-  // para o dono remover, mas não rodam.
-  if (integracao === "bitrix24") return null;
-  return "erp-api/cadastros/snapshot";
-};
+export const endpointDeSync = (_integracao: string): string =>
+  "erp-api/cadastros/snapshot";

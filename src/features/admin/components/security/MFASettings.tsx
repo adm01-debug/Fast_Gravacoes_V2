@@ -17,23 +17,19 @@ import {
 import { Shield, ShieldCheck, ShieldOff, Loader2, Trash2, Key } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { MFAEnroll } from './MFAEnroll';
 
 export function MFASettings() {
   const { factors, isLoading, isMFAEnabled, unenroll, refreshFactors } = useMFA();
     const { requireReauth } = useReauth();
   const [factorToRemove, setFactorToRemove] = useState<string | null>(null);
-  const [codigoDesativacao, setCodigoDesativacao] = useState('');
   const [isRemoving, setIsRemoving] = useState(false);
 
-    const removeFactor = async (factorId: string, code: string) => {
+    const removeFactor = async (factorId: string) => {
     setIsRemoving(true);
-      const success = await unenroll(factorId, code);
+      const success = await unenroll(factorId);
     if (success) {
       setFactorToRemove(null);
-      setCodigoDesativacao('');
     }
     setIsRemoving(false);
   };
@@ -44,7 +40,7 @@ export function MFASettings() {
       // Remover o autenticador tira uma camada de proteção da conta: exige a senha
       // do dono, não só a sessão aberta neste computador (AUT-10).
       requireReauth('disable_mfa', () => {
-        void removeFactor(factorId, codigoDesativacao);
+        void removeFactor(factorId);
       });
     };
 
@@ -125,7 +121,7 @@ export function MFASettings() {
                     size="icon"
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     onClick={() => setFactorToRemove(factor.id)}
-                  >
+                   aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

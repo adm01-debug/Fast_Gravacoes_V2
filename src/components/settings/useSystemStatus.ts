@@ -41,6 +41,12 @@ export function useSystemHealth() {
   });
 }
 
+export interface IntegrationStatus {
+  /** `unknown` = existe configuração? não conseguimos verificar nesta sessão. */
+  state: 'connected' | 'disconnected' | 'unknown';
+  detail: string;
+}
+
 /** Último backup gravado em `backup_logs`. */
 export function useLastBackup() {
   return useQuery({
