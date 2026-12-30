@@ -8,20 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
-import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
-
-// Espelha storage.buckets.allowed_mime_types/file_size_limit do balde
-// technical-documents (migration 20261130091000, linhas 14-18).
-const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
-const DOCUMENT_EXTENSOES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic', '.heif'];
-
-function formatFileSize(bytes: number) {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
 
 interface DocumentUploadModalProps {
   open: boolean;
@@ -35,7 +21,6 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
   const [selectedSheetId, setSelectedSheetId] = useState(technicalSheetId || '');
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
-  const [erroDeArquivo, setErroDeArquivo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { uploadDocument } = useDocuments();
@@ -51,39 +36,24 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
     }
   };
 
-  // Regra unica para clique e arrasto: mesma regra do balde
-  // (technical-documents) - 20 MB, imagem + PDF.
-  const aceitarArquivo = (arquivo: File): boolean => {
-    if (arquivo.size > DOCUMENT_MAX_BYTES) {
-      setErroDeArquivo(
-        `O arquivo tem ${formatFileSize(arquivo.size)}. O limite para documento tecnico e ${formatFileSize(DOCUMENT_MAX_BYTES)}.`
-      );
-      return false;
-    }
-    if (!DOCUMENT_EXTENSOES.some(ext => arquivo.name.toLowerCase().endsWith(ext))) {
-      setErroDeArquivo('Formato nao aceito. Envie PDF ou imagem (PNG, JPG, WEBP, HEIC).');
-      return false;
-    }
-    setErroDeArquivo(null);
-    setFile(arquivo);
-    if (!title) setTitle(arquivo.name.replace(/\.[^/.]+$/, ''));
-    return true;
-  };
-
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      aceitarArquivo(e.dataTransfer.files[0]);
+      setFile(e.dataTransfer.files[0]);
+      if (!title) {
+        setTitle(e.dataTransfer.files[0].name.replace(/\.[^/.]+$/, ''));
+      }
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      // Recusar aqui evita o usuario esperar o envio para ser barrado pelo
-      // storage, que responde um erro generico de upload.
-      if (!aceitarArquivo(e.target.files[0])) e.target.value = '';
+      setFile(e.target.files[0]);
+      if (!title) {
+        setTitle(e.target.files[0].name.replace(/\.[^/.]+$/, ''));
+      }
     }
   };
 
@@ -102,6 +72,14 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
     setDescription('');
     setFile(null);
     setSelectedSheetId('');
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
   return (
@@ -130,20 +108,13 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
           >
-            {/* N1: o balde technical-documents aceita imagem + PDF
-                (20261130091000_limites_dos_baldes_de_arquivo.sql:16-18).
-                A lista antiga oferecia .doc/.docx, que o storage recusa
-                depois do upload, e escondia webp/heic/heif, que ele aceita. */}
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               onChange={handleFileChange}
               className="hidden"
             />
-            {erroDeArquivo && (
-              <p role="alert" className="mt-2 text-sm text-destructive">{erroDeArquivo}</p>
-            )}
             {file ? (
               <div className="flex items-center justify-center gap-3">
                 <File className="h-8 w-8 text-primary" />
@@ -203,15 +174,12 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
           {!technicalSheetId && (
             <div className="space-y-2">
               <Label>Vincular a Ficha Técnica</Label>
-              <Select
-                value={selectedSheetId || SELECT_SEM_OPCAO}
-                onValueChange={(v) => setSelectedSheetId(v === SELECT_SEM_OPCAO ? '' : v)}
-              >
+              <Select value={selectedSheetId} onValueChange={setSelectedSheetId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione uma ficha (opcional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
+                  <SelectItem value="">Nenhuma</SelectItem>
                   {sheets.map((sheet) => (
                     <SelectItem key={sheet.id} value={sheet.id}>
                       {sheet.title}
