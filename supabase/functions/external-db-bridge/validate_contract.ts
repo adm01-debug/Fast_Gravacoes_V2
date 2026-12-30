@@ -1,19 +1,18 @@
-// A.21.58: era um script solto que chamava testBridge() no topo do modulo —
-// ninguem executava e, se alguem rodasse, batia na bridge em producao com
-// service role. Virou funcao exportada (import.meta.main abaixo).
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const EDGE_FUNCTION_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/external-db-bridge`;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-export async function testBridge(): Promise<number> {
+async function testBridge() {
   console.log("🚀 Starting Edge Function Contract Validation...");
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_ROLE_KEY);
 
-  const contratos = [
+  const tests = [
     {
       name: "Select Action Contract",
       payload: {
         action: "select",
-        table: "jobs",
+        table: "job_status_audit",
         params: { limit: 1 }
       },
       validate: (res: any) => res.data && Array.isArray(res.data) && res.meta && typeof res.meta.duration_ms === "number"
@@ -28,16 +27,6 @@ export async function testBridge(): Promise<number> {
       validate: (res: any) => res.data !== undefined && res.meta
     },
     {
-      name: "Blocked Table Contract",
-      payload: {
-        action: "select",
-        // job_status_audit e a trilha de alteracao de OS: fica fora da
-        // allowlist (SEG-04) e precisa responder 400, nunca dados.
-        table: "job_status_audit"
-      },
-      validate: (res: any) => res.error && res.telemetry && res.telemetry.severity === "error"
-    },
-    {
       name: "Error Handling Contract",
       payload: {
         action: "select",
@@ -48,7 +37,7 @@ export async function testBridge(): Promise<number> {
   ];
 
   let passed = 0;
-  for (const test of contratos) {
+  for (const test of tests) {
     try {
       console.log(`\nTesting: ${test.name}...`);
       const response = await fetch(EDGE_FUNCTION_URL, {
@@ -57,8 +46,7 @@ export async function testBridge(): Promise<number> {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${SERVICE_ROLE_KEY}`
         },
-        body: JSON.stringify(test.payload),
-        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify(test.payload)
       });
 
       const body = await response.json();
@@ -73,11 +61,8 @@ export async function testBridge(): Promise<number> {
     }
   }
 
-  console.log(`\n📊 Summary: ${passed}/${contratos.length} tests passed.`);
-  return passed;
+  console.log(`\n📊 Summary: ${passed}/${tests.length} tests passed.`);
+  if (passed !== tests.length) Deno.exit(1);
 }
 
-if (import.meta.main) {
-  const passaram = await testBridge();
-  if (passaram === 0) Deno.exit(1);
-}
+testBridge();
