@@ -13,8 +13,6 @@ interface UserPreferences {
   shortcutsEnabled: boolean;
   highContrastEnabled: boolean;
   compactMode: boolean;
-  /** A.18.95: escala do texto base do sistema inteiro. */
-  fontScale: 'padrao' | 'grande' | 'maior';
   /** A.18.108: minutos de inatividade antes de avisar/encerrar a sessão. */
   sessionTimeout: number;
 }
@@ -30,7 +28,6 @@ const defaultPreferences: UserPreferences = {
   shortcutsEnabled: true,
   highContrastEnabled: false,
   compactMode: false,
-  fontScale: 'padrao',
   sessionTimeout: 30,
 };
 
@@ -42,32 +39,27 @@ interface UserPreferencesContextType {
 
 const UserPreferencesContext = createContext<UserPreferencesContextType | undefined>(undefined);
 
-/** Le o que esta gravado no storage e devolve o conjunto completo de preferencias. */
-function readStoredPreferences(): UserPreferences | null {
-  try {
-    const stored = localStorage.getItem('user-preferences');
-    if (!stored) return null;
-    const raw = JSON.parse(stored) as Record<string, unknown>;
-    // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
-    // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
-    const parsed = settingsSchema.partial().safeParse(raw);
-    const layout = Array.isArray(raw.dashboardLayout)
-      ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
-      : defaultPreferences.dashboardLayout;
-    return {
-      ...defaultPreferences,
-      ...(parsed.success ? parsed.data : {}),
-      dashboardLayout: layout,
-    };
-  } catch {
-    return null;
-  }
-}
-
 export function UserPreferencesProvider({ children }: { children: ReactNode }) {
-  const [preferences, setPreferences] = useState<UserPreferences>(
-    () => readStoredPreferences() ?? defaultPreferences,
-  );
+  const [preferences, setPreferences] = useState<UserPreferences>(() => {
+    try {
+      const stored = localStorage.getItem('user-preferences');
+      if (!stored) return defaultPreferences;
+      const raw = JSON.parse(stored) as Record<string, unknown>;
+      // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
+      // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
+      const parsed = settingsSchema.partial().safeParse(raw);
+      const layout = Array.isArray(raw.dashboardLayout)
+        ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
+        : defaultPreferences.dashboardLayout;
+      return {
+        ...defaultPreferences,
+        ...(parsed.success ? parsed.data : {}),
+        dashboardLayout: layout,
+      };
+    } catch {
+      return defaultPreferences;
+    }
+  });
 
   const updatePreference = useCallback(<K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {
     setPreferences((prev) => {
@@ -81,14 +73,18 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // A.18.111 / A.18.150: outra origem (hook de vibração, outra aba) pode gravar
-  // a preferência. Antes só a vibração era propagada; agora vale para tema,
-  // som, densidade, escala de fonte e o resto do conjunto.
+  // A.18.111: outra origem (hook de vibração, outra aba) pode gravar a preferência.
   useEffect(() => {
     const recarregar = () => {
-      const stored = readStoredPreferences();
-      if (!stored) return;
-      setPreferences((prev) => (JSON.stringify(prev) === JSON.stringify(stored) ? prev : stored));
+      try {
+        const stored = localStorage.getItem('user-preferences');
+        if (!stored) return;
+        const raw = JSON.parse(stored) as Record<string, unknown>;
+        if (typeof raw.hapticEnabled !== 'boolean') return;
+        setPreferences((prev) =>
+          prev.hapticEnabled === raw.hapticEnabled ? prev : { ...prev, hapticEnabled: raw.hapticEnabled as boolean },
+        );
+      } catch { /* noop */ }
     };
     window.addEventListener('storage', recarregar);
     window.addEventListener('user-preferences-changed', recarregar);
@@ -103,12 +99,6 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     if (typeof document === 'undefined') return;
     document.documentElement.dataset.density = preferences.compactMode ? 'compact' : 'comfortable';
   }, [preferences.compactMode]);
-
-  // A.18.95: escala do texto base — index.css reage a html[data-font-scale].
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.dataset.fontScale = preferences.fontScale;
-  }, [preferences.fontScale]);
 
   const resetPreferences = useCallback(() => {
     setPreferences(defaultPreferences);

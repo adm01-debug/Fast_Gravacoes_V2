@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { IconButton } from '@/components/ui/button';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface QuickAction {
   id: string;
@@ -19,7 +17,7 @@ interface QuickAction {
 }
 
 const coordinatorActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
   { id: 'scanner', icon: QrCode, label: 'Scanner', href: '/scanner', color: 'bg-chart-2' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-3' },
 ];
@@ -31,7 +29,7 @@ const operatorActions: QuickAction[] = [
 ];
 
 const managerActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-2' },
 ];
 
@@ -126,32 +124,44 @@ export function MobileQuickActions() {
       </AnimatePresence>
 
       {/* FAB Container - positioned above bottom nav */}
-      {/* A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}
-      <div className="print-hidden fixed bottom-20 right-4 z-50 pb-safe">
+      <div className="fixed bottom-20 right-4 z-50 pb-safe">
         {/* Action buttons */}
         <AnimatePresence>
           {isOpen && (
             <div ref={menuRef} id="mobile-quick-actions-menu" className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
-              {actions.map((action, _index) => {
+              {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <div key={action.id} className="flex items-center gap-3">
-                    <span className="px-3 py-1.5 bg-card rounded-lg shadow-lg text-sm font-medium text-foreground" aria-hidden="true">
+                  <motion.button
+                    key={action.id}
+                    initial={{ opacity: 0, scale: 0.5, y: 20 }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      transition: { delay: index * 0.05 }
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.5,
+                      y: 20,
+                      transition: { delay: (actions.length - index - 1) * 0.03 }
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => handleAction(action)}
+                    className="flex items-center gap-3"
+                  >
+                    <span className="px-3 py-1.5 bg-card rounded-lg shadow-lg text-sm font-medium text-foreground">
                       {action.label}
                     </span>
-                    {/* A.18b.52: o botão leva o nome no aria-label (IconButton);
-                        o texto visível fica aria-hidden para o leitor não ler duas vezes. */}
-                    <IconButton
-                      icon={<Icon className="h-5 w-5" aria-hidden="true" />}
-                      label={action.label}
-                      onClick={() => handleAction(action)}
-                      className={cn(
-                        'w-12 h-12 rounded-full flex items-center justify-center shadow-lg',
-                        action.color,
-                        'text-primary-foreground'
-                      )}
-                    />
-                  </div>
+                    <div className={cn(
+                      'w-12 h-12 rounded-full flex items-center justify-center shadow-lg',
+                      action.color,
+                      'text-primary-foreground'
+                    )}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                  </motion.button>
                 );
               })}
             </div>
