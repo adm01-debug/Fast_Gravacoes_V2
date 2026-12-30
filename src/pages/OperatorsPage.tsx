@@ -3,6 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -47,9 +48,10 @@ export default function OperatorsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // A.18.49: filtros na URL — recarregar/Voltar/colar link preserva a lista filtrada.
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [machineFilter, setMachineFilter] = useUrlState('maquina', 'all');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);

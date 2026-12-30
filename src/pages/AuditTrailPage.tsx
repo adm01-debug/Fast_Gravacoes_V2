@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, Upload } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +13,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
 import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
 import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
+import { TechnicalSheetAuditSection } from '@/features/admin/components/audit/TechnicalSheetAuditSection';
 import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -24,7 +26,27 @@ interface EntidadeSelecionada {
 }
 
 export default function AuditTrailPage() {
-  const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
+  // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
+  const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
+  const [actionUrl, setActionUrl] = useUrlState('acao');
+  const [fromUrl, setFromUrl] = useUrlState('de');
+  const [toUrl, setToUrl] = useUrlState('ate');
+  const filters = useMemo<AuditFiltersType>(
+    () => ({
+      limit: 100,
+      entityType: entityTypeUrl || undefined,
+      action: (actionUrl || undefined) as AuditFiltersType['action'],
+      fromDate: fromUrl || undefined,
+      toDate: toUrl || undefined,
+    }),
+    [entityTypeUrl, actionUrl, fromUrl, toUrl],
+  );
+  const setFilters = useCallback((next: AuditFiltersType) => {
+    setEntityTypeUrl(next.entityType ?? '');
+    setActionUrl(next.action ?? '');
+    setFromUrl(next.fromDate ?? '');
+    setToUrl(next.toDate ?? '');
+  }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
   const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
   const { data, isLoading, error } = useAuditTrail(filters);
 
@@ -193,6 +215,8 @@ export default function AuditTrailPage() {
                 <AuditAIAdvisor />
               </div>
             </div>
+
+            <TechnicalSheetAuditSection />
           </TabsContent>
 
           <TabsContent value="import" className="space-y-6">

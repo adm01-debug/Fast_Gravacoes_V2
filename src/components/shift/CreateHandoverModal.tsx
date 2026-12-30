@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, X, GripVertical } from 'lucide-react';
+import { Plus, X, GripVertical, Link2, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -34,6 +34,9 @@ const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
   machine_id: z.string().optional(),
   general_notes: z.string().optional(),
+  // A.8.4: aceita so' caminho interno do app -- o mesmo prefixo validado pelo
+  // gatilho shift_handovers_valida_links, para o erro aparecer no campo.
+  link_para_adicionar: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -65,9 +68,27 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
     defaultValues: {
       shift_type: getCurrentShiftType(),
       machine_id: '',
-      general_notes: ''
+      general_notes: '',
+      link_para_adicionar: ''
     }
   });
+
+  const [contextLinks, setContextLinks] = useState<string[]>([]);
+  const PREFIXOS_LINK = ['/jobs', '/cadastro/jobs', '/packaging', '/machines', '/kanban', '/shift-handover', '/operators'];
+
+  const adicionarLink = (bruto: string): boolean => {
+    const caminho = bruto.trim();
+    if (!caminho) return false;
+    const interno = caminho.startsWith('/') && PREFIXOS_LINK.some(p => caminho === p || caminho.startsWith(p + '/'));
+    if (!interno) {
+      form.setError('link_para_adicionar', { message: 'Cole o endereço interno da tela (começa com /jobs, /packaging, /machines...)' });
+      return false;
+    }
+    if (!contextLinks.includes(caminho)) setContextLinks(prev => [...prev, caminho]);
+    form.setValue('link_para_adicionar', '');
+    form.clearErrors('link_para_adicionar');
+    return true;
+  };
 
   const handleAddItem = () => {
     if (newItem.trim()) {
@@ -93,12 +114,14 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
       shift_type: data.shift_type,
       machine_id: data.machine_id || null,
       general_notes: data.general_notes,
-      checklist_items: checklistItems
+      checklist_items: checklistItems,
+      context_links: contextLinks
     });
 
     onOpenChange(false);
     form.reset();
     setChecklistItems(DEFAULT_CHECKLIST);
+    setContextLinks([]);
   };
 
   return (
@@ -181,6 +204,59 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 </FormItem>
               )}
             />
+
+            {/* A.8.4 — links de contexto da passagem */}
+            <div className="space-y-3">
+              <FormField
+                control={form.control}
+                name="link_para_adicionar"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Links de contexto (opcional)</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input
+                          placeholder="Cole o endereço da OS, da embalagem ou da máquina"
+                          {...field}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              adicionarLink(field.value ?? '');
+                            }
+                          }}
+                        />
+                      </FormControl>
+                      <Button type="button" variant="outline" onClick={() => adicionarLink(field.value ?? '')}>
+                        <Link2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      O operador que entrar no turno abre o link com um clique, sem procurar o número da OS.
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {contextLinks.length > 0 && (
+                <ul className="space-y-1">
+                  {contextLinks.map(link => (
+                    <li key={link} className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm">
+                      <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="truncate flex-1">{link}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        title="Remover link"
+                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
             {/* Checklist Section */}
             <div className="space-y-4">

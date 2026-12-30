@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,6 +46,7 @@ import {
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
 import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { BackupFreshnessCard } from "@/features/admin/components/monitoring/BackupFreshnessCard";
 import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
 import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
 import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
@@ -248,6 +250,7 @@ export default function SystemMonitoringPage() {
         <SystemMetricsCard refreshKey={refreshKey} />
 
         <CronHealthCard />
+        <BackupFreshnessCard />
 
         <EdgeHealthCard />
 
@@ -286,8 +289,39 @@ export default function SystemMonitoringPage() {
                 </LineChart>
               </ResponsiveContainer>
             )}
+            {data && data.timeline.length > 0 && (
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="max-h-56 overflow-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Hora</th>
+                        <th scope="col" className="py-1 text-right">Erros API</th>
+                        <th scope="col" className="py-1 text-right">Queries lentas</th>
+                        <th scope="col" className="py-1 text-right">Falhas RLS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.timeline.map((d, i) => (
+                        <tr key={`tab-${d.hour}-${i}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{d.hour}</th>
+                          <td className="py-1 text-right">{d.errors}</td>
+                          <td className="py-1 text-right">{d.slow}</td>
+                          <td className="py-1 text-right">{d.rls}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
           </CardContent>
         </Card>
+
+        <FeatureFlagsPanel />
 
         <Tabs defaultValue="rls">
           <TabsList>
