@@ -91,7 +91,7 @@ export function useDashboardLayout() {
             });
             setWidgets(merged);
           } catch (e) {
-            // Invalid JSON in localStorage
+            logger.warn('Layout local do dashboard ilegivel', e, 'useDashboardLayout');
           }
         }
       } catch (err) {
@@ -123,8 +123,9 @@ export function useDashboardLayout() {
 
       if (error) throw error;
     } catch (error) {
-
-      toast.error("Erro ao salvar layout na nuvem. Mantido localmente.");
+      toast.error("Erro ao salvar layout na nuvem. Mantido localmente.", {
+        description: error instanceof Error ? error.message : undefined
+      });
     } finally {
       setTimeout(() => setIsSaving(false), 500);
     }
