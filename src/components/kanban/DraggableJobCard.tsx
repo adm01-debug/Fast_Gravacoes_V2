@@ -86,9 +86,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         ref={setNodeRef}
         role="button"
         tabIndex={0}
-        // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
-        data-focus-id={job.id}
         aria-label={`Abrir job ${job.order_number} - ${job.client}`}
+        data-focus-id={job.id}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
@@ -154,7 +153,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       ref={setNodeRef}
       role="button"
       tabIndex={0}
-      data-focus-id={job.id}
       aria-label={`Abrir job ${job.order_number} - ${job.client}`}
       style={{
         ...style,

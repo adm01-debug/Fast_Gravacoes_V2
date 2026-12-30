@@ -85,7 +85,11 @@ export function HyperInsights() {
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
-                <span className="text-[10px] font-black uppercase text-primary">{insight.action}</span>
+                {/* Etapa 301: era um <button> sem onClick prometendo uma ação que
+                    nada executa. A recomendação é texto, não botão. */}
+                <span className="flex items-center gap-1 text-[10px] font-black uppercase text-primary">
+                  {insight.action}
+                </span>
               </div>
             </CardContent>
           </Card>
