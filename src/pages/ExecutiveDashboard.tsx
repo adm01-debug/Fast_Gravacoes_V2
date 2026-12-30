@@ -60,7 +60,7 @@ export default function ExecutiveDashboard() {
       });
       toast.success('Relatório PDF exportado com sucesso!');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error exporting PDF:', error);
+      console.error('Error exporting PDF:', error);
       toast.error('Erro ao exportar relatório');
     }
   };
