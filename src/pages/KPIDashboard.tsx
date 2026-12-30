@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { BIJob as BIJobLegacy } from '@/features/analytics/types';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analytics/hooks/useKPIs';
@@ -7,16 +11,35 @@ import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
 import { useBIExport } from '@/features/admin';
 import {
+  TrendingUp,
+  TrendingDown,
+  Package,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
   History as HistoryIcon,
+  Percent,
+  Factory,
+  Target,
+  Users,
   Cpu,
   Settings2,
   Calendar,
-  Download} from 'lucide-react';
+  Search,
+  ArrowUpRight,
+  Download,
+  Filter,
+  BrainCircuit,
+  Sparkles,
+  Zap
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,12 +63,13 @@ import { KPIMachinesTab } from '@/features/analytics/components/bi/executive/KPI
 import { KPIOperatorsTab } from '@/features/analytics/components/bi/executive/KPIOperatorsTab';
 import { KPIAlertsTab } from '@/features/analytics/components/bi/executive/KPIAlertsTab';
 import {
-  AreaChart, Area, 
+  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
-  ResponsiveContainer} from '@/lib/recharts';
+  ResponsiveContainer, Legend
+} from 'recharts';
 
 export default function KPIDashboard() {
-  const [, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
   const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
@@ -146,7 +170,7 @@ export default function KPIDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-display">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
               <span className="gradient-text">Dashboard de KPIs</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -194,7 +218,7 @@ export default function KPIDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="glass-button h-9 w-9" aria-label="Personalizar dashboard">
+                <Button variant="outline" size="icon" className="glass-button h-9 w-9">
                   <Settings2 className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -245,9 +269,8 @@ export default function KPIDashboard() {
                     {isEditingTargets ? (
                       <div className="space-y-3 pt-2">
                         <div className="space-y-1">
-                          <label htmlFor="kpi-target-completion" className="text-[10px]">Meta de Conclusão (%)</label>
+                          <label className="text-[10px]">Meta de Conclusão (%)</label>
                           <Input
-                            id="kpi-target-completion"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
@@ -255,9 +278,8 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label htmlFor="kpi-target-occupancy" className="text-[10px]">Meta de Ocupação (%)</label>
+                          <label className="text-[10px]">Meta de Ocupação (%)</label>
                           <Input
-                            id="kpi-target-occupancy"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
@@ -265,9 +287,8 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label htmlFor="kpi-target-loss" className="text-[10px]">Meta de Perda Máx (%)</label>
+                          <label className="text-[10px]">Meta de Perda Máx (%)</label>
                           <Input
-                            id="kpi-target-loss"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
@@ -401,7 +422,7 @@ export default function KPIDashboard() {
       open={drillDownOpen}
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
-      jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
+      jobs={drillDownJobs as any}
       onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
     />
     </MainLayout>
