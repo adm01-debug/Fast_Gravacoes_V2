@@ -20,6 +20,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { SlidersHorizontal } from 'lucide-react';
+import { formatarNumero } from '@/lib/format';
 
 interface KPIOverviewTabProps {
   kpis: KPIData;
@@ -106,7 +107,20 @@ const KPIOverviewTabComponent = ({
             formula="Jobs Concluídos / Total de Jobs"
             target={`≥ ${kpis.targets.completionRate}%`}
           >
-            <Card className="glass-card hover-scale relative overflow-hidden group">
+            <Card
+              className="glass-card hover-scale relative overflow-hidden group cursor-pointer"
+              onClick={() => handleDrillDown('TAXA DE CONCLUSÃO', 'finished')}
+            >
+              {/* nested-interactive: os cards contem o botao "Configurar
+                  indicador", entao o card nao pode ser role="button". */}
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE CONCLUSÃO', 'finished'); }}
+                aria-label="Abrir detalhamento da Taxa de Conclusão"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
+              >
+                Abrir detalhamento
+              </button>
 
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -145,7 +159,20 @@ const KPIOverviewTabComponent = ({
             formula="Tempo em Uso / Tempo Disponível"
             target={`≥ ${kpis.targets.occupancyRate}%`}
           >
-            <Card className="glass-card hover-scale group">
+            <Card
+              className="glass-card hover-scale group cursor-pointer"
+              onClick={() => handleDrillDown('OCUPAÇÃO MÉDIA', 'production')}
+            >
+              {/* nested-interactive: os cards contem o botao "Configurar
+                  indicador", entao o card nao pode ser role="button". */}
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); handleDrillDown('OCUPAÇÃO MÉDIA', 'production'); }}
+                aria-label="Abrir detalhamento da Ocupação Média"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
+              >
+                Abrir detalhamento
+              </button>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -182,6 +209,16 @@ const KPIOverviewTabComponent = ({
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
             >
+              {/* nested-interactive: os cards contem o botao "Configurar
+                  indicador", entao o card nao pode ser role="button". */}
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE PERDA', 'lost'); }}
+                aria-label="Abrir detalhamento do Índice de Perdas"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
+              >
+                Abrir detalhamento
+              </button>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -190,7 +227,7 @@ const KPIOverviewTabComponent = ({
                       "text-2xl sm:text-3xl font-bold",
                       kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-warning" : "text-green-400"
                     )}>
-                      {kpis.lossRate.toFixed(2)}%
+                      {formatarNumero(kpis.lossRate, 2)}%
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <Badge variant="outline" className={cn(
@@ -198,7 +235,7 @@ const KPIOverviewTabComponent = ({
                         kpis.comparison.lossRateDiff <= 0 ? "text-green-400" : "text-primary"
                       )}>
                         {kpis.comparison.lossRateDiff <= 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                        {Math.abs(kpis.comparison.lossRateDiff).toFixed(2)}%
+                        {formatarNumero(Math.abs(kpis.comparison.lossRateDiff), 2)}%
                       </Badge>
                       <span className="text-[10px] text-muted-foreground truncate">vs anterior</span>
                     </div>
@@ -296,6 +333,33 @@ const KPIOverviewTabComponent = ({
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <caption className="sr-only">Eficiencia e produtividade por dia</caption>
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+                    <th scope="col" className="py-1">Data</th>
+                    <th scope="col" className="py-1 text-right">Eficiência (%)</th>
+                    <th scope="col" className="py-1 text-right">Produtividade (peças)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(kpis.performanceHistory ?? []).map((h) => (
+                    <tr key={`tab-${h.date}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{h.date}</th>
+                      <td className="py-1 text-right">{h.efficiency.toFixed(1)}</td>
+                      <td className="py-1 text-right">{h.productivity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </CardContent>
       </Card>
 
@@ -340,6 +404,30 @@ const KPIOverviewTabComponent = ({
                 <Legend verticalAlign="bottom" height={36}/>
               </PieChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <caption className="sr-only">OS por status</caption>
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Status</th>
+                      <th scope="col" className="py-1 text-right">OS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(statusData ?? []).map((d) => (
+                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                        <td className="py-1 text-right">{d.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
 
@@ -404,6 +492,30 @@ const KPIOverviewTabComponent = ({
                   <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Volume Estimado" />
                 </BarChart>
               </ResponsiveContainer>
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <caption className="sr-only">Volume estimado por data</caption>
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Data</th>
+                        <th scope="col" className="py-1 text-right">Volume estimado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(kpis.predictions ?? []).map((pr) => (
+                        <tr key={`tab-${pr.date}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{pr.date}</th>
+                          <td className="py-1 text-right">{pr.estimatedVolume}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
@@ -418,9 +530,16 @@ const KPIOverviewTabComponent = ({
               </div>
               <div className="flex items-center justify-between p-2">
                 <span className="text-xs text-muted-foreground">Confiança do Modelo</span>
-                <span className="text-xs font-bold">{(kpis.predictions[0]?.confidence * 100 || 90).toFixed(0)}%</span>
+                {/* A.9.79: sem histórico de produção a confiança é 0 e a tela diz
+                    isso, em vez de reservar 90% de confiança fictícia. */}
+                <span className="text-xs font-bold">{((kpis.predictions[0]?.confidence ?? 0) * 100).toFixed(0)}%</span>
               </div>
-              <Progress value={kpis.predictions[0]?.confidence * 100 || 90} className="h-1" />
+              <Progress value={(kpis.predictions[0]?.confidence ?? 0) * 100} className="h-1" />
+              {(!kpis.predictions[0]?.confidence) && (
+                <p className="text-[10px] text-muted-foreground">
+                  Sem histórico concluído suficiente no período — a projeção repete a média e não tem confiança estatística.
+                </p>
+              )}
             </div>
           </div>
         </CardContent>
