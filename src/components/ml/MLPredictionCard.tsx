@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { MachinePrediction, PredictionFactor } from '@/features/analytics/hooks/useMLPredictions';
+import { MachinePrediction, PredictionFactor } from '@/hooks/useMLPredictions';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -34,7 +34,7 @@ export function MLPredictionCard({
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="text-lg text-title flex items-center gap-2">
+            <CardTitle className="text-lg font-display flex items-center gap-2">
               {prediction.machine?.name || 'Máquina'}
               <Badge variant="outline" className="text-xs font-normal">
                 {prediction.machine?.code}
