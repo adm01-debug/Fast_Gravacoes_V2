@@ -440,9 +440,9 @@ const Index = () => {
                 {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
                 {!isOperator && (
                   <div className="space-y-4">
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
+                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
                       {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h2>
+                    </h3>
                     <SortableWidgetSection
                       section="efficiency"
                       widgets={efficiencyWidgets}
@@ -487,7 +487,7 @@ const Index = () => {
                    <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
                       <div className="max-w-md space-y-4">
                         <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h2 className="text-lg font-bold">Módulo de Eficiência Avançada</h2>
+                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
                         <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
                       </div>
                    </div>
