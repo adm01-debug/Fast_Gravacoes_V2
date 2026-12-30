@@ -11,7 +11,7 @@ import {
   calculateGoalProgress,
   GOAL_TYPE_LABELS,
   GoalType
-} from '@/hooks/useOperatorGoals';
+} from '@/features/production';
 import { OperatorProductivityMetrics } from '@/features/production';
 import {
   History,
@@ -38,7 +38,7 @@ import {
   ResponsiveContainer,
   Cell,
   Legend,
-} from 'recharts';
+} from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
   goals: OperatorGoal[];
