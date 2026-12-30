@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
@@ -75,7 +76,10 @@ export default function MachinesPage() {
     deselectAll,
     bulkUpdate,
   } = useBulkActions<DbMachine>('machines');
-  const [searchTerm, setSearchTerm] = useState("");
+  // A.11.5: /machines?maquina=<nome> chega do chat do assistente tecnico e abre
+  // a lista ja filtrada pela maquina citada.
+  const [searchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {

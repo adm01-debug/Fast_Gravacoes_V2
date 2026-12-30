@@ -668,7 +668,7 @@ export function MaintenanceExecutionModal({
               Próxima etapa
             </Button>
           ) : (
-            <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+            <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
             </Button>
