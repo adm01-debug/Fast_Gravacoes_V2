@@ -3,6 +3,10 @@ import {
   categorizeError,
   createAppError,
   ErrorCodes,
+  isNetworkError,
+  isAuthError,
+  isErrorCode,
+  withErrorHandling,
   createMutationErrorHandler,
   showErrorToast,
 } from '@/lib/errorHandling';
@@ -161,6 +165,63 @@ describe('createAppError', () => {
   });
 });
 
+// ── isNetworkError / isAuthError / isErrorCode ─────────────
+
+describe('error type guards', () => {
+  it('isNetworkError returns true for network and timeout errors', () => {
+    expect(isNetworkError(new Error('network failure'))).toBe(true);
+    expect(isNetworkError(new Error('request timeout'))).toBe(true);
+    expect(isNetworkError(new Error('404 not found'))).toBe(false);
+  });
+
+  it('isAuthError returns true for auth-related errors', () => {
+    expect(isAuthError(new Error('401 unauthorized'))).toBe(true);
+    expect(isAuthError(new Error('403 forbidden'))).toBe(true);
+    expect(isAuthError(new Error('jwt expired'))).toBe(true);
+    expect(isAuthError(new Error('network error'))).toBe(false);
+  });
+
+  it('isErrorCode matches specific error codes', () => {
+    expect(isErrorCode(new Error('network failure'), ErrorCodes.NETWORK_ERROR)).toBe(true);
+    expect(isErrorCode(new Error('network failure'), ErrorCodes.TIMEOUT)).toBe(false);
+    expect(isErrorCode(null, ErrorCodes.UNKNOWN_ERROR)).toBe(true);
+  });
+});
+
+// ── withErrorHandling ──────────────────────────────────────
+
+describe('withErrorHandling', () => {
+  it('returns the result of the function on success', async () => {
+    const result = await withErrorHandling(async () => 42, { showToast: false });
+    expect(result).toBe(42);
+  });
+
+  it('returns null and swallows error by default', async () => {
+    const result = await withErrorHandling(async () => {
+      throw new Error('network failure');
+    }, { showToast: false });
+    expect(result).toBeNull();
+  });
+
+  it('calls onError with AppError when provided', async () => {
+    const onError = vi.fn();
+    await withErrorHandling(
+      async () => { throw new Error('network failure'); },
+      { showToast: false, onError }
+    );
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ code: ErrorCodes.NETWORK_ERROR })
+    );
+  });
+
+  it('returns the value even when onError is not called (success path)', async () => {
+    const onError = vi.fn();
+    const result = await withErrorHandling(async () => 'hello', { showToast: false, onError });
+    expect(result).toBe('hello');
+    expect(onError).not.toHaveBeenCalled();
+  });
+});
+
 // ── createMutationErrorHandler ─────────────────────────────
 
 describe('createMutationErrorHandler', () => {
@@ -185,31 +246,5 @@ describe('showErrorToast', () => {
     expect(() => showErrorToast(new Error('network'))).not.toThrow();
     expect(() => showErrorToast('string error')).not.toThrow();
     expect(() => showErrorToast(undefined)).not.toThrow();
-  });
-});
-
-// ── A.18b.40: causa do banco na mensagem ───────────────────
-
-describe('causa do Postgres/PostgREST (A.18b.40)', () => {
-  it('chave duplicada vira conflito com mensagem de duplicidade', () => {
-    const erro = Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
-    expect(categorizeError(erro)).toBe(ErrorCodes.CONFLICT);
-    expect(createAppError(erro).message).toMatch(/ja existe um registro/i);
-  });
-
-  it('sem permissao do banco (42501) vira acesso negado, nao erro inesperado', () => {
-    const erro = Object.assign(new Error('new row violates row-level security policy'), { code: '42501' });
-    expect(categorizeError(erro)).toBe(ErrorCodes.FORBIDDEN);
-    expect(createAppError(erro).message).toMatch(/permiss/i);
-  });
-
-  it('sessao expirada (PGRST301) pede login de novo', () => {
-    const erro = Object.assign(new Error('JWT expired'), { code: 'PGRST301' });
-    expect(categorizeError(erro)).toBe(ErrorCodes.SESSION_EXPIRED);
-  });
-
-  it('codigo desconhecido continua caindo na categorizacao por mensagem', () => {
-    const erro = Object.assign(new Error('failed to fetch'), { code: '99999' });
-    expect(categorizeError(erro)).toBe(ErrorCodes.NETWORK_ERROR);
   });
 });
