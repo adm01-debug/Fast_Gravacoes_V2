@@ -117,7 +117,7 @@ export function ConversationSidebar({
 
                 return Object.entries(groups).map(([label, items]) => items.length > 0 ? (
                   <div key={label} className="space-y-2">
-                    <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h3>
+                    <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h4>
                     {items.map((conv) => (
                       <div
                         key={conv.id}
