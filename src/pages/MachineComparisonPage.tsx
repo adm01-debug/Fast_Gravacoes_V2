@@ -65,7 +65,7 @@ export default function MachineComparisonPage() {
       const technique = techniques.find(t => t.id === machine.technique_id);
       const machineJobs = jobs.filter(j => j.machine_id === id);
       const finished = machineJobs.filter(j => j.status === 'finished');
-      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity || j.quantity), 0);
+      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity ?? 0), 0);
       const totalLost = finished.reduce((s, j) => s + (j.lost_pieces || 0), 0);
       const avgDuration = finished.length > 0
         ? finished.reduce((s, j) => s + j.estimated_duration, 0) / finished.length
