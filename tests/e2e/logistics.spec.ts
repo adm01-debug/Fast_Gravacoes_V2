@@ -1,41 +1,28 @@
 import { test, expect } from '@playwright/test';
-import { expectContentOrDenied, login } from './helpers/e2e-setup';
 
 test.describe('Logistics Flow', () => {
   test.beforeEach(async ({ page }) => {
-    // Login — /logistics é rota protegida
-    await login(page);
+    await page.goto('/logistics');
   });
 
   test('should verify Logistics page structure', async ({ page }) => {
-    await page.goto('/logistics');
-    await expectContentOrDenied(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
+    await expect(page.locator('text=Logística e Expedição')).toBeVisible();
+    
+    // Check for tabs
+    await expect(page.locator('text=Pronto para Expedição')).toBeVisible();
+    await expect(page.locator('text=Em Trânsito')).toBeVisible();
+    await expect(page.locator('text=Entregue')).toBeVisible();
   });
 
-  test('should verify Fleet Management tab', async ({ page }) => {
-    await page.goto('/logistics');
-    const fleetTab = page.getByText(/Frotas?/i).first();
-    if (await fleetTab.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await fleetTab.click();
-      await expect(
-        page.getByText(/Frota|Ve[íi]culos?/i).first()
-      ).toBeVisible({ timeout: 10_000 });
-    }
+  test('should verify Fleet Management', async ({ page }) => {
+    await page.click('text=Frotas');
+    await expect(page.locator('text=Gestão de Frotas')).toBeVisible();
+    await expect(page.locator('text=Veículos Ativos')).toBeVisible();
   });
 
-  test('should verify public tracking page', async ({ page }) => {
-    // /public-tracking é público — não precisa de login
+  test('should verify Tracking', async ({ page }) => {
     await page.goto('/public-tracking');
-    // .or() une os dois conjuntos de elementos — como a página normalmente
-    // tem heading E input ao mesmo tempo, isso violava o strict mode.
-    // Checagem OU real, cada lado avaliado isoladamente — mas isVisible()
-    // não espera de verdade (o parâmetro timeout não faz polling), então a
-    // rota lazy (PublicPage/Suspense) podia não ter montado ainda no
-    // instante da checagem. expect.poll refaz a checagem até o timeout.
-    await expect.poll(async () => {
-      const hasHeading = await page.getByText(/Rastreamento|Tracking/i).first().isVisible();
-      const hasInput = await page.locator('input').first().isVisible();
-      return hasHeading || hasInput;
-    }, { timeout: 10_000 }).toBe(true);
+    await expect(page.locator('text=Rastreamento de Pedido')).toBeVisible();
+    await expect(page.locator('input[placeholder="Digite o número do pedido..."]')).toBeVisible();
   });
 });
