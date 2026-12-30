@@ -1,12 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
 import { logger } from '@/lib/logger';
 
@@ -54,10 +45,7 @@ export function usePushSubscription() {
   }, [user]);
 
   const checkSubscription = useCallback(async () => {
-    // Recompute support locally instead of reading the `isSupported` state,
-    // which is still false during the first render where this is called.
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    if (!supported) return false;
+    if (!isSupported) return false;
 
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -68,7 +56,7 @@ export function usePushSubscription() {
     } catch (error) {
       return false;
     }
-  }, []);
+  }, [isSupported]);
 
   const subscribe = useCallback(async () => {
     if (!user) {
