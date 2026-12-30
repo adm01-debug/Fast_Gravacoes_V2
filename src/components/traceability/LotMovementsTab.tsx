@@ -6,8 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ProductionLot, useTraceabilityMutations, type LotMovement } from '@/features/inventory';
-import { useAuth } from '@/features/auth';
+import { ProductionLot, useTraceabilityMutations } from '@/features/inventory';
 import { LotMovementTimeline } from './LotMovementTimeline';
 
 const MOVEMENT_TYPES: Record<string, string> = {
@@ -16,20 +15,18 @@ const MOVEMENT_TYPES: Record<string, string> = {
 
 interface LotMovementsTabProps {
   lot: ProductionLot;
-  movements: LotMovement[] | undefined;
+  movements: any[] | undefined;
 }
 
 export function LotMovementsTab({ lot, movements }: LotMovementsTabProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [newMovement, setNewMovement] = useState({ movement_type: 'production', quantity: 0, from_location: '', to_location: '', reason: '' });
   const { addMovement } = useTraceabilityMutations();
-  const { user, profile } = useAuth();
 
   const handleAdd = () => {
     addMovement.mutate({
       lot_id: lot.id, movement_type: newMovement.movement_type, quantity: newMovement.quantity,
-      from_location: newMovement.from_location || undefined, to_location: newMovement.to_location || undefined, reason: newMovement.reason || undefined,
-      performed_by: user?.id, performed_by_name: profile?.full_name || undefined
+      from_location: newMovement.from_location || undefined, to_location: newMovement.to_location || undefined, reason: newMovement.reason || undefined
     }, { onSuccess: () => { setShowAdd(false); setNewMovement({ movement_type: 'production', quantity: 0, from_location: '', to_location: '', reason: '' }); } });
   };
 
