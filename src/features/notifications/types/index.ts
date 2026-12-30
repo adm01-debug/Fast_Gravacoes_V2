@@ -1,3 +1,5 @@
+import type { UserNotificationSettings } from '../hooks/useNotificationSettings';
+
 export interface Notification {
   id: string;
   title: string;
@@ -17,16 +19,10 @@ export interface Notification {
     metadata?: Record<string, unknown>;
 }
 
-export interface NotificationSettings {
-  id: string;
-  user_id: string;
-  email_enabled: boolean;
-  push_enabled: boolean;
-  desktop_enabled: boolean;
-  in_app_enabled: boolean;
-  quiet_hours_start: string | null;
-  quiet_hours_end: string | null;
-  categories: Record<string, boolean>;
-  created_at: string;
-  updated_at: string;
-}
+/**
+ * A.8.45: este tipo descrevia uma tabela `notification_settings` que nunca
+ * existiu em nenhuma migration. O nome continua exportado (ha codigo e teste
+ * importando do barrel), mas agora aponta para o formato real da tabela
+ * `user_notification_settings`, declarado em `hooks/useNotificationSettings`.
+ */
+export type NotificationSettings = UserNotificationSettings;
