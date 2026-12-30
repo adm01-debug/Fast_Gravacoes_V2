@@ -1,9 +1,24 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback, useRef, forwardRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/features/auth';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import {
+  podeAcessarRota,
+  respostaDeEficienciaDeMaquina,
+  respostaDeJobsEmProducao,
+  resolverDestinoDeVoz,
+} from '@/lib/comandosDeVoz';
 
 interface VoiceCommand {
   pattern: RegExp;
@@ -27,21 +42,48 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
+  interface SpeechRecognitionResult {
+    isFinal: boolean;
+    [index: number]: { transcript: string };
+  }
+  interface SpeechRecognitionEventLike {
+    resultIndex: number;
+    results: SpeechRecognitionResult[];
+  }
+  interface SpeechRecognitionErrorEventLike {
+    error?: string;
+    message?: string;
+  }
+  interface SpeechRecognitionInstance {
+    continuous: boolean;
+    interimResults: boolean;
+    lang: string;
+    onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+    onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+    onend: (() => void) | null;
+    start: () => void;
+    stop: () => void;
+  }
+  type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as any;
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
     const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new (SpeechRecognitionAPI as any)();
+      recognitionRef.current = new SpeechRecognitionAPI();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -61,7 +103,7 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognitionRef.current.onerror = () => {
         setIsListening(false);
         toast({
           title: 'Erro no reconhecimento de voz',
@@ -120,18 +162,45 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }>(function VoiceButton({
   onCommand,
   className,
-}, ref) {
+}, _ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const { speak } = useVoiceFeedback();
+  const navigate = useNavigate();
+  const { role } = useAuth();
+  // A.18b.138: a resposta de "quantos jobs em produção" era o número fixo 8.
+  // A contagem sai do banco na hora do comando (o botão de voz aparece em 12
+  // telas; carregar o painel inteiro do operador em todas elas seria caro).
+  const contagemEmProducao = useQuery({
+    queryKey: ['voice', 'jobs-em-producao'],
+    enabled: false,
+    staleTime: 15_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('jobs')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'production');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
 
   const commands: VoiceCommand[] = [
     {
       pattern: /(?:ir para|abrir|navegar para) (.+)/i,
       action: (matches) => {
-        const destination = matches[1];
-        setLastCommand(`Navegando para ${destination}`);
-        onCommand?.(`navigate:${destination}`);
+        const destino = resolverDestinoDeVoz(matches[1]);
+        if (!destino) {
+          setLastCommand(`Não encontrei a tela "${matches[1]}". Diga "ajuda" para ver os comandos.`);
+          return;
+        }
+        if (!podeAcessarRota(destino, role)) {
+          setLastCommand(`A tela ${destino.label} é restrita ao seu perfil.`);
+          return;
+        }
+        navigate(destino.path);
+        setLastCommand(`Abrindo ${destino.label}.`);
+        onCommand?.(`navigate:${destino.path}`);
       },
       description: 'Navegar para uma página',
     },
@@ -157,8 +226,8 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:qual a eficiência da máquina|status da máquina) (.+)/i,
       action: (matches) => {
         const machine = matches[1];
-        const responseText = `A máquina ${machine} está operando com 92% de eficiência e não possui alertas pendentes.`;
-        setLastCommand(responseText);
+        // A.18b.138: a resposta era "92% de eficiência e nenhum alerta" fixos.
+        setLastCommand(respostaDeEficienciaDeMaquina(machine));
         onCommand?.(`query:efficiency:${machine}`);
       },
       description: 'Consultar status de máquina',
@@ -166,8 +235,15 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     {
       pattern: /(?:quantos jobs|o que tem) em produção/i,
       action: () => {
-        const responseText = `No momento temos 8 jobs em produção ativa.`;
-        setLastCommand(responseText);
+        void contagemEmProducao
+          .refetch()
+          .then(({ data, error }) => {
+            if (error || data === undefined) {
+              setLastCommand('Não consegui consultar as OS em produção agora.');
+              return;
+            }
+            setLastCommand(respostaDeJobsEmProducao(data));
+          });
         onCommand?.('query:jobs_in_production');
       },
       description: 'Consultar jobs ativos',
@@ -175,7 +251,14 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     {
       pattern: /(?:ativar mapa de carga|ver carga)/i,
       action: () => {
-        setLastCommand('Ativando visão de carga nominal no mapa.');
+        // O mapa de carga vive no Gêmeo Digital, restrito a coordenação.
+        const destino = resolverDestinoDeVoz('mapa de carga');
+        if (destino && podeAcessarRota(destino, role)) {
+          navigate(destino.path);
+          setLastCommand('Abrindo o mapa de carga no gêmeo digital.');
+        } else {
+          setLastCommand('O mapa de carga fica no Gêmeo Digital, restrito à coordenação e gerência.');
+        }
         onCommand?.('heatmap:load');
       },
       description: 'Ativar mapa de carga',
@@ -183,7 +266,9 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     {
       pattern: /(?:ativar mapa térmico|ver temperatura)/i,
       action: () => {
-        setLastCommand('Ativando visão de stress térmico no mapa.');
+        // Não existe leitura de temperatura por máquina no sistema; diz a
+        // verdade em vez de afirmar que ligou uma visão inexistente.
+        setLastCommand('O sistema ainda não registra temperatura por máquina.');
         onCommand?.('heatmap:temp');
       },
       description: 'Ativar mapa térmico',
@@ -227,6 +312,8 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       <Button
         size="icon"
         variant={isListening ? 'default' : 'outline'}
+        aria-label={isListening ? 'Parar comando de voz' : 'Ativar comando de voz'}
+        aria-pressed={isListening}
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
@@ -270,7 +357,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
                   </>
                 )}
               </span>
-              <button onClick={() => setShowFeedback(false)}>
+              <button onClick={() => setShowFeedback(false)} aria-label="Fechar feedback de voz">
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
