@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,7 +9,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { SheetCatalogManagerDialog } from '../SheetCatalogManagerDialog';
-import { ReferenceImageField } from './ReferenceImageField';
 import type { SheetCatalogKind } from '@/hooks/technical-sheets/useSheetCatalogMutations';
 
 export interface EditorFormData {
@@ -57,22 +55,22 @@ interface EditorBasicInfoProps {
 }
 
 export function EditorBasicInfo({ formData, setFormData, techniques, categories, materials, machines }: EditorBasicInfoProps) {
-  const campoUid = useId();
   const { role } = useAuth();
   // A policy de `materials`/`product_categories` exige o papel coordinator e
   // `app_private.has_role` nao herda: admin NAO passa. Por isso nao usamos
   // `isCoordinator` do AuthProvider, que soma coordinator OU admin.
   const podeGerenciarCatalogo = role === 'coordinator';
   const [catalogoAberto, setCatalogoAberto] = useState<SheetCatalogKind | null>(null);
+
   return (
     <div className="space-y-4">
       <h3 className="text-sm font-semibold">Informações Básicas</h3>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor={`${campoUid}-1`}>Técnica *</Label>
+          <Label>Técnica *</Label>
           <Select value={formData.technique_id} onValueChange={(v) => setFormData({ ...formData, technique_id: v })}>
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue placeholder="Selecione a técnica" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione a técnica" /></SelectTrigger>
             <SelectContent>
               {techniques.map(t => (
                 <SelectItem key={t.id} value={t.id}>
@@ -87,7 +85,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`${campoUid}-2`}>Categoria de Produto</Label>
+            <Label>Categoria de Produto</Label>
             {podeGerenciarCatalogo && (
               <Button
                 type="button"
@@ -102,7 +100,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             )}
           </div>
           <Select value={formData.product_category_id} onValueChange={(v) => setFormData({ ...formData, product_category_id: v })}>
-            <SelectTrigger id={`${campoUid}-2`}><SelectValue placeholder="Selecione a categoria" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione a categoria" /></SelectTrigger>
             <SelectContent>
               {categories.map(c => (<SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>))}
             </SelectContent>
@@ -113,7 +111,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`${campoUid}-3`}>Material</Label>
+            <Label>Material</Label>
             {podeGerenciarCatalogo && (
               <Button
                 type="button"
@@ -128,16 +126,16 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             )}
           </div>
           <Select value={formData.material_id} onValueChange={(v) => setFormData({ ...formData, material_id: v })}>
-            <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione o material" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione o material" /></SelectTrigger>
             <SelectContent>
               {materials.map(m => (<SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${campoUid}-4`}>Máquina Recomendada</Label>
+          <Label>Máquina Recomendada</Label>
           <Select value={formData.recommended_machine_id} onValueChange={(v) => setFormData({ ...formData, recommended_machine_id: v })}>
-            <SelectTrigger id={`${campoUid}-4`}><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
             <SelectContent>
               {machines.map(m => (<SelectItem key={m.id} value={m.id}>{m.name} ({m.code})</SelectItem>))}
             </SelectContent>
@@ -147,21 +145,21 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="md:col-span-3 space-y-2">
-          <Label htmlFor={`${campoUid}-5`}>Título *</Label>
-          <Input id={`${campoUid}-5`} value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Ex: Serigrafia em Camiseta 100% Algodão" />
+          <Label>Título *</Label>
+          <Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Ex: Serigrafia em Camiseta 100% Algodão" />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${campoUid}-6`}>Versão</Label>
-          <Input id={`${campoUid}-6`} value={formData.version} disabled className="bg-muted" />
+          <Label>Versão</Label>
+          <Input value={formData.version} disabled className="bg-muted" />
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`${campoUid}-7`}>Descrição</Label>
-        <Textarea id={`${campoUid}-7`} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Descrição geral do processo..." rows={3} />
+        <Label>Descrição</Label>
+        <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Descrição geral do processo..." rows={3} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`${campoUid}-8`}>Tempo Estimado (minutos)</Label>
-        <Input id={`${campoUid}-8`} type="number" value={formData.estimated_time_minutes} onChange={(e) => setFormData({ ...formData, estimated_time_minutes: e.target.value })} placeholder="Ex: 30" />
+        <Label>Tempo Estimado (minutos)</Label>
+        <Input type="number" value={formData.estimated_time_minutes} onChange={(e) => setFormData({ ...formData, estimated_time_minutes: e.target.value })} placeholder="Ex: 30" />
       </div>
 
       <Separator className="my-6" />
@@ -173,16 +171,16 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-9`}>Especificação de Tinta / Solventes</Label>
-            <Input id={`${campoUid}-9`}
+            <Label>Especificação de Tinta / Solventes</Label>
+            <Input
               value={formData.ink_specifications}
               onChange={(e) => setFormData({ ...formData, ink_specifications: e.target.value })}
               placeholder="Ex: Tinta Vinílica Branca + 10% Retardador"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-10`}>Ferramental (Rodo, Lâmina, etc.)</Label>
-            <Input id={`${campoUid}-10`}
+            <Label>Ferramental (Rodo, Lâmina, etc.)</Label>
+            <Input
               value={formData.tooling_specifications}
               onChange={(e) => setFormData({ ...formData, tooling_specifications: e.target.value })}
               placeholder="Ex: Rodo Poliuretano 70 shores"
@@ -193,24 +191,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-11`}>Passadas (Rodo)</Label>
-              <Input id={`${campoUid}-11`}
+              <Label>Passadas (Rodo)</Label>
+              <Input
                 value={formData.squeegee_passes}
                 onChange={(e) => setFormData({ ...formData, squeegee_passes: e.target.value })}
                 placeholder="Valor"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-12`} className="text-xs text-muted-foreground">Mínimo</Label>
-              <Input id={`${campoUid}-12`}
+              <Label className="text-xs text-muted-foreground">Mínimo</Label>
+              <Input
                 value={formData.squeegee_passes_min}
                 onChange={(e) => setFormData({ ...formData, squeegee_passes_min: e.target.value })}
                 placeholder="Mín"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-13`} className="text-xs text-muted-foreground">Máximo</Label>
-              <Input id={`${campoUid}-13`}
+              <Label className="text-xs text-muted-foreground">Máximo</Label>
+              <Input
                 value={formData.squeegee_passes_max}
                 onChange={(e) => setFormData({ ...formData, squeegee_passes_max: e.target.value })}
                 placeholder="Máx"
@@ -220,24 +218,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-14`}>Pressão</Label>
-              <Input id={`${campoUid}-14`}
+              <Label>Pressão</Label>
+              <Input
                 value={formData.pressure}
                 onChange={(e) => setFormData({ ...formData, pressure: e.target.value })}
                 placeholder="Valor"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-15`} className="text-xs text-muted-foreground">Mínimo</Label>
-              <Input id={`${campoUid}-15`}
+              <Label className="text-xs text-muted-foreground">Mínimo</Label>
+              <Input
                 value={formData.pressure_min}
                 onChange={(e) => setFormData({ ...formData, pressure_min: e.target.value })}
                 placeholder="Mín"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-16`} className="text-xs text-muted-foreground">Máximo</Label>
-              <Input id={`${campoUid}-16`}
+              <Label className="text-xs text-muted-foreground">Máximo</Label>
+              <Input
                 value={formData.pressure_max}
                 onChange={(e) => setFormData({ ...formData, pressure_max: e.target.value })}
                 placeholder="Máx"
@@ -247,24 +245,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-17`}>Velocidade</Label>
-              <Input id={`${campoUid}-17`}
+              <Label>Velocidade</Label>
+              <Input
                 value={formData.speed}
                 onChange={(e) => setFormData({ ...formData, speed: e.target.value })}
                 placeholder="Valor"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-18`} className="text-xs text-muted-foreground">Mínimo</Label>
-              <Input id={`${campoUid}-18`}
+              <Label className="text-xs text-muted-foreground">Mínimo</Label>
+              <Input
                 value={formData.speed_min}
                 onChange={(e) => setFormData({ ...formData, speed_min: e.target.value })}
                 placeholder="Mín"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-19`} className="text-xs text-muted-foreground">Máximo</Label>
-              <Input id={`${campoUid}-19`}
+              <Label className="text-xs text-muted-foreground">Máximo</Label>
+              <Input
                 value={formData.speed_max}
                 onChange={(e) => setFormData({ ...formData, speed_max: e.target.value })}
                 placeholder="Máx"
@@ -274,24 +272,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-20`}>Temperatura</Label>
-              <Input id={`${campoUid}-20`}
+              <Label>Temperatura</Label>
+              <Input
                 value={formData.temperature}
                 onChange={(e) => setFormData({ ...formData, temperature: e.target.value })}
                 placeholder="Valor"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-21`} className="text-xs text-muted-foreground">Mínimo</Label>
-              <Input id={`${campoUid}-21`}
+              <Label className="text-xs text-muted-foreground">Mínimo</Label>
+              <Input
                 value={formData.temperature_min}
                 onChange={(e) => setFormData({ ...formData, temperature_min: e.target.value })}
                 placeholder="Mín"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-22`} className="text-xs text-muted-foreground">Máximo</Label>
-              <Input id={`${campoUid}-22`}
+              <Label className="text-xs text-muted-foreground">Máximo</Label>
+              <Input
                 value={formData.temperature_max}
                 onChange={(e) => setFormData({ ...formData, temperature_max: e.target.value })}
                 placeholder="Máx"
@@ -307,8 +305,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             Configuração e Preparação (Setup)
           </h3>
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-23`}>Guia de Configuração da Máquina</Label>
-            <Textarea id={`${campoUid}-23`}
+            <Label>Guia de Configuração da Máquina</Label>
+            <Textarea
               value={formData.setup_instructions}
               onChange={(e) => setFormData({ ...formData, setup_instructions: e.target.value })}
               placeholder="Descreva o setup da máquina, ferramenta/matriz e passos de preparação..."
@@ -420,8 +418,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
               <div key={item.id} className="flex items-start gap-3 p-3 bg-secondary/10 rounded-lg border border-border/50">
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase">Nome</Label>
-                    <Input id={`${campoUid}-1`}
+                    <Label className="text-[10px] uppercase">Nome</Label>
+                    <Input
                       value={item.name}
                       onChange={(e) => {
                         const newList = [...formData.consumables];
@@ -433,8 +431,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase">Quantidade Sugerida</Label>
-                    <Input id={`${campoUid}-2`}
+                    <Label className="text-[10px] uppercase">Quantidade Sugerida</Label>
+                    <Input
                       value={item.quantity}
                       onChange={(e) => {
                         const newList = [...formData.consumables];
@@ -446,8 +444,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-3`} className="text-[10px] uppercase">Alternativa Compatível</Label>
-                    <Input id={`${campoUid}-3`}
+                    <Label className="text-[10px] uppercase">Alternativa Compatível</Label>
+                    <Input
                       value={item.alternative}
                       onChange={(e) => {
                         const newList = [...formData.consumables];
@@ -484,20 +482,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             Padrões Visuais de Qualidade
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ReferenceImageField
-              id={`${campoUid}-24`}
-              label="Imagem - Padrão de Ouro"
-              description="Imagem que representa o resultado perfeito."
-              value={formData.gold_standard_image_url}
-              onChange={(gold_standard_image_url) => setFormData({ ...formData, gold_standard_image_url })}
-            />
-            <ReferenceImageField
-              id={`${campoUid}-25`}
-              label="Imagem - Padrão de Falha"
-              description="Imagem que representa erros a serem evitados."
-              value={formData.failure_standard_image_url}
-              onChange={(failure_standard_image_url) => setFormData({ ...formData, failure_standard_image_url })}
-            />
+            <div className="space-y-2">
+              <Label>URL da Imagem - Padrão de Ouro</Label>
+              <Input
+                value={formData.gold_standard_image_url}
+                onChange={(e) => setFormData({ ...formData, gold_standard_image_url: e.target.value })}
+                placeholder="https://exemplo.com/imagem-ouro.jpg"
+              />
+              <p className="text-[10px] text-muted-foreground">URL da imagem que representa o resultado perfeito.</p>
+            </div>
+            <div className="space-y-2">
+              <Label>URL da Imagem - Padrão de Falha</Label>
+              <Input
+                value={formData.failure_standard_image_url}
+                onChange={(e) => setFormData({ ...formData, failure_standard_image_url: e.target.value })}
+                placeholder="https://exemplo.com/imagem-falha.jpg"
+              />
+              <p className="text-[10px] text-muted-foreground">URL da imagem que representa erros a serem evitados.</p>
+            </div>
           </div>
         </div>
 
@@ -511,16 +513,16 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-26`}>GAP / Distanciamento</Label>
-              <Input id={`${campoUid}-26`}
+              <Label>GAP / Distanciamento</Label>
+              <Input
                 value={formData.gap_specifications}
                 onChange={(e) => setFormData({ ...formData, gap_specifications: e.target.value })}
                 placeholder="Ex: GAP de 3mm entre tela e substrato"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-27`}>Requisitos de Qualidade (Resumo)</Label>
-              <Input id={`${campoUid}-27`}
+              <Label>Requisitos de Qualidade (Resumo)</Label>
+              <Input
                 value={formData.quality_requirements}
                 onChange={(e) => setFormData({ ...formData, quality_requirements: e.target.value })}
                 placeholder="Ex: Sem rebarbas, brilho uniforme"
@@ -529,8 +531,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-28`}>Desafios e Pontos de Atenção</Label>
-            <Textarea id={`${campoUid}-28`}
+            <Label>Desafios e Pontos de Atenção</Label>
+            <Textarea
               value={formData.challenges_notes}
               onChange={(e) => setFormData({ ...formData, challenges_notes: e.target.value })}
               placeholder="Descreva os principais desafios técnicos deste trabalho..."
@@ -539,8 +541,8 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-29`} className="text-rose-600">Cenários de Falha (O que evitar)</Label>
-            <Textarea id={`${campoUid}-29`}
+            <Label className="text-rose-600">Cenários de Falha (O que evitar)</Label>
+            <Textarea
               value={formData.failure_scenarios}
               onChange={(e) => setFormData({ ...formData, failure_scenarios: e.target.value })}
               placeholder="Descreva situações que levam à perda de peças..."

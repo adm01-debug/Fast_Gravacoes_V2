@@ -16,7 +16,7 @@ que nada foi esquecido.
 | `confirmacao.html` | Confirm signup | `assunto-confirmacao.txt` |
 | `convite.html` | Invite user | `assunto-convite.txt` |
 | `recuperacao.html` | Reset password | `assunto-recuperacao.txt` |
-| `redefinicao.html` | Change email address (notificação) | `assunto-redefinicao.txt` |
+| `redefinicao.html` | Password changed (notificação) | `assunto-redefinicao.txt` |
 | `troca-email.html` | Confirm email change | `assunto-troca-email.txt` |
 
 Variáveis usadas: `{{ .ConfirmationURL }}` (todos) e `{{ .NewEmail }}` (troca de
@@ -34,8 +34,35 @@ e `{{ .Email }}` caso o texto precise delas.
    isso não acontecer o Supabase envia com o remetente padrão dele, mas o texto
    já sai em português e identificado.
 
-Aplicar pelo painel é o único caminho: o `supabase/config.toml` só descreve o
-ambiente local, e um `template` de e-mail não tem equivalente em migration SQL.
+Aplicar pelo painel ou pela Management API é o único caminho: o
+`supabase/config.toml` só descreve o ambiente local, e um `template` de e-mail
+não tem equivalente em migration SQL.
+
+### Pré-requisito verificado
+
+O projeto está no plano free e sem SMTP próprio (`smtp_host` nulo). Nesse estado
+a Management API recusa qualquer alteração de assunto ou corpo com **HTTP 400
+`entitlement_required`** — `"Email template modification is not available for
+free tier projects using the default email provider"`. Os arquivos deste
+diretório ficam prontos, mas só podem ser aplicados depois da etapa 013
+(`RESEND_API_KEY`, SMTP customizado) ou de um upgrade de plano.
+
+### Mapeamento na Management API
+
+`PATCH /v1/projects/<ref>/config/auth` recebe um par assunto + conteúdo por
+evento. O `ref` do projeto Fast é `uoujzvpecohinketylud`:
+
+| Arquivo | Campo do assunto | Campo do conteúdo |
+| --- | --- | --- |
+| `confirmacao.html` | `mailer_subjects_confirmation` | `mailer_templates_confirmation_content` |
+| `convite.html` | `mailer_subjects_invite` | `mailer_templates_invite_content` |
+| `recuperacao.html` | `mailer_subjects_recovery` | `mailer_templates_recovery_content` |
+| `redefinicao.html` | `mailer_subjects_password_changed_notification` | `mailer_templates_password_changed_notification_content` |
+| `troca-email.html` | `mailer_subjects_email_change` | `mailer_templates_email_change_content` |
+
+A notificação de senha alterada também precisa de
+`mailer_notifications_password_changed_enabled = true`: com isso em `false` o
+Supabase não dispara o evento, e o template fica sem uso.
 
 ## Por que não há `config.toml` para isso
 
