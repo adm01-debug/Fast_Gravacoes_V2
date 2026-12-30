@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import { useInventory } from '@/features/inventory';
 
@@ -29,7 +30,6 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 // Mock useRBAC
 vi.mock('@/features/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
-  useAuth: () => ({ user: { id: 'user-1' } }),
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
@@ -44,8 +44,7 @@ vi.mock('@/components/inventory/InventoryStats', () => ({
 }));
 
 // Mock useDebounce para retornar o valor imediatamente nos testes
-vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
+vi.mock('@/hooks/useDebounce', () => ({
   useDebounce: (val: any) => val,
 }));
 
@@ -80,19 +79,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-<<<<<<< HEAD
-      <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      <HelmetProvider>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-<<<<<<< HEAD
-      </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      </HelmetProvider>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -131,19 +124,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-<<<<<<< HEAD
-      <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      <HelmetProvider>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-<<<<<<< HEAD
-      </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      </HelmetProvider>
     );
 
     await waitFor(() => {
@@ -167,19 +154,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-<<<<<<< HEAD
-      <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      <HelmetProvider>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-<<<<<<< HEAD
-      </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      </HelmetProvider>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -235,19 +216,13 @@ describe('InventoryPage - edição de item (etapa 281)', () => {
   });
 
   const renderPage = () => render(
-<<<<<<< HEAD
-    <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+    <HelmetProvider>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-<<<<<<< HEAD
-    </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+    </HelmetProvider>
   );
 
   beforeEach(() => {
@@ -342,19 +317,13 @@ describe('InventoryPage - cadastro e edicao de material', () => {
   });
 
   const renderPage = () => render(
-<<<<<<< HEAD
-    <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+    <HelmetProvider>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-<<<<<<< HEAD
-    </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+    </HelmetProvider>
   );
 
   beforeEach(() => {

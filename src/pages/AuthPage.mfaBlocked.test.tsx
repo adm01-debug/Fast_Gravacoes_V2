@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import AuthPage from './AuthPage';
 
@@ -65,17 +66,11 @@ vi.mock('@/components/auth/MFALoginVerification', () => ({
 
 const renderPage = () =>
   render(
-<<<<<<< HEAD
-    <>
+    <HelmetProvider>
       <MemoryRouter>
         <AuthPage />
       </MemoryRouter>
-    </>,
-=======
-      <MemoryRouter>
-        <AuthPage />
-      </MemoryRouter>
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+    </HelmetProvider>,
   );
 
 describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
@@ -190,17 +185,11 @@ describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
     shared.aal = { ...shared.aal, checked: true, needsMfaChallenge: false, challengeableFactorId: null };
 
     rerender(
-<<<<<<< HEAD
-      <>
+      <HelmetProvider>
         <MemoryRouter>
           <AuthPage />
         </MemoryRouter>
-      </>,
-=======
-        <MemoryRouter>
-          <AuthPage />
-        </MemoryRouter>
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
+      </HelmetProvider>,
     );
 
     expect(await screen.findByTestId('login-form')).toBeInTheDocument();
