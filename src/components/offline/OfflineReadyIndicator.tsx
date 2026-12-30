@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/popover';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { offlineStorage } from '@/lib/offlineStorage';
+import { offlineStorage, requestPersistentStorage } from '@/lib/offlineStorage';
 
 interface OfflineReadyIndicatorProps {
   className?: string;
@@ -31,9 +31,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData,
-    hasCachedData
-  } = useOfflineSync();
+    cacheData  } = useOfflineSyncContext();
 
   const [cachedCounts, setCachedCounts] = useState<{
     jobs: number;
@@ -42,12 +40,15 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
   }>({ jobs: 0, machines: 0, techniques: 0 });
 
   const [isCaching, setIsCaching] = useState(false);
-  const [isStorageReady, setIsStorageReady] = useState(false);
+  const [, setIsStorageReady] = useState(false);
 
   useEffect(() => {
     const loadCounts = async () => {
       try {
         await offlineStorage.init();
+        // Pede ao navegador para nao descartar o IndexedDB: sem isso o cache
+        // offline pode ser apagado e a fila de acoes pendentes se perde.
+        void requestPersistentStorage();
         setIsStorageReady(true);
 
         const [jobs, machines, techniques] = await Promise.all([
@@ -61,7 +62,8 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
           machines: machines.length,
           techniques: techniques.length,
         });
-      } catch (error) {
+      } catch {
+        // Leitura do cache offline é best-effort; ignora se indisponível.
       }
     };
 
@@ -97,11 +99,20 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
           variant="ghost"
           size="sm"
           className={cn('gap-2 h-9 px-3', className)}
+          aria-label={
+            isOnline
+              ? pendingActionsCount > 0
+                ? `Conexão online: ${pendingActionsCount} ações pendentes`
+                : 'Status de conexão: online'
+              : pendingActionsCount > 0
+                ? `Offline: ${pendingActionsCount} ações pendentes`
+                : 'Status de conexão: offline'
+          }
         >
           {isOnline ? (
             <Wifi className={cn(
               'w-4 h-4',
-              pendingActionsCount > 0 ? 'text-amber-500' : 'text-green-500'
+              pendingActionsCount > 0 ? 'text-warning' : 'text-green-500'
             )} />
           ) : (
             <WifiOff className="w-4 h-4 text-destructive" />
@@ -110,7 +121,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
           {pendingActionsCount > 0 && (
             <Badge
               variant="secondary"
-              className="h-5 px-1.5 text-xs bg-amber-500/20 text-amber-500"
+              className="h-5 px-1.5 text-xs bg-warning/20 text-warning"
             >
               {pendingActionsCount}
             </Badge>
@@ -131,18 +142,18 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
             <div className="flex items-center gap-2">
               <div className={cn(
                 'w-8 h-8 rounded-lg flex items-center justify-center',
-                isOnline ? 'bg-green-500/10' : 'bg-amber-500/10'
+                isOnline ? 'bg-green-500/10' : 'bg-warning/10'
               )}>
                 {isOnline ? (
                   <Wifi className="w-4 h-4 text-green-500" />
                 ) : (
-                  <WifiOff className="w-4 h-4 text-amber-500" />
+                  <WifiOff className="w-4 h-4 text-warning" />
                 )}
               </div>
               <div>
                 <p className={cn(
                   'font-medium text-sm',
-                  isOnline ? 'text-green-500' : 'text-amber-500'
+                  isOnline ? 'text-green-500' : 'text-warning'
                 )}>
                   {isOnline ? 'Conectado' : 'Offline'}
                 </p>
@@ -161,9 +172,9 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
 
           {/* Pending Actions */}
           {pendingActionsCount > 0 && (
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-500/10">
-              <AlertCircle className="w-4 h-4 text-amber-500" />
-              <span className="text-sm text-amber-500">
+            <div className="flex items-center gap-2 p-2 rounded-lg bg-warning/10">
+              <AlertCircle className="w-4 h-4 text-warning" />
+              <span className="text-sm text-warning">
                 {pendingActionsCount} ação(ões) aguardando sincronização
               </span>
             </div>
