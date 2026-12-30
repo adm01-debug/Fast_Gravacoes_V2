@@ -27,11 +27,10 @@ const CalendarFilters = lazy(() => import('@/components/calendar/CalendarFilters
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { statusColors, statusLabels } from '@/components/calendar/types';
 import { JobStatus } from '@/types/scheduling';
 
@@ -72,9 +71,8 @@ export default function MonthlyCalendar() {
   const jobsByDay = useMemo(() => {
     const acc: Record<string, any[]> = {};
     filteredJobs.forEach((job) => {
-      const d = parseDateOnly(job.scheduled_date);
-      if (!d) return;
-      const k = format(d, 'yyyy-MM-dd');
+      if (!job.scheduled_date) return;
+      const k = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
       if (!acc[k]) acc[k] = [];
       acc[k].push(job);
     });
@@ -89,8 +87,9 @@ export default function MonthlyCalendar() {
   const monthJobCount = useMemo(
     () =>
       filteredJobs.filter((j) => {
-        const d = parseDateOnly(j.scheduled_date);
-        return !!d && d >= monthStart && d <= monthEnd;
+        if (!j.scheduled_date) return false;
+        const d = new Date(j.scheduled_date);
+        return d >= monthStart && d <= monthEnd;
       }).length,
     [filteredJobs, monthStart, monthEnd]
   );
@@ -135,7 +134,7 @@ export default function MonthlyCalendar() {
         <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
                 <CalendarRange className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 {format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}
               </CardTitle>
@@ -202,7 +201,7 @@ export default function MonthlyCalendar() {
                             </div>
                             {dayJobs.length > 0 && (
                               <div className="flex items-baseline gap-1">
-                                <span className="text-lg sm:text-2xl text-title font-bold text-primary leading-none">
+                                <span className="text-lg sm:text-2xl font-display font-bold text-primary leading-none">
                                   {dayJobs.length}
                                 </span>
                                 <span className="text-[10px] text-muted-foreground hidden sm:inline">
