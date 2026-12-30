@@ -130,7 +130,8 @@ export const usePushNotifications = () => {
       return null;
     }
 
-    if (permission !== 'granted') {
+    // Lê o navegador, não o estado: a permissão pode ter sido concedida por outra instância do hook.
+    if (Notification.permission !== 'granted') {
       return null;
     }
 
@@ -160,7 +161,7 @@ export const usePushNotifications = () => {
       logger.warn('Falha ao disparar notificacao push', appError, 'usePushNotifications');
       return null;
     }
-  }, [isSupported, permission]);
+  }, [isSupported]);
 
   // Notification types for different alert scenarios
   const sendDelayedJobAlert = useCallback((jobInfo: { orderNumber: string; product: string; client: string }) => {

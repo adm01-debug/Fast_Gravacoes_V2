@@ -15,23 +15,23 @@ interface Opcao {
 const OPCOES: Opcao[] = [
   {
     chave: 'upcomingMaintenance',
-    titulo: 'Manutencao proxima',
-    descricao: 'Aviso com antecedencia, quando a data programada esta chegando',
+    titulo: 'Manutenção próxima',
+    descricao: 'Aviso com antecedência, quando a data programada está chegando',
   },
   {
     chave: 'dueMaintenance',
-    titulo: 'Manutencao vencendo',
-    descricao: 'Aviso no dia em que a manutencao programada vence',
+    titulo: 'Manutenção vencendo',
+    descricao: 'Aviso no dia em que a manutenção programada vence',
   },
   {
     chave: 'overdueMaintenance',
-    titulo: 'Manutencao atrasada',
-    descricao: 'Aviso recorrente enquanto a manutencao estiver em atraso',
+    titulo: 'Manutenção atrasada',
+    descricao: 'Aviso recorrente enquanto a manutenção estiver em atraso',
   },
   {
     chave: 'criticalAlerts',
-    titulo: 'Alertas criticos e previsao de falha',
-    descricao: 'Aviso imediato para alerta critico ou risco de falha apontado pela previsao',
+    titulo: 'Alertas críticos e previsão de falha',
+    descricao: 'Aviso imediato para alerta crítico ou risco de falha apontado pela previsão',
   },
 ];
 
@@ -60,9 +60,9 @@ export function TPMNotificationPreferencesCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Wrench className="h-5 w-5 text-primary" />
-          Alertas de manutencao
+          Alertas de manutenção
         </CardTitle>
-        <CardDescription>Escolha quais avisos de manutencao o navegador deve mostrar</CardDescription>
+        <CardDescription>Escolha quais avisos de manutenção o navegador deve mostrar</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {OPCOES.map((opcao, indice) => (
@@ -84,8 +84,8 @@ export function TPMNotificationPreferencesCard() {
         <Separator />
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="tpm-soundEnabled">Som nos avisos criticos</Label>
-            <p className="text-sm text-muted-foreground">Tocar o som de alerta em manutencao atrasada ou critica</p>
+            <Label htmlFor="tpm-soundEnabled">Som nos avisos críticos</Label>
+            <p className="text-sm text-muted-foreground">Tocar o som de alerta em manutenção atrasada ou crítica</p>
           </div>
           <Switch
             id="tpm-soundEnabled"
