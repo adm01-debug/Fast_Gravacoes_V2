@@ -62,7 +62,7 @@ export function useOperatorPresence() {
               // Track last seen time when user leaves
               setLastSeen((prevLastSeen) => {
                 const newMap = new Map(prevLastSeen);
-                newMap.set(presence.user_id!, now);
+                newMap.set(presence.user_id ?? '', now);
                 return newMap;
               });
             }
@@ -85,7 +85,9 @@ export function useOperatorPresence() {
       });
 
     return () => {
-      channel.unsubscribe();
+      // removeChannel both unsubscribes and drops the channel from the client
+      // registry; bare unsubscribe() leaks the registration across remounts.
+      supabase.removeChannel(channel);
       setIsTracking(false);
     };
   }, [user]);
