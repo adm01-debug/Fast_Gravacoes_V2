@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
-import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
+import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
@@ -57,7 +57,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
-import { ExecutiveKPICardsGrid } from '@/features/analytics/components/bi/executive/ExecutiveKPICards';
+import { ExecutiveKPICardsGrid } from '@/components/bi/executive/ExecutiveKPICards';
 import {
   Dialog,
   DialogContent,
@@ -235,7 +235,7 @@ export default function ExecutiveDashboard() {
         <Helmet>
           <title>Fábrica Autônoma 360 | Dashboard Executivo</title>
           <meta name="description" content="Orquestração Inteligente & Governança de Dados Industrial de Alta Performance. Visualize KPIs de produção, eficiência e qualidade em tempo real." />
-          <meta property="og:title" content="Dashboard Executivo - FAST GRAVAÇÕES" />
+          <meta property="og:title" content="Dashboard Executivo - 52 STÚDIOS DE GRAVAÇÃO" />
           <meta property="og:description" content="Monitoramento autônomo e orquestrado da performance industrial." />
         </Helmet>
         <Breadcrumbs className="mb-0" />
