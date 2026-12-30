@@ -9,7 +9,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,7 +30,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, Palette, PackageSearch} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 // Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
 // Kanban escondia OS excedentes como se fossem todas.
@@ -57,6 +56,9 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
   { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
+  // Esperas: a OS não pode começar; sai daqui de volta para a fila.
+  { status: 'waiting_art', label: 'Aguardando arte', icon: Palette, color: 'text-indicator-warning' },
+  { status: 'waiting_material', label: 'Aguardando material', icon: PackageSearch, color: 'text-indicator-warning' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -496,7 +498,6 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
-          <FlowOnboarding flow="kanban" />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
