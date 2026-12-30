@@ -24,6 +24,9 @@ export const Bitrix24SyncPanel = () => {
     clearTokens
   } = useBitrix24Sync();
   const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'error'>('unknown');
+  // Só age quando a function afirma que não há configuração; `undefined`
+  // (function antiga, ainda sem o campo) continua caindo no fluxo normal.
+  const semConfiguracao = oauthStatus?.providerConfigured === false;
 
   useEffect(() => {
     checkOAuthStatus();
@@ -44,7 +47,7 @@ export const Bitrix24SyncPanel = () => {
 
   const handleReauthorize = () => {
     if (oauthStatus?.authorizationUrl) {
-      window.open(sanitizeUrl(oauthStatus.authorizationUrl), '_blank');
+      window.open(sanitizeUrl(oauthStatus.authorizationUrl), '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -76,7 +79,7 @@ export const Bitrix24SyncPanel = () => {
       default:
         return (
           <Badge className="bg-yellow-500/20 text-yellow-400 border-yellow-500/30">
-            Não verificado
+            {semConfiguracao ? 'Não configurada' : 'Não verificado'}
           </Badge>
         );
     }
@@ -141,11 +144,23 @@ export const Bitrix24SyncPanel = () => {
           </Alert>
         )}
 
+        {semConfiguracao && (
+          <Alert className="bg-yellow-500/10 border-yellow-500/30">
+            <AlertTriangle className="h-4 w-4 text-yellow-400" />
+            <AlertTitle className="text-yellow-400">Integração não configurada</AlertTitle>
+            <AlertDescription className="text-yellow-300/80">
+              Este ambiente não tem as credenciais do Bitrix24. Importar demandas e testar a
+              conexão não vão funcionar enquanto a configuração não for feita — tentar de novo
+              não resolve.
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Button
             variant="outline"
             onClick={handleTestConnection}
-            disabled={isLoading}
+            disabled={isLoading || semConfiguracao}
             className="gap-2"
           >
             {isLoading ? (
@@ -159,7 +174,7 @@ export const Bitrix24SyncPanel = () => {
           <Button
             variant="outline"
             onClick={handlePull}
-            disabled={isLoading || connectionStatus === 'error' || oauthStatus?.needsReauthorization}
+            disabled={isLoading || semConfiguracao || connectionStatus === 'error' || oauthStatus?.needsReauthorization}
             className="gap-2"
           >
             {isLoading ? (
@@ -173,7 +188,7 @@ export const Bitrix24SyncPanel = () => {
           <Button
             variant={oauthStatus?.needsReauthorization ? "default" : "outline"}
             onClick={handleReauthorize}
-            disabled={isLoading || !oauthStatus?.authorizationUrl}
+            disabled={isLoading || semConfiguracao || !oauthStatus?.authorizationUrl}
             className={`gap-2 ${oauthStatus?.needsReauthorization ? 'bg-orange-500 hover:bg-orange-600' : ''}`}
           >
             <KeyRound className="h-4 w-4" />
@@ -201,10 +216,6 @@ export const Bitrix24SyncPanel = () => {
               <span>Token expira: {format(new Date(oauthStatus.tokenExpiry), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</span>
             )}
           </div>
-          <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">
-            <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
-            Sync Auto: 5min
-          </Badge>
         </div>
 
         <div className="pt-3 border-t border-border/30">
