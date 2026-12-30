@@ -10,6 +10,9 @@ vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null 
 vi.mock('@/features/admin/components/audit/AuditFilters', () => ({ AuditFilters: () => null }));
 vi.mock('@/features/admin/components/audit/AuditChainStatus', () => ({ AuditChainStatus: () => null }));
 vi.mock('@/features/admin/components/audit/AuditAIAdvisor', () => ({ AuditAIAdvisor: () => null }));
+// A aba de arquivadas e' condicionada ao papel: sem este mock, useRBAC chama
+// useAuth e lanca fora do AuthProvider.
+vi.mock('@/features/auth/hooks/useRBAC', () => ({ useRBAC: () => ({ isManager: false, isAdmin: false }) }));
 
 const linha = {
   id: '5e1f97a3-c237-4a5f-8ef0-9cfa7d1277e1',

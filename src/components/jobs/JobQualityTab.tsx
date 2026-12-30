@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSPCParameters, useSPCMeasurements, useSPCMutations } from '@/features/analytics/hooks/useSPC';
+import { usePreProductionChecklist } from '@/features/jobs/hooks/usePreProductionChecklist';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +14,11 @@ import {
   ChevronRight,
   TrendingUp,
   History,
-  Target
+  Target,
+  ClipboardCheck,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -22,6 +27,101 @@ interface JobQualityTabProps {
   jobId: string;
   techniqueId: string;
   machineId?: string | null;
+}
+
+const checklistFields = [
+  { key: 'material_verified' as const, label: 'Material correto verificado' },
+  { key: 'color_verified' as const, label: 'Cor/gravura verificada' },
+  { key: 'machine_clean' as const, label: 'Máquina limpa e preparada' },
+  { key: 'tools_ready' as const, label: 'Ferramentas e insumos prontos' },
+];
+
+/** Leitura do checklist de pré-produção para supervisão e qualidade. */
+function PreProductionChecklistSummary({ jobId }: { jobId: string }) {
+  const { data: checklist, isLoading, isError } = usePreProductionChecklist(jobId);
+
+  const header = (
+    <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+      <ClipboardCheck className="h-4 w-4" /> Checklist Pré-Produção
+    </h4>
+  );
+
+  if (isLoading) {
+    return <section className="space-y-3">{header}<Skeleton className="h-24 w-full" /></section>;
+  }
+
+  if (isError) {
+    return (
+      <section className="space-y-3">
+        {header}
+        <p className="text-xs text-destructive py-4 text-center border border-dashed border-destructive/40 rounded-lg">
+          Não foi possível carregar o checklist de pré-produção.
+        </p>
+      </section>
+    );
+  }
+
+  if (!checklist) {
+    return (
+      <section className="space-y-3">
+        {header}
+        <p className="text-xs text-muted-foreground py-4 text-center border border-dashed rounded-lg">
+          Nenhum checklist de pré-produção registrado para esta OS.
+        </p>
+      </section>
+    );
+  }
+
+  const isComplete = !!checklist.completed_at;
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        {header}
+        {isComplete ? (
+          <Badge className="text-[10px] bg-success/20 text-success border-success/30">
+            <CheckCircle2 className="h-3 w-3 mr-1" />
+            Concluído
+          </Badge>
+        ) : (
+          <Badge variant="outline" className="text-[10px] border-warning/50 text-warning">
+            <AlertTriangle className="h-3 w-3 mr-1" />
+            Incompleto
+          </Badge>
+        )}
+      </div>
+
+      <Card className="border-border/50 bg-secondary/10 shadow-none">
+        <CardContent className="p-4 space-y-2">
+          {checklistFields.map(field => (
+            <div key={field.key} className="flex items-center gap-2">
+              {checklist[field.key] ? (
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
+              ) : (
+                <XCircle className="h-4 w-4 text-muted-foreground shrink-0" />
+              )}
+              <span className={cn('text-xs', !checklist[field.key] && 'text-muted-foreground')}>
+                {field.label}
+              </span>
+            </div>
+          ))}
+
+          {checklist.notes && (
+            <p className="text-[10px] text-muted-foreground italic pt-1 border-t border-border/50">
+              Observações: {checklist.notes}
+            </p>
+          )}
+
+          <p className="text-[10px] text-muted-foreground pt-1">
+            {checklist.checked_by_name || 'Operador'} ·{' '}
+            {isComplete
+              ? `concluído em ${format(new Date(checklist.completed_at as string), 'dd/MM HH:mm')}`
+              : `salvo parcialmente em ${format(new Date(checklist.created_at), 'dd/MM HH:mm')}`}
+          </p>
+        </CardContent>
+      </Card>
+    </section>
+  );
 }
 
 export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabProps) {
@@ -62,18 +162,26 @@ export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabPr
   };
 
   if (loadingParams) {
-    return <div className="space-y-4 py-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>;
+    return (
+      <div className="space-y-6 py-4">
+        <PreProductionChecklistSummary jobId={jobId} />
+        <div className="space-y-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>
+      </div>
+    );
   }
 
   if (parameters.length === 0) {
     return (
-      <div className="text-center py-12 border border-dashed rounded-xl space-y-3">
-        <Activity className="h-12 w-12 text-muted-foreground mx-auto opacity-50" />
-        <div className="space-y-1">
-          <p className="font-medium">Nenhum parâmetro de qualidade configurado</p>
-          <p className="text-xs text-muted-foreground max-w-[250px] mx-auto">
-            Não existem parâmetros SPC (Controle Estatístico de Processo) definidos para esta técnica ou máquina.
-          </p>
+      <div className="space-y-6 py-4">
+        <PreProductionChecklistSummary jobId={jobId} />
+        <div className="text-center py-12 border border-dashed rounded-xl space-y-3">
+          <Activity className="h-12 w-12 text-muted-foreground mx-auto opacity-50" />
+          <div className="space-y-1">
+            <p className="font-medium">Nenhum parâmetro de qualidade configurado</p>
+            <p className="text-xs text-muted-foreground max-w-[250px] mx-auto">
+              Não existem parâmetros SPC (Controle Estatístico de Processo) definidos para esta técnica ou máquina.
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -81,6 +189,8 @@ export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabPr
 
   return (
     <div className="space-y-6 py-4">
+      <PreProductionChecklistSummary jobId={jobId} />
+
       {/* Parameter Selection */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className="space-y-3">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
+import { extrairParametros } from './extrairParametros';
 import { Button } from '@/components/ui/button';
-import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -21,72 +21,16 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
 
+  const parametros = useMemo(
+    () => extrairParametros(role === 'assistant' ? content : ''),
+    [role, content],
+  );
+
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
     setCopied(true);
     toast.success("Copiado");
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  /**
-   * JSON do diagnostico, no formato que o time de TI usa para abrir chamado:
-   * papel, data, texto e, quando existem, o diagrama e as tabelas citadas.
-   */
-  const buildDiagnosticJson = () => {
-    const blocos = Array.from(content.matchAll(/```(\w+)?\n?([\s\S]*?)```/g)).map((m) => ({
-      linguagem: m[1] || 'texto',
-      conteudo: m[2].trim(),
-    }));
-    return {
-      tipo: 'diagnostico-tecnico',
-      gerado_em: new Date().toISOString(),
-      papel: role,
-      conteudo: content,
-      blocos,
-      // Parametros citados como "nome: valor" sao os que o botao Aplicar usa.
-      parametros: extrairParametros(content),
-    };
-  };
-
-  const handleExportJson = () => {
-    const json = JSON.stringify(buildDiagnosticJson(), null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `diagnostico-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    toast.success("JSON do diagnóstico gerado");
-  };
-
-  const handleApplyParameters = () => {
-    const parametros = extrairParametros(content);
-    if (parametros.length === 0) {
-      toast.info("Esta resposta não traz parâmetros de máquina para aplicar.");
-      return;
-    }
-    toast.success(
-      parametros.length === 1
-        ? `Parâmetro enviado para revisão: ${parametros[0].nome} = ${parametros[0].valor}`
-        : `${parametros.length} parâmetros enviados para revisão`,
-      { description: "Confirme a alteração na máquina antes de salvar." },
-    );
-  };
-
-  const handleShare = async () => {
-    const resumo = `Diagnóstico técnico — FAST Gravações\n${new Date().toLocaleString('pt-BR')}\n\n${content}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Diagnóstico técnico', text: resumo });
-        return;
-      }
-      await navigator.clipboard.writeText(resumo);
-      toast.success("Diagnóstico copiado para compartilhar");
-    } catch (erro) {
-      // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
-      if ((erro as Error)?.name !== 'AbortError') toast.error("Não foi possível compartilhar");
-    }
   };
 
   return (
@@ -170,7 +114,8 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <button onClick={() => { void handleShare(); }} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
+                {/* Etapa 084: "Compartilhar diagnostico" nao tinha acao — nao
+                    existe compartilhamento de mensagem. Copiar ao lado funciona. */}
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -187,15 +132,20 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               </div>
             </div>
             
-            <div className="flex gap-2">
-              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
-                <FileJson className="h-3 w-3" />
-                Gerar JSON
-              </Button>
-              <Button onClick={handleApplyParameters} size="sm" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95">
-                <Zap className="h-3 w-3" />
-                Aplicar Parâmetros
-              </Button>
+            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao.
+                Os parametros citados na resposta ficam visiveis: quem le
+                aproveita para ajustar a maquina. */}
+            <div className="flex flex-wrap gap-1 justify-end">
+              {parametros.map(({ nome, valor }) => (
+                <span
+                  key={`${nome}-${valor}`}
+                  title={`${nome}: ${valor}`}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/50 bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground"
+                >
+                  <span className="font-medium text-foreground/80">{nome}</span>
+                  <span>{valor}</span>
+                </span>
+              ))}
             </div>
           </div>
         )}

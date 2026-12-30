@@ -28,8 +28,10 @@ export const CRON_FAILURE_ALERT_THRESHOLD = 3;
 export function useCronHealth() {
   return useQuery<CronHealthRow[]>({
     queryKey: ["cron-health"],
-    // `get_cron_health` custa ~3,6 s por execucao no banco: 5 min de intervalo
-    // (mesmo de useCronHealthHistory) evita consumir ~8,5 s/min por aba aberta.
+    // Etapa 178 (PERF-02): `get_cron_health` custa ~3,5 s por execução
+    // (docs/contexto/supabase/stats.md). Em 60 s, cada aba aberta consumia ~8,5 s
+    // de banco por minuto; o painel fica em tela de parede. 5 min = mesmo
+    // intervalo do `useCronHealthHistory`, que lê o mesmo período.
     refetchInterval: 300_000,
     queryFn: async () => {
       // `get_cron_health` é uma função customizada; o client tipado ainda não a
