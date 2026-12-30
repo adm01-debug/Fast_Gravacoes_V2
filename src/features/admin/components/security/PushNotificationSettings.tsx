@@ -197,9 +197,9 @@ export function PushNotificationSettings() {
         {/* Tipos de notificações */}
         {isSubscribed && (
           <div className="space-y-3">
-            <h4 className="text-sm font-medium text-muted-foreground">
+            <h3 className="text-sm font-medium text-muted-foreground">
               Você receberá notificações para:
-            </h4>
+            </h3>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 className="h-4 w-4 text-green-500" />
