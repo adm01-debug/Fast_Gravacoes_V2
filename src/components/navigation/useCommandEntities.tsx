@@ -1,7 +1,8 @@
 import { useMemo, useCallback } from 'react';
 import { useInventory } from '@/features/inventory';
-import { useOperatorDashboardData } from '@/features/production';
-import { Package, Printer, Hash } from 'lucide-react';
+import { useOperatorDashboardData, useOperators } from '@/features/production';
+import { useAuth } from '@/features/auth';
+import { Package, Printer, Hash, UserCircle } from 'lucide-react';
 import { CommandItemType } from './CommandPaletteCommands';
 import { useNavigate } from 'react-router-dom';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
@@ -9,6 +10,11 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 export function useCommandEntities(query: string, setOpen: (open: boolean) => void) {
   const { items: inventoryItems } = useInventory();
   const { machines, jobs } = useOperatorDashboardData();
+  const { role } = useAuth();
+  // A.18.144: operadores entram na busca. Só para quem enxerga a tela deles
+  // e só com 2+ letras — evita carregar a lista em toda página.
+  const buscaOperadores = Boolean(role && ['coordinator', 'manager', 'admin'].includes(role)) && query.trim().length >= 2;
+  const { data: operators = [] } = useOperators({ enabled: buscaOperadores });
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
   const navigateTo = useCallback(
@@ -70,6 +76,24 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
       });
     });
 
+    // A.18.144: Search Operators — abre a ficha do operador pelo deep-link.
+    if (buscaOperadores) {
+      operators.filter(op =>
+        (op.full_name ?? '').toLowerCase().includes(lowerQuery) ||
+        (op.phone ?? '').toLowerCase().includes(lowerQuery)
+      ).slice(0, 2).forEach(op => {
+        results.push({
+          id: `entity-op-${op.user_id}`,
+          name: op.full_name || 'Operador sem nome',
+          description: `Operador: ${op.is_active ? 'Ativo' : 'Inativo'} | ${op.role}`,
+          icon: <UserCircle className="h-4 w-4 text-primary" />,
+          action: () => navigateTo(`/operators?focus=${encodeURIComponent(op.user_id)}`),
+          category: 'search',
+          priority: 55
+        });
+      });
+    }
+
     // Search Jobs (OPs)
     jobs.filter(j =>
       j.order_number?.toLowerCase().includes(lowerQuery) ||
@@ -87,7 +111,7 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
     });
 
     return results;
-  }, [query, inventoryItems, machines, jobs, navigateTo]);
+  }, [query, inventoryItems, machines, jobs, operators, buscaOperadores, navigateTo]);
 
   return entityResults;
 }
