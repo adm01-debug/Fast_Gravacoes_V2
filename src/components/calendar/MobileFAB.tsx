@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface MobileFABProps {
   to?: string;
@@ -11,7 +12,7 @@ interface MobileFABProps {
 /**
  * Floating Action Button for quick job creation on mobile.
  */
-export function MobileFAB({ to = '/new-job', label = 'Novo agendamento', className }: MobileFABProps) {
+export function MobileFAB({ to = ROUTE_PATHS.newJob, label = 'Novo agendamento', className }: MobileFABProps) {
   return (
     <Link
       to={to}
