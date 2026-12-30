@@ -1,6 +1,5 @@
-/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { format } from 'date-fns';
 import { useState, useEffect, useMemo } from 'react';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -438,12 +437,8 @@ export default function ShiftHandoverPage() {
                   handovers.map((handover) => (
                     <div
                       key={handover.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Ver passagem de turno ${handover.shift_date}`}
-                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer"
                       onClick={() => setSelectedHandover(handover)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedHandover(handover); } }}
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
