@@ -42,9 +42,59 @@ const statusLabels: Record<string, string> = {
   cancelled: 'Cancelado', delayed: 'Atrasado', rework: 'Retrabalho',
 };
 
+const tipoPorStatus: Record<string, FeedEvent['type']> = {
+  production: 'started',
+  finished: 'finished',
+  paused: 'paused',
+  delayed: 'delayed',
+  scheduled: 'scheduled',
+};
+
 export function ActivityFeedWidget() {
   const [events, setEvents] = useState<FeedEvent[]>([]);
   const eventsRef = useRef<FeedEvent[]>([]);
+
+  // A.18b.45: o widget so assinava o canal — quem abrisse a tela com o turno
+  // ja rodando via "Aguardando atividades..." e achava que nada acontecia.
+  // Carrega os ultimos jobs tocados e so entao o tempo real continua daqui.
+  useEffect(() => {
+    let cancelado = false;
+
+    (async () => {
+      const { data, error } = await supabase
+        .from('jobs')
+        .select('id, order_number, client, product, status, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(20);
+
+      if (cancelado || error || !data) return;
+
+      const iniciais: FeedEvent[] = data
+        .filter((job) => job.updated_at)
+        .map((job) => ({
+          id: `historico-${job.id}-${job.updated_at}`,
+          type: tipoPorStatus[job.status as string] ?? 'status_change',
+          title: `${job.order_number || 'Job'} - ${job.client ?? ''}`.trim(),
+          description: `${statusLabels[job.status as string] || job.status}`,
+          timestamp: job.updated_at as string,
+          metadata: {
+            jobId: job.id as string,
+            orderNumber: job.order_number as string,
+            newStatus: job.status as string,
+          },
+        }));
+
+      // Eventos ao vivo que chegaram durante a leitura ficam na frente.
+      const jaVivos = new Set(eventsRef.current.map((e) => e.metadata?.jobId));
+      const historico = iniciais.filter((e) => !jaVivos.has(e.metadata?.jobId));
+      eventsRef.current = [...eventsRef.current, ...historico].slice(0, 50);
+      setEvents([...eventsRef.current]);
+    })();
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   // Canal compartilhado (registry): antes cada montagem do widget abria um
   // canal proprio em `jobs` sem filtro, e a tabela inteira era replicada para

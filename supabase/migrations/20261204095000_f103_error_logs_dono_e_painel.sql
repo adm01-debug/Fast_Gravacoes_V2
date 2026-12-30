@@ -29,8 +29,8 @@ BEGIN
     FOR SELECT
     TO authenticated
     USING (
-      app_private.has_role((SELECT auth.uid()), 'coordinator'::app_private.app_role)
-      OR app_private.has_role((SELECT auth.uid()), 'manager'::app_private.app_role)
+      app_private.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
+      OR app_private.has_role((SELECT auth.uid()), 'manager'::public.app_role)
     );
 END;
 $f103$;
