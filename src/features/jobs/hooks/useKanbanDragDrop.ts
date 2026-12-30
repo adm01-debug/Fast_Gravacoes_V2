@@ -87,7 +87,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
       const { error } = await supabase
         .from('jobs')
-        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
+        .upsert(updates as any, { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
@@ -113,7 +113,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      const updateData: JobUpdate = {
+      const updateData: Record<string, any> = {
         status: targetStatus,
         updated_at: new Date().toISOString(),
       };
