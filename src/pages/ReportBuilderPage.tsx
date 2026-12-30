@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Database } from '@/integrations/supabase/types';
+import { Database, Json } from '@/integrations/supabase/types';
 
 type PublicTables = keyof Database['public']['Tables'];
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -46,6 +46,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import * as XLSX from 'xlsx';
+
+interface ReportFilters {
+  status: string;
+  dateRange?: DateRange;
+}
 
 
 const REPORT_TABLES = [
@@ -109,7 +114,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -144,7 +151,7 @@ export default function ReportBuilderPage() {
           columns: selectedColumns,
           format_type: formatType,
           user_id: user.id,
-          filters: { status: selectedStatus, dateRange } as any
+          filters: { status: selectedStatus, dateRange } as unknown as Json
         })
         .select()
         .single();
@@ -184,7 +191,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -220,9 +229,9 @@ export default function ReportBuilderPage() {
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFontSize(22);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 20, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+        doc.text(`QUALIDADE + VELOCIDADE | MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
 
         doc.setFontSize(18);
         doc.setTextColor(14, 165, 233); // Primary color
@@ -255,7 +264,7 @@ export default function ReportBuilderPage() {
             const pageCount = doc.getNumberOfPages();
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Página ${data.pageNumber} de ${pageCount} - Fast Gravações Industrial Intelligence`, 105, 285, { align: 'center' });
+            doc.text(`Página ${data.pageNumber} de ${pageCount} - FAST GRAVAÇÕES Industrial Intelligence`, 105, 285, { align: 'center' });
           }
         });
 
@@ -283,11 +292,11 @@ export default function ReportBuilderPage() {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-display font-black flex items-center gap-3 tracking-tighter uppercase">
               <FileDown className="h-8 w-8 text-primary" />
-              Construtor de Relatórios
+              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
-            <p className="text-muted-foreground mt-1">Geração dinâmica de dados e exportação personalizada</p>
+            <p className="text-muted-foreground mt-1 font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
           </div>
           <Button
             className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
@@ -468,7 +477,7 @@ export default function ReportBuilderPage() {
                         onClick={() => {
                           setSelectedTable(template.table_name);
                           setSelectedColumns(template.columns);
-                          setFormatType(template.format_type as any);
+                          setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
                           if (template.filters?.status) setSelectedStatus(template.filters.status);
                           toast.success(`Template "${template.name}" aplicado`);
                         }}
@@ -515,7 +524,7 @@ export default function ReportBuilderPage() {
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Select value={formatType} onValueChange={(v: any) => setFormatType(v)}>
+                  <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
                     <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
