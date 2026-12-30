@@ -1,4 +1,4 @@
-import { Wrench, Clock, AlertTriangle, CheckCircle, CalendarCheck } from 'lucide-react';
+import { Wrench, Clock, AlertTriangle, CalendarCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,7 @@ export function TPMScheduleList({ schedules, onStartMaintenance }: TPMScheduleLi
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg font-display">
+        <CardTitle className="flex items-center gap-2 text-lg text-title">
           <Wrench className="h-5 w-5 text-primary" />
           Manutenções Programadas
         </CardTitle>
