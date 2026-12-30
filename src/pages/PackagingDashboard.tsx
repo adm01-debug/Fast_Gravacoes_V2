@@ -2,7 +2,6 @@ import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { formatarNumero } from '@/lib/format';
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
@@ -36,8 +35,6 @@ import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/se
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('pending', ['pending', 'in-progress', 'triage', 'done', 'quality', 'settings']);
   usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
@@ -281,7 +278,7 @@ export default function PackagingDashboard() {
         <PackagingStatsCards tasks={allTasks ?? []} />
         <PackagingSlaAlerts tasks={allTasks ?? []} onOpen={setOpenTaskId} />
 
-        <Tabs {...propriedadesAbas}>
+        <Tabs defaultValue="pending">
           <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
             <TabsTrigger value="pending">Fila ({grouped.pending.length})</TabsTrigger>
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
