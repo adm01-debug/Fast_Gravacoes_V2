@@ -15,8 +15,6 @@
  * immediately when it must be rejected. Any `corsHeaders` provided are attached
  * to that 401 so browser callers receive a proper response instead of a CORS error.
  */
-import { secretEquals } from "./secretEquals.ts";
-
 export function requireCronSecret(
   req: Request,
   options: { failClosed?: boolean; corsHeaders?: Record<string, string> } = {}
@@ -44,13 +42,11 @@ export function requireCronSecret(
     return null;
   }
 
-  const headerSecret = req.headers.get("x-cron-secret") ?? "";
+  const headerSecret = req.headers.get("x-cron-secret");
   const authHeader = req.headers.get("authorization") || "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  // Comparação em tempo constante: `===` sai no primeiro byte diferente e o
-  // tempo de resposta conta ao atacante quantos caracteres ele já acertou.
-  if (secretEquals(headerSecret, expected) || secretEquals(bearer, expected)) {
+  if (headerSecret === expected || bearer === expected) {
     return null;
   }
 
@@ -75,15 +71,16 @@ export async function requireUserOrCronSecret(
   const authHeader = req.headers.get("Authorization");
 
   if (authHeader) {
-    const { createClient } = await import("npm:@supabase/supabase-js@2.120.0");
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
     const { data: { user } } = await userClient.auth.getUser();
     if (user) return null;
-    // Bearer que não resolve usuário (ex.: service_role do padrão dual-header
-    // Bearer + x-cron-secret dos crons/triggers versionados) — cai para a
-    // checagem de cron secret em vez de rejeitar aqui.
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   return requireCronSecret(req, { failClosed: true, corsHeaders });
