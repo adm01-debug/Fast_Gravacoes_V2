@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent, waitFor } from '@testing-library/react';
-import { screen } from '@testing-library/dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TelemetryCharts } from '@/components/admin/telemetry/TelemetryCharts';
 import React from 'react';
@@ -524,7 +523,7 @@ describe('getSeverityBadge Logic', () => {
   it('TC-BADGE-002: slow', () => expect(getSeverityLabel('slow')).toBe('🟡 Lenta'));
   it('TC-BADGE-003: error', () => expect(getSeverityLabel('error')).toBe('❌ Erro'));
   it('TC-BADGE-004: normal', () => expect(getSeverityLabel('normal')).toBe('normal'));
-  it('TC-BADGE-005: any', () => expect(getSeverityLabel('unknown')).toBe('unknown'));
+  it('TC-BADGE-005: unknown', () => expect(getSeverityLabel('unknown')).toBe('unknown'));
   it('TC-BADGE-006: empty string', () => expect(getSeverityLabel('')).toBe(''));
 });
 
