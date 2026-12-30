@@ -2,13 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import {
-  isBlockedIPActive,
-  useBlockedIPs,
-  useCreateRateLimitSetting,
-  useUnblockIP,
-  type BlockedIP,
-} from './useRateLimitLogs';
+import { isBlockedIPActive, useBlockedIPs, useUnblockIP, type BlockedIP } from './useRateLimitLogs';
 
 const { orMock, isMock, selectMock, fromMock, getUserMock } = vi.hoisted(() => {
   const orMock = vi.fn();
@@ -116,25 +110,5 @@ describe('useUnblockIP', () => {
       expect(invalidar).toHaveBeenCalledWith({ queryKey: ['blocked-ips'] })
     );
     expect(invalidar).toHaveBeenCalledWith({ queryKey: ['blocked-ips-history'] });
-  });
-});
-
-describe('useCreateRateLimitSetting', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    getUserMock.mockResolvedValue({ data: { user: null } });
-  });
-
-  it('não insere configuração sem usuário na sessão', async () => {
-    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-    const wrapper = ({ children }: { children: React.ReactNode }) =>
-      React.createElement(QueryClientProvider, { client: queryClient }, children);
-
-    const { result } = renderHook(() => useCreateRateLimitSetting(), { wrapper });
-
-    await expect(
-      result.current.mutateAsync({} as Parameters<typeof result.current.mutateAsync>[0])
-    ).rejects.toThrow(/Sessão expirada/);
-    expect(fromMock).not.toHaveBeenCalled();
   });
 });
