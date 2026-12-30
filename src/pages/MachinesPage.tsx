@@ -25,9 +25,13 @@ import { toast } from 'sonner';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
 import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
 import { useDataExport } from '@/hooks/useDataExport';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
+  const [selectedMachines, setSelectedMachines] = useState<Set<string>>(new Set());
+
   const { user, profile } = useAuth();
   const { 
     schedules, 
@@ -77,6 +81,35 @@ export default function MachinesPage() {
         setSelectedSchedule(null);
         setCurrentRecordId(null);
       }
+    });
+  };
+
+  const handleToggleBulk = async (active: boolean) => {
+    if (selectedMachines.size === 0) return;
+    
+    try {
+      const { error } = await supabase
+        .from('machines')
+        .update({ is_active: active })
+        .in('id', Array.from(selectedMachines));
+        
+      if (error) throw error;
+      
+      toast.success(`${selectedMachines.size} máquinas ${active ? 'ativadas' : 'desativadas'}`);
+      setSelectedMachines(new Set());
+      queryClient.invalidateQueries({ queryKey: ['machines'] });
+    } catch (error) {
+      console.error('Error toggling machines:', error);
+      toast.error('Erro ao atualizar máquinas');
+    }
+  };
+
+  const handleSelectMachine = (id: string) => {
+    setSelectedMachines(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   };
 
