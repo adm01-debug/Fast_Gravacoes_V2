@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { QRScanner } from "@/components/qrcode/QRScanner";
 import { ScanHistory } from "@/components/qrcode/ScanHistory";
@@ -9,10 +8,12 @@ import { QrCode, History, BarChart3, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
-  const [activeTab, setActiveTab] = useState("scanner");
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<"scanner" | "history" | "stats">("scanner", ["scanner", "history", "stats"] as const);
   // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
   // historico interno (link direto), abre o painel em vez de repetir o scanner.
@@ -72,15 +73,15 @@ const QRScannerPage = () => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-4">
-            <TabsTrigger value="scanner" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+            <TabsTrigger value="scanner" aria-label="Scanner" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
               <QrCode className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden xs:inline sm:inline">Scanner</span>
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+            <TabsTrigger value="history" aria-label="Histórico" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
               <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden xs:inline sm:inline">Histórico</span>
             </TabsTrigger>
-            <TabsTrigger value="stats" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
+            <TabsTrigger value="stats" aria-label="Stats (estatísticas)" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3">
               <BarChart3 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden xs:inline sm:inline">Stats</span>
             </TabsTrigger>

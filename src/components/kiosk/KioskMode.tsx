@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ritmoDaOs } from "./kioskIndicators";
+import { toSpoken } from "@/lib/a11y";
 import {
   Play,
   Pause,
@@ -97,7 +98,8 @@ export function KioskMode({
       const etaLabel = eta
         ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
         : "—";
-      return { progress: progress.toFixed(1), avgFormatted, etaLabel };
+      // A.18.115: forma falada para o leitor de tela ("1.8s" -> "1.8 segundos por peca")
+      return { progress: progress.toFixed(1), avgFormatted, etaLabel, avgSpoken: toSpoken(avgFormatted), etaSpoken: toSpoken(etaLabel) };
     }, [activeJob, currentTime]);
 
   // Update time every minute
@@ -152,7 +154,11 @@ export function KioskMode({
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-2xl font-mono">
-              {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+              {(() => {
+                const hora = currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                // A.18.115: "14:30" era lido como "catorze dois pontos trinta".
+                return <span aria-label={`Agora sao ${toSpoken(hora)}`}>{hora}</span>;
+              })()}
             </p>
             <p className="text-sm text-muted-foreground">
               {currentTime.toLocaleDateString("pt-BR")}
@@ -247,12 +253,12 @@ export function KioskMode({
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Target className="h-5 w-5 mx-auto mb-2 text-success" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                                          <p className="text-xl font-black">{productionMetrics?.avgFormatted ?? "—"}</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Ritmo medio ${productionMetrics.avgSpoken} por peca` : undefined}>{productionMetrics?.avgFormatted ?? "—"}</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                                          <p className="text-xl font-black">{productionMetrics?.etaLabel ?? "—"}</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Previsao de termino as ${productionMetrics.etaSpoken}` : undefined}>{productionMetrics?.etaLabel ?? "—"}</p>
                      </div>
                   </div>
 
