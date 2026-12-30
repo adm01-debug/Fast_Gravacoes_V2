@@ -1,6 +1,6 @@
 /**
  * Circuit Breaker pattern for external service calls.
- * Prevents cascading failures when external services (Bitrix24, etc.) are down.
+ * Prevents cascading failures when external services (ERP, e-mail, etc.) are down.
  *
  * States:
  * - CLOSED: normal operation, requests pass through
@@ -172,14 +172,6 @@ export class CircuitOpenError extends Error {
 }
 
 // ── Pre-configured instances ────────────────────────────────
-
-/** Circuit breaker for Bitrix24 API calls */
-export const bitrix24Circuit = new CircuitBreaker({
-  name: 'bitrix24',
-  failureThreshold: 3,
-  resetTimeout: 60_000, // 1 minute
-  successThreshold: 2,
-});
 
 /** Circuit breaker for external API calls (generic) */
 export const externalApiCircuit = new CircuitBreaker({
