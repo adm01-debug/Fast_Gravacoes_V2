@@ -200,18 +200,17 @@ export interface ContextoDeResposta {
   contractVersion?: ContractVersion;
 }
 
-/**
- * Le uma variavel de ambiente sem citar `Deno` como global.
- *
- * Este arquivo chega ao `tsc` do Quality Gate: `src/test/webhookFuzz.test.ts`
- * importa `_shared/contracts.ts`, que importa este modulo, e `tsconfig.app.json`
- * inclui `src` — entao o typecheck roda aqui sem os tipos do Deno e acusa
- * `TS2304: Cannot find name 'Deno'`. O acesso por `globalThis` atravessa os dois
- * mundos: no Deno devolve o valor, no navegador, undefined.
- */
+
+// Le a env sem depender do global Deno tipado (o tsc do painel tambem
+// compila este arquivo) e sem derrubar a resposta quando o teste roda sem
+// --allow-env: nesse caso get lanca NotCapable, nao devolve undefined.
 function lerEnv(nome: string): string | undefined {
-  const g = globalThis as { Deno?: { env?: { get(n: string): string | undefined } } };
-  return g.Deno?.env?.get(nome);
+  try {
+    const d = (globalThis as { Deno?: { env?: { get(k: string): string | undefined } } }).Deno;
+    return d?.env?.get(nome) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<string, string> {
