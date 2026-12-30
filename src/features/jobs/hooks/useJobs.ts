@@ -19,7 +19,7 @@ const JOBS_ERROR_CONTEXT = {
   }
 };
 
-export const STATIC_STALE_TIME = STALE_TIMES.STATIC;
+// Etapa 199: STATIC_STALE_TIME saiu — sem consumidor; STALE_TIMES.STATIC segue.
 export const JOBS_STALE_TIME = STALE_TIMES.DYNAMIC;
 
 /**
