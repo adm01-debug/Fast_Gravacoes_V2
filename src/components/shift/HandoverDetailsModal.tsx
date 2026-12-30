@@ -1,16 +1,19 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { 
-  CheckCircle2, 
-  Circle, 
-  Clock, 
-  User, 
-  Settings, 
+import {
+  CheckCircle2,
+  Circle,
+  Clock,
+  User,
+  Settings,
   MessageSquare,
   AlertTriangle,
   ListTodo,
   Plus,
-  Send
+  Send,
+  Link2,
+  ExternalLink
 } from 'lucide-react';
 import {
   Dialog,
@@ -33,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import {
   ShiftHandover,
   useShiftChecklist,
@@ -44,7 +47,7 @@ import {
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   open: { label: 'Em andamento', color: 'text-primary' },
-  pending_acceptance: { label: 'Aguardando aceite', color: 'text-amber-500' },
+  pending_acceptance: { label: 'Aguardando aceite', color: 'text-warning' },
   completed: { label: 'Concluída', color: 'text-green-500' },
   cancelled: { label: 'Cancelada', color: 'text-destructive' }
 };
@@ -58,7 +61,7 @@ const SHIFT_LABELS: Record<string, string> = {
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'bg-slate-500',
   medium: 'bg-blue-500',
-  high: 'bg-amber-500',
+  high: 'bg-warning',
   critical: 'bg-destructive'
 };
 
@@ -140,8 +143,8 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2">
               Passagem de Turno - {SHIFT_LABELS[handover.shift_type]}
-              <Badge 
-                variant="outline" 
+              <Badge
+                variant="outline"
                 className={STATUS_LABELS[handover.status]?.color}
               >
                 {STATUS_LABELS[handover.status]?.label}
@@ -218,7 +221,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             <TabsContent value="checklist" className="mt-0 space-y-2">
               {checklist && checklist.length > 0 ? (
                 checklist.map((item) => (
-                  <div 
+                  <div
                     key={item.id}
                     className={`flex items-start gap-3 p-3 rounded-lg border ${
                       item.is_checked ? 'bg-muted/50' : ''
@@ -265,8 +268,8 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
                       if (e.key === 'Enter') handleAddTask();
                     }}
                   />
-                  <Select 
-                    value={newTaskPriority} 
+                  <Select
+                    value={newTaskPriority}
                     onValueChange={(v) => setNewTaskPriority(v as typeof newTaskPriority)}
                   >
                     <SelectTrigger className="w-[120px]">
@@ -288,7 +291,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
               <div className="space-y-2">
                 {pendingTasks && pendingTasks.length > 0 ? (
                   pendingTasks.map((task) => (
-                    <div 
+                    <div
                       key={task.id}
                       className="flex items-start gap-3 p-3 rounded-lg border"
                     >
@@ -325,7 +328,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             <TabsContent value="occurrences" className="mt-0 space-y-2">
               {occurrences && occurrences.length > 0 ? (
                 occurrences.map((occ) => (
-                  <div 
+                  <div
                     key={occ.id}
                     className={`p-3 rounded-lg border ${
                       occ.severity === 'critical' ? 'border-destructive bg-destructive/5' :
@@ -338,7 +341,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <p className="font-medium">{occ.title}</p>
-                          <Badge 
+                          <Badge
                             variant={occ.severity === 'critical' ? 'destructive' : 'outline'}
                             className="text-xs"
                           >
@@ -369,6 +372,32 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             </TabsContent>
 
             <TabsContent value="notes" className="mt-0 space-y-4">
+              {/* A.8.4 — atalhos que o turno anterior deixou */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium flex items-center gap-2">
+                  <Link2 className="h-4 w-4" /> Links de contexto
+                </p>
+                {(handover.context_links ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum link anexado a esta passagem.
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {(handover.context_links ?? []).map((link: string) => (
+                      <li key={link}>
+                        <Link
+                          to={link}
+                          className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span className="truncate flex-1">{link}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
               <Textarea
                 placeholder="Observações gerais sobre a passagem de turno..."
                 rows={6}
@@ -377,7 +406,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
                 disabled={!canEdit}
               />
               {canEdit && (
-                <Button 
+                <Button
                   onClick={handleUpdateNotes}
                   disabled={updateHandover.isPending}
                 >
@@ -395,7 +424,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             Fechar
           </Button>
           {canComplete && (
-            <Button 
+            <Button
               onClick={() => completeHandover.mutate(handover.id)}
               disabled={completeHandover.isPending}
             >
@@ -403,7 +432,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             </Button>
           )}
           {canAccept && (
-            <Button 
+            <Button
               onClick={() => acceptHandover.mutate(handover.id)}
               disabled={acceptHandover.isPending}
             >
