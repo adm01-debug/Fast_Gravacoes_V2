@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, jobsService, type SortField, type SortDirection } from '@/features/jobs';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
@@ -37,16 +38,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
-import { canTransition } from "@/features/jobs";
+import { canTransition } from "@/features/jobs/services/jobStateMachine";
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { useDebounce } from "@/hooks/useDebounce";
-import { usePaginatedJobs } from "@/features/jobs";
+import { usePaginatedJobs } from "@/features/jobs/hooks/usePaginatedJobs";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
-import { useRecordDuplication } from "@/features/jobs";
+import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
 import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
