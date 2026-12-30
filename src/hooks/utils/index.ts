@@ -1,16 +1,6 @@
-// Utility hooks - re-exports from individual files
+export { useDebounce } from '@/hooks/useDebounce';
+export { useThrottle } from '@/hooks/useThrottle';
 export { useLocalStorage } from '@/hooks/useLocalStorage';
-export { 
-  useDebounce, 
-  useDebouncedCallback, 
-  useDebouncedState, 
-  useDebounceWithLoading, 
-  useSearchDebounce 
-} from '@/hooks/useDebounce';
-export { 
-  useThrottle, 
-  useThrottleCallback, 
-  useThrottleState, 
-  useThrottleEffect, 
-  useThrottleMemo 
-} from '@/hooks/useThrottle';
+export { useClickOutside } from '@/hooks/useClickOutside';
+export { useMediaQuery } from '@/hooks/useMediaQuery';
+export { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
