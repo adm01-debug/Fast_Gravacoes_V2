@@ -1,23 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+
+/**
+ * Etapa 108: a trilha viva de status da OS e public.job_status_history.
+ * job_status_audit foi descontinuada (somente leitura) por duplicar exatamente
+ * este historico; a tela deixou de ler a tabela morta.
+ */
 export interface JobStatusAudit {
   id: string;
   job_id: string;
-  old_status: string;
+  previous_status: string | null;
   new_status: string;
-  old_produced_quantity: number | null;
-  new_produced_quantity: number | null;
-  old_lost_pieces: number | null;
-  new_lost_pieces: number | null;
-  changed_by: string;
-  changed_at: string;
+  changed_by: string | null;
+  created_at: string | null;
+
   profiles?: {
     full_name: string | null;
   };
   jobs?: {
     order_number: string | null;
   };
+}
+
+/** Linha de `job_status_history` (colunas próprias, não o formato de audit_logs). */
+interface JobStatusHistoryRow {
+  id: string;
+  job_id: string;
+  changed_by: string | null;
+  previous_status: string | null;
+  new_status: string;
+  created_at: string | null;
 }
 
 export interface MachineEventAudit {
@@ -45,18 +58,51 @@ export function useDetailedAuditTrail() {
   const jobAuditQuery = useQuery({
     queryKey: ['job-status-audit'],
     queryFn: async () => {
+      // changed_by aponta para auth.users, nao para profiles: sem embed de
+      // profiles (o PostgREST recusaria o join inexistente).
       const { data, error } = await untypedClient
-        .from('job_status_audit')
+
+        .from('job_status_history')
         .select(`
           *,
-          profiles:changed_by(full_name),
           jobs:job_id(order_number)
         `)
-        .order('changed_at', { ascending: false })
+
+        .order('created_at', { ascending: false })
         .limit(20);
 
       if (error) throw error;
-      return ((data ?? []) as unknown as JobStatusAudit[]);
+
+      const rows = (data ?? []) as unknown as JobStatusHistoryRow[];
+      const actorIds = [...new Set(rows.map(r => r.changed_by).filter((v): v is string => !!v))];
+      const jobIds = [...new Set(rows.map(r => r.job_id))];
+
+      const [{ data: profiles }, { data: jobs }] = await Promise.all([
+        actorIds.length
+          ? supabase.from('profiles').select('id, full_name').in('id', actorIds)
+          : Promise.resolve({ data: [] as { id: string; full_name: string | null }[] }),
+        jobIds.length
+          ? supabase.from('jobs').select('id, order_number').in('id', jobIds)
+          : Promise.resolve({ data: [] as { id: string; order_number: string | null }[] }),
+      ]);
+
+      const profileById = new Map((profiles ?? []).map(p => [p.id, p.full_name]));
+      const jobById = new Map((jobs ?? []).map(j => [j.id, j.order_number]));
+
+
+      return rows.map((row): JobStatusAudit => ({
+        id: row.id,
+        job_id: row.job_id,
+        // job_status_history grava o status em coluna pr\u00f3pria (n\u00e3o em old_data/
+        // new_data, formato de audit_logs): ler os campos do log deixava OS,
+        // status e autor em branco na trilha.
+        previous_status: row.previous_status,
+        new_status: row.new_status,
+        changed_by: row.changed_by,
+        created_at: row.created_at ?? null,
+        profiles: row.changed_by ? { full_name: profileById.get(row.changed_by) ?? null } : undefined,
+        jobs: { order_number: jobById.get(row.job_id) ?? null },
+      }));
     },
     staleTime: 30000,
   });
