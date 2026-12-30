@@ -3,7 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate } from "../_shared/auth.ts";
+import { authenticate, type UserClient } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // Conhecimento técnico por técnica
 const techniqueKnowledge: Record<string, string> = {
@@ -409,7 +410,22 @@ const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 8000;
 const MAX_CUSTOM_KNOWLEDGE_CHARS = 20000;
 
-serve(async (req) => {
+// Teto de custo: cada pergunta vira uma chamada paga ao gateway de IA, e
+// autenticar sozinho não limita nada (um usuário logado podia fazer milhares
+// de perguntas). Janela fixa por USUÁRIO — nunca por IP: na fábrica vários
+// operadores saem pelo mesmo endereço e um limite por IP puniria o turno todo.
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_SECONDS = 3600;
+
+export interface HandlerDeps {
+  /** Injeção para teste: cliente de usuário usado por `authenticate`. */
+  createUserClient?: (url: string, anonKey: string, authHeader: string) => UserClient;
+  /** Injeção para teste: cliente service_role que conta em `rate_limit_logs`. */
+  // deno-lint-ignore no-explicit-any
+  createAdminClient?: () => any;
+}
+
+export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -428,10 +444,31 @@ serve(async (req) => {
       supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
       requestId,
       corsHeaders: cors,
-    });
+    }, { createUserClient: deps.createUserClient });
     if (!auth.ok) {
       log.warn("auth.rejected");
       return auth.response;
+    }
+
+    // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
+    // paga: 30 perguntas/hora por pessoa.
+    const supabaseAdmin = deps.createAdminClient
+      ? deps.createAdminClient()
+      : createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+    const rateLimited = await checkRateLimit(supabaseAdmin, {
+      endpoint: "technical-assistant",
+      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+      max: RATE_LIMIT_MAX,
+      windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
     }
 
     const body = await req.json().catch(() => null);
@@ -545,4 +582,7 @@ serve(async (req) => {
       headers: { ...cors, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+// Lambda em volta: `serve` passa ConnInfo no 2º argumento, que não é HandlerDeps.
+serve((req) => handler(req));
