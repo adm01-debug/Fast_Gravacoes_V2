@@ -1,4 +1,5 @@
 import { useMachineSuggestion } from '@/hooks/useMachineSuggestion';
+import { useOEE } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -14,13 +15,18 @@ interface MachineSuggestionPanelProps {
 
 export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: MachineSuggestionPanelProps) {
   const { suggestions, bestMachine } = useMachineSuggestion(techniqueId);
+  const { data: oeeData } = useOEE(7); // Last 7 days for historical efficiency context
+
+  const machineOEE = (machineId: string) => {
+    return oeeData?.byMachine.find(m => m.machineId === machineId)?.oee || 0;
+  };
 
   if (!techniqueId) return null;
 
   return (
     <Card className="glass-card border-violet-500/20 bg-violet-500/5">
       <CardHeader className="pb-3 pt-4 px-4">
-        <CardTitle className="text-sm font-display flex items-center gap-2">
+        <CardTitle className="text-sm text-title flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-violet-500/20">
             <Sparkles className="h-4 w-4 text-violet-400" />
           </div>
@@ -58,12 +64,21 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                      <span>Carga Estimada</span>
-                      <span>{bestMachine.totalLoad} min</span>
+                  <div className="flex gap-2">
+                    <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
+                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
+                        <span>Carga Atual</span>
+                        <span>{bestMachine.totalLoad} min</span>
+                      </div>
+                      <Progress value={(bestMachine.totalLoad / 480) * 100} className="h-1 bg-violet-500/20" />
                     </div>
-                    <Progress value={bestMachine.score} className="h-1 bg-violet-500/20" />
+                    <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
+                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
+                        <span>OEE Histórico</span>
+                        <span>{machineOEE(bestMachine.machineId)}%</span>
+                      </div>
+                      <Progress value={machineOEE(bestMachine.machineId)} className="h-1 bg-success/20" />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-1">
@@ -72,9 +87,9 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                       {bestMachine.reason}
                     </div>
                     {onSelectMachine && (
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         className="h-7 text-[10px] uppercase font-bold hover:bg-violet-500/20 hover:text-violet-300 gap-1"
                         onClick={() => onSelectMachine(bestMachine.machineId)}
                       >
@@ -91,10 +106,14 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                 <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest px-1">Alternativas</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {suggestions.slice(1, 3).map((s) => (
-                    <div 
+                    <div
                       key={s.machineId}
-                      className="p-2 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer group"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Selecionar máquina ${s.machineCode}`}
+                      className="p-2 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => onSelectMachine?.(s.machineId)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectMachine?.(s.machineId); } }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium group-hover:text-primary transition-colors">{s.machineCode}</span>
