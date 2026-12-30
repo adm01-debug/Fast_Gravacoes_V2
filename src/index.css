@@ -12,9 +12,9 @@
     --safe-area-left: env(safe-area-inset-left, 0px);
     --safe-area-right: env(safe-area-inset-right, 0px);
 
-    /* ===== FONTS - Premium Typography ===== */
+    /* ===== FONTS - Unified: Outfit for all text, JetBrains Mono for code ===== */
     --font-sans: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* ===== MOTION DESIGN SYSTEM ===== */
@@ -224,7 +224,7 @@
 
     /* ===== MUTED ===== */
     --muted: 220 10% 13%;
-    --muted-foreground: 220 8% 50%;
+    --muted-foreground: 220 8% 56%;
     --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
 
@@ -441,8 +441,11 @@
   }
 
   *:focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+    border-radius: calc(var(--radius) - 2px);
+    transition: box-shadow 150ms var(--easing-standard), outline-offset 150ms var(--easing-standard);
   }
 
   /* Zebra Striping for Tables */
@@ -533,6 +536,7 @@
     font-family: var(--font-display);
   }
 
+  /* ===== SEMANTIC TYPE SCALE ===== */
   .text-display {
     font-family: var(--font-display);
     @apply text-3xl md:text-4xl font-bold tracking-tight;
@@ -544,10 +548,33 @@
     letter-spacing: -0.03em;
   }
 
+  .text-title {
+    font-family: var(--font-display);
+    @apply text-xl md:text-2xl font-semibold tracking-tight text-foreground;
+  }
+
+  .text-body {
+    font-family: var(--font-sans);
+    @apply text-sm md:text-base font-normal leading-relaxed text-foreground;
+  }
+
+  .text-caption {
+    font-family: var(--font-sans);
+    @apply text-xs font-medium text-muted-foreground;
+    letter-spacing: 0.01em;
+  }
+
   /* ===== GRADIENT TEXT ===== */
   .gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-size: 200% auto;
+    transition: background-position var(--duration-slow) var(--easing-standard);
+  }
+
+  .gradient-text:hover {
+    background-position: right center;
   }
 
   .gradient-text-success {
@@ -659,13 +686,24 @@
   }
 
   .card-interactive {
-    @apply bg-card rounded-xl border border-border p-6 transition-all duration-200 cursor-pointer;
+    @apply bg-card rounded-xl border border-border p-6 cursor-pointer;
     box-shadow: var(--shadow-sm);
+    transition: transform var(--duration-normal) var(--easing-standard),
+                box-shadow var(--duration-normal) var(--easing-standard),
+                border-color var(--duration-fast) var(--easing-standard),
+                background-color var(--duration-fast) var(--easing-standard);
+    will-change: transform;
   }
 
   .card-interactive:hover {
-    @apply border-primary/30 -translate-y-0.5;
-    box-shadow: var(--shadow-lg), 0 0 20px hsl(24 95% 55% / 0.08);
+    @apply border-primary/40 -translate-y-0.5;
+    box-shadow: var(--shadow-lg), 0 0 24px hsl(var(--primary) / 0.10);
+  }
+
+  .card-interactive:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+    transition-duration: var(--duration-fast);
   }
 
   .card-glass {
@@ -1398,8 +1436,112 @@
   background: hsl(var(--primary) / 0.4);
 }
 
-*:focus-visible {
-  outline: 2px solid hsl(var(--primary)) !important;
-  outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2) !important;
+.mask-fade-right {
+  mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+}
+
+/* ============================================================
+   PREMIUM UI/UX POLISH LAYER
+   Subtle, performance-friendly enhancements applied globally.
+   ============================================================ */
+@layer utilities {
+  /* Smooth, GPU-accelerated interactive lift used on key surfaces */
+  .interactive-surface {
+    transition: transform var(--duration-normal) var(--easing-standard),
+                box-shadow var(--duration-normal) var(--easing-standard),
+                border-color var(--duration-fast) var(--easing-standard);
+    will-change: transform;
+  }
+  .interactive-surface:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .interactive-surface:active {
+    transform: translateY(0);
+    transition-duration: var(--duration-fast);
+  }
+
+  /* Refined tap target for mobile accessibility (≥44px) */
+  .tap-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Subtle inner highlight for dark-theme cards (Apple-style) */
+  .dark .card-highlight {
+    box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.04), var(--shadow-md);
+  }
+
+  /* Skeleton shimmer using design tokens */
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.08) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Improved text contrast helper for muted-on-dark scenarios */
+  .text-readable {
+    color: hsl(var(--foreground) / 0.85);
+    letter-spacing: -0.005em;
+  }
+}
+
+/* Global scrollbar polish (non-intrusive) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.25);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background var(--duration-fast) var(--easing-standard);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.5);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* Better text selection */
+::selection {
+  background: hsl(var(--primary) / 0.25);
+  color: hsl(var(--foreground));
+}
+
+/* Soft fade-in for newly mounted pages — respects reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  main, [role="main"] {
+    animation: fade-in var(--duration-normal) var(--easing-enter);
+  }
+}
+
+
+/* Deep-link focus highlight — anel pulsante ao abrir ?focus=<id> */
+@keyframes deeplink-focus-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55); }
+  50% { box-shadow: 0 0 0 6px hsl(var(--primary) / 0.15); }
+}
+
+.deeplink-focus-highlight {
+  animation: deeplink-focus-pulse 0.8s var(--easing-standard, ease-in-out) 3;
+  outline: 2px solid hsl(var(--primary) / 0.7);
+  outline-offset: 2px;
+  border-radius: var(--radius, 0.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deeplink-focus-highlight {
+    animation: none;
+  }
 }
