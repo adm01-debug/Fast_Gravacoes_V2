@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const APP_NAME = 'Fast Gravações';
+const APP_NAME = 'FAST GRAVAÇÕES';
 
 /**
  * Map of route paths to page titles.
@@ -44,7 +44,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/integrations/bitrix24': 'Integração Bitrix24',
   '/settings': 'Configurações',
   '/security': 'Segurança',
-  '/code-quality': 'Qualidade de Código',
   '/admin/telemetria': 'Telemetria',
   '/kiosk': 'Kiosk',
   '/install': 'Instalar App',
