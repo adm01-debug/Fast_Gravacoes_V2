@@ -22,6 +22,35 @@ project_id = "uoujzvpecohinketylud"
 # para `false` é alteração real de gateway e exige validação contra o
 # projeto canônico antes de aplicar — nunca só por leitura de código.
 # ─────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────
+# Auth — link de recuperacao de senha
+#
+# AuthService.resetPassword pede o e-mail com redirectTo =
+# `${origin}/reset-password`. Se esse endereco nao estiver na allowlist do
+# provedor (additional_redirect_urls), o Supabase troca o link pelo site_url
+# e o usuario cai na tela inicial sem conseguir trocar a senha - sem erro na
+# tela. Travado por scripts/ci/check-auth-reset-config.mjs (etapa 297).
+# ─────────────────────────────────────────────────────────────────────────
+[auth]
+# Estado de produção (ajustado pela API de gestão em 2026-12, auditoria U5):
+# cadastro público desligado e senha mínima de 8 caracteres. Registrado aqui
+# para a `main` descrever o que o projeto canônico já faz.
+enable_signup = false
+minimum_password_length = 8
+site_url = "https://fast-gravacoes-v2.vercel.app"
+additional_redirect_urls = [
+  "https://fast-gravacoes-v2.vercel.app/reset-password",
+  "https://*-promo-brindes-2027.vercel.app/reset-password",
+  "http://localhost:8080/reset-password",
+  "http://localhost:5173/reset-password",
+  "https://*-adm01-debug.vercel.app/reset-password",
+]
+
+# A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
+# Exige papel admin/coordinator/manager E aal2 do chamador.
+[functions.admin-reset-mfa]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -34,7 +63,9 @@ verify_jwt = true
 [functions.bitrix24-sync]
 # verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
 # e seria rejeitado pelo gateway com 401 antes do handler. A function se
-# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET + TOKEN,
+# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET, em verificação
+# única, aceito no cabeçalho x-bitrix-webhook-secret ou em ?token= — o webhook
+# de saída do Bitrix só permite configurar a URL, não cabeçalhos,
 # oauth-* exige credenciais próprias, push/sync exigem auth interna.
 verify_jwt = false
 
@@ -65,8 +96,14 @@ verify_jwt = true
 [functions.erp-api]
 verify_jwt = true
 
+# verify_jwt = true: a exportacao parte da tela (useDataExport, quando passa de
+# 10.000 linhas) e a function ja exige sessao e papel por dentro
+# (authenticate + requireRole coordinator/manager/admin, index.ts:36-48). O JWT
+# no gateway e a camada 1 e tem de continuar: sem ela, trafego sem sessao chega
+# ao handler que fala com o banco pela service-role key.
 [functions.excel-export]
 verify_jwt = true
+
 
 [functions.external-db-bridge]
 verify_jwt = true
@@ -77,8 +114,13 @@ verify_jwt = true
 [functions.health-monitor]
 verify_jwt = true
 
+# verify_jwt = true: o otimizador e o plano B da compressao do navegador
+# (src/lib/imageCompression.ts) e aceita qualquer usuario autenticado — ele
+# mesmo chama authenticate (index.ts:46) e responde 401 sem sessao. Sem o JWT
+# no gateway, qualquer um poderia gastar CPU da function com imagem de 12 MB.
 [functions.image-optimizer]
 verify_jwt = true
+
 
 [functions.metrics-collector]
 verify_jwt = true
@@ -92,7 +134,7 @@ verify_jwt = true
 [functions.pdf-generator]
 verify_jwt = true
 
-[functions.rate-limit-check]
+[functions.query-telemetry]
 verify_jwt = true
 
 [functions.security-alert]
@@ -107,6 +149,19 @@ verify_jwt = true
 [functions.send-push-notification]
 verify_jwt = true
 
+# Hook de verificacao de senha do Supabase (etapa 231 / F-004, F-005, F-006).
+# Chamado PELO servidor de Auth, sem JWT do usuario: a defesa e a assinatura
+# HMAC do Standard Webhooks verificada em _shared/authHookSignature.ts, com
+# segredo em AUTH_HOOK_SECRET (fail-closed quando ausente).
+[functions.auth-hooks-password-verification]
+verify_jwt = false
+
+# Ponte de sessao usada pelo painel para testar um canal de notificacao.
+# tpm-notifications e cron/service-role; esta e autenticada por JWT e checa
+# o papel do usuario (admin/manager/coordinator/operator) dentro do codigo.
+[functions.tpm-notification-test]
+verify_jwt = true
+
 [functions.send-tpm-email]
 verify_jwt = true
 
@@ -119,7 +174,17 @@ verify_jwt = true
 [functions.update-operator]
 verify_jwt = true
 
+# verify_jwt = true: e o que o proprio codigo da function declara depender
+# (index.ts:71-73, "o gateway exige JWT valido (verify_jwt = true em
+# config.toml)") antes do rate limit por IP. A function tem um segundo fator
+# proprio: exige WEBHOOK_API_KEY/CRON_API_KEY em x-api-key ou Bearer, e falha
+# fechada se o segredo nao estiver configurado (index.ts:50-63) — por isso ela
+# nao e, e nao pode ser, chamada do navegador: segredo nao vive no bundle.
 [functions.validate-login-ip]
+verify_jwt = true
+
+
+[functions.webhook-dispatch]
 verify_jwt = true
 
 [functions.webhook-handler]
