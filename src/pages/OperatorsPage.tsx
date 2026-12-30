@@ -2,7 +2,7 @@
    Dependências intencionalmente omitidas: incluí-las causaria loops
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';

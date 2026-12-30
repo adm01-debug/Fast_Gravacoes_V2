@@ -55,7 +55,7 @@ test.describe('Estabilidade Visual do Inventário', () => {
     await searchInput.fill('busca-com-delay');
     
     // Verifica visibilidade do skeleton
-    await expect(skeleton).toBeVisible();
+    await expect(page.locator('.glass-card div.animate-pulse').first()).toBeVisible();
     
     // Aguarda o carregamento terminar e o layout estabilizar
     await page.waitForSelector('.glass-card:not(:has(.animate-pulse))', { timeout: 10000 });
