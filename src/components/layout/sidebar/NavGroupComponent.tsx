@@ -4,7 +4,6 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { NavButton, NavItem } from './NavButton';
-import { useNotifications } from '@/hooks/useNotifications';
 
 export interface NavGroup {
   id: string;
@@ -20,17 +19,17 @@ interface NavGroupComponentProps {
   isMobile: boolean;
   isActive: (href: string) => boolean;
   alertCount: number;
+  notificationCount: number;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, notificationCount, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
   const hasActiveItem = group.items.some(item => isActive(item.href));
-  const { unreadCount: notificationCount } = useNotifications();
 
   const itemsWithBadge = group.items.map(item => {
     let badgeCount: number | undefined = undefined;
@@ -66,7 +65,7 @@ export const NavGroupComponent = memo(function NavGroupComponent({
         aria-controls={`nav-group-${group.id}`}
       >
         <div className="flex items-center gap-3">
-          <Icon className={cn("h-4 w-4 shrink-0 transition-transform duration-300 group-hover/btn:scale-110", hasActiveItem && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]")} />
+          <Icon className={cn("h-4 w-4 shrink-0 transition-transform duration-300 group-hover/btn:scale-125 group-hover/btn:rotate-3", hasActiveItem && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]")} />
           <span className="text-sm">{group.label}</span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
