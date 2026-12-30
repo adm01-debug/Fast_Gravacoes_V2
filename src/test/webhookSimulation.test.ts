@@ -228,7 +228,7 @@ describe('Webhook — HMAC signature enforcement', () => {
     const result = simulateWebhookHandler(validPayload(), 'valid-sig', true);
     expect(result.status).toBe(200);
     // 'external_system' (payload padrao) e processado de verdade; 'stripe' e o
-    // unico stub restante depois da saida do bitrix24.
+    // unico stub restante no simulador.
     expect(result.body.processed).toBe(true);
   });
 
