@@ -116,6 +116,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Custo por categoria</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Categoria</th><th scope="col" className="py-1 text-right">Custo</th></tr>
               </thead>
