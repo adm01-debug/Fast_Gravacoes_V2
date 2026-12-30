@@ -7,6 +7,7 @@ import { DbJob } from '@/features/jobs';
 import { Pause, CheckCircle2, AlertTriangle, ClipboardCheck, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 interface OperatorProductionCardProps {
   job: DbJob;
@@ -24,7 +25,20 @@ export function OperatorProductionCard({ job, technique, machine, onPause, onFin
         leftActions={[{ id: 'pause', icon: <Pause className="h-5 w-5" />, label: 'Pausar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--warning))', onAction: () => onPause(job) }]}
         rightActions={[{ id: 'finish', icon: <CheckCircle2 className="h-5 w-5" />, label: 'Finalizar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--success))', onAction: () => onFinish(job) }]}
       >
-        <Card className={cn("glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)}>
+        <Card className={cn("relative glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)}>
+          {/* O card deixou de ser role="button": ele contem botoes (Pausar,
+              Registrar) e um card-botao com filhos interativos quebra a regra
+              nested-interactive do axe. A abertura por teclado fica neste
+              acionador focavel. */}
+          <button
+            type="button"
+            {...tecladoDeAcao(() => onClick(job))}
+            onClick={(e) => { e.stopPropagation(); onClick(job); }}
+            aria-label={`Abrir detalhes da producao ${job.client} - ${job.product}`}
+            className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
+          >
+            Abrir detalhes
+          </button>
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg">{job.client}</CardTitle>
