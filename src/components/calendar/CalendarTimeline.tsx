@@ -1,4 +1,4 @@
-import * as React from 'react';
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
+import { clickableProps } from '@/lib/a11y';
 
 interface CalendarTimelineProps {
   machines: DbMachine[];
@@ -42,7 +43,10 @@ interface DroppableRowProps {
 function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   const interactive = onClick
-    ? clickableProps<HTMLDivElement>((e) => onClick(e as React.MouseEvent<HTMLDivElement>), { label: 'Selecionar linha do calendário' })
+    ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
+        if ('button' in e) onClick(e as React.MouseEvent<HTMLDivElement>);
+        else onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
+      }, { label: 'Selecionar linha do calendário' })
     : {};
   return (
     <div
