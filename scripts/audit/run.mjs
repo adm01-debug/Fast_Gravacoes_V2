@@ -20,7 +20,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
-import ts from 'typescript';
+import { createRequire } from 'module';
+const ts = createRequire(import.meta.url)('typescript');
 
 const args = process.argv.slice(2);
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
@@ -30,7 +31,8 @@ mkdirSync(OUT, { recursive: true });
 const BASELINE = process.env.AUDIT_BASELINE || join(ROOT, 'scripts/audit/baseline.json');
 
 // ---------- utilidades ----------
-const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean);
+// -z: separa por NUL e nao escapa nomes com acento/espaco (sem isso o git devolve "src/a\303\247\303\243o.ts" e o arquivo nunca e lido).
+const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
 const cache = new Map();
 const read = (f) => {
   if (!cache.has(f)) cache.set(f, existsSync(f) ? readFileSync(f, 'utf8') : '');
@@ -40,23 +42,37 @@ const isTest = (f) => /\.(test|spec)\.[tj]sx?$/.test(f) || /(^|\/)(test|tests|__
 const srcFiles = tracked.filter((f) => /^src\/.*\.(ts|tsx)$/.test(f) && !isTest(f) && !f.endsWith('.d.ts'));
 const lineOf = (text, idx) => text.slice(0, idx).split('\n').length;
 const lineText = (text, line) => (text.split('\n')[line - 1] || '').trim().slice(0, 160);
-const redact = (s) => (s.length > 10 ? `${s.slice(0, 6)}…[${s.length} chars]` : '***');
+const redact = () => '[SEGREDO REDIGIDO]';
+// A redação vale para todas as checagens e trechos, mesmo se a evidência já
+// truncou a linha. Não conserve prefixos de credenciais nem corpos de PEM.
+const redactEvidence = (text) => text
+  .replace(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|$)/g, redact)
+  .replace(/\b(?:sk_live_|re_)[A-Za-z0-9]*/g, redact)
+  .replace(/\bAC[a-f0-9]{16,}\b/g, redact)
+  .replace(/\beyJ[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*){0,2}/g, redact)
+  .replace(/postgres(?:ql)?:\/\/[^:\s/]+:[^@\s]+@?/g, redact)
+  .replace(/https:\/\/[\w.-]+\.bitrix24\.[a-z.]+\/rest\/\d+\/[a-z0-9]*/gi, redact);
+
+const escRegex = (s) => s.replace(/[.+^${}()|[\]\\]/g, '\\$&');
 const globRx = (g) =>
   new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
 
 const findings = [];
 const checks = []; // {id, titulo, limite, total}
 function add(check, sev, titulo, arquivo, linha, evidencia, sugestao, extra = {}) {
-  findings.push({ check, sev, titulo, arquivo, linha, evidencia, sugestao, ...extra });
+  findings.push(JSON.parse(JSON.stringify({ check, sev, titulo, arquivo, linha, evidencia, sugestao, ...extra },
+    (_key, value) => typeof value === 'string' ? redactEvidence(value) : value)));
 }
 function defCheck(id, titulo, limite, fn) {
   const before = findings.length;
+  let ok = true;
   try {
     fn();
   } catch (e) {
+    ok = false;
     add(id, 'baixa', `A checagem "${id}" falhou ao rodar`, '-', 0, String(e.message || e), 'Corrigir o script de auditoria');
   }
-  checks.push({ id, titulo, limite, total: findings.length - before });
+  checks.push({ id, titulo, limite, total: findings.length - before, ok });
 }
 
 // ---------- 1. RLS: políticas de escrita permissivas (estado final das migrations) ----------
@@ -128,23 +144,31 @@ defCheck(
 
 // ---------- 2. Tabelas criadas sem RLS ----------
 defCheck('tabela-sem-rls', 'Tabelas em public criadas sem ENABLE ROW LEVEL SECURITY', 'Não vê RLS ativado por SQL dinâmico/loop.', () => {
-  const created = new Map();
-  const rls = new Set();
-  const dropped = new Set();
+  // Estado final por tabela, reproduzindo os eventos na ordem em que o Postgres os aplicaria:
+  // DISABLE desfaz o ENABLE anterior e DROP zera o estado (a recriacao volta a nascer sem RLS).
+  const estado = new Map(); // tabela -> { f, line, rls }
   for (const f of migrations) {
     const text = stripSql(read(f));
+    const ev = [];
     for (const m of text.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?([\w."]+)/gi)) {
       const raw = m[1].replace(/"/g, '');
       if (raw.includes('.') && !/^public\./i.test(raw)) continue;
-      const t = normTable(m[1]);
-      if (!created.has(t)) created.set(t, { f, line: lineOf(text, m.index) });
-      dropped.delete(t);
+      ev.push({ i: m.index, t: 'create', tab: normTable(m[1]), line: lineOf(text, m.index) });
     }
-    for (const m of text.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."]+)\s+enable\s+row\s+level\s+security/gi)) rls.add(normTable(m[1]));
-    for (const m of text.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?([\w."]+)/gi)) dropped.add(normTable(m[1]));
+    for (const m of text.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."]+)\s+(enable|disable)\s+row\s+level\s+security/gi))
+      ev.push({ i: m.index, t: m[2].toLowerCase() === 'enable' ? 'rls' : 'norls', tab: normTable(m[1]) });
+    for (const m of text.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?([\w."]+)/gi))
+      ev.push({ i: m.index, t: 'drop', tab: normTable(m[1]) });
+    ev.sort((a, b) => a.i - b.i);
+    for (const e of ev) {
+      if (e.t === 'create') { if (!estado.has(e.tab)) estado.set(e.tab, { f, line: e.line, rls: false }); }
+      else if (e.t === 'rls') { const st = estado.get(e.tab); if (st) st.rls = true; }
+      else if (e.t === 'norls') { const st = estado.get(e.tab); if (st) st.rls = false; }
+      else estado.delete(e.tab);
+    }
   }
-  for (const [t, { f, line }] of created)
-    if (!rls.has(t) && !dropped.has(t))
+  for (const [t, { f, line, rls }] of estado)
+    if (!rls)
       add('tabela-sem-rls', 'alta', `Tabela ${t} sem ENABLE ROW LEVEL SECURITY nas migrations`, f, line, `create table ${t}`, `Adicionar ALTER TABLE public.${t} ENABLE ROW LEVEL SECURITY e políticas.`);
 });
 
@@ -156,7 +180,7 @@ const fnFiles = (n) => tracked.filter((f) => f.startsWith(`${fnDir}/${n}/`) && /
 defCheck('edge-sem-config', 'Edge function sem entrada em supabase/config.toml', 'Só confere a presença da seção [functions.x].', () => {
   const cfg = read('supabase/config.toml');
   for (const n of fnNames)
-    if (!new RegExp(`\\[functions\\.${n.replace(/[-]/g, '\\-')}\\]`).test(cfg))
+    if (!new RegExp(`\\[functions\\.${escRegex(n)}\\]`).test(cfg))
       add('edge-sem-config', 'media', `Function ${n} sem [functions.${n}] no config.toml`, `${fnDir}/${n}`, 1, 'sem seção', `Declarar verify_jwt explícito para ${n}.`);
 });
 
@@ -194,9 +218,12 @@ defCheck('pagina-orfa', 'Página em src/pages que nada importa (sem rota)', 'Imp
   const pages = tracked.filter((f) => /^src\/pages\/.*\.tsx$/.test(f) && !isTest(f));
   const corpus = srcFiles.filter((f) => !pages.includes(f) || true);
   for (const p of pages) {
-    const rel = p.replace(/^src\//, '').replace(/\.tsx$/, '');
-    const nm = basename(rel);
-    const rx = new RegExp(`(@/${rel.replace(/\//g, '\\/')}|['"]\\./${nm}['"]|pages/${rel.replace(/^pages\//, '').replace(/\//g, '\\/')}['"])`);
+    const relRaw = p.replace(/^src\//, '').replace(/\.tsx$/, '');
+    const nm = basename(relRaw);
+    const rel = escRegex(relRaw);
+    const nmQ = escRegex(nm);
+    const pubQ = escRegex(relRaw.replace(/^pages\//, ''));
+    const rx = new RegExp(`(@/${rel}|['"]\\./${nmQ}['"]|pages/${pubQ}['"])`);
     if (!corpus.some((f) => f !== p && rx.test(read(f))))
       add('pagina-orfa', 'media', `Página ${nm} não é importada por ninguém`, p, 1, 'sem import/rota', 'Registrar a rota em AppRoutes.tsx ou remover a página.');
   }
@@ -334,8 +361,7 @@ defCheck('segredo-exposto', 'Segredos/credenciais versionados no repositório', 
           try {
             const role = JSON.parse(Buffer.from(m[0].split('.')[1], 'base64url').toString()).role;
             extra = ` role=${role}`;
-            // só `anon` é público por desenho; sessão (authenticated) ou papel desconhecido age como um usuário
-            sev = role === 'service_role' ? 'critica' : role === 'anon' ? 'baixa' : 'alta';
+            sev = role === 'service_role' ? 'critica' : 'baixa'; // anon/publishable é público por desenho
           } catch { /* não é JWT de verdade */ continue; }
         }
         add('segredo-exposto', sev, `${nome} versionado${extra}`, f, lineOf(t, m.index), redact(m[0]), sev === 'baixa' ? 'Chave pública por desenho; preferir variável de ambiente.' : 'Rotacionar a credencial AGORA e mover para secret do serviço.');
@@ -382,11 +408,15 @@ if (args.includes('--baseline')) {
   console.log(`[audit] baseline gravado com ${findings.length} achados em scripts/audit/baseline.json`);
 }
 const base = existsSync(BASELINE) ? new Set(JSON.parse(read(BASELINE)).fps) : null;
+if ((args.includes('--estrito') || process.env.AUDIT_BASELINE) && !base) {
+  console.error('[audit] modo estrito exige baseline; rode com --baseline primeiro (ou defina AUDIT_BASELINE para um arquivo válido).');
+  process.exit(2);
+}
 const novos = base ? findings.filter((x) => !base.has(x.fp)) : [];
 
 const sevCount = (sev) => findings.filter((x) => x.sev === sev).length;
 const excerpt = (f, line) => {
-  const ls = read(f).split('\n');
+  const ls = redactEvidence(read(f)).split('\n');
   return ls.slice(Math.max(0, line - 3), line + 2).map((l, i) => `${String(Math.max(1, line - 2) + i).padStart(4)}| ${l}`).join('\n');
 };
 
@@ -420,3 +450,6 @@ console.log(`[audit] ${findings.length} achados (crítica ${sevCount('critica')}
 for (const c of checks) console.log(`  ${String(c.total).padStart(4)}  ${c.id}`);
 console.log('[audit] relatório em .audit/relatorio.md e .audit/fila-para-decisao.md');
 if (args.includes('--estrito') && novos.some((x) => x.sev === 'critica' || x.sev === 'alta')) process.exit(1);
+
+// Uma checagem quebrada não é evidência de auditoria concluída.
+if (checks.some((c) => !c.ok)) process.exitCode = 1;

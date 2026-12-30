@@ -2,24 +2,36 @@
  * Fixer "unused" — remove código não usado SEM mudar comportamento, usando o
  * language service do próprio TypeScript (mesmos code-fixes do VS Code).
  *
- * O que remove (só o que é seguro por construção):
- *  - imports não usados (o bundler já os elimina, então zero efeito em runtime);
- *  - (opt-in --desestruturacao) elementos de desestruturação não usados — assume que ler a propriedade não tem efeito (getter);
- *  - `const/let` não usados cujo inicializador é puro (literal, identificador, função…);
- *  - funções / types / interfaces locais não usados.
- *
- * O que NÃO toca (vai para a fila manual do relatório):
- *  - parâmetros (mudar assinatura pode quebrar chamadores posicionais);
- *  - variável com inicializador que pode ter efeito colateral (chamada, hook, new…);
- *  - desestruturação em que TODOS os elementos são não usados (apagaria a chamada);
- *  - desestruturação sem o opt-in (um getter pode rodar ao ler a propriedade);
- *  - desestruturação com `...rest` (remover o irmão mudaria o conteúdo do rest).
+ * Remove tipos, funções locais e variáveis com inicializador comprovadamente inerte.
+ * Imports de valor, desestruturações e expressões com coerção/avaliação desconhecida
+ * ficam na fila manual: getters, iteradores, módulos e operadores podem ter efeitos.
  */
-import ts from 'typescript';
-import { writeFileSync } from 'node:fs';
+import { createRequire } from 'module';
+const ts = createRequire(import.meta.url)('typescript');
+import { lstatSync, writeFileSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 
 const UNUSED_CODES = new Set([6133, 6192, 6196, 6198]);
+
+/**
+ * Recusa gravar em caminho cujo componente (ou o próprio alvo) seja symlink: o autofix
+ * nunca deve seguir link que aponta para fora da raiz nem sobrescrever destino alheio.
+ */
+function rejeitarSymlink(root, file) {
+  const abs = resolve(root, file);
+  let cursor = root;
+  for (const part of relative(root, abs).split(/[\\/]/).filter(Boolean)) {
+    cursor = resolve(cursor, part);
+    try {
+      if (lstatSync(cursor).isSymbolicLink())
+        throw new Error(`autofix recusa symlink: ${relative(root, cursor)}`);
+    } catch (e) {
+      if (e.code === 'ENOENT') continue;
+      throw e;
+    }
+  }
+  return abs;
+}
 // Correções individuais vêm com fixId indefinido; só queremos as de REMOVER (não prefixar com _ nem inferir tipo).
 const isRemoveFix = (f) =>
   f.fixName === 'unusedIdentifier' &&
@@ -32,7 +44,7 @@ const K = ts.SyntaxKind;
 const LITERAL_KINDS = new Set([
   K.StringLiteral, K.NumericLiteral, K.BigIntLiteral, K.TrueKeyword, K.FalseKeyword,
   K.NullKeyword, K.NoSubstitutionTemplateLiteral, K.RegularExpressionLiteral,
-  K.Identifier, K.ThisKeyword, K.ArrowFunction, K.FunctionExpression,
+  K.ArrowFunction, K.FunctionExpression,
 ]);
 
 function isPure(n) {
@@ -42,20 +54,12 @@ function isPure(n) {
     ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isNonNullExpression(n) ||
     ts.isSatisfiesExpression(n) || ts.isTypeAssertionExpression(n)
   ) return isPure(n.expression);
-  if (ts.isPrefixUnaryExpression(n)) {
-    // `!x` só faz ToBoolean (não roda código do usuário). `-`/`+` só sobre número literal: em objeto
-    // rodariam valueOf/Symbol.toPrimitive. `~`, `++` e `--` nunca.
-    if (n.operator === K.ExclamationToken) return isPure(n.operand);
-    if (n.operator === K.MinusToken || n.operator === K.PlusToken) return ts.isNumericLiteral(n.operand) || ts.isBigIntLiteral(n.operand);
-    return false;
-  }
   if (ts.isArrayLiteralExpression(n)) return n.elements.every(isPure);
   if (ts.isObjectLiteralExpression(n)) {
     return n.properties.every(
       (p) =>
-        ts.isShorthandPropertyAssignment(p) ||
         (ts.isPropertyAssignment(p) && !ts.isComputedPropertyName(p.name) && isPure(p.initializer)) ||
-        (ts.isMethodDeclaration(p) && !ts.isComputedPropertyName(p.name)), // a chave computada é avaliada na criação do objeto
+        (ts.isMethodDeclaration(p) && !ts.isComputedPropertyName(p.name)),
     );
   }
   return false;
@@ -73,27 +77,28 @@ function nodeAt(sf, pos) {
 }
 
 /** Decide se a diagnóstico pode ser corrigido sozinho. Retorna {ok, kind, why}. */
-function decide(sf, d, { desestruturacao }) {
+function decide(sf, d) {
   const node = nodeAt(sf, d.start);
   for (let p = node; p; p = p.parent) {
-    if (ts.isImportDeclaration(p)) return { ok: true, kind: 'import' };
+    if (ts.isImportDeclaration(p)) {
+      const clause = p.importClause;
+      const typeOnly = clause?.isTypeOnly || (!clause?.name && clause?.namedBindings &&
+        ts.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.every((e) => e.isTypeOnly));
+      return typeOnly ? { ok: true, kind: 'import' } :
+        { ok: false, kind: 'import', why: 'import de valor: remover pode eliminar efeitos do módulo' };
+    }
     if (ts.isParameter(p)) return { ok: false, kind: 'param', why: 'parâmetro: mudar assinatura exige revisão' };
     if (ts.isBindingElement(p)) {
-      // Ler uma propriedade pode executar um getter, e isso não dá para provar estaticamente: só com opt-in.
-      if (!desestruturacao) return { ok: false, kind: 'destructure', why: 'ler propriedade pode executar getter (use --desestruturacao se aceitar o risco)' };
-      if (d.code === 6198) return { ok: false, kind: 'destructure', why: 'todos os itens não usados: apagar removeria a chamada' };
-      // valor padrão (`a = f()`) e chave computada (`[k()]: a`) podem ter efeito colateral
-      if (p.initializer && !isPure(p.initializer)) return { ok: false, kind: 'destructure', why: 'valor padrão pode ter efeito colateral' };
-      if (p.propertyName && ts.isComputedPropertyName(p.propertyName) && !isPure(p.propertyName.expression)) return { ok: false, kind: 'destructure', why: 'chave computada pode ter efeito colateral' };
-      const pattern = p.parent;
-      const hasRest = pattern.elements.some((e) => e.dotDotDotToken);
-      if (hasRest) return { ok: false, kind: 'destructure', why: 'tem ...rest: remover irmão muda o rest' };
-      return { ok: true, kind: 'destructure' };
+      return { ok: false, kind: 'destructure', why: 'desestruturação pode executar getter, iterador ou valor padrão' };
     }
     if (ts.isVariableDeclaration(p)) {
       const list = p.parent;
       const stmt = list?.parent;
       if (!stmt || !ts.isVariableStatement(stmt)) return { ok: false, kind: 'var', why: 'declaração em for/catch' };
+      // `using`/`await using` registram Symbol.dispose/asyncDispose ao sair do escopo: não são const comum
+      if (list.flags & ts.NodeFlags.Using) return { ok: false, kind: 'var', why: 'declaração using/await using registra dispose' };
+      // let/var aceitam atribuições posteriores (`x = efeito()`), e o code-fix do TS as remove junto: só const é seguro
+      if (!(list.flags & ts.NodeFlags.Const)) return { ok: false, kind: 'var', why: 'let/var: atribuições posteriores podem ter efeito colateral' };
       if (!ts.isIdentifier(p.name)) return { ok: false, kind: 'var', why: 'padrão de desestruturação' };
       if (!isPure(p.initializer)) return { ok: false, kind: 'var', why: 'inicializador pode ter efeito colateral (chamada/hook/new)' };
       return { ok: true, kind: 'var' };
@@ -105,10 +110,10 @@ function decide(sf, d, { desestruturacao }) {
 }
 
 /**
- * @param {{ root: string, tsconfig?: string, skipFiles?: Set<string>, apply: boolean, desestruturacao?: boolean }} opts
+ * @param {{ root: string, tsconfig?: string, skipFiles?: Set<string>, apply: boolean }} opts
  * @returns resultado com arquivos alterados, contagem por tipo e a fila manual.
  */
-export function runUnused({ root, tsconfig = 'tsconfig.app.json', skipFiles = new Set(), apply, desestruturacao = false }) {
+export function runUnused({ root, tsconfig = 'tsconfig.app.json', skipFiles = new Set(), apply }) {
   const cfgPath = resolve(root, tsconfig);
   const cfg = ts.getParsedCommandLineOfConfigFile(
     cfgPath,
@@ -169,7 +174,7 @@ export function runUnused({ root, tsconfig = 'tsconfig.app.json', skipFiles = ne
 
       const edits = []; // {start, end, newText, kind}
       for (const d of diags) {
-        const dec = decide(sf, d, { desestruturacao });
+        const dec = decide(sf, d);
         const { line } = sf.getLineAndCharacterOfPosition(d.start);
         const name = text.get(file).slice(d.start, d.start + d.length).slice(0, 60);
         if (!dec.ok) {
@@ -218,22 +223,22 @@ export function runUnused({ root, tsconfig = 'tsconfig.app.json', skipFiles = ne
     return true;
   });
 
+  ls.dispose();
   const changedFiles = [...text.keys()].filter((f) => text.get(f) !== original.get(f));
   if (apply) {
-    for (const f of changedFiles) writeFileSync(f, text.get(f));
+    for (const f of changedFiles) writeFileSync(rejeitarSymlink(root, f), text.get(f));
   }
   return {
     changedFiles: changedFiles.map((f) => relative(root, f)),
-    // conteúdo de ANTES, para o orquestrador desfazer sem depender do git
-    originals: Object.fromEntries(changedFiles.map((f) => [relative(root, f), original.get(f)])),
     fixedByKind,
     manual,
+    changes: changedFiles.map((f) => ({ file: relative(root, f), text: text.get(f) })),
   };
 }
 
 // Execução direta: node scripts/autofix/unused.mjs [--apply]
 if (import.meta.url === `file://${process.argv[1]}`) {
   const apply = process.argv.includes('--apply');
-  const r = runUnused({ root: process.cwd(), apply, desestruturacao: process.argv.includes('--desestruturacao') });
+  const r = runUnused({ root: process.cwd(), apply });
   console.log(JSON.stringify({ apply, arquivos: r.changedFiles.length, porTipo: r.fixedByKind, manual: r.manual.length }, null, 2));
 }
