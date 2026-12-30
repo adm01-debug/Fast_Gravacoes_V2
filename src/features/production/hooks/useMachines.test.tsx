@@ -5,7 +5,7 @@ import React from 'react';
 
 const getActiveMock = vi.fn();
 
-vi.mock('../services/machinesService', () => ({
+vi.mock('../index', () => ({
   machinesService: { getActive: (...args: unknown[]) => getActiveMock(...args) },
 }));
 
