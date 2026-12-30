@@ -11,4 +11,3 @@ export * from './hooks/useBusinessConfig';
 export * from './hooks/useFeatureFlags';
 export * from './hooks/useOrphanedDataDetection';
 export * from './services/reportsService';
-export * from './hooks/useBitrix24Sync';
