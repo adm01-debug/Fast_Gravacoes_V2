@@ -1,16 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useOperatorProductivity } from './useOperatorProductivity';
+import { supabase } from '@/integrations/supabase/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import * as schedulingHook from './useSchedulingData';
 
-// Mock useSchedulingData
-vi.mock('./useSchedulingData', () => ({
-  useSchedulingData: vi.fn(),
-}));
-
-// Mock Supabase (needed for the other useQuery calls in useOperatorProductivity)
+// Mock Supabase
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => ({
@@ -21,6 +16,11 @@ vi.mock('@/integrations/supabase/client', () => ({
       lte: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
     })),
+    channel: vi.fn(() => ({
+      on: vi.fn().mockReturnThis(),
+      subscribe: vi.fn(),
+    })),
+    removeChannel: vi.fn(),
   },
 }));
 
@@ -29,7 +29,6 @@ const createWrapper = () => {
     defaultOptions: {
       queries: {
         retry: false,
-        staleTime: 0,
       },
     },
   });
@@ -38,19 +37,17 @@ const createWrapper = () => {
   };
 };
 
+
 describe('useOperatorProductivity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default mock for useSchedulingData
-    (schedulingHook.useSchedulingData as any).mockReturnValue({
-      jobs: [],
-      machines: [],
-      techniques: [],
-      isLoading: false,
-    });
   });
 
   it('should fetch and calculate productivity data', async () => {
+    const mockOperators = [
+      { user_id: '1', role: 'operator', profile: { id: '1', full_name: 'John Doe', avatar_url: null } }
+    ];
+    
     const mockJobs = [
       { 
         id: 'j1',
@@ -66,15 +63,14 @@ describe('useOperatorProductivity', () => {
       }
     ];
 
-    (schedulingHook.useSchedulingData as any).mockReturnValue({
-      jobs: mockJobs,
-      machines: [{ id: 'm1', name: 'Machine 1' }],
-      techniques: [],
-      isLoading: false,
-    });
+    const mockMachines = [
+      { id: 'm1', name: 'Machine 1', technique_id: 't1' }
+    ];
 
-    // Mock other queries in useOperatorProductivity
-    const { supabase } = await import('@/integrations/supabase/client');
+    const mockAssignments = [
+      { operator_id: '1', machine_id: 'm1', machines: { name: 'Machine 1' } }
+    ];
+
     (supabase.from as any).mockImplementation((table: string) => {
       if (table === 'user_roles') {
         return {
@@ -88,15 +84,35 @@ describe('useOperatorProductivity', () => {
           in: vi.fn().mockResolvedValue({ data: [{ id: '1', full_name: 'John Doe', avatar_url: null }], error: null }),
         };
       }
-      if (table === 'operator_machines') {
+      if (table === 'jobs') {
         return {
-          select: vi.fn().mockResolvedValue({ data: [{ operator_id: '1', machine_id: 'm1', machines: { name: 'Machine 1' } }], error: null }),
+          select: vi.fn().mockResolvedValue({ data: mockJobs, error: null }),
         };
       }
-      return {
-        select: vi.fn().mockReturnThis(),
-        gte: vi.fn().mockResolvedValue({ data: [], error: null }),
-      };
+      if (table === 'machines') {
+        return {
+          select: vi.fn().mockReturnThis(),
+          order: vi.fn().mockResolvedValue({ data: mockMachines, error: null }),
+        };
+      }
+      if (table === 'techniques') {
+        return {
+          select: vi.fn().mockReturnThis(),
+          order: vi.fn().mockResolvedValue({ data: [], error: null }),
+        };
+      }
+      if (table === 'qr_scan_history') {
+        return {
+          select: vi.fn().mockReturnThis(),
+          gte: vi.fn().mockResolvedValue({ data: [], error: null }),
+        };
+      }
+      if (table === 'operator_machines') {
+        return {
+          select: vi.fn().mockResolvedValue({ data: mockAssignments, error: null }),
+        };
+      }
+      return { select: vi.fn().mockReturnThis() };
     });
 
     const { result } = renderHook(() => useOperatorProductivity(7), {
@@ -108,19 +124,10 @@ describe('useOperatorProductivity', () => {
     expect(result.current.operators).toHaveLength(1);
     expect(result.current.operators[0].operatorName).toBe('John Doe');
     expect(result.current.operators[0].totalJobsCompleted).toBe(1);
-    expect(result.current.operators[0].lossRate).toBeCloseTo(4.76, 1);
+    expect(result.current.operators[0].lossRate).toBeCloseTo(4.76, 1); // 5 / (100+5)
   });
 
   it('should handle errors gracefully', async () => {
-    // Mock scheduling data loading
-    (schedulingHook.useSchedulingData as any).mockReturnValue({
-      jobs: [],
-      machines: [],
-      techniques: [],
-      isLoading: false,
-    });
-
-    const { supabase } = await import('@/integrations/supabase/client');
     (supabase.from as any).mockImplementation(() => ({
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockResolvedValue({ data: null, error: { message: 'Fetch error' } }),
@@ -135,6 +142,4 @@ describe('useOperatorProductivity', () => {
     expect(result.current.operators).toHaveLength(0);
   });
 });
-
-
 

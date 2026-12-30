@@ -138,24 +138,14 @@ export function AppSidebar() {
                     animate={{ x: 0, opacity: 1 }}
                     exit={{ x: 20, opacity: 0 }}
                     className={cn(
-                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
+                      "rounded-xl gradient-primary flex items-center justify-center glow-primary shadow-lg flex-shrink-0",
                       collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
                     )}
                     style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
                     role="img"
                     aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
                   >
-                    <picture>
-                      <source srcSet="/logo.webp" type="image/webp" />
-                      <img 
-                        src="/logo.png" 
-                        alt="FAST" 
-                        className="w-full h-full object-contain"
-                        fetchPriority="high"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </picture>
+                    <div className={cn("font-black text-primary-foreground", collapsed && !isMobile ? "text-lg" : "text-2xl")}>F</div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -166,6 +156,7 @@ export function AppSidebar() {
                   animate={{ opacity: 1, x: 0 }}
                   className="flex-1 min-w-0"
                 >
+                  <h1 className="font-display font-black text-sidebar-foreground tracking-tight truncate uppercase leading-none mb-1" style={{ fontSize: '1.625rem' }}>FAST GRAVAÇÕES</h1>
                   <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
                 </motion.div>
               )}
