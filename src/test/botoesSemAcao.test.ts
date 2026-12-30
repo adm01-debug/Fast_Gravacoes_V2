@@ -33,7 +33,7 @@ const LINHA_DE_BASE: Record<string, string> = {
     'falso positivo: a string <Button> está num comentário',
   'src/components/layout/AppSidebar.tsx:198':
     'falso positivo: a string <Button> está num comentário',
-  'src/components/layout/ThemeToggle.tsx:80':
+  'src/components/layout/ThemeToggle.tsx:76':
     'placeholder disabled enquanto o tema não montou',
   'src/components/layout/sidebar/NavButton.tsx:38':
     'falso positivo: a string <Button> está num comentário',
@@ -53,11 +53,21 @@ function varrer(): string[] {
   const suspeitos: string[] = [];
   for (const arq of arquivos) {
     if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
-    const txt = readFileSync(path.join(root, arq), 'utf8');
-    const re = /<Button\b([^>]*?)\/?>/gs;
+    // Etapa 301: o scanner lia dentro de comentarios e acusava o exemplo
+    // "<a><button>" citado num comentario como botao sem acao.
+    const txt = readFileSync(path.join(root, arq), 'utf8')
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    // Etapa 301: <button> nativo minusculo tambem e botao. O HyperInsights
+    // tinha um <button> sem onClick que a varredura de <Button> nao via.
+    // ReDoS: o grupo com alternativas aninhadas sobre [^>"'] explode em
+    // entrada hostil. A varredura de atributos nao precisa disso: um
+    // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
+    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
-      if (ACOES.some((a) => m![1].includes(a))) continue;
+      if (ACOES.some((a) => m![2].includes(a))) continue;
       const antes = txt.slice(Math.max(0, m.index - 200), m.index);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
       suspeitos.push(`${arq}:${txt.slice(0, m.index).split('\n').length}`);
@@ -84,6 +94,10 @@ describe('botões sem ação (etapa 084)', () => {
     expect(insights).toContain('insight.actionHref &&');
   });
 
+  // Etapa 303: a lista abaixo e do que continua SEM destino. Quando um rotulo
+  // volta a executar algo de verdade (Resetar Simulacao, Gerar JSON, Gerar PDF
+  // Tecnico, Historico, Modo Kiosk), ele sai daqui e passa a ser vigiado por
+  // 'os botões que foram ligados continuam com destino'.
   it('os rótulos que prometiam função inexistente não voltaram', () => {
     // Sem os comentários: eles citam os rótulos removidos para explicar o porquê.
     const semComentario = (txt: string) =>
@@ -92,14 +106,19 @@ describe('botões sem ação (etapa 084)', () => {
     const removidos: Array<[string, string]> = [
       // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
       // e afirmava uma propriedade de segurança que nada mede.
-      ['src/pages/DigitalTwin.tsx', 'Resetar Simulação'],
-      ['src/pages/DigitalTwin.tsx', 'Iniciar "What-If"'],
+      // Etapa 303: "Resetar Simulacao" e Iniciar "What-If" SAIRAM desta lista
+      // porque voltaram a ter destino real: disparam fast:twin-reset e
+      // fast:twin-whatif, que o CostSimulationCard escuta e obedece.
       ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
-      ['src/pages/EfficiencyDashboard.tsx', 'Histórico</Button>'],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk'],
+      // Etapa 303: "Gerar JSON" saiu desta lista porque voltou a ter destino
+      // real: handleExportJson baixa o diagnostico em .json (antes so copiava).
+      // Etapa 303: "Gerar PDF Técnico" saiu desta lista porque voltou a ter
+      // destino real: handleExportPdf monta o PDF da conversa com jsPDF.
+      // Etapa 303: o "Histórico" do EfficiencyDashboard saiu desta lista porque
+      // voltou a ter destino real: leva para a aba history da propria tela.
+      // Etapa 303: "Modo Kiosk" saiu desta lista porque voltou a ter destino
+      // real: KioskModeButton e asChild + <Link to="/kiosk"> (rota existe).
     ];
     for (const [arq, rotulo] of removidos) {
       const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));

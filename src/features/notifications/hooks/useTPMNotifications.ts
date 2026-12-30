@@ -198,31 +198,35 @@ export const useTPMNotifications = () => {
         return { success: true, needsValidation: true, recipients, machine };
       }
 
-      const { data: user } = await supabase.auth.getUser();
-
-      // Email e WhatsApp não têm provedor de envio: registrar o mesmo status que
-      // a função tpm-notifications usa para canal sem provedor, em vez de
-      // 'failure' — é configuração ausente, não falha de entrega, e é esse valor
-      // que a tela de logs mostra como "Sem provedor".
+      // Etapa 223 / F-011: o botão de teste precisa exercitar o mesmo caminho do
+      // envio real. Antes ele só gravava um log dizendo "sem provedor" e nunca
+      // chamava provedor nenhum — aprovaria um canal que não entrega nada.
+      // tpm-notifications é cron/service-role, então quem chama é a edge function
+      // tpm-notification-test, que valida a sessão e o papel do operador.
       if (channel === 'email' || channel === 'whatsapp') {
-        const { error: logError } = await supabase
-          .from('tpm_notification_logs')
-          .insert({
-            machine_id: machineId,
-            user_id: user.user?.id,
-            channel,
-            severity: 'critical',
-            status: 'provider_not_configured',
-            error_message: `Canal ${channel} sem provedor de envio configurado`,
-            recipient: `${recipients.length} destinatários`,
-            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' }
-          });
+        const destinatarios = recipients.map(r => r.user_id);
 
-        if (logError) throw logError;
+        const { data: resposta, error: testError } = await supabase.functions.invoke('tpm-notification-test', {
+          body: { channel, machine_id: machineId, recipient_ids: destinatarios },
+        });
 
-        toast.error(`Canal ${channel} sem provedor de envio configurado — nada foi enviado.`);
-        return { success: false, recipients, reason: 'provider_not_configured' };
+        const motivo = resposta?.ok === false
+          ? (resposta.error?.code ?? 'test_request_failed')
+          : (resposta?.data?.reason ?? (testError ? 'test_request_failed' : undefined));
+
+        if (testError || resposta?.ok === false || !resposta?.data?.success) {
+          toast.error(
+            motivo === 'provider_not_configured'
+              ? `Canal ${channel} sem provedor de envio configurado — nada foi enviado.`
+              : resposta?.data?.error ?? resposta?.error?.message ?? `Não foi possível enviar o teste por ${channel}.`,
+          );
+          return { success: false, recipients, reason: motivo ?? 'test_request_failed' };
+        }
+
+        toast.success(`Teste de ${channel} entregue ao provedor para ${resposta.data.sent ?? destinatarios.length} destinatário(s).`);
+        return { success: true, recipients };
       }
+
 
       const delivered = sendNotification({
         title: '🚨 Teste de Notificação TPM',
@@ -230,18 +234,18 @@ export const useTPMNotifications = () => {
         tag: 'tpm-test',
       });
 
-      const { error: logError } = await supabase
-        .from('tpm_notification_logs')
-        .insert({
+      const { error: logError } = await supabase.functions.invoke('security-alert', {
+        body: {
+          event_type: 'notification_test',
           machine_id: machineId,
-          user_id: user.user?.id,
           channel,
-          severity: 'critical',
+          severity: 'low',
           status: delivered ? 'success' : 'failure',
           error_message: delivered ? null : 'Push não entregue (permissão negada ou navegador sem suporte)',
           recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
-        });
+          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) },
+        },
+      });
 
       if (logError) throw logError;
 

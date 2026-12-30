@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -330,6 +331,9 @@ export default function TraceabilityPage() {
             </Button>
           </div>
         </div>
+
+        {/* Etapa 180 — a página lista os lotes das OS carregadas em conjunto. */}
+        <JobsTruncationAlert />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
