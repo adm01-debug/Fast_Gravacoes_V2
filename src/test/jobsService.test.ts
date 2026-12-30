@@ -3,6 +3,18 @@ import { jobsService } from '@/features/jobs/services/jobsService';
 
 // ── Mock Supabase client ───────────────────────────────────
 
+const mockSelect = vi.fn();
+const mockEq = vi.fn();
+const mockOrder = vi.fn();
+const mockSingle = vi.fn();
+const mockInsert = vi.fn();
+const mockUpdate = vi.fn();
+const mockDelete = vi.fn();
+const mockOr = vi.fn();
+const mockGte = vi.fn();
+const mockLte = vi.fn();
+const mockMaybeSingle = vi.fn();
+
 // Build a chainable mock that mirrors the real Supabase PostgREST builder:
 // every method returns the builder itself, and the builder is thenable so that
 // `await builder` (or `await builder.select().eq().single()`) calls terminal() once.
@@ -10,7 +22,7 @@ function makeChain(terminal: () => Promise<unknown>) {
   const chain: Record<string, unknown> = {};
   const builderMethods = [
     'select', 'insert', 'update', 'delete',
-    'or', 'gte', 'lte', 'limit', 'range', 'eq', 'in', 'order', 'single', 'maybeSingle',
+    'or', 'gte', 'lte', 'limit', 'eq', 'in', 'order', 'single', 'maybeSingle',
   ];
   builderMethods.forEach(m => { chain[m] = vi.fn(() => chain); });
   // Thenable: awaiting any part of the chain executes terminal()

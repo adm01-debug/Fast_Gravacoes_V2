@@ -22,7 +22,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { type ActivityType, type ActivityLogEntry } from "./activityLogTypes";
+import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
 import { useAuditTrail } from "@/features/admin/hooks/useAuditTrail";
 
 
@@ -236,15 +236,7 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-// A.8.9: `useActivityLog` (estado local em memória, sem persistência e sem
-// nenhum chamador de addEntry) era código morto; a trilha real agora é
-// `useRecentActivity`, que lê o audit_log gravado por trigger.
-
-// #168/#169: o painel "Atividade Recente" do dashboard recebia `useActivityLog`
-// e NINGUEM chamava `addEntry`, entao ficava eternamente vazio. A trilha real
-// (public.audit_log, gravada por trigger em toda escrita) ja existia — so nao
-// era lida aqui. Este adaptador transforma os registros do audit_log no
-// formato que o componente desenha.
+export { useActivityLog } from "@/features/admin";
 
 const ACAO_PARA_TIPO: Record<string, ActivityType> = {
   INSERT: 'create',
