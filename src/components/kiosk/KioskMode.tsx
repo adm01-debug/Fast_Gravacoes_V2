@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ritmoDaOs } from "./kioskIndicators";
+import { toSpoken } from "@/lib/a11y";
 import {
   Play,
   Pause,
@@ -97,7 +98,8 @@ export function KioskMode({
       const etaLabel = eta
         ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
         : "—";
-      return { progress: progress.toFixed(1), avgFormatted, etaLabel };
+      // A.18.115: forma falada para o leitor de tela ("1.8s" -> "1.8 segundos por peca")
+      return { progress: progress.toFixed(1), avgFormatted, etaLabel, avgSpoken: toSpoken(avgFormatted), etaSpoken: toSpoken(etaLabel) };
     }, [activeJob, currentTime]);
 
   // Update time every minute
@@ -152,30 +154,47 @@ export function KioskMode({
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-2xl font-mono">
-              {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+              {(() => {
+                const hora = currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                // A.18.115: "14:30" era lido como "catorze dois pontos trinta".
+                return <span aria-label={`Agora sao ${toSpoken(hora)}`}>{hora}</span>;
+              })()}
             </p>
             <p className="text-sm text-muted-foreground">
               {currentTime.toLocaleDateString("pt-BR")}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isOnline ? (
-              <Wifi className="h-5 w-5 text-green-500" />
-            ) : (
-              <WifiOff className="h-5 w-5 text-destructive" />
-            )}
+            {/* A.18.118: o icone sozinho nao tem nome acessivel nem anuncia a
+                troca de estado. O leitor de tela precisa ouvir quando a rede cai
+                no quiosque, sem depender de olhar a tela. */}
+            <span role="status" aria-live="polite" className="flex items-center gap-2">
+              {isOnline ? (
+                <Wifi className="h-5 w-5 text-green-500" aria-hidden="true" />
+              ) : (
+                <WifiOff className="h-5 w-5 text-destructive" aria-hidden="true" />
+              )}
+              <span className="sr-only">{isOnline ? "Conectado à internet" : "Sem conexão com a internet"}</span>
+            </span>
             <Button
               variant={isFocusMode ? "default" : "outline"}
-              size="icon"
+              size="kiosk"
               onClick={() => setIsFocusMode(!isFocusMode)}
               title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
+              aria-label={isFocusMode ? "Desativar modo foco" : "Ativar modo foco"}
+              aria-pressed={isFocusMode}
             >
               {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="icon" onClick={onRefresh}>
+            <Button variant="outline" size="kiosk" onClick={onRefresh} aria-label="Atualizar dados do painel">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" onClick={toggleFullscreen}>
+            <Button
+              variant="outline"
+              size="kiosk"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Sair da tela cheia" : "Entrar em tela cheia"}
+            >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </Button>
           </div>
@@ -234,12 +253,12 @@ export function KioskMode({
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Target className="h-5 w-5 mx-auto mb-2 text-success" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                                          <p className="text-xl font-black">{productionMetrics?.avgFormatted ?? "—"}</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Ritmo medio ${productionMetrics.avgSpoken} por peca` : undefined}>{productionMetrics?.avgFormatted ?? "—"}</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                                          <p className="text-xl font-black">{productionMetrics?.etaLabel ?? "—"}</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Previsao de termino as ${productionMetrics.etaSpoken}` : undefined}>{productionMetrics?.etaLabel ?? "—"}</p>
                      </div>
                   </div>
 
@@ -350,14 +369,14 @@ export function KioskMode({
                         return (
                           <>
                             {oee !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
                                 <Activity className="h-2.5 w-2.5" /> OEE {Math.round(oee)}%
                               </Badge>
                             )}
                             {ritmo && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[9px] flex items-center gap-1", ritmo.classe)}>
+                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[11px] flex items-center gap-1", ritmo.classe)}>
                                     <History className="h-2.5 w-2.5" /> {ritmo.texto}
                                   </Badge>
                                 </TooltipTrigger>
@@ -365,7 +384,7 @@ export function KioskMode({
                               </Tooltip>
                             )}
                             {energia !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
                                 <Zap className="h-2.5 w-2.5" /> {energia.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh
                               </Badge>
                             )}

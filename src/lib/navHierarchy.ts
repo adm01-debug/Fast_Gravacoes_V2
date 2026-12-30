@@ -1,8 +1,10 @@
+import { ROUTE_PATHS } from '@/routes/routePaths';
+
 /**
  * Hierarquia de rotas para o botao Voltar.
  *
  * G24: `BackButton` caia sempre em `/` quando nao havia entrada interna
- * (deep-link, link do Bitrix24, QR, notificacao). Quem abria
+ * (deep-link, QR, notificacao). Quem abria
  * /operators/productivity ou /machines/compare vinha de fora do app e o
  * "Voltar" levava ao painel inicial, perdendo o contexto — parecia que o
  * botao "nao voltava".
@@ -37,7 +39,7 @@ const PAIS: ReadonlyArray<readonly [string, string]> = [
   ['/shift-handover', '/kanban'],
   ['/archived-jobs', '/kanban'],
   ['/pending', '/kanban'],
-  ['/new-job', '/kanban'],
+  [ROUTE_PATHS.newJob, '/kanban'],
   ['/efficiency', '/oee'],
   ['/simulation', '/digital-twin'],
   ['/digital-twin', '/'],
