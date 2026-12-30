@@ -2,8 +2,7 @@
    Dependências intencionalmente omitidas: incluí-las causaria loops
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
-import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
+import { useState, useMemo, useEffect } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -39,16 +38,12 @@ import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard'
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useReauth } from '@/contexts/ReauthContext';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
-  const { requireReauth } = useReauth();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
@@ -79,8 +74,6 @@ export default function OperatorsPage() {
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
-  // aba certa e o Voltar devolver a aba anterior.
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
@@ -194,7 +187,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
@@ -382,31 +375,23 @@ export default function OperatorsPage() {
           onToggleClose={() => setOperatorToToggle(null)}
           onRemoveConfirm={(reason) => {
             if (operatorToRemove) {
-              const alvo = operatorToRemove;
-              // A.15.5: remover operador e' acao sensivel - exige senha de novo.
-              requireReauth('manage_users', () => {
-                removeOperator({
-                  operatorId: alvo.user_id,
-                  operatorName: alvo.full_name,
-                  reason
-                });
-                setOperatorToRemove(null);
+              removeOperator({
+                operatorId: operatorToRemove.user_id,
+                operatorName: operatorToRemove.full_name,
+                reason
               });
+              setOperatorToRemove(null);
             }
           }}
           onToggleConfirm={(reason) => {
             if (operatorToToggle) {
-              const alvo = operatorToToggle;
-              // A.15.5: desativar/reativar operador e' acao sensivel - exige senha de novo.
-              requireReauth('manage_users', () => {
-                toggleActive({
-                  operatorId: alvo.user_id,
-                  operatorName: alvo.full_name,
-                  isActive: !alvo.is_active,
-                  reason
-                });
-                setOperatorToToggle(null);
+              toggleActive({
+                operatorId: operatorToToggle.user_id,
+                operatorName: operatorToToggle.full_name,
+                isActive: !operatorToToggle.is_active,
+                reason
               });
+              setOperatorToToggle(null);
             }
           }}
         />

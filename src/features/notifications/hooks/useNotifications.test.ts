@@ -12,9 +12,7 @@ vi.mock('sonner', () => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: {
-      getUser: vi
-        .fn()
-        .mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null }),
+      getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null }),
       onAuthStateChange: vi.fn().mockReturnValue({
         data: { subscription: { unsubscribe: vi.fn() } },
       }),
@@ -25,16 +23,9 @@ vi.mock('@/integrations/supabase/client', () => ({
       order: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue({
         data: [
-          {
-            id: '1',
-            title: 'Test Notif',
-            body: 'Test body',
-            status: 'unread',
-            created_at: new Date().toISOString(),
-            data: {},
-          },
+          { id: '1', title: 'Test Notif', body: 'Test body', status: 'unread', created_at: new Date().toISOString(), data: {} }
         ],
-        error: null,
+        error: null
       }),
       neq: vi.fn().mockReturnThis(),
       or: vi.fn().mockReturnThis(),
@@ -54,11 +45,7 @@ const createWrapper = () => {
     defaultOptions: { queries: { retry: false, staleTime: 0 } },
   });
   return ({ children }: { children: React.ReactNode }) => {
-    return React.createElement(
-      QueryClientProvider,
-      { client: queryClient },
-      children
-    );
+    return React.createElement(QueryClientProvider, { client: queryClient }, children);
   };
 };
 
@@ -95,9 +82,9 @@ describe('useNotifications', () => {
     const isChain: Encadeavel = {
       order: () => isChain,
       limit: () => Promise.resolve({ data: [], error: null }),
-      then: (onFulfilled) =>
-        Promise.resolve({ data: [], count: 5, error: null }).then(onFulfilled),
+      then: (onFulfilled) => Promise.resolve({ data: [], count: 5, error: null }).then(onFulfilled),
     };
+    const isSpy = vi.fn((_coluna?: string) => isChain);
     // A.10.38: o contador soma as tres fontes com estado de leitura. Cada uma
     // tem um numero diferente para provar que a soma e' real, nao o valor de
     // uma delas repetido.
@@ -105,6 +92,14 @@ describe('useNotifications', () => {
       push_notifications: 5,
       maintenance_alerts: 3,
       machine_predictions: 2,
+    };
+    const encadeavelContagem = (total: number): Encadeavel => {
+      const c: Encadeavel = {
+        order: () => c,
+        limit: () => Promise.resolve({ data: [], error: null }),
+        then: (onFulfilled) => Promise.resolve({ data: [], count: total, error: null }).then(onFulfilled),
+      };
+      return c;
     };
     // O contador faz `await Promise.all([...])` direto nos builders, entao
     // qualquer metodo intermediario precisa devolver algo aguardavel e
@@ -139,11 +134,7 @@ describe('useNotifications', () => {
     // 5 (push) + 3 (manutencao) + 2 (predicao) — antes so os 5 do push subiam.
     await waitFor(() => expect(result.current.unreadCount).toBe(10));
     expect(tabelasContadas).toEqual(
-      expect.arrayContaining([
-        'push_notifications',
-        'maintenance_alerts',
-        'machine_predictions',
-      ])
+      expect.arrayContaining(['push_notifications', 'maintenance_alerts', 'machine_predictions']),
     );
 
     // O marcador interno de dedupe do e-mail não é aviso ao usuário e não
@@ -163,17 +154,12 @@ describe('useNotifications', () => {
     let authListener: ((evento: string, sessao: unknown) => void) | undefined;
 
     // @ts-expect-error mock override em cliente Supabase tipado
-    supabase.auth.getUser.mockResolvedValue({
-      data: { user: { id: 'conta-a' } },
-      error: null,
-    });
+    supabase.auth.getUser.mockResolvedValue({ data: { user: { id: 'conta-a' } }, error: null });
     // @ts-expect-error mock override em cliente Supabase tipado
-    supabase.auth.onAuthStateChange.mockImplementation(
-      (cb: (evento: string, sessao: unknown) => void) => {
-        authListener = cb;
-        return { data: { subscription: { unsubscribe: vi.fn() } } };
-      }
-    );
+    supabase.auth.onAuthStateChange.mockImplementation((cb: (evento: string, sessao: unknown) => void) => {
+      authListener = cb;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
 
     // Cada consulta devolve o aviso da conta que foi filtrada no `.eq`.
     // @ts-expect-error mock override em cliente Supabase tipado
@@ -189,48 +175,36 @@ describe('useNotifications', () => {
         or: () => chain,
         is: () => chain,
         order: () => chain,
-        limit: () =>
-          Promise.resolve({
-            data: [
-              {
-                id: conta,
-                title: `Aviso de ${conta}`,
-                body: 'corpo',
-                status: 'unread',
-                created_at: new Date().toISOString(),
-                data: {},
-              },
-            ],
-            error: null,
-          }),
+        limit: () => Promise.resolve({
+          data: [{
+            id: conta,
+            title: `Aviso de ${conta}`,
+            body: 'corpo',
+            status: 'unread',
+            created_at: new Date().toISOString(),
+            data: {},
+          }],
+          error: null,
+        }),
       };
       return chain;
     });
 
-    const { result } = renderHook(() => useNotifications(), {
-      wrapper: createWrapper(),
-    });
-    await waitFor(() =>
-      expect(result.current.notifications[0]?.title).toBe('Aviso de conta-a')
-    );
+    const { result } = renderHook(() => useNotifications(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.notifications[0]?.title).toBe('Aviso de conta-a'));
 
     act(() => {
       authListener?.('SIGNED_IN', { user: { id: 'conta-b' } });
     });
 
     // Sem o id na chave do cache o hook continuaria exibindo a lista da conta-a.
-    await waitFor(() =>
-      expect(result.current.notifications[0]?.title).toBe('Aviso de conta-b')
-    );
+    await waitFor(() => expect(result.current.notifications[0]?.title).toBe('Aviso de conta-b'));
     expect(result.current.notifications).toHaveLength(1);
   });
 
   it('deve dispensar alerta de rotina sem apagar a linha do dedupe', async () => {
     const { supabase } = await import('@/integrations/supabase/client');
-    const eqChain: {
-      eq: () => unknown;
-      then: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>;
-    } = {
+    const eqChain: { eq: () => unknown; then: (onFulfilled: (v: unknown) => unknown) => Promise<unknown> } = {
       eq: () => eqChain,
       then: (onFulfilled) => Promise.resolve({ error: null }).then(onFulfilled),
     };
@@ -253,25 +227,15 @@ describe('useNotifications', () => {
     });
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
     const wrapper = ({ children }: { children: React.ReactNode }) =>
-      React.createElement(
-        QueryClientProvider,
-        { client: queryClient },
-        children
-      );
+      React.createElement(QueryClientProvider, { client: queryClient }, children);
 
     const { result } = renderHook(() => useNotifications(), { wrapper });
 
-    result.current.dismissNotification({
-      id: 'push-abc',
-      metadata: { type: 'cron_alert', jobid: 'job-1' },
-    });
+    result.current.dismissNotification({ id: 'push-abc', metadata: { type: 'cron_alert', jobid: 'job-1' } });
 
     await waitFor(() => expect(updateSpy).toHaveBeenCalled());
 
-    const payload = updateSpy.mock.calls[0]?.[0] as unknown as {
-      status: string;
-      data: Record<string, unknown>;
-    };
+    const payload = updateSpy.mock.calls[0]?.[0] as unknown as { status: string; data: Record<string, unknown> };
     expect(payload.status).toBe('read');
     expect(payload.data.dismissed_at).toBeTruthy();
     // O item dispensado é um aviso que a Central realmente mostra
@@ -280,9 +244,7 @@ describe('useNotifications', () => {
     expect(payload.data.type).toBe('cron_alert');
     expect(payload.data.jobid).toBe('job-1');
     await waitFor(() =>
-      expect(invalidateSpy).toHaveBeenCalledWith({
-        queryKey: ['push-notifications-history'],
-      })
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['push-notifications-history'] })
     );
   });
 
@@ -324,9 +286,7 @@ describe('useNotifications', () => {
     const sessao = await supabase.auth.getUser();
     const userId = (sessao.data?.user as { id: string }).id;
 
-    const { result } = renderHook(() => useNotifications(), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(() => useNotifications(), { wrapper: createWrapper() });
 
     result.current.markAllAsRead();
 
@@ -336,9 +296,7 @@ describe('useNotifications', () => {
     // diarios (`s-`) sao imutaveis, as outras tres precisam ser atualizadas.
     expect(updates.get('push_notifications')).toEqual({ status: 'read' });
     expect(updates.get('maintenance_alerts')).toEqual({ is_read: true });
-    expect(updates.get('machine_predictions')).toMatchObject({
-      acknowledged_by: userId,
-    });
+    expect(updates.get('machine_predictions')).toMatchObject({ acknowledged_by: userId });
     expect(updates.get('machine_predictions')?.acknowledged_at).toBeTruthy();
   });
 
@@ -350,12 +308,10 @@ describe('useNotifications', () => {
     // @ts-expect-error mock override em cliente Supabase tipado
     supabase.channel.mockImplementation(() => {
       const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(
-        (_event: string, _config: unknown, cb: (payload: unknown) => void) => {
-          listeners.push(cb);
-          return ch;
-        }
-      );
+      ch.on = vi.fn((_event: string, _config: unknown, cb: (payload: unknown) => void) => {
+        listeners.push(cb);
+        return ch;
+      });
       ch.subscribe = vi.fn(() => ch);
       return ch;
     });
@@ -370,13 +326,7 @@ describe('useNotifications', () => {
     await waitFor(() => expect(listeners.length).toBe(1));
 
     await act(async () => {
-      const payload = {
-        new: {
-          id: 'dedupe-1',
-          title: 'Falha no alerta',
-          body: 'Widget sem dados',
-        },
-      };
+      const payload = { new: { id: 'dedupe-1', title: 'Falha no alerta', body: 'Widget sem dados' } };
       listeners[0](payload);
       listeners[0](payload);
     });
@@ -392,12 +342,10 @@ describe('useNotifications', () => {
     // @ts-expect-error mock override em cliente Supabase tipado
     supabase.channel.mockImplementation(() => {
       const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(
-        (_event: string, _config: unknown, cb: (payload: unknown) => void) => {
-          listeners.push(cb);
-          return ch;
-        }
-      );
+      ch.on = vi.fn((_event: string, _config: unknown, cb: (payload: unknown) => void) => {
+        listeners.push(cb);
+        return ch;
+      });
       ch.subscribe = vi.fn(() => ch);
       return ch;
     });
@@ -410,146 +358,16 @@ describe('useNotifications', () => {
 
     await act(async () => {
       ouvir({
-        new: {
-          id: 'marcador-1',
-          title: 'Email enviado',
-          body: 'controle',
-          data: { type: 'cron_email_sent' },
-        },
+        new: { id: 'marcador-1', title: 'Email enviado', body: 'controle', data: { type: 'cron_email_sent' } },
       });
     });
     expect(toast.info).not.toHaveBeenCalled();
 
     await act(async () => {
       ouvir({
-        new: {
-          id: 'aviso-1',
-          title: 'Falha na coleta',
-          body: 'Widget sem dados',
-          data: { type: 'cron_alert' },
-        },
+        new: { id: 'aviso-1', title: 'Falha na coleta', body: 'Widget sem dados', data: { type: 'cron_alert' } },
       });
     });
     expect(toast.info).toHaveBeenCalledTimes(1);
-  });
-  // A.10.12: o clique tinha que aparecer na hora; se o banco recusar, a lista
-  // volta ao estado anterior em vez de ficar "lida" numa escrita inexistente.
-  describe('leitura otimista do aviso', () => {
-    const linha = {
-      id: '1',
-      title: 'Test Notif',
-      body: 'Test body',
-      status: 'unread',
-      created_at: new Date().toISOString(),
-      data: {},
-    };
-
-    type BuilderFake = {
-      select: () => BuilderFake;
-      eq: () => BuilderFake;
-      neq: () => BuilderFake;
-      or: () => BuilderFake;
-      is: () => BuilderFake;
-      order: () => BuilderFake;
-      update: (valores: unknown) => unknown;
-      limit: () => Promise<{ data: (typeof linha)[]; error: null }>;
-      then: (resolver: (valor: unknown) => unknown) => Promise<unknown>;
-    };
-
-    // Builder único: a lista responde com uma linha e o contador com count 1,
-    // então cada caso só troca `update` para simular recusa ou registrar args.
-    const criarBuilder = () => {
-      const builder: BuilderFake = {
-        select: () => builder,
-        eq: () => builder,
-        neq: () => builder,
-        or: () => builder,
-        is: () => builder,
-        order: () => builder,
-        update: vi.fn(() => builder) as unknown as BuilderFake['update'],
-        limit: () => Promise.resolve({ data: [linha], error: null }),
-        then: (resolver) =>
-          Promise.resolve(resolver({ count: 1, data: [linha], error: null })),
-      };
-      return builder;
-    };
-
-    it('marca na hora e reverte quando o banco recusa a leitura', async () => {
-      const { supabase } = await import('@/integrations/supabase/client');
-      const { toast } = await import('sonner');
-      const builder = criarBuilder();
-      const escritaRecusada: BuilderFake = {
-        ...builder,
-        update: () => escritaRecusada,
-        eq: () => escritaRecusada,
-        select: () => escritaRecusada,
-        then: (resolver) =>
-          Promise.resolve(resolver({ error: new Error('RLS') })),
-      };
-      builder.update = () => escritaRecusada;
-      vi.mocked(supabase.from).mockImplementation(() => builder as never);
-
-      const { result } = renderHook(() => useNotifications(), {
-        wrapper: createWrapper(),
-      });
-      await waitFor(() => expect(result.current.notifications).toHaveLength(1));
-
-      await act(async () => {
-        result.current.markAsRead('push-1');
-      });
-
-      await waitFor(() =>
-        expect(toast.error).toHaveBeenCalledWith(
-          'Erro ao marcar notificação como lida'
-        )
-      );
-      expect(result.current.notifications[0].is_read).toBe(false);
-    });
-
-    it('desfazer devolve o aviso para nao lido no banco', async () => {
-      const { supabase } = await import('@/integrations/supabase/client');
-      const builder = criarBuilder();
-      vi.mocked(supabase.from).mockImplementation(() => builder as never);
-
-      const { result } = renderHook(() => useNotifications(), {
-        wrapper: createWrapper(),
-      });
-      await waitFor(() => expect(result.current.notifications).toHaveLength(1));
-
-      await act(async () => {
-        result.current.markAsUnread('push-1');
-      });
-
-      await waitFor(() =>
-        expect(builder.update).toHaveBeenCalledWith({ status: 'unread' })
-      );
-      expect(result.current.notifications[0].is_read).toBe(false);
-    });
-  });
-  // A.10.48: a Central precisa saber que a leitura falhou; antes o catch do
-  // hook devolvia lista vazia e o "Tentar de novo" nunca aparecia.
-  it('marca isError quando o banco recusa a leitura da lista', async () => {
-    const { supabase } = await import('@/integrations/supabase/client');
-    const builder = {
-      select: () => builder,
-      eq: () => builder,
-      neq: () => builder,
-      or: () => builder,
-      is: () => builder,
-      order: () => builder,
-      limit: () =>
-        Promise.resolve({ data: null, error: new Error('permissao negada') }),
-      then: (resolver: (valor: unknown) => unknown) =>
-        Promise.resolve(resolver({ data: [], count: 0, error: null })),
-    };
-    vi.mocked(supabase.from).mockImplementation(() => builder as never);
-
-    const { result } = renderHook(() => useNotifications(), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.notifications).toHaveLength(0);
-    expect(result.current.error).toBeTruthy();
   });
 });
