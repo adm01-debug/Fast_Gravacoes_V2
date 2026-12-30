@@ -8,9 +8,8 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ProductionLot, LotComponent, useLotGenealogy } from '@/features/inventory';
+import { ProductionLot, LotComponent, useLotGenealogy } from '@/hooks/useTraceability';
 import { format } from 'date-fns';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { motion } from 'framer-motion';
 
 interface GenealogyChildItem extends LotComponent {
@@ -31,7 +30,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto border-primary/20 shadow-2xl bg-background/95 backdrop-blur-xl" aria-describedby="lot-genealogy-description">
+      <DialogContent className="max-w-4xl max-h-[95vh] overflow-y-auto border-primary/20 shadow-2xl bg-background/95 backdrop-blur-xl">
         <DialogHeader className="border-b border-border/50 pb-4">
           <DialogTitle className="flex items-center gap-3 text-2xl font-black tracking-tighter">
             <div className="p-2 rounded-lg bg-primary/10">
@@ -39,7 +38,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
             </div>
             Genealogia Hyper-Traceability
           </DialogTitle>
-          <DialogDescription id="lot-genealogy-description" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
+          <DialogDescription className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
             Mapeamento 360° de componentes e produtos derivados (Audit Ready)
           </DialogDescription>
         </DialogHeader>
@@ -125,7 +124,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                        </div>
                        <div className="flex flex-col">
                           <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Data Produção</span>
-                          <span className="text-lg font-black text-primary">{format(parseDateOnly(lot.production_date)!, 'dd/MM')}</span>
+                          <span className="text-lg font-black text-primary">{format(new Date(lot.production_date), 'dd/MM')}</span>
                        </div>
                     </div>
                   </CardContent>

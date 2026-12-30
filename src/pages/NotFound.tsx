@@ -53,8 +53,11 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
+    if (import.meta.env.DEV) {
+
+    }
     // Update document title
-    document.title = 'Página não encontrada | FAST GRAVAÇÕES';
+    document.title = 'Página não encontrada | Fast Gravações';
   }, [location.pathname]);
 
   const handleBack = () => {

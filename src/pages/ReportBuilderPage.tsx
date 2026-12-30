@@ -1,7 +1,4 @@
 import { useState, useMemo } from 'react';
-import { Database, Json } from '@/integrations/supabase/types';
-
-type PublicTables = keyof Database['public']['Tables'];
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -47,11 +44,6 @@ import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import * as XLSX from 'xlsx';
 
-interface ReportFilters {
-  status: string;
-  dateRange?: DateRange;
-}
-
 
 const REPORT_TABLES = [
   { id: 'jobs', name: 'Jobs e Produção', icon: FileText },
@@ -84,7 +76,7 @@ const STATUS_OPTIONS: Record<string, string[]> = {
 
 
 export default function ReportBuilderPage() {
-  const [selectedTable, setSelectedTable] = useState<PublicTables>('jobs');
+  const [selectedTable, setSelectedTable] = useState<string>('jobs');
   const [selectedColumns, setSelectedColumns] = useState<string[]>(TABLE_COLUMNS.jobs);
   const [formatType, setFormatType] = useState<'csv' | 'pdf' | 'excel'>('csv');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -101,7 +93,7 @@ export default function ReportBuilderPage() {
     queryKey: ['report-preview', selectedTable, selectedColumns, dateRange, selectedStatus],
     queryFn: async () => {
       let query = supabase
-        .from(selectedTable)
+        .from(selectedTable as any)
         .select(selectedColumns.join(','))
         .limit(10);
 
@@ -114,9 +106,7 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        // `selectedTable` is a union of tables; not all share a `status` column, so the
-        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
-        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
+        query = query.eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -144,15 +134,15 @@ export default function ReportBuilderPage() {
       if (!user) throw new Error('User not authenticated');
 
       const { data, error } = await supabase
-        .from('report_templates')
+        .from('report_templates' as any)
         .insert({
           name: templateName,
-          table_name: selectedTable as string,
+          table_name: selectedTable,
           columns: selectedColumns,
           format_type: formatType,
           user_id: user.id,
-          filters: { status: selectedStatus, dateRange } as unknown as Json
-        })
+          filters: { status: selectedStatus, dateRange }
+        } as any)
         .select()
         .single();
 
@@ -179,7 +169,7 @@ export default function ReportBuilderPage() {
     setIsGenerating(true);
     try {
       let query = supabase
-        .from(selectedTable)
+        .from(selectedTable as any)
         .select(selectedColumns.join(','));
 
       const filterField = TABLE_FILTER_FIELDS[selectedTable];
@@ -191,9 +181,7 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        // `selectedTable` is a union of tables; not all share a `status` column, so the
-        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
-        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
+        query = query.eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -264,7 +252,7 @@ export default function ReportBuilderPage() {
             const pageCount = doc.getNumberOfPages();
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Página ${data.pageNumber} de ${pageCount} - FAST GRAVAÇÕES Industrial Intelligence`, 105, 285, { align: 'center' });
+            doc.text(`Página ${data.pageNumber} de ${pageCount} - Fast Gravações Industrial Intelligence`, 105, 285, { align: 'center' });
           }
         });
 
@@ -361,10 +349,9 @@ export default function ReportBuilderPage() {
                   <button
                     key={table.id}
                     onClick={() => {
-                      const tableId = table.id as PublicTables;
-                      setSelectedTable(tableId);
-                      setSelectedColumns(TABLE_COLUMNS[tableId] || []);
-                      if (tableId === 'jobs') setSelectedStatus('finished');
+                      setSelectedTable(table.id);
+                      setSelectedColumns(TABLE_COLUMNS[table.id]);
+                      if (table.id === 'jobs') setSelectedStatus('finished');
                       else setSelectedStatus('all');
                     }}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left group ${
@@ -477,7 +464,7 @@ export default function ReportBuilderPage() {
                         onClick={() => {
                           setSelectedTable(template.table_name);
                           setSelectedColumns(template.columns);
-                          setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
+                          setFormatType(template.format_type as any);
                           if (template.filters?.status) setSelectedStatus(template.filters.status);
                           toast.success(`Template "${template.name}" aplicado`);
                         }}
@@ -524,7 +511,7 @@ export default function ReportBuilderPage() {
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
+                  <Select value={formatType} onValueChange={(v: any) => setFormatType(v)}>
                     <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
