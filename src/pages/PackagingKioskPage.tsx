@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue'
 import { packagingService } from '@/features/packaging/services/packagingService';
 import { SlaBadge } from '@/features/packaging/components/SlaBadge';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
+import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
 import { TASK_STATUS_LABELS, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -15,8 +16,9 @@ import { ptBR } from 'date-fns/locale';
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
 export default function PackagingKioskPage() {
-  const { data: tasks = [], isLoading, refetch } = usePackagingQueue(ACTIVE_STATUSES);
+  const { data: tasks = [], isLoading, error, refetch } = usePackagingQueue(ACTIVE_STATUSES);
   const { data: settings } = usePackagingSettings();
+  const { data: slaOverrides } = usePackagingSlaOverrides();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const sorted = useMemo(
@@ -67,6 +69,21 @@ export default function PackagingKioskPage() {
           <div className="flex items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" /> Carregando fila…
           </div>
+        ) : error ? (
+          /* Etapa 294: sem este ramo, a falha de leitura caia no "Fila zerada"
+             com o visto verde — no chao de fabrica o operador lia "nao tem nada
+             para fazer" quando na verdade a consulta falhou. */
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
+            <h2 className="text-2xl font-semibold text-destructive">Não foi possível carregar a fila</h2>
+            <p className="text-muted-foreground mt-2 text-lg">
+              Esta tela não está mostrando a fila real. Não é fila zerada: a leitura falhou.
+            </p>
+            <Button size="lg" variant="outline" className="mt-6" onClick={() => refetch()}>
+              <RefreshCw className="h-5 w-5 mr-2" />
+              Tentar novamente
+            </Button>
+          </div>
         ) : sorted.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <CheckCircle2 className="h-16 w-16 text-emerald-500 mb-4" />
@@ -80,8 +97,9 @@ export default function PackagingKioskPage() {
               const isBusy = busyId === task.id;
               const sla = settings
                 ? computeSla(
-                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null },
+                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null, jobs: task.jobs },
                     settings,
+                    slaOverrides,
                   )
                 : null;
               const nextAction: { status: PackagingTaskStatus; label: string; Icon: typeof PlayCircle } =
