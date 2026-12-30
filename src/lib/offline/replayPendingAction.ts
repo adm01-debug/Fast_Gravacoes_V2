@@ -26,19 +26,14 @@ export async function processPendingAction(action: PendingAction): Promise<Repla
         }
 
         case 'register_production': {
-          const { jobId, producedQuantity, lostPieces, notes, photos, baseUpdatedAt, finalizar } = action.payload as {
+          const { jobId, producedQuantity, lostPieces, notes, photos, baseUpdatedAt } = action.payload as {
             jobId: string;
             producedQuantity: number;
             lostPieces: number;
             notes?: string;
             photos?: string[];
             baseUpdatedAt?: string;
-            // Registro de producao gravado antes de a primeira peca ser
-            // aprovada (FAST[17]): guarda a producao e nao fecha a OS. Acao
-            // antiga na fila, sem a marca, continua fechando como sempre.
-            finalizar?: boolean;
           };
-          const deveFinalizar = finalizar !== false;
           let query = supabase
             .from('jobs')
             .update({
@@ -46,9 +41,8 @@ export async function processPendingAction(action: PendingAction): Promise<Repla
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              ...(deveFinalizar
-                ? { status: 'finished', actual_end_time: new Date().toISOString() }
-                : {}),
+              status: 'finished',
+              actual_end_time: new Date().toISOString(),
             })
             .eq('id', jobId);
           if (baseUpdatedAt) query = query.eq('updated_at', baseUpdatedAt);
@@ -64,7 +58,7 @@ export async function processPendingAction(action: PendingAction): Promise<Repla
 
         case 'qr_scan': {
           const { jobId, operatorId, action: scanAction, deviceInfo, notes } = action.payload as {
-            jobId: string | null;
+            jobId: string;
             operatorId: string;
             action: string;
             deviceInfo?: string;

@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { InventoryItemFormModal } from './InventoryItemFormModal';
-
-const { infoSpy } = vi.hoisted(() => ({ infoSpy: vi.fn() }));
-vi.mock('sonner', () => ({ toast: { info: (...a: unknown[]) => infoSpy(...a), success: vi.fn(), error: vi.fn() } }));
 
 const dirtySpy = vi.fn();
 vi.mock('@/contexts/DirtyFormContext', () => ({
@@ -219,37 +216,6 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
     expect(screen.getByLabelText('Nome')).toHaveValue('Tinta base agua');
     expect(screen.getByLabelText('Unidade')).toHaveValue('L');
     expect(screen.getByLabelText('Local (opcional)')).toHaveValue('Prateleira B1');
-  });
-
-  it('oferece Descartar no aviso de rascunho restaurado e limpa o formulario', async () => {
-    localStorage.setItem(
-      CHAVE,
-      JSON.stringify({
-        values: {
-          name: 'Tinta base agua',
-          category: 'ink',
-          unit: 'L',
-          min_stock_level: 3,
-          price_per_unit: 18,
-          location: 'Prateleira B1',
-          specification: '',
-        },
-        saved_at: '2026-12-15T10:00:00.000Z',
-      }),
-    );
-
-    abrir();
-    const chamada = infoSpy.mock.calls.find((c) => String(c[0]).includes('Rascunho restaurado'));
-    expect(chamada).toBeTruthy();
-    const acao = (chamada![1] as { action?: { label: string; onClick: () => void } }).action;
-    expect(acao?.label).toBe('Descartar');
-
-    act(() => {
-      acao!.onClick();
-    });
-
-    expect(localStorage.getItem(CHAVE)).toBeNull();
-    expect(screen.getByLabelText('Nome')).toHaveValue('');
   });
 
   it('descarta o rascunho depois que o item e cadastrado', async () => {
