@@ -47,6 +47,7 @@ _Fonte: `inventario/estado/rotas.json` (gerado por `scripts/inventario/gerar-rot
 | /executive | ExecutiveDashboard | protegida |
 | /gamification | GamificationPage | protegida |
 | /install | InstallAppPage | publica |
+| /integrations/bitrix24 | Bitrix24ConfigPage | protegida |
 | /inventory | InventoryPage | protegida |
 | /kanban | KanbanBoard | protegida |
 | /kiosk | KioskPage | protegida |

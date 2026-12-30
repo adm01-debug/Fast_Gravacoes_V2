@@ -289,7 +289,7 @@ export default function AuthPage() {
               {mfaBlockedReason ? (
                 <motion.div key="mfa-blocked" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h1>
+                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h3>
                     <p className="text-muted-foreground text-sm" role="alert">{mfaBlockedReason}</p>
                     {mfaSignOutError && (
                       <p className="text-destructive text-sm mt-3" role="alert">{mfaSignOutError}</p>
