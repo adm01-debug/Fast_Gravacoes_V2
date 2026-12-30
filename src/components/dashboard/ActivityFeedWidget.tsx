@@ -3,8 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
-import { 
-  Play, CheckCircle2, Pause, AlertTriangle, Clock, 
+import {
+  Play, CheckCircle2, Pause, AlertTriangle, Clock,
   ArrowRight, Zap, Package
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -46,6 +46,8 @@ export function ActivityFeedWidget() {
   const eventsRef = useRef<FeedEvent[]>([]);
 
   useEffect(() => {
+    let isActive = true;
+
     // Listen to real-time job changes
     const channel = supabase
       .channel('activity-feed')
@@ -54,9 +56,10 @@ export function ActivityFeedWidget() {
         schema: 'public',
         table: 'jobs',
       }, (payload) => {
+        if (!isActive) return;
         const newJob = payload.new as Record<string, unknown>;
         const oldJob = payload.old as Record<string, unknown>;
-        
+
         if (oldJob.status !== newJob.status) {
           const newStatus = newJob.status as string;
           let type: FeedEvent['type'] = 'status_change';
@@ -89,6 +92,7 @@ export function ActivityFeedWidget() {
         schema: 'public',
         table: 'jobs',
       }, (payload) => {
+        if (!isActive) return;
         const job = payload.new as Record<string, unknown>;
         const event: FeedEvent = {
           id: crypto.randomUUID(),
@@ -103,7 +107,10 @@ export function ActivityFeedWidget() {
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      isActive = false;
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   return (
