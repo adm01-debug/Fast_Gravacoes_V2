@@ -1,6 +1,9 @@
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
+import { parseOrError } from "../_shared/validation.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -214,16 +217,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== "object") {
-      return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
+    // A.10.56: o corpo passa por schema (teto de tamanho em title/body/icon/data
+    // e user_id em uuid) em vez de desestruturar o JSON cru. Resposta 400 no
+    // mesmo formato das outras funcoes: { error, details, requestId }.
+    const parsed = await parseOrError(pushNotificationPayloadSchema, req, {
+      corsHeaders: getCorsHeaders(req),
+      requestId: getOrCreateRequestId(req),
+    });
+    if (parsed.response) return parsed.response;
+    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = parsed.data;
 
-    // Only coordinators/admins can broadcast; operators can only notify themselves
+    // A.13.39: quem notifica outra pessoa ou faz broadcast sao os papeis de
+    // gestao; o conjunto e o mesmo dos outros gates do dominio (update-operator,
+    // create-operator, send-email-report). Antes desta unificacao o primeiro
+    // gate exigia coordinator/admin e o segundo admin/manager, entao um
+    // coordinator passava no primeiro e era recusado no segundo — o broadcast
+    // da UI nunca funcionava. Roles lidas da service role: a policy de
+    // user_roles e do proprio usuario e devolvia vazio para os demais papeis.
+    const GESTORES = ["coordinator", "manager", "admin"];
+    // Only coordinators/managers/admins can broadcast; operators can only notify themselves
     if (!isServiceRole && (broadcast || (user_id && user_id !== callerUserId))) {
       const { data: roleRows, error: roleCheckError } = await supabase
         .from("user_roles")
@@ -236,28 +248,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
           { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
         );
       }
-      if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
+      if (!(roleRows ?? []).some((r: { role: string }) => GESTORES.includes(r.role))) {
         return new Response(
           JSON.stringify({ error: "Sem permissão para enviar notificações a outros usuários" }),
           { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
         );
-      }
-    }
-
-    // Broadcast requires service-role key or admin/manager role.
-    // Filter by eligible roles before limit(1) to handle users with multiple role rows.
-    if (broadcast && !isServiceRole && callerUserId) {
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUserId)
-        .in("role", ["admin", "manager"])
-        .limit(1);
-      if (!roleRows || roleRows.length === 0) {
-        return new Response(JSON.stringify({ error: "Forbidden: broadcast requires admin or manager role" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
       }
     }
 
@@ -278,6 +273,37 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     console.log("Sending push notification:", { user_id, title, broadcast });
+
+    // Sem as chaves VAPID nao existe provedor de envio: o caminho de reserva
+    // apenas logava "would send" e incrementava o contador de sucesso, gravando
+    // a notificacao como "sent" sem que nada tivesse saido (etapa 129 do plano
+    // de QA). Canal sem provedor configurado nao e falha de entrega: registra o
+    // estado proprio `provider_not_configured` (mesmo padrao da etapa 016 em
+    // tpm-notifications; `push_notifications.status` e `text` livre, sem CHECK)
+    // com o motivo em `error_message`, e devolve erro de configuracao antes de
+    // buscar as inscricoes.
+    if (!vapidPublicKey || !vapidPrivateKey) {
+      const motivo = "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes";
+      console.error(motivo);
+      const { error: registroError } = await supabase
+        .from("push_notifications")
+        .insert({
+          user_id: broadcast ? null : user_id,
+          title,
+          body,
+          icon,
+          data,
+          status: "provider_not_configured",
+          error_message: motivo,
+        });
+      if (registroError) {
+        console.error("Falha ao registrar notificacao sem provedor:", registroError.message);
+      }
+      return new Response(
+        JSON.stringify({ error: motivo, sent: 0, vapid_configured: false }),
+        { status: 503, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
 
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
@@ -344,10 +370,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
             expiredEndpoints.push(sub.endpoint);
           }
           // result === "failed": transient/config error — keep the subscription.
-        } else {
-          // Fallback: log that push would be sent (VAPID not configured)
-          console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
-          successCount++;
         }
       } catch (error) {
         console.error(`Error sending to ${sub.endpoint}:`, error);

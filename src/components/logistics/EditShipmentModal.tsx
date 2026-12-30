@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ interface EditShipmentModalProps {
 }
 
 export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipmentModalProps) {
+  const campoUid = useId();
   const { t } = useTranslation();
   const { providers, updateShipment } = useLogistics();
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
@@ -29,6 +30,8 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
   const [status, setStatus] = useState<DbShipment['status']>('pending');
   const [estimatedDelivery, setEstimatedDelivery] = useState('');
   const [freightCost, setFreightCost] = useState('0');
+  const [insuranceCost, setInsuranceCost] = useState('0');
+  const [taxCost, setTaxCost] = useState('0');
 
   useEffect(() => {
     if (shipment) {
@@ -38,6 +41,8 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       setStatus(shipment.status);
       setEstimatedDelivery(shipment.estimated_delivery ? shipment.estimated_delivery.split('T')[0] : '');
       setFreightCost(shipment.freight_cost?.toString() || '0');
+      setInsuranceCost(shipment.insurance_cost?.toString() || '0');
+      setTaxCost(shipment.tax_cost?.toString() || '0');
     }
   }, [shipment]);
 
@@ -50,6 +55,8 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       tracking_code: trackingCode,
       destination: destination,
       freight_cost: safeParseFloat(freightCost, 0),
+      insurance_cost: safeParseFloat(insuranceCost, 0),
+      tax_cost: safeParseFloat(taxCost, 0),
       estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
     };
     if (status !== shipment.status) {
@@ -99,9 +106,9 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>{t('common.status')}</Label>
+              <Label htmlFor={`${campoUid}-1`}>{t('common.status')}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -115,13 +122,14 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
             </div>
 
             <div className="space-y-2">
-              <Label>{t('logistics.provider')}</Label>
+              <Label htmlFor={`${campoUid}-2`}>{t('logistics.provider')}</Label>
               <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-2`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {providers.data?.map(provider => (
+                  {/* F-169: mantem a transportadora ja vinculada, mesmo inativa. */}
+                  {providers.data?.filter(provider => provider.is_active || provider.id === selectedProviderId).map(provider => (
                     <SelectItem key={provider.id} value={provider.id}>
                       {provider.name}
                     </SelectItem>
@@ -168,6 +176,30 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
               step="0.01"
               value={freightCost}
               onChange={(e) => setFreightCost(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="insurance">{t('logistics.insuranceCost')}</Label>
+            <Input
+              id="insurance"
+              type="number"
+              step="0.01"
+              value={insuranceCost}
+              onChange={(e) => setInsuranceCost(e.target.value)}
+              placeholder="0.00"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="tax">{t('logistics.taxCost')}</Label>
+            <Input
+              id="tax"
+              type="number"
+              step="0.01"
+              value={taxCost}
+              onChange={(e) => setTaxCost(e.target.value)}
+              placeholder="0.00"
             />
           </div>
 
