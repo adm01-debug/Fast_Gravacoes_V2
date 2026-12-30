@@ -149,7 +149,11 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
 
     // Role info
     isOperator,
+    isCoordinator: !isOperator, // Or more specific logic if needed
     assignedMachineIds,
+
+    // Error state (etapa 261): a tela precisa distinguir falha de leitura de "nada para fazer".
+    error: schedulingData.error,
 
     // Refetch functions
     refetchAll: schedulingData.refetchAll,
