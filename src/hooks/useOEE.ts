@@ -1,6 +1,23 @@
 import { useMemo } from 'react';
 import { useSchedulingData } from './useSchedulingData';
-import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval } from 'date-fns';
+import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
+
+// Data validation helpers
+function isValidDate(dateStr: string | null | undefined): boolean {
+  if (!dateStr) return false;
+  try {
+    const date = parseISO(dateStr);
+    return isValid(date);
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeNumber(value: unknown, fallback = 0): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(0, value);
+}
+
 
 export interface MachineOEE {
   machineId: string;
@@ -69,6 +86,16 @@ export interface OEEData {
   availabilityLosses: number;
   performanceLosses: number;
   qualityLosses: number;
+  comparison?: {
+    currentOEE: number;
+    previousOEE: number;
+    currentAvailability: number;
+    previousAvailability: number;
+    currentPerformance: number;
+    previousPerformance: number;
+    currentQuality: number;
+    previousQuality: number;
+  };
 }
 
 // Operating hours per day (7:00 to 18:00 = 11 hours, can extend to 20:00 = 13 hours)
@@ -94,23 +121,32 @@ function getOEEColor(oee: number): string {
   return 'hsl(var(--destructive))';
 }
 
-export function useOEE(daysBack: number = 30) {
+export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
+  // Use at least double the period to have enough data for comparison
+  const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading } = useSchedulingData();
   
   const data = useMemo<OEEData | null>(() => {
     if (!jobs || !machines || !techniques) return null;
     
+    // Validate daysBack parameter
+    const validDaysBack = Math.max(1, Math.min(365, effectiveDaysBack));
+    
     const now = new Date();
-    const startDate = startOfDay(subDays(now, daysBack));
+    const startDate = startOfDay(subDays(now, validDaysBack));
     const endDate = endOfDay(now);
     
-    // Filter completed jobs within the period
+    // Filter completed jobs within the period with validation
     const periodJobs = jobs.filter(job => {
       if (job.status !== 'finished') return false;
-      if (!job.actual_end_time) return false;
+      if (!isValidDate(job.actual_end_time)) return false;
       
-      const endTime = parseISO(job.actual_end_time);
-      return isWithinInterval(endTime, { start: startDate, end: endDate });
+      try {
+        const endTime = parseISO(job.actual_end_time!);
+        return isWithinInterval(endTime, { start: startDate, end: endDate });
+      } catch {
+        return false;
+      }
     });
     
     // Calculate OEE per machine
@@ -130,44 +166,51 @@ export function useOEE(daysBack: number = 30) {
       let totalQuantity = 0;
       
       for (const job of machineJobs) {
-        // Actual operating time
-        if (job.actual_start_time && job.actual_end_time) {
-          const start = parseISO(job.actual_start_time);
-          const end = parseISO(job.actual_end_time);
-          totalActualMinutes += differenceInMinutes(end, start);
+        // Actual operating time with validation
+        if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
+          try {
+            const start = parseISO(job.actual_start_time!);
+            const end = parseISO(job.actual_end_time!);
+            const minutes = differenceInMinutes(end, start);
+            totalActualMinutes += sanitizeNumber(minutes);
+          } catch {
+            // Skip invalid date pairs
+          }
         }
         
         // Estimated time (ideal cycle time)
-        totalEstimatedMinutes += job.estimated_duration || 60;
+        totalEstimatedMinutes += sanitizeNumber(job.estimated_duration, 60);
         
         // Quality metrics - use produced_quantity if available, otherwise use quantity
-        const producedQty = job.produced_quantity ?? job.quantity ?? 0;
+        const producedQty = sanitizeNumber(job.produced_quantity ?? job.quantity);
         totalProducedPieces += producedQty;
-        totalLostPieces += job.lost_pieces ?? 0;
-        totalQuantity += job.quantity || 0;
+        totalLostPieces += sanitizeNumber(job.lost_pieces);
+        totalQuantity += sanitizeNumber(job.quantity);
       }
       
       // Calculate planned production time (days with jobs × hours per day)
       const daysWithJobs = new Set(
         machineJobs.map(j => j.actual_end_time ? startOfDay(parseISO(j.actual_end_time)).toISOString() : null)
           .filter(Boolean)
-      ).size;
+      ).size || 1; // Default to 1 to avoid division by zero
       
       const plannedMinutes = Math.max(daysWithJobs * PLANNED_MINUTES_PER_DAY, totalEstimatedMinutes);
       
-      // AVAILABILITY = Operating Time / Planned Production Time
-      // If no planned time, consider 100% available
+      // REAL OEE CALCULATION based on flow metrics:
+      
+      // AVAILABILITY = Actual Operating Time / Planned Production Time
+      // Availability = (Total Time - Downtime) / Total Time
       const availability = plannedMinutes > 0 
         ? Math.min(100, (totalActualMinutes / plannedMinutes) * 100)
         : 100;
       
-      // PERFORMANCE = Ideal Cycle Time / Actual Cycle Time
-      // = Estimated Duration / Actual Duration
+      // PERFORMANCE = (Total Produced Pieces * Ideal Cycle Time per Piece) / Operating Time
+      // Or simply: Ideal Cycle Time for Total Production / Actual Operating Time
       const performance = totalActualMinutes > 0
         ? Math.min(100, (totalEstimatedMinutes / totalActualMinutes) * 100)
         : 100;
       
-      // QUALITY = Good Pieces / Total Pieces
+      // QUALITY = Good Pieces / Total Pieces Produced
       const goodPieces = totalProducedPieces - totalLostPieces;
       const quality = totalProducedPieces > 0
         ? Math.min(100, (goodPieces / totalProducedPieces) * 100)
@@ -252,17 +295,23 @@ export function useOEE(daysBack: number = 30) {
     const performanceLosses = (overallAvailability / 100) * (100 - overallPerformance);
     const qualityLosses = (overallAvailability / 100) * (overallPerformance / 100) * (100 - overallQuality);
     
-    // Generate trend data (last 14 days)
+    // Generate trend data (last 30 days for better historical view)
     const trendData: OEEData['trendData'] = [];
-    for (let i = 13; i >= 0; i--) {
+    const trendDays = validDaysBack;
+    
+    for (let i = trendDays - 1; i >= 0; i--) {
       const date = subDays(now, i);
       const dayStart = startOfDay(date);
       const dayEnd = endOfDay(date);
       
       const dayJobs = periodJobs.filter(job => {
         if (!job.actual_end_time) return false;
-        const endTime = parseISO(job.actual_end_time);
-        return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
+        try {
+          const endTime = parseISO(job.actual_end_time);
+          return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
+        } catch {
+          return false;
+        }
       });
       
       if (dayJobs.length === 0) {
@@ -280,12 +329,14 @@ export function useOEE(daysBack: number = 30) {
       let dayActual = 0, dayEstimated = 0, dayProduced = 0, dayLost = 0;
       
       for (const job of dayJobs) {
-        if (job.actual_start_time && job.actual_end_time) {
-          dayActual += differenceInMinutes(parseISO(job.actual_end_time), parseISO(job.actual_start_time));
+        if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
+          try {
+            dayActual += differenceInMinutes(parseISO(job.actual_end_time!), parseISO(job.actual_start_time!));
+          } catch {}
         }
-        dayEstimated += job.estimated_duration ?? 60;
-        dayProduced += job.produced_quantity ?? job.quantity ?? 0;
-        dayLost += job.lost_pieces ?? 0;
+        dayEstimated += sanitizeNumber(job.estimated_duration, 60);
+        dayProduced += sanitizeNumber(job.produced_quantity ?? job.quantity);
+        dayLost += sanitizeNumber(job.lost_pieces);
       }
       
       const dayPlanned = Math.max(PLANNED_MINUTES_PER_DAY, dayEstimated);
@@ -303,6 +354,23 @@ export function useOEE(daysBack: number = 30) {
       });
     }
     
+    // Calculate period-over-period comparison (e.g., last 30 days vs previous 30 days)
+    const currentPeriod = trendData.slice(Math.max(0, trendData.length - daysBack));
+    const previousPeriod = trendData.slice(0, Math.max(0, trendData.length - daysBack));
+
+    const avg = (arr: any[], key: string) => arr.length > 0 ? arr.reduce((s, x) => s + x[key], 0) / arr.length : 0;
+
+    const comparison = {
+      currentOEE: avg(currentPeriod, 'oee'),
+      previousOEE: avg(previousPeriod, 'oee'),
+      currentAvailability: avg(currentPeriod, 'availability'),
+      previousAvailability: avg(previousPeriod, 'availability'),
+      currentPerformance: avg(currentPeriod, 'performance'),
+      previousPerformance: avg(previousPeriod, 'performance'),
+      currentQuality: avg(currentPeriod, 'quality'),
+      previousQuality: avg(previousPeriod, 'quality'),
+    };
+
     return {
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
@@ -312,6 +380,7 @@ export function useOEE(daysBack: number = 30) {
       byMachine,
       byTechnique,
       trendData,
+      comparison,
       
       worldClassBenchmark: WORLD_CLASS_OEE,
       
@@ -319,9 +388,54 @@ export function useOEE(daysBack: number = 30) {
       performanceLosses: Math.round(performanceLosses * 10) / 10,
       qualityLosses: Math.round(qualityLosses * 10) / 10
     };
-  }, [jobs, machines, techniques, daysBack]);
+  }, [jobs, machines, techniques, effectiveDaysBack, daysBack]);
   
-  return { data, isLoading };
+  const downloadReport = async () => {
+    if (!data) return;
+    try {
+      const { exportExecutiveDashboardExcel } = await import('@/lib/excelExport');
+      // We adapt OEE data to the executive format or similar
+      await exportExecutiveDashboardExcel({
+        title: 'Relatório de OEE',
+        dateRange: {
+          start: subDays(new Date(), daysBack),
+          end: new Date(),
+          label: `Últimos ${daysBack} dias`
+        },
+        kpis: {
+          totalJobsCompleted: data.byMachine.reduce((sum, m) => sum + m.completedJobs, 0),
+          totalJobsInProgress: 0,
+          totalPiecesProduced: data.byMachine.reduce((sum, m) => sum + m.totalPiecesProduced, 0),
+          totalPiecesLost: data.byMachine.reduce((sum, m) => sum + m.lostPieces, 0),
+          productionEfficiency: data.overallPerformance,
+          averageCycleTime: 0,
+          totalMachines: machines?.length || 0,
+          activeMachines: data.byMachine.filter(m => m.totalJobs > 0).length,
+          machineUtilization: data.overallAvailability,
+          maintenanceCompleted: 0,
+          maintenancePending: 0,
+          averageDowntime: 0,
+          qualityRate: data.overallQuality,
+          defectRate: 100 - data.overallQuality,
+          trends: {
+            production: 0,
+            efficiency: data.comparison ? data.comparison.currentOEE - data.comparison.previousOEE : 0,
+            quality: data.comparison ? data.comparison.currentQuality - data.comparison.previousQuality : 0,
+            utilization: data.comparison ? data.comparison.currentAvailability - data.comparison.previousAvailability : 0,
+          },
+          productionTrend: data.trendData.map(t => ({ date: t.date, produced: t.oee, target: 85 })),
+          efficiencyTrend: data.trendData.map(t => ({ date: t.date, efficiency: t.oee })),
+          techniqueDistribution: data.byTechnique.map(t => ({ technique: t.techniqueName, count: t.machines.length, color: t.techniqueColor })),
+          topOperators: [],
+          machinePerformance: data.byMachine.map(m => ({ machine: m.machineName, utilization: m.availability, oee: m.oee }))
+        }
+      });
+    } catch (err) {
+      console.error('Error exporting OEE:', err);
+    }
+  };
+
+  return { data, isLoading, downloadReport };
 }
 
 export { getOEEColor, classifyOEE, WORLD_CLASS_OEE };
