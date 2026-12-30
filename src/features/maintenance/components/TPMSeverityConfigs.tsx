@@ -107,8 +107,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-xs">Limite (dias antes/depois)</Label>
+                <Label htmlFor={`severity-dias-${config.severity}`} className="text-xs">Limite (dias antes/depois)</Label>
                 <Input
+                  id={`severity-dias-${config.severity}`}
                   type="number"
                   className="h-9"
                   defaultValue={config.days_threshold}
@@ -116,10 +117,11 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-xs">Throttle (minutos)</Label>
+                <Label htmlFor={`severity-throttle-${config.severity}`} className="text-xs">Throttle (minutos)</Label>
                 <div className="flex items-center gap-2">
                   <Zap className="h-3 w-3 text-muted-foreground" />
                   <Input
+                    id={`severity-throttle-${config.severity}`}
                     type="number"
                     className="h-9"
                     placeholder="60"
@@ -131,8 +133,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs">Mensagem Customizada</Label>
+              <Label htmlFor={`severity-mensagem-${config.severity}`} className="text-xs">Mensagem Customizada</Label>
               <Input
+                id={`severity-mensagem-${config.severity}`}
                 placeholder="Ex: Urgente! Máquina parada..."
                 className="h-9"
                 defaultValue={config.message_override || ''}
