@@ -69,7 +69,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const { error } = await supabase
         .from('jobs')
         .upsert(
-          suggestions.map(s => ({ id: s.jobId, machine_id: s.suggestedMachineId })) as never,
+          suggestions.map(s => ({ id: s.jobId, machine_id: s.suggestedMachineId })),
           { onConflict: 'id' }
         );
 
