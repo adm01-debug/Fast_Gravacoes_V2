@@ -55,7 +55,7 @@ export default function MLPredictionsDashboard() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3 uppercase">
+            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3 uppercase">
               <Brain className="h-8 w-8 text-primary" />
               FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
@@ -118,12 +118,12 @@ export default function MLPredictionsDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/10">
-                  <TrendingUp className="h-6 w-6 text-amber-500" />
+                <div className="p-3 rounded-xl bg-warning/10">
+                  <TrendingUp className="h-6 w-6 text-warning" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Risco Médio</p>
-                  <p className="text-2xl font-bold font-display text-amber-500">{stats.mediumRisk}</p>
+                  <p className="text-2xl font-bold font-display text-warning">{stats.mediumRisk}</p>
                 </div>
               </div>
             </CardContent>
@@ -132,12 +132,12 @@ export default function MLPredictionsDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10">
-                  <Shield className="h-6 w-6 text-emerald-500" />
+                <div className="p-3 rounded-xl bg-success/10">
+                  <Shield className="h-6 w-6 text-success" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Risco Baixo</p>
-                  <p className="text-2xl font-bold font-display text-emerald-500">{stats.lowRisk}</p>
+                  <p className="text-2xl font-bold font-display text-success">{stats.lowRisk}</p>
                 </div>
               </div>
             </CardContent>
