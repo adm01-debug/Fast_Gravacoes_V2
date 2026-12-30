@@ -11,7 +11,7 @@ import {
   CheckCircle2, Sparkles, ChevronRight, LayoutPanelTop,
   Search, Filter, Clock, TrendingDown, TrendingUp, Info, Activity
 } from 'lucide-react';
-import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencingWithActions';
+import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -62,7 +62,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {suggestions.map((suggestion) => (
             <motion.div
-              key={suggestion.machineId}
+              key={suggestion.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="group p-4 rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 transition-all cursor-pointer relative overflow-hidden"
@@ -81,8 +81,8 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                     <Badge variant="outline" className={cn(
                       "text-[9px] font-black uppercase px-1.5 h-4",
                       suggestion.setupComplexity === 'high' ? "bg-red-500/10 text-red-500 border-red-500/20" :
-                      suggestion.setupComplexity === 'medium' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
-                      "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                      suggestion.setupComplexity === 'medium' ? "bg-warning/10 text-warning border-warning/20" :
+                      "bg-success/10 text-success border-success/20"
                     )}>
                       Setup {suggestion.setupComplexity === 'high' ? 'Complexo' : suggestion.setupComplexity === 'medium' ? 'Médio' : 'Simples'}
                     </Badge>
@@ -93,7 +93,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   </div>
                   <div className={cn(
                     "text-[10px] font-black flex items-center gap-1 uppercase tracking-tighter",
-                    suggestion.bottleneckRisk === 'high' ? "text-red-500" : suggestion.bottleneckRisk === 'medium' ? "text-amber-500" : "text-emerald-500"
+                    suggestion.bottleneckRisk === 'high' ? "text-red-500" : suggestion.bottleneckRisk === 'medium' ? "text-warning" : "text-success"
                   )}>
                     <Activity className="h-2.5 w-2.5" />
                     {suggestion.bottleneckRisk === 'high' ? 'Crítico' : suggestion.bottleneckRisk === 'medium' ? 'Alerta' : 'Estável'}
@@ -104,6 +104,12 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
               <h3 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors">{suggestion.machineName}</h3>
               <div className="flex items-center gap-2 mb-4">
                 <p className="text-xs text-muted-foreground">{suggestion.techniqueName}</p>
+                {suggestion.date && (
+                  <>
+                    <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
+                    <p className="text-xs text-muted-foreground">{new Date(suggestion.date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</p>
+                  </>
+                )}
                 <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
                 <div className="flex items-center gap-1">
                    <Clock className="h-3 w-3 text-muted-foreground" />
