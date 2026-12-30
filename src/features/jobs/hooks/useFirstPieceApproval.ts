@@ -57,8 +57,7 @@ export function useFilaPrimeiraPeca() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('first_piece_approvals')
-        // O embed so carrega dado: o tipo gerado ja reconhece a FK do job_id.
-        .select('id, fotos, observacao, registrado_em, jobs(order_number, product, client, status)')
+        .select(`${CAMPOS}, jobs(order_number, product, client, status)`)
         .eq('status', 'pendente')
         .order('registrado_em', { ascending: true });
       if (error) throw error;
@@ -105,7 +104,7 @@ export function useDecidirPrimeiraPeca() {
         throw new Error('Para reprovar, explique o que precisa ser corrigido.');
       }
       const { error } = await supabase
-        .from('first_piece_approvals')
+        .from('first_piece_approvals)
         .update({
           status: entrada.aprovada ? 'aprovada' : 'reprovada',
           motivo_reprovacao: entrada.aprovada ? null : motivo,
