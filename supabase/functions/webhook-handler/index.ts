@@ -1,10 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 export const handler = async (req: Request): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
@@ -20,20 +18,6 @@ export const handler = async (req: Request): Promise<Response> => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
-
-    // Rate limit: 120 webhooks/min per source IP.
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: "webhook-handler",
-      identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
-      max: 120,
-      windowSeconds: 60,
-      corsHeaders: withRequestId(getCorsHeaders(req), requestId),
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited");
-      return rateLimited;
-    }
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
@@ -155,29 +139,25 @@ if (import.meta.main) {
   serve(handler);
 }
 
-// deno-lint-ignore no-explicit-any
-type Supa = any;
-// deno-lint-ignore no-explicit-any
-type EventData = any;
-interface ScopedLogger {
-  info(m: string, e?: Record<string, unknown>): void;
-  warn(m: string, e?: Record<string, unknown>): void;
-  error(m: string, err?: unknown, e?: Record<string, unknown>): void;
-}
+async function processBitrix24Webhook(supabase: any, event: string, data: any) {
+  console.log(`Bitrix24 event received: ${event}`);
 
-async function processBitrix24Webhook(supabase: Supa, event: string, data: EventData, log: ScopedLogger) {
-  log.info("bitrix24.event_received");
-
+  // Rastreabilidade: registrar tentativa de sincronização. O mapeamento real
+  // Bitrix24 → jobs ainda não foi implementado — retornamos `processed: false`
+  // para que o emissor não considere o evento como aplicado.
+  // The event is only logged here — the Bitrix24 → jobs mapping is not applied
+  // yet — so record it as 'partial', not 'success', or the sync-history UI would
+  // show logging-only events as completed syncs.
   const { error: logError } = await supabase.from("bitrix24_sync_history").insert({
     sync_type: 'webhook',
     status: 'partial',
     triggered_by: 'webhook',
-    error_message: 'logged_only: endpoint legado — o mapeamento Bitrix24 → jobs roda em bitrix24-sync?action=webhook',
+    error_message: 'logged_only: Bitrix24 → jobs mapping not yet implemented',
     details: { event, data },
     completed_at: new Date().toISOString(),
   });
   if (logError) {
-    log.error("bitrix24_sync_history.insert_failed", logError);
+    console.error("Failed to log Bitrix24 webhook to sync history:", logError.message);
   }
 
   return {
@@ -185,13 +165,15 @@ async function processBitrix24Webhook(supabase: Supa, event: string, data: Event
     event,
     processed: false,
     status: 'logged_only',
-    detail: 'endpoint legado — use bitrix24-sync?action=webhook (mapeia deals em jobs)',
+    detail: 'Bitrix24 → jobs mapping not yet implemented',
     timestamp: new Date().toISOString(),
   };
 }
 
-async function processStripeWebhook(_supabase: Supa, event: string, _data: EventData, log: ScopedLogger) {
-  log.info("stripe.event_received");
+async function processStripeWebhook(supabase: any, event: string, data: any) {
+  console.log(`Stripe event received: ${event}`);
+
+  // Handler real de Stripe ainda não implementado.
   return {
     source: "stripe",
     event,
