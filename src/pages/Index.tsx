@@ -20,7 +20,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
+import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { QuickActions } from '@/components/dashboard/QuickActions';
@@ -189,8 +189,9 @@ const Index = () => {
     reorderWidgets(section, activeId, overId);
   }, [reorderWidgets]);
 
-  // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  // #168/#169: a atividade vem da trilha real de auditoria (audit_log), que
+  // antes ficava desconectada — o painel nunca saía do estado vazio.
+  const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
 
   // State for active tab
@@ -282,9 +283,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 shrink-0">
-          <QuickActions />
-        </div>
+        {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
+            widgets editaveis (mais abaixo). A copia fixa daqui duplicava o
+            cartao na tela e quebrava a busca por ele nos testes. */}
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>
@@ -403,6 +404,10 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
+                    <SectionErrorBoundary compact>
+                      <QuickActions />
+                    </SectionErrorBoundary>
+
                     <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />

@@ -38,7 +38,7 @@ import {
   MOTIVO_SEM_CREDENCIAL,
 } from "../_shared/emailDelivery.ts";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
@@ -139,6 +139,8 @@ async function enviarAlertaEmail(
         }: ${row.jobname ?? row.jobid}`,
         html: buildHtml(row, kind),
       }),
+      // Resend pendurado nao pode segurar a rodada do cron.
+      signal: AbortSignal.timeout(10_000),
     });
     // 2xx já é aceite do provedor: corpo ilegível não pode derrubar a rodada.
     const corpo = await res.text().catch(() => "");

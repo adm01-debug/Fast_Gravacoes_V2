@@ -606,7 +606,7 @@ Deno.test("POL-002: lista branca tem conteudo e as RPCs proibidas estao fora", (
 });
 
 // Etapa 254 (SEG-04): a escrita neste caminho usa service-role, entao nao ha
-// RLS por baixo ? o unico guarda e o papel. Se alguem trocar a regra para
+// RLS por baixo - o unico guarda e o papel. Se alguem trocar a regra para
 // "qualquer autenticado", o teste reprova.
 Deno.test("POL-004: escrita na bridge so e liberada para admin", () => {
   for (const action of WRITE_ACTIONS) {

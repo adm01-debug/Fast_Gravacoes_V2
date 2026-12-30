@@ -73,3 +73,39 @@ export async function dismissOverlays(page: Page): Promise<void> {
   }
 }
 
+/** Sinais de negação de acesso que a aplicação mostra. */
+const PADRAO_NEGACAO = /acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i;
+
+/**
+ * Etapa 211 — o conteúdo TEM de aparecer, e a negação NÃO.
+ *
+ * Antes existia `expectContentOrDenied`, que aceitava os dois resultados e
+ * devolvia `true/false` para o spec decidir se seguia. Com isso, se a conta de
+ * teste perdesse a permissão — ou se uma regra de acesso quebrasse — a suíte
+ * continuava verde, exatamente o cenário que ela deveria denunciar.
+ *
+ * Aqui a negação é falha. A conta padrão da suíte tem os papéis operator E
+ * coordinator (ver cabeçalho deste arquivo e `credentials.ts`), e coordinator
+ * alcança toda rota protegida da aplicação: sob este login, "acesso negado" não
+ * é um resultado legítimo em nenhuma das telas exercitadas.
+ *
+ * Escopado a <main> (id="main-content-scroll" em MainLayout.tsx) porque a
+ * sidebar sempre visível traz os mesmos rótulos das rotas (ex.: "Kanban",
+ * "Operadores") e faria o match passar com a página real quebrada.
+ */
+export async function expectContent(page: Page, contentPattern: RegExp): Promise<void> {
+  const content = page.locator('main').getByText(contentPattern).first();
+  await expect(content).toBeVisible({ timeout: 15000 });
+  // "Acesso restrito" é o toast de ProtectedRoute quando o papel não tem
+  // allowedRoles; ele redireciona em vez de renderizar a rota, então o toast é
+  // o único sinal nesse caso — e sua presença aqui significa teste inválido.
+  await expect(page.getByText(PADRAO_NEGACAO).first()).toBeHidden();
+}
+
+/**
+ * O oposto: a negação TEM de aparecer. Para o caso em que a conta usada não
+ * deve alcançar a tela (etapa 211). Não existe variante que aceite os dois.
+ */
+export async function expectDenied(page: Page): Promise<void> {
+  await expect(page.getByText(PADRAO_NEGACAO).first()).toBeVisible({ timeout: 15000 });
+}
