@@ -18,6 +18,10 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+vi.mock('@/lib/realtimeChannel', () => ({
+  useRealtimeChannel: vi.fn(),
+}));
+
 vi.mock('sonner', () => ({
   toast: { success: (m: string) => mocks.toastSuccess(m), error: (m: string) => mocks.toastError(m) },
 }));
