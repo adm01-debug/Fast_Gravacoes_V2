@@ -57,45 +57,59 @@ IMMUTABLE
 SET search_path TO ''
 AS $fn$
 DECLARE
-  -- Os literais sao montados com chr(39) em vez de aspa escrita no codigo: aspa
-  -- literal dentro de um corpo de funcao nao e encontrada por position() neste banco
-  -- (o padrao que comeca com aspa nao casa), o que fazia a reescrita devolver NULL em
-  -- TODAS as rotinas. Montado por chr(39), o mesmo texto casa.
-  v_asp text := chr(39);
-  v_candidatos text[];
-  v_nome text;
-  v_novo text;
+  -- Uma passada so, com expressao regular. Muda o NOME do cabecalho
+  -- (Authorization -> apikey) e o prefixo `Bearer ` que vinha antes da chave.
+  --
+  -- Regra das aspas, que e onde a troca errava antes:
+  --   'Authorization', 'Bearer ' || <expr>
+  --   -> o valor comeca com um literal que NAO tem aspa de fechamento
+  --      (`' || coalesce(...)`); essa aspa de abertura sai junto.
+  --   'Authorization', 'Bearer <literal>'
+  --   -> a aspa de abertura e a de fechamento do literal saem juntas, e o
+  --      valor vira `'<literal>'` de novo.
+  v_out text;
 BEGIN
-  v_candidatos := ARRAY[
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' || ',
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' ||',
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp||' || ',
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer'||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
-    -- formato literal JSON (defensivo; nao ocorre em producao hoje)
-    '"Authorization": "Bearer "',
-    '"Authorization":"Bearer "'
-  ];
-
-  -- Ordem: do mais especifico ao mais generico. A variante sem a aspa final cobre o
-  -- caso em que o valor nao tem aspa de fechamento logo depois do espaco.
-  IF p_command IS NULL THEN
+  IF p_command IS NULL OR position('Authorization' in p_command) = 0 THEN
     RETURN NULL;
   END IF;
 
-  FOREACH v_nome IN ARRAY v_candidatos LOOP
-    IF position(v_nome in p_command) > 0 THEN
-      v_novo := replace(p_command, v_nome, v_asp||'apikey'||v_asp||', ');
-      RETURN v_novo;
-    END IF;
-  END LOOP;
+  -- 1) caso JSON: "Authorization": "Bearer x"  ->  "apikey": "x"
+  --    (as duas aspas do valor saem e voltam em volta do que sobrou)
+  v_out := regexp_replace(p_command,
+             '"Authorization"[[:space:]]*:[[:space:]]*"Bearer ([^"[:space:]]*)"',
+             '"apikey": "\1"',
+             'g');
 
-  -- Formato desconhecido: devolve NULL para que a rotina fique intacta e o nome dela
-  -- seja anunciado. NUNCA reescreve "no escuro" -- foi o defeito apontado no parecer.
-  RETURN NULL;
+  -- 2) caso SQL com concatenacao: 'Authorization', 'Bearer ' || <expr>
+  v_out := regexp_replace(v_out,
+             chr(39) || 'Authorization' || chr(39)
+             || '[[:space:]]*,[[:space:]]*'
+             || chr(39) || 'Bearer [[:space:]]*'
+             || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
+             chr(39) || 'apikey' || chr(39) || ', ',
+             'g');
+
+  -- 3) caso SQL com valor literal: 'Authorization', 'Bearer <literal>'
+  v_out := regexp_replace(v_out,
+             chr(39) || 'Authorization' || chr(39)
+             || '[[:space:]]*,[[:space:]]*'
+             || chr(39) || 'Bearer ([^' || chr(39) || ']*)' || chr(39),
+             chr(39) || 'apikey' || chr(39) || ', ' || chr(39) || '\1' || chr(39),
+             'g');
+
+  -- 4) caso sem espaco: 'Authorization','Bearer '||<expr>
+  v_out := regexp_replace(v_out,
+             chr(39) || 'Authorization' || chr(39)
+             || '[[:space:]]*,[[:space:]]*'
+             || chr(39) || 'Bearer[[:space:]]*' || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
+             chr(39) || 'apikey' || chr(39) || ', ',
+             'g');
+
+  IF v_out = p_command THEN
+    RETURN NULL;   -- achou o nome mas nao soube trocar: melhor nao mexer
+  END IF;
+
+  RETURN v_out;
 END;
 $fn$;
 
@@ -154,9 +168,9 @@ BEGIN
   FOR r IN
     SELECT c.jobid, c.jobname, c.command
       FROM cron.job c
-     -- As 16 rotinas reais de producao chamam `net.http_post(` direto; nenhuma
-     -- chama `enfileirar_cron(`, e essa funcao mora em app_private, nao em public.
-     -- Aceita os dois formatos para nao perder rotina que use o atalho.
+     -- Medido em 30/12/2026: as 16 rotinas reais de producao chamam
+     -- `app_private.enfileirar_cron(` (o atalho que monta o http_post). Aceita os
+     -- dois formatos para nao perder rotina que chame `net.http_post(` direto.
      WHERE (position('net.http_post(' in c.command) > 0
             OR position('enfileirar_cron(' in c.command) > 0)
        AND position('Authorization' in c.command) > 0
