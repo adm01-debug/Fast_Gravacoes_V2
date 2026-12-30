@@ -8,7 +8,6 @@ import {
   Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
 } from '@/lib/recharts';
 import { formatarMoeda } from "@/lib/format";
-import { formatarNumero } from '@/lib/format';
 
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -78,7 +77,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
                       <th scope="col" className="py-1 text-right">Consumo (kWh)</th>
-                      <th scope="col" className="py-1 text-right">Custo</th>
+                      <th scope="col" className="py-1 text-right">Custo (R$)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -86,7 +85,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                       <tr key={`tab-${d.date}`} className="border-t border-white/5">
                         <th scope="row" className="py-1 text-left font-bold uppercase">{format(new Date(d.date), 'dd/MM')}</th>
                         <td className="py-1 text-right">{d.consumption.toFixed(1)}</td>
-                        <td className="py-1 text-right">{formatarMoeda(d.cost)}</td>
+                        <td className="py-1 text-right">{d.cost.toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -146,7 +145,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
                 <XAxis dataKey="hour" tickFormatter={(v) => `${v}h`} className="text-xs fill-muted-foreground" />
                 <YAxis className="text-xs fill-muted-foreground" />
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={(value: number) => [`${formatarNumero(value, 2)} kWh`, 'Média de Consumo']} labelFormatter={(label) => `${label}:00h`} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} formatter={(value: number) => [`${value.toFixed(2)} kWh`, 'Média de Consumo']} labelFormatter={(label) => `${label}:00h`} />
                 <Bar dataKey="avgConsumption" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -167,7 +166,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                     {stats.hourlyPattern.map((h) => (
                       <tr key={`tab-${h.hour}`} className="border-t border-white/5">
                         <th scope="row" className="py-1 text-left font-bold">{h.hour}h</th>
-                        <td className="py-1 text-right">{formatarNumero(h.avgConsumption, 2)}</td>
+                        <td className="py-1 text-right">{h.avgConsumption.toFixed(2)}</td>
                       </tr>
                     ))}
                   </tbody>
