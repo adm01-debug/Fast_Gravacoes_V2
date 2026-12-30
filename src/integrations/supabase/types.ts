@@ -3402,6 +3402,44 @@ export type Database = {
         }
         Relationships: []
       }
+      packaging_sla_override_history: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          antes: Json | null
+          depois: Json | null
+          id: string
+          operacao: string
+          override_id: string
+        }
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          antes?: Json | null
+          depois?: Json | null
+          id?: string
+          operacao: string
+          override_id: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          antes?: Json | null
+          depois?: Json | null
+          id?: string
+          operacao?: string
+          override_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_sla_override_history_override_id_fkey"
+            columns: ["override_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_sla_overrides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       packaging_sla_overrides: {
         Row: {
           client: string | null
