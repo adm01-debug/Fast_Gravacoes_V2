@@ -10,12 +10,21 @@ import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard
 import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainStatus';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
+import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
+import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 
+interface EntidadeSelecionada {
+  entityType: string;
+  entityId: string;
+  label: string;
+}
+
 export default function AuditTrailPage() {
   const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
+  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
@@ -85,7 +94,22 @@ export default function AuditTrailPage() {
                 </div>
               )}
 
-              {data?.map((entry) => <AuditEntryCard key={entry.id} entry={entry} />)}
+              {data?.map((entry) => (
+                <div
+                  key={entry.id}
+                  {...clickableProps(() =>
+                    setEntidade({
+                      entityType: entry.entity_type,
+                      entityId: entry.entity_id,
+                      label: `${entry.entity_type}#${entry.entity_id.slice(0, 8)}`,
+                    }),
+                    { label: `Ver trilha completa de ${entry.entity_type} ${entry.entity_id.slice(0, 8)}` },
+                  )}
+                  className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <AuditEntryCard entry={entry} />
+                </div>
+              ))}
             </section>
           </TabsContent>
 
@@ -166,6 +190,14 @@ export default function AuditTrailPage() {
             </div>
           </TabsContent>
         </Tabs>
+
+        <AuditTrailDrawer
+          open={entidade !== null}
+          onOpenChange={(aberto) => { if (!aberto) setEntidade(null); }}
+          entityType={entidade?.entityType ?? ''}
+          entityId={entidade?.entityId}
+          entityLabel={entidade?.label}
+        />
       </div>
     </MainLayout>
   );
