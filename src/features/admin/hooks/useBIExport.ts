@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { subDays, format } from 'date-fns';
 import { exportProductionReport, exportLossesReport, exportDelaysReport } from '@/lib/pdfExport';
+import { useABCCosts } from '@/hooks/useABCCosts';
 
 /**
  * Estrutura mínima assumida para linhas de job em exportações.
@@ -23,10 +24,14 @@ interface ExtraExportData {
 const asNumber = (v: unknown): number => (typeof v === 'number' ? v : Number(v) || 0);
 const asString = (v: unknown, fallback = ''): string => (v == null ? fallback : String(v));
 
+const asExtra = (v: unknown): ExtraExportData => (v && typeof v === 'object' ? (v as ExtraExportData) : {});
+
 export function useBIExport(biMetrics: ExportData) {
   const [isExporting, setIsExporting] = useState(false);
+  const { averageUnitCost } = useABCCosts();
 
-  const handleExport = async (formatType: 'csv' | 'pdf', type: string, extraData?: ExtraExportData) => {
+  const handleExport = async (formatType: 'csv' | 'pdf', type: string, extraDataRaw?: unknown) => {
+    const extraData = asExtra(extraDataRaw);
     setIsExporting(true);
     const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
 
@@ -92,7 +97,7 @@ export function useBIExport(biMetrics: ExportData) {
 
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
           const losses = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
-          await exportLossesReport(losses as never, dateRange);
+          await exportLossesReport(losses as never, dateRange, undefined, averageUnitCost);
         } else if (type.includes('Atrasos')) {
           await exportDelaysReport((extraData?.delayedJobsList || []) as never, dateRange);
         } else {
