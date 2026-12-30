@@ -19,7 +19,7 @@ vi.mock('../services/jobsService', () => ({
   },
 }));
 
-vi.mock('../services/techniquesService', () => ({
+vi.mock('../index', () => ({
   techniquesService: { getAll: vi.fn().mockResolvedValue([]) },
 }));
 
