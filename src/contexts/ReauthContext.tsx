@@ -1,12 +1,12 @@
-import { useState, createContext, useContext, ReactNode, useCallback } from 'react';
+import { useState, createContext, useContext, ReactNode, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 type SensitiveAction =
   | 'change_password'
@@ -112,8 +112,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
         onSuccessCallback();
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Falha na verificação';
-      toast.error(message);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Falha na verificação');
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
@@ -136,12 +135,19 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
     setOnSuccessCallback(null);
   };
 
-  return (
-    <ReauthContext.Provider value={{
+  // Memoize so password-field keystrokes (which re-render this provider) don't
+  // recreate the context value and re-render every useReauth consumer.
+  const contextValue = useMemo(
+    () => ({
       requireReauth,
       isReauthenticated: isReauthenticated(),
-      lastReauthAt
-    }}>
+      lastReauthAt,
+    }),
+    [requireReauth, isReauthenticated, lastReauthAt],
+  );
+
+  return (
+    <ReauthContext.Provider value={contextValue}>
       {children}
 
       <Dialog open={showDialog} onOpenChange={handleClose}>
@@ -173,6 +179,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
                       handleReauth();
                     }
                   }}
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- foco no dialog de reautenticação é UX esperada
                   autoFocus
                 />
               </div>
