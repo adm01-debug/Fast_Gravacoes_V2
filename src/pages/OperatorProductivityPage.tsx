@@ -88,7 +88,7 @@ export default function OperatorProductivityPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Workforce Performance 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Produtividade</span>
               </h1>
             </div>
             <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
