@@ -1,28 +1,61 @@
 import { useState } from 'react';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
+import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
+import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, History, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/components/ExecutionDetailsModal';
+import { useTPMExecutionAuditLogs } from '@/features/maintenance/hooks/useTPMExecutionAuditLogs';
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
+import { formatarMoeda } from "@/lib/format";
 
 interface ExecutionRecordViewProps {
   record: ExecutionRecord;
   validationErrors: string[];
   onApprove: () => void;
   onSendCorrection: (notes: string) => void | Promise<void>;
+  /** A.4.93/A.4.94: reabre o registro para o tecnico refazer a execucao. */
+  onReopen?: () => void;
+  isReopening?: boolean;
 }
 
 const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
   <label className={`block font-medium ${className}`}>{children}</label>
 );
 
-export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection }: ExecutionRecordViewProps) {
+const ROTULOS_DE_CAMPO: Record<string, string> = {
+  status: 'Status',
+  notes: 'Observações',
+};
+
+const ROTULOS_DE_STATUS: Record<string, string> = {
+  in_progress: 'Em Andamento',
+  completed: 'Revisar',
+  approved: 'Aprovado',
+  cancelled: 'Cancelado',
+  pending_parts: 'Aguardando Peças',
+  correction_requested: 'Correção Solicitada',
+};
+
+const rotuloDeCampo = (campo: string) => ROTULOS_DE_CAMPO[campo] || campo;
+
+const rotuloDeValor = (campo: string, valor: string | null) => {
+  if (valor === null || valor === '') return '—';
+  return campo === 'status' ? ROTULOS_DE_STATUS[valor] || valor : valor;
+};
+
+export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection, onReopen, isReopening = false }: ExecutionRecordViewProps) {
   const [isRequestingCorrection, setIsRequestingCorrection] = useState(false);
   const [correctionNotes, setCorrectionNotes] = useState('');
+  const {
+    data: auditLogs = [],
+    isLoading: loadingAuditLogs,
+    isError: auditLogsError,
+  } = useTPMExecutionAuditLogs(record.id);
 
   const handleSendCorrection = async () => {
     try {
@@ -57,6 +90,24 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                     <Clock className="h-4 w-4" /> Correção em Andamento
                   </h4>
                   <p className="text-xs text-warning/80 pl-6">Motivo: {record.correction_notes}</p>
+                  {record.correction_deadline && (
+                    <p className="text-xs text-warning/80 pl-6">
+                      Prazo: {format(new Date(record.correction_deadline), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                    </p>
+                  )}
+                  {onReopen && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="ml-6 gap-2"
+                      onClick={onReopen}
+                      disabled={isReopening}
+                    >
+                      <Wrench className="h-4 w-4" />
+                      Correção solicitada · refazer execução
+                    </Button>
+                  )}
                 </div>
               )}
 
@@ -147,7 +198,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Custo Peças</p>
-                  <p className="text-lg font-bold">R$ {record.total_cost.toFixed(2)}</p>
+                  <p className="text-lg font-bold">{formatarMoeda(record.total_cost)}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Itens Checklist</p>
@@ -204,12 +255,12 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                         {alert.evidence_urls && alert.evidence_urls.length > 0 && (
                           <div className="flex flex-wrap gap-2 pt-2">
                             {alert.evidence_urls.map((url: string, i: number) => (
-                              <a key={i} href={url} target="_blank" rel="noreferrer" className="block relative group">
-                                <img src={url} alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
+                              <StoredEvidenceLink key={i} stored={url} bucket="execution-evidence" className="block relative group">
+                                <StoredEvidenceImage stored={url} bucket="execution-evidence" alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
                                   <Eye className="h-4 w-4 text-white" />
                                 </div>
-                              </a>
+                              </StoredEvidenceLink>
                             ))}
                           </div>
                         )}
@@ -228,8 +279,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {record.quality_responses.map((resp: ExecutionRow) => {
-                      const sheet = record.technical_sheet_id ? record.technical_sheet : null;
-                      const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
+                                            const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
                                    (record.technical_sheet?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id));
 
                       return (
@@ -265,6 +315,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </h3>
                 <div className="border border-border/50 rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Checklist da execucao</caption>
                     <thead>
                       <tr className="bg-muted/50 border-b border-border/50">
                         <th className="px-4 py-2 text-left font-medium">Item</th>
@@ -294,9 +345,9 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                           </td>
                           <td className="px-4 py-3 text-center">
                             {r.photo_url ? (
-                              <a href={r.photo_url} target="_blank" rel="noreferrer" className="text-primary hover:underline flex items-center justify-center gap-1">
+                              <StoredEvidenceLink stored={r.photo_url} bucket="tpm-evidences" className="text-primary hover:underline flex items-center justify-center gap-1">
                                 <Camera className="h-4 w-4" /> Ver
-                              </a>
+                              </StoredEvidenceLink>
                             ) : '-'}
                           </td>
                         </tr>
@@ -343,6 +394,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 {record.parts?.length > 0 ? (
                   <div className="border border-border/50 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">Pecas aplicadas na execucao</caption>
                       <thead>
                         <tr className="bg-muted/50 border-b border-border/50">
                           <th className="px-4 py-2 text-left font-medium">Peça</th>
@@ -357,7 +409,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                             <td className="px-4 py-3 font-medium">{p.part_name}</td>
                             <td className="px-4 py-3 text-muted-foreground font-mono">{p.part_code || '-'}</td>
                             <td className="px-4 py-3 text-center">{p.quantity}</td>
-                            <td className="px-4 py-3 text-right">R$ {(p.cost || 0).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right">{formatarMoeda(p.cost || 0)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -381,6 +433,55 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                   </div>
                 </div>
               )}
+
+              {/* Histórico de alterações: trilha gravada pelo trigger trigger_audit_tpm_execution */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <History className="h-5 w-5 text-primary" />
+                  Histórico de Alterações
+                </h3>
+                {loadingAuditLogs ? (
+                  <div className="p-4 rounded-lg bg-secondary/10 border border-dashed border-border/50 text-center text-sm text-muted-foreground">
+                    Carregando histórico de alterações...
+                  </div>
+                ) : auditLogsError ? (
+                  <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-center text-sm text-destructive">
+                    Não foi possível carregar o histórico de alterações desta execução.
+                  </div>
+                ) : auditLogs.length === 0 ? (
+                  <div className="p-4 rounded-lg bg-secondary/10 border border-dashed border-border/50 text-center text-sm text-muted-foreground">
+                    Nenhuma alteração de status ou observação registrada.
+                  </div>
+                ) : (
+                  <div className="border border-border/50 rounded-lg overflow-hidden">
+                    <table className="w-full text-sm">
+                      <caption className="sr-only">Historico de alteracoes da execucao</caption>
+                      <thead>
+                        <tr className="bg-muted/50 border-b border-border/50">
+                          <th className="px-4 py-2 text-left font-medium">Quando</th>
+                          <th className="px-4 py-2 text-left font-medium">Quem</th>
+                          <th className="px-4 py-2 text-left font-medium">Campo</th>
+                          <th className="px-4 py-2 text-left font-medium">Valor anterior</th>
+                          <th className="px-4 py-2 text-left font-medium">Valor novo</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/50">
+                        {auditLogs.map((log) => (
+                          <tr key={log.id} className="hover:bg-muted/30">
+                            <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                              {log.created_at ? format(new Date(log.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : '—'}
+                            </td>
+                            <td className="px-4 py-3 font-medium">{log.changed_by_name || 'Usuário não identificado'}</td>
+                            <td className="px-4 py-3">{rotuloDeCampo(log.field_name)}</td>
+                            <td className="px-4 py-3 text-muted-foreground">{rotuloDeValor(log.field_name, log.old_value)}</td>
+                            <td className="px-4 py-3">{rotuloDeValor(log.field_name, log.new_value)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
 
               {/* Signature */}
               <div className="space-y-4 border-t border-border/50 pt-6">
