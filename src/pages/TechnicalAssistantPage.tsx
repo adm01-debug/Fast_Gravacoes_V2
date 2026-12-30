@@ -195,15 +195,13 @@ const TechnicalAssistantPage = () => {
   // simples fato de o navegador ter rede.
   const { saude: saudeAssistente } = useSaudeAssistente();
   const assistenteOk = isOnline && saudeAssistente === 'operacional';
+  const iaFora = saudeAssistente === 'sem-provedor' || saudeAssistente === 'indisponivel';
   const rotuloStatusAssistente = !isOnline
     ? "Status: Offline"
-    : saudeAssistente === 'verificando'
-      ? "Status: Verificando"
-      : saudeAssistente === 'sem-provedor'
-        ? "IA Indisponível"
-        : assistenteOk
-          ? "Status: Online"
-          : "Status: Instável";
+    : iaFora ? "Status: IA indisponível"
+      : assistenteOk
+        ? "Status: Online"
+        : "Status: Verificando";
   const detalheStatusAssistente = !isOnline
     ? "Sem conexão com o servidor"
     : saudeAssistente === 'verificando'
