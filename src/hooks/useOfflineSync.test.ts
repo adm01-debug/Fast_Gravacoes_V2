@@ -272,7 +272,40 @@ describe('useOfflineSync', () => {
     expect(resposta.error?.message).toContain('mudou enquanto');
   });
 
-  it('replays a queued QR scan via upsert keyed on the action id (idempotent retry)', async () => {
+  it('E417: leitura de cracha reenviada usa o mesmo carimbo e nao duplica', async () => {
+    type MockTable = {
+      insert: ReturnType<typeof vi.fn>;
+      upsert: ReturnType<typeof vi.fn>;
+    };
+    const mockTable = supabase.from('qr_scan_history') as unknown as MockTable;
+
+    // mesma leitura, informada duas vezes (dois toques / reenvio)
+    const carimbo = 'carimbo-unico-1';
+
+    setOnline(false);
+    const { result } = renderHook(() => useOfflineSync());
+    await act(async () => {
+      result.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+      result.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+    });
+
+    // melhor ainda que repetir: a fila colapsa as duas em UMA entrada com o
+    // carimbo informado, entao o envio nao tem como duplicar.
+    expect(result.current.pendingActionsCount).toBe(1);
+    expect(result.current.pendingActions.map((a) => a.id)).toEqual([carimbo]);
+
+    // online: a leitura repetida vai por upsert na chave, nunca por insert
+    setOnline(true);
+    const { result: online } = renderHook(() => useOfflineSync());
+    await act(async () => {
+      online.current.recordQRScanOffline(null, 'operator-1', 'badge_checkin', 'dev', undefined, carimbo);
+    });
+    expect(mockTable.insert).not.toHaveBeenCalled();
+    expect(mockTable.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ id: carimbo, job_id: null, action: 'badge_checkin' }),
+      { onConflict: 'id' },
+    );
+  });  it('replays a queued QR scan via upsert keyed on the action id (idempotent retry)', async () => {
     type MockTable = {
       then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
       upsert: ReturnType<typeof vi.fn>;
@@ -737,5 +770,41 @@ describe('useOfflineSync', () => {
     const stored = JSON.parse(localStorage.getItem(quarantineKey) ?? '{}');
     const ids = (stored.pending ?? []).map((p: { id: string }) => p.id).sort();
     expect(ids).toEqual(['nova', 'retry']);
+  });
+
+  describe('A.19.10 — fila item a item', () => {
+    const rejeicao = (id: string) => ({
+      id,
+      type: 'update_job' as const,
+      payload: { jobId: `job-${id}`, updates: { status: 'production' } },
+      createdAt: new Date().toISOString(),
+      retryCount: MAX_RETRIES,
+      failedAt: new Date().toISOString(),
+      reason: 'conflict' as const,
+    });
+
+    it('retryFailedAction devolve a ação para a fila com retryCount zerado', () => {
+      localStorage.setItem(STORAGE_KEYS.FAILED_ACTIONS, JSON.stringify([rejeicao('r1')]));
+      const { result } = renderHook(() => useOfflineSync());
+
+      expect(result.current.failedActionsCount).toBe(1);
+      expect(result.current.pendingActionsCount).toBe(0);
+
+      act(() => { result.current.retryFailedAction('r1'); });
+
+      expect(result.current.failedActionsCount).toBe(0);
+      expect(result.current.pendingActionsCount).toBe(1);
+      expect(result.current.pendingActions[0]).toMatchObject({ id: 'r1', type: 'update_job', retryCount: 0 });
+      expect(result.current.pendingActions[0]).not.toHaveProperty('failedAt');
+    });
+
+    it('clearFailedActions(id) descarta só aquela rejeição', () => {
+      localStorage.setItem(STORAGE_KEYS.FAILED_ACTIONS, JSON.stringify([rejeicao('r1'), rejeicao('r2')]));
+      const { result } = renderHook(() => useOfflineSync());
+
+      act(() => { result.current.clearFailedActions('r1'); });
+
+      expect(result.current.failedActions.map((a) => a.id)).toEqual(['r2']);
+    });
   });
 });

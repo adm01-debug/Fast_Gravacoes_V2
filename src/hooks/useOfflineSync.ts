@@ -308,12 +308,17 @@ export function useOfflineSync() {
   }, []);
 
   // Add a pending action
+  // E417: quem chama pode informar o id (carimbo unico). A leitura de QR de
+  // cracha nao tem chave natural no servidor; com id gerado aqui, cada
+  // tentativa offline virava uma linha nova. O id estavel deixa o replay
+  // repetir sem duplicar.
   const addPendingAction = useCallback((
     type: PendingAction['type'],
-    payload: Record<string, unknown>
+    payload: Record<string, unknown>,
+    id?: string,
   ) => {
     const action: PendingAction = {
-      id: crypto.randomUUID(),
+      id: id ?? crypto.randomUUID(),
       type,
       payload,
       createdAt: new Date().toISOString(),
@@ -700,16 +705,23 @@ export function useOfflineSync() {
     producedQuantity: number,
     lostPieces: number,
     notes?: string,
-    photos?: string[]
+    photos?: string[],
+    // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
+    // aprovada. Sem rede nao ha como registrar nem aprovar a peca, entao a
+    // acao guarda o que foi produzido e mantem a OS em producao; o chamador
+    // pede o fechamento (`finalizar`) so quando a peca ja esta aprovada.
+    opcoes?: { finalizar?: boolean },
   ) => {
+    const finalizar = opcoes?.finalizar !== false;
     if (isOnline) {
       return gravarJobOnline(jobId, {
         produced_quantity: producedQuantity,
         lost_pieces: lostPieces,
         notes,
         production_photos: photos,
-        status: 'finished',
-        actual_end_time: new Date().toISOString(),
+        ...(finalizar
+          ? { status: 'finished', actual_end_time: new Date().toISOString() }
+          : {}),
       });
     } else {
       const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
@@ -720,6 +732,7 @@ export function useOfflineSync() {
         notes,
         photos,
         baseUpdatedAt,
+        finalizar,
       });
 
       const newCachedData = mergeJobIntoCache(cachedData, jobId, {
@@ -727,7 +740,7 @@ export function useOfflineSync() {
         lost_pieces: lostPieces,
         notes,
         production_photos: photos,
-        status: 'finished',
+        ...(finalizar ? { status: 'finished' } : {}),
       });
       if (newCachedData) {
         setCachedData(newCachedData);
@@ -740,22 +753,30 @@ export function useOfflineSync() {
 
   // Record QR scan offline
   const recordQRScanOffline = useCallback((
-    jobId: string,
+    // A.8.60: null em leituras sem OS (cracha do operador).
+    jobId: string | null,
     operatorId: string,
     action: string,
     deviceInfo?: string,
-    notes?: string
+    notes?: string,
+    // E417: carimbo unico da leitura. Reenviar a MESMA leitura (resposta
+    // perdida, fila repetida, dois toques) nao pode virar duas linhas.
+    // Sem carimbo, um id novo e gerado, como antes.
+    scanId?: string,
   ) => {
+    const id = scanId ?? crypto.randomUUID();
     if (isOnline) {
+      // `.upsert` na chave: se esta leitura ja foi gravada, repetir e no-op.
       return supabase
         .from('qr_scan_history')
-        .insert({
+        .upsert({
+          id,
           job_id: jobId,
           operator_id: operatorId,
           action,
           device_info: deviceInfo,
           notes,
-        });
+        }, { onConflict: 'id' });
     } else {
       addPendingAction('qr_scan', {
         jobId,
@@ -763,7 +784,7 @@ export function useOfflineSync() {
         action,
         deviceInfo,
         notes,
-      });
+      }, id);
 
       return { error: null, data: null };
     }
@@ -790,10 +811,42 @@ export function useOfflineSync() {
     localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
   }, []);
 
+  // A.19.10: devolve uma rejeição para a fila ativa, zerando o contador de
+  // tentativas — quem clicou em "Tentar de novo" quer uma nova rodada completa.
+  // Usado pela lista item a item; sai do dead-letter para não duplicar.
+  const retryFailedAction = useCallback((id: string): boolean => {
+    const alvo = failedActionsRef.current.find((a) => a.id === id);
+    if (!alvo) return false;
+    const acao: PendingAction = {
+      id: alvo.id,
+      type: alvo.type,
+      payload: alvo.payload,
+      createdAt: alvo.createdAt,
+      retryCount: 0,
+    };
+    setFailedActions((prev) => prev.filter((a) => a.id !== id));
+    // Reenfileira pelo mesmo caminho de `addPendingAction` (lê a fila do
+    // storage): a próxima persistência reconcilia com o storage, e uma ação só
+    // em memória seria descartada por ela. Se o storage não puder ser lido,
+    // marca como não persistida para a memória sobreviver à reconciliação.
+    const proxima = [...readQueueFromStorage().filter((a) => a.id !== id), acao];
+    if (!safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(proxima))) {
+      unpersistedIdsRef.current.add(acao.id);
+    }
+    pendingActionsRef.current = proxima;
+    setPendingActions(proxima);
+    return true;
+  }, []);
+
   // Clear the dead-letter store (actions that conflicted or exhausted
   // retries) — use only after the underlying data has been reviewed/manually
   // reconciled; this does not retry or apply them.
-  const clearFailedActions = useCallback(() => {
+  // Com um id, descarta só aquela rejeição (usado item a item na fila).
+  const clearFailedActions = useCallback((id?: string) => {
+    if (id) {
+      setFailedActions((prev) => prev.filter((a) => a.id !== id));
+      return;
+    }
     setFailedActions([]);
     localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
   }, []);
@@ -832,6 +885,7 @@ export function useOfflineSync() {
     forceSync,
     clearPendingActions,
     clearFailedActions,
+    retryFailedAction,
 
     // Offline operations
     updateJobOffline,
