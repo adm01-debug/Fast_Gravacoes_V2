@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bell, X, Loader2 } from "lucide-react";
+import { Bell, BellOff, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
@@ -99,7 +99,8 @@ export function PushNotificationPrompt({
                     </h4>
                     <Button
                       variant="ghost"
-                      size="icon" className="-mt-1 -mr-2"
+                      size="icon"
+                      className="h-6 w-6 -mt-1 -mr-2"
                       onClick={handleDismiss}
                     >
                       <X className="w-4 h-4" />
