@@ -1003,6 +1003,36 @@
         "manual"
       ],
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
     }
   ],
   "ci": [
