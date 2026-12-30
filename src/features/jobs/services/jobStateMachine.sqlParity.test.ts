@@ -33,7 +33,7 @@ describe('jobStateMachine x trigger do banco (R1.3)', () => {
 
   it('o gatilho cobre todos os status do mapa do TypeScript', () => {
     expect(Object.keys(banco).sort()).toEqual(
-      ['cancelled', 'delayed', 'finished', 'paused', 'production', 'queue', 'ready', 'rework', 'scheduled'],
+      ['cancelled', 'delayed', 'finished', 'paused', 'production', 'queue', 'ready', 'rework', 'scheduled', 'waiting_art', 'waiting_material'],
     );
   });
 
