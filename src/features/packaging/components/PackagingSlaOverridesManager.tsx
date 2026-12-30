@@ -15,7 +15,7 @@ import {
   usePackagingSlaOverrideMutations,
   type PackagingSlaOverride,
 } from '../hooks/usePackagingSlaOverrides';
-import { useTechniquesData } from '@/features/jobs/hooks/useSchedulingData';
+import { useTechniquesData } from '@/features/jobs';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { useRBAC } from '@/features/auth';
 import { useConfirmation } from '@/contexts/ConfirmationContext';

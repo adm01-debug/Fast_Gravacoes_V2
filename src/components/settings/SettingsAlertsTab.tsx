@@ -9,11 +9,14 @@ import { AlertTriangle, Save, RotateCcw, Settings2 } from 'lucide-react';
 import { useTechniques } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useState, useId } from 'react';
+import { BUFFER_PERCENT_KEY } from '@/lib/bufferCritico';
 
 export interface AlertThresholds {
   lowBuffer: number; criticalBuffer: number; delayedJobMinutes: number;
   oeeWarning: number; oeeCritical: number; energyPeakKw: number;
   bottleneckRiskMinutes: number; estimatedLoadLimitPercentage: number;
+  /** A.9.108: ocupacao (%) a partir da qual o alerta de buffer e critico. */
+  [BUFFER_PERCENT_KEY]: number;
 }
 
 interface SettingsAlertsTabProps {
@@ -39,6 +42,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
     { key: 'oeeCritical', label: 'OEE Crítico (%)', desc: 'OEE abaixo deste valor é crítico' },
     { key: 'energyPeakKw', label: 'Pico de Energia (kW)', desc: 'Alerta quando consumo ultrapassar' },
     { key: 'bottleneckRiskMinutes', label: 'Risco de Gargalo (min)', desc: 'Carga total na coluna para considerar gargalo' },
+    { key: BUFFER_PERCENT_KEY, label: 'Buffer Crítico (%)', desc: 'Ocupação do equipamento a partir da qual o buffer é crítico' },
     { key: 'estimatedLoadLimitPercentage', label: 'Limite de Carga Máquina (%)', desc: 'Ocupação máxima recomendada por equipamento' },
   ];
 
