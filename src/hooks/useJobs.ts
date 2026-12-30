@@ -33,7 +33,6 @@ export interface DbJob {
   actual_end_time: string | null;
   lost_pieces: number | null;
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  product_category_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -235,7 +234,7 @@ export function useUpdateJobStatus() {
                 'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
               },
               body: JSON.stringify({ jobId, status })
-            }).catch(() => { /* fire and forget */ });
+            }).catch(console.error);
           }
         } catch (e) {
           if (import.meta.env.DEV) console.error('[useUpdateJobStatus] Bitrix24 sync error:', e);
