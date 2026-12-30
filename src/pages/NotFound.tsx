@@ -53,11 +53,8 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
-    if (import.meta.env.DEV) {
-
-    }
     // Update document title
-    document.title = 'Página não encontrada | 52 STÚDIOS DE GRAVAÇÃO';
+    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
   }, [location.pathname]);
 
   const handleBack = () => {
