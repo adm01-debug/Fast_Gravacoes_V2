@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
+import { useLogistics } from '@/hooks/useLogistics';
+import { useJobs } from '@/hooks/useJobs';
 import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -32,7 +31,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       provider_id: selectedProviderId || null,
       tracking_code: trackingCode,
       destination: destination,
-      freight_cost: safeParseFloat(freightCost, 0),
+      freight_cost: parseFloat(freightCost) || 0,
       status: 'pending'
     }, {
       onSuccess: () => onOpenChange(false)
