@@ -86,13 +86,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       notes?: string;
       total_cost?: number;
       downtime_minutes?: number;
-      checklist_version?: number;
-      checklist_snapshot?: any;
-      technical_sheet_id?: string;
-      technical_sheet_version?: number;
-      adjustment_parameters?: any;
-      quality_checklist_results?: any[];
-      failure_risk_detected?: boolean;
       responses?: Array<{
         checklist_item_id: string;
         is_checked: boolean;
@@ -105,21 +98,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         code?: string;
         quantity: number;
         cost?: number;
-      }>;
-      supplies_used?: Array<{
-        name: string;
-        quantity: string;
-        alternative_used?: boolean;
-        original_recommended_id?: string;
-      }>;
-      execution_alerts?: Array<{
-        alert_type: string;
-        parameter_name?: string;
-        expected_range?: string;
-        actual_value?: string;
-        severity?: string;
-        description?: string;
-        evidence_urls?: string[];
       }>;
       signature?: string;
     }) => {
@@ -143,75 +121,10 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           total_cost: data.total_cost || 0,
           downtime_minutes: data.downtime_minutes || 0,
           signature_url: data.signature,
-          checklist_version: data.checklist_version,
-          checklist_snapshot: data.checklist_snapshot,
-          technical_sheet_id: data.technical_sheet_id,
-          technical_sheet_version: data.technical_sheet_version,
-          adjustment_parameters: data.adjustment_parameters,
-          quality_checklist_results: data.quality_checklist_results,
-          failure_risk_detected: data.failure_risk_detected || false,
         })
         .eq('id', data.record_id);
       
       if (recordError) throw recordError;
-
-      // Register specific execution alerts if provided
-      if (data.execution_alerts && data.execution_alerts.length > 0) {
-        const { error: alertsErr } = await supabase
-          .from('tpm_execution_alerts')
-          .insert(data.execution_alerts.map(alert => ({
-            ...alert,
-            execution_id: data.record_id
-          })));
-        if (alertsErr) throw alertsErr;
-      }
-
-      // Register supplies used
-      if (data.supplies_used && data.supplies_used.length > 0) {
-        const { error: suppliesErr } = await supabase
-          .from('tpm_execution_supplies')
-          .insert(data.supplies_used.map(supply => ({
-            ...supply,
-            execution_id: data.record_id
-          })));
-        if (suppliesErr) throw suppliesErr;
-      }
-
-      // Se houver parâmetros fora do recomendado, registrar alertas na tabela legada tpm_parameter_alerts também
-      // para compatibilidade com painéis existentes se necessário, mas tpm_execution_alerts é o novo padrão.
-      if (data.adjustment_parameters?.ranges) {
-        const params = data.adjustment_parameters;
-        const ranges = params.ranges;
-        const alertsToInsert: any[] = [];
-
-        const checkRange = (name: string, value: string, range: any) => {
-          if (!range || (!range.min && !range.max)) return;
-          const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-          const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-          const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
-          
-          if (!isNaN(val)) {
-            if (val < min || val > max) {
-              alertsToInsert.push({
-                execution_id: data.record_id,
-                parameter_name: name,
-                recorded_value: value,
-                recommended_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-                severity: 'warning'
-              });
-            }
-          }
-        };
-
-        checkRange('Passadas de Rodo', params.squeegee_passes, ranges.squeegee_passes);
-        checkRange('Pressão', params.pressure, ranges.pressure);
-        checkRange('Velocidade', params.speed, ranges.speed);
-        checkRange('Temperatura', params.temperature, ranges.temperature);
-
-        if (alertsToInsert.length > 0) {
-          await supabase.from('tpm_parameter_alerts').insert(alertsToInsert);
-        }
-      }
 
       // Insert checklist responses if provided
       if (data.responses && data.responses.length > 0) {
@@ -264,19 +177,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       record_id: string;
       approver_id: string;
     }) => {
-      // Validação de requisitos mínimos (fotos e assinaturas)
-      const { data: record, error: fetchErr } = await supabase
-        .from('maintenance_records')
-        .select('*, responses:maintenance_item_responses(*)')
-        .eq('id', data.record_id)
-        .single();
-
-      if (fetchErr || !record) throw new Error('Registro não encontrado');
-
-      // Requisito: Pelo menos uma foto se houver itens que exigem foto
-      const needsPhoto = record.responses.some((r: any) => r.photo_url);
-      if (!record.signature_url) throw new Error('Assinatura obrigatória ausente');
-
       const { data: recordData, error: recordFetchError } = await supabase
         .from('maintenance_records')
         .select('*, schedule:maintenance_schedules(*)')
@@ -441,59 +341,10 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     },
   });
 
-  // Approve batch mutation
-  const approveBatch = useMutation({
-    mutationFn: async (data: {
-      record_ids: string[];
-      approver_id: string;
-    }) => {
-      const results = [];
-      for (const id of data.record_ids) {
-        const { data: record } = await supabase
-          .from('maintenance_records')
-          .select('*, schedule:maintenance_schedules(*)')
-          .eq('id', id)
-          .single();
-
-        if (!record) continue;
-
-        const nextDue = addDays(new Date(), record.schedule?.interval_days || 30).toISOString();
-
-        await supabase
-          .from('maintenance_records')
-          .update({
-            status: 'approved',
-            approver_id: data.approver_id,
-            approved_at: new Date().toISOString(),
-            next_scheduled_date_after_approval: nextDue,
-          })
-          .eq('id', id);
-
-        if (record.schedule) {
-          await supabase
-            .from('maintenance_schedules')
-            .update({
-              last_completed_at: new Date().toISOString(),
-              next_due_at: nextDue,
-            })
-            .eq('id', record.schedule.id);
-        }
-        results.push(id);
-      }
-      return results;
-    },
-    onSuccess: (ids) => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-      toast.success(`${ids.length} manutenções aprovadas em lote`);
-    },
-  });
-
   return {
     createSchedule,
     startMaintenance,
     approveMaintenance,
-    approveBatch,
     requestCorrection,
     completeMaintenance,
     checkAndGenerateAlerts,
