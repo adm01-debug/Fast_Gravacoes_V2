@@ -387,20 +387,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            exit 0
+          # Escreve o output uma única vez: o mesmo nome repetido no arquivo de
+          # output deixa o valor final à mercê da ordem de leitura.
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            tree="$(git show -s --format=%T HEAD)"
+            # O marcador é o artefato que o próprio job `e2e` publica quando a suíte
+            # passa. Reaproveitar exige mais do que o nome: a run que publicou precisa
+            # ter o mesmo tree e um job "E2E Tests (Playwright)" concluído com
+            # sucesso, o que fecha a brecha de aceitar artefato de origem não verificada.
+            candidates="$(gh api "repos/$REPO/actions/artifacts?name=e2e-validated-$tree" --jq '.artifacts[].workflow_run.id' || true)"
+            for run_id in $candidates; do
+              sha="$(gh api "repos/$REPO/actions/runs/$run_id" --jq '.head_sha' || true)"
+              [ -n "$sha" ] || continue
+              run_tree="$(gh api "repos/$REPO/git/commits/$sha" --jq '.tree.sha' || true)"
+              [ "$run_tree" = "$tree" ] || continue
+              greens="$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "E2E Tests (Playwright)" and .conclusion == "success")] | length' || echo 0)"
+              if [ "${greens:-0}" -gt 0 ]; then
+                skip=true
+                echo "## ⏭️ E2E reaproveitado" >> "$GITHUB_STEP_SUMMARY"
+                echo "O tree $tree já passou pela suíte E2E (run $run_id, suíte verde); a execução duplicada no main foi pulada." >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+            done
           fi
-          tree="$(git show -s --format=%T HEAD)"
-          # Só vale marcador publicado por um push em main: artefato de uma run
-          # de pull_request tem head_branch igual ao da branch do PR e não pode
-          # atestar o conteúdo que entra na main.
-          count="$(gh api "repos/$REPO/actions/artifacts?name=e2e-validated-$tree" --jq '[.artifacts[] | select(.workflow_run.head_branch == "main")] | length' || echo 0)"
-          if [ "${count:-0}" -gt 0 ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "## ⏭️ E2E reaproveitado" >> "$GITHUB_STEP_SUMMARY"
-            echo "O tree $tree já passou pela suíte E2E no pull request; a execução duplicada no main foi pulada." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -411,19 +422,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
-    if: needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
+    # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
+    # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
+    # skip=true o output fica vazio e a suite roda.
+    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
     permissions:
       contents: read
     concurrency:
       # O concurrency de topo agrupa por branch (ci-${{ github.ref }}), entao PRs
       # de branches diferentes rodavam E2E em paralelo contra o mesmo Supabase
       # real e o MFA TOTP quebrava (3 runs simultaneas, 10:24-10:41Z de 10/11).
-      # Este group global serializa: so um E2E roda por vez. Com
-      # cancel-in-progress, um push novo cancela o E2E em fila/espera de runs
-      # mais antigos (o mais novo e quem decide), evitando que E2Es obsoletos
-      # monopolizem a fila global de runners.
+      # Este group global serializa: so um E2E roda por vez. cancel-in-progress
+      # fica false porque um PR de outra branch cancelava a suite de um PR que
+      # estava rodando (runs 45385277340 e 45398292642: E2E cancelled no step 8
+      # por push alheio) e com varios agentes em paralelo nenhum PR terminava a
+      # suite. Run obsoleta da mesma branch ja e cancelada pelo concurrency de
+      # topo; aqui a fila apenas espera a vez.
       group: ci-e2e-global
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
