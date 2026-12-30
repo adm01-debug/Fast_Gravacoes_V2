@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
@@ -22,7 +23,6 @@ import {
 } from 'lucide-react';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
@@ -31,7 +31,7 @@ import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
-import { deveMostrarBarraMobile, deveRenderizarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
+import { deveMostrarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -284,10 +284,10 @@ function MoreMenuContent({
 }
 
 export function MobileNavigation() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
-  const { isMobile, isTablet, prefersReducedMotion } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -338,16 +338,13 @@ export function MobileNavigation() {
     setSheetOpen(false);
   }, [navigate, confirmIfDirty]);
 
-  // A.18.114: o rotulo "Voltar" da barra mobile vinha em portugues fixo.
-  const { t } = useTranslation();
-
   const handleMoreClick = useCallback(() => {
     trigger('light');
     setSheetOpen(true);
   }, [trigger]);
 
-  // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
-  if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
+  // Only render on mobile
+  if (!isMobile) return null;
 
   const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
   const barraVisivel = deveMostrarBarraMobile({
@@ -369,8 +366,7 @@ export function MobileNavigation() {
         ease: 'easeOut'
       }}
       className={cn(
-        // A.14.8: a barra de navegacao inferior nao pode sair na impressao.
-        'print-hidden fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
+        'fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
         'bg-background/80 backdrop-blur-2xl border-t border-border/50',
         'shadow-[0_-8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.3)]',
         'pb-safe px-2',
@@ -395,7 +391,7 @@ export function MobileNavigation() {
                   abaixo (history/fallback). O href mentia: para o leitor de tela
                   e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: t('common.back', 'Voltar'), href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
                 onClick={voltar}
                 onHaptic={() => trigger('light')}

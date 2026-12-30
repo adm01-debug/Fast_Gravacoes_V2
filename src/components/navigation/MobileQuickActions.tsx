@@ -8,7 +8,6 @@ import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface QuickAction {
   id: string;
@@ -19,7 +18,7 @@ interface QuickAction {
 }
 
 const coordinatorActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
   { id: 'scanner', icon: QrCode, label: 'Scanner', href: '/scanner', color: 'bg-chart-2' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-3' },
 ];
@@ -31,7 +30,7 @@ const operatorActions: QuickAction[] = [
 ];
 
 const managerActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-2' },
 ];
 
@@ -126,13 +125,12 @@ export function MobileQuickActions() {
       </AnimatePresence>
 
       {/* FAB Container - positioned above bottom nav */}
-      {/* A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}
-      <div className="print-hidden fixed bottom-20 right-4 z-50 pb-safe">
+      <div className="fixed bottom-20 right-4 z-50 pb-safe">
         {/* Action buttons */}
         <AnimatePresence>
           {isOpen && (
             <div ref={menuRef} id="mobile-quick-actions-menu" className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
-              {actions.map((action, _index) => {
+              {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
                   <div key={action.id} className="flex items-center gap-3">

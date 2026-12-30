@@ -45,12 +45,9 @@ import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useTabDefault } from '@/hooks/use-tab-default';
 
 
 export default function SecurityDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'devices', 'mfa', 'password', 'alerts', 'events']);
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
@@ -183,8 +180,8 @@ export default function SecurityDashboard() {
       </div>
 
       {/* Main Content */}
-      <Tabs {...propriedadesAbas} className="space-y-4">
-        <TabsList className="flex flex-wrap h-auto w-full gap-1">
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList className="grid grid-cols-13 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
