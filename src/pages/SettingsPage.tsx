@@ -18,7 +18,6 @@ import { SettingsNotificationsTab } from '@/components/settings/SettingsNotifica
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
-import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
   const { user } = useAuth();
@@ -32,12 +31,7 @@ function usePersistedSettings() {
       return { notifications: true, sounds: true, autoRefresh: true };
     }
   });
-  // O evento avisa os leitores da preferência na MESMA aba (`storage` só
-  // dispara entre abas) — hoje o invólucro de avisos visuais (VisualToasters).
-  useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ }
-    window.dispatchEvent(new Event(APP_SETTINGS_CHANGED_EVENT));
-  }, [settings, storageKey]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ } }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
