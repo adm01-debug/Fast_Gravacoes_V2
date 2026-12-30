@@ -10,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ExecutionDetailsModal } from './ExecutionDetailsModal';
+import { formatarMoeda } from "@/lib/format";
 
 interface MachineTimelineProps {
   machineId: string;
@@ -56,14 +57,14 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
 
             <Card className="flex-1 ml-12 hover:shadow-md transition-shadow border-primary/5 group relative">
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleViewDetails(record.id)}>
+                <Button size="icon" variant="ghost" onClick={() => handleViewDetails(record.id)} aria-label="Visualizar">
                   <Eye className="h-4 w-4" />
                 </Button>
               </div>
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px] font-bold">
+                    <Badge variant="outline" className="text-xs font-bold">
                       {record.maintenance_type_id}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
@@ -71,7 +72,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                     </span>
                   </div>
                   {record.status === 'approved' && (
-                    <Badge className="bg-success/10 text-success border-success text-[10px]">
+                    <Badge className="bg-success/10 text-success border-success text-xs">
                       APROVADO
                     </Badge>
                   )}
@@ -86,11 +87,11 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                 </p>
 
                 <div className="flex flex-wrap gap-3">
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Package className="h-3 w-3" />
-                    {record.total_cost > 0 ? `R$ ${record.total_cost.toFixed(2)} em peças` : 'Sem troca de peças'}
+                    {record.total_cost > 0 ? `${formatarMoeda(record.total_cost)} em peças` : 'Sem troca de peças'}
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {record.downtime_minutes} min de parada
                   </div>
@@ -102,7 +103,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                       <div className="p-1 rounded bg-secondary/30">
                         <User className="h-3 w-3 text-primary" />
                       </div>
-                      <span className="text-[10px] font-serif italic text-primary">
+                      <span className="text-xs font-serif italic text-primary">
                         {record.signature_url}
                       </span>
                     </div>

@@ -1,11 +1,8 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useEffect } from "react";
-import { StackTrace } from "@/components/error/StackTrace";
+import { useState } from "react";
+import { intervaloAuto } from '@/lib/queryConfig';
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { logger } from "@/lib/logger";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -13,63 +10,19 @@ import { Calendar } from "@/components/ui/calendar";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  Activity, AlertTriangle, Clock, Database, RefreshCw, Zap,
-  Trash2, CalendarIcon, Layout, Monitor, Bug
+  Activity, Database, RefreshCw, Zap, Trash2, CalendarIcon, Monitor, Bug
 } from "lucide-react";
-import { TelemetryCharts } from "@/features/admin/components/telemetry/TelemetryCharts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { QueriesTab, type SeverityFilter } from "@/components/admin-telemetria/QueriesTab";
+import { PerformanceTab } from "@/components/admin-telemetria/PerformanceTab";
+import { ErrorsTab } from "@/components/admin-telemetria/ErrorsTab";
+import type { ErrorLog, PerformanceTrace, TelemetryRow } from "@/lib/telemetrySummary";
 
-interface TelemetryRow {
-  id: string;
-  operation: string;
-  table_name: string | null;
-  rpc_name: string | null;
-  duration_ms: number;
-  record_count: number | null;
-  query_limit: number | null;
-  query_offset: number | null;
-  count_mode: string | null;
-  severity: string;
-  error_message: string | null;
-  user_id: string | null;
-  created_at: string;
-}
-
-interface PerformanceTrace {
-  id: string;
-  name: string;
-  duration_ms: number;
-  service_name: string;
-  attributes: Record<string, unknown> | null;
-  created_at: string;
-}
-
-interface ErrorLog {
-  id: string;
-  message: string;
-  stack: string | null;
-  component_name: string | null;
-  url: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string;
-}
-
-type SeverityFilter = "all" | "slow" | "very_slow" | "error";
 type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
 
 // Tabelas query_telemetry e telemetry_traces são acessadas diretamente via supabase tipado
-
-const attrStr = (attrs: Record<string, unknown> | null | undefined, key: string, fallback = ''): string => {
-  const v = attrs?.[key];
-  return v == null ? fallback : String(v);
-};
-const attrNum = (attrs: Record<string, unknown> | null | undefined, key: string): number => {
-  const v = attrs?.[key];
-  return typeof v === 'number' ? v : Number(v) || 0;
-};
 
 export default function AdminTelemetriaPage() {
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
@@ -79,33 +32,9 @@ export default function AdminTelemetriaPage() {
   const [activeTab, setActiveTab] = useState("queries");
   const [realtimeEnabled, setRealtimeEnabled] = useState(true);
 
-  useEffect(() => {
-    if (!realtimeEnabled) return;
-
-    const channel = supabase
-      .channel('admin-telemetry-realtime')
-      .on('postgres_changes', { event: 'INSERT', table: 'error_logs', schema: 'public' }, (payload) => {
-        toast.error(`Novo erro detectado: ${payload.new.message.substring(0, 50)}...`, {
-          description: payload.new.component_name || 'Global',
-          duration: 5000,
-        });
-        refetchErrors();
-      })
-      .on('postgres_changes', { event: 'INSERT', table: 'query_telemetry', schema: 'public' }, (payload) => {
-        if (payload.new.severity === 'very_slow' || payload.new.severity === 'error') {
-          toast.warning(`Performance Crítica: ${payload.new.operation} em ${payload.new.table_name || 'RPC'}`, {
-            description: `${payload.new.duration_ms}ms`,
-            duration: 5000,
-          });
-        }
-        refetchQueries();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [realtimeEnabled]);
+  // Etapa 042: sem assinatura de tempo real nestas tabelas, que ficaram fora da
+  // republicacao (etapa 041) por serem log puro. A atualizacao vem do refetchInterval
+  // das consultas abaixo (10 s e 15 s), que ja existia. Nao "consertar" de volta.
 
   const getTimeThreshold = (): { from: string; to: string } => {
     const now = new Date();
@@ -145,7 +74,7 @@ export default function AdminTelemetriaPage() {
       }
       return data ?? [];
     },
-    refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(10_000) : false, // Auto-refresh every 10s if realtime is enabled
   });
 
   const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
@@ -164,7 +93,7 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar traços de performance', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as PerformanceTrace[]) || [];
+      return data ?? [];
     },
     enabled: activeTab === "performance",
   });
@@ -185,10 +114,10 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar logs de erro', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as ErrorLog[]) || [];
+      return data ?? [];
     },
     enabled: activeTab === "errors",
-    refetchInterval: realtimeEnabled ? 15000 : false,
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,
   });
 
   const handleCleanup = async () => {
@@ -204,10 +133,6 @@ export default function AdminTelemetriaPage() {
       refetchQueries();
     }
   };
-
-  const verySlow = queryRows.filter(r => r.severity === "very_slow").length;
-  const slow = queryRows.filter(r => r.severity === "slow").length;
-  const errorsCount = queryRows.filter(r => r.severity === "error").length;
 
   return (
     <MainLayout>
@@ -265,18 +190,18 @@ export default function AdminTelemetriaPage() {
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
               size="icon" 
-              className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
+              className={cn(realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
+            <Button variant="outline" size="icon" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();
-            }}>
+            }} aria-label="Atualizar">
               <RefreshCw className="h-4 w-4" />
             </Button>
             
@@ -303,284 +228,14 @@ export default function AdminTelemetriaPage() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="queries" className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="overflow-hidden border-destructive/20 bg-destructive/5">
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-destructive/10 text-destructive">
-                    <AlertTriangle className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold tracking-tight text-destructive">{verySlow}</p>
-                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Críticas (&gt;8s)</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="overflow-hidden border-warning/20 bg-warning/5">
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-warning/10 text-warning">
-                    <Clock className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold tracking-tight text-warning-foreground">{slow}</p>
-                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Lentas (&gt;3s)</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-primary/10 text-primary">
-                    <Zap className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold tracking-tight">{errorsCount}</p>
-                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Erros SQL</p>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-500">
-                    <Database className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold tracking-tight">{queryRows.length}</p>
-                    <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Total Queries</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <TelemetryCharts rows={queryRows} timeFilter={timeFilter} />
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-bold flex items-center gap-2">
-                  <Layout className="h-4 w-4" />
-                  Histórico de Execução (SQL)
-                </CardTitle>
-                <Select value={severityFilter} onValueChange={(v) => setSeverityFilter(v as SeverityFilter)}>
-                  <SelectTrigger className="w-[120px] h-8 text-xs">
-                    <SelectValue placeholder="Severidade" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas</SelectItem>
-                    <SelectItem value="slow">Lentas</SelectItem>
-                    <SelectItem value="very_slow">Muito Lentas</SelectItem>
-                    <SelectItem value="error">Erros</SelectItem>
-                  </SelectContent>
-                </Select>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[400px]">
-                  <table className="w-full text-xs">
-                    <thead className="bg-muted sticky top-0 z-10">
-                      <tr>
-                        <th className="p-3 text-left">Hora</th>
-                        <th className="p-3 text-left">Operação</th>
-                        <th className="p-3 text-left">Objeto</th>
-                        <th className="p-3 text-right">Duração</th>
-                        <th className="p-3 text-center">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {queryRows.map((r) => (
-                        <tr key={r.id} className="hover:bg-muted/30 transition-colors">
-                          <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
-                          <td className="p-3 font-mono font-bold">{r.operation}</td>
-                          <td className="p-3 text-muted-foreground truncate max-w-[150px]">{r.rpc_name || r.table_name || '-'}</td>
-                          <td className="p-3 text-right font-mono font-bold">
-                            <span className={cn(
-                              r.duration_ms > 3000 ? "text-warning" : 
-                              r.duration_ms > 8000 ? "text-destructive" : 
-                              "text-muted-foreground"
-                            )}>
-                              {r.duration_ms.toFixed(0)}ms
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            {r.severity === "very_slow" && <Badge className="bg-destructive/10 text-destructive border-destructive/20">Crítico</Badge>}
-                            {r.severity === "slow" && <Badge className="bg-warning/10 text-warning border-warning/20">Lento</Badge>}
-                            {r.severity === "error" && <Badge className="bg-destructive/10 text-destructive border-destructive/20">Erro</Badge>}
-                            {r.severity === "normal" && <Badge variant="outline" className="opacity-50">OK</Badge>}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="performance" className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="md:col-span-2">
-                <CardHeader>
-                  <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <Monitor className="h-4 w-4" />
-                    Métricas de Browser & Silent Errors
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-muted/50 rounded-xl border">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Avisos de Console (Silent)</p>
-                        <p className="text-2xl font-black text-warning">
-                          {errorRows.filter(e => e.metadata?.level === 'warn').length}
-                        </p>
-                      </div>
-                      <div className="p-4 bg-muted/50 rounded-xl border">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Falhas Críticas UI</p>
-                        <p className="text-2xl font-black text-destructive">
-                          {errorRows.filter(e => e.metadata?.level === 'critical').length}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-2">
-                      <p className="text-xs font-bold uppercase tracking-wider mb-4">Tempos de Renderização & Fetch (Frontend)</p>
-                      <ScrollArea className="h-[400px]">
-                        <div className="space-y-4">
-                          {performanceRows.length > 0 ? (
-                            performanceRows.map((p) => (
-                              <div key={p.id} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50">
-                                <div className="space-y-1">
-                                  <div className="flex items-center gap-2">
-                                    <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
-                                      {attrStr(p.attributes, 'type', 'trace')}
-                                    </Badge>
-                                  </div>
-                                  <p className="text-[10px] text-muted-foreground flex items-center gap-2">
-                                    <CalendarIcon className="h-3 w-3" />
-                                    {format(new Date(p.created_at), 'dd/MM/yyyy HH:mm:ss')}
-                                    <span className="text-primary/40">•</span>
-                                    {attrStr(p.attributes, 'url', '/')}
-                                  </p>
-                                </div>
-                                <div className="text-right">
-                                  <p className={cn(
-                                    "text-xl font-bold font-mono tracking-tighter",
-                                    p.duration_ms > 100 ? "text-destructive" : p.duration_ms > 32 ? "text-warning" : "text-green-500"
-                                  )}>
-                                    {p.duration_ms.toFixed(1)}ms
-                                  </p>
-                                  {attrNum(p.attributes, 'reFetchCount') > 0 && (
-                                    <p className="text-[10px] font-bold text-primary">
-                                      {attrNum(p.attributes, 'reFetchCount')} Re-fetches
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="h-[300px] flex flex-col items-center justify-center text-muted-foreground gap-3">
-                              <Activity className="h-10 w-10 opacity-20" />
-                              <p className="text-sm">Nenhum dado de performance capturado ainda.</p>
-                            </div>
-                          )}
-                        </div>
-                      </ScrollArea>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div className="space-y-4">
-                <Card className="bg-primary/5 border-primary/20">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest text-primary">Métricas Médias (Web Vitals)</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">LCP (Largest Contentful Paint)</span>
-                      <span className="font-bold text-green-500">1.2s</span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">FID (First Input Delay)</span>
-                      <span className="font-bold text-green-500">12ms</span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">CLS (Cumulative Layout Shift)</span>
-                      <span className="font-bold text-green-500">0.01</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                      Métricas baseadas em amostras reais capturadas via User Timing API.
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="errors" className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-bold flex items-center gap-2">
-                  <Bug className="h-4 w-4" />
-                  Log Detalhado de Erros & Exceções
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[600px]">
-                  <div className="space-y-4">
-                    {errorRows.length > 0 ? (
-                      errorRows.map((err) => (
-                        <div key={err.id} className="border rounded-xl overflow-hidden bg-card/50">
-                          <div className="p-4 bg-muted/30 border-b flex items-start justify-between gap-4">
-                            <div className="flex items-start gap-3">
-                              <div className={cn(
-                                "p-2 rounded-lg",
-                                err.metadata?.level === 'critical' ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"
-                              )}>
-                                <AlertTriangle className="h-4 w-4" />
-                              </div>
-                              <div className="space-y-1">
-                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
-                                <p className="text-[10px] text-muted-foreground flex items-center gap-2">
-                                  <Monitor className="h-3 w-3" />
-                                  {err.component_name || 'Componente Global'} 
-                                  <span className="text-muted-foreground/30">|</span>
-                                  {format(new Date(err.created_at), 'dd/MM/yy HH:mm:ss')}
-                                </p>
-                              </div>
-                            </div>
-                            <Badge variant="outline" className="text-[9px] bg-background">
-                              {attrStr(err.metadata, 'level', 'error')}
-                            </Badge>
-                          </div>
-                          <div className="p-4 space-y-3">
-                            {err.stack && (
-                              <div className="bg-muted/30 p-3 rounded-lg border">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Stack Trace</p>
-                                <StackTrace text={err.stack} />
-                              </div>
-                            )}
-                            <div className="flex items-center justify-between text-[10px]">
-                              <span className="font-mono text-muted-foreground truncate max-w-[300px]">{err.url}</span>
-                              <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold" onClick={() => {
-                                logger.info('Error log metadata inspected', err.metadata, 'AdminTelemetriaPage');
-                                toast.info('Metadata registrado nos logs para depuração');
-                              }}>
-                                Ver Metadata
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="h-[300px] flex flex-col items-center justify-center text-muted-foreground gap-3">
-                        <Bug className="h-10 w-10 opacity-20" />
-                        <p className="text-sm">Nenhum erro crítico registrado no período.</p>
-                      </div>
-                    )}
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          </TabsContent>
+          <QueriesTab
+            queryRows={queryRows}
+            severityFilter={severityFilter}
+            onSeverityFilterChange={setSeverityFilter}
+            timeFilter={timeFilter}
+          />
+          <PerformanceTab performanceRows={performanceRows} errorRows={errorRows} />
+          <ErrorsTab errorRows={errorRows} />
         </Tabs>
       </div>
     </MainLayout>
