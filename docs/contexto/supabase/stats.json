@@ -1,0 +1,254 @@
+{
+  "api": {
+    "backups": {
+      "backups": [],
+      "physical_backup_data": {},
+      "pitr_enabled": false,
+      "region": "ca-central-1",
+      "walg_enabled": true
+    },
+    "health": [
+      {
+        "error": "Service health check failed",
+        "healthy": false,
+        "name": "auth",
+        "status": "UNHEALTHY"
+      },
+      {
+        "error": "Service health check failed",
+        "healthy": false,
+        "name": "db",
+        "status": "UNHEALTHY"
+      },
+      {
+        "healthy": true,
+        "name": "pooler",
+        "status": "ACTIVE_HEALTHY"
+      },
+      {
+        "healthy": true,
+        "info": {
+          "connected_cluster": 0,
+          "db_connected": true,
+          "healthy": true,
+          "node": "realtime@2600:1f1c:c90:ad01:df03:4854:4067:cd7c",
+          "region": "us-west-1",
+          "replication_connected": true
+        },
+        "name": "realtime",
+        "status": "ACTIVE_HEALTHY"
+      },
+      {
+        "error": "Service health check failed",
+        "healthy": false,
+        "info": {
+          "db_schema": "public,graphql_public"
+        },
+        "name": "rest",
+        "status": "UNHEALTHY"
+      },
+      {
+        "error": "Service health check failed",
+        "healthy": false,
+        "name": "storage",
+        "status": "UNHEALTHY"
+      }
+    ]
+  },
+  "db": {
+    "cron_runs": null,
+    "db_stats": {
+      "auth": {
+        "identities_by_provider": [
+          {
+            "provider": "email",
+            "users": 4
+          },
+          {
+            "provider": "google",
+            "users": 3
+          }
+        ],
+        "mfa_factors": [
+          {
+            "factor_type": "totp",
+            "status": "verified",
+            "total": 2
+          }
+        ],
+        "users_confirmed": 13,
+        "users_last_30d": 1,
+        "users_total": 13
+      },
+      "connections": [
+        {
+          "n": 1,
+          "state": "idle",
+          "usename": "authenticator"
+        },
+        {
+          "n": 1,
+          "state": "active",
+          "usename": "postgres"
+        },
+        {
+          "n": 1,
+          "state": "idle",
+          "usename": "postgres"
+        },
+        {
+          "n": 2,
+          "state": "active",
+          "usename": "supabase_admin"
+        },
+        {
+          "n": 7,
+          "state": "idle",
+          "usename": "supabase_admin"
+        },
+        {
+          "n": 1,
+          "state": null,
+          "usename": "supabase_admin"
+        }
+      ],
+      "database_bytes": 558525587,
+      "queues": [],
+      "schema_bytes": [
+        {
+          "bytes": 508313600,
+          "schema": "public"
+        },
+        {
+          "bytes": 32768,
+          "schema": "app_private"
+        }
+      ],
+      "storage": [],
+      "top_queries": [
+        {
+          "calls": 6747,
+          "mean_ms": 854.42,
+          "query": "select public.snapshot_cron_health()",
+          "role": "postgres",
+          "rows": 6747,
+          "total_ms": 5764782
+        },
+        {
+          "calls": 43255,
+          "mean_ms": 79.92,
+          "query": "WITH pgrst_source AS (INSERT INTO \"public\".\"error_logs\"(\"component_name\", \"message\", \"metadata\", \"stack\", \"url\") SELECT \"pgrst_body\".\"component_name\", \"pgrst_body\".\"message\", \"pgrst_body\".\"metadata\", \"pgrst_body\".\"stack\"",
+          "role": "authenticated",
+          "rows": 43255,
+          "total_ms": 3456732
+        },
+        {
+          "calls": 8310,
+          "mean_ms": 119.87,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"jobs\".*, row_to_json(\"jobs_machines_1\".*)::jsonb AS \"machines\", row_to_json(\"jobs_techniques_1\".*)::jsonb AS \"techniques\" FROM \"public\".\"jobs\" LEFT JOIN LATERAL ( SELECT \"machines_",
+          "role": "authenticated",
+          "rows": 8310,
+          "total_ms": 996109
+        },
+        {
+          "calls": 283,
+          "mean_ms": 2788.61,
+          "query": "SELECT n.nspname AS schema, c.relname AS \"table\", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS \"default\", NULLIF(",
+          "role": "postgres",
+          "rows": 371515,
+          "total_ms": 789176
+        },
+        {
+          "calls": 284,
+          "mean_ms": 2356.82,
+          "query": "SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o",
+          "role": "postgres",
+          "rows": 1988,
+          "total_ms": 669338
+        },
+        {
+          "calls": 322,
+          "mean_ms": 1951.13,
+          "query": "WITH pgrst_source AS (SELECT \"pgrst_call\".* FROM \"public\".\"get_cron_health\"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body,",
+          "role": "authenticated",
+          "rows": 322,
+          "total_ms": 628263
+        },
+        {
+          "calls": 37901,
+          "mean_ms": 16.51,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"inventory_movements\".*, row_to_json(\"inventory_movements_profiles_1\".*)::jsonb AS \"profiles\", row_to_json(\"inventory_movements_inventory_items_1\".*)::jsonb AS \"inventory_items\" FRO",
+          "role": "authenticated",
+          "rows": 37901,
+          "total_ms": 625610
+        },
+        {
+          "calls": 29910,
+          "mean_ms": 20.04,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"jobs\".*, row_to_json(\"jobs_machines_1\".*)::jsonb AS \"machines\", row_to_json(\"jobs_techniques_1\".*)::jsonb AS \"techniques\" FROM \"public\".\"jobs\" LEFT JOIN LATERAL ( SELECT \"machines_",
+          "role": "authenticated",
+          "rows": 29910,
+          "total_ms": 599270
+        },
+        {
+          "calls": 267,
+          "mean_ms": 2101.76,
+          "query": "SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE",
+          "role": "postgres",
+          "rows": 5511,
+          "total_ms": 561170
+        },
+        {
+          "calls": 278,
+          "mean_ms": 1952.25,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"error_logs\".\"id\", \"public\".\"error_logs\".\"created_at\", \"public\".\"error_logs\".\"message\", \"public\".\"error_logs\".\"component_name\", \"public\".\"error_logs\".\"url\" FROM \"public\".\"error_logs",
+          "role": "authenticated",
+          "rows": 278,
+          "total_ms": 542726
+        },
+        {
+          "calls": 285,
+          "mean_ms": 1431.26,
+          "query": "SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_function_result(p.oid) AS returns, l.lanname AS language, CASE p.prokind WHEN $1 THEN $2 WHEN $3 THEN $4 WHEN $5 TH",
+          "role": "postgres",
+          "rows": 21247,
+          "total_ms": 407909
+        },
+        {
+          "calls": 23642,
+          "mean_ms": 16.27,
+          "query": "select net.http_post(url := $1, headers := jsonb_build_object($2,$3,$4,$5), body := jsonb_build_object($6, now())) as request_id",
+          "role": "postgres",
+          "rows": 23642,
+          "total_ms": 384660
+        },
+        {
+          "calls": 37798,
+          "mean_ms": 9.54,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"business_config\".* FROM \"public\".\"business_config\" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_post",
+          "role": "authenticated",
+          "rows": 37798,
+          "total_ms": 360493
+        },
+        {
+          "calls": 25166,
+          "mean_ms": 14.18,
+          "query": "WITH pgrst_source AS ( SELECT \"public\".\"inventory_items\".* FROM \"public\".\"inventory_items\" ORDER BY \"public\".\"inventory_items\".\"name\" ASC , \"public\".\"inventory_items\".\"id\" ASC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS to",
+          "role": "authenticated",
+          "rows": 25166,
+          "total_ms": 356951
+        },
+        {
+          "calls": 376,
+          "mean_ms": 885.27,
+          "query": "SELECT name FROM pg_timezone_names",
+          "role": "authenticator",
+          "rows": 449696,
+          "total_ms": 332862
+        }
+      ]
+    },
+    "index_stats": null,
+    "table_stats": null
+  }
+}
