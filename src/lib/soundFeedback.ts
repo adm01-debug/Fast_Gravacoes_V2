@@ -1,84 +1,34 @@
 // Sound feedback utility for operator interactions
 // Uses Web Audio API for lightweight, no-file-needed sounds
 
-type BrowserAudioWindow = Window & {
-  AudioContext?: typeof AudioContext;
-  webkitAudioContext?: typeof AudioContext;
-};
-
-let audioContext: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  if (audioContext) return audioContext;
-  const audioWindow = window as BrowserAudioWindow;
-  const AudioContextClass = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-  if (!AudioContextClass) return null;
-  try {
-    const ctx = new AudioContextClass();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    audioContext = ctx;
-    return ctx;
-  } catch {
-    return null;
-  }
-}
-
-function currentUserId(): string | null {
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && /^sb-.*-auth-token$/.test(key)) {
-        const session = JSON.parse(localStorage.getItem(key) ?? '{}');
-        return session?.user?.id ?? session?.currentSession?.user?.id ?? null;
-      }
-    }
-  } catch {
-    // ignora
-  }
-  return null;
-}
-
-/**
- * Respeita o opt-out de sons: lê `soundEnabled` em `user-preferences`
- * (UserPreferencesContext) e `sounds` em `app-settings-<uid>`
- * (SettingsPage). Qualquer um desligado silencia tudo.
- */
-export function isSoundEnabled(): boolean {
-  try {
-    const prefs = localStorage.getItem('user-preferences');
-    if (prefs && JSON.parse(prefs).soundEnabled === false) return false;
-    // `app-settings-<uid>` é por usuário — respeitar só o do usuário ativo
-    // (a preferência de outra conta no mesmo navegador não pode vazar).
-    const userId = currentUserId();
-    if (userId) {
-      const settings = JSON.parse(localStorage.getItem(`app-settings-${userId}`) ?? '{}');
-      if (settings.sounds === false) return false;
-    }
-  } catch {
-    // storage indisponível — mantém som ligado
-  }
-  return true;
-}
+const audioContext = typeof window !== 'undefined' ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
 
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
-  if (!isSoundEnabled()) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!audioContext) return;
 
-  const oscillator = ctx.createOscillator();
-  const gainNode = ctx.createGain();
+  try {
+    // Resume context if suspended (browser autoplay policy)
+    if (audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
 
-  oscillator.connect(gainNode);
-  gainNode.connect(ctx.destination);
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
 
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
 
-  gainNode.gain.setValueAtTime(volume, ctx.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
 
-  oscillator.start(ctx.currentTime);
-  oscillator.stop(ctx.currentTime + duration);
+    gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch {
+    // Silently fail if audio is not available
+  }
 }
 
 export const SoundFeedback = {
