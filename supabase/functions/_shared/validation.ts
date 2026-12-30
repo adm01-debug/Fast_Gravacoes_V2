@@ -50,7 +50,10 @@ export const approvePasswordResetSchema = z.object({
 export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSchema>;
 
 export const lockoutRequestSchema = z.object({
-  email: z.string().email("E-mail inválido"),
+  // A.15.41: action=check aceita e-mail vazio como gate pre-OAuth (Google),
+  // onde ainda nao existe e-mail — so IP, allowlist global e geo sao avaliados.
+  // record_success/record_server_failure continuam exigindo e-mail valido.
+  email: z.union([z.string().email("E-mail inválido"), z.literal("")]),
   // `record_failure` saiu na etapa 058: era o navegador contando a falha de
   // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
   // Quem conta agora e o gancho de autenticacao do Supabase
