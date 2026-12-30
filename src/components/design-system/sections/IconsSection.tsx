@@ -298,7 +298,7 @@ export function IconsSection() {
                     <div className="w-10 h-10 rounded-lg bg-muted group-hover:bg-primary/10 flex items-center justify-center transition-colors">
                       <Icon className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
-                    <span className="text-[10px] text-muted-foreground text-center truncate w-full">
+                    <span className="text-xs text-muted-foreground text-center truncate w-full">
                       {name}
                     </span>
                   </div>

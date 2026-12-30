@@ -65,7 +65,7 @@ export function DateRangePicker({
             <Button
               variant="ghost"
               size="sm"
-              className="text-[10px] h-7"
+              className="text-xs h-7"
               onClick={() => setDate({ from: new Date(), to: new Date() })}
             >
               Hoje
@@ -73,7 +73,7 @@ export function DateRangePicker({
             <Button
               variant="ghost"
               size="sm"
-              className="text-[10px] h-7"
+              className="text-xs h-7"
               onClick={() => setDate({ from: subDays(new Date(), 7), to: new Date() })}
             >
               7 dias
@@ -81,7 +81,7 @@ export function DateRangePicker({
             <Button
               variant="ghost"
               size="sm"
-              className="text-[10px] h-7"
+              className="text-xs h-7"
               onClick={() => setDate({ from: subDays(new Date(), 30), to: new Date() })}
             >
               30 dias

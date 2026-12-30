@@ -1,13 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { toast } from 'sonner';
 
-/**
- * Alertas de limiar gravados pelo motor de KPI (public.kpi_alerts).
- *
- * A tabela nao aparece nos tipos gerados, entao o client e acessado por um
- * cast local em vez de regenerar `types.ts` nesta mudanca.
- */
+/** Alertas de limiar gravados pelo motor de KPI (public.kpi_alerts). */
 export interface PersistedKPIAlert {
   id: string;
   machine_id: string | null;
@@ -19,31 +15,15 @@ export interface PersistedKPIAlert {
   created_at: string | null;
 }
 
-interface KpiAlertsQuery {
-  select: (cols: string, opts?: { count?: 'exact' }) => KpiAlertsQuery;
-  eq: (col: string, value: unknown) => KpiAlertsQuery;
-  order: (col: string, opts?: { ascending?: boolean }) => KpiAlertsQuery;
-  limit: (n: number) => Promise<{
-    data: unknown;
-    error: { message: string } | null;
-    count: number | null;
-  }>;
-}
-
-interface KpiAlertsClient {
-  from: (table: string) => KpiAlertsQuery;
-}
-
 const KPI_ALERTS_KEY = ['kpi-alerts-abertos'];
 
 export const useKPIAlerts = () => {
   const queryClient = useQueryClient();
-  const client = supabase as unknown as KpiAlertsClient;
 
   const alertsQuery = useQuery({
     queryKey: KPI_ALERTS_KEY,
     queryFn: async () => {
-      const { data, error, count } = await client
+      const { data, error, count } = await supabase
         .from('kpi_alerts')
         .select('*', { count: 'exact' })
         .eq('is_resolved', false)
@@ -57,6 +37,7 @@ export const useKPIAlerts = () => {
       };
     },
     staleTime: 60_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const resolveAlert = useMutation({

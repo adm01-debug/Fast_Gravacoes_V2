@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import type { DbJob, DbMachine } from '@/features/jobs';
+import type { DbJob } from '@/features/jobs';
+import { makeJob, makeMachine } from '@/test/factories';
 
 const { html2canvasMock, jsPdfSave, jsPdfAddImage, jsPdfConstructorOptions, loggerErrorMock } = vi.hoisted(() => ({
   html2canvasMock: vi.fn(),
@@ -26,25 +27,21 @@ vi.mock('@/lib/logger', () => ({ logger: { error: loggerErrorMock, warn: vi.fn()
 
 import { exportElementToPdf, buildICalFeed, downloadICalFeed } from './calendarExports';
 
-function buildJob(overrides: Partial<DbJob> = {}): DbJob {
-  return {
+const buildJob = (overrides: Partial<DbJob> = {}): DbJob =>
+  makeJob({
     id: 'job-1',
     order_number: 'OS-1001',
     client: 'Cliente A',
     product: 'Caneca 300ml',
-    quantity: 100,
     status: 'production',
     scheduled_date: '2026-03-10',
     start_time: '08:00',
     end_time: '10:30',
     machine_id: 'machine-1',
     ...overrides,
-  } as unknown as DbJob;
-}
+  });
 
-function buildMachine(overrides: Partial<DbMachine> = {}): DbMachine {
-  return { id: 'machine-1', code: 'M-01', name: 'Gravadora Laser 01', ...overrides } as unknown as DbMachine;
-}
+const buildMachine = () => makeMachine({ id: 'machine-1', name: 'Gravadora Laser 01' });
 
 describe('calendarExports', () => {
   describe('exportElementToPdf', () => {
