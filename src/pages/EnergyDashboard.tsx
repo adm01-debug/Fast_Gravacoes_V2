@@ -34,10 +34,13 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, targets, stats, isLoading, hasError, addConsumption, updateConsumption, deleteConsumption, createTarget, alerts, resolveAlert } = useEnergy(dateRange);
+  const { consumption, targets, stats, isLoading, hasError, addConsumption, updateConsumption, deleteConsumption, createTarget, updateTarget, deleteTarget, alerts, resolveAlert } = useEnergy(dateRange);
   // A.9.10/A.9.57: leitura e meta agora são editáveis pela tela.
   const [leituraEmEdicao, setLeituraEmEdicao] = useState<{ id: string; consumption_kwh: string; power_factor: string; peak_demand_kw: string; notes: string } | null>(null);
   const [isMetaAberta, setIsMetaAberta] = useState(false);
+  // A.9.10: meta errada so podia ser convivida?; agora abre o mesmo dialogo em
+  // modo edicao (id preenchido) e pode ser excluida.
+  const [metaEmEdicao, setMetaEmEdicao] = useState<{ id: string; machine_id: string; target_type: string; target_value: string; period_start: string; period_end: string } | null>(null);
   const [novaMeta, setNovaMeta] = useState({ machine_id: 'all', target_type: 'consumption', target_value: '', period_start: format(startOfMonth(new Date()), 'yyyy-MM-dd'), period_end: format(endOfMonth(new Date()), 'yyyy-MM-dd') });
 
   const { data: machines } = useQuery({
@@ -96,6 +99,21 @@ export default function EnergyDashboard() {
   const salvarMeta = async () => {
     const valor = parseFloat(novaMeta.target_value);
     if (!Number.isFinite(valor) || valor <= 0) { toast.error('Informe o valor da meta'); return; }
+    if (novaMeta.period_end < novaMeta.period_start) { toast.error('O fim do periodo nao pode ser antes do inicio'); return; }
+    if (metaEmEdicao) {
+      await updateTarget.mutateAsync({
+        id: metaEmEdicao.id,
+        machine_id: novaMeta.machine_id === 'all' ? null : novaMeta.machine_id,
+        target_type: novaMeta.target_type,
+        target_value: valor,
+        period_start: novaMeta.period_start,
+        period_end: novaMeta.period_end,
+      });
+      toast.success('Meta de energia atualizada');
+      setMetaEmEdicao(null);
+      setIsMetaAberta(false);
+      return;
+    }
     await createTarget.mutateAsync({
       machine_id: novaMeta.machine_id === 'all' ? null : novaMeta.machine_id,
       technique_id: null,
@@ -108,6 +126,36 @@ export default function EnergyDashboard() {
     toast.success('Meta de energia cadastrada');
     setIsMetaAberta(false);
     setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+  };
+
+  const abrirMeta = (machine_id: string, target_type: string, target_value: string, period_start: string, period_end: string) => {
+    setMetaEmEdicao(null);
+    setNovaMeta({ machine_id, target_type, target_value, period_start, period_end });
+    setIsMetaAberta(true);
+  };
+
+  const editarMeta = (t: typeof targets[number]) => {
+    setMetaEmEdicao({ id: t.id, machine_id: t.machine_id ?? 'all', target_type: t.target_type, target_value: String(t.target_value ?? ''), period_start: t.period_start, period_end: t.period_end });
+    setNovaMeta({
+      machine_id: t.machine_id ?? 'all',
+      target_type: t.target_type,
+      target_value: String(t.target_value ?? ''),
+      period_start: t.period_start,
+      period_end: t.period_end,
+    });
+    setIsMetaAberta(true);
+  };
+
+  const excluirMeta = async (id: string) => {
+    const ok = await confirm({
+      title: 'Excluir esta meta de energia?',
+      description: 'O periodo deixa de ter meta e deixa de gerar alerta de estouro.',
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (!ok) return;
+    await deleteTarget.mutateAsync(id);
+    toast.success('Meta de energia excluida');
   };
 
   if (isLoading) {
@@ -150,10 +198,14 @@ export default function EnergyDashboard() {
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex"><Command className="h-3 w-3" />K para buscar</Badge>
             <Button variant="outline" onClick={() => setDateRange({ start: startOfMonth(subMonths(dateRange.start, 1)), end: endOfMonth(subMonths(dateRange.start, 1)) })}>Mês Anterior</Button>
-            <Dialog open={isMetaAberta} onOpenChange={setIsMetaAberta}>
-              <DialogTrigger asChild><Button variant="outline"><Target className="h-4 w-4 mr-2" />Meta</Button></DialogTrigger>
+            <Dialog open={isMetaAberta} onOpenChange={(open) => { setIsMetaAberta(open); if (!open) setMetaEmEdicao(null); }}>
+              <DialogTrigger asChild>
+                <Button variant="outline" onClick={() => abrirMeta('all', 'consumption', '', format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd'))}>
+                  <Target className="h-4 w-4 mr-2" />Meta
+                </Button>
+              </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Cadastrar Meta de Energia</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{metaEmEdicao ? 'Editar Meta de Energia' : 'Cadastrar Meta de Energia'}</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor={`${campoUid}-1`}>Máquina</Label>
@@ -186,7 +238,11 @@ export default function EnergyDashboard() {
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Início</Label><Input id={`${campoUid}-4`} type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Fim</Label><Input id={`${campoUid}-5`} type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
                   </div>
-                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending}>{createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta'}</Button>
+                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending || updateTarget.isPending}>
+                    {metaEmEdicao
+                      ? (updateTarget.isPending ? 'Salvando...' : 'Salvar Alteracoes')
+                      : (createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta')}
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -278,6 +334,7 @@ export default function EnergyDashboard() {
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
+                <caption className="sr-only">Ultimas leituras de energia</caption>
                 <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Data/Hora</th><th className="text-left py-3 px-2">Máquina</th><th className="text-right py-3 px-2">Consumo (kWh)</th><th className="text-right py-3 px-2">FP</th><th className="text-right py-3 px-2">Demanda (kW)</th><th className="text-right py-3 px-2">Custo</th><th className="text-center py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                 <tbody>
                   {consumption.slice(0, 15).map((c) => (
@@ -320,7 +377,8 @@ export default function EnergyDashboard() {
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th></tr></thead>
+                  <caption className="sr-only">Metas de energia por escopo</caption>
+                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">A??es</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
                       <tr key={t.id} className="border-b border-border/50">
@@ -329,6 +387,16 @@ export default function EnergyDashboard() {
                         <td className="py-2 px-2 text-right font-medium">{Number(t.target_value).toLocaleString('pt-BR')}</td>
                         <td className="py-2 px-2">{format(new Date(t.period_start), 'dd/MM/yy')} — {format(new Date(t.period_end), 'dd/MM/yy')}</td>
                         <td className="py-2 px-2 text-center"><Badge variant={t.is_active ? 'default' : 'secondary'}>{t.is_active ? 'Ativa' : 'Inativa'}</Badge></td>
+                        <td className="py-2 px-2">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button variant="ghost" size="icon" title="Editar meta" aria-label="Editar meta" onClick={() => editarMeta(t)} disabled={updateTarget.isPending}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" title="Excluir meta" aria-label="Excluir meta" onClick={() => excluirMeta(t.id)} disabled={deleteTarget.isPending}>
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

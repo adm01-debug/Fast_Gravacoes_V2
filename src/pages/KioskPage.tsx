@@ -20,6 +20,7 @@ import { useEnergy } from "@/features/analytics/hooks/useEnergy";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { SkipLinks } from "@/components/accessibility";
+import { useJobDeepLink } from "@/hooks/useJobDeepLink";
 import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
 import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
 import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
@@ -189,6 +190,10 @@ export default function KioskPage() {
 
   const productionJob = productionJobId ? jobs?.find(j => j.id === productionJobId) : null;
 
+  // A.18.124: o quiosque sempre ficava no estado local; agora `?modal=checklist&id=`
+  // (ex.: link do aviso ou do QR) abre o checklist da mesma OS.
+  const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink(jobs ?? []);
+
   if (isLoading) {
     // A.18.80: o quiosque ficava num círculo girando no meio do nada. Com o
     // esqueleto o operador já vê onde as máquinas vão aparecer.
@@ -279,7 +284,12 @@ export default function KioskPage() {
           </Button>
         </div>
       )}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none">
+      <div
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none"
+        role="status"
+        aria-live="assertive"
+        aria-atomic="false"
+      >
         <AnimatePresence>
           {!isOnline && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
@@ -310,9 +320,9 @@ export default function KioskPage() {
       </div>
       {isIdle && <KioskIdleOverlay onResume={retomar} />}
       <PreProductionChecklistModal
-        jobId={checklistJobId}
-        open={checklistJobId !== null}
-        onOpenChange={(aberto) => { if (!aberto) setChecklistJobId(null); }}
+        jobId={checklistJobId ?? (modalKind === 'checklist' ? deepLinkJob?.id ?? null : null)}
+        open={checklistJobId !== null || (modalKind === 'checklist' && deepLinkJob !== null)}
+        onOpenChange={(aberto) => { if (!aberto) { setChecklistJobId(null); if (modalKind === 'checklist') clearDeepLink(); } }}
         onComplete={(id) => { void iniciarProducao(id); }}
       />
       <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
