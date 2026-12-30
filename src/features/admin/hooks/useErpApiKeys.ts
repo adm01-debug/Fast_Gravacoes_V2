@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useRBAC } from '@/features/auth';
 
 /**
  * Chaves da API ERP (@see public.erp_api_keys).
@@ -46,17 +45,9 @@ export const generateErpApiKey = (): string => {
 
 export const useErpApiKeys = () => {
   const queryClient = useQueryClient();
-  // A policy `Managers and admins can manage API keys` so alcanca manager e
-  // admin. Para os outros papeis o SELECT volta vazio e sem erro, e a tela lia
-  // isso como "nenhuma chave emitida" — convidando quem nao pode a criar a
-  // primeira. A permissao autoritativa continua sendo a policy; isto apenas
-  // impede a tela de confundir falta de acesso com lista vazia.
-  const { isManager, isAdmin, isLoading: carregandoPapel } = useRBAC();
-  const podeGerenciar = isManager || isAdmin;
 
   const keysQuery = useQuery({
     queryKey: ERP_API_KEYS_KEY,
-    enabled: podeGerenciar,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('erp_api_keys')
@@ -73,23 +64,13 @@ export const useErpApiKeys = () => {
       const rawKey = generateErpApiKey();
       const keyHash = await hashErpApiKey(rawKey);
       const { data: sessao } = await supabase.auth.getUser();
-      // A policy esconde a linha de quem nao e manager/admin, e o PostgREST
-      // responde sem erro e sem linha. Sem exigir o id de volta a tela dizia
-      // "chave criada" para uma chave que nunca existiu.
-      const { data: criada, error } = await supabase
-        .from('erp_api_keys')
-        .insert({
-          name,
-          key_hash: keyHash,
-          is_active: true,
-          created_by: sessao?.user?.id ?? null,
-        })
-        .select('id')
-        .maybeSingle();
+      const { error } = await supabase.from('erp_api_keys').insert({
+        name,
+        key_hash: keyHash,
+        is_active: true,
+        created_by: sessao?.user?.id ?? null,
+      });
       if (error) throw new Error(error.message);
-      if (!criada) {
-        throw new Error('Nenhuma chave foi criada. Verifique sua permissão (papel manager ou admin).');
-      }
       return rawKey;
     },
     onSuccess: () => {
@@ -103,19 +84,11 @@ export const useErpApiKeys = () => {
 
   const revoke = useMutation({
     mutationFn: async (id: string) => {
-      // Mesma armadilha da criacao: update numa linha invisivel pela policy
-      // volta sem erro e sem linha, e a chave seguiria valida apos a tela
-      // confirmar "Chave revogada".
-      const { data: revogada, error } = await supabase
+      const { error } = await supabase
         .from('erp_api_keys')
         .update({ is_active: false })
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .eq('id', id);
       if (error) throw new Error(error.message);
-      if (!revogada) {
-        throw new Error('Nenhuma chave foi revogada. Verifique sua permissão (papel manager ou admin).');
-      }
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ERP_API_KEYS_KEY });
@@ -131,10 +104,8 @@ export const useErpApiKeys = () => {
   return {
     keys,
     ativas: keys.filter((key) => key.is_active).length,
-    isLoading: carregandoPapel || (podeGerenciar && keysQuery.isLoading),
+    isLoading: keysQuery.isLoading,
     error: keysQuery.error,
-    podeGerenciar,
-    refetch: keysQuery.refetch,
     create,
     revoke,
   };
