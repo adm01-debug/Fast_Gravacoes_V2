@@ -70,6 +70,7 @@ test.describe('Protected Routes', () => {
     // (E2E_EMAIL) tem coordinator ativo e não serve para testar negação de
     // acesso por papel insuficiente. Ver helpers/credentials.ts.
     test.skip(!E2E_OPERATOR_EMAIL || !E2E_OPERATOR_PASSWORD, 'E2E_OPERATOR_EMAIL/E2E_OPERATOR_PASSWORD não configurados');
+    test.slow(); // um carregamento completo por rota negada
 
     await page.goto('/auth');
     await page.fill('#login-email', E2E_OPERATOR_EMAIL!);
@@ -96,6 +97,16 @@ test.describe('Protected Routes', () => {
     await expectDenied(page);
     // A tela de negação ocupa a área de conteúdo: nada de /settings vaza.
     await expect(page.getByRole('heading', { name: /Configurações Avançadas/ })).toHaveCount(0);
+
+    // Etapa 211: as demais telas restritas a coordinator/manager. Um `goto`
+    // recarrega a página, então a tela de negação anterior não conta duas vezes.
+    for (const rota of ['/kpis', '/tpm', '/admin/monitoring', '/simulation', '/new-job', '/oee', '/operator-productivity', '/inventory']) {
+      await test.step(`operador não acessa ${rota}`, async () => {
+        await page.goto(rota);
+        await expect(page).toHaveURL(rota);
+        await expectDenied(page);
+      });
+    }
   });
 });
 
