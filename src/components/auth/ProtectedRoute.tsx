@@ -14,7 +14,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const location = useLocation();
 
   // Log rendering path in development
-  if (import.meta.env.DEV) {
+  if (process.env.NODE_ENV === 'development') {
     logger.debug('Rendering path:', {
       path: location.pathname,
       hasUser: !!user,
@@ -41,20 +41,24 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // Role-based access control
-  // If role is strictly admin, bypass all other checks
+  // Admin always has bypass - check this BEFORE checking loading roles
+  // and BEFORE checking allowedRoles to prevent any flickering or extra loaders
   if (role === 'admin') {
+    logger.debug('Admin bypass granted', { path: location.pathname }, 'ProtectedRoute');
     return <>{children}</>;
   }
 
-  // If role verification finished without a valid role, do not keep users stuck
-  // on the permission loader. Redirect to the safest available authenticated route.
+  // Wait for role to load before checking permissions
+  // role is fetched async after auth, so it may be null briefly
   if (allowedRoles && role === null) {
-    logger.warn('Role unavailable after auth loading completed', {
-      path: location.pathname,
-      allowedRoles,
-    }, 'ProtectedRoute');
-    return <Navigate to="/" replace />;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary shadow-glow" />
+          <p className="text-muted-foreground font-medium animate-pulse">Verificando permissões...</p>
+        </div>
+      </div>
+    );
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {
