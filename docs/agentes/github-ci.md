@@ -69,7 +69,7 @@ Duas armadilhas de leitura do gate:
 | Workflow | Gatilho | O que faz |
 |---|---|---|
 | `deploy.yml` | `push` em `main` + dispatch | Aplica migrations (`supabase db push --yes`) e depois `supabase functions deploy`. **Não deploya o front.** Detalhe em `docs/agentes/banco.md` e `vercel-deploy.md` |
-| `contexto.yml` | `push` em `main` (paths) + cron `3-59/10` + dispatch | Regenera a branch `contexto` (código, banco, regras). Único workflow com `contents: write` (job `publicar`) |
+| `contexto.yml` | `push` em `main` (paths) + cron `3,33 * * * *` + dispatch | Regenera a branch `contexto` (código, banco, regras). Único workflow com `contents: write` (job `publicar`) |
 | `graphify.yml` | `pull_request` (paths) + dispatch | Constrói o grafo, diffa contra a base, `graph:check`/`audit`/`benchmark`/`ratchet` |
 | `visual-baselines.yml` | **dispatch only** | Gera os snapshots de regressão visual no ambiente do CI; o artifact é commitado à mão. Sem `concurrency` |
 | `db-admin.yml` | **dispatch only** (`mode: inspect\|apply`) | GUCs `app.settings.*` e secrets de Edge Function; `apply` só na `main` |

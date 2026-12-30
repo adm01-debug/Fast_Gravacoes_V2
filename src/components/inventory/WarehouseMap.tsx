@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Box, MapPin, Move, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,12 +22,24 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const { transferItems, isTransferring: isApiProcessing } = useInventory();
 
-  // Group items by location prefix (e.g., A1, A2 -> Area A)
+  // Grade padrao do almoxarifado. Nao existe tabela de locais: os corredores e
+  // niveis sao fixos (A-D x 1-4), e o que estiver fora dessa grade precisa
+  // continuar visivel, senao item em local livre "desaparece" do mapa.
   const areas = ['A', 'B', 'C', 'D'];
   const levels = [1, 2, 3, 4];
+  const posicoesPadrao = new Set(areas.flatMap(area => levels.map(level => `${area}${level}`)));
+  const locaisForaDaGrade = [...new Set(
+    items
+      .map(item => (item.location ?? '').trim())
+      .filter(location => location !== '' && !posicoesPadrao.has(location)),
+  )].sort();
 
   const getItemsAt = (area: string, level: number) => {
     return items.filter(item => item.location === `${area}${level}`);
+  };
+
+  const getItemsAtLocation = (location: string) => {
+    return items.filter(item => (item.location ?? '').trim() === location);
   };
 
   const handleTransferInit = (location: string) => {
@@ -40,9 +52,12 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
     setIsTransferring(true);
   };
 
+  // Aceita a grade padrao (A1) e tambem locais livres que ja existem no
+  // cadastro (ex.: "EXPEDICAO", "PALETE-3"), para o item poder sair da grade.
   const validateLocation = (loc: string) => {
-    const pattern = /^[A-D][1-4]$/;
-    return pattern.test(loc);
+    const normalizado = loc.trim().toUpperCase();
+    if (normalizado === '') return false;
+    return /^[A-D][1-4]$/.test(normalizado) || locaisForaDaGrade.includes(normalizado);
   };
 
   const handleTransferExecute = async () => {
@@ -99,61 +114,86 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                   const isLow = locationItems.some(item => item.current_stock <= item.min_stock_level);
 
                   return (
-                    <TooltipProvider key={`${area}${level}`}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Localização ${area}${level}`}
-                            onClick={() => handleTransferInit(`${area}${level}`)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
-                            className={cn(
-                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                            locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
-                            isLow && "bg-destructive/10 border-destructive/30"
-                          )}>
-                            <span className="text-[10px] font-black opacity-20 group-hover:opacity-100 transition-opacity">
-                              {area}{level}
-                            </span>
-                            {locationItems.length > 0 && (
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <Box className={cn(
-                                  "h-4 w-4",
-                                  isLow ? "text-destructive animate-pulse" : "text-primary/60"
-                                )} />
-                                <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[8px]">
-                                  {locationItems.length}
-                                </Badge>
+                    <Tooltip key={`${area}${level}`}>
+                      <TooltipTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Localização ${area}${level}`}
+                          onClick={() => handleTransferInit(`${area}${level}`)}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
+                          className={cn(
+                          "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
+                          isLow && "bg-destructive/10 border-destructive/30"
+                        )}>
+                          <span className="text-[10px] font-black opacity-20 group-hover:opacity-100 transition-opacity">
+                            {area}{level}
+                          </span>
+                          {locationItems.length > 0 && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Box className={cn(
+                                "h-4 w-4",
+                                isLow ? "text-destructive animate-pulse" : "text-primary/60"
+                              )} />
+                              <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[11px]">
+                                {locationItems.length}
+                              </Badge>
+                            </div>
+                          )}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">
+                        <div className="space-y-1">
+                          <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
+                          {locationItems.length > 0 ? (
+                            locationItems.map(item => (
+                              <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
+                                <span>{item.name}</span>
+                                <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
+                                  {item.current_stock} {item.unit}
+                                </span>
                               </div>
-                            )}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">
-                          <div className="space-y-1">
-                            <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
-                            {locationItems.length > 0 ? (
-                              locationItems.map(item => (
-                                <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
-                                  <span>{item.name}</span>
-                                  <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
-                                    {item.current_stock} {item.unit}
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <p className="text-[10px] italic text-muted-foreground">Vazio</p>
-                            )}
-                          </div>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                            ))
+                          ) : (
+                            <p className="text-[10px] italic text-muted-foreground">Vazio</p>
+                          )}
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
                   );
                 })}
               </div>
             </div>
           ))}
         </div>
+        {locaisForaDaGrade.length > 0 && (
+          <div className="mt-6 space-y-2">
+            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Fora da grade A-D/1-4 ({locaisForaDaGrade.length})
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {locaisForaDaGrade.map(location => {
+                const itens = getItemsAtLocation(location);
+                const baixo = itens.some(item => item.current_stock <= item.min_stock_level);
+                return (
+                  <button
+                    key={location}
+                    type="button"
+                    onClick={() => handleTransferInit(location)}
+                    className={cn(
+                      "px-3 py-2 rounded-md border text-left transition-colors active:scale-95",
+                      baixo ? "bg-destructive/10 border-destructive/30" : "bg-primary/5 border-primary/20",
+                    )}
+                  >
+                    <span className="block font-mono text-[10px] uppercase opacity-60">{location}</span>
+                    <span className="text-[11px] font-bold">{itens.length} item(ns)</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="mt-6 flex justify-center gap-6 text-[10px] font-medium uppercase text-muted-foreground">
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-primary/10 border border-primary/20" /> Ocupado</div>
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-destructive/10 border border-destructive/30" /> Estoque Baixo</div>
@@ -192,7 +232,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                   placeholder="Ex: A2"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value.toUpperCase())}
-                  maxLength={2}
+                  maxLength={24}
                   className="pl-10 font-black tracking-widest text-lg"
                   disabled={isApiProcessing}
                 />
