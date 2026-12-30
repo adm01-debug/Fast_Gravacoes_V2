@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,9 +14,10 @@ import {
   ChevronRight,
   Maximize2,
   Image as ImageIcon,
-  Clock } from 'lucide-react';
+  Clock,
+  User
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -77,11 +80,11 @@ export function ProductionPhotos({
                 onClick={() => setSelectedPhotoIndex(index)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPhotoIndex(index); } }}
               >
-                <StoredEvidenceImage
-                  stored={photo}
-                  bucket="production-photos"
+                <img
+                  src={photo}
                   alt={`Produção ${index + 1}`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
                 />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Maximize2 className="h-6 w-6 text-white" />
@@ -90,10 +93,9 @@ export function ProductionPhotos({
             </DialogTrigger>
             <DialogContent className="max-w-4xl w-[95vw] h-[85vh] p-0 overflow-hidden bg-black/95 border-none">
               <div className="relative w-full h-full flex items-center justify-center">
-                <StoredEvidenceImage
-                  stored={photos[selectedPhotoIndex ?? index]}
-                  bucket="production-photos"
-                  alt={`Produção ${index + 1} em tela cheia`}
+                <img
+                  src={photos[selectedPhotoIndex ?? index]}
+                  alt="Foto em tela cheia"
                   className="max-w-full max-h-full object-contain"
                 />
 
@@ -104,7 +106,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handlePrev}
-                     aria-label="Mês anterior">
+                    >
                       <ChevronLeft className="h-8 w-8" />
                     </Button>
                     <Button
@@ -112,7 +114,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handleNext}
-                     aria-label="Próximo mês">
+                    >
                       <ChevronRight className="h-8 w-8" />
                     </Button>
                   </>
