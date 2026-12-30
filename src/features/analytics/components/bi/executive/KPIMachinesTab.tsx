@@ -1,17 +1,16 @@
-import { memo } from 'react';
+import React, { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { AlertTriangle, Cpu, Search, CheckCircle2 } from 'lucide-react';
-import { KPIData } from '@/features/analytics/hooks/useKPIs';
 
 interface KPIMachinesTabProps {
-  kpis: KPIData;
+  kpis: any;
   searchTerm: string;
   setSearchTerm: (val: string) => void;
-  setSelectedMachine: (machine: KPIData['productivityByMachine'][0]) => void;
+  setSelectedMachine: (machine: any) => void;
 }
 
 const KPIMachinesTabComponent = ({
@@ -29,10 +28,10 @@ const KPIMachinesTabComponent = ({
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {kpis.anomalies.filter((a) => a.id.startsWith('loss-m-') || a.id.startsWith('occ-m-')).length > 0 ? (
+              {kpis.anomalies.filter((a: any) => a.id.startsWith('loss-m-') || a.id.startsWith('occ-m-')).length > 0 ? (
                 kpis.anomalies
-                  .filter((a) => a.id.startsWith('loss-m-') || a.id.startsWith('occ-m-'))
-                  .map((anomaly) => (
+                  .filter((a: any) => a.id.startsWith('loss-m-') || a.id.startsWith('occ-m-'))
+                  .map((anomaly: any) => (
                     <div key={anomaly.id} className="p-3 rounded-lg border border-primary/20 bg-primary/5">
                       <p className="text-xs font-bold">{anomaly.entityName}</p>
                       <p className="text-[10px] text-muted-foreground mt-1">{anomaly.message}</p>
@@ -83,9 +82,9 @@ const KPIMachinesTabComponent = ({
                   </tr>
                 </thead>
                 <tbody>
-                   {kpis.productivityByMachine
-                    .filter((m) => m.machineName.toLowerCase().includes(searchTerm.toLowerCase()))
-                    .map((machine) => (
+                  {kpis.productivityByMachine
+                    .filter((m: any) => m.machineName.toLowerCase().includes(searchTerm.toLowerCase()))
+                    .map((machine: any) => (
                     <tr
                       key={machine.machineId}
                       className="border-b border-border/30 hover:bg-muted/10 transition-colors cursor-pointer group"
@@ -104,7 +103,7 @@ const KPIMachinesTabComponent = ({
                       <td className="text-center py-4 px-4">
                         <span className={cn(
                           "text-sm font-medium",
-                          machine.lossRate > 5 ? "text-primary" : machine.lossRate > 0 ? "text-warning" : "text-green-400"
+                          machine.lossRate > 5 ? "text-primary" : machine.lossRate > 0 ? "text-amber-400" : "text-green-400"
                         )}>
                           {machine.lossRate.toFixed(1)}%
                         </span>
@@ -123,17 +122,6 @@ const KPIMachinesTabComponent = ({
                       </td>
                     </tr>
                   ))}
-                  {/* Etapas 110/271 (UI-23): a tabela mostrava so o cabecalho —
-                      e busca sem resultado e diferente de periodo sem OS. */}
-                  {kpis.productivityByMachine.filter((m) => m.machineName.toLowerCase().includes(searchTerm.toLowerCase())).length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-8 px-4 text-center text-muted-foreground">
-                        {kpis.productivityByMachine.length === 0
-                          ? 'Nenhuma OS no período selecionado.'
-                          : `Nenhuma máquina encontrada para "${searchTerm}".`}
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
             </div>
