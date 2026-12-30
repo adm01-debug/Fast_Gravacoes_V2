@@ -32,7 +32,7 @@ import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, ge
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
@@ -336,7 +336,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                         variant="ghost"
                         size="icon"
                         title="Remover link"
-                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))}
+                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))} aria-label={"Remover link"}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -376,9 +376,9 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => handleRemoveItem(index)}
-                     aria-label="Excluir">
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleRemoveItem(index)} aria-label={'Remover item do checklist'}
+                    >
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
