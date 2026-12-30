@@ -75,11 +75,13 @@ const mutate = vi.fn();
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
+    <>
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <TraceabilityPage />
         </MemoryRouter>
       </QueryClientProvider>
+    </>,
   );
 }
 
