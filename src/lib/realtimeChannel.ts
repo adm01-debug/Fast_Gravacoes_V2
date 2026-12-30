@@ -5,10 +5,6 @@ import {
   RealtimePresenceState,
 } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
-
-/** Nome de tabela válido no schema `public` (AT.98). */
-export type TabelaPublica = keyof Database['public']['Tables'];
 
 type PgRow = Record<string, unknown>;
 export type RealtimeChangePayload = RealtimePostgresChangesPayload<PgRow>;
@@ -17,9 +13,7 @@ export type RealtimeListener = (payload: RealtimeChangePayload) => void;
 export interface PgBindSpec {
   event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
   schema?: string;
-  // AT.98: `string` aceitava qualquer coisa — inclusive erro de digitação, que
-  // só apareceria como canal silenciosamente sem evento.
-  table?: TabelaPublica;
+  table?: string;
   filter?: string;
 }
 

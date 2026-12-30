@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -23,7 +23,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
@@ -83,7 +82,7 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch current/recent handovers
-  const { data: handovers, isLoading: loadingHandovers, error: handoversError, refetch } = useShiftHandovers({
+  const { data: handovers, isLoading: loadingHandovers, refetch } = useShiftHandovers({
     date: activeTab === 'history' ? undefined : selectedDate,
     machineId: selectedMachine !== 'all' ? selectedMachine : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -295,16 +294,7 @@ export default function ShiftHandoverPage() {
 
           {/* Handovers List */}
           <div className="grid gap-4">
-            {handoversError && !loadingHandovers ? (
-              // Sem este ramo a falha caia em "nenhum handover", indistinguivel
-              // de plantao sem passagem registrada.
-              <EmptyState
-                variant="error"
-                title="Nao foi possivel carregar as passagens de plantao"
-                description="A leitura falhou, entao a lista vazia nao significa que nada foi registrado. Nada foi alterado: tente novamente."
-                action={{ label: "Tentar novamente", onClick: () => void refetch() }}
-              />
-            ) : loadingHandovers ? (
+            {loadingHandovers ? (
               Array(3).fill(0).map((_, i) => (
                 <Card key={i}>
                   <CardContent className="pt-4">
@@ -316,18 +306,8 @@ export default function ShiftHandoverPage() {
               handovers.map((handover) => (
                 <Card
                   key={handover.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_LABELS[handover.shift_type]}`}
-                  className="cursor-pointer hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="cursor-pointer hover:bg-accent/50 transition-colors"
                   onClick={() => setSelectedHandover(handover)}
-                  onKeyDown={(e) => {
-                    // A.18b.49: o cartao abria no clique e nao no teclado.
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedHandover(handover);
-                    }
-                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
