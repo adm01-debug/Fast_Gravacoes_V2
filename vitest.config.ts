@@ -2,8 +2,25 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// Dummy Supabase env vars for the test environment. The real `.env` is
+// gitignored, so CI (and any contributor without a local .env) needs
+// these placeholders so `createClient` doesn't throw at module load.
+const TEST_ENV_DEFAULTS = {
+  VITE_SUPABASE_URL: 'http://localhost:54321',
+  VITE_SUPABASE_PUBLISHABLE_KEY: 'test-anon-key',
+  VITE_SUPABASE_PROJECT_ID: 'test-project',
+};
+for (const [k, v] of Object.entries(TEST_ENV_DEFAULTS)) {
+  if (!process.env[k]) process.env[k] = v;
+}
+
 export default defineConfig({
   plugins: [react()],
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(process.env.VITE_SUPABASE_URL),
+    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(process.env.VITE_SUPABASE_PUBLISHABLE_KEY),
+    'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(process.env.VITE_SUPABASE_PROJECT_ID),
+  },
   test: {
     environment: 'jsdom',
     globals: true,
@@ -11,6 +28,28 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**', '**/supabase/functions/**'],
     alias: {
       '@': path.resolve(__dirname, './src'),
+    },
+    // Use the forks pool to isolate large simulation suites (500+ cases).
+    // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
+    pool: 'forks',
+    testTimeout: 30_000,
+    hookTimeout: 10_000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov', 'json-summary'],
+      thresholds: {
+        lines: 15,
+        functions: 10,
+        branches: 10,
+        statements: 15,
+      },
+      exclude: [
+        '**/node_modules/**',
+        '**/dist/**',
+        'src/test/**',
+        'src/**/*.d.ts',
+        'src/integrations/**',
+      ],
     },
   },
 });
