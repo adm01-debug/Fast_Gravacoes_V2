@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,18 +28,21 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const { source, event, data } = payload;
-
-    if (!source || !event) {
-      console.warn("Received webhook missing source or event:", payload);
-      return new Response(JSON.stringify({ error: "Source and event are required" }), {
+    const validation = await validateContract(WebhookPayloadSchema, payload);
+    
+    if (!validation.success) {
+      console.warn("Received webhook failed contract validation:", validation.details);
+      return new Response(JSON.stringify({ 
+        error: validation.error, 
+        details: validation.details 
+      }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Input sanitization: ensure data is an object
-    const sanitizedData = typeof data === 'object' && data !== null ? data : {};
+    const { source, event, data } = validation.data;
+    const sanitizedData = data;
 
     // HMAC verification for security (Always use production keys if available)
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
@@ -104,7 +108,19 @@ export const handler = async (req: Request): Promise<Response> => {
         console.log(`Unknown webhook source: ${source}`);
     }
 
-    return new Response(JSON.stringify(result), {
+    const responsePayload = {
+      ...result,
+      source,
+      event,
+      timestamp: new Date().toISOString()
+    };
+
+    const responseValidation = WebhookResponseSchema.safeParse(responsePayload);
+    if (!responseValidation.success) {
+      console.error("Outgoing webhook response failed contract validation:", responseValidation.error.format());
+    }
+
+    return new Response(JSON.stringify(responsePayload), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
