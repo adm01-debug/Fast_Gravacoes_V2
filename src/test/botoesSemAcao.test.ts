@@ -89,17 +89,18 @@ describe('botões sem ação (etapa 084)', () => {
     const semComentario = (txt: string) =>
       txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
 
+    // O painel de IA inventado continua fora (etapa 068/171): os rótulos que
+    // só existem lá não podem voltar. Os do Gêmeo Digital também, porque ali
+    // não há simulação nem hash de segurança de verdade.
+    //
+    // Já "Aplicar Parâmetros", "Gerar JSON", "Gerar PDF Técnico", "Histórico"
+    // e "Modo Kiosk" NÃO entram nesta lista: o dono mandou implementar o que
+    // faltava em vez de remover o botão, e eles agora fazem o que prometem
+    // (ver src/test/deadButtons.test.ts, que exige handler de verdade).
     const removidos: Array<[string, string]> = [
-      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
-      // e afirmava uma propriedade de segurança que nada mede.
       ['src/pages/DigitalTwin.tsx', 'Resetar Simulação'],
       ['src/pages/DigitalTwin.tsx', 'Iniciar "What-If"'],
       ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
-      ['src/pages/EfficiencyDashboard.tsx', 'Histórico</Button>'],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk'],
     ];
     for (const [arq, rotulo] of removidos) {
       const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));

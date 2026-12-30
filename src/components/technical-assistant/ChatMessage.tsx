@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { extrairParametros } from './extrairParametros';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -19,6 +20,56 @@ interface ChatMessageProps {
 export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+
+  // Parametros citados na resposta (ex: "Velocidade: 800 mm/s"): a resposta
+  // tecnica vira um bloco aplicavel em vez de so texto na tela.
+  const parametros = useMemo(
+    () => extrairParametros(role === 'assistant' ? content : ''),
+    [role, content],
+  );
+
+  const baixarJson = () => {
+    const dados = {
+      geradoEm: new Date().toISOString(),
+      mensagem: content,
+      parametros: parametros.map(({ nome, valor }) => ({ nome, valor })),
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }),
+    );
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `parametros-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('JSON gerado', { description: `${parametros.length} parâmetro(s) exportado(s)` });
+  };
+
+  const compartilharDiagnostico = async () => {
+    const texto = `Diagn\u00f3stico t\u00e9cnico \u2014 ${new Date().toLocaleString('pt-BR')}\n\n${content}`;
+    const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string }) => Promise<void> };
+    try {
+      if (nav.share) {
+        await nav.share({ title: 'Diagn\u00f3stico t\u00e9cnico', text: texto });
+        return;
+      }
+      await navigator.clipboard.writeText(texto);
+      toast.success('Diagn\u00f3stico copiado', { description: 'Cole onde quiser compartilhar.' });
+    } catch {
+      toast.error('N\u00e3o foi poss\u00edvel compartilhar o diagn\u00f3stico');
+    }
+  };
+
+  const aplicarParametros = () => {
+    const linhas = [
+      `Parametros extraidos da resposta tecnica (${new Date().toLocaleString('pt-BR')}):`,
+      ...parametros.map(({ nome, valor }) => `- ${nome}: ${valor}`),
+    ].join('\n');
+    navigator.clipboard.writeText(linhas);
+    toast.success('Parâmetros copiados', {
+      description: 'Cole na ficha da OS; nada foi alterado no banco por esta tela.',
+    });
+  };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -108,8 +159,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                {/* Etapa 084: "Compartilhar diagnostico" nao tinha acao — nao
-                    existe compartilhamento de mensagem. Copiar ao lado funciona. */}
+                <button onClick={compartilharDiagnostico} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -126,10 +176,32 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               </div>
             </div>
             
-            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao e
-                prometiam o que o sistema nao faz — a mensagem e texto livre, nao
-                ha parametros estruturados para exportar nem para aplicar numa OS. */}
             <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={baixarJson}
+                disabled={parametros.length === 0}
+                title={parametros.length === 0
+                  ? 'A resposta não cita nenhum parâmetro no formato "Nome: valor"'
+                  : `Baixar ${parametros.length} parâmetro(s) em JSON`}
+                className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all"
+              >
+                <FileJson className="h-3 w-3" />
+                Gerar JSON
+              </Button>
+              <Button
+                size="sm"
+                onClick={aplicarParametros}
+                disabled={parametros.length === 0}
+                title={parametros.length === 0
+                  ? 'A resposta não cita nenhum parâmetro'
+                  : 'Copiar os parâmetros citados para colar na ficha da OS'}
+                className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+              >
+                <Zap className="h-3 w-3" />
+                Aplicar Parâmetros
+              </Button>
             </div>
           </div>
         )}

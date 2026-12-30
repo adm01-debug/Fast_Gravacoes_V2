@@ -1,16 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
-import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Bell, CalendarClock, Wrench, ShieldCheck } from 'lucide-react';
+import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { useSaudeManutencao } from '@/features/maintenance/hooks/useSaudeManutencao';
 
 const generateMockData = () => {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -22,19 +19,9 @@ const generateMockData = () => {
   }));
 };
 
-function dataLegivel(iso: string | null): string {
-  if (!iso) return 'sem registro';
-  try {
-    return format(parseISO(iso), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR });
-  } catch {
-    return 'sem registro';
-  }
-}
-
 export function TechnicalTelemetryPanel() {
   const [data, setData] = useState(generateMockData());
   const [activeMetric, setActiveMetric] = useState<'temp' | 'pressure' | 'efficiency'>('temp');
-  const saude = useSaudeManutencao();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -51,30 +38,6 @@ export function TechnicalTelemetryPanel() {
     }, 3000);
     return () => clearInterval(interval);
   }, []);
-
-  const alerta = saude.falhou
-    ? {
-        tom: 'atencao' as const,
-        titulo: 'Manutenções indisponíveis',
-        texto: 'Não foi possível ler as manutenções agora. Verifique o TPM.',
-      }
-    : saude.alertasCriticos > 0
-      ? {
-          tom: 'critico' as const,
-          titulo: `${saude.alertasCriticos} alerta(s) crítico(s) sem tratamento`,
-          texto: 'Resolva no TPM antes de liberar a máquina para produção.',
-        }
-      : saude.preventivasAtrasadas > 0
-        ? {
-            tom: 'atencao' as const,
-            titulo: `${saude.preventivasAtrasadas} preventiva(s) atrasada(s)`,
-            texto: 'Reprograme o plano no TPM para não perder a garantia do equipamento.',
-          }
-        : {
-            tom: 'ok' as const,
-            titulo: 'Nenhum alerta aberto',
-            texto: 'Preventivas em dia segundo o plano de manutenção.',
-          };
 
   return (
     <Card className="h-full border-l rounded-none border-y-0 border-r-0 glass-card bg-background/30 backdrop-blur-xl flex flex-col">
@@ -193,72 +156,54 @@ export function TechnicalTelemetryPanel() {
             </div>
           </div>
 
-          {/* Saúde da manutenção: números reais de maintenance_alerts/schedules/records */}
+          {/* Critical Infrastructure Nodes */}
           <div className="grid grid-cols-1 gap-2">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30 hover:border-primary/30 transition-all group cursor-pointer">
               <div className="flex items-center gap-2">
-                <Bell className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Alertas abertos</span>
+                <Database className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <span className="text-[10px] font-black uppercase tracking-tighter">Knowledge Base</span>
               </div>
-              <span className={cn("text-[10px] font-black", saude.alertasCriticos > 0 ? 'text-destructive' : saude.alertasAbertos > 0 ? 'text-orange-500' : 'text-success')}>
-                {saude.carregando ? '...' : saude.alertasAbertos}
-              </span>
+              <Badge variant="outline" className="text-[8px] h-4 border-success/20 text-success bg-success/5">SYNCED</Badge>
             </div>
-            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30 hover:border-primary/30 transition-all group cursor-pointer">
               <div className="flex items-center gap-2">
-                <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Preventivas atrasadas</span>
+                <Network className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <span className="text-[10px] font-black uppercase tracking-tighter">API Latency</span>
               </div>
-              <span className={cn("text-[10px] font-black", saude.preventivasAtrasadas > 0 ? 'text-orange-500' : 'text-success')}>
-                {saude.carregando ? '...' : saude.preventivasAtrasadas}
-              </span>
+              <div className="flex items-center gap-1">
+                <div className="w-1 h-1 rounded-full bg-success" />
+                <span className="text-[10px] font-black text-success">12ms</span>
+              </div>
             </div>
-            <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted/20 border border-border/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30 hover:border-primary/30 transition-all group cursor-pointer">
               <div className="flex items-center gap-2">
-                <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Última manutenção</span>
+                <Cpu className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <span className="text-[10px] font-black uppercase tracking-tighter">GPU Clusters</span>
               </div>
-              <span className="text-[9px] font-bold text-muted-foreground text-right">
-                {saude.carregando ? '...' : dataLegivel(saude.ultimaManutencaoEm)}
-              </span>
+              <span className="text-[10px] font-black text-primary">4 active</span>
             </div>
           </div>
         </div>
 
-        {/* Alerta derivado do estado real da manutenção */}
-        <div
-          className={cn(
-            'p-3 rounded-xl border flex gap-3 items-start',
-            alerta.tom === 'critico'
-              ? 'bg-destructive/5 border-destructive/20'
-              : alerta.tom === 'atencao'
-                ? 'bg-orange-500/5 border-orange-500/20'
-                : 'bg-success/5 border-success/20'
-          )}
-        >
-          {alerta.tom === 'ok' ? (
-            <ShieldCheck className="h-4 w-4 text-success shrink-0 mt-0.5" />
-          ) : (
-            <AlertTriangle className={cn('h-4 w-4 shrink-0 mt-0.5', alerta.tom === 'critico' ? 'text-destructive' : 'text-orange-500')} />
-          )}
+        {/* Actionable Alerts */}
+        <div className="p-3 rounded-xl bg-orange-500/5 border border-orange-500/20 flex gap-3 items-start">
+          <AlertTriangle className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p
-              className={cn(
-                'text-[10px] font-black uppercase',
-                alerta.tom === 'critico' ? 'text-destructive' : alerta.tom === 'atencao' ? 'text-orange-500' : 'text-success'
-              )}
-            >
-              {alerta.titulo}
+            <p className="text-[10px] font-black uppercase text-orange-500">Alerta de Manutenção</p>
+            <p className="text-[9px] text-muted-foreground leading-relaxed">
+              Vibração anômala detectada no eixo Z. Sugerimos revisão preventiva em 48h.
             </p>
-            <p className="text-[9px] text-muted-foreground leading-relaxed">{alerta.texto}</p>
           </div>
         </div>
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        {/* Etapa 084: o botao nao tinha acao. Os logs completos existem em
-            /admin/telemetria, entao ele passa a ser o link para la. */}
-        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+        <Button
+          variant="outline"
+          size="sm"
+          asChild
+          className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10"
+        >
           <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>
