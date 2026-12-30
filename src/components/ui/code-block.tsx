@@ -26,7 +26,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
     return (
       <div ref={ref} className={cn("space-y-1.5", className)}>
         {label && (
-          <span className="text-xs text-muted-foreground font-medium">
+          <span className="text-[10px] text-muted-foreground font-medium">
             {label}
           </span>
         )}

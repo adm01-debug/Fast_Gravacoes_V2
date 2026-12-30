@@ -69,7 +69,7 @@ const KPIOperatorsTabComponent = ({
                         <p className="font-semibold text-sm">{op.operatorName}</p>
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-muted-foreground">{op.totalJobsCompleted} jobs finalizados</span>
-                          <span className="text-xs py-0.5 px-1.5 rounded-full bg-primary/10 text-primary uppercase font-bold tracking-wider">
+                          <span className="text-[10px] py-0.5 px-1.5 rounded-full bg-primary/10 text-primary uppercase font-bold tracking-wider">
                             {op.efficiencyScore > 90 ? 'Master' : 'Pro'}
                           </span>
                         </div>
@@ -126,7 +126,7 @@ const KPIOperatorsTabComponent = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <Progress value={Math.max(5, 100 - prod.lossRate)} className="h-1 flex-1" />
-                    <span className="text-xs text-muted-foreground">{prod.lossRate.toFixed(1)}% perdas</span>
+                    <span className="text-[10px] text-muted-foreground">{prod.lossRate.toFixed(1)}% perdas</span>
                   </div>
                 </div>
               ))}
