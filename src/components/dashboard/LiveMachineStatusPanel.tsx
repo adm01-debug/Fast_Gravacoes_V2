@@ -1,4 +1,4 @@
-import { useMemo, memo } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -39,7 +39,7 @@ interface MachineStatus {
   };
 }
 
-export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
+export function LiveMachineStatusPanel() {
   const { jobs, machines, isLoading: loadingDash, getTechniqueById } = useOperatorDashboardData();
   const { predictions, getRiskLevel } = useMLPredictions();
   const { isOnline } = useOperatorPresence();
@@ -51,10 +51,10 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
   const machineStatuses = useMemo<MachineStatus[]>(() => {
     if (!machines || !jobs) return [];
 
-    return machines.map((machine) => {
+    return machines.map((machine: any) => {
       const technique = getTechniqueById(machine.technique_id);
-      const activeJob = jobs.find((j) => j.machine_id === machine.id && j.status === 'production');
-      const pausedJob = jobs.find((j) => j.machine_id === machine.id && j.status === 'paused');
+      const activeJob = jobs.find((j: any) => j.machine_id === machine.id && j.status === 'production');
+      const pausedJob = jobs.find((j: any) => j.machine_id === machine.id && j.status === 'paused');
       const currentJob = activeJob || pausedJob;
 
       // Find assigned operator
@@ -114,7 +114,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
     <Card className="glass-card">
       <CardHeader className="pb-2 pt-3 px-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm text-title flex items-center gap-2">
+          <CardTitle className="text-sm font-display flex items-center gap-2">
             <Cpu className="h-4 w-4 text-primary animate-float" />
             <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas 12/10</span>
           </CardTitle>
@@ -278,5 +278,5 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
       </CardContent>
     </Card>
   );
-});
+}
 
