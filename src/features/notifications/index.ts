@@ -13,11 +13,11 @@ export * from './hooks/useGoalAlerts';
 export * from './types';
 
 // Components
-export { NotificationCenter } from './components/NotificationCenter';
+export { NotificationIntegrator } from './components/NotificationIntegrator';
 export { RealtimeNotificationsProvider } from './components/RealtimeNotificationsProvider';
 export { PushNotificationManager } from './components/PushNotificationManager';
 export { InAppNotificationWatcher } from './components/InAppNotificationWatcher';
 export { DailySummaryCard } from './components/DailySummaryCard';
 export { EfficiencyNotificationProvider } from './components/EfficiencyNotificationProvider';
 export { SmartAlertsWatcher } from './components/SmartAlertsWatcher';
-export { ToastWithUndo } from './components/ToastWithUndo';
+export { ToastContainer as ToastWithUndo, toast } from './components/ToastWithUndo';
