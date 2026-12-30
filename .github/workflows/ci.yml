@@ -49,7 +49,14 @@ jobs:
         # on the runner. Fail loudly instead of deploying it silently.
         run: |
           set -euo pipefail
+          # Pasta ausente (checkout parcial) nao pode derrubar o guard: sem
+          # supabase/functions nao ha o que ser empacotado como Edge Function.
+          if [ ! -d supabase/functions ]; then
+            echo "supabase/functions ausente neste checkout: nada a verificar."
+            exit 0
+          fi
           matches="$(find supabase/functions -type d \( -name 'graphify-out' -o -name '.graphify-cache' -o -name '.graphify_cache' -o -name '.venv-graphify' \))"
+          set -e
           if [ -n "$matches" ]; then
             echo "::error::Build/tooling artifacts found under supabase/functions/ (would be deployed as Edge Function code):"
             echo "$matches"
