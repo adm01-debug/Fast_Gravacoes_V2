@@ -18,7 +18,7 @@ export interface OperatorWithProfile {
   is_active: boolean;
 }
 
-export function useOperators(options?: { enabled?: boolean }) {
+export function useOperators() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -63,7 +63,7 @@ export function useOperators(options?: { enabled?: boolean }) {
         };
       }) as OperatorWithProfile[];
     },
-    enabled: isAuthenticated && (options?.enabled ?? true),
+    enabled: isAuthenticated,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
@@ -71,21 +71,19 @@ export function useOperators(options?: { enabled?: boolean }) {
     mutationFn: async ({ operatorId, operatorName, reason }: { operatorId: string; operatorName: string | null; reason?: string }) => {
       if (!user?.id) throw new Error('User not authenticated');
 
-      // A.8.26: eram dois DELETEs em Promise.all, sem transacao. Quando o
-      // segundo falhava (RLS, rede), o primeiro ja estava commitado e o
-      // operador sumia das maquinas sem perder o papel — ou seja, continuava
-      // operando, so sem vinculo. Agora a remocao e uma transacao no banco.
-      const { data: removed, error: removeError } = await supabase.rpc('remove_operator', {
-        p_operator_id: operatorId,
-      });
-      if (removeError) throw removeError;
-      if (removed === false) throw new Error('Operador nao encontrado ou ja removido');
+      // Fetch profile + delete machine assignments + delete role in parallel
+      const [
+        { data: performerProfile },
+        { error: assignmentsError },
+        { error: roleError },
+      ] = await Promise.all([
+        supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+        supabase.from('operator_machines').delete().eq('operator_id', operatorId),
+        supabase.from('user_roles').delete().eq('user_id', operatorId).eq('role', 'operator'),
+      ]);
 
-      const { data: performerProfile } = await supabase
-        .from('profiles')
-        .select('full_name')
-        .eq('id', user.id)
-        .maybeSingle();
+      if (assignmentsError) throw assignmentsError;
+      if (roleError) throw roleError;
 
       // Non-critical audit — warn on failure, don't block the mutation
       const { error: auditError } = await supabase
@@ -127,25 +125,13 @@ export function useOperators(options?: { enabled?: boolean }) {
       // Fetch profile + update status in parallel
       const [
         { data: performerProfile },
-        { data: alteradas, error },
+        { error },
       ] = await Promise.all([
         supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
-        supabase
-          .from('user_roles')
-          .update({ is_active: isActive })
-          .eq('user_id', operatorId)
-          .eq('role', 'operator')
-          .select('user_id'),
+        supabase.from('user_roles').update({ is_active: isActive }).eq('user_id', operatorId).eq('role', 'operator'),
       ]);
 
       if (error) throw error;
-
-      // RLS barra o UPDATE sem devolver erro: sem .select() o PostgREST responde
-      // 200 com zero linhas e o vínculo continua como estava. Tratar zero linhas
-      // como sucesso gravava auditoria de uma alteração que não aconteceu.
-      if (!alteradas || alteradas.length === 0) {
-        throw new Error('PERMISSAO_NEGADA');
-      }
 
       // Non-critical audit — warn on failure, don't block the mutation
       const { error: auditError } = await supabase
@@ -176,11 +162,6 @@ export function useOperators(options?: { enabled?: boolean }) {
       });
     },
     onError: (error) => {
-      if (error instanceof Error && error.message === 'PERMISSAO_NEGADA') {
-        logger.warn('Toggle de status sem permissão (RLS)', error, 'useOperators');
-        toast.error('Você não tem permissão para alterar o status deste vínculo.');
-        return;
-      }
       logger.error('Failed to toggle operator status', error, 'useOperators');
       toast.error('Erro ao alterar status do operador');
     },
