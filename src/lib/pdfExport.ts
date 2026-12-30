@@ -320,7 +320,7 @@ export async function exportProductionReport(
     (job.produced_quantity || 0).toLocaleString('pt-BR'),
     (job.lost_pieces || 0).toLocaleString('pt-BR'),
     job.status,
-    job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), 'dd/MM/yyyy') : '-',
+    job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, 'dd/MM/yyyy') : '-',
   ]);
 
   autoTable(doc, {
@@ -350,8 +350,7 @@ export async function exportProductionReport(
 export async function exportLossesReport(
   jobs: LossJobRow[],
   dateRange: { start: Date; end: Date },
-  title = 'Relatório de Perdas e Qualidade',
-  avgUnitCost = 0
+  title = 'Relatório de Perdas e Qualidade'
 ): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
@@ -386,7 +385,7 @@ export async function exportLossesReport(
     job.product_name || 'Produto',
     job.lost_pieces.toString(),
     job.loss_reason || 'Não informado',
-    `R$ ${(job.lost_pieces * avgUnitCost).toFixed(2)}`,
+    `R$ ${(job.lost_pieces * 15.5).toFixed(2)}`,
   ]);
 
   autoTable(doc, {
