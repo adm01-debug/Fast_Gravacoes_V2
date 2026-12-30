@@ -4,15 +4,14 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
+import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
-type DbInventoryItem = Database['public']['Tables']['inventory_items']['Row'];
-type DbInventoryMovement = Database['public']['Tables']['inventory_movements']['Row'];
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
 
@@ -49,16 +48,20 @@ export function useInventory() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
+  // A policy `Inventory items managed by managers/coordinators` so permite
+  // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
+  // nao pode produziria erro de RLS no envio.
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const canManageItems = isAdmin || isManager || isCoordinator;
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('inventory_items')
-        .select('*')
-        .order('name');
-      if (error) throw error;
-      return data as InventoryItem[];
+      // Paginado: inventory_items passando de 1000 truncaria silenciosamente
+      // (cap do PostgREST) e o estoque sumiria da tela.
+      const query = supabase.from('inventory_items').select('*').order('name').order('id');
+      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
+      return rows as InventoryItem[];
     },
     enabled: isAuthenticated,
   });
@@ -75,6 +78,32 @@ export function useInventory() {
     },
     onError: (error: unknown) => {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao recalibrar IA');
+    },
+  });
+
+  // Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o
+  // comentario "Botao Novo Item removido: nao havia acao/modal de criacao".
+  const createItemMutation = useMutation({
+    mutationFn: async (form: InventoryItemFormData) => {
+      // O insert volta sem erro e sem linha quando a policy esconde o registro:
+      // sem exigir o id de volta a tela confirmaria um cadastro que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .insert([toInventoryItemRow(form)])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi criado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item cadastrado. O saldo começa em zero e sobe pelas movimentações.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar item');
     },
   });
 
@@ -184,6 +213,10 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    error: itemsQuery.error,
+    canManageItems,
+    createItem: createItemMutation.mutateAsync,
+    isCreatingItem: createItemMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
