@@ -195,25 +195,29 @@ export function AppSidebar() {
 
         {role !== 'operator' && (
           <div className={cn('p-4', collapsed && !isMobile && 'px-2')}>
-            <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-              {collapsed && !isMobile ? (
-                <Tooltip delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <Button className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
+            {/* Etapa 274 (UI-24): o <Link> envolvia o <Button>, gerando <a><button>.
+                Agora o botao e o proprio link (asChild), com um unico rotulo. */}
+            {collapsed && !isMobile ? (
+              <Tooltip delayDuration={0}>
+                <TooltipTrigger asChild>
+                  <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
+                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                       <Plus className="h-5 w-5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                    Novo Agendamento
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <Button className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
+                  Novo Agendamento
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
-                </Button>
-              )}
-            </Link>
+                </Link>
+              </Button>
+            )}
           </div>
         )}
 
