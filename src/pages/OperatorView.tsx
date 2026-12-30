@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
+import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
 import { ShiftSummaryCard } from '@/components/operator/ShiftSummaryCard';
@@ -25,6 +26,8 @@ import { OperatorProductionCard } from '@/components/operator/OperatorProduction
 import { OperatorReadyJobCard } from '@/components/operator/OperatorReadyJobCard';
 import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
 import { SwipeActions } from '@/components/mobile/SwipeActions';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
+import { ResponsiveContainer } from '@/components/layout/ResponsiveContainer';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
@@ -57,6 +60,13 @@ export default function OperatorView() {
   }, [assignedMachineIds, selectedMachine]);
 
   useEffect(() => { cacheData(); }, [cacheData]);
+
+  // refetchAll troca de identidade a cada render; o ref mantem o handler do
+  // "puxe para atualizar" estavel, senao os listeners de touch se reinscrevem
+  // em todo render.
+  const refetchAllRef = useRef(refetchAll);
+  useEffect(() => { refetchAllRef.current = refetchAll; }, [refetchAll]);
+  const handlePullRefresh = useCallback(async () => { await refetchAllRef.current(); }, []);
 
   const effectiveMachineFilter = selectedMachine === '_default' ? 'all' : selectedMachine;
 
@@ -114,7 +124,12 @@ export default function OperatorView() {
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
-      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
+      {/* Sem altura: `h-full` sobre o `overflow-y-auto` do PullToRefresh criava
+          um segundo contêiner de rolagem dentro do scroll da página. Quem rola
+          é o `main#main-content-scroll` do MainLayout — e é nele que o gate do
+          gesto olha o scrollTop (ver `resolveScroller` em use-pull-to-refresh). */}
+      <MobilePullToRefresh onRefresh={handlePullRefresh}>
+      <ResponsiveContainer maxWidth="2xl" className="py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
         <OfflineSyncIndicator variant="full" />
 
@@ -130,7 +145,7 @@ export default function OperatorView() {
             </Select>
             <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" aria-label={focusMode ? 'Sair do modo foco' : 'Ativar modo foco'} onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
-            <Button variant="outline" size="sm" onClick={() => navigate('/kiosk')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30"><Maximize className="h-4 w-4" /><span className="hidden sm:inline">Modo Kiosk</span></Button>
+            <KioskModeButton />
             <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>
@@ -196,7 +211,8 @@ export default function OperatorView() {
         )}
 
         {!focusMode && jobs && <OperatorQuickHistory jobs={jobs} getTechniqueName={(id) => getTechniqueById(id)?.name} />}
-      </div>
+      </ResponsiveContainer>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }
