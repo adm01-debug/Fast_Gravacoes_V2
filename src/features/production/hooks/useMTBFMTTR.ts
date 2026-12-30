@@ -1,8 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
+import { operatingWindowMinutes } from '@/lib/businessHours';
+import { useBusinessConfig } from '@/features/admin';
 
 const MTBF_ERROR_CONTEXT = {
   records: { entity: 'maintenance_records', operation: 'fetch' },
@@ -55,6 +58,14 @@ function calculateReliabilityScore(mtbf: number | null, mttr: number | null, ava
 }
 
 export function useMTBFMTTR(periodDays: number = 90) {
+  // A.4.65/66: o período era multiplicado por 24h/dia, então a máquina
+  // "falhava" nas madrugadas e nos domingos em que ninguém trabalha — MTBF e
+  // disponibilidade saíam menores que o real. Agora conta só as horas úteis
+  // configuradas em `business_config.operating_hours`.
+  const { getConfig } = useBusinessConfig();
+  const operatingHoursPerDay =
+    operatingWindowMinutes(getConfig<{ start?: string; end?: string }>('operating_hours', {})) / 60;
+
   const queryClient = useQueryClient();
 
   // Fetch maintenance records
@@ -69,7 +80,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
           .from('maintenance_records')
           .select('*')
           .gte('started_at', startDate.toISOString())
-          .eq('status', 'completed')
+          .in('status', ['completed', 'approved'])
           .order('started_at', { ascending: true });
 
         if (error) throw error;
@@ -84,22 +95,9 @@ export function useMTBFMTTR(periodDays: number = 90) {
   });
 
   // Realtime subscription for maintenance records
-  useEffect(() => {
-    const channel = supabase
-      .channel('mtbf-maintenance-records-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_records' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  useRealtimeChannel('mtbf-maintenance-records-changes', [{ table: 'maintenance_records' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+  });
 
   // Fetch machines
   const { data: machines, isLoading: isLoadingMachines } = useQuery({
@@ -125,7 +123,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
   const metrics = useMemo((): MachineReliabilityMetrics[] => {
     if (!records || !machines) return [];
 
-    const periodHours = periodDays * 24;
+    const periodHours = periodDays * operatingHoursPerDay;
 
     // machines already filtered to is_active=true in the query
     return machines.map(machine => {
@@ -169,7 +167,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
         reliabilityScore: calculateReliabilityScore(mtbf, mttr, availability),
       };
     }).filter(m => m.totalFailures >= 0); // Include machines even without failures for full context
-  }, [records, machines, periodDays]);
+  }, [records, machines, periodDays, operatingHoursPerDay]);
 
   const summary = useMemo((): MTBFMTTRSummary => {
     const machinesWithData = metrics.filter(m => m.totalFailures > 0);
