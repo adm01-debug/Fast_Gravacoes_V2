@@ -16,7 +16,6 @@ import { useNotifications } from '@/features/notifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
@@ -29,7 +28,7 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<string[]>(['home', 'planning']);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, isCoordinator, isAdmin, user } = useAuth();
+  const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -118,15 +117,15 @@ export function AppSidebar() {
 
       >
         {/* Header */}
-        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center px-0' : 'justify-between')}>
-          <div className={cn("flex items-center gap-3 overflow-hidden flex-1", collapsed && !isMobile && "justify-center")}>
+        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
+          <div className="flex items-center overflow-hidden flex-1">
             <AnimatePresence mode="wait">
-              {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
+              {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
                 <motion.div
-                  key="back-button"
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: "auto", opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
+                  key="back-icon"
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: -20, opacity: 0 }}
                   className="flex-shrink-0"
                 >
                   <Button 
@@ -136,21 +135,39 @@ export function AppSidebar() {
                       SoundFeedback.navBack();
                       navigate(-1);
                     }}
-                    className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-5 h-5" />
                   </Button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="logo-icon"
+                  initial={{ x: 20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: 20, opacity: 0 }}
+                >
+                  <BrandLogo 
+                    collapsed={collapsed && !isMobile} 
+                    size={collapsed && !isMobile ? "sm" : "md"} 
+                    showSubtitle={false}
+                  />
                 </motion.div>
               )}
             </AnimatePresence>
+
+
+
             
-            <div className="flex-shrink-0">
-              <BrandLogo 
-                collapsed={collapsed && !isMobile} 
-                size={collapsed && !isMobile ? "sm" : "md"} 
-                showSubtitle={!collapsed || isMobile}
-              />
-            </div>
+            {(!collapsed || isMobile) && (
+              <motion.div 
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="flex-1 min-w-0 ml-3"
+              >
+                <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
+              </motion.div>
+            )}
           </div>
 
 
@@ -164,23 +181,12 @@ export function AppSidebar() {
         {role !== 'operator' && (
           <div className={cn('p-4', collapsed && !isMobile && 'px-2')}>
             <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-              {collapsed && !isMobile ? (
-                <Tooltip delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <Button className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                      <Plus className="h-5 w-5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                    Novo Agendamento
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <Button className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                  <Plus className="h-5 w-5" />
-                  {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
-                </Button>
-              )}
+              <Button className={cn(
+                'w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg',
+                collapsed && !isMobile && 'px-0'
+              )}>
+                <Plus className="h-5 w-5" />{(!collapsed || isMobile) && <span className="font-bold uppercase tracking-widest text-[10px]">Novo Agendamento</span>}
+              </Button>
             </Link>
           </div>
         )}
@@ -210,81 +216,43 @@ export function AppSidebar() {
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />
-                </div>
-              );
-            })}
           </StaggeredList>
 
+              );
+            })}
+          </div>
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
-              {(!collapsed || isMobile) && <p className="text-[10px] font-black text-sidebar-foreground/30 uppercase tracking-[0.2em] px-3 py-2 leading-none">Administração</p>}
+              {(!collapsed || isMobile) && <p className="text-xs font-medium text-sidebar-foreground/30 uppercase tracking-wider px-3 py-2">Administração</p>}
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
         </nav>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', collapsed && !isMobile && 'p-2')}>
-          {(!collapsed || isMobile) && <div className="mb-4 px-1"><LanguageSwitcher /></div>}
-          {collapsed && !isMobile ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <div className="flex items-center justify-center rounded-xl p-2 relative group-user">
-                  <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
-                    {profile?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U'}
-                  </div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border p-3 shadow-xl">
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-black text-sidebar-foreground tracking-tight uppercase leading-none">
-                    {profile?.full_name || user?.email?.split('@')[0] || 'Usuário'}
-                  </p>
-                  <div className="flex items-center gap-1">
-                    <Shield className="w-2.5 h-2.5 text-primary" />
-                    <p className="text-[9px] font-bold text-primary/80 uppercase tracking-[0.2em]">
-                      {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
-                    </p>
-                  </div>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <div className={cn('flex items-center gap-3 rounded-xl p-2 relative group-user')}>
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
-                {profile?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U'}
-              </div>
+          {(!collapsed || isMobile) && <div className="mb-2 px-1"><LanguageSwitcher /></div>}
+          <div className={cn('flex items-center gap-3 rounded-xl p-2 relative group-user', collapsed && !isMobile && 'justify-center p-2')}>
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
+              {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
+            </div>
+            {(!collapsed || isMobile) && (
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-black text-sidebar-foreground truncate tracking-[0.2em] uppercase leading-none mb-1.5">
-                  {profile?.full_name || user?.email?.split('@')[0] || 'Usuário'}
+                <p className="text-sm font-black text-sidebar-foreground truncate tracking-tight uppercase leading-none mb-1">
+                  {profile?.full_name || 'Usuário'}
                 </p>
                 <div className="flex items-center gap-1">
                   <Shield className="w-2.5 h-2.5 text-primary" />
-                  <p className="text-[9px] font-black text-primary/80 uppercase tracking-[0.2em] truncate">
-                    {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
+                  <p className="text-[9px] font-bold text-primary/80 uppercase tracking-widest truncate">
+                    {role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
                   </p>
                 </div>
               </div>
-            </div>
-          )}
-          
-          {collapsed && !isMobile ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
-                  <LogOut className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-destructive/90 text-white border-none text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                {t('common.logout')}
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <Button variant="ghost" size="sm" onClick={handleSignOut} className="w-full mt-4 font-black text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500">
-              <LogOut className="h-4 w-4" />
-              <span className="ml-2">{t('common.logout')}</span>
-            </Button>
-          )}
+            )}
+          </div>
+          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-4 font-black text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500', collapsed && !isMobile && 'px-0')}>
+            <LogOut className="h-3.5 w-3.5" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
+          </Button>
         </div>
       </aside>
     </>
