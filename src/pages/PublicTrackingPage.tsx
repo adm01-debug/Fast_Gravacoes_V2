@@ -27,6 +27,7 @@ interface TrackingJob {
   id: string;
   order_number: string;
   status: string;
+  client: string | null;
   product: string | null;
   scheduled_date: string | null;
   production_photos?: string[] | null;
@@ -67,38 +68,33 @@ export default function PublicTrackingPage() {
       // O `j=<jobId>` da etiqueta resolve o job exato mesmo quando vários
       // jobs dividem o mesmo order_number; num novo search manual o `j`
       // original não seqüestra a consulta digitada.
-      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const isUUID = UUID_RE.test(safeQuery);
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
       const jobIdParam = e ? null : searchParams.get('j');
 
       let data = null;
       let supabaseError = null;
-      let typed: TrackingJob[] = [];
 
-      if (jobIdParam && UUID_RE.test(jobIdParam)) {
+      if (jobIdParam && isUUID.test(jobIdParam)) {
         ({ data, error: supabaseError } = await supabase
           .rpc('get_public_tracking', { p_job_id: jobIdParam, p_order_number: null }));
-        typed = (data ?? []) as unknown as TrackingJob[];
       }
 
-      if (!supabaseError && typed.length === 0 && isUUID) {
+      if (!supabaseError && (!data || data.length === 0) && isUUID) {
         ({ data, error: supabaseError } = await supabase
           .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: null }));
-        typed = (data ?? []) as unknown as TrackingJob[];
       }
 
-      if (!supabaseError && typed.length === 0) {
+      if (!supabaseError && (!data || data.length === 0)) {
         ({ data, error: supabaseError } = await supabase
           .rpc('get_public_tracking', { p_job_id: null, p_order_number: safeQuery }));
-        typed = (data ?? []) as unknown as TrackingJob[];
       }
 
       if (supabaseError) throw supabaseError;
 
-      if (typed.length === 0) {
+      if (!data || data.length === 0) {
         setError(t('tracking.orderNotFound'));
       } else {
-        setJob(typed[0]);
+        setJob(data[0]);
       }
     } catch {
       setError(t('tracking.errorFetching'));
