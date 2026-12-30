@@ -1,12 +1,19 @@
-import { useRef, useMemo, useState, useEffect } from "react";
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useRef, useMemo, useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Bot, Send, User, Loader2, Sparkles, Plus, Search, ChevronUp, ChevronDown, X, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck, Mic, MicOff, Download } from "lucide-react";
+import { useVoiceCommands } from "@/components/voice/VoiceCommands";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
@@ -38,10 +45,100 @@ export function ChatArea({
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [messageSearchActive, setMessageSearchActive] = useState(false);
+  const [, setMessageSearchActive] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
+
+  // Etapa 084: PDF técnico da conversa. jspdf é carregado sob demanda —
+  // importar no topo somaria ~350 KB ao bundle da tela, que hoje não usa PDF.
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const handleExportPdf = useCallback(async () => {
+    if (messages.length === 0) return;
+    setIsExportingPdf(true);
+    try {
+      const { default: jsPDF } = await import('jspdf');
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const margem = 15;
+      const larguraUtil = 210 - margem * 2;
+      const alturaPagina = 297;
+      let y = margem;
+
+      doc.setFontSize(16);
+      doc.text('Assistente Técnico — Registro da Conversa', margem, y);
+      y += 8;
+      doc.setFontSize(9);
+      doc.setTextColor(110);
+      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, margem, y);
+      y += 10;
+      doc.setTextColor(0);
+
+      for (const m of messages) {
+        // Quebra de página antes de cada bloco que não couber.
+        if (y > alturaPagina - 30) {
+          doc.addPage();
+          y = margem;
+        }
+        doc.setFontSize(10);
+        doc.setTextColor(m.role === 'user' ? 30 : 20, 30, 120);
+        doc.text(m.role === 'user' ? 'Você' : 'Assistente', margem, y);
+        y += 5;
+        doc.setTextColor(0);
+        doc.setFontSize(10);
+        const linhas = doc.splitTextToSize(m.content || '(vazio)', larguraUtil) as string[];
+        for (const linha of linhas) {
+          if (y > alturaPagina - 20) {
+            doc.addPage();
+            y = margem;
+          }
+          doc.text(linha, margem, y);
+          y += 5;
+        }
+        y += 6;
+      }
+
+      const data = new Date().toISOString().slice(0, 10);
+      doc.save(`conversa-tecnica-${data}.pdf`);
+      toast.success('PDF gerado.');
+    } catch (err) {
+      toast.error('Não foi possível gerar o PDF.');
+      logger.warn('Falha ao gerar PDF da conversa técnica', err, 'technical-assistant');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  }, [messages]);
+
+  // Etapa 084: entrada por voz. O reconhecimento do sistema devolve o texto
+  // em `onTranscript`; anexamos ao que ja estiver no campo em vez de
+  // substituir, porque ditado costuma complementar o que foi digitado.
+  const inputRef = useRef(input);
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+  const { isListening, isSupported: isVoiceSupported, toggleListening: toggleVoice } = useVoiceCommands({
+    commands: [],
+    language: 'pt-BR',
+    onTranscript: (text) => {
+      const atual = inputRef.current.trim();
+      onInputChange(atual ? `${atual} ${text}` : text);
+    },
+  });
+
+  // Etapa 084: copia a conversa inteira, com quem falou cada parte.
+  const handleCopyAll = useCallback(async () => {
+    const texto = messages
+      .map((m) => `${m.role === 'user' ? 'Você' : 'Assistente'}: ${m.content}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiedAll(true);
+      toast.success('Conversa copiada.');
+      setTimeout(() => setCopiedAll(false), 2000);
+    } catch {
+      toast.error('Não foi possível copiar. Selecione o texto manualmente.');
+    }
+  }, [messages]);
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -156,7 +253,7 @@ export function ChatArea({
               </div>
             </div>
           ) : messages.length === 0 && !isLoadingMessages ? (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-8 max-w-3xl mx-auto py-12"
@@ -170,7 +267,7 @@ export function ChatArea({
                   Seu especialista técnico em gravação industrial, pronto para otimizar seus parâmetros e processos.
                 </p>
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {suggestions.map((suggestion, index) => (
                   <motion.div
@@ -178,9 +275,9 @@ export function ChatArea({
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <Button 
-                      variant="outline" 
-                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40" 
+                    <Button
+                      variant="outline"
+                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
                       onClick={() => onSend(suggestion.question)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
@@ -201,7 +298,7 @@ export function ChatArea({
                 {messages.map((message, index) => {
                   const isMatch = matchingMessageIndices.includes(index);
                   if (messageSearchQuery.trim() && !isMatch) return null;
-                  
+
                   return (
                     <ChatMessage
                       key={message.id || index}
@@ -213,9 +310,9 @@ export function ChatArea({
                   );
                 })}
               </AnimatePresence>
-              
+
               {isStreaming && messages[messages.length - 1]?.role === "user" && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="flex gap-4"
@@ -247,20 +344,20 @@ export function ChatArea({
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                     <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
                   </div>
-                  <Textarea 
-                    value={input} 
-                    onChange={(e) => onInputChange(e.target.value)} 
-                    onKeyDown={handleKeyDown} 
-                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..." 
-                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium" 
-                    disabled={isStreaming} 
+                  <Textarea
+                    value={input}
+                    onChange={(e) => onInputChange(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..."
+                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium"
+                    disabled={isStreaming}
                   />
                   <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
@@ -273,19 +370,34 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                      title="Entrada por Voz (Industrial Mode)"
-                    >
-                      <Mic className="h-4 w-4" />
-                    </Button>
+                    {/* Etapa 084 (reaberta): o botao existia sem acao. Agora
+                        usa o reconhecimento de voz ja presente no sistema
+                        (useVoiceCommands) e transcreve para o campo de texto.
+                        Some quando o navegador nao suporta SpeechRecognition,
+                        em vez de aparecer e nao fazer nada. */}
+                    {isVoiceSupported && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
+                        aria-pressed={isListening}
+                        onClick={toggleVoice}
+                        className={cn(
+                          "h-8 w-8 rounded-xl transition-all",
+                          isListening
+                            ? "text-primary bg-primary/15 motion-safe:animate-pulse"
+                            : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                        )}
+                        title={isListening ? 'Ouvindo… clique para parar' : 'Entrada por Voz (transcreve para o campo)'}
+                      >
+                        {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                      </Button>
+                    )}
                   </div>
                 </div>
-                <Button 
-                  onClick={() => onSend()} 
-                  disabled={isStreaming || !input.trim()} 
+                <Button
+                  onClick={() => onSend()}
+                  disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
@@ -304,26 +416,42 @@ export function ChatArea({
                   <div className="flex items-center gap-1.5">
                     <Keyboard className="h-3 w-3 text-muted-foreground/50" />
                     <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted px-1 rounded text-[8px]">ENT</kbd> Enviar
+                      <kbd className="bg-muted text-foreground px-1 rounded text-[8px]">ENT</kbd> Enviar
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-primary/50" />
                     <span className="text-[9px] font-bold uppercase text-primary/70">AI Optimizer On</span>
                   </div>
-                  <div className="flex items-center gap-1.5 cursor-pointer group" onClick={() => setDiagnosticMode(!diagnosticMode)}>
+                  <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
                     <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
                     <span className={cn("text-[9px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
                       {diagnosticMode ? "Diagnostic Active" : "Diagnostic Mode"}
                     </span>
                   </div>
                 </div>
+                {/* Etapa 084 (reaberta): "Copiar Tudo" copia de verdade e
+                    "Gerar PDF Técnico" agora produz o PDF da conversa —
+                    jspdf já é dependência do projeto (src/lib/pdfExport.ts). */}
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Copy className="h-3 w-3" /> Copiar Tudo
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0}
+                    onClick={handleCopyAll}
+                  >
+                    <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
                   </Button>
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Download className="h-3 w-3" /> Gerar PDF Técnico
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0 || isExportingPdf}
+                    onClick={handleExportPdf}
+                  >
+                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                    {isExportingPdf ? 'Gerando…' : 'Gerar PDF Técnico'}
                   </Button>
                 </div>
               </div>
