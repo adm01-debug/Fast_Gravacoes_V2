@@ -8,7 +8,7 @@
 | RLS forçado (owner) | não |
 | policies | 4 |
 | realtime (publication) | sim |
-| replica identity | full |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -47,6 +47,7 @@
 |---|---|---|---|
 | public.maintenance_alerts | maintenance_alerts_schedule_id_fkey | schedule_id | CASCADE |
 | public.maintenance_records | maintenance_records_schedule_id_fkey | schedule_id | CASCADE |
+| public.tpm_executions | tpm_executions_schedule_id_fkey | schedule_id | CASCADE |
 
 
 ## Índices
@@ -67,8 +68,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
+| USING | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
+| WITH CHECK | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
 
 ### `Authenticated users can view maintenance schedules`
 
@@ -97,8 +98,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| USING | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| WITH CHECK | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
 
 
 ## Triggers
@@ -112,6 +113,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

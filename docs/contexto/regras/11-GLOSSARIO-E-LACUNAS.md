@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29fc6f9d87` · branch `main` · 2026-12-09 12:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `09aee7f5c7` · branch `main` · 2026-11-30 19:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-11-30T19:12:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -16,47 +16,43 @@
 | `app_private.runtime_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | banco real |
 | `archived_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 35 colunas | banco real |
 | `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
-| `autonomous_checklist_templates` | A.4.62: checklist de manutenção autônoma por máquina. items = [{id,label,obrigatorio,tipo,unidade,min,max}]. | 9 colunas | banco real |
-| `autonomous_maintenance_checks` | A.4.62: uma linha por execução de manutenção autônoma do operador. abnormality_found gera alerta no painel de manutenção. | 13 colunas | banco real |
-| `backup_logs` | A.4.15: uma linha por execução de backup-scheduler. Retenção 30 dias (prune no próprio job e no cleanup semanal). storage_path aponta os arquivos <tabela>.json no balde backups. | 7 colunas | banco real |
+| `backup_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | banco real |
 | `bitrix24_field_mappings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `bitrix24_oauth_states` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | banco real |
 | `bitrix24_oauth_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `bitrix24_sync_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `blocked_ips` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `business_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
-| `cadastros_espelho` | Espelho somente leitura de cadastros de outros sistemas. A fonte é Singu V2 (empresas/contatos), Promo Gifts V4 (produtos) e Departamento Pessoal V3 (colaboradores). Não editar aqui: a alteração se faz na origem e volta pelo sync. | 9 colunas | banco real |
-| `cadastros_espelho_fontes` | Último lote entregue pelo sistema de origem. O coletor de cada origem (Singu V2, Promo Gifts V4, DP V3) grava aqui; o Fast_Gravacoes_V2 nunca inventa cadastro. | 5 colunas | banco real |
 | `chat_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `cron_health_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
 | `cron_p95_daily` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
-| `csp_violation_reports` | Relatórios de violação de CSP coletados pela edge function csp-report (report-uri). Sem policy de INSERT/UPDATE/DELETE: apenas service role grava; leitura para coordinator/manager/admin. | 15 colunas | banco real |
+| `csp_violation_reports` | Relatórios de violação de CSP coletados pela edge function csp-report (report-uri). Sem policy de INSERT: apenas service role grava. | 15 colunas | banco real |
 | `daily_summaries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `dashboard_layouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `dashboard_presets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `document_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
+| `document_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `edge_health_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `efficiency_alert_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `energy_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `energy_consumption` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `energy_targets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
-| `erp_api_keys` | Chaves de API do ERP (edge function erp-api). Guarda somente o SHA-256 da chave (coluna key_hash); a chave original nunca e persistida. | 7 colunas | banco real |
+| `erp_api_keys` | Stores SHA-256 hashed API keys for ERP integration authentication. | 7 colunas | banco real |
 | `error_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `feature_flags` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `gamification_rewards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `geo_blocking_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `geo_blocking_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `geo_blocking_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
-| `inventory_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | banco real |
+| `inventory_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `inventory_movements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `ip_allowlist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
-| `job_status_audit` | Etapa 108: trilha DESCONTINUADA (somente leitura). O historico vivo de status e public.job_status_history; audit_log guarda a trilha completa. Linhas antigas preservadas. | 10 colunas | banco real |
+| `job_status_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `job_status_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 33 colunas | banco real |
 | `kpi_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `login_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `login_lockouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
-| `lot_components` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
+| `lot_components` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `lot_movements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `lot_quality_inspections` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `machine_downtime` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -67,10 +63,9 @@
 | `maintenance_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `maintenance_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `maintenance_checklists` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
-| `maintenance_item_responses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
+| `maintenance_item_responses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `maintenance_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | banco real |
 | `maintenance_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
-| `maintenance_sensor_readings` | Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor. | 12 colunas | banco real |
 | `maintenance_types` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `materials` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `new_device_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
@@ -81,7 +76,7 @@
 | `operator_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `operator_status_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `packaging_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
+| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `packaging_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `packaging_sla_overrides` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `packaging_task_checklist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -91,7 +86,7 @@
 | `prediction_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `product_categories` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `production_losses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `production_lots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | banco real |
+| `production_lots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `profiles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `push_notifications` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `push_subscriptions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
@@ -103,22 +98,21 @@
 | `reward_redemptions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `rls_test_results` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `role_permissions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
-| `security_events` | Trilha de segurança (BD-12/218). Escrita exclusiva do servidor via edge function security-alert; SELECT conforme policies existentes. | 9 colunas | banco real |
+| `security_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `shift_checklist_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `shift_handover_checklist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `shift_handovers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
+| `shift_handovers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `shift_occurrences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
 | `shift_pending_tasks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
-| `shipments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | banco real |
-| `shipping_providers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
+| `shipments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | banco real |
+| `shipping_providers` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `spc_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
 | `spc_capability_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `spc_control_parameters` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | banco real |
 | `spc_measurements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | banco real |
-| `sync_agendamentos` | Agenda de sincronizacao com sistemas externos; o job real vive no pg_cron. | 9 colunas | banco real |
 | `system_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | banco real |
 | `technical_conversations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
-| `technical_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | banco real |
+| `technical_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | banco real |
 | `technical_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `technical_sheet_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `technical_sheet_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
@@ -134,8 +128,9 @@
 | `tpm_execution_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `tpm_execution_parts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `tpm_execution_supplies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
+| `tpm_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | banco real |
 | `tpm_notification_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
-| `tpm_notification_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | banco real |
+| `tpm_notification_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
 | `tpm_notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `tpm_notification_templates_published` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `tpm_parameter_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
@@ -145,8 +140,6 @@
 | `user_mfa_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `user_notification_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `user_roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
-| `webhook_deliveries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
-| `webhook_endpoints` | Destinos de webhook do cliente. O segredo assina o corpo (HMAC-SHA256). | 9 colunas | banco real |
 | `webhook_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `app_role` (enum) | coordinator, operator, manager, admin |  | banco |
 | `sheet_status` (enum) | draft, published, review_needed |  | banco |
@@ -158,14 +151,11 @@
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | `ActivityType` (TS) | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning |  | `src/features/admin/hooks/useActivityLog.ts` |
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
-| `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
-| `AuthErrorKind` (TS) | geo-blocked \| ip-blocked \| lockout \| credentials |  | `src/features/auth/services/classificarErroLogin.ts` |
 | `AppRole` (TS) | coordinator \| operator \| manager \| admin |  | `src/features/auth/types/auth.types.ts` |
 | `InventoryCategory` (TS) | ink \| screen \| solvent \| consumable \| other |  | `src/features/inventory/hooks/useInventory.ts` |
-| `INVENTORY_CATEGORIES` (TS) | { value: 'ink', label: 'Tintas' }, { value: 'screen', label: 'Telas' }, { value: 'solvent', label: 'Solventes' }, { value: 'consumable', label: 'Consumíveis' }, { value: 'other', label: 'Outros' }, |  | `src/features/inventory/types/inventory.schema.ts` |
 | `SortField` (TS) | orderNumber \| client \| scheduledDate \| priority \| quantity \| created_at |  | `src/features/jobs/lib/pending-queue.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/features/jobs/lib/pending-queue.ts` |
 | `SlaLevel` (TS) | ok \| warning \| overdue |  | `src/features/packaging/hooks/usePackagingSettings.ts` |
@@ -175,7 +165,6 @@
 | `SkillLevel` (TS) | basic \| advanced \| expert |  | `src/features/production/hooks/useOperatorSkills.ts` |
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
-| `SheetCatalogKind` (TS) | materials \| product-categories |  | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `CircuitState` (TS) | closed \| open \| half_open |  | `src/lib/circuitBreaker.ts` |
 | `ErrorSeverity` (TS) | info \| warning \| error \| critical |  | `src/lib/errorHandling.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error \| critical |  | `src/lib/logger.ts` |
@@ -196,14 +185,12 @@
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `supabase/functions/_shared/checkStatus.ts` |
 | `RegistroAlerta` (TS) | confirmado \| aviso_no_app \| nada |  | `supabase/functions/_shared/emailDelivery.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error |  | `supabase/functions/_shared/logger.ts` |
-| `RateGuardBucket` (TS) | memory-global \| memory-ip \| per-ip \| global |  | `supabase/functions/_shared/publicRateGuard.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
 | Tabela | Colunas | Valores | Origem |
 |---|---|---|---|
 | `business_config` | `key, value, description` | `('price_per_piece', '2.5', 'Preço médio por peça usado no estimatedRevenue dos KPIs') ON CONFLICT (key) DO NOTHING` | `supabase/migrations/20261001143300_seed_price_per_piece.sql` |
-| `techniques` | `id, name, short_name, color, setup_time` | `('silk-textile', 'Silk Têxtil', 'SLK-T', '#10B981', 20), ('silk-vinyl-flat', 'Silk Vinílico/UV Plano', 'SLK-VP', '#F59E0B', 20), ('silk-vinyl-rotative', 'Silk Vinílico/UV Rotativo', 'SLK-VR', '#EF4444', 20), ('silk-decal', 'Silk Decalque', 'SLK-D', '#8B5CF6', 20), ('fiber-laser', 'Fiber Laser', 'F-LAS', '#06B6D4', 5), ('laser-co2', 'Laser CO2', 'CO2', '#EC4899', 5), ('laser-uv', 'Laser UV', 'UV', …` | `supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql` |
 | `techniques` | `id, name, short_name, color, setup_time` | `('serigrafia', 'Serigrafia', 'SER', '#3b82f6', 15), ('sublimacao', 'Sublimação', 'SUB', '#a855f7', 12), ('tampografia','Tampografia', 'TAM', '#f97316', 10), ('flexo', 'Flexografia', 'FLX', '#22c55e', 18), ('laser', 'Gravação Laser', 'LSR', '#ef4444', 8), ('uv', 'UV DTF', 'UV', '#eab308', 12), ('dtf', 'DTF', 'DTF', '#06b6d4', 10), ('bordado', 'Bordado', 'BRD', '#ec4899', 20) ON CONFLICT (id) DO UPD …` | `supabase/seed.sql` |
 | `business_config` | `key, value, description` | `('general_settings', '{"app_name":"FAST GRAVAÇÕES","timezone":"America/Sao_Paulo","locale":"pt-BR","default_period_days":30,"currency":"BRL"}'::jsonb, 'General application settings'), ('shift_settings', '{"shifts":[{"name":"Manhã","start":"07:00","end":"15:00"},{"name":"Tarde","start":"15:00","end":"23:00"},{"name":"Noite","start":"23:00","end":"07:00"}],"default_shift":"Manhã"}'::jsonb, 'Producti …` | `supabase/seed.sql` |
 | `_seed_machines_stage` | `id, code, name, technique_id, is_active` | `('11111111-1111-1111-1111-111111111111', 'SER-01', 'Serigrafia 1', 'serigrafia', true), ('22222222-2222-2222-2222-222222222222', 'SER-02', 'Serigrafia 2', 'serigrafia', true), ('33333333-3333-3333-3333-333333333333', 'SUB-01', 'Sublimação 1', 'sublimacao', true), ('44444444-4444-4444-4444-444444444444', 'TAM-01', 'Tampografia 1', 'tampografia', true), ('55555555-5555-5555-5555-555555555555', 'TAM- …` | `supabase/seed.sql` |
@@ -222,9 +209,11 @@
 |---|---|---|
 | status | valor `producing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/dashboard/LiveMachineStatusPanel.tsx` |
 | status | valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`escreve:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
+| status | valor `Bom` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/design-system/sections/code-quality/CodeQualityPerformanceTab.tsx` |
 | status | valor `Pago` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
+| status | valor `delivered` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/logistics/EditShipmentModal.tsx`<br>`compara:src/pages/LogisticsPage.tsx` |
 | status | valor `good` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/operator/ProductionTimer.tsx` |
 | status | valor `Conectado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/SettingsBackupTab.tsx` |
 | status | valor `Configurar` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/SettingsBackupTab.tsx` |
@@ -237,13 +226,16 @@
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/auth/components/AuthProvider.tsx`<br>`compara:src/hooks/abc/useABCMutations.ts`<br>`compara:supabase/functions/send-email-report/index.ts` |
 | status | valor `correction_requested` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`compara:src/features/maintenance/components/ExecutionRecordView.tsx`<br>`escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/maintenance/components/ExecutionRecordView.tsx` |
 | status | valor `processing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | status | valor `failed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
 | status | valor `sent` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/cron-alert-email/index.ts`<br>`escreve:supabase/functions/send-email-report/index.ts`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
 | status | valor `read` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/notifications/hooks/useNotifications.ts`<br>`escreve:src/features/notifications/hooks/useNotifications.ts`<br>`filtra:src/features/notifications/hooks/useNotifications.ts` |
 | status | valor `normal` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useTechniqueCapacityAlerts.ts` |
+| status | valor `concluido` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/CodeQualityDashboard.tsx`<br>`escreve:src/pages/CodeQualityDashboard.tsx` |
+| status | valor `in_transit` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/LogisticsPage.tsx` |
+| status | valor `returned` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/LogisticsPage.tsx` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NotificationsPage.tsx` |
+| status | valor `not_implemented` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/image-optimizer/index.ts` |
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts` |
 | status | valor `logged_only` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/webhook-handler/index.ts` |
 | status | valor `loading` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/PredictionHooksDemos.tsx` |
@@ -251,11 +243,8 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/hooks/useThemeSound.ts`<br>`compara:src/lib/soundFeedback.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
-| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts`<br>`supabase/functions/send-loss-risk-alert/index.ts` |
-| rls | `password_reset_requests`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/AuthPage.tsx` |
-| rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx`<br>`supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
-| rls | `security_events`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/components/traceability/ElectronicSignatureDialog.tsx`<br>`src/contexts/ReauthContext.tsx`<br>`src/features/admin/hooks/useSecurityEvents.ts` |
-| rls | `tpm_notification_logs`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/notifications/hooks/useTPMNotifications.ts` |
+| rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx` |
+| rls | `tpm_notification_templates_published`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/maintenance/components/TPMNotificationTemplates.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useBulkActions.ts` |
@@ -263,6 +252,12 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/pages/ReportBuilderPage.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/backup-scheduler/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/excel-export/index.ts` |
+| segurança | função `app_private.runtime_config_get` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `docs/contexto/supabase/functions/app_private/runtime_config_get__8ddb4bac95115aff.sql` |
+| segurança | função `auto_reassign_stale_packaging_tasks` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `docs/contexto/supabase/functions/public/auto_reassign_stale_packaging_tasks__12ae32cb1ec02d01.sql` |
+| segurança | função `notify_loss_risk` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `docs/contexto/supabase/functions/public/notify_loss_risk__12ae32cb1ec02d01.sql` |
+| segurança | função `trigger_auto_promotion` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `docs/contexto/supabase/functions/public/trigger_auto_promotion__12ae32cb1ec02d01.sql` |
+| segurança | função `trigger_send_tpm_email` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `docs/contexto/supabase/functions/public/trigger_send_tpm_email__12ae32cb1ec02d01.sql` |
+| webhook | edge function `external-db-bridge` processa eventos de webhook sem sinal de idempotência (evento duplicado = efeito duplicado) | `supabase/functions/external-db-bridge/index.ts` |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -279,10 +274,12 @@
 - `production_lots.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `push_notifications.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `shipments.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `technical_sheet_steps.step_number` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 126/139 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
+- 129/132 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `backup_logs`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history` …
 - Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada.
 
 ## Regras manuais presentes

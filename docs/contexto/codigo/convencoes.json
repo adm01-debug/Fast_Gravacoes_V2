@@ -3,37 +3,37 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (55)"
+   "src/pages (56)"
   ],
   "componentes": [
-   "src/components (392)",
-   "src/features (154)",
-   "src/pages (55)"
+   "src/components (394)",
+   "src/features (149)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (123)",
+   "src/features (118)",
    "src/hooks (55)",
-   "src/contexts (13)"
+   "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (46)",
+   "src/lib (45)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (245)",
-   "outro (23)",
+   "co-localizado (*.test) (141)",
+   "outro (19)",
    "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (7)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
+   "docs (11)",
    "(raiz) (10)",
    ".github (1)"
   ]
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (619)"
+  ".tsx (618)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
-   "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
-   "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
-   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
-   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)"
+   "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)",
+   "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
+   "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
+   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
+   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

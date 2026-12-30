@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 204,
+ "total": 202,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -20,12 +20,33 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/hooks/usePageTitle.ts",
     "src/main.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/accessibility/hooks.ts",
+   "hooks_exportados": [
+    "useAnnounce",
+    "useKeyboardNavigation",
+    "usePrefersReducedMotion"
+   ],
+   "linhas": 62,
+   "dominio": "components/accessibility",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/components/activity/ActivityLog.tsx",
@@ -45,6 +66,28 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/Index.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/components/auth/PasswordStrengthIndicator.tsx",
+   "hooks_exportados": [
+    "usePasswordStrength"
+   ],
+   "linhas": 295,
+   "dominio": "components/auth",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useDebounce",
+    "useEffect",
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/operators/CreateOperatorModal.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -215,10 +258,9 @@
     "useId"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/shift/CreateHandoverModal.tsx",
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
+    "src/components/shift/CreateHandoverModal.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -444,6 +486,28 @@
     "src/components/qrcode/QRScanner.tsx",
     "src/pages/KioskPage.tsx",
     "src/pages/OperatorView.tsx",
+    "src/providers/AppProviders.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/contexts/PermissionsContext.tsx",
+   "hooks_exportados": [
+    "usePermissionsContext"
+   ],
+   "linhas": 25,
+   "dominio": "contexts",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useContext",
+    "useRolePermissions"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
     "src/providers/AppProviders.tsx"
    ],
    "coberto_por_testes": 0
@@ -711,7 +775,7 @@
    "hooks_exportados": [
     "useBusinessConfig"
    ],
-   "linhas": 81,
+   "linhas": 76,
    "dominio": "features/admin",
    "tabelas": [
     "business_config"
@@ -726,20 +790,39 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/features/admin/components/BusinessConfigCard.tsx",
     "src/features/admin/index.ts",
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useCodeQualityMetrics.ts",
+   "hooks_exportados": [
+    "useCodeQualityMetrics"
+   ],
+   "linhas": 196,
+   "dominio": "features/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/features/admin/index.ts"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/admin/hooks/useCronHealth.ts",
    "hooks_exportados": [
     "useCronHealth"
    ],
-   "linhas": 56,
+   "linhas": 52,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
@@ -757,7 +840,7 @@
    "hooks_exportados": [
     "useCronHealthHistory"
    ],
-   "linhas": 167,
+   "linhas": 151,
    "dominio": "features/admin",
    "tabelas": [
     "cron_health_history"
@@ -837,19 +920,39 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/features/admin/hooks/useDashboardSettings.ts",
+   "hooks_exportados": [
+    "useDashboardSettings"
+   ],
+   "linhas": 26,
+   "dominio": "features/admin",
+   "tabelas": [
+    "business_config"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/features/admin/index.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/features/admin/hooks/useDataExport.ts",
    "hooks_exportados": [
     "useDataExport"
    ],
-   "linhas": 285,
+   "linhas": 241,
    "dominio": "features/admin",
    "tabelas": [
     "audit_log"
    ],
    "rpcs": [],
-   "edges": [
-    "excel-export"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useCallback",
     "useState"
@@ -860,14 +963,14 @@
     "src/features/admin/components/audit/AuditTrailDrawer.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/admin/hooks/useDataImport.ts",
    "hooks_exportados": [
     "useDataImport"
    ],
-   "linhas": 412,
+   "linhas": 155,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
@@ -878,12 +981,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/admin/hooks/useDetailedAuditTrail.ts",
@@ -925,32 +1027,6 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/features/admin/components/monitoring/EdgeHealthCard.tsx"
-   ],
-   "coberto_por_testes": 2
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useErpApiKeys.ts",
-   "hooks_exportados": [
-    "useErpApiKeys"
-   ],
-   "linhas": 141,
-   "dominio": "features/admin",
-   "tabelas": [
-    "erp_api_keys"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient",
-    "useRBAC"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
-    "src/pages/MasterAPIPage.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -1031,31 +1107,6 @@
     "src/features/admin/components/security/LoginLockoutsPanel.tsx"
    ],
    "coberto_por_testes": 2
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useMfaStatus.ts",
-   "hooks_exportados": [
-    "useMfaStatus"
-   ],
-   "linhas": 71,
-   "dominio": "features/admin",
-   "tabelas": [
-    "user_mfa_settings"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useAuth",
-    "useMemo",
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/components/operators/OperatorCard.tsx",
-    "src/pages/OperatorsPage.tsx"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/admin/hooks/useMonitoringData.ts",
@@ -1139,6 +1190,27 @@
     "src/features/admin/components/security/RateLimitSettings.tsx",
     "src/features/admin/components/security/SecurityEventsLog.tsx",
     "src/features/admin/hooks/useSecurityEvents.ts",
+    "src/features/admin/index.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useSavedFilters.ts",
+   "hooks_exportados": [
+    "useSavedFilters"
+   ],
+   "linhas": 125,
+   "dominio": "features/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
     "src/features/admin/index.ts"
    ],
    "coberto_por_testes": 0
@@ -1261,7 +1333,7 @@
    "hooks_exportados": [
     "useEfficiencyAlertHistory"
    ],
-   "linhas": 144,
+   "linhas": 142,
    "dominio": "features/analytics",
    "tabelas": [
     "efficiency_alert_history"
@@ -1379,7 +1451,7 @@
    "hooks_exportados": [
     "useKPIs"
    ],
-   "linhas": 449,
+   "linhas": 428,
    "dominio": "features/analytics",
    "tabelas": [],
    "rpcs": [],
@@ -1403,7 +1475,7 @@
     "src/pages/KPIDashboard.tsx",
     "src/pages/NewJobPage.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/analytics/hooks/useLoadBalancing.ts",
@@ -1467,7 +1539,7 @@
    "hooks_exportados": [
     "useMLPredictions"
    ],
-   "linhas": 310,
+   "linhas": 219,
    "dominio": "features/analytics",
    "tabelas": [
     "error_logs",
@@ -1485,18 +1557,17 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/dashboard/LiveMachineStatusPanel.tsx",
     "src/components/dashboard/PredictiveAnalyticsWidget.tsx",
-    "src/components/ml/MLPredictionAccuracyPanel.tsx",
     "src/components/ml/MLPredictionCard.tsx",
     "src/components/ml/MLRiskDistributionChart.tsx",
     "src/features/analytics/index.ts",
     "src/features/notifications/hooks/useMLPredictionNotifications.ts",
     "src/pages/MLPredictionsDashboard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/analytics/hooks/useOEEDashboardFilters.ts",
@@ -1551,7 +1622,7 @@
     "useSPCMutations",
     "useSPCParameters"
    ],
-   "linhas": 469,
+   "linhas": 411,
    "dominio": "features/analytics",
    "tabelas": [
     "spc_alerts",
@@ -1576,7 +1647,7 @@
     "src/lib/spcExport.ts",
     "src/pages/SPCDashboard.tsx"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/auth/hooks/useAuth.ts",
@@ -1592,14 +1663,12 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 4,
    "usado_por_arquivos": [
-    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
     "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
     "src/features/auth/hooks/useMFA.ts",
     "src/features/auth/hooks/useRBAC.tsx",
-    "src/features/auth/index.ts",
-    "src/pages/MLPredictionsDashboard.tsx"
+    "src/features/auth/index.ts"
    ],
    "coberto_por_testes": 2
   },
@@ -1654,7 +1723,7 @@
    "hooks_exportados": [
     "useRBAC"
    ],
-   "linhas": 194,
+   "linhas": 232,
    "dominio": "features/auth",
    "tabelas": [
     "role_permissions"
@@ -1668,11 +1737,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/shift/ChecklistTemplatesManager.tsx",
-    "src/features/auth/index.ts",
-    "src/pages/AuditTrailPage.tsx"
+    "src/features/auth/index.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -1746,7 +1813,7 @@
     "useInventory",
     "useInventoryMovements"
    ],
-   "linhas": 281,
+   "linhas": 216,
    "dominio": "features/inventory",
    "tabelas": [
     "inventory_items",
@@ -1761,11 +1828,10 @@
     "useMemo",
     "useMutation",
     "useQuery",
-    "useQueryClient",
-    "useRBAC"
+    "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/inventory/QRLabelModal.tsx",
     "src/components/knowledge/TechnicalSheetTab.tsx",
@@ -1773,7 +1839,6 @@
     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     "src/features/inventory/index.ts"
    ],
    "coberto_por_testes": 1
@@ -1783,7 +1848,7 @@
    "hooks_exportados": [
     "useLogistics"
    ],
-   "linhas": 205,
+   "linhas": 193,
    "dominio": "features/inventory",
    "tabelas": [
     "jobs",
@@ -1797,8 +1862,7 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient",
-    "useRealtimeChannel"
+    "useQueryClient"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -1814,10 +1878,12 @@
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
+    "useProductionLot",
     "useProductionLots",
+    "useSearchLots",
     "useTraceabilityMutations"
    ],
-   "linhas": 306,
+   "linhas": 350,
    "dominio": "features/inventory",
    "tabelas": [
     "lot_components",
@@ -1838,27 +1904,6 @@
     "src/features/inventory/index.ts"
    ],
    "coberto_por_testes": 1
-  },
-  {
-   "arquivo": "src/features/jobs/hooks/useArchivedJobs.ts",
-   "hooks_exportados": [
-    "useArchivedJobs"
-   ],
-   "linhas": 110,
-   "dominio": "features/jobs",
-   "tabelas": [
-    "archived_jobs",
-    "machines"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/jobs/ArchivedJobsTab.tsx"
-   ],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useAutoBufferPromotion.ts",
@@ -1963,7 +2008,7 @@
     "useUpdateJob",
     "useUpdateJobStatus"
    ],
-   "linhas": 257,
+   "linhas": 200,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -1986,29 +2031,6 @@
     "src/features/jobs/index.ts"
    ],
    "coberto_por_testes": 1
-  },
-  {
-   "arquivo": "src/features/jobs/hooks/useJobStatusAuditLegacy.ts",
-   "hooks_exportados": [
-    "useJobStatusAuditLegacy"
-   ],
-   "linhas": 52,
-   "dominio": "features/jobs",
-   "tabelas": [
-    "job_status_audit",
-    "profiles"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/jobs/JobStatusAuditLegacy.tsx"
-   ],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useJobStatusHistory.ts",
@@ -2149,10 +2171,12 @@
   {
    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
    "hooks_exportados": [
+    "useJobsData",
+    "useMachinesData",
     "useSchedulingData",
     "useTechniquesData"
    ],
-   "linhas": 329,
+   "linhas": 339,
    "dominio": "features/jobs",
    "tabelas": [
     "profiles",
@@ -2297,13 +2321,11 @@
   {
    "arquivo": "src/features/maintenance/hooks/index.ts",
    "hooks_exportados": [
-    "useMaintenanceTypesMutations",
     "useTPMData",
-    "useTPMExecutionAuditLogs",
     "useTPMMutations",
     "useTPMStats"
    ],
-   "linhas": 10,
+   "linhas": 6,
    "dominio": "features/maintenance",
    "tabelas": [],
    "rpcs": [],
@@ -2315,35 +2337,11 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
-   "hooks_exportados": [
-    "useMaintenanceTypesMutations"
-   ],
-   "linhas": 137,
-   "dominio": "features/maintenance",
-   "tabelas": [
-    "maintenance_types"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
-    "src/features/maintenance/hooks/index.ts"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/features/maintenance/hooks/useTPM.ts",
    "hooks_exportados": [
     "useTPM"
    ],
-   "linhas": 73,
+   "linhas": 67,
    "dominio": "features/maintenance",
    "tabelas": [],
    "rpcs": [],
@@ -2354,7 +2352,7 @@
     "useTPMStats"
    ],
    "canais_realtime": [],
-   "usado_por": 21,
+   "usado_por": 20,
    "usado_por_arquivos": [
     "src/components/dashboard/MaintenanceAlertsWidget.tsx",
     "src/components/digital-twin/FactoryFloorMap.tsx",
@@ -2367,7 +2365,6 @@
     "src/features/maintenance/components/MachineTPMPanel.tsx",
     "src/features/maintenance/components/MachineTPMTimeline.tsx",
     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
     "src/features/maintenance/components/TPMAlertsPanel.tsx",
     "src/features/maintenance/components/TPMCalendar.tsx",
     "src/features/maintenance/components/TPMExecutionHistory.tsx",
@@ -2378,7 +2375,7 @@
     "src/pages/OEEDashboard.tsx",
     "src/pages/TPMDashboard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/maintenance/hooks/useTPMAlertMutations.ts",
@@ -2436,7 +2433,7 @@
    "hooks_exportados": [
     "useTPMData"
    ],
-   "linhas": 216,
+   "linhas": 214,
    "dominio": "features/maintenance",
    "tabelas": [
     "machines",
@@ -2467,60 +2464,13 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
-   "hooks_exportados": [
-    "useTPMExecutionAuditLogs"
-   ],
-   "linhas": 75,
-   "dominio": "features/maintenance",
-   "tabelas": [
-    "profiles",
-    "tpm_execution_audit_logs"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/features/maintenance/components/ExecutionRecordView.tsx",
-    "src/features/maintenance/hooks/index.ts"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
-   "hooks_exportados": [
-    "useTPMFrozenExecution"
-   ],
-   "linhas": 32,
-   "dominio": "features/maintenance",
-   "tabelas": [
-    "tpm_executions"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/maintenance/components/TPMFrozenExecutionNote.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
    "hooks_exportados": [
     "useTPMLifecycleMutations"
    ],
-   "linhas": 368,
+   "linhas": 276,
    "dominio": "features/maintenance",
    "tabelas": [
-    "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules"
    ],
@@ -2537,7 +2487,7 @@
    "usado_por_arquivos": [
     "src/features/maintenance/hooks/useTPMMutations.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/maintenance/hooks/useTPMMutations.ts",
@@ -2693,7 +2643,7 @@
    "hooks_exportados": [
     "useNotificationPreferences"
    ],
-   "linhas": 243,
+   "linhas": 198,
    "dominio": "features/notifications",
    "tabelas": [],
    "rpcs": [],
@@ -2703,15 +2653,11 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/settings/SettingsNotificationPreferences.tsx",
-    "src/features/notifications/components/NotificationsList.tsx",
-    "src/features/notifications/index.ts",
-    "src/features/notifications/lib/notificationPreferencesStore.ts",
-    "src/features/notifications/lib/notificationsListFilter.ts"
+    "src/features/notifications/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/notifications/hooks/useNotifications.ts",
@@ -3081,7 +3027,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 13,
+   "usado_por": 12,
    "usado_por_arquivos": [
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
@@ -3093,11 +3039,10 @@
     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-    "src/features/packaging/hooks/usePackagingSlaServer.ts",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
@@ -3150,28 +3095,6 @@
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/features/packaging/hooks/usePackagingSlaServer.ts",
-   "hooks_exportados": [
-    "usePackagingSlaServer"
-   ],
-   "linhas": 66,
-   "dominio": "features/packaging",
-   "tabelas": [],
-   "rpcs": [
-    "packaging_task_sla_status"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/packaging/components/PackagingSlaAlerts.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -3391,7 +3314,7 @@
    "hooks_exportados": [
     "useOEEAlerts"
    ],
-   "linhas": 144,
+   "linhas": 143,
    "dominio": "features/production",
    "tabelas": [],
    "rpcs": [
@@ -3440,7 +3363,7 @@
    "hooks_exportados": [
     "useOperatorDashboardData"
    ],
-   "linhas": 161,
+   "linhas": 162,
    "dominio": "features/production",
    "tabelas": [],
    "rpcs": [],
@@ -3464,7 +3387,7 @@
    "hooks_exportados": [
     "useOperatorEvolution"
    ],
-   "linhas": 257,
+   "linhas": 256,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines",
@@ -3519,7 +3442,7 @@
    "hooks_exportados": [
     "useOperatorMachines"
    ],
-   "linhas": 136,
+   "linhas": 124,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines"
@@ -3531,7 +3454,6 @@
     "useMutation",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel"
    ],
    "canais_realtime": [],
@@ -3540,7 +3462,7 @@
     "src/features/production/hooks/useOperatorDashboardData.ts",
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/production/hooks/useOperatorPresence.ts",
@@ -3571,7 +3493,7 @@
    "hooks_exportados": [
     "useOperatorProductivity"
    ],
-   "linhas": 333,
+   "linhas": 332,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines",
@@ -3649,14 +3571,14 @@
     "src/components/operators/OperatorQRBadgeDialog.tsx",
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/production/hooks/useOperatorSkills.ts",
    "hooks_exportados": [
     "useOperatorSkills"
    ],
-   "linhas": 104,
+   "linhas": 89,
    "dominio": "features/production",
    "tabelas": [
     "operator_skills"
@@ -3666,15 +3588,14 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient",
-    "useRBAC"
+    "useQueryClient"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/production/hooks/usePerformanceMetrics.ts",
@@ -3770,7 +3691,7 @@
    "hooks_exportados": [
     "useABCData"
    ],
-   "linhas": 142,
+   "linhas": 132,
    "dominio": "hooks/abc",
    "tabelas": [
     "abc_activities",
@@ -3822,7 +3743,7 @@
    "hooks_exportados": [
     "useShiftHandoverMutations"
    ],
-   "linhas": 140,
+   "linhas": 128,
    "dominio": "hooks/shift-handover",
    "tabelas": [
     "shift_handover_checklist",
@@ -3842,7 +3763,7 @@
    "usado_por_arquivos": [
     "src/hooks/useShiftHandover.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/shift-handover/useShiftHandoverQueries.ts",
@@ -3899,34 +3820,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
-   "hooks_exportados": [
-    "useSheetCatalog",
-    "useSheetCatalogMutations"
-   ],
-   "linhas": 210,
-   "dominio": "hooks/technical-sheets",
-   "tabelas": [
-    "materials",
-    "product_categories"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient",
-    "useRealtimeChannel"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/components/knowledge/SheetCatalogManagerDialog.tsx",
-    "src/components/knowledge/editor/EditorBasicInfo.tsx"
-   ],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
    "hooks_exportados": [
     "useTechnicalSheetMutations"
@@ -3962,7 +3855,7 @@
     "useTechnicalSheetFavorites",
     "useTechnicalSheets"
    ],
-   "linhas": 251,
+   "linhas": 248,
    "dominio": "hooks/technical-sheets",
    "tabelas": [
     "materials",
@@ -3988,34 +3881,6 @@
     "src/hooks/useTechnicalSheets.ts"
    ],
    "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-   "hooks_exportados": [
-    "useRestoreTechnicalSheetVersion",
-    "useTechnicalSheetVersions"
-   ],
-   "linhas": 193,
-   "dominio": "hooks/technical-sheets",
-   "tabelas": [
-    "profiles",
-    "technical_sheet_versions",
-    "technical_sheets"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 2,
-   "usado_por_arquivos": [
-    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
-    "src/components/knowledge/TechnicalSheetVersionsTab.tsx"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/use-deeplink-focus.ts",
@@ -4115,15 +3980,18 @@
   {
    "arquivo": "src/hooks/use-haptic-feedback.tsx",
    "hooks_exportados": [
-    "useHapticFeedback"
+    "useHapticButton",
+    "useHapticFeedback",
+    "useHapticInteraction"
    ],
-   "linhas": 60,
+   "linhas": 99,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useEffect",
     "useMemo",
     "useState"
    ],
@@ -4359,7 +4227,7 @@
    "hooks_exportados": [
     "useABCCosts"
    ],
-   "linhas": 69,
+   "linhas": 64,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -4520,6 +4388,26 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/useClickOutside.ts",
+   "hooks_exportados": [
+    "useClickOutside"
+   ],
+   "linhas": 30,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/utils/index.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/useDashboardLayout.ts",
    "hooks_exportados": [
     "useDashboardLayout"
@@ -4568,10 +4456,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
-    "src/components/jobs/ArchivedJobsTab.tsx",
+    "src/components/navigation/GlobalSearch.tsx",
+    "src/hooks/utils/index.ts",
     "src/pages/InventoryPage.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
@@ -4607,7 +4496,7 @@
     "useDocumentVersions",
     "useDocuments"
    ],
-   "linhas": 315,
+   "linhas": 311,
    "dominio": "hooks",
    "tabelas": [
     "document_versions",
@@ -4665,7 +4554,7 @@
    "hooks_exportados": [
     "useGamification"
    ],
-   "linhas": 364,
+   "linhas": 354,
    "dominio": "hooks",
    "tabelas": [
     "gamification_rewards",
@@ -4710,8 +4599,10 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/utils/index.ts"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -4728,11 +4619,12 @@
     "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/contexts/TransitionConfigContext.tsx",
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarPreferences.ts",
+    "src/hooks/utils/index.ts",
     "src/pages/PackagingDashboard.tsx"
    ],
    "coberto_por_testes": 0
@@ -4773,8 +4665,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/utils/index.ts"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -4835,14 +4729,13 @@
    "hooks_exportados": [
     "usePageTitle"
    ],
-   "linhas": 81,
+   "linhas": 71,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useEffect",
-    "useLiveAnnounce",
     "useLocation"
    ],
    "canais_realtime": [],
@@ -4850,14 +4743,14 @@
    "usado_por_arquivos": [
     "src/components/layout/MainLayout.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/useQuickFavorites.ts",
    "hooks_exportados": [
     "useQuickFavorites"
    ],
-   "linhas": 292,
+   "linhas": 261,
    "dominio": "hooks",
    "tabelas": [
     "user_favorites"
@@ -4868,7 +4761,6 @@
     "useAuth",
     "useCallback",
     "useEffect",
-    "useMemo",
     "useMutation",
     "useQuery",
     "useQueryClient",
@@ -4881,7 +4773,7 @@
    "usado_por_arquivos": [
     "src/components/layout/QuickFavoritesBar.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/useRealtimeResetRequests.tsx",
@@ -5014,7 +4906,7 @@
     "src/components/technical-assistant/ChatArea.tsx",
     "src/pages/TechnicalAssistantPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/useTechnicalSheets.ts",
@@ -5116,8 +5008,10 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/utils/index.ts"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -5148,6 +5042,27 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/utils/index.ts",
+   "hooks_exportados": [
+    "useClickOutside",
+    "useDebounce",
+    "useInfiniteScroll",
+    "useLocalStorage",
+    "useMediaQuery",
+    "useThrottle"
+   ],
+   "linhas": 7,
+   "dominio": "hooks/utils",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/lib/realtimeChannel.ts",
    "hooks_exportados": [
     "usePresenceChannel",
@@ -5162,13 +5077,12 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 25,
+   "usado_por": 23,
    "usado_por_arquivos": [
     "src/components/qrcode/ScanHistory.tsx",
     "src/contexts/WebSocketContext.tsx",
     "src/features/admin/hooks/useSecurityEvents.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
-    "src/features/inventory/hooks/useLogistics.ts",
     "src/features/jobs/hooks/useJobs.ts",
     "src/features/jobs/hooks/useTechniques.ts",
     "src/features/maintenance/components/TPMParameterAlerts.tsx",
@@ -5185,7 +5099,6 @@
     "src/features/production/hooks/useOperatorGoals.ts",
     "src/features/production/hooks/useOperatorMachines.ts",
     "src/features/production/hooks/useOperatorPresence.ts",
-    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
     "src/hooks/useRealtimeResetRequests.tsx",
     "src/hooks/useTechnicalConversations.ts"

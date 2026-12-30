@@ -8,7 +8,7 @@
 | RLS forçado (owner) | não |
 | policies | 3 |
 | realtime (publication) | sim |
-| replica identity | full |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -73,6 +73,7 @@
 | public.technical_sheet_steps | technical_sheet_steps_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_tips | technical_sheet_tips_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_versions | technical_sheet_versions_sheet_id_fkey | sheet_id | CASCADE |
+| public.tpm_executions | tpm_executions_technical_sheet_id_fkey | technical_sheet_id | NO ACTION |
 
 
 ## Índices
@@ -136,6 +137,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
