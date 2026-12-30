@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory/hooks/useInventory';
+import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
 
 type InventoryMovementRow = NonNullable<ReturnType<typeof useInventoryMovements>['data']>[number];
 
-export function AIPredictionValidationModal({ open, onOpenChange, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: InventoryMovementRow[] }) {
+export function AIPredictionValidationModal({ open, onOpenChange, items, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: InventoryMovementRow[] }) {
   const { calculateAI, isCalculatingAI } = useInventory();
   const [calibratedAccuracy, setCalibratedAccuracy] = useState<number | null>(null);
 

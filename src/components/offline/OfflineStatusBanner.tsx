@@ -32,7 +32,9 @@ export function OfflineStatusBanner({
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData  } = useOfflineSyncContext();
+    cacheData,
+    hasCachedData
+  } = useOfflineSyncContext();
 
   const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number; percentUsed: number } | null>(null);
   const [isCaching, setIsCaching] = useState(false);
