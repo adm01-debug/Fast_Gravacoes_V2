@@ -1,16 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
 
-type DbInventoryItem = Database['public']['Tables']['inventory_items']['Row'];
-type DbInventoryMovement = Database['public']['Tables']['inventory_movements']['Row'];
-
-export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
+export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other';
 
 export interface InventoryItem {
   id: string;
@@ -43,8 +37,6 @@ export interface InventoryMovement {
 
 export function useInventory() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -56,7 +48,6 @@ export function useInventory() {
       if (error) throw error;
       return data as InventoryItem[];
     },
-    enabled: isAuthenticated,
   });
 
   const calculateAIIntelligence = useMutation({
@@ -98,11 +89,10 @@ export function useInventory() {
         }
       }
 
-      if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-
+      const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('inventory_movements')
-        .insert([{ ...movement, user_id: user.id }])
+        .insert([{ ...movement, user_id: user?.id }])
         .select()
         .single();
       if (error) throw error;
@@ -113,11 +103,8 @@ export function useInventory() {
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       toast.success('Movimentação registrada');
     },
-    onError: (error: unknown) => {
-      logger.error('Erro ao registrar movimentação de estoque', error, 'useInventory');
-      toast.error('Erro ao registrar movimentação', {
-        description: error instanceof Error ? error.message : 'Verifique sua conexão e tente novamente.'
-      });
+    onError: (error: any) => {
+      toast.error(error.message || 'Erro ao registrar movimentação');
     },
   });
 
@@ -139,13 +126,12 @@ export function useInventory() {
 
   const transferItemsMutation = useMutation({
     mutationFn: async ({ fromLocation, toLocation, itemIds }: { fromLocation: string, toLocation: string, itemIds: string[] }) => {
-      if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-
+      const { data: { user } } = await supabase.auth.getUser();
       const results = await Promise.all(itemIds.map(async (itemId) => {
         const { error: updateError } = await supabase.from('inventory_items').update({ location: toLocation }).eq('id', itemId);
         if (updateError) throw updateError;
         await supabase.from('inventory_movements').insert([{
-          item_id: itemId, user_id: user.id, type: 'TRANSFER', quantity: 0,
+          item_id: itemId, user_id: user?.id, type: 'TRANSFER', quantity: 0,
           from_location: fromLocation, to_location: toLocation,
           reason: `Transferência de ${fromLocation} para ${toLocation}`
         }]);
@@ -174,24 +160,17 @@ export function useInventory() {
 }
 
 export function useInventoryMovements(itemId?: string) {
-  const { user } = useAuth();
-
   return useQuery({
     queryKey: ['inventory-movements', itemId],
     queryFn: async () => {
       let query = supabase
         .from('inventory_movements')
-        .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
+        .select('*, profiles:user_id (display_name), inventory_items:item_id (name)')
         .order('created_at', { ascending: false });
-      
-      if (itemId) {
-        query = query.eq('item_id', itemId);
-      }
-      
+      if (itemId) query = query.eq('item_id', itemId);
       const { data, error } = await query;
       if (error) throw error;
       return data;
     },
-    enabled: Boolean(user?.id),
   });
 }
