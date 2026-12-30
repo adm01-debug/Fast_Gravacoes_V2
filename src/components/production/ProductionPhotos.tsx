@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,9 +14,10 @@ import {
   ChevronRight,
   Maximize2,
   Image as ImageIcon,
-  Clock } from 'lucide-react';
+  Clock,
+  User
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -70,18 +73,14 @@ export function ProductionPhotos({
           <Dialog key={index}>
             <DialogTrigger asChild>
               <div
-                role="button"
-                tabIndex={0}
-                aria-label={`Ampliar foto ${index + 1}`}
-                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all shadow-sm"
                 onClick={() => setSelectedPhotoIndex(index)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPhotoIndex(index); } }}
               >
-                <StoredEvidenceImage
-                  stored={photo}
-                  bucket="production-photos"
+                <img
+                  src={photo}
                   alt={`Produção ${index + 1}`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
                 />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Maximize2 className="h-6 w-6 text-white" />
@@ -90,9 +89,8 @@ export function ProductionPhotos({
             </DialogTrigger>
             <DialogContent className="max-w-4xl w-[95vw] h-[85vh] p-0 overflow-hidden bg-black/95 border-none">
               <div className="relative w-full h-full flex items-center justify-center">
-                <StoredEvidenceImage
-                  stored={photos[selectedPhotoIndex ?? index]}
-                  bucket="production-photos"
+                <img
+                  src={photos[selectedPhotoIndex ?? index]}
                   alt="Foto em tela cheia"
                   className="max-w-full max-h-full object-contain"
                 />
