@@ -36,7 +36,7 @@ export const useTechnicalSheets = () => {
         return data as unknown as TechnicalSheet[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheets);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -73,7 +73,7 @@ export const useTechnicalSheets = () => {
         return data as ProductCategory[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.categories);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -93,7 +93,7 @@ export const useTechnicalSheets = () => {
         return data as Material[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.materials);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -132,7 +132,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as unknown as TechnicalSheet;
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheetDetails);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -155,7 +155,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetStep[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.steps);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -177,7 +177,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetMaterial[];
       } catch (error) {
         const appError = createAppError(error, { entity: 'technical_sheet_materials', operation: 'fetch' });
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -199,7 +199,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetTip[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.tips);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -221,17 +221,21 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
     queryKey: ['technical-sheet-audit', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
-      const { data, error } = await supabase
-        .from('technical_sheet_audit')
-        .select(`
-          *,
-          profiles:user_id (display_name, avatar_url)
-        `)
-        .eq('technical_sheet_id', sheetId)
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_audit')
+          .select(`
+            *,
+            profiles:user_id (display_name, avatar_url)
+          `)
+          .eq('technical_sheet_id', sheetId)
+          .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      return data;
+        if (error) throw error;
+        return data;
+      } catch (error) {
+        throw error;
+      }
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,
@@ -246,13 +250,17 @@ export const useTechnicalSheetFavorites = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return [];
 
-      const { data, error } = await supabase
-        .from('technical_sheet_favorites')
-        .select('technical_sheet_id')
-        .eq('user_id', userData.user.id);
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_favorites')
+          .select('technical_sheet_id')
+          .eq('user_id', userData.user.id);
 
-      if (error) throw error;
-      return data.map(f => f.technical_sheet_id);
+        if (error) throw error;
+        return data.map(f => f.technical_sheet_id);
+      } catch (error) {
+        throw error;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
