@@ -1,0 +1,184 @@
+/**
+ * Regras da manutenção autônoma (checklist do operador) — A.4.62 / g18.
+ *
+ * A migration 20261207170000_g18_manutencao_autonoma.sql criou
+ * `autonomous_checklist_templates`, `autonomous_maintenance_checks` e
+ * `listar_abnormalidades_autonomas(integer)`, e nenhuma linha do aplicativo
+ * tocava nada disso: o laudo citado pela própria migration dizia que
+ * "manutenção autônoma só existia como rótulo decorativo", e o que ficou foi
+ * a camada de dados sem porta de entrada.
+ *
+ * Este módulo tem só as decisões — sem React e sem rede — para que a tela e o
+ * teste usem exatamente a mesma regra:
+ *
+ *  - um item de medida fora da faixa do modelo é abnormalidade, não "ok";
+ *  - qualquer item não-ok faz o registro inteiro virar `abnormalidade`
+ *    (status) e `abnormality_found = true`, que é o que a função de listagem
+ *    procura e o que o painel do gestor mostra;
+ *  - item obrigatório sem resposta impede o envio, porque um checklist
+ *    incompleto gravado como "concluido" mente para quem lê depois.
+ */
+
+export type StatusItem = 'ok' | 'nao_ok' | 'na';
+export type StatusRegistro = 'concluido' | 'abnormalidade';
+export type TipoItem = 'ok_nao_ok' | 'medida';
+
+/** Um item do modelo de checklist (`autonomous_checklist_templates.items`). */
+export interface ItemChecklist {
+  id: string;
+  label: string;
+  obrigatorio: boolean;
+  tipo: TipoItem;
+  unidade: string | null;
+  min: number | null;
+  max: number | null;
+}
+
+/** Uma resposta do operador (`autonomous_maintenance_checks.responses`). */
+export interface RespostaItem {
+  item_id: string;
+  label: string;
+  status: StatusItem;
+  valor: number | null;
+  unidade: string | null;
+}
+
+function texto(valor: unknown): string | null {
+  return typeof valor === 'string' && valor.trim() !== '' ? valor : null;
+}
+
+function numeroOuNulo(valor: unknown): number | null {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Lê `items` do modelo. O campo é jsonb livre no banco, então aqui ele é
+ * normalizado: item sem `id` ou sem `label` é descartado (não daria para
+ * responder nem para registrar), e o que falta ganha o padrão documentado no
+ * comentário da coluna.
+ */
+export function lerItensDoTemplate(items: unknown): ItemChecklist[] {
+  if (!Array.isArray(items)) return [];
+
+  const lidos: ItemChecklist[] = [];
+  for (const bruto of items) {
+    if (typeof bruto !== 'object' || bruto === null) continue;
+    const linha = bruto as Record<string, unknown>;
+    const id = texto(linha.id);
+    const label = texto(linha.label);
+    if (!id || !label) continue;
+
+    lidos.push({
+      id,
+      label,
+      obrigatorio: linha.obrigatorio !== false,
+      tipo: linha.tipo === 'medida' ? 'medida' : 'ok_nao_ok',
+      unidade: texto(linha.unidade),
+      min: numeroOuNulo(linha.min),
+      max: numeroOuNulo(linha.max),
+    });
+  }
+  return lidos;
+}
+
+/**
+ * Status de um item de medida a partir do valor digitado. Sem valor é 'na'
+ * (não aferido); fora de [min, max] é 'nao_ok'. Faixa ausente aceita qualquer
+ * número — o modelo é que define o limite, não a tela.
+ */
+export function avaliarMedida(item: Pick<ItemChecklist, 'min' | 'max'>, valor: number | null): StatusItem {
+  if (valor === null) return 'na';
+  if (item.min !== null && valor < item.min) return 'nao_ok';
+  if (item.max !== null && valor > item.max) return 'nao_ok';
+  return 'ok';
+}
+
+/**
+ * O registro inteiro. Um único item não-ok basta: é isso que o gestor precisa
+ * ver no painel, e é o que `listar_abnormalidades_autonomas` filtra por
+ * `abnormality_found`.
+ */
+export function statusDoRegistro(respostas: readonly RespostaItem[]): {
+  status: StatusRegistro;
+  abnormality_found: boolean;
+} {
+  const achou = respostas.some((r) => r.status === 'nao_ok');
+  return { status: achou ? 'abnormalidade' : 'concluido', abnormality_found: achou };
+}
+
+/** Contagem por status, para o resumo da tela. */
+export function resumoRespostas(respostas: readonly RespostaItem[]): { ok: number; nao_ok: number; na: number } {
+  return {
+    ok: respostas.filter((r) => r.status === 'ok').length,
+    nao_ok: respostas.filter((r) => r.status === 'nao_ok').length,
+    na: respostas.filter((r) => r.status === 'na').length,
+  };
+}
+
+/**
+ * Impedimentos para enviar. Lista vazia = pode gravar. As mensagens são as que
+ * a tela mostra, uma por item, em português.
+ */
+export function validarRespostas(
+  itens: readonly ItemChecklist[],
+  respostas: readonly RespostaItem[],
+): string[] {
+  const porItem = new Map(respostas.map((r) => [r.item_id, r]));
+  const erros: string[] = [];
+
+  for (const item of itens) {
+    const resposta = porItem.get(item.id);
+
+    if (!item.obrigatorio) continue;
+
+    if (!resposta || resposta.status === 'na') {
+      erros.push(
+        item.tipo === 'medida'
+          ? `Informe a medida de "${item.label}".`
+          : `Responda "${item.label}".`,
+      );
+      continue;
+    }
+
+    if (item.tipo === 'medida' && resposta.valor === null) {
+      erros.push(`Informe a medida de "${item.label}".`);
+    }
+  }
+
+  return erros;
+}
+
+/**
+ * Monta as respostas a gravar a partir do que está na tela. `bruto` é o que o
+ * operador preencheu: para 'ok_nao_ok' o status escolhido, para 'medida' o
+ * valor digitado — o status da medida sai da faixa do modelo, nunca do clique.
+ */
+export function montarRespostas(
+  itens: readonly ItemChecklist[],
+  bruto: Readonly<Record<string, { status?: StatusItem; valor?: string | number | null }>>,
+): RespostaItem[] {
+  return itens.map((item) => {
+    const entrada = bruto[item.id] ?? {};
+
+    if (item.tipo === 'medida') {
+      const valor = numeroOuNulo(entrada.valor);
+      return {
+        item_id: item.id,
+        label: item.label,
+        status: avaliarMedida(item, valor),
+        valor,
+        unidade: item.unidade,
+      };
+    }
+
+    return {
+      item_id: item.id,
+      label: item.label,
+      status: entrada.status ?? 'na',
+      valor: null,
+      unidade: null,
+    };
+  });
+}
