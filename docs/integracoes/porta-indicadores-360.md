@@ -59,6 +59,9 @@ Nada anterior à data de estreia entra em conta alguma (sem carga do passado). A
 }
 ```
 
+- Cada indicador sai em **dois itens**: o total, com `"setor": null` (como o contrato pede: "mande sempre também o
+  total sem detalhe"), e o do setor, com `"setor": "gravacao"`. O exemplo acima mostra só o do setor. O Promo 360 só
+  aplica o item com setor depois que o cadastro de setores do DP chega a ele; até lá vale o total.
 - `sinal_de_vida`: hora da leitura da base feita nesta chamada. Anda mesmo sem ordem nova; se a leitura
   falhar, a resposta é `503` `FONTE_INDISPONIVEL` (nunca `200` vazio escondendo erro).
 - Item sem dado é **omitido**. Zero só sai quando foi medido (ex.: 0% aprovado em 50 peças gravadas).
