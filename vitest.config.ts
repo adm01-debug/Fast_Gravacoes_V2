@@ -38,6 +38,9 @@ export default defineConfig({
             // supabase/functions/_shared/contracts.ts, que puxa o zod via npm (Deno).
       // Redireciona para o zod do package.json (mesma API, v3.x).
             'npm:zod': 'zod',
+            // Etapa 144 passou a fixar a versao no specifier (npm:zod@4.6.7);
+            // o alias acima so casa com o nome sem versao.
+            'npm:zod@4.6.7': 'zod',
     },
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
