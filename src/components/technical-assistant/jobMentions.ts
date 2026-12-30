@@ -47,3 +47,57 @@ export function extrairMencoesDeOS(texto: string, ordens: OrdemCitavel[]): Menca
 
   return Array.from(encontradas.values());
 }
+
+
+export interface MaquinaCitavel {
+  id: string;
+  name: string;
+  code?: string | null;
+}
+
+export interface MencaoMaquina {
+  machineId: string;
+  nome: string;
+  codigo: string | null;
+}
+
+function escaparRegex(texto: string) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * A.11.5: citacao de maquina na resposta vira link para a tela da maquina.
+ * Casa pelo nome ou pelo codigo da maquina, sem diferenciar maiuscula/minuscula.
+ * Nome curto (< 4) e codigo curto (< 3) ficam de fora: casariam com palavra
+ * comum do texto ("M1", "Ser") e transformariam texto corrido em link falso.
+ */
+export function extrairMencoesDeMaquina(texto: string, maquinas: MaquinaCitavel[]): MencaoMaquina[] {
+  if (!texto || maquinas.length === 0) return [];
+
+  const achadas = new Map<string, MencaoMaquina>();
+  const candidatas = maquinas
+    .map((maquina) => ({
+      maquina,
+      termos: [
+        maquina.name?.trim() ?? '',
+        maquina.code?.trim() ?? '',
+      ].filter((termo, indice) => (indice === 0 ? termo.length >= 4 : termo.length >= 3)),
+    }))
+    .filter((candidata) => candidata.termos.length > 0);
+
+  for (const { maquina, termos } of candidatas) {
+    const citada = termos.some((termo) => {
+      const padrao = new RegExp(`\\b${escaparRegex(termo)}\\b`, 'i');
+      return padrao.test(texto);
+    });
+    if (citada) {
+      achadas.set(maquina.id, {
+        machineId: maquina.id,
+        nome: maquina.name,
+        codigo: maquina.code?.trim() || null,
+      });
+    }
+  }
+
+  return Array.from(achadas.values());
+}

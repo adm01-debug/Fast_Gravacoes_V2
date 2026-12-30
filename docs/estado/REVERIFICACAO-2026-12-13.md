@@ -52,9 +52,32 @@ mesmo com o código de front pronto.
 
 G5 (trigger `tr_audit_profile_change`), G10 (fila TPM sem produtor), G11 (`approve_maintenance_record`
 sem checagem de papel), G12 (upsert de template sem UNIQUE), G15/G16 (policies e `has_role`),
-G17 (lockout só no navegador) e G20 (`error_logs` sem retenção e policy de staff). Todos dependem
-de DDL/RPC, que nascem como migration na PR #693 e só valem depois que o Postgres de produção
-voltar - ver `docs/estado/BLOQUEIO-BANCO-2026-12-05.md`.
+G17 (lockout só no navegador) e G20 (`error_logs` sem retenção e policy de staff).
+
+**Nenhum destes 8 tem trabalho pendente de código.** A migration de cada um já está na `main`
+(a PR #693, que era o guarda-chuva da cadeia, foi mergeada em 2026-12-12T12:37Z), e a cadeia inteira
+aplica em banco limpo. O que falta é só o Postgres de produção voltar para o deploy aplicar —
+ver `docs/estado/BLOQUEIO-BANCO-2026-12-05.md` e `docs/post-mortems/2026-12-12-postgres-disco-cheio.md`.
+
+| # | Migration já na `main` |
+|---|---|
+| G5 | `supabase/migrations/20261206110000_fix_audit_profile_change.sql` |
+| G10 | `supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql` (produtor) + `20261209130000_notify_tpm_email_avisa_aprovadores.sql` |
+| G11 | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| G12 | `supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql` |
+| G13 | `supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql` |
+| G15 | `supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql` |
+| G16 | `supabase/migrations/20261207150000_g16_remove_funcoes_tpm_vazias.sql` + `20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql` |
+| G17 | `supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql` + `20261129233000_login_lockouts_admin.sql` |
+| G20 | `supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql` + `20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| G9 | `supabase/migrations/20261205151000_gam01_resgate_de_recompensa_com_saldo_travado.sql` |
+
+A DDL dos 8 itens foi conferida num banco limpo em 2026-12-12: a cadeia inteira (434 migrations)
+aplica sem erro e cada objeto existe (trigger do G5, `resgatar_recompensa`, unico do G12, CHECK do
+G13, `has_role`, RPCs de lockout, policies de `error_logs`) - ver
+`docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md`. O que essa cadeia produz de RLS —
+cobertura por comando e comportamento medido como `anon`/`authenticated` — está em
+`docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md`.
 
 ## Dossiês de pendência F-001 a F-016
 
