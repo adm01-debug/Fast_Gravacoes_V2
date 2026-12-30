@@ -94,8 +94,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Ver detalhes da máquina ${machine.code}`}
-                                    className="absolute top-2 right-20 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    aria-label={`Ver detalhes da máquina ${machine.code}`} className="absolute top-2 right-20 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onShowDetails(machine);
@@ -106,8 +105,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Gerar QR Code da máquina ${machine.code}`}
-                                    className="absolute top-2 right-12 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    aria-label={`Gerar QR Code da máquina ${machine.code}`} className="absolute top-2 right-12 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       onShowQR(machine);
