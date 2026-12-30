@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'pt-BR' } }),
@@ -20,6 +19,8 @@ vi.mock('@/features/inventory', async (importOriginal) => {
   return {
     ...actual,
     useLogistics: () => ({
+      providers: { data: [], isLoading: false },
+      archiveShipment: { mutate: vi.fn(), isPending: false },
       shipments: estado.comErro
         ? { data: undefined, isLoading: false, error: new Error('Failed to fetch'), refetch }
         : { data: [], isLoading: false, error: null, refetch },
@@ -28,6 +29,8 @@ vi.mock('@/features/inventory', async (importOriginal) => {
   };
 });
 
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
+vi.mock('@/components/logistics/ShippingProviderModal', () => ({ ShippingProviderModal: () => null }));
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -39,13 +42,13 @@ import LogisticsPage from './LogisticsPage';
 
 const renderizar = () =>
   render(
-    <HelmetProvider>
+    <>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </HelmetProvider>
+    </>
   );
 
 describe('LogisticsPage — falha de leitura e botão de filtro morto', () => {

@@ -33,6 +33,17 @@ describe('captureException', () => {
     expect(sent).toHaveLength(1);
   });
 
+  it('nao reenvia o erro que o limite ja mandou por reportException (canal do crashReporting)', async () => {
+    const { captureException } = await import('./errorMonitoring');
+    const { reportException } = await import('./crashReporting');
+    const boom = new Error('erro de render');
+
+    reportException(boom, { source: 'global-error-boundary' });
+    captureException(boom, { boundary: 'global-error-boundary' });
+
+    expect(sent).toHaveLength(0);
+  });
+
   it('envia de novo depois de acabar a janela de duplicidade', async () => {
     const { captureException } = await import('./errorMonitoring');
     const agora = Date.now();
