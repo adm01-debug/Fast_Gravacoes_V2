@@ -3,10 +3,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { AlertTriangle, ArrowLeft, RefreshCw, ShieldOff } from 'lucide-react';
-import { Spinner } from '@/components/loading';
+import { AlertTriangle, ArrowLeft, Loader2, RefreshCw, ShieldOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useFeatureFlags } from '@/features/admin/hooks/useFeatureFlags';
 
 const ROLE_LABEL: Record<AppRole, string> = {
   admin: 'Administrador',
@@ -165,11 +163,6 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     enabled: Boolean(requiredPermission),
   });
   const { checked: aalChecked, needsMfaChallenge, hasNoVerifiedFactor } = useAuthenticatorAssuranceLevel();
-  // Flag de runtime `mfa_totp_enabled` (tabela feature_flags): desligar a flag
-  // e o jeito de suspender a exigencia de MFA sem deploy. Valor padrao true
-  // preserva o comportamento anterior quando a tabela nao responde.
-  const { isEnabled: isFlagEnabled } = useFeatureFlags();
-  const exigirMfa = isFlagEnabled('mfa_totp_enabled', true);
   const location = useLocation();
 
   // Log rendering path in development
@@ -188,7 +181,7 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4">
-          <Spinner size="lg" variant="primary" className="mx-auto" />
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-muted-foreground">Carregando...</p>
         </div>
       </div>
@@ -221,7 +214,6 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
   // configurações administrativas antes do enrollment.
   if (
     isElevatedRole &&
-    exigirMfa &&
     aalChecked &&
     hasNoVerifiedFactor &&
     location.pathname !== '/mfa-enrollment'
