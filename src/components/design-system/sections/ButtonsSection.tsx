@@ -140,22 +140,22 @@ className="gradient-primary-subtle"`}
                   {/* Visual Examples */}
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-xs" variant="outline"><Star className="h-3 w-3" /></Button>
+                      <Button size="icon-xs" variant="outline" aria-label="Favorito"><Star className="h-3 w-3" /></Button>
                       <span className="text-xs text-muted-foreground">icon-xs</span>
                       <span className="text-[10px] text-muted-foreground/60">24×24px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-sm" variant="outline"><Star /></Button>
+                      <Button size="icon-sm" variant="outline" aria-label="Favorito"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon-sm</span>
                       <span className="text-[10px] text-muted-foreground/60">32×32px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline" aria-label={'Exemplo de botão de ícone'}><Star /></Button>
+                      <Button size="icon" variant="outline" aria-label="Ação"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon</span>
                       <span className="text-[10px] text-muted-foreground/60">40×40px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-lg" variant="outline"><Star /></Button>
+                      <Button size="icon-lg" variant="outline" aria-label="Favorito"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon-lg</span>
                       <span className="text-[10px] text-muted-foreground/60">48×48px</span>
                     </div>
@@ -163,12 +163,12 @@ className="gradient-primary-subtle"`}
 
                   {/* Examples with variants */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button size="icon-sm" variant="gradient"><Plus /></Button>
-                    <Button size="icon" variant="gradient" aria-label={'Adicionar'}><Plus /></Button>
-                    <Button size="icon-lg" variant="gradient"><Plus /></Button>
-                    <Button size="icon-sm" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon" variant="destructive" aria-label={'Excluir'}><Trash2 /></Button>
-                    <Button size="icon-lg" variant="destructive"><Trash2 /></Button>
+                    <Button size="icon-sm" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon-lg" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon-sm" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
+                    <Button size="icon" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
+                    <Button size="icon-lg" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
                   </div>
 
                   {/* Code Examples */}
@@ -184,7 +184,7 @@ className="gradient-primary-subtle"`}
                         label="Icon Small (32px)"
                       />
                       <CodeBlock
-                        code={'<Button size="icon">\n  <Plus />\n</Button>'}
+                        code={'<Button size="icon" aria-label="Adicionar">\n  <Plus />\n</Button>'}
                         label="Icon Default (40px)"
                       />
                       <CodeBlock
