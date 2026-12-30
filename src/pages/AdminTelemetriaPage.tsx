@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { intervaloAuto } from '@/lib/queryConfig';
 import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -162,7 +161,7 @@ export default function AdminTelemetriaPage() {
       }
       return data ?? [];
     },
-    refetchInterval: realtimeEnabled ? () => intervaloAuto(10_000) : false, // Auto-refresh every 10s if realtime is enabled
+    refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
 
   const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
@@ -186,6 +185,47 @@ export default function AdminTelemetriaPage() {
     enabled: activeTab === "performance",
   });
 
+  // Etapa 075 (UI-17): média real dos Web Vitals gravados por
+  // `src/lib/webVitals.ts` em `telemetry_traces` (name 'web-vital:<METRICA>').
+  const { data: vitalAverages } = useQuery({
+    queryKey: ["web-vitals-averages", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
+    queryFn: async () => {
+      const { from, to } = getTimeThreshold();
+      const { data, error } = await supabase
+        .from("telemetry_traces")
+        .select("name, duration_ms")
+        .like("name", "web-vital:%")
+        .gte("created_at", from)
+        .lte("created_at", to)
+        .limit(1000);
+
+      if (error) {
+        logger.error('Falha ao buscar Web Vitals', error, 'AdminTelemetria');
+        throw error;
+      }
+
+      const acc = new Map<string, { sum: number; count: number }>();
+      for (const row of (data ?? []) as { name: string; duration_ms: number }[]) {
+        const vital = row.name.replace('web-vital:', '');
+        const prev = acc.get(vital) ?? { sum: 0, count: 0 };
+        acc.set(vital, { sum: prev.sum + Number(row.duration_ms), count: prev.count + 1 });
+      }
+
+      const average = (vital: string): number | null => {
+        const entry = acc.get(vital);
+        return entry && entry.count > 0 ? entry.sum / entry.count : null;
+      };
+
+      return {
+        LCP: average('LCP'),
+        FID: average('FID'),
+        CLS: average('CLS'),
+        samples: [...acc.values()].reduce((total, entry) => total + entry.count, 0),
+      };
+    },
+    enabled: activeTab === "performance",
+  });
+
   const { data: errorRows = [], refetch: refetchErrors } = useQuery<ErrorLog[]>({
     queryKey: ["error-logs", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
@@ -205,7 +245,7 @@ export default function AdminTelemetriaPage() {
       return (data as unknown as ErrorLog[]) || [];
     },
     enabled: activeTab === "errors",
-    refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,
+    refetchInterval: realtimeEnabled ? 15000 : false,
   });
 
   const handleCleanup = async () => {
@@ -235,8 +275,8 @@ export default function AdminTelemetriaPage() {
   // Extraido antes do JSX: o lint so reconhece o uso do ref quando a propriedade
   // e lida fora da arvore de elementos.
   const { scrollRef: queryScrollRef, bodyStyle: queryBodyStyle, rowStyle: queryRowStyle, rows: queryVirtuais } = queryVirtual;
-  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle } = performanceVirtual;
-  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle } = errorVirtual;
+  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle, rows: perfVirtuais } = performanceVirtual;
+  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle, rows: errorVirtuais } = errorVirtual;
 
   return (
     <MainLayout>
@@ -404,7 +444,6 @@ export default function AdminTelemetriaPage() {
                 <TableScroll>
                   <div ref={queryScrollRef} className="h-[400px] overflow-auto">
                   <table className="w-full text-xs">
-                    <caption className="sr-only">Operacoes registradas por hora</caption>
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
                         <th className="p-3 text-left">Hora</th>
@@ -415,7 +454,16 @@ export default function AdminTelemetriaPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y" style={queryBodyStyle}>
-                      {queryVirtuais.map(({ item: r, ...row }) => (
+                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
+                          so o cabecalho, sem distinguir de falha de leitura. */}
+                      {queryRows.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
+                            Nenhum registro de telemetria neste período e filtro.
+                          </td>
+                        </tr>
+                      )}
+                      {queryVirtuais.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={queryRowStyle(row)} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
                           <td className="p-3 font-mono font-bold">{r.operation}</td>
@@ -476,7 +524,7 @@ export default function AdminTelemetriaPage() {
                       <div ref={perfScrollRef} className="h-[400px] overflow-auto">
                         <div className="space-y-4" style={perfBodyStyle}>
                           {performanceRows.length > 0 ? (
-                            performanceVirtual.rows.map(({ item: p, ...row }) => (
+                            performanceVirtual.rows.map(({ item: p, key, ...row }) => (
                               <div key={p.id} style={perfRowStyle(row)} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50 bg-background">
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
@@ -549,7 +597,7 @@ export default function AdminTelemetriaPage() {
                           <span className="font-bold font-mono">{perfSummary.slowestMs.toFixed(1)}ms</span>
                         </div>
                         <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                          Calculado sobre os traços de telemetry_traces no período selecionado. Web Vitals (LCP, CLS, INP) não são gravados no banco; seguem para o Sentry quando habilitado.
+                          Calculado sobre os traços de telemetry_traces no período selecionado.
                         </p>
                       </>
                     ) : (
@@ -557,6 +605,30 @@ export default function AdminTelemetriaPage() {
                         Nenhum traço de performance no período selecionado.
                       </p>
                     )}
+                    <div className="border-t border-primary/10 my-2" />
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">LCP (Largest Contentful Paint)</span>
+                      <span className="font-bold font-mono">
+                        {vitalAverages?.LCP != null ? `${(vitalAverages.LCP / 1000).toFixed(1)}s` : "-"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">FID (First Input Delay)</span>
+                      <span className="font-bold font-mono">
+                        {vitalAverages?.FID != null ? `${vitalAverages.FID.toFixed(0)}ms` : "-"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">CLS (Cumulative Layout Shift)</span>
+                      <span className="font-bold font-mono">
+                        {vitalAverages?.CLS != null ? vitalAverages.CLS.toFixed(2) : "-"}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-tight pt-2">
+                      {vitalAverages && vitalAverages.samples > 0
+                        ? `Média de ${vitalAverages.samples} amostra(s) real(is) coletada(s) neste período.`
+                        : "Nenhuma amostra real coletada neste período."}
+                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -575,7 +647,7 @@ export default function AdminTelemetriaPage() {
                 <div ref={errorScrollRef} className="h-[600px] overflow-auto">
                   <div className="space-y-4" style={errorBodyStyle}>
                     {errorRows.length > 0 ? (
-                      errorVirtual.rows.map(({ item: err, ...row }) => (
+                      errorVirtual.rows.map(({ item: err, key, ...row }) => (
                         <div key={err.id} style={errorRowStyle(row)} className="border rounded-xl overflow-hidden bg-card/50 bg-background">
                           <div className="p-4 bg-muted/30 border-b flex items-start justify-between gap-4">
                             <div className="flex items-start gap-3">
@@ -586,7 +658,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
+                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 

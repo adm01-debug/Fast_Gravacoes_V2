@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useTabParam } from "@/hooks/use-tab-param";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,10 +28,9 @@ import {
   Save,
   X,
   Camera,
-  Archive,
-  ScanEye
+  Archive
 } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
 import { jobsService } from "@/features/jobs/services/jobsService";
 import { QUERY_KEYS } from "@/lib/queryConfig";
@@ -47,15 +45,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
-import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
-import { FirstPieceApprovalTab } from "./FirstPieceApprovalTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
-import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
@@ -65,7 +60,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
-import { useAnuncioAcessivel } from "@/hooks/useLiveAnnounce";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
 // Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
@@ -80,9 +74,6 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   priority: true,
   quantity: true,
 });
-
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
-type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -124,22 +115,13 @@ export function JobDetailsModal({
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
   const { isManager, isAdmin } = useAuth();
-  // A.18.87: a confirmacao do salvamento tambem vai para a regiao aria-live.
-  const anunciar = useAnuncioAcessivel();
-  const queryClient = useQueryClient();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
   const archiveJobMutation = useArchiveJob();
   const updateStatusMutation = useUpdateJobStatus();
-  // A.18.45: a aba do detalhe da OS vai para a URL (jobTab), para o link abrir direto
-  // em Fotos ou Perdas sem brigar com o ?tab= da pagina que abriu o modal.
-  const [abaDetalhe, setAbaDetalhe] = useTabParam<JobDetailTab>('details', JOB_DETAIL_TABS, 'jobTab');
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
-  // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
-  const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
-  const tituloRef = useRef<HTMLHeadingElement>(null);
 
   // O schema canonico traz `.optional().nullable()` em tres campos; o form
   // trabalha com string vazia e normaliza no envio.
@@ -179,23 +161,6 @@ export function JobDetailsModal({
   });
   const jobView = (freshJob as unknown as DbJob | undefined) ?? job;
 
-  const [baixandoRelatorio, setBaixandoRelatorio] = useState(false);
-  const handleRelatorioOs = useCallback(async () => {
-    if (!jobView) return;
-    setBaixandoRelatorio(true);
-    try {
-      await baixarRelatorio('job-report', dadosRelatorioOs({
-        ...jobView,
-        machine_name: getMachineById(jobView.machine_id)?.name ?? null,
-      }), `relatorio_os_${jobView.order_number}`);
-      toast.success('Relatório da OS baixado');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Não foi possível gerar o relatório');
-    } finally {
-      setBaixandoRelatorio(false);
-    }
-  }, [jobView, getMachineById]);
-
   if (!jobView) return null;
 
   const technique = getTechniqueById(jobView.technique_id);
@@ -203,17 +168,7 @@ export function JobDetailsModal({
   const canDelete = !jobView.produced_quantity && !jobView.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(jobView.status);
   const canArchive = jobView.status === 'finished' && (isManager || isAdmin);
 
-
   const handleSave = async (data: JobEditOutput) => {
-    const payload = {
-      order_number: data.order_number,
-      client: data.client,
-      product: data.product,
-      quantity: data.quantity,
-      priority: data.priority,
-      gravure_color: data.gravure_color ?? null,
-      notes: data.notes ?? null,
-    };
     try {
       // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
       // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
@@ -221,59 +176,23 @@ export function JobDetailsModal({
       await updateJobMutation.mutateAsync({
         jobId: jobView.id,
         expectedUpdatedAt: jobView.updated_at,
-        data: payload,
+        data: {
+          order_number: data.order_number,
+          client: data.client,
+          product: data.product,
+          quantity: data.quantity,
+          priority: data.priority,
+          gravure_color: data.gravure_color ?? null,
+          notes: data.notes ?? null,
+        },
       });
       toast.success(t('jobs.jobUpdated'));
-      anunciar.sucesso('OS atualizada');
       setIsEditing(false);
     } catch (error) {
-      const conflito = error instanceof JobConflictError
-        || (error as { cause?: unknown })?.cause instanceof JobConflictError;
-      if (!conflito) return; // Demais erros: tratados pelo handler da mutation.
-
-      // A.2.16: o aviso "recarregue a lista" jogava fora o que o operador
-      // digitou. Agora a escolha e explicita: sobrescrever a versao da outra
-      // pessoa (com a marca de versao removida de proposito) ou descartar o
-      // rascunho e seguir com a linha do servidor.
-      const manterMinha = await confirm({
-        title: 'Esta OS foi alterada por outra pessoa',
-        description: 'Manter a sua versão sobrescreve as alterações feitas por quem salvou antes. Usar a do servidor descarta o que você digitou e recarrega a OS.',
-        confirmLabel: 'Manter a minha',
-        cancelLabel: 'Usar a do servidor',
-      });
-
-      if (!manterMinha) {
-        const atual = await queryClient.fetchQuery({
-          queryKey: [QUERY_KEYS.JOBS, 'byId', jobView.id],
-          queryFn: () => jobsService.getById(jobView.id),
-          staleTime: 0,
-        });
-        if (atual) {
-          reset({
-            order_number: atual.order_number,
-            client: atual.client,
-            product: atual.product,
-            quantity: atual.quantity,
-            gravure_color: atual.gravure_color || '',
-            notes: atual.notes || '',
-            priority: atual.priority,
-          });
-        }
-        setIsEditing(false);
-        toast.info('OS recarregada com a versão do servidor. Confira antes de editar de novo.');
-        return;
+      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
+        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
       }
-
-      try {
-        // Sem `expectedUpdatedAt` o servico grava sem comparar versao: e a
-        // sobrescrita que o usuario acabou de autorizar.
-        await updateJobMutation.mutateAsync({ jobId: jobView.id, expectedUpdatedAt: null, data: payload });
-        toast.success(t('jobs.jobUpdated'));
-        anunciar.sucesso('OS atualizada');
-        setIsEditing(false);
-      } catch {
-        // Demais erros: tratados pelo handler da mutation.
-      }
+      // Demais erros: tratados pelo handler da mutation.
     }
   };
 
@@ -290,7 +209,7 @@ export function JobDetailsModal({
         await deleteJobMutation.mutateAsync(jobView.id);
         toast.success(t('jobs.jobDeleted'));
         onOpenChange(false);
-      } catch {
+      } catch (error) {
         // Error handled by mutation
       }
     }
@@ -308,7 +227,7 @@ export function JobDetailsModal({
         await archiveJobMutation.mutateAsync(jobView.id);
         toast.success('OS arquivada.');
         onOpenChange(false);
-      } catch {
+      } catch (error) {
         // Error handled by mutation
       }
     }
@@ -331,7 +250,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
+      toast.success('OS cancelada.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -343,11 +262,6 @@ export function JobDetailsModal({
   const handleAction = (action: string) => {
     if (action === 'cancel') {
       setIsCancelOpen(true);
-      return;
-    }
-    if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
-      setChecklistAberto(true);
-      onOpenChange(false);
       return;
     }
     if (onStatusChange) {
@@ -371,31 +285,12 @@ export function JobDetailsModal({
 
   return (
     <>
-      <PreProductionChecklistModal
-        jobId={checklistAberto ? jobView.id : null}
-        open={checklistAberto}
-        onOpenChange={setChecklistAberto}
-        onComplete={(id) => onStatusChange?.(id, 'production')}
-      />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
-      {/* A.18.119: o foco inicial vai para o titulo da ordem, nao para o botao de fechar.
-          O titulo nao e focavel por padrao, por isso tabIndex=-1. */}
-      <DialogContent
-        className="max-w-2xl bg-card border-border/50 backdrop-blur-sm"
-        aria-describedby="job-details-description"
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-          tituloRef.current?.focus({ preventScroll: true });
-        }}
-      >
+      <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <DialogTitle
-                ref={tituloRef}
-                tabIndex={-1}
-                className="text-xl font-bold text-foreground flex items-center gap-2 focus:outline-none"
-              >
+              <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Hash className="h-5 w-5 text-primary" />
                 {jobView.order_number}
                 <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
@@ -441,17 +336,6 @@ export function JobDetailsModal({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleRelatorioOs}
-                    disabled={baixandoRelatorio}
-                    title="Baixar o relatório desta OS em texto"
-                    className="border-border/50 text-muted-foreground hover:text-foreground"
-                  >
-                    <FileText className="h-4 w-4 mr-1" />
-                    Relatório
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
                     onClick={() => duplicateJob(jobView)}
                     className="border-border/50 text-muted-foreground hover:text-foreground"
                     title="Duplicar Job"
@@ -469,17 +353,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <LoadingButton
+                    <Button
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      isLoading={archiveJobMutation.isPending}
+                      disabled={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </LoadingButton>
+                    </Button>
                   )}
                   <Button
                     variant="outline"
@@ -523,8 +407,8 @@ export function JobDetailsModal({
                   </div>
                 )}
 
-        <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
-          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
+        <Tabs defaultValue="details" className="mt-4">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -537,10 +421,6 @@ export function JobDetailsModal({
             <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <TrendingDown className="h-3 w-3" />
               Perdas
-            </TabsTrigger>
-            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <ScanEye className="h-3 w-3" />
-              Primeira peça
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -654,7 +534,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
+                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
@@ -723,7 +603,7 @@ export function JobDetailsModal({
           </TabsContent>
 
           <TabsContent value="quality">
-            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} job={jobView} />
+            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} />
           </TabsContent>
 
           <TabsContent value="losses">
@@ -737,10 +617,6 @@ export function JobDetailsModal({
                 jobId={jobView.id}
               />
             </ScrollArea>
-          </TabsContent>
-
-          <TabsContent value="first-piece" className="mt-4">
-            <FirstPieceApprovalTab jobId={jobView.id} />
           </TabsContent>
 
           <TabsContent value="costs">
@@ -766,9 +642,7 @@ export function JobDetailsModal({
           <DialogHeader>
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
-              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
-              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
+              O motivo é obrigatório e fica registrado na OS.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

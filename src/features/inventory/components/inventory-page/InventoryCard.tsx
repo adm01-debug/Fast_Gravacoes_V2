@@ -15,7 +15,6 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { QRLabelModal } from '@/components/inventory/QRLabelModal';
 import { InventoryItem, InventoryMovement } from '@/features/inventory/hooks/useInventory';
-import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 export function InventoryCard({
   item,
@@ -99,15 +98,10 @@ export function InventoryCard({
   };
 
 
-  // 999 é o sentinela que o gatilho grava quando não há consumo medido: exibi-lo
-  // como "999 dias" (em verde) e projetar esgotamento ~2,7 anos à frente era
-  // previsão inventada.
-  const diasDeEstoque = diasDeCobertura(item.days_of_supply);
-
   const depletionDate = useMemo(() => {
-    if (!diasDeEstoque) return null;
-    return addDays(new Date(), diasDeEstoque);
-  }, [diasDeEstoque]);
+    if (!item.days_of_supply) return null;
+    return addDays(new Date(), item.days_of_supply);
+  }, [item.days_of_supply]);
 
   return (
     <Card className={cn(
@@ -143,7 +137,12 @@ export function InventoryCard({
           </div>
         </div>
         <div className="flex justify-between items-center mt-2">
-          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
+          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
+            {item.name}
+            {item.is_active === false && (
+              <Badge variant="outline" className="ml-2 text-[11px] font-black align-middle">DESATIVADO</Badge>
+            )}
+          </CardTitle>
           <div className="flex items-center gap-1">
             {onEdit && (
               <Button
@@ -187,15 +186,15 @@ export function InventoryCard({
           </div>
           <div className="text-right">
             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
-            {diasDeEstoque !== null ? (
+            {item.days_of_supply !== undefined ? (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className={cn(
                     "flex items-center gap-1 text-xs font-bold",
-                    diasDeEstoque < 7 ? "text-primary" : "text-success"
+                    item.days_of_supply < 7 ? "text-primary" : "text-success"
                   )}>
                     <Timer className="h-3 w-3" />
-                    {diasDeEstoque} dias
+                    {item.days_of_supply} dias
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -204,9 +203,7 @@ export function InventoryCard({
                 </TooltipContent>
               </Tooltip>
             ) : (
-              <p className="text-xs font-bold text-muted-foreground">
-                {item.days_of_supply === undefined ? 'Calculando...' : 'Sem consumo medido'}
-              </p>
+              <p className="text-xs font-bold text-muted-foreground">Calculando...</p>
             )}
           </div>
         </div>
@@ -254,9 +251,9 @@ export function InventoryCard({
                   <Input
                     id={`${campoUid}-2`}
                     type="number"
-                    min={1}
-                    step={1}
-                    inputMode="numeric"
+                    min="0.01"
+                    step="any"
+                    inputMode="decimal"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                   />

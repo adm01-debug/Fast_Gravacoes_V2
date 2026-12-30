@@ -60,7 +60,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipments (list)
   const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
   const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
-  
+  const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
+
   // shipments insert -> .insert(data).select().single()
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
   const insertSelect = vi.fn(() => ({ single: insertSingle }));

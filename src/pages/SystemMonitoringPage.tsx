@@ -73,7 +73,7 @@ function StatCard({
   return (
     <Card className={breached ? "border-destructive/60" : ""}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle as="h2" className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <Icon className={`h-4 w-4 ${breached ? "text-destructive" : "text-muted-foreground"}`} />
       </CardHeader>
       <CardContent>
@@ -315,7 +315,6 @@ export default function SystemMonitoringPage() {
                 <div className="max-h-56 overflow-auto px-3 pb-3">
                   <TableScroll>
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Erros, queries lentas e falhas RLS por hora</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Hora</th>
@@ -358,7 +357,6 @@ export default function SystemMonitoringPage() {
                 <div ref={rlsScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
-                    <caption className="sr-only">Eventos de auditoria</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -367,7 +365,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={rlsBodyStyle}>
-                      {rlsRows.map(({ item: r, ...row }) => (
+                      {rlsRows.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={rlsRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -399,7 +397,6 @@ export default function SystemMonitoringPage() {
                 <div ref={apiScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
-                    <caption className="sr-only">Erros de componente</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -408,7 +405,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={apiBodyStyle}>
-                      {apiRows.map(({ item: r, ...row }) => (
+                      {apiRows.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={apiRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -440,7 +437,6 @@ export default function SystemMonitoringPage() {
                 <div ref={slowScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
-                    <caption className="sr-only">Queries lentas</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -450,7 +446,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={slowBodyStyle}>
-                      {slowRows.map(({ item: r, ...row }) => (
+                      {slowRows.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={slowRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -481,7 +477,6 @@ export default function SystemMonitoringPage() {
                 <div ref={failedScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
-                    <caption className="sr-only">Falhas de login</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -491,7 +486,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={failedBodyStyle}>
-                      {failedRows.map(({ item: r, ...row }) => (
+                      {failedRows.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={failedRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
