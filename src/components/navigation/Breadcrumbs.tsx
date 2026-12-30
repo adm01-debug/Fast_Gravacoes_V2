@@ -5,6 +5,11 @@ import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useCallback } from 'react';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { useBreadcrumbContext } from '@/contexts/BreadcrumbContext';
+import { trackNavBack } from '@/lib/navTelemetry';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +31,8 @@ const LABEL_MAX_CHARS = 22;
 interface BreadcrumbItem {
   label: string;
   href?: string;
+  /** Segmento-pai sem rota própria — renderiza como texto apagado, não como página atual. */
+  nonNavigable?: boolean;
 }
 
 // Route to breadcrumb mapping
@@ -78,14 +85,36 @@ const routeLabels: Record<string, string> = {
   'master-api': 'Master API',
   'telemetria': 'Telemetria',
   'kiosk': 'Kiosk',
-  'track': 'Rastreio Público'
+  'track': 'Rastreio Público',
+  'admin': 'Administração',
+  'digital-twin': 'Gêmeo Digital',
+  'inventory': 'Inventário',
+  'logistics': 'Logística',
+  'mfa-enrollment': 'Ativar MFA',
+  'monitoring': 'Monitoramento',
+  'monthly': 'Mensal',
+  'operator-history': 'Histórico do Operador',
+  'operator-productivity': 'Produtividade do Operador',
+  'packaging': 'Embalagem',
+  'report-builder': 'Construtor de Relatórios',
+  'simulation': 'Simulação',
+  'status': 'Status do Sistema'
 };
 
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { trigger } = useHapticFeedback();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
+  const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
+
+  const handleBack = useCallback(() => {
+    trigger('light');
+    trackNavBack('breadcrumb', hasInternalEntry ? 'history' : 'fallback');
+    if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+  }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -96,6 +125,10 @@ export function Breadcrumbs({ className }: { className?: string }) {
     { label: 'Início', href: '/' },
   ];
 
+  // Prefixos de rota que EXISTEM em AppRoutes e podem ser pai de outra
+  // rota — atualizar quando uma rota-pai ganhar página própria.
+  const NAVIGABLE_PARENT_PATHS = new Set(['/machines', '/operators', '/packaging']);
+
   let currentPath = '';
   pathnames.forEach((segment, index) => {
     currentPath += `/${segment}`;
@@ -103,18 +136,19 @@ export function Breadcrumbs({ className }: { className?: string }) {
 
     breadcrumbs.push({
       label: routeLabels[segment] || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' '),
-      href: isLast ? undefined : currentPath,
+      // Segmento-pai só vira link quando é uma rota REAL — '/calendar',
+      // '/integrations' e '/admin' não existem em AppRoutes e caíam no 404.
+      href: isLast || !NAVIGABLE_PARENT_PATHS.has(currentPath) ? undefined : currentPath,
+      nonNavigable: !isLast && !NAVIGABLE_PARENT_PATHS.has(currentPath),
     });
   });
 
-  const handleBack = useCallback(() => {
-    trigger('light');
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
-  }, [navigate, trigger]);
+  // Páginas podem substituir o último item pelo nome do recurso
+  // (useBreadcrumbLabel) — ex.: "Job OS-2024-001" em vez do id.
+  if (contextItems.length > 0) {
+    const start = Math.max(0, breadcrumbs.length - contextItems.length);
+    breadcrumbs.splice(start, breadcrumbs.length - start, ...contextItems);
+  }
 
   // Truncamento inteligente: se a trilha for muito longa, colapsamos os itens
   // intermediários em um botão "..." que abre um menu com o caminho completo.
@@ -135,7 +169,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   return (
     <TooltipProvider delayDuration={300}>
       <nav
-        aria-label="Breadcrumb"
+        aria-label="Trilha de navegação"
         className={cn(
           "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
           className
@@ -221,6 +255,15 @@ export function Breadcrumbs({ className }: { className?: string }) {
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{item.label}</TooltipContent>
                 </Tooltip>
+              ) : item.nonNavigable ? (
+                // Pai sem rota própria: texto apagado — não pode parecer
+                // clicável nem o crumb da página atual.
+                <span
+                  className="px-2.5 py-1 text-muted-foreground/60 max-w-[180px] truncate inline-block"
+                  title={item.label}
+                >
+                  {truncateLabel(item.label)}
+                </span>
               ) : (
                 <Tooltip>
                   <TooltipTrigger asChild>

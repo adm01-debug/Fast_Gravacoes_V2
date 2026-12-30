@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useState, useMemo } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +23,7 @@ import { useOperatorAudit } from '@/features/production';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const actionConfig: Record<string, any> = {
+const actionConfig: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
   activated: {
     label: 'Ativado',
     icon: UserCheck,
@@ -61,7 +62,7 @@ export function OperatorAuditHistory() {
       let periodMatch = true;
       if (periodFilter !== 'all') {
         const entryDate = new Date(entry.created_at);
-        const daysAgo = parseInt(periodFilter);
+        const daysAgo = parseInt(periodFilter, 10);
         periodMatch = isAfter(entryDate, subDays(new Date(), daysAgo));
       }
 
@@ -168,7 +169,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           {hasActiveFilters && (
-            <Button variant="outline" size="icon" onClick={clearFilters}>
+            <Button variant="outline" size="icon" onClick={clearFilters} aria-label="Limpar filtros">
               <X className="h-4 w-4" />
             </Button>
           )}
