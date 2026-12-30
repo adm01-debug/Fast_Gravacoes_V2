@@ -4,8 +4,8 @@ info:
   version: "1.0.0"
   description: >-
     Contrato das 38 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
-    O check `scripts/ci/check-edge-functions-contract.mjs` reprova quando a
-    lista de pastas em `supabase/functions/` divergir dos paths daqui.
+    Fonte da contagem: pastas em supabase/functions/ (exceto _shared) e
+    supabase/functions/REGISTRY.md.
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
@@ -21,10 +21,14 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report e
-        bitrix24-sync — o callback OAuth do Bitrix chega do navegador sem Bearer,
-        ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
-        handler quando o JWT falta.
+        JWT de usuário Supabase (verify_jwt=true em todas, exceto as três abaixo,
+        declaradas em `supabase/config.toml`). Várias functions rejeitam antes de
+        chegar no handler quando o JWT falta.
+        - `csp-report` — recebe relatório de navegador, sem sessão.
+        - `bitrix24-sync` — o callback OAuth do Bitrix chega do navegador sem Bearer;
+          protege-se por action (webhook exige `BITRIX24_WEBHOOK_SECRET`).
+        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
+          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
     cronSecret:
       type: apiKey
       in: header
@@ -133,14 +137,6 @@ paths:
   # Paths declarados literais (sem segmento-variável) porque o roteador do
   # erp-api faz split por `/` — um {resource} único serializaria 'jobs/123'
   # como 'jobs%2F123' e clientes gerados não alcançariam a rota real.
-  /functions/v1/erp-api:
-    get:
-      summary: >-
-        Raiz do ERP (`/` ou `/docs`): devolve `API_DOCS` com versao, forma de
-        autenticacao e a lista de endpoints. E publico — a autenticacao so e
-        exigida a partir dos recursos.
-      security: []
-      responses: { '200': { description: 'API_DOCS — { version, title, description, authentication, endpoints[] }' } }
   /functions/v1/erp-api/jobs:
     get:
       summary: Lista jobs do ERP
@@ -203,81 +199,6 @@ paths:
       summary: KPIs de produção
       security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
       responses: { '200': { description: KPIs }, '401': { $ref: '#/components/responses/Unauthorized' } }
-  /functions/v1/admin-reset-mfa:
-    post:
-      summary: >-
-        Break-glass de MFA (A.15.27/A.15.29): admin/coordinator/manager em AAL2
-        remove os fatores TOTP de outro usuario que perdeu o celular. Ninguem
-        reseta o proprio MFA por aqui (400 ALVO_E_CHAMADOR) e alvo inexistente
-        responde 404 sem dizer se o e-mail existe. Aceita `userId` (caminho da
-        tela de Usuarios) ou `email` (suporte manual). Rate limit 10/hora por
-        usuario.
-      security: [{ bearerAuth: [] }]
-      responses:
-        '200': { description: '{ success, userId, fatoresRemovidos, mensagem }' }
-        '400': { description: 'ALVO_OBRIGATORIO ou ALVO_E_CHAMADOR' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: 'PAPEL_INSUFICIENTE ou AAL2_NECESSARIO' }
-        '404': { description: 'ALVO_INEXISTENTE — id/email sem usuario correspondente' }
-        '502': { description: 'FALHA_PARCIAL — alguns fatores nao puderam ser removidos' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-  /functions/v1/auth-hooks-password-verification:
-    post:
-      summary: >-
-        Auth Hook `password_verification_attempt` (etapa 231): roda DENTRO do
-        servidor de Auth antes de emitir o token e delega a decisao ao
-        `check-login-lockout`, para que `POST /auth/v1/token` direto tambem
-        respeite IP bloqueado, allowlist e bloqueio geografico. verify_jwt=false
-        no gateway; a defesa e a assinatura HMAC (Standard Webhooks) conferida
-        em `_shared/authHookSignature.ts`, fail-closed sem AUTH_HOOK_SECRET.
-      security: []
-      responses:
-        '200': { description: '{} — login liberado' }
-        '401': { description: 'Assinatura ausente ou invalida — o corpo nao veio do Supabase' }
-        '403': { description: '{ error: { http_code: 403, message } } — login recusado' }
-        '405': { description: Metodo diferente de POST }
-  /functions/v1/query-telemetry:
-    post:
-      summary: >-
-        Unica escrita legitima da trilha `query_telemetry` (a policy de INSERT
-        do navegador foi removida na BD-12). Exige sessao da Promo ou
-        CRON_SECRET, valida o corpo, recalcula a severidade no servidor e grava
-        com service_role; `user_id` vem do JWT, nunca do corpo.
-      security: [{ bearerAuth: [] }, { cronSecret: [] }]
-      responses:
-        '202': { description: '{ registered: true, severity }' }
-        '400': { description: Corpo invalido (validarCorpoDeTelemetria) }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { description: Falha ao gravar a trilha }
-  /functions/v1/tpm-notification-test:
-    post:
-      summary: >-
-        Ponte autenticada entre o painel TPM e o `tpm-notifications`
-        (cron-only): valida sessao + papel, resolve o destinatario no servidor
-        (solicitante, ou ids que estejam inscritos no canal) e pede um envio
-        de teste pelo mesmo caminho da producao, assinando com CRON_SECRET.
-      security: [{ bearerAuth: [] }]
-      responses:
-        '200': { description: Resultado do envio de teste devolvido por tpm-notifications }
-        '400': { description: invalid_body ou invalid_channel (so email e whatsapp) }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Papel fora de admin/manager/coordinator/operator }
-        '422': { description: no_recipient — nenhum destinatario com e-mail cadastrado }
-        '405': { description: Metodo diferente de POST }
-  /functions/v1/webhook-dispatch:
-    post:
-      summary: >-
-        Entrega dos webhooks cadastrados pelo cliente (INT-01). O trigger em
-        `jobs` enfileira em `webhook_deliveries`; esta function pega ate 25
-        entregas vencidas, envia JSON com `X-Fast-Signature: sha256=<HMAC>` do
-        corpo (segredo do endpoint) e `X-Fast-Event`, com timeout de 8s, e
-        fecha cada uma via RPC `registrar_entrega_webhook`. Aceita sessao de
-        usuario (botao "Testar" da tela de Integracoes) ou CRON_SECRET.
-      security: [{ bearerAuth: [] }, { cronSecret: [] }]
-      responses:
-        '200': { description: '{ entregas, entregues }' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { description: Falha inesperada ao ler a fila (detalhe so no log) }
   /functions/v1/webhook-handler:
     post:
       summary: >-
