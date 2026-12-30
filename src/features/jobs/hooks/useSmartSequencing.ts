@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine } from '../index';
+import { useJobs } from './useJobs';
+import { useTechniques } from './useTechniques';
+import type { Job as DbJob } from '../services/jobsService';
+import type { Machine as DbMachine } from '@/features/production/services/machinesService';
 import { useMachines } from '@/features/production';
 import { parseDateOnly } from '@/lib/dateUtils';
 
