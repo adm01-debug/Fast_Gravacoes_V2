@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,7 +8,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Loader2 } from 'lucide-react';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
@@ -34,42 +32,6 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
   const { data: oeeData, error: oeeError } = useOEE(30);
-  const [activeTab, setActiveTab] = useState('sequencing');
-  const [isOptimizing, setIsOptimizing] = useState(false);
-
-  /**
-   * "Otimizar" aplica, de uma vez, todas as sugestoes de sequenciamento que a
-   * tela ja calcula — antes ele era um botao sem acao. Aplica em serie: cada
-   * sugestao e um RPC transacional por maquina.
-   */
-  const handleOptimizeAll = async () => {
-    if (sequencingSuggestions.length === 0) {
-      toast.info('Nenhuma sugestão de sequenciamento para aplicar agora.');
-      setActiveTab('sequencing');
-      return;
-    }
-    setIsOptimizing(true);
-    let aplicadas = 0;
-    try {
-      for (const sugestao of sequencingSuggestions) {
-        await applySequencing(sugestao);
-        aplicadas += 1;
-      }
-      toast.success(
-        aplicadas === 1
-          ? 'Sequenciamento otimizado em 1 máquina'
-          : `Sequenciamento otimizado em ${aplicadas} máquinas`,
-      );
-    } catch {
-      toast.error(
-        aplicadas > 0
-          ? `Otimização parou depois de ${aplicadas} máquina(s) — as seguintes não foram alteradas.`
-          : 'Não foi possível otimizar o sequenciamento.',
-      );
-    } finally {
-      setIsOptimizing(false);
-    }
-  };
 
   const overallOEE = oeeData?.overallOEE || 0;
 
@@ -121,17 +83,9 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+            {/* Etapa 084: "Historico" e "Otimizar" nao tinham acao nem destino.
+                O historico de alertas de eficiencia e o widget da propria pagina. */}
             <VoiceButton className="no-export" />
-            <Button
-              size="sm"
-              onClick={() => { void handleOptimizeAll(); }}
-              disabled={isOptimizing || isApplyingSequencing}
-              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
-            >
-              {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-              Otimizar
-            </Button>
           </div>
         </div>
 
@@ -158,7 +112,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <Tabs defaultValue="sequencing" className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
               <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>
