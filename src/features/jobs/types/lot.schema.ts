@@ -13,7 +13,7 @@ export const lotSchema = z.object({
   lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'),
   job_id: z.string().uuid('Job é obrigatório').nullable(),
   product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'),
-  quantity: z.number({ error: 'Quantidade deve ser um número inteiro' }).int('Quantidade deve ser um número inteiro').positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'),
+  quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'),
   status: z.enum(LOT_STATUSES).default('active'),
   notes: z.string().max(2000, 'Observações muito longas').nullable().optional(),
 });

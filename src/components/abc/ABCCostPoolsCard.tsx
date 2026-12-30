@@ -1,7 +1,7 @@
 import { Ban, DollarSign, Edit2, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,7 +129,7 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon" variant="ghost" onClick={() => handleSave(pool.id)} aria-label="Salvar">
+                      <Button size="icon-sm" variant="ghost" onClick={() => handleSave(pool.id)}>
                         <Save className="h-4 w-4" />
                       </Button>
                     </div>
@@ -138,20 +138,20 @@ export function ABCCostPoolsCard({
                       <span className="font-semibold text-sm">
                         {Number(pool.monthly_budget).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </span>
-                      <Button size="icon" variant="ghost" onClick={() => handleEdit(pool)} aria-label="Editar">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleEdit(pool)}>
                         <Edit2 className="h-3 w-3" />
                       </Button>
                       {onDeactivatePool && (
-                        <LoadingButton
+                        <Button
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-destructive"
                           aria-label={`Desativar pool ${pool.name}`}
-                          isLoading={isSaving}
+                          disabled={isSaving}
                           onClick={() => setPoolParaDesativar(pool)}
                         >
                           <Ban className="h-3 w-3" />
-                        </LoadingButton>
+                        </Button>
                       )}
                     </div>
                   )}
