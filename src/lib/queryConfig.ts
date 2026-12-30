@@ -158,12 +158,10 @@ export function shouldRetry(error: unknown): boolean {
 // ============================================
 
 /**
- * Intervalo padrão da atualização automática. NÃO é aplicado no QueryClient:
- * um `refetchInterval` no default punha TODA consulta do app em poll de 60s
- * (incluindo cadastro, relatório e tela de consulta). Cada consulta que precisa
- * de atualização automática declara a sua com
- * `refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS)`; as telas de
- * admin já tinham cadência própria (ex.: `useMonitoringData` 30s).
+ * Intervalo da atualização automática global. Vale apenas para consultas que
+ * não definem `refetchInterval` próprio: as telas de operação e de admin já
+ * definem o delas (ex.: `useMonitoringData` 30s), então a preferência nunca
+ * encurta nem desliga o que elas pedem explicitamente.
  */
 export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
 
@@ -268,6 +266,7 @@ export function createQueryClient(): QueryClient {
         ...defaultQueryOptions,
         staleTime: STALE_TIMES.DYNAMIC,
         gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
+        refetchInterval: () => (isAutoRefreshEnabled() ? AUTO_REFRESH_INTERVAL_MS : false),
       },
       mutations: {
         retry: 1, // Mutations retry once by default

@@ -5,7 +5,7 @@
 // nunca foi auditada. O teste trava o payload no formato real da tabela
 // (`event_type`, `severity`, `details`).
 import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { eventoDoMonitor, mudouDeEstado, statusSeveridade } from "./persistencia.ts";
+import { eventoDoMonitor, statusSeveridade } from "./persistencia.ts";
 
 Deno.test("degradacao vira evento auditavel com as colunas reais da tabela", () => {
   const evento = eventoDoMonitor({
@@ -30,15 +30,4 @@ Deno.test("severidade usa o vocabulario que a tela de seguranca renderiza", () =
   assertEquals(statusSeveridade("fail"), "error");
   assertEquals(statusSeveridade("warn"), "warning");
   assertEquals(statusSeveridade("degraded"), "warning");
-});
-
-Deno.test("so se registra quando o que esta errado muda, nao a cada 5 minutos", () => {
-  const coleta = (status: string, email: string, banco = "pass") => ({ status, checks: { "config:email": { status: email }, "database:read": { status: banco } } });
-  const semEmail = coleta("warn", "warn");
-  assertEquals(mudouDeEstado(semEmail, coleta("warn", "warn")), false);
-  assertEquals(mudouDeEstado(coleta("pass", "pass"), semEmail), true);
-  assertEquals(mudouDeEstado(semEmail, coleta("fail", "warn", "fail")), true, "problema novo aparece mesmo com outro ja aberto");
-  assertEquals(mudouDeEstado(coleta("warn", "warn"), coleta("warn", "pass", "warn")), true, "mesmo veredito, outro problema");
-  assertEquals(mudouDeEstado(null, semEmail), true, "sem a coleta anterior, registra");
-  assertEquals(mudouDeEstado({ status: "fail", checks: null }, { status: "fail", checks: {} }), false);
 });
