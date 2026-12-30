@@ -38,7 +38,7 @@ export const PredictiveAlerts = memo(function PredictiveAlerts({
             </div>
             <div>
               <h3 className="font-bold text-sm">Saúde da Planta: Excelente</h3>
-              <p className="text-xs opacity-80">Nenhuma máquina abaixo dos limites de OEE, qualidade ou disponibilidade.</p>
+              <p className="text-xs opacity-80">Nenhuma tendência negativa detectada nos últimos 7 dias. Operação estável.</p>
             </div>
           </div>
         </CardContent>
@@ -50,7 +50,7 @@ export const PredictiveAlerts = memo(function PredictiveAlerts({
     <div className="space-y-4">
       <h3 className="text-sm font-bold flex items-center gap-2 px-1 text-muted-foreground uppercase tracking-wider">
         <Wrench className="h-4 w-4 text-primary" />
-        Alertas por limite
+        Inteligência Preditiva
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {alerts.map((alert, idx) => (
