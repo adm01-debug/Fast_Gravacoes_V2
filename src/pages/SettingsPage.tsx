@@ -1,10 +1,11 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
+import { useQuery } from '@tanstack/react-query';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
@@ -18,7 +19,6 @@ import { SettingsNotificationsTab } from '@/components/settings/SettingsNotifica
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
-import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
   const { user } = useAuth();
@@ -32,12 +32,7 @@ function usePersistedSettings() {
       return { notifications: true, sounds: true, autoRefresh: true };
     }
   });
-  // O evento avisa os leitores da preferência na MESMA aba (`storage` só
-  // dispara entre abas) — hoje o invólucro de avisos visuais (VisualToasters).
-  useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ }
-    window.dispatchEvent(new Event(APP_SETTINGS_CHANGED_EVENT));
-  }, [settings, storageKey]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ } }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
@@ -85,14 +80,8 @@ export default function SettingsPage() {
   const handleExportData = async () => {
     toast.loading('Exportando dados...', { id: 'export' });
     try {
-      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
-      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
-      const jobsQuery = supabase.from('jobs').select('*').order('id');
-      const profilesQuery = supabase.from('profiles').select('*').order('id');
-      const [jobs, operators] = await Promise.all([
-        fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
-        fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
-      ]);
+      const { data: jobs } = await supabase.from('jobs').select('*');
+      const { data: operators } = await supabase.from('profiles').select('*');
       const { data: machines } = await supabase.from('machines').select('*');
       const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
