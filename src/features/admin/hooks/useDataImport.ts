@@ -15,22 +15,16 @@ export interface ImportColumn {
 }
 
 /** Tipo da coluna de destino no Postgres — decide a conversão da célula. */
-export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp' | 'boolean';
+export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp';
 
 export interface ImportColumnSpec {
   name: string;
   type: ImportColumnType;
   /** NOT NULL sem default aproveitável: célula vazia recusa a linha. */
   notNull?: boolean;
-  /**
-   * Regra de conversão que vale só para esta tabela (ex.: a planilha traz o
-   * nome da técnica e a coluna guarda o id). Roda no lugar do tipo quando o
-   * valor não está vazio.
-   */
-  converter?: (raw: string) => { value: ImportCellValue } | { error: string };
 }
 
-export type ImportCellValue = string | number | boolean;
+export type ImportCellValue = string | number;
 
 export interface ImportPreview {
   headers: string[];
@@ -224,9 +218,6 @@ function parseDateCell(raw: string): Date | null {
   return null;
 }
 
-const semAcentoImport = (texto: string) =>
-  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
 function convertCell(raw: string, type: ImportColumnType): { value: ImportCellValue } | { error: string } {
   switch (type) {
     case 'numeric':
@@ -248,13 +239,6 @@ function convertCell(raw: string, type: ImportColumnType): { value: ImportCellVa
       return dt === null
         ? { error: `"${raw}" não é uma data/hora — ${FORMATOS_DE_DATA}` }
         : { value: dt.toISOString() };
-    }
-    case 'boolean': {
-      // Planilha preenchida por gente: o valor chega como sim/nao, s/n, true/false.
-      const v = semAcentoImport(raw).trim();
-      if (['sim', 's', 'true', '1', 'verdadeiro', 'ativo', 'yes', 'y'].includes(v)) return { value: true };
-      if (['nao', 'n', 'false', '0', 'falso', 'inativo', 'no'].includes(v)) return { value: false };
-      return { error: `"${raw}" nao e um valor sim/nao` };
     }
     case 'text':
       return { value: raw };
@@ -286,7 +270,7 @@ export function buildImportRecord(
       continue;
     }
 
-    const convertido = spec?.converter ? spec.converter(raw) : convertCell(raw, spec?.type ?? 'text');
+    const convertido = convertCell(raw, spec?.type ?? 'text');
     if ('error' in convertido) return { error: `coluna "${destino}": ${convertido.error}` };
     record[destino] = convertido.value;
   }
@@ -412,10 +396,7 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
   const reset = useCallback(() => {
     setPreview(null);
     setFile(null);
-    // O resultado da importacao anterior ficava na tela ao trocar de tabela,
-    // como se dissesse respeito ao arquivo novo.
-    importMutation.reset();
-  }, [importMutation]);
+  }, []);
 
   return {
     preview,

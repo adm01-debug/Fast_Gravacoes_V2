@@ -945,13 +945,13 @@ interface AuthResult {
 }
 
 // Any authenticated app user may trigger a status push for a job they can see
-// (disparado pelo webhook do Bitrix24, integracao legada em desligamento).
+// (fired automatically by jobsService.syncToBitrix24 on every status change).
 /**
  * A0164: a sessao e lida pelo authenticate() comum (envelope padronizado de
  * 401) em vez de um getUser() local por verificacao.
  *
  * - Qualquer usuario autenticado pode pedir o envio de status de uma OS que
- *   ele enxerga (disparado pelo webhook legado a cada mudanca).
+ *   ele enxerga (disparado por jobsService.syncToBitrix24 a cada mudanca).
  * - Acoes de configuracao/gestao exigem coordenador, gerente ou admin.
  *
  * Bearer que nao resolve sessao (service_role dos crons) devolve 401 aqui,

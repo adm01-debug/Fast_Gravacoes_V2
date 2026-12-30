@@ -20,7 +20,7 @@ import { RefreshCw, ArrowRight, Download, Settings2, Loader2, Check, Link2, Data
 import { Bitrix24SyncPanel } from '@/components/integrations/Bitrix24SyncPanel';
 import { Bitrix24SyncHistory } from '@/components/integrations/Bitrix24SyncHistory';
 import { Bitrix24MappingDialog } from '@/features/analytics/components/bitrix24/Bitrix24MappingDialog';
-import { toast } from '@/components/ui/sonner';
+import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
@@ -61,6 +61,7 @@ const Bitrix24ConfigPage = () => {
   // sobra uma janela em que "Carregar do Bitrix" é clicável num ambiente sem
   // credenciais — exatamente o clique que rende o 500 anunciado como temporário.
   const [verificandoConfiguracao, setVerificandoConfiguracao] = useState(true);
+  const { toast } = useToast();
 
   const callBitrixSync = async (action: string, body?: Record<string, unknown>): Promise<Record<string, unknown> & { customFields?: Record<string, FieldInfo>; totalCustomFields?: number; mappings?: MappingRecord[]; providerConfigured?: boolean }> => {
     const response = await edgeFunctionFetch(`bitrix24-sync?action=${action}`, {
@@ -73,31 +74,31 @@ const Bitrix24ConfigPage = () => {
 
   const fetchBitrixFields = async () => {
     setIsLoading(true);
-    try { const result = await callBitrixSync('fields'); setBitrixFields(result.customFields || {}); toast.success('Campos carregados', { description: `${result.totalCustomFields || 0} campos personalizados encontrados.` }); }
-    catch (error) { toast.error('Erro ao carregar campos', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
+    try { const result = await callBitrixSync('fields'); setBitrixFields(result.customFields || {}); toast({ title: 'Campos carregados', description: `${result.totalCustomFields || 0} campos personalizados encontrados.` }); }
+    catch (error) { toast({ title: 'Erro ao carregar campos', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
     finally { setIsLoading(false); }
   };
 
   const fetchMappings = async () => {
     setIsLoading(true);
     try { const result = await callBitrixSync('list-mappings'); setAllMappings(result.mappings || []); }
-    catch (error) { toast.error('Erro ao carregar mapeamentos', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
+    catch (error) { toast({ title: 'Erro ao carregar mapeamentos', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
     finally { setIsLoading(false); }
   };
 
   const saveMapping = async () => {
-    if (!newMapping.source_key || !newMapping.target_key) { toast.error('Campos obrigatórios', { description: 'Preencha todos os campos' }); return; }
+    if (!newMapping.source_key || !newMapping.target_key) { toast({ title: 'Campos obrigatórios', description: 'Preencha todos os campos', variant: 'destructive' }); return; }
     setIsLoading(true);
-    try { await callBitrixSync('save-mapping', newMapping); toast.success('Mapeamento salvo'); setAddDialogOpen(false); setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 }); await fetchMappings(); }
-    catch (error) { toast.error('Erro ao salvar', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
+    try { await callBitrixSync('save-mapping', newMapping); toast({ title: 'Mapeamento salvo' }); setAddDialogOpen(false); setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 }); await fetchMappings(); }
+    catch (error) { toast({ title: 'Erro ao salvar', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
     finally { setIsLoading(false); }
   };
 
   const handleDeleteMapping = async () => {
     if (!deleteMappingConfirm) return;
     setIsLoading(true);
-    try { await callBitrixSync('delete-mapping', { id: deleteMappingConfirm.id }); toast.success('Mapeamento removido'); await fetchMappings(); }
-    catch (error) { toast.error('Erro ao remover', { description: createAppError(error instanceof Error ? error : new Error(String(error))).message }); }
+    try { await callBitrixSync('delete-mapping', { id: deleteMappingConfirm.id }); toast({ title: 'Mapeamento removido' }); await fetchMappings(); }
+    catch (error) { toast({ title: 'Erro ao remover', description: createAppError(error instanceof Error ? error : new Error(String(error))).message, variant: 'destructive' }); }
     finally { setIsLoading(false); setDeleteMappingConfirm(null); }
   };
 
@@ -176,7 +177,7 @@ const Bitrix24ConfigPage = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-xs text-muted-foreground">Campos Bitrix:</span>
                               {mappings.length > 0 ? mappings.map(mapping => (
-                                <div key={mapping.id} className="flex items-center gap-1"><Badge variant="secondary" className="text-xs">{getFieldTitle(mapping.target_key) || mapping.target_key}<span className="text-muted-foreground ml-1">(#{mapping.priority})</span></Badge><Button variant="ghost" size="icon" aria-label="Remover mapeamento" className="h-11 w-11 text-destructive hover:text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><X className="h-3 w-3" /></Button></div>
+                                <div key={mapping.id} className="flex items-center gap-1"><Badge variant="secondary" className="text-xs">{getFieldTitle(mapping.target_key) || mapping.target_key}<span className="text-muted-foreground ml-1">(#{mapping.priority})</span></Badge><Button variant="ghost" size="icon" className="h-5 w-5 text-destructive hover:text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><X className="h-3 w-3" /></Button></div>
                               )) : <Badge variant="outline" className="text-xs text-yellow-400 border-yellow-500/30">Não configurado</Badge>}
                             </div>
                           </div>
@@ -193,9 +194,9 @@ const Bitrix24ConfigPage = () => {
           <TabsContent value="values" className="space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {[{ type: 'technique', title: 'Mapeamento de Técnicas', desc: 'Converte valores do Bitrix24 para IDs de técnicas' }, { type: 'priority', title: 'Mapeamento de Prioridades', desc: 'Converte valores de urgência do Bitrix24' }].map(({ type, title, desc }) => (
-                <Card key={type} className="glass-card border-border/50"><CardHeader><CardTitle className="text-base">{title}</CardTitle><CardDescription>{desc}</CardDescription></CardHeader><CardContent><ScrollArea className="h-64"><div className="space-y-2">{getMappingsByType(type).map(mapping => (<div key={mapping.id} className="flex items-center justify-between p-2 rounded bg-muted/20 group"><code className="text-xs text-muted-foreground">{mapping.source_key}</code><ArrowRight className="h-3 w-3 text-muted-foreground" /><Badge variant="outline" className={`text-xs ${type === 'priority' ? getPriorityColor(mapping.target_key) : ''}`}>{mapping.target_key}</Badge><Button variant="ghost" size="icon" aria-label="Remover mapeamento" className="h-11 w-11 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><Trash2 className="h-3 w-3" /></Button></div>))}{getMappingsByType(type).length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Nenhum mapeamento configurado</p>}</div></ScrollArea></CardContent></Card>
+                <Card key={type} className="glass-card border-border/50"><CardHeader><CardTitle className="text-base">{title}</CardTitle><CardDescription>{desc}</CardDescription></CardHeader><CardContent><ScrollArea className="h-64"><div className="space-y-2">{getMappingsByType(type).map(mapping => (<div key={mapping.id} className="flex items-center justify-between p-2 rounded bg-muted/20 group"><code className="text-xs text-muted-foreground">{mapping.source_key}</code><ArrowRight className="h-3 w-3 text-muted-foreground" /><Badge variant="outline" className={`text-xs ${type === 'priority' ? getPriorityColor(mapping.target_key) : ''}`}>{mapping.target_key}</Badge><Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><Trash2 className="h-3 w-3" /></Button></div>))}{getMappingsByType(type).length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Nenhum mapeamento configurado</p>}</div></ScrollArea></CardContent></Card>
               ))}
-              <Card className="glass-card border-border/50 lg:col-span-2"><CardHeader><CardTitle className="text-base">Mapeamento de Status (Stages)</CardTitle><CardDescription>Converte estágios do funil do Bitrix24 para status do sistema</CardDescription></CardHeader><CardContent><div className="grid grid-cols-2 md:grid-cols-4 gap-2">{getMappingsByType('stage').map(mapping => (<div key={mapping.id} className="flex items-center justify-between p-3 rounded bg-muted/20 group"><div className="text-center flex-1"><code className="text-xs text-muted-foreground block">{mapping.source_key}</code><ArrowRight className="h-3 w-3 text-muted-foreground mx-auto my-1" /><Badge variant="outline" className={`text-xs ${getStageColor(mapping.target_key)}`}>{mapping.target_key}</Badge></div><Button variant="ghost" size="icon" aria-label="Remover mapeamento" className="h-11 w-11 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><Trash2 className="h-3 w-3" /></Button></div>))}{getMappingsByType('stage').length === 0 && <p className="text-sm text-muted-foreground text-center py-4 col-span-full">Nenhum mapeamento configurado</p>}</div></CardContent></Card>
+              <Card className="glass-card border-border/50 lg:col-span-2"><CardHeader><CardTitle className="text-base">Mapeamento de Status (Stages)</CardTitle><CardDescription>Converte estágios do funil do Bitrix24 para status do sistema</CardDescription></CardHeader><CardContent><div className="grid grid-cols-2 md:grid-cols-4 gap-2">{getMappingsByType('stage').map(mapping => (<div key={mapping.id} className="flex items-center justify-between p-3 rounded bg-muted/20 group"><div className="text-center flex-1"><code className="text-xs text-muted-foreground block">{mapping.source_key}</code><ArrowRight className="h-3 w-3 text-muted-foreground mx-auto my-1" /><Badge variant="outline" className={`text-xs ${getStageColor(mapping.target_key)}`}>{mapping.target_key}</Badge></div><Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => setDeleteMappingConfirm(mapping)}><Trash2 className="h-3 w-3" /></Button></div>))}{getMappingsByType('stage').length === 0 && <p className="text-sm text-muted-foreground text-center py-4 col-span-full">Nenhum mapeamento configurado</p>}</div></CardContent></Card>
             </div>
           </TabsContent>
 
