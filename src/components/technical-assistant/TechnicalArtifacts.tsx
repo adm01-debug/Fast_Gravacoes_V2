@@ -133,7 +133,7 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                 mostrava so o cabecalho vindo do texto gerado. */}
             {rows.slice(1).length === 0 && (
               <tr>
-                <td colSpan={(rows[0]?.length ?? 1) + 1} className="px-4 py-8 text-center text-muted-foreground">
+                <td colSpan={rows[0]?.length ?? 1} className="px-4 py-8 text-center text-muted-foreground">
                   A tabela deste artefato veio sem nenhuma linha de dado.
                 </td>
               </tr>

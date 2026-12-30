@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { useSensorReadings, ultimaLeituraPorMaquina } from '@/features/maintenance/hooks/useSensorReadings';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { Activity, Zap, Thermometer, Layers, MousePointer2 } from 'lucide-react';
@@ -10,16 +12,36 @@ import { Label } from '@/components/ui/label';
 import { clickableProps } from '@/lib/a11y';
 import { logger } from '@/lib/logger';
 
+/**
+ * Antes deste commit o mapa inventava `load`, `temp` e `efficiency` com
+ * Math.random() a cada 3 s — numero falso passando por medicao, e igual para
+ * toda maquina. Agora cada um dos tres vem de uma fonte real do sistema, e o
+ * que nao tem medicao aparece como "—", nunca como numero:
+ *
+ *   - `temp`       -> temperatura da ultima linha de `maintenance_sensor_readings`
+ *                     (migration 20261207290000, tabela viva em producao);
+ *   - `efficiency` -> `oee_score` de `machine_health_metrics`, que o cron
+ *                     `refresh-machine-health-metrics` recalcula todo dia;
+ *   - `progress`   -> avanco da O.S. em producao (produced_quantity/quantity),
+ *                     que ja vinha no mesmo SELECT de `jobs` desta tela. E o
+ *                     que a barra sempre representou visualmente; o rotulo
+ *                     deixou de dizer "Carga Nominal", que nada media.
+ */
 interface MachineLive {
-  load: number;
-  temp: number;
-  efficiency: number;
+  /** Avanco da O.S. em producao, em %; null quando nao da para calcular. */
+  progress: number | null;
+  /** Temperatura medida, em °C; null quando nao ha leitura. */
+  temp: number | null;
+  /** OEE calculado, em %; null quando nao ha metrica. */
+  efficiency: number | null;
   isWorking: boolean;
 }
 
 interface JobRow {
   id: string;
   machine_id: string | null;
+  quantity?: number | null;
+  produced_quantity?: number | null;
   [key: string]: unknown;
 }
 
@@ -32,17 +54,35 @@ interface MachineRow {
 
 export function FactoryFloorMap() {
   const { machines } = useTPM();
-  const [liveData, setLiveData] = useState<Record<string, MachineLive>>({});
   const [activeJobs, setActiveJobs] = useState<Record<string, JobRow>>({});
-  const [heatmapType, setHeatmapType] = useState<'none' | 'load' | 'temp'>('none');
+  const [heatmapType, setHeatmapType] = useState<'none' | 'progress' | 'temp'>('none');
   const [selectedMachine, setSelectedMachine] = useState<string | null>(null);
 
-  // Refs let the interval callback always read the latest state without being
-  // included in effect deps (which would cause infinite re-fetch loops).
-  const machinesRef = useRef(machines);
-  const activeJobsRef = useRef(activeJobs);
-  useEffect(() => { machinesRef.current = machines; }, [machines]);
-  useEffect(() => { activeJobsRef.current = activeJobs; }, [activeJobs]);
+  // Telemetria real: uma janela das leituras mais recentes da fabrica, da qual
+  // se tira a ultima de cada maquina.
+  const { data: readings = [] } = useSensorReadings({ limit: 200 });
+
+  // OEE real por maquina: `refresh_machine_health_metrics` grava um retrato por
+  // execucao, entao vale o mais recente de cada maquina.
+  const { data: oeePorMaquina = {} } = useQuery({
+    queryKey: ['factory-floor-oee'],
+    staleTime: 60_000,
+    queryFn: async (): Promise<Record<string, number | null>> => {
+      const { data, error } = await supabase
+        .from('machine_health_metrics')
+        .select('machine_id, oee_score, calculated_at')
+        .order('calculated_at', { ascending: false })
+        .limit(500);
+      // Propaga: "sem metrica" e "falhou a leitura" nao podem virar a mesma tela.
+      if (error) throw error;
+      const porMaquina: Record<string, number | null> = {};
+      for (const linha of data ?? []) {
+        if (linha.machine_id in porMaquina) continue; // ja veio o mais recente
+        porMaquina[linha.machine_id] = linha.oee_score === null ? null : Number(linha.oee_score);
+      }
+      return porMaquina;
+    },
+  });
 
   // Fetch active jobs on mount and poll every 30 s so the map doesn't go stale
   // when operators start/finish jobs without a full page reload.
@@ -78,26 +118,26 @@ export function FactoryFloorMap() {
     };
   }, [machines]);
 
-  // Simulated live telemetry tick (independent of fetch cycle). Reads
-  // machines/activeJobs through refs so this effect never needs to depend on
-  // either — depending on `machines` directly would re-create the interval
-  // on every reference change (e.g. while the TPM query is still loading).
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const newData: Record<string, MachineLive> = {};
-      machinesRef.current.forEach((m: MachineRow) => {
-        const hasJob = !!activeJobsRef.current[m.id];
-        newData[m.id] = {
-          load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
-          temp: hasJob ? Math.floor(Math.random() * 20) + 45 : 30,
-          efficiency: hasJob ? Math.floor(Math.random() * 10) + 90 : 0,
-          isWorking: hasJob
-        };
-      });
-      setLiveData(newData);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+  // Estado por maquina montado so com dado medido. Sem timer: nada aqui muda
+  // sozinho a cada 3 s — o que muda e a consulta (jobs a cada 30 s, leituras e
+  // OEE pelo staleTime do TanStack Query).
+  const liveData = useMemo<Record<string, MachineLive>>(() => {
+    const ultimaLeitura = ultimaLeituraPorMaquina(readings);
+    const porMaquina: Record<string, MachineLive> = {};
+    machines.forEach((m: MachineRow) => {
+      const job = activeJobs[m.id];
+      const quantidade = Number(job?.quantity ?? 0);
+      const produzido = Number(job?.produced_quantity ?? 0);
+      const leitura = ultimaLeitura[m.id];
+      porMaquina[m.id] = {
+        progress: job && quantidade > 0 ? Math.min(100, Math.round((produzido / quantidade) * 100)) : null,
+        temp: leitura?.temperature === null || leitura?.temperature === undefined ? null : Number(leitura.temperature),
+        efficiency: oeePorMaquina[m.id] ?? null,
+        isWorking: !!job,
+      };
+    });
+    return porMaquina;
+  }, [machines, activeJobs, readings, oeePorMaquina]);
 
   return (
     <div className="space-y-4">
@@ -109,8 +149,8 @@ export function FactoryFloorMap() {
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Switch id="heatmap-load" checked={heatmapType === 'load'} onCheckedChange={(val) => setHeatmapType(val ? 'load' : 'none')} />
-              <Label htmlFor="heatmap-load" className="text-[9px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
+              <Switch id="heatmap-progress" checked={heatmapType === 'progress'} onCheckedChange={(val) => setHeatmapType(val ? 'progress' : 'none')} />
+              <Label htmlFor="heatmap-progress" className="text-[9px] font-bold uppercase cursor-pointer">Avanço da O.S.</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch id="heatmap-temp" checked={heatmapType === 'temp'} onCheckedChange={(val) => setHeatmapType(val ? 'temp' : 'none')} />
@@ -120,7 +160,7 @@ export function FactoryFloorMap() {
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
-            CARGA/TEMP/EFICIÊNCIA: DEMONSTRAÇÃO
+            AVANÇO: O.S. · TEMP: SENSOR · OEE: MÉTRICA DIÁRIA
           </Badge>
         </div>
       </div>
@@ -156,7 +196,7 @@ export function FactoryFloorMap() {
         {/* Machines Placement */}
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
           {machines.map((machine: MachineRow) => {
-            const status = liveData[machine.id] || { load: 0, temp: 0, efficiency: 0, isWorking: false };
+            const status = liveData[machine.id] || { progress: null, temp: null, efficiency: null, isWorking: false };
             const isWorking = status.isWorking;
 
             return (
@@ -169,8 +209,8 @@ export function FactoryFloorMap() {
                         className={cn(
                           "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           isWorking ? "bg-primary/5 border-primary/40 shadow-glow-primary" : "bg-muted/20 border-border/30 grayscale opacity-70",
-                          heatmapType === 'load' && isWorking && status.load > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
-                          heatmapType === 'temp' && isWorking && status.temp > 60 ? "bg-rose-500/20 border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.4)] scale-[1.02]" :
+                          heatmapType === 'progress' && status.progress !== null && status.progress > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
+                          heatmapType === 'temp' && status.temp !== null && status.temp > 60 ? "bg-rose-500/20 border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.4)] scale-[1.02]" :
                           selectedMachine === machine.id ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.05] z-50 bg-primary/10" : ""
                         )}>
                         {selectedMachine === machine.id && (
@@ -189,11 +229,13 @@ export function FactoryFloorMap() {
                           {isWorking ? 'ATIVO' : 'IDLE'}
                         </Badge>
 
-                        {isWorking && (
+                        {/* A barra so aparece quando ha avanco medido da O.S.;
+                            sem isso ela desenharia uma largura inventada. */}
+                        {isWorking && status.progress !== null && (
                           <div className="mt-2 w-full space-y-1">
                             <div className="h-1 w-full bg-background/50 rounded-full overflow-hidden">
-                              <div className={cn("h-full transition-all duration-1000", status.load > 90 ? 'bg-warning' : 'bg-primary')}
-                                   style={{ width: `${status.load}%` }} />
+                              <div className={cn("h-full transition-all duration-1000", status.progress > 90 ? 'bg-warning' : 'bg-primary')}
+                                   style={{ width: `${status.progress}%` }} />
                             </div>
                           </div>
                         )}
@@ -209,16 +251,33 @@ export function FactoryFloorMap() {
                                 <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
                              </div>
                              <div className="flex items-center gap-4 text-[10px] font-bold">
-                              <div className="flex items-center gap-1">
-                                <Activity className="h-3 w-3 text-primary" /> {status.efficiency}%
+                              <div className="flex items-center gap-1" title="OEE da última métrica calculada">
+                                <Activity className="h-3 w-3 text-primary" />
+                                {status.efficiency === null ? '—' : `${status.efficiency.toFixed(1)}%`}
                               </div>
-                              <div className="flex items-center gap-1">
-                                <Thermometer className="h-3 w-3 text-warning" /> {status.temp}°C
+                              <div className="flex items-center gap-1" title="Temperatura da última leitura de telemetria">
+                                <Thermometer className="h-3 w-3 text-warning" />
+                                {status.temp === null ? '—' : `${status.temp.toFixed(1)}°C`}
+                              </div>
+                            </div>
+                            {status.progress !== null && (
+                              <p className="text-[10px] text-muted-foreground">Avanço da O.S.: {status.progress}%</p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <p className="text-[10px] italic text-muted-foreground">Equipamento em Standby</p>
+                            <div className="flex items-center gap-4 text-[10px] font-bold">
+                              <div className="flex items-center gap-1" title="OEE da última métrica calculada">
+                                <Activity className="h-3 w-3 text-primary" />
+                                {status.efficiency === null ? '—' : `${status.efficiency.toFixed(1)}%`}
+                              </div>
+                              <div className="flex items-center gap-1" title="Temperatura da última leitura de telemetria">
+                                <Thermometer className="h-3 w-3 text-warning" />
+                                {status.temp === null ? '—' : `${status.temp.toFixed(1)}°C`}
                               </div>
                             </div>
                           </div>
-                        ) : (
-                          <p className="text-[10px] italic text-muted-foreground">Equipamento em Standby</p>
                         )}
                       </div>
                     </TooltipContent>

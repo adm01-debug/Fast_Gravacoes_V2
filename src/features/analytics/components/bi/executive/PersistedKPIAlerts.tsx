@@ -53,7 +53,9 @@ const PersistedKPIAlertsComponent = () => {
         )}
 
         {alertas.map((alerta) => {
-          const critico = (alerta.severity ?? '') === 'critical';
+          // A constraint kpi_alerts_severity_check so aceita 'WARNING' e 'CRITICAL';
+          // comparar sem normalizar a caixa pintava todo alerta critico como aviso leve.
+          const critico = (alerta.severity ?? '').toUpperCase() === 'CRITICAL';
           return (
             <div
               key={alerta.id}
