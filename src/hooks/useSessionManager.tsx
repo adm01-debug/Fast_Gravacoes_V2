@@ -9,7 +9,7 @@ const ACTIVITY_TIMEOUT_MINUTES = 60;
 export function useSessionManager() {
   const { user, signOut } = useAuth();
   const lastActivityRef = useRef<Date>(new Date());
-  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Update last activity on user interaction
   const updateActivity = useCallback(() => {
@@ -32,7 +32,7 @@ export function useSessionManager() {
       const { data, error } = await supabase.auth.refreshSession();
       
       if (error) {
-        if (import.meta.env.DEV) console.error('Session refresh error:', error);
+        console.error('Session refresh error:', error);
         
         // If refresh fails and session is inactive, sign out
         if (!isSessionActive()) {
@@ -41,11 +41,11 @@ export function useSessionManager() {
         return;
       }
 
-      if (!data.session) {
-        await signOut();
+      if (data.session) {
+        console.log('Session refreshed successfully');
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Session refresh error:', error);
+      console.error('Session refresh error:', error);
     }
   }, [user, isSessionActive, signOut]);
 
