@@ -140,51 +140,40 @@ describe('AuthService.recordLoginAttempt — etapa 058', () => {
   });
 });
 
-describe('AuthService.checkPreAuthGate — A.15.41', () => {
-  it('consulta o gate com e-mail vazio: IP/allowlist/geo antes do OAuth', async () => {
+describe('AuthService.signIn - balde de autenticacao (A.16.20)', () => {
+  it('recusa a sexta tentativa seguida sem chamar o Supabase', async () => {
     vi.resetModules();
-    const invoke = vi.fn().mockResolvedValue({ data: { locked: false }, error: null });
+    const signInWithPassword = vi.fn().mockResolvedValue({ data: null, error: new Error('senha invalida') });
     vi.doMock('@/integrations/supabase/client', () => ({
-      supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
+      supabase: { auth: { signInWithPassword: (...a: unknown[]) => signInWithPassword(...a) } },
     }));
 
     const { AuthService: Servico } = await import('./authService');
-    const resultado = await Servico.checkPreAuthGate();
+    const { authLimiter } = await import('@/lib/rateLimiter');
+    authLimiter.reset();
 
-    expect(invoke).toHaveBeenCalledWith('check-login-lockout', { body: { email: '', action: 'check' } });
-    expect(resultado).toEqual({ locked: false });
-    vi.doUnmock('@/integrations/supabase/client');
+    // Cinco falhas queimam a rajada; a sexta e barrada antes da rede.
+    for (let i = 0; i < 5; i += 1) {
+      await expect(Servico.signIn('operador@exemplo.test', 'errada')).rejects.toThrow('senha invalida');
+    }
+    await expect(Servico.signIn('operador@exemplo.test', 'errada')).rejects.toThrow(/Muitas tentativas de login/);
+    expect(signInWithPassword).toHaveBeenCalledTimes(5);
   });
 
-  it('trata 429 como bloqueio em vez de fail-open', async () => {
+  it('login correto devolve as tentativas do balde', async () => {
     vi.resetModules();
-    const invoke = vi.fn().mockResolvedValue({
-      data: null,
-      error: { message: 'rate limited', context: { status: 429 } },
-    });
+    const signInWithPassword = vi.fn().mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
     vi.doMock('@/integrations/supabase/client', () => ({
-      supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
+      supabase: { auth: { signInWithPassword: (...a: unknown[]) => signInWithPassword(...a) } },
     }));
 
     const { AuthService: Servico } = await import('./authService');
-    const resultado = await Servico.checkPreAuthGate();
+    const { authLimiter } = await import('@/lib/rateLimiter');
+    authLimiter.reset();
+    authLimiter.tryAcquire();
+    authLimiter.tryAcquire();
 
-    expect(resultado.locked).toBe(true);
-    expect(resultado.rate_limited).toBe(true);
-    vi.doUnmock('@/integrations/supabase/client');
-  });
-
-  it('erro de infraestrutura mantem o fail-open historico', async () => {
-    vi.resetModules();
-    const invoke = vi.fn().mockRejectedValue(new Error('rede indisponivel'));
-    vi.doMock('@/integrations/supabase/client', () => ({
-      supabase: { functions: { invoke: (...a: unknown[]) => invoke(...a) } },
-    }));
-
-    const { AuthService: Servico } = await import('./authService');
-    const resultado = await Servico.checkPreAuthGate();
-
-    expect(resultado).toEqual({ locked: false });
-    vi.doUnmock('@/integrations/supabase/client');
+    await Servico.signIn('operador@exemplo.test', 'certa');
+    expect(authLimiter.availableTokens).toBe(5);
   });
 });

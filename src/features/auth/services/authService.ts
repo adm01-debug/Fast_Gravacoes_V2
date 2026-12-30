@@ -21,15 +21,20 @@ export interface LockoutStatus {
 
 export const AuthService = {
   async signIn(email: string, password: string) {
-    // A.16.20: o balde do login existia e nenhum consumidor o usava. Ele
-    // segura a rajada de tentativas (5 de uma vez, +1 a cada 10 s) antes de
-    // cada chamada sair do navegador; a trava real de conta continua sendo o
-    // check-login-lockout no servidor.
+    // A.16.20: o balde de autenticacao existia sem consumidor. Cinco tentativas
+    // em rajada e depois uma a cada 10s: o servidor tambem bloqueia por IP, mas
+    // isto evita que a tela dispare a sexta tentativa sabendo que vai falhar.
     if (!authLimiter.tryAcquire()) {
-      throw new Error('Muitas tentativas de acesso. Aguarde alguns segundos e tente de novo.');
+      throw new Error(
+        `Muitas tentativas de login. Aguarde ${Math.ceil(authLimiter.getWaitTime() / 1000)}s e tente de novo.`,
+      );
     }
+
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Login correto devolve as tentativas: quem entrou nao carrega o castigo
+    // da rajada que veio antes.
+    authLimiter.reset();
     return data;
   },
 
@@ -91,35 +96,6 @@ export const AuthService = {
       return data;
     } catch (err) {
       logger.warn('Lockout check threw exception — brute-force protection may be inactive', { error: String(err) }, 'authService');
-      return { locked: false };
-    }
-  },
-
-  // A.15.41: gate pre-OAuth (Google). Antes de abrir a sessao no provedor nao
-  // ha e-mail ainda — o servidor avalia IP bloqueado, allowlist global,
-  // rate limit e geo-blocking (e-mail vazio em action=check). O re-gate
-  // pos-login com o e-mail real continua no AuthProvider.
-  async checkPreAuthGate(): Promise<LockoutStatus> {
-    try {
-      const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-        body: { email: '', action: 'check' },
-      });
-      if (error) {
-        const status = (error as { context?: { status?: number } })?.context?.status;
-        if (status === 429) {
-          return {
-            locked: true,
-            rate_limited: true,
-            block_reason: 'Muitas tentativas a partir desta rede. Tente novamente em 1 minuto.',
-            message: 'Muitas tentativas a partir desta rede. Tente novamente em 1 minuto.',
-          };
-        }
-        logger.warn('Pre-auth gate returned error — OAuth follows without geo/IP check', { error }, 'authService');
-        return { locked: false };
-      }
-      return data;
-    } catch (err) {
-      logger.warn('Pre-auth gate threw exception — OAuth follows without geo/IP check', { error: String(err) }, 'authService');
       return { locked: false };
     }
   },
