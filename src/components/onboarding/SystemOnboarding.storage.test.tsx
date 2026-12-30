@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { markOnboardingCompleted, restartOnboarding } from './SystemOnboarding';
+import { completeFlowOnboarding, isFlowOnboardingDone } from './FlowOnboarding';
 
 describe('onboarding por usuário (A.18.139)', () => {
   beforeEach(() => {
@@ -28,5 +29,23 @@ describe('onboarding por usuário (A.18.139)', () => {
   it('sem usuário cai na chave compartilhada', () => {
     markOnboardingCompleted(null);
     expect(localStorage.getItem('onboarding_completed_v1')).toBe('true');
+  });
+
+  it('reiniciar o tour também apaga as dicas de fluxo do usuário (A.18.139)', () => {
+    completeFlowOnboarding('kanban', 'user-a');
+    completeFlowOnboarding('kiosk', 'user-a');
+    completeFlowOnboarding('kiosk', 'user-b');
+    restartOnboarding('user-a');
+    expect(isFlowOnboardingDone('kanban', 'user-a')).toBe(false);
+    expect(isFlowOnboardingDone('kiosk', 'user-a')).toBe(false);
+    expect(isFlowOnboardingDone('kiosk', 'user-b')).toBe(true);
+  });
+
+  it('reiniciar sem usuário apaga as dicas de fluxo de todos (botão das configurações)', () => {
+    completeFlowOnboarding('kanban', 'user-a');
+    completeFlowOnboarding('kiosk', 'user-b');
+    restartOnboarding();
+    expect(isFlowOnboardingDone('kanban', 'user-a')).toBe(false);
+    expect(isFlowOnboardingDone('kiosk', 'user-b')).toBe(false);
   });
 });
