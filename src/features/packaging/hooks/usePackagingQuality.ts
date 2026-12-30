@@ -16,14 +16,6 @@ export interface QualityKPIs {
 }
 
 // Untyped handle: novas tabelas ainda não estão nos types gerados.
-type UntypedSupabase = {
-  from: (t: string) => {
-    select: (cols?: string) => {
-      gte: (col: string, v: string) => Promise<{ data: unknown[] | null; error: unknown }>;
-    };
-  };
-};
-const db = supabase as unknown as UntypedSupabase;
 
 export function usePackagingQuality(days = 30) {
   return useQuery<QualityKPIs>({
@@ -32,8 +24,8 @@ export function usePackagingQuality(days = 30) {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
       const [tasksRes, defectsRes] = await Promise.all([
-        db.from('packaging_tasks').select('id,status,received_quantity,approved_quantity,rejected_quantity,completed_at,created_at').gte('created_at', since),
-        db.from('packaging_defects').select('id,defect_type,severity,decision,quantity,created_at').gte('created_at', since),
+        supabase.from('packaging_tasks').select('id,status,received_quantity,approved_quantity,rejected_quantity,completed_at,created_at').gte('created_at', since),
+        supabase.from('packaging_defects').select('id,defect_type,severity,decision,quantity,created_at').gte('created_at', since),
       ]);
 
       if (tasksRes.error) throw tasksRes.error;
