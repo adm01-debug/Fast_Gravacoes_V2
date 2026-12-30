@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
+import { logger } from '@/lib/logger';
 
 // Data validation helpers
 function isValidDate(dateStr: string | null | undefined): boolean {
@@ -140,6 +141,15 @@ export interface OEEData {
 
 export const WORLD_CLASS_OEE = 85;
 
+// Static studio→technique mapping — module scope keeps it referentially stable.
+const STUDIOS_MAP = [
+  { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
+  { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
+  { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
+  { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
+  { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
+];
+
 export function classifyOEE(oee: number): MachineOEE['oeeClass'] {
   if (oee >= 85) return 'world-class';
   if (oee >= 75) return 'excellent';
@@ -167,18 +177,10 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
     const startParts = (hours.start || '07:00').split(':');
     const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
-    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
+    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
     return Math.max(60, endMin - startMin);
   }, [getConfig]);
-
-  const STUDIOS_MAP = [
-    { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-    { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-    { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-    { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-    { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
-  ];
 
   const data = useMemo<OEEData | null>(() => {
     if (!jobs || !machines || !techniques) return null;
@@ -216,8 +218,10 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
           try { 
             const start = parseISO(job.actual_start_time!);
             const end = parseISO(job.actual_end_time!);
-            actual += differenceInMinutes(end, start); 
-          } catch {}
+            actual += differenceInMinutes(end, start);
+          } catch {
+            // Datas já validadas acima; ignora qualquer falha residual de parse.
+          }
         }
         estimated += sanitizeNumber(job.estimated_duration || 60);
         produced += sanitizeNumber(job.produced_quantity ?? job.quantity);
@@ -226,7 +230,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const planned = Math.max(machineDays * plannedMinPerDay, estimated);
       const avail = planned > 0 ? Math.min(100, (actual / planned) * 100) : 100;
       const perf = actual > 0 ? Math.min(100, (estimated / actual) * 100) : 100;
-      const qual = produced > 0 ? Math.min(100, ((produced - lost) / produced) * 100) : 100;
+      const qual = produced > 0 ? Math.max(0, Math.min(100, ((produced - lost) / produced) * 100)) : 100;
       const oee = (avail / 100) * (perf / 100) * (qual / 100) * 100;
       return { oee, avail, perf, qual, actual, estimated, produced, lost, planned };
     };
@@ -262,7 +266,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         idealCycleMinutes: current.estimated,
         actualCycleMinutes: current.actual,
         totalPiecesProduced: current.produced,
-        goodPieces: current.produced - current.lost,
+        goodPieces: Math.max(0, current.produced - current.lost),
         lostPieces: current.lost,
         totalJobs: machineJobs.length,
         completedJobs: machineJobs.length,
@@ -278,7 +282,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const shiftJobs = periodJobs.filter(job => {
         const timeToUse = job.actual_start_time || job.start_time;
         if (!timeToUse) return false;
-        let hour = timeToUse.includes('T') ? new Date(timeToUse).getHours() : parseInt(timeToUse.split(':')[0]);
+        const hour = timeToUse.includes('T') ? new Date(timeToUse).getHours() : parseInt(timeToUse.split(':')[0], 10);
         if (sId === '1' && (hour >= 7 && hour < 15)) return true;
         if (sId === '2' && (hour >= 15 && hour < 23)) return true;
         if (sId === '3' && (hour < 7 || hour >= 23)) return true;
@@ -503,7 +507,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
-    console.log(`Downloading ${format} report...`);
+    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
   return { data, isLoading, downloadReport };

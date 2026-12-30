@@ -1,6 +1,7 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { logger } from '@/lib/logger';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -139,7 +140,7 @@ export default function BIDashboard() {
       const lost = dayJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       dailyTrend.push({
         date: format(date, 'dd/MM', { locale: ptBR }), fullDate: format(date, 'dd MMM', { locale: ptBR }),
-        jobs: dayJobs.length, produced, lost, efficiency: produced > 0 ? ((produced - lost) / produced * 100) : 0,
+        jobs: dayJobs.length, produced, lost, efficiency: produced > 0 ? Math.max(0, (produced - lost) / produced * 100) : 0,
       });
     }
 
@@ -150,7 +151,7 @@ export default function BIDashboard() {
       return {
         id: tech.id, name: tech.short_name || tech.name, jobs: techJobs.length,
         produced: totalProduced, lost: totalLost, machines: machines.filter(m => m.technique_id === tech.id).length,
-        quality: totalProduced > 0 ? ((totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
+        quality: totalProduced > 0 ? Math.max(0, (totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
       };
     }).filter(t => t.jobs > 0).sort((a, b) => b.produced - a.produced);
 
@@ -301,9 +302,9 @@ export default function BIDashboard() {
         doc.rect(0, 0, 210, 30, 'F');
         doc.setFontSize(18);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - DETALHAMENTO BI', 105, 15, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 15, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
+        doc.text(`QUALIDADE + VELOCIDADE | RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
 
         // Info
         doc.setTextColor(100);
@@ -342,7 +343,7 @@ export default function BIDashboard() {
         description: `O relatório foi baixado com sucesso.`,
       });
     } catch (error) {
-      console.error('Export error:', error);
+      logger.error('Falha na exportação de relatório BI', error, 'BIDashboard');
       toast({
         title: "Erro na exportação",
         description: "Não foi possível gerar o arquivo.",
@@ -384,7 +385,7 @@ export default function BIDashboard() {
         description: "O PDF foi baixado com sucesso.",
       });
     } catch (error) {
-      console.error('Full export error:', error);
+      logger.error('Falha na exportação full do dashboard BI', error, 'BIDashboard');
       toast({
         title: "Erro na exportação",
         description: "Não foi possível capturar o dashboard.",
@@ -527,7 +528,7 @@ export default function BIDashboard() {
                       ...j,
                       order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
                       product: j.product_name || 'Produto',
-                      efficiency: (j.produced_quantity || 0) > 0 ? ((((j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1)) * 100).toFixed(1) + '%' : '--',
+                      efficiency: (j.produced_quantity || 0) > 0 ? (Math.max(0, (j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1) * 100).toFixed(1) + '%' : '--',
                       produced_quantity: j.produced_quantity ?? 0,
                       lost_pieces: j.lost_pieces ?? 0
                     } as BIJob));
