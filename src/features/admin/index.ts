@@ -1,3 +1,4 @@
+export * from './hooks/useActivityLog';
 export * from './hooks/useAuditTrail';
 export * from './hooks/useDetailedAuditTrail';
 export * from './hooks/useSecurityEvents';
@@ -10,5 +11,6 @@ export * from './hooks/useBIExport';
 export * from './hooks/useDashboardPresets';
 export * from './hooks/useBusinessConfig';
 export * from './hooks/useFeatureFlags';
+export * from './hooks/useVersionHistory';
 export * from './hooks/useOrphanedDataDetection';
 export * from './services/reportsService';
