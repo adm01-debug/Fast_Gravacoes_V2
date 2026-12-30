@@ -3,15 +3,15 @@
  * Provides persistent storage for offline data with better performance than localStorage
  */
 
-const DB_NAME = 'gravurapro_offline';
+const DB_NAME = 'fastgravacoes_offline';
 const DB_VERSION = 1;
 
 interface OfflineStore {
-  jobs: unknown[];
-  machines: unknown[];
-  techniques: unknown[];
-  operators: unknown[];
-  maintenanceSchedules: unknown[];
+  jobs: Record<string, unknown>[];
+  machines: Record<string, unknown>[];
+  techniques: Record<string, unknown>[];
+  operators: Record<string, unknown>[];
+  maintenanceSchedules: Record<string, unknown>[];
   pendingActions: PendingAction[];
   syncMetadata: SyncMetadata;
 }
@@ -44,7 +44,6 @@ class OfflineStorageManager {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 
       request.onerror = () => {
-        if (import.meta.env.DEV) console.error('Error opening IndexedDB:', request.error);
         reject(request.error);
       };
 
@@ -183,6 +182,12 @@ class OfflineStorageManager {
     });
   }
 
+  async clearAll(): Promise<void> {
+    const db = await this.ensureDb();
+    const storeNames = Array.from(db.objectStoreNames);
+    await Promise.allSettled(storeNames.map((name) => this.clear(name)));
+  }
+
   async getByIndex<T>(storeName: string, indexName: string, value: IDBValidKey): Promise<T[]> {
     const db = await this.ensureDb();
     return new Promise((resolve, reject) => {
@@ -240,9 +245,9 @@ class OfflineStorageManager {
   async updateJobLocally(jobId: string, updates: Record<string, unknown>): Promise<void> {
     const job = await this.get<Record<string, unknown>>('jobs', jobId);
     if (job) {
-      await this.put('jobs', { 
-        ...job, 
-        ...updates, 
+      await this.put('jobs', {
+        ...job,
+        ...updates,
         _locallyModified: true,
         _modifiedAt: new Date().toISOString()
       });
@@ -273,11 +278,10 @@ export async function registerBackgroundSync(): Promise<boolean> {
     try {
       const registration = await navigator.serviceWorker.ready;
       if ('sync' in registration) {
-        await (registration as any).sync.register('sync-pending-actions');
+        await (registration as ServiceWorkerRegistration & { sync: { register: (tag: string) => Promise<void> } }).sync.register('sync-pending-actions');
         return true;
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Background sync registration failed:', error);
       return false;
     }
   }
@@ -288,7 +292,6 @@ export async function registerBackgroundSync(): Promise<boolean> {
 export async function requestPersistentStorage(): Promise<boolean> {
   if ('storage' in navigator && 'persist' in navigator.storage) {
     const persistent = await navigator.storage.persist();
-    if (import.meta.env.DEV) console.log('Persistent storage:', persistent ? 'granted' : 'denied');
     return persistent;
   }
   return false;
