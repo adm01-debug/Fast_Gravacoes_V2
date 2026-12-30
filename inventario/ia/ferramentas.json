@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1189)",
-   "SQL (295)",
+   "TypeScript (1169)",
+   "SQL (292)",
    "Markdown (110)",
-   "JavaScript (56)",
+   "JavaScript (58)",
    "JSON (33)",
    "YAML (16)",
    "Python (13)",
-   "Shell (7)"
+   "Shell (6)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -27,7 +27,8 @@
    "radix/shadcn"
   ],
   "estado": [
-   "react-query"
+   "react-query",
+   "zustand"
   ],
   "gerenciador_pacotes": "npm",
   "node": null,
@@ -96,6 +97,7 @@
    "quality:any": "node scripts/check-any-baseline.mjs",
    "quality:any:update": "node scripts/check-any-baseline.mjs --update",
    "quality:gate": "npm run lint && npm run quality:any && npm run test && npm run test:scripts",
+   "quality:navigation": "node scripts/check-navigation.mjs",
    "settings:guard": "node scripts/ci/github-settings-guard.mjs",
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
@@ -104,7 +106,7 @@
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 76,
+  "dependencias": 77,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.119.0",
@@ -130,7 +132,8 @@
    "react-router-dom": "^7.18.5",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^4.6.7"
+   "zod": "^4.6.7",
+   "zustand": "^5.1.0"
   },
   "engines": null,
   "packageManager": "npm@11.17.0"
@@ -260,6 +263,7 @@
     "ci",
     "lint",
     "quality:any",
+    "quality:navigation",
     "test:coverage",
     "test:e2e"
    ],
@@ -851,7 +855,8 @@
    "VAPID_SUBJECT",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
-   "WEBHOOK_API_KEY"
+   "WEBHOOK_API_KEY",
+   "WEBHOOK_SECRET_STRIPE"
   ],
   "usadas_no_python": [
    "AI_CONTEXT_INDEX",
@@ -996,10 +1001,6 @@
     "arquivos": 1
    },
    {
-    "host": "local.invalid",
-    "arquivos": 1
-   },
-   {
     "host": "storage.invalid",
     "arquivos": 1
    },
@@ -1027,7 +1028,8 @@
    "VITE_GOOGLE_ANALYTICS_ID",
    "VITE_GOOGLE_MAPS_API_KEY",
    "VITE_SENTRY_DSN",
-   "WEBHOOK_API_KEY"
+   "WEBHOOK_API_KEY",
+   "WEBHOOK_SECRET_STRIPE"
   ],
   "webhooks_recebidos": [
    "bitrix24-sync",
@@ -1045,11 +1047,7 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 10
-   },
-   {
-    "papel": "admin",
-    "ocorrencias": 8
+    "ocorrencias": 9
    },
    {
     "papel": "operator",
@@ -1058,6 +1056,10 @@
    {
     "papel": "user",
     "ocorrencias": 7
+   },
+   {
+    "papel": "admin",
+    "ocorrencias": 6
    },
    {
     "papel": "assistant",
@@ -1302,6 +1304,14 @@
     ]
    },
    {
+    "rotulo": "Simulação",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "SPC Qualidade",
     "papeis": [
      "admin",
@@ -1352,6 +1362,14 @@
     ]
    },
    {
+    "rotulo": "Digital Twin",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Documentos",
     "papeis": [
      "admin",
@@ -1360,23 +1378,7 @@
     ]
    },
    {
-    "rotulo": "Gêmeo Digital",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "ML Preditivo",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Simulador de Stress e Webhooks",
     "papeis": [
      "admin",
      "coordinator",
@@ -1501,8 +1503,7 @@
     "papeis": [
      "admin",
      "coordinator",
-     "manager",
-     "operator"
+     "manager"
     ]
    },
    {
