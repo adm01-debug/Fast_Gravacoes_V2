@@ -13,6 +13,16 @@ type BrowserAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };
 
+const createBrowserAudioContext = (): AudioContext => {
+  const audioWindow = window as BrowserAudioWindow;
+  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    throw new Error('AudioContext não suportado neste navegador.');
+  }
+
+  return new AudioContextConstructor();
+};
 
 export function useThemeSound() {
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -179,7 +189,6 @@ export function useThemeSound() {
   // `prefsVersion` na dependência re-lê os opt-outs quando outra aba muda.
   const effectiveSoundEnabled = useMemo(
     () => soundEnabled && isSoundEnabled(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `prefsVersion` re-le os opt-outs quando outra aba muda
     [soundEnabled, prefsVersion],
   );
   return {
