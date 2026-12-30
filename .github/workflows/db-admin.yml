@@ -52,10 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@ab058987d8d6c725971f6cf9d0b5c98467e30bd1 # v1
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: latest
 
@@ -328,6 +328,14 @@ jobs:
           else
             echo "E2E_EMAIL não configurado — pulando simulação."
           fi
+
+          echo "===== dicionario de tecnicas (public.techniques) ====="
+          # Prova, sem escrever nada, quais ids existem de fato no remoto.
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'technique: ' || id || ' | ' || name || ' | ' || coalesce(short_name, '-')
+                 || ' | setup=' || coalesce(setup_time::text, '-')
+            FROM public.techniques ORDER BY id;
+          SQL
 
           echo "===== edge function secrets (nomes) ====="
           supabase secrets list --project-ref "$SUPABASE_PROJECT_ID" || true
