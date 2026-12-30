@@ -38,10 +38,37 @@ export default defineConfig({
             // supabase/functions/_shared/contracts.ts, que puxa o zod via npm (Deno).
       // Redireciona para o zod do package.json (mesma API, v3.x).
             'npm:zod': 'zod',
+            // Etapa 144 passou a fixar a versao no specifier (npm:zod@4.6.7);
+            // o alias acima so casa com o nome sem versao.
+            'npm:zod@4.6.7': 'zod',
     },
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
+    // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
+    // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
+    // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" e saia com codigo 1 mesmo com 3089/3089
+    // testes verdes (run 48654139019). Devolver `false` descarta o log dentro
+    // do worker e o RPC nao fica pendente. `error` e `warn` continuam sendo
+    // impressos, porque e ali que aparece o diagnostico de teste vermelho.
+    onConsoleLog(_log, type) {
+      return type === 'error' || type === 'warn';
+    },
+    // A #671 manteve o forward de error/warn para o diagnostico de teste
+    // vermelho, mas isso reabre o mesmo race: o RPC de "onUserConsoleLog"
+    // pode ficar pendente no fechamento do worker quando o log e um
+    // error/warn (ex.: SectionErrorBoundary chamando console.error),
+    // disparando "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" (run 48713686346, 1 erro com
+    // 3184/3184 testes verdes). So ignora essa classe especifica de erro
+    // de teardown; qualquer outro erro/rejeicao nao tratada continua
+    // reprovando a run normalmente.
+    onUnhandledError(error) {
+      if (error.name === 'EnvironmentTeardownError') {
+        return false;
+      }
+    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {
