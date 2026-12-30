@@ -4,21 +4,31 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
+import { PushNotificationManager } from "@/components/notifications/PushNotificationManager";
+import { Bitrix24SyncPanel } from "@/components/integrations/Bitrix24SyncPanel";
+import { Bitrix24SyncHistory } from "@/components/integrations/Bitrix24SyncHistory";
+import { Bitrix24FieldMapping } from "@/components/integrations/Bitrix24FieldMapping";
 import { 
   AlertTriangle, 
   Clock, 
   AlertCircle,
   RotateCcw,
   Calendar,
-  Package,
   TrendingDown,
   Bell,
   ChevronRight,
-  Zap
+  Zap,
+  Activity,
+  Scale,
+  RefreshCw
 } from "lucide-react";
-import { mockJobs, getTechniqueById, getMachineById } from "@/data/mockData";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { DbJob } from "@/hooks/useJobs";
 import { Job } from "@/types/scheduling";
-
+import { useBottleneckPrediction } from "@/hooks/useBottleneckPrediction";
+import { useLoadBalancing } from "@/hooks/useLoadBalancing";
+import { useEfficiencyNotifications } from "@/hooks/useEfficiencyNotifications";
+import { EfficiencyAlertHistoryWidget } from "@/components/dashboard/EfficiencyAlertHistoryWidget";
 const priorityColors = {
   urgent: 'bg-red-500/20 text-red-400 border-red-500/30',
   high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
@@ -34,41 +44,71 @@ const priorityLabels = {
 };
 
 export default function AlertsDashboard() {
-  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Fetch real data from Supabase
+  const { jobs, getTechniqueById } = useSchedulingData();
+
+  // Convert DbJob to Job format for modal
+  const dbJobToJob = (dbJob: DbJob): Job => ({
+    id: dbJob.id,
+    orderNumber: dbJob.order_number,
+    client: dbJob.client,
+    product: dbJob.product,
+    quantity: dbJob.quantity,
+    techniqueId: dbJob.technique_id as any,
+    machineId: dbJob.machine_id || '',
+    operatorId: '',
+    scheduledDate: dbJob.scheduled_date ? new Date(dbJob.scheduled_date) : new Date(),
+    startTime: dbJob.start_time || '',
+    endTime: dbJob.end_time || '',
+    estimatedDuration: dbJob.estimated_duration,
+    status: dbJob.status as any,
+    gravureColor: dbJob.gravure_color || undefined,
+    notes: dbJob.notes || undefined,
+    priority: dbJob.priority as any,
+    createdAt: new Date(dbJob.created_at),
+    updatedAt: new Date(dbJob.updated_at),
+    createdBy: '',
+    actualStartTime: dbJob.actual_start_time ? new Date(dbJob.actual_start_time) : undefined,
+    actualEndTime: dbJob.actual_end_time ? new Date(dbJob.actual_end_time) : undefined,
+  });
 
   // Filter jobs by alert categories
   const alertData = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     
-    const delayed = mockJobs.filter(job => job.status === 'delayed');
-    const rework = mockJobs.filter(job => job.status === 'rework');
-    const urgent = mockJobs.filter(job => 
+    const delayed = jobs.filter(job => job.status === 'delayed');
+    const rework = jobs.filter(job => job.status === 'rework');
+    const urgent = jobs.filter(job => 
       job.priority === 'urgent' && 
       !['finished', 'cancelled'].includes(job.status)
     );
     
     // Jobs at risk: scheduled for today but not started yet
-    const atRisk = mockJobs.filter(job => {
-      const jobDate = new Date(job.scheduledDate);
+    const atRisk = jobs.filter(job => {
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
       const jobDateOnly = new Date(jobDate.getFullYear(), jobDate.getMonth(), jobDate.getDate());
       return jobDateOnly.getTime() === today.getTime() && 
              ['queue', 'ready', 'scheduled'].includes(job.status);
     });
 
     // Overdue: past scheduled date and not finished
-    const overdue = mockJobs.filter(job => {
-      const jobDate = new Date(job.scheduledDate);
+    const overdue = jobs.filter(job => {
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
       return jobDate < today && 
              !['finished', 'cancelled'].includes(job.status);
     });
 
     return { delayed, rework, urgent, atRisk, overdue };
-  }, []);
+  }, [jobs]);
 
-  const handleJobClick = (job: Job) => {
-    setSelectedJob(job);
+  const handleJobClick = (dbJob: DbJob) => {
+    setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
 
@@ -77,37 +117,38 @@ export default function AlertsDashboard() {
     icon: Icon, 
     iconColor, 
     bgColor, 
-    jobs, 
-    emptyMessage 
+    jobs: cardJobs, 
+    emptyMessage,
+    isCritical = false
   }: { 
     title: string; 
     icon: any; 
     iconColor: string; 
     bgColor: string;
-    jobs: Job[]; 
+    jobs: DbJob[]; 
     emptyMessage: string;
+    isCritical?: boolean;
   }) => (
     <Card className="bg-card/50 backdrop-blur-sm border-border/50">
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className={`p-2 rounded-lg ${bgColor}`}>
+            <div className={`p-2 rounded-lg ${bgColor} ${isCritical && cardJobs.length > 0 ? 'animate-bounce-attention' : ''}`}>
               <Icon className={`h-5 w-5 ${iconColor}`} />
             </div>
             {title}
           </div>
           <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
-            {jobs.length}
+            {cardJobs.length}
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {jobs.length === 0 ? (
+        {cardJobs.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">{emptyMessage}</p>
         ) : (
-          jobs.slice(0, 5).map((job) => {
-            const technique = getTechniqueById(job.techniqueId);
-            const machine = getMachineById(job.machineId);
+          cardJobs.slice(0, 5).map((job) => {
+            const technique = getTechniqueById(job.technique_id);
             
             return (
               <div 
@@ -118,8 +159,8 @@ export default function AlertsDashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{job.orderNumber}</span>
-                      <Badge className={`${priorityColors[job.priority]} border text-xs`}>
+                      <span className="font-medium text-foreground">{job.order_number}</span>
+                      <Badge className={`${priorityColors[job.priority]} border text-xs ${job.priority === 'urgent' ? 'wiggle-infinite' : ''}`}>
                         {priorityLabels[job.priority]}
                       </Badge>
                     </div>
@@ -127,11 +168,11 @@ export default function AlertsDashboard() {
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {new Date(job.scheduledDate).toLocaleDateString('pt-BR')}
+                        {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {job.startTime}
+                        {job.start_time || '-'}
                       </span>
                       <Badge 
                         variant="outline" 
@@ -142,7 +183,7 @@ export default function AlertsDashboard() {
                           color: technique?.color 
                         }}
                       >
-                        {technique?.shortName}
+                        {technique?.short_name}
                       </Badge>
                     </div>
                   </div>
@@ -155,20 +196,31 @@ export default function AlertsDashboard() {
             );
           })
         )}
-        {jobs.length > 5 && (
+        {cardJobs.length > 5 && (
           <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
-            Ver todos ({jobs.length})
+            Ver todos ({cardJobs.length})
           </Button>
         )}
       </CardContent>
     </Card>
   );
 
-  const totalAlerts = alertData.delayed.length + alertData.rework.length + 
+  // Efficiency alerts
+  const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
+  const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
+  const { 
+    checkBottleneckAlerts, 
+    checkLoadBalancingAlerts 
+  } = useEfficiencyNotifications();
+
+  const totalJobAlerts = alertData.delayed.length + alertData.rework.length + 
                       alertData.urgent.length + alertData.atRisk.length + alertData.overdue.length;
+  
+  const totalEfficiencyAlerts = criticalCount + warningCount + loadBalancingSuggestions.length;
+  const totalAlerts = totalJobAlerts + totalEfficiencyAlerts;
 
   return (
-    <div className="min-h-screen bg-background p-6 space-y-6">
+    <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
       <JobDetailsModal 
         job={selectedJob} 
         open={isModalOpen} 
@@ -176,85 +228,128 @@ export default function AlertsDashboard() {
       />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-red-500/20">
-              <Bell className="h-7 w-7 text-red-400" />
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-xl bg-red-500/20">
+              <Bell className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-red-400" />
             </div>
             Dashboard de Alertas
           </h1>
-          <p className="text-muted-foreground mt-1">Monitoramento de jobs atrasados e produções em risco</p>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">Monitoramento de jobs atrasados e produções em risco</p>
         </div>
-        <Badge 
-          className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-4 py-2`}
-        >
-          <AlertTriangle className="h-4 w-4 mr-2" />
-          {totalAlerts} alertas ativos
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={checkBottleneckAlerts}
+            className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 text-xs sm:text-sm"
+          >
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+            <span className="hidden xs:inline">Verificar</span> Gargalos
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={checkLoadBalancingAlerts}
+            className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10 text-xs sm:text-sm"
+          >
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+            <span className="hidden xs:inline">Verificar</span> Balanc.
+          </Button>
+          <Badge 
+            className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm`}
+          >
+            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+            {totalAlerts} alertas
+          </Badge>
+        </div>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-4">
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-red-500/20">
-              <AlertTriangle className="h-5 w-5 text-red-400" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-red-500/20">
+              <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{alertData.delayed.length}</p>
-              <p className="text-xs text-muted-foreground">Atrasados</p>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{alertData.delayed.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Atrasados</p>
             </div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-orange-500/20">
-              <Clock className="h-5 w-5 text-orange-400" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-orange-500/20">
+              <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-orange-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{alertData.overdue.length}</p>
-              <p className="text-xs text-muted-foreground">Vencidos</p>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{alertData.overdue.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Vencidos</p>
             </div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-yellow-500/20">
-              <Zap className="h-5 w-5 text-yellow-400" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-yellow-500/20">
+              <Zap className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{alertData.urgent.length}</p>
-              <p className="text-xs text-muted-foreground">Urgentes</p>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{alertData.urgent.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Urgentes</p>
             </div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-cyan-500/20">
-              <AlertCircle className="h-5 w-5 text-cyan-400" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-cyan-500/20">
+              <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{alertData.atRisk.length}</p>
-              <p className="text-xs text-muted-foreground">Em Risco</p>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{alertData.atRisk.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Em Risco</p>
             </div>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-purple-500/20">
-              <RotateCcw className="h-5 w-5 text-purple-400" />
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-purple-500/20">
+              <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 text-purple-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{alertData.rework.length}</p>
-              <p className="text-xs text-muted-foreground">Retrabalho</p>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{alertData.rework.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Retrabalho</p>
+            </div>
+          </CardContent>
+        </Card>
+        {/* Efficiency Stats */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-pink-500/20">
+              <Activity className="h-4 w-4 sm:h-5 sm:w-5 text-pink-400" />
+            </div>
+            <div>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{criticalCount + warningCount}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">Gargalos</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-3 rounded-xl bg-teal-500/20">
+              <Scale className="h-4 w-4 sm:h-5 sm:w-5 text-teal-400" />
+            </div>
+            <div>
+              <p className="text-lg sm:text-2xl font-bold text-foreground">{loadBalancingSuggestions.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">Desbalanc.</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Alert Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <AlertCard 
           title="Jobs Atrasados" 
           icon={AlertTriangle} 
@@ -262,6 +357,7 @@ export default function AlertsDashboard() {
           bgColor="bg-red-500/20"
           jobs={alertData.delayed}
           emptyMessage="Nenhum job atrasado no momento"
+          isCritical={true}
         />
         
         <AlertCard 
@@ -271,6 +367,7 @@ export default function AlertsDashboard() {
           bgColor="bg-orange-500/20"
           jobs={alertData.overdue}
           emptyMessage="Nenhum job vencido no momento"
+          isCritical={true}
         />
 
         <AlertCard 
@@ -300,8 +397,119 @@ export default function AlertsDashboard() {
           emptyMessage="Nenhum job aguardando retrabalho"
         />
 
+        {/* Bottleneck Alerts */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-pink-500/20">
+                  <Activity className="h-5 w-5 text-pink-400" />
+                </div>
+                Previsão de Gargalos
+              </div>
+              <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
+                {bottleneckAlerts.length}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {bottleneckAlerts.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">Nenhum gargalo previsto</p>
+            ) : (
+              bottleneckAlerts.slice(0, 5).map((alert, index) => (
+                <div 
+                  key={index}
+                  className="p-3 rounded-lg bg-muted/30 border border-border/30"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-foreground">{alert.techniqueName}</span>
+                        <Badge className={`${
+                          alert.severity === 'critical' 
+                            ? 'bg-red-500/20 text-red-400 border-red-500/30' 
+                            : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+                        } border text-xs`}>
+                          {alert.severity === 'critical' ? 'Crítico' : 'Atenção'}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{alert.message}</p>
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(alert.date).toLocaleDateString('pt-BR')}
+                        </span>
+                        <span>Ocupação: {alert.currentOccupancy.toFixed(0)}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+            {bottleneckAlerts.length > 5 && (
+              <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
+                Ver todos ({bottleneckAlerts.length})
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Load Balancing Alerts */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-teal-500/20">
+                  <Scale className="h-5 w-5 text-teal-400" />
+                </div>
+                Desbalanceamento de Carga
+              </div>
+              <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
+                {loadBalancingSuggestions.length}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {loadBalancingSuggestions.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">Carga balanceada entre máquinas</p>
+            ) : (
+              loadBalancingSuggestions.slice(0, 5).map((suggestion, index) => (
+                <div 
+                  key={index}
+                  className="p-3 rounded-lg bg-muted/30 border border-border/30"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-foreground">
+                          {suggestion.currentMachineName} → {suggestion.suggestedMachineName}
+                        </span>
+                        <Badge className="bg-teal-500/20 text-teal-400 border-teal-500/30 border text-xs">
+                          Redistribuir
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Mover job {suggestion.orderNumber} ({suggestion.client})
+                      </p>
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                        <span>Diferença: {suggestion.loadDifference.toFixed(0)}%</span>
+                        <span>Carga atual: {suggestion.currentLoad.toFixed(0)}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+            {loadBalancingSuggestions.length > 5 && (
+              <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
+                Ver todos ({loadBalancingSuggestions.length})
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Critical Alert Summary */}
-        <Card className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-500/30">
+        <Card className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-500/30 lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <TrendingDown className="h-5 w-5 text-red-400" />
@@ -309,35 +517,62 @@ export default function AlertsDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-3 rounded-lg bg-background/50 border border-border/30">
                 <p className="text-xs text-muted-foreground">Total de Alertas</p>
                 <p className="text-2xl font-bold text-foreground">{totalAlerts}</p>
               </div>
               <div className="p-3 rounded-lg bg-background/50 border border-border/30">
-                <p className="text-xs text-muted-foreground">Críticos (Atrasados + Vencidos)</p>
+                <p className="text-xs text-muted-foreground">Jobs Críticos</p>
                 <p className="text-2xl font-bold text-red-400">
                   {alertData.delayed.length + alertData.overdue.length}
                 </p>
               </div>
+              <div className="p-3 rounded-lg bg-background/50 border border-border/30">
+                <p className="text-xs text-muted-foreground">Gargalos Críticos</p>
+                <p className="text-2xl font-bold text-pink-400">{criticalCount}</p>
+              </div>
+              <div className="p-3 rounded-lg bg-background/50 border border-border/30">
+                <p className="text-xs text-muted-foreground">Sugestões de Balanceamento</p>
+                <p className="text-2xl font-bold text-teal-400">{loadBalancingSuggestions.length}</p>
+              </div>
             </div>
             <div className="p-3 rounded-lg bg-background/50 border border-border/30">
-              <p className="text-xs text-muted-foreground mb-2">Distribuição por Severidade</p>
+              <p className="text-xs text-muted-foreground mb-2">Distribuição por Categoria</p>
               <div className="flex gap-2">
-                <div className="flex-1 h-2 rounded-full bg-red-500/50" style={{ flex: alertData.delayed.length + alertData.overdue.length || 0.1 }} />
-                <div className="flex-1 h-2 rounded-full bg-yellow-500/50" style={{ flex: alertData.urgent.length || 0.1 }} />
-                <div className="flex-1 h-2 rounded-full bg-cyan-500/50" style={{ flex: alertData.atRisk.length || 0.1 }} />
-                <div className="flex-1 h-2 rounded-full bg-purple-500/50" style={{ flex: alertData.rework.length || 0.1 }} />
+                <div className="h-2 rounded-full bg-red-500/50" style={{ flex: alertData.delayed.length + alertData.overdue.length || 0.1 }} />
+                <div className="h-2 rounded-full bg-yellow-500/50" style={{ flex: alertData.urgent.length || 0.1 }} />
+                <div className="h-2 rounded-full bg-cyan-500/50" style={{ flex: alertData.atRisk.length || 0.1 }} />
+                <div className="h-2 rounded-full bg-purple-500/50" style={{ flex: alertData.rework.length || 0.1 }} />
+                <div className="h-2 rounded-full bg-pink-500/50" style={{ flex: criticalCount + warningCount || 0.1 }} />
+                <div className="h-2 rounded-full bg-teal-500/50" style={{ flex: loadBalancingSuggestions.length || 0.1 }} />
               </div>
-              <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+              <div className="grid grid-cols-6 gap-1 mt-2 text-xs text-muted-foreground text-center">
                 <span>Crítico</span>
                 <span>Urgente</span>
-                <span>Em Risco</span>
+                <span>Risco</span>
                 <span>Retrabalho</span>
+                <span>Gargalos</span>
+                <span>Balanceamento</span>
               </div>
             </div>
           </CardContent>
         </Card>
+
+        {/* Efficiency Alert History */}
+        <EfficiencyAlertHistoryWidget />
+
+        {/* Bitrix24 Integration */}
+        <Bitrix24SyncPanel />
+
+        {/* Bitrix24 Sync History */}
+        <Bitrix24SyncHistory />
+
+        {/* Bitrix24 Field Mapping */}
+        <Bitrix24FieldMapping />
+
+        {/* Push Notifications Manager */}
+        <PushNotificationManager />
       </div>
     </div>
   );
