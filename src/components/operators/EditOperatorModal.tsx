@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, Pencil } from 'lucide-react';
-import { OperatorWithProfile } from '@/features/production';
+import { OperatorWithProfile } from '@/hooks/useOperators';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
@@ -60,7 +60,7 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (!validateForm() || !operator) {
       return;
     }
@@ -87,9 +87,9 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       toast.success('Operador atualizado com sucesso!');
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (import.meta.env.DEV) {
-
+        console.error('Error updating operator:', error);
       }
       const errorMessage = error instanceof Error ? error.message : 'Erro ao atualizar operador';
       toast.error(errorMessage);
