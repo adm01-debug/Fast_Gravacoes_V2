@@ -60,6 +60,12 @@ const ITEM = {
   unit: 'L',
 };
 
+/** O destaque do termo quebrado em <mark> parte o texto do <p>; compara o conteudo inteiro. */
+function porTextoVisivel(texto: string) {
+  return (_conteudo: string, elemento: Element | null) =>
+    elemento?.tagName === 'P' && elemento.textContent?.trim() === texto;
+}
+
 function setProduction(overrides: Record<string, unknown> = {}) {
   Object.keys(productionState).forEach((k) => delete productionState[k]);
   Object.assign(productionState, {
@@ -174,7 +180,7 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
 
     await buscar('tinta');
 
-    await waitFor(() => expect(screen.getByText('Tinta Preta ACME')).toBeInTheDocument(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByText(porTextoVisivel('Tinta Preta ACME'))).toBeInTheDocument(), { timeout: 3000 });
     expect(screen.getByText('Ordens e máquinas indisponíveis')).toBeInTheDocument();
   });
 
@@ -207,11 +213,20 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
 
     const input = await buscar('tamp');
 
-    await waitFor(() => expect(screen.getByText('Tampografica 02')).toBeInTheDocument(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByText(porTextoVisivel('Tampografica 02'))).toBeInTheDocument(), { timeout: 3000 });
 
     fireEvent.change(input, { target: { value: 'tinta' } });
-    await waitFor(() => expect(screen.getByText('Tinta Preta ACME')).toBeInTheDocument(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByText(porTextoVisivel('Tinta Preta ACME'))).toBeInTheDocument(), { timeout: 3000 });
     expect(screen.getByText('12 L em estoque · ink')).toBeInTheDocument();
+  });
+
+  it('destaca o termo encontrado no titulo do resultado', async () => {
+    render(<GlobalSearchBar />);
+
+    await buscar('tinta');
+
+    const destaque = await waitFor(() => screen.getByText('Tinta', { selector: 'mark' }), { timeout: 3000 });
+    expect(destaque).toBeInTheDocument();
   });
 
   // Furo 3: /machines e /inventory exigem coordinator|manager em AppRoutes, mas
@@ -227,8 +242,8 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
     // A OS aparecendo prova que a consulta rodou: a ausencia das outras duas
     // secoes e filtro de papel, nao busca que nao aconteceu.
     await waitFor(() => expect(screen.getByText('OP OP-1234')).toBeInTheDocument(), { timeout: 3000 });
-    expect(screen.queryByText('Prensa ACME 7')).not.toBeInTheDocument();
-    expect(screen.queryByText('Tinta Preta ACME')).not.toBeInTheDocument();
+    expect(screen.queryByText(porTextoVisivel('Prensa ACME 7'))).not.toBeInTheDocument();
+    expect(screen.queryByText(porTextoVisivel('Tinta Preta ACME'))).not.toBeInTheDocument();
   });
 
   it('para o coordenador o mesmo termo traz as tres secoes', async () => {
@@ -238,8 +253,8 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
     await buscar('acme');
 
     await waitFor(() => expect(screen.getByText('OP OP-1234')).toBeInTheDocument(), { timeout: 3000 });
-    expect(screen.getByText('Prensa ACME 7')).toBeInTheDocument();
-    expect(screen.getByText('Tinta Preta ACME')).toBeInTheDocument();
+    expect(screen.getByText(porTextoVisivel('Prensa ACME 7'))).toBeInTheDocument();
+    expect(screen.getByText(porTextoVisivel('Tinta Preta ACME'))).toBeInTheDocument();
   });
 
   it('para o operador a OS continua buscavel', async () => {
@@ -261,8 +276,8 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
     await buscar('acme');
 
     await waitFor(() => expect(screen.getByText('OP OP-1234')).toBeInTheDocument(), { timeout: 3000 });
-    expect(screen.getByText('Prensa ACME 7')).toBeInTheDocument();
-    expect(screen.getByText('Tinta Preta ACME')).toBeInTheDocument();
+    expect(screen.getByText(porTextoVisivel('Prensa ACME 7'))).toBeInTheDocument();
+    expect(screen.getByText(porTextoVisivel('Tinta Preta ACME'))).toBeInTheDocument();
   });
 
   it('sem papel resolvido nao renderiza a barra', () => {
