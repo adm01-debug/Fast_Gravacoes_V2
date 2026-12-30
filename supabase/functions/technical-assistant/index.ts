@@ -1,7 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import {
+  mensagemLegadaTechnicalAssistant,
+  parseOrError,
+  technicalAssistantSchema,
+} from "../_shared/validation.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, type UserClient } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
@@ -369,9 +374,29 @@ DIRETRIZES:
 FORMATO DE RESPOSTA:
 - Use tópicos e listas quando apropriado
 - Destaque valores numéricos importantes
-- Organize em seções se a resposta for longa`;
+- Organize em seções se a resposta for longa
+- A.11.33/A.11.51: quando a explicação for um fluxo (sintoma -> causa ->
+  verificação -> correção) ou uma sequência de passos com decisão, desenhe o
+  fluxo em um bloco \`\`\`mermaid (graph TD ou flowchart LR), com no máximo 8 nós
+  e rótulos curtos. O aplicativo renderiza esse bloco como diagrama; não use
+  mermaid para respostas curtas nem para listas simples.`;
 
 // Detecta a técnica mencionada na mensagem
+// A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
+// className. Com `modo: 'diagnostico'` a resposta passa a seguir um roteiro de
+// diagnostico (sintoma -> causa provavel -> verificacao -> correcao) em vez da
+// resposta tecnica generica.
+const MODO_DIAGNOSTICO = `
+
+MODO DIAGNOSTICO ATIVO. O operador esta procurando a causa de um problema.
+Responda SEMPRE nesta ordem, em secoes curtas:
+1. SINTOMA - repita o que foi relatado em uma frase.
+2. CAUSAS PROVAVEIS - liste de 2 a 4, da mais para a menos provavel, com o porque.
+3. COMO VERIFICAR - o teste ou a leitura de parametro que confirma ou elimina cada causa.
+4. CORRECAO - o ajuste recomendado, com parametro e unidade.
+5. SE PERSISTIR - quando parar de tentar e chamar a manutencao.
+Nao invente medicao: se faltar dado, peca o valor exato antes de concluir.`;
+
 function detectTechnique(message: string): string[] {
   const techniques: string[] = [];
   const lowerMessage = message.toLowerCase();
@@ -406,9 +431,6 @@ function detectTechnique(message: string): string[] {
   return techniques;
 }
 
-const MAX_MESSAGES = 40;
-const MAX_MESSAGE_CHARS = 8000;
-const MAX_CUSTOM_KNOWLEDGE_CHARS = 20000;
 
 // Teto de custo: cada pergunta vira uma chamada paga ao gateway de IA, e
 // autenticar sozinho não limita nada (um usuário logado podia fazer milhares
@@ -445,9 +467,8 @@ export function normalizarMensagens(
 }
 
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "technical-assistant", requestId });
@@ -467,6 +488,26 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     if (!auth.ok) {
       log.warn("auth.rejected");
       return auth.response;
+    }
+
+    // A.11.47/A.11.48: a tela mostrava "Sincronizado com SPC" so porque a rede
+    // do navegador respondia — a funcao podia estar sem provedor de IA e toda
+    // pergunta falhava em silencio. Este endpoint responde o estado real da
+    // funcao sem gastar chamada paga (nao toca o gateway).
+    if (new URL(req.url).searchParams.get("action") === "health") {
+      const provedorConfigurado = Boolean(Deno.env.get("LOVABLE_API_KEY"));
+      return new Response(
+        JSON.stringify({
+          ok: provedorConfigurado,
+          provedor: "lovable-ai",
+          provedor_configurado: provedorConfigurado,
+          checked_at: new Date().toISOString(),
+        }),
+        {
+          status: provedorConfigurado ? 200 : 503,
+          headers: { ...cors, "Content-Type": "application/json" },
+        }
+      );
     }
 
     // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
@@ -490,53 +531,38 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return rateLimited;
     }
 
-    const body = await req.json().catch(() => null);
-    const { messages, customKnowledge } = body ?? {};
-
-    // Validate the request body up front so malformed input returns 400, not 500.
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return new Response(
-        JSON.stringify({ error: "'messages' must be a non-empty array" }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
-    if (messages.length > MAX_MESSAGES) {
-      return new Response(
-        JSON.stringify({ error: `'messages' must contain at most ${MAX_MESSAGES} entries` }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
-    const oversizedMessage = messages.some(
-      (m: any) => typeof m?.content === "string" && m.content.length > MAX_MESSAGE_CHARS
-    );
-    if (oversizedMessage) {
-      return new Response(
-        JSON.stringify({ error: `Each message must be at most ${MAX_MESSAGE_CHARS} characters` }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
-    if (typeof customKnowledge === "string" && customKnowledge.length > MAX_CUSTOM_KNOWLEDGE_CHARS) {
-      return new Response(
-        JSON.stringify({ error: `'customKnowledge' must be at most ${MAX_CUSTOM_KNOWLEDGE_CHARS} characters` }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
+    // Os quatro `if` que conferiam tamanho e formato à mão viraram
+    // `technicalAssistantSchema`: mesmos limites, mesma mensagem na v1, mas a
+    // recusa agora sai no formato único (422 + code/message/fields) e a regra
+    // ficou testável fora do handler. `mensagemLegada` preserva campo a campo o
+    // texto que o painel já lia.
+    const validado = await parseOrError(technicalAssistantSchema, req, {
+      corsHeaders: cors,
+      requestId,
+      mensagemLegada: mensagemLegadaTechnicalAssistant,
+    });
+    if (validado.response) return validado.response;
+    const { messages, customKnowledge, modo } = validado.data;
 
     // O cliente fala como user/assistant e nada mais: um `role: "system"` no
     // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
-    // `role: "tool"` injeta resultado de ferramenta que nunca rodou.
+    // `role: "tool"` injeta resultado de ferramenta que nunca rodou. O schema já
+    // recusa esses papéis; `normalizarMensagens` continua como rede de baixo.
     const mensagensDoCliente = normalizarMensagens(messages);
-    if (!mensagensDoCliente.some((m) => m.role === "user")) {
-      return new Response(
-        JSON.stringify({ error: "'messages' must contain at least one user message" }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+      // A.11.47: 500 com texto tecnico virava "Erro no processamento" na tela.
+      // 503 nomeia a causa para o usuario e para o health check da UI.
+      log.error("provider.not_configured");
+      return new Response(
+        JSON.stringify({
+          error: "O assistente esta sem provedor de IA configurado. Avise o administrador.",
+          codigo: "PROVEDOR_NAO_CONFIGURADO",
+        }),
+        { status: 503, headers: { ...cors, "Content-Type": "application/json" } }
+      );
     }
 
     // Detectar técnica na última mensagem do usuário
@@ -559,6 +585,10 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     // Adicionar conhecimento customizado se fornecido
     if (customKnowledge) {
       contextualKnowledge += "\n\n## CONHECIMENTO ADICIONAL:\n" + customKnowledge;
+    }
+
+    if (modo === "diagnostico") {
+      contextualKnowledge += MODO_DIAGNOSTICO;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

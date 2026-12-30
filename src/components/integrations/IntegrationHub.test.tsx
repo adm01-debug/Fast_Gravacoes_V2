@@ -4,12 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-// O painel do Bitrix24 puxa supabase/realtime; aqui so interessa a lista de
+// O RealTime puxa supabase/realtime; aqui so interessa a lista de
 // integracoes disponiveis.
-vi.mock('./Bitrix24SyncPanel', () => ({
-  Bitrix24SyncPanel: () => <div data-testid="painel-bitrix" />,
-}));
-
 // Os paineis de webhooks, agenda e espelho leem tabelas via supabase: o banco
 // responde vazio (sem erro), que e o estado de uma instalacao sem cadastro.
 vi.mock('@/integrations/supabase/client', () => {
