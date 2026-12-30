@@ -1,13 +1,16 @@
 import { useABCCosts } from '@/hooks/useABCCosts';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DollarSign, PieChart, TrendingDown, Layers } from 'lucide-react';
-import {
-  PieChart as RechartsPieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip as RechartsTooltip } from '@/lib/recharts';
+import { 
+  PieChart as RechartsPieChart, 
+  Pie, 
+  Cell, 
+  ResponsiveContainer, 
+  Tooltip as RechartsTooltip, 
+  Legend 
+} from 'recharts';
 
 interface JobCostsTabProps {
   jobId: string;
@@ -17,7 +20,7 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 
 export function JobCostsTab({ jobId }: JobCostsTabProps) {
   const { getJobCostSummary, isLoading } = useABCCosts();
-
+  
   const summary = getJobCostSummary(jobId);
 
   if (isLoading) {
@@ -46,7 +49,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
     );
   }
 
-  const chartData = summary.cost_breakdown.map((item, _index) => ({
+  const chartData = summary.cost_breakdown.map((item, index) => ({
     name: item.pool_name,
     value: item.amount,
     percentage: item.percentage
@@ -89,7 +92,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
           <PieChart className="h-4 w-4 text-primary" />
           Composição de Custos
         </h4>
-
+        
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -107,43 +110,20 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <RechartsTooltip
+                <RechartsTooltip 
                   formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
               </RechartsPieChart>
             </ResponsiveContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Custos da OS por item</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Item</th><th scope="col" className="py-1 text-right">Valor</th><th scope="col" className="py-1 text-right">%</th></tr>
-              </thead>
-              <tbody>
-              {(chartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-                <td className="py-1 text-right">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(d.value)}</td>
-                <td className="py-1 text-right">{d.percentage.toFixed(1)}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
           </div>
 
           <div className="space-y-2">
             {chartData.map((item, index) => (
               <div key={item.name} className="flex items-center justify-between text-xs p-2 rounded-lg bg-secondary/30">
                 <div className="flex items-center gap-2">
-                  <div
-                    className="w-2 h-2 rounded-full"
+                  <div 
+                    className="w-2 h-2 rounded-full" 
                     style={{ backgroundColor: COLORS[index % COLORS.length] }}
                   />
                   <span className="text-muted-foreground truncate max-w-[120px]">{item.name}</span>
