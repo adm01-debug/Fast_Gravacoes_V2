@@ -85,7 +85,7 @@ export function ShiftScheduleCard() {
         {TURNOS.map(({ chave, nome }) => (
           <div key={chave} className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] items-end gap-3">
             <div>
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{nome}</Label>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{nome}</span>
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">
