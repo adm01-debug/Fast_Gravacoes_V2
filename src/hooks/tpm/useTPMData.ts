@@ -96,7 +96,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:schedules]', appError);
           throw error;
         }
-        return data.map((s: Record<string, unknown>) => ({
+        return data.map((s: any) => ({
           ...s,
           machine: s.machines,
           maintenance_type: s.maintenance_types,
@@ -125,7 +125,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:checklists]', appError);
           throw error;
         }
-        return data.map((c: Record<string, unknown>) => ({
+        return data.map((c: any) => ({
           ...c,
           items: c.maintenance_checklist_items || [],
         })) as MaintenanceChecklist[];
@@ -153,7 +153,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:records]', appError);
           throw error;
         }
-        return data.map((r: Record<string, unknown>) => ({
+        return data.map((r: any) => ({
           ...r,
           machine: r.machines,
         })) as MaintenanceRecord[];
@@ -181,7 +181,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:alerts]', appError);
           throw error;
         }
-        return data.map((a: Record<string, unknown>) => ({
+        return data.map((a: any) => ({
           ...a,
           machine: a.machines,
         })) as MaintenanceAlert[];

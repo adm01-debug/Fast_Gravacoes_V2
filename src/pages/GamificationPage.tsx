@@ -6,9 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
 import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -61,8 +61,9 @@ export default function GamificationPage() {
                 <span className="gradient-text">Ranking de Operadores</span>
               </h1>
               <FavoriteButton 
-                path="/gamification" 
-                name="Gamificação" 
+                pageId="gamification" 
+                pageName="Gamificação" 
+                pageUrl="/gamification" 
               />
             </div>
             <p className="text-muted-foreground">
@@ -71,12 +72,11 @@ export default function GamificationPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <VoiceButton />
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Tabs value={period} onValueChange={(v) => setPeriod(v as 'daily' | 'weekly' | 'monthly')}>
+            <Tabs value={period} onValueChange={(v) => setPeriod(v as any)}>
               <TabsList>
                 <TabsTrigger value="daily">Diário</TabsTrigger>
                 <TabsTrigger value="weekly">Semanal</TabsTrigger>
@@ -188,7 +188,7 @@ export default function GamificationPage() {
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{r.total_produced.toLocaleString()} pçs</span>
                         <span>•</span>
-                        <span>{(r.efficiency_rate ?? 0).toFixed(0)}% efic.</span>
+                        <span>{r.efficiency_rate.toFixed(0)}% efic.</span>
                       </div>
                     </div>
 
@@ -198,9 +198,9 @@ export default function GamificationPage() {
                     </div>
 
                     <div className="w-24 hidden sm:block">
-                      <Progress value={r.quality_rate ?? 0} className="h-2" />
+                      <Progress value={r.quality_rate} className="h-2" />
                       <p className="text-xs text-muted-foreground text-center mt-1">
-                        {(r.quality_rate ?? 0).toFixed(0)}% qual.
+                        {r.quality_rate.toFixed(0)}% qual.
                       </p>
                     </div>
                   </div>
