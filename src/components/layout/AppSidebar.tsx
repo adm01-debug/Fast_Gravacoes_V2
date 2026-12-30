@@ -7,10 +7,10 @@ import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -46,21 +46,12 @@ export function AppSidebar() {
   const handleSignOut = useCallback(async () => { await signOut(); navigate('/auth'); }, [signOut, navigate]);
 
   const filteredNavGroups = useMemo(() => {
-    return navGroups
-      .map(group => ({
-        ...group,
-        items: group.items.filter(item => 
-          !item.allowedRoles || (role && item.allowedRoles.includes(role))
-        )
-      }))
-      .filter(group => group.items.length > 0);
+    const opPaths = ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'];
+    const mgrPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/calendar/monthly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job'];
+    return navGroups.map(g => ({ ...g, items: g.items.filter(i => { if (role === 'operator') return opPaths.includes(i.href); if (role === 'manager') return mgrPaths.includes(i.href); return true; }) })).filter(g => g.items.length > 0);
   }, [role]);
 
-  const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item => 
-      !item.allowedRoles || (role && item.allowedRoles.includes(role))
-    );
-  }, [role]);
+  const filteredAdminNavItems = isCoordinator ? adminNavItems : [];
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname.startsWith(href);
@@ -147,24 +138,14 @@ export function AppSidebar() {
                     animate={{ x: 0, opacity: 1 }}
                     exit={{ x: 20, opacity: 0 }}
                     className={cn(
-                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
+                      "rounded-xl gradient-primary flex items-center justify-center glow-primary shadow-lg flex-shrink-0",
                       collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
                     )}
                     style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
                     role="img"
                     aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
                   >
-                    <picture>
-                      <source srcSet="/logo.webp" type="image/webp" />
-                      <img 
-                        src="/logo.png" 
-                        alt="FAST" 
-                        className="w-full h-full object-contain"
-                        fetchPriority="high"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </picture>
+                    <div className={cn("font-black text-primary-foreground", collapsed && !isMobile ? "text-lg" : "text-2xl")}>F</div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -175,6 +156,7 @@ export function AppSidebar() {
                   animate={{ opacity: 1, x: 0 }}
                   className="flex-1 min-w-0"
                 >
+                  <h1 className="font-display font-black text-sidebar-foreground tracking-tight truncate uppercase leading-none mb-1" style={{ fontSize: '1.625rem' }}>FAST GRAVAÇÕES</h1>
                   <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
                 </motion.div>
               )}
