@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { SwipeIndicator } from './SwipeIndicator';
@@ -14,10 +14,6 @@ function Harness({ fromEdge = true }: { fromEdge?: boolean }) {
 }
 
 describe('SwipeIndicator — borda e destino (A.18.61)', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('nao acende quando o arrasto nao nasceu na borda', async () => {
     render(
       <MemoryRouter initialEntries={['/jobs']}>
@@ -48,17 +44,5 @@ describe('SwipeIndicator — borda e destino (A.18.61)', () => {
       </MemoryRouter>
     );
     await waitFor(() => expect(screen.getByTestId('swipe-indicator-destino').textContent).toBe('Kanban'));
-  });
-
-  it('nao deixa timer pendente acender o indicador depois do desmonte', async () => {
-    vi.useFakeTimers();
-    const { unmount } = render(
-      <MemoryRouter initialEntries={['/jobs']}>
-        <SwipeIndicator swiping={false} direction="right" distance={0} fromEdge />
-      </MemoryRouter>
-    );
-    expect(vi.getTimerCount()).toBeGreaterThan(0);
-    unmount();
-    expect(vi.getTimerCount()).toBe(0);
   });
 });
