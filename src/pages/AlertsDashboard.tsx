@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, RefreshCw } from "lucide-react";
-import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
+import { useSchedulingData, DbJob, StuckJob, useJobNavigation } from "@/features/jobs";
 import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
 
 import { useEfficiencyNotifications } from "@/features/notifications";
@@ -72,6 +72,9 @@ export default function AlertsDashboard() {
     setIsModalOpen(true);
   };
 
+  // A.18.137: anterior/proximo percorrem as OS carregadas pelo painel.
+  const jobNavigation = useJobNavigation(jobs, activeJob, handleJobClick);
+
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
   const { checkBottleneckAlerts, checkLoadBalancingAlerts } = useEfficiencyNotifications();
@@ -116,6 +119,7 @@ export default function AlertsDashboard() {
           setIsModalOpen(open);
           if (!open) clearDeepLink();
         }}
+        {...jobNavigation}
       />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
