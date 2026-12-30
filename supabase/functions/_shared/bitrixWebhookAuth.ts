@@ -21,6 +21,9 @@
  * Falha fechada: sem o segredo configurado, toda chamada é recusada com 401.
  */
 
+// A.16.94: comparacao de segredo em tempo constante vem da fonte unica.
+import { secretEquals } from "./secretEquals.ts";
+
 export interface BitrixWebhookAuthResult {
   ok: boolean;
   status?: number;
@@ -31,19 +34,6 @@ export interface BitrixWebhookAuthResult {
 export const BITRIX_WEBHOOK_SECRET_HEADER = "x-bitrix-webhook-secret";
 /** Parâmetro de URL aceito — único caminho que o webhook do Bitrix consegue usar. */
 export const BITRIX_WEBHOOK_SECRET_QUERY = "token";
-
-/** Comparação em tempo constante (mesmo padrão de `_shared/auth.ts`). */
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    let noop = 0;
-    for (let i = 0; i < Math.max(a.length, b.length); i++) noop |= 1;
-    void noop;
-    return false;
-  }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 export function verifyBitrixWebhookSecret(req: Request): BitrixWebhookAuthResult {
   const expected = Deno.env.get("BITRIX24_WEBHOOK_SECRET");
@@ -59,7 +49,7 @@ export function verifyBitrixWebhookSecret(req: Request): BitrixWebhookAuthResult
   const daUrl = new URL(req.url).searchParams.get(BITRIX_WEBHOOK_SECRET_QUERY);
   const fornecido = doCabecalho ?? daUrl ?? "";
 
-  if (!timingSafeEqual(fornecido, expected)) {
+  if (!secretEquals(fornecido, expected)) {
     return { ok: false, status: 401, error: "Não autorizado" };
   }
 
