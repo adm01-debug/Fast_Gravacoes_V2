@@ -41,6 +41,7 @@ dependência: o sistema pode ter um arquivo citando Bitrix em comentário e nenh
 | `src/pages/CrmPipelinePage.tsx:354` | rótulo de procedência: `origem === 'importado_bitrix'` → "Importado do Bitrix24" | não — sem ele não se distingue dado legado de dado novo |
 | `src/pages/CrmPipelinePage.tsx:464` | comentário citando o script de migração do CRM | não |
 | `src/integrations/supabase/types.ts` | tipo **gerado** das tabelas `bitrix24_*` | só some quando as tabelas saírem |
+| `supabase/functions/_shared/promo-tarefas/contrato.test.ts` | teste que fixa o marcador de carga em massa | nao |
 | `supabase/functions/_shared/promo-tarefas/contratos.gerado.ts:1232,1242` | contrato de evento do Singu: `bitrix_contact_id` / `importacao_bitrix` como marcador de **carga em massa** | não — é o Singu dizendo "não emitir evento para carga", não uma chamada ao Bitrix |
 | `src/features/crm/services/crmService.test.ts` | teste do mapa de estágios | não |
 | `src/test/agendarSyncCadastrosMigration.test.ts` | teste da migração de agenda | não |

@@ -12,16 +12,13 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRBAC } from '@/features/auth';
 import type { ABCActivity } from '@/hooks/useABCCosts';
 import type { ABCActivityInput } from '@/hooks/abc/useABCActivityMutations';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 /**
  * Direcionadores que o calculo de custo sabe tratar
@@ -94,7 +91,17 @@ export function ABCActivitiesCard({
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ABCActivity | null>(null);
-  const [deactivating, setDeactivating] = useState<ABCActivity | null>(null);
+  const { confirm } = useConfirmation();
+
+  const pedirDesativacao = async (activity: ABCActivity) => {
+    const confirmado = await confirm({
+      title: 'Desativar atividade?',
+      description: `${activity.name} deixa de entrar em novos cálculos de custo. O custo já apurado continua no histórico, e a atividade pode ser cadastrada de novo depois.`,
+      confirmLabel: 'Desativar',
+      variant: 'destructive',
+    });
+    if (confirmado) onDeactivate(activity.id);
+  };
 
   const form = useForm<ActivityFormData>({
     resolver: zodResolver(activityFormSchema),
@@ -196,7 +203,7 @@ export function ABCActivitiesCard({
                       <Pencil className="h-4 w-4 mr-1" />
                       Editar
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setDeactivating(activity)}>
+                    <Button size="sm" variant="ghost" onClick={() => void pedirDesativacao(activity)}>
                       <Power className="h-4 w-4 mr-1 text-destructive" />
                       Desativar
                     </Button>
@@ -312,29 +319,6 @@ export function ABCActivitiesCard({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={deactivating !== null} onOpenChange={(open) => !open && setDeactivating(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Desativar atividade?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deactivating?.name} deixa de entrar em novos cálculos de custo. O custo já apurado
-              continua no histórico, e a atividade pode ser cadastrada de novo depois.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                if (deactivating) onDeactivate(deactivating.id);
-                setDeactivating(null);
-              }}
-            >
-              Desativar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }
