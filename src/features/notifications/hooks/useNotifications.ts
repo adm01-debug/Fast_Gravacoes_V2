@@ -189,20 +189,43 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     },
   });
 
+  // A Central lista quatro fontes, mas `s-` (resumos diários) é imutável por
+  // desenho. Marcar todas como lidas precisa cobrir as outras três: antes só
+  // `push_notifications` era atualizada e o botão prometia "todas" deixando
+  // alertas de manutenção e predições ainda não lidos na lista.
   const markAllAsRead = useMutation({
     mutationFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
-      const { error } = await supabase
-        .from('push_notifications')
-        .update({ status: 'read' })
-        .eq('user_id', user.id);
-      if (error) throw error;
+      const [push, alerts, predictions] = await Promise.all([
+        supabase
+          .from('push_notifications')
+          .update({ status: 'read' })
+          .eq('user_id', user.id)
+          .neq('status', 'read'),
+        supabase
+          .from('maintenance_alerts')
+          .update({ is_read: true })
+          .eq('is_read', false),
+        supabase
+          .from('machine_predictions')
+          .update({ acknowledged_at: new Date().toISOString(), acknowledged_by: user.id } as never)
+          .is('acknowledged_at', null)
+          .eq('is_active', true),
+      ]);
+
+      // Só o primeiro erro é reportado: mensagem única na tela é melhor que
+      // três toasts seguidos quando o Supabase está fora.
+      if (push.error) throw push.error;
+      if (alerts.error) throw alerts.error;
+      if (predictions.error) throw predictions.error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-            queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+      queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
+      queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
       toast.success('Todas as notificações marcadas como lidas');
     },
     onError: (error) => {
