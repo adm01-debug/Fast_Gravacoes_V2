@@ -4,40 +4,27 @@ import path from 'node:path';
 import { STATUS_OPTIONS } from './reportBuilder';
 
 const RAIZ = process.cwd();
-// A ultima migration que redefine jobs_status_check: ela e que diz o que o banco aceita hoje.
-const MIGRATION_STATUS_JOBS =
-  'supabase/migrations/20261223170000_prazo_despacho_e_esperas_validar_transicao_de_os_no_banco.sql';
+const MIGRATION_STATUS_JOBS = 'supabase/migrations/20260723125433_314d8f93-3261-4e54-88c8-c5111249a8dd.sql';
 
 function statusAceitos(): string[] {
   const sql = readFileSync(path.join(RAIZ, MIGRATION_STATUS_JOBS), 'utf8');
-  const check = sql.match(
-    /ADD CONSTRAINT jobs_status_check\s+CHECK \(status = ANY \(ARRAY\[([^\]]+)\]\)\)/
-  );
+  const check = sql.match(/CHECK \(status IN \(([^)]+)\)\)/);
   expect(check).not.toBeNull();
 
-  return (check?.[1] ?? '').split(',').map((valor) =>
-    valor
-      .trim()
-      .replace(/::text$/, '')
-      .replace(/'/g, '')
-  );
+  return (check?.[1] ?? '').split(',').map((valor) => valor.trim().replace(/'/g, ''));
 }
 
 describe('filtro de status dos relatórios', () => {
   it('oferece todos os status que o CHECK de jobs.status aceita', () => {
     const aceitos = statusAceitos();
-    const faltando = aceitos.filter(
-      (status) => !STATUS_OPTIONS.jobs.includes(status)
-    );
+    const faltando = aceitos.filter((status) => !STATUS_OPTIONS.jobs.includes(status));
 
     expect(faltando).toEqual([]);
   });
 
   it('não oferece status que o banco rejeitaria', () => {
     const aceitos = new Set(statusAceitos());
-    const invalidos = STATUS_OPTIONS.jobs.filter(
-      (status) => !aceitos.has(status)
-    );
+    const invalidos = STATUS_OPTIONS.jobs.filter((status) => !aceitos.has(status));
 
     expect(invalidos).toEqual([]);
   });
