@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
@@ -11,82 +12,77 @@ interface StatsCardProps {
     value: number;
     isPositive: boolean;
   };
-  variant?: 'blue' | 'cyan' | 'green' | 'purple' | 'orange' | 'yellow';
+  variant?: 'primary' | 'success' | 'warning' | 'info' | 'accent' | 'muted';
   className?: string;
 }
 
-export function StatsCard({ 
+const variantStyles = {
+  primary: {
+    iconBg: 'bg-primary/10',
+    iconColor: 'text-primary',
+    accentColor: 'text-primary',
+  },
+  success: {
+    iconBg: 'bg-success/10',
+    iconColor: 'text-success',
+    accentColor: 'text-success',
+  },
+  warning: {
+    iconBg: 'bg-warning/10',
+    iconColor: 'text-warning',
+    accentColor: 'text-warning',
+  },
+  info: {
+    iconBg: 'bg-info/10',
+    iconColor: 'text-info',
+    accentColor: 'text-info',
+  },
+  accent: {
+    iconBg: 'bg-accent',
+    iconColor: 'text-accent-foreground',
+    accentColor: 'text-accent-foreground',
+  },
+  muted: {
+    iconBg: 'bg-muted',
+    iconColor: 'text-muted-foreground',
+    accentColor: 'text-muted-foreground',
+  },
+};
+
+function StatsCardComponent({ 
   title, 
   value, 
   subtitle, 
   icon: Icon, 
   trend, 
-  variant = 'blue',
+  variant = 'primary',
   className 
 }: StatsCardProps) {
-  // Cores vibrantes como na referência Task Gifts
-  const variantStyles = {
-    blue: {
-      iconBg: 'bg-[hsl(210,100%,50%)]/20',
-      iconColor: 'text-[hsl(210,100%,60%)]',
-      borderColor: 'border-[hsl(210,100%,50%)]/20',
-      hoverBorder: 'hover:border-[hsl(210,100%,50%)]/40',
-    },
-    cyan: {
-      iconBg: 'bg-[hsl(180,100%,45%)]/20',
-      iconColor: 'text-[hsl(180,100%,55%)]',
-      borderColor: 'border-[hsl(180,100%,45%)]/20',
-      hoverBorder: 'hover:border-[hsl(180,100%,45%)]/40',
-    },
-    green: {
-      iconBg: 'bg-[hsl(145,80%,45%)]/20',
-      iconColor: 'text-[hsl(145,80%,55%)]',
-      borderColor: 'border-[hsl(145,80%,45%)]/20',
-      hoverBorder: 'hover:border-[hsl(145,80%,45%)]/40',
-    },
-    purple: {
-      iconBg: 'bg-[hsl(280,85%,60%)]/20',
-      iconColor: 'text-[hsl(280,85%,65%)]',
-      borderColor: 'border-[hsl(280,85%,60%)]/20',
-      hoverBorder: 'hover:border-[hsl(280,85%,60%)]/40',
-    },
-    orange: {
-      iconBg: 'bg-[hsl(24,100%,50%)]/20',
-      iconColor: 'text-[hsl(24,100%,60%)]',
-      borderColor: 'border-[hsl(24,100%,50%)]/20',
-      hoverBorder: 'hover:border-[hsl(24,100%,50%)]/40',
-    },
-    yellow: {
-      iconBg: 'bg-[hsl(48,100%,50%)]/20',
-      iconColor: 'text-[hsl(48,100%,60%)]',
-      borderColor: 'border-[hsl(48,100%,50%)]/20',
-      hoverBorder: 'hover:border-[hsl(48,100%,50%)]/40',
-    },
-  };
-
-  const styles = variantStyles[variant];
+  const styles = useMemo(() => variantStyles[variant], [variant]);
 
   return (
     <Card className={cn(
-      'p-6 bg-card rounded-xl animate-fade-in',
-      'opacity-0 [animation-fill-mode:forwards]',
-      'border transition-all duration-300 hover:-translate-y-0.5',
-      styles.borderColor,
-      styles.hoverBorder,
+      'p-5 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5',
       className
     )}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className="text-4xl font-display font-bold tracking-tight text-foreground">{value}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className="text-sm font-medium text-muted-foreground truncate">
+            {title}
+          </p>
+          <p className="text-3xl font-semibold tracking-tight text-foreground">
+            {value}
+          </p>
           {subtitle && (
-            <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+            <p className="text-sm text-muted-foreground mt-1 truncate">
+              {subtitle}
+            </p>
           )}
           {trend && (
             <div className="flex items-center gap-1.5 pt-1">
               <span className={cn(
-                'text-sm font-semibold',
-                trend.isPositive ? 'text-[hsl(145,80%,50%)]' : 'text-destructive'
+                'text-sm font-medium',
+                trend.isPositive ? 'text-success' : 'text-destructive'
               )}>
                 {trend.isPositive ? '+' : ''}{trend.value}%
               </span>
@@ -95,12 +91,15 @@ export function StatsCard({
           )}
         </div>
         <div className={cn(
-          'w-14 h-14 rounded-2xl flex items-center justify-center transition-transform hover:scale-105',
+          'w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
           styles.iconBg
         )}>
-          <Icon className={cn('w-7 h-7', styles.iconColor)} />
+          <Icon className={cn('w-6 h-6', styles.iconColor)} />
         </div>
       </div>
     </Card>
   );
 }
+
+export const StatsCard = memo(StatsCardComponent);
+StatsCard.displayName = 'StatsCard';
