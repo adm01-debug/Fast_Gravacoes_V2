@@ -1,114 +1,146 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { FactoryFloorMap } from './FactoryFloorMap';
+import { progressoDaOp } from './progressoDaOp';
+import type { LeituraTelemetria } from '@/features/maintenance/hooks/useTelemetriaMaquinas';
 
-const { machinesMock, leituras, oeeRows, jobRows } = vi.hoisted(() => ({
-  machinesMock: vi.fn(),
-  leituras: vi.fn(),
-  oeeRows: { current: [] as Array<Record<string, unknown>> },
-  jobRows: { current: [] as Array<Record<string, unknown>> },
-}));
+const leituras = vi.hoisted(() => ({ atual: {} as Record<string, LeituraTelemetria> }));
+const registrarLeitura = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }));
 
 vi.mock('@/features/maintenance/hooks/useTPM', () => ({
-  useTPM: () => ({ machines: machinesMock() }),
+  useTPM: () => ({ machines: [{ id: 'maq-1', name: 'MAQ-01' }] }),
 }));
 
-vi.mock('@/features/maintenance/hooks/useSensorReadings', async () => {
-  const real = await vi.importActual<typeof import('@/features/maintenance/hooks/useSensorReadings')>(
-    '@/features/maintenance/hooks/useSensorReadings'
-  );
-  return { ...real, useSensorReadings: (...args: unknown[]) => leituras(...args) };
-});
+vi.mock('@/features/maintenance/hooks/useTelemetriaMaquinas', () => ({
+  numeroOuNulo: (valor: number | string | null | undefined) => {
+    if (valor === null || valor === undefined || valor === '') return null;
+    const numero = Number(valor);
+    return Number.isFinite(numero) ? numero : null;
+  },
+  useTelemetriaMaquinas: () => ({ leituras: leituras.atual, carregando: false, falhou: false }),
+  useRegistrarLeitura: () => registrarLeitura,
+}));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: (tabela: string) => {
-      if (tabela === 'machine_health_metrics') {
-        const resultado = Promise.resolve({ data: oeeRows.current, error: null });
-        const chain = {
-          select: () => chain,
-          order: () => chain,
-          limit: () => resultado,
-        };
-        return chain;
-      }
-      // jobs
-      const chain = {
-        select: () => chain,
-        eq: () => Promise.resolve({ data: jobRows.current, error: null }),
-      };
-      return chain;
-    },
+    from: () => ({
+      select: () => ({
+        eq: () => Promise.resolve({ data: [], error: null }),
+      }),
+    }),
   },
 }));
 
-// O TooltipContent do Radix so monta no hover, e o jsdom nao tem as APIs de
-// ponteiro que ele usa; aqui o conteudo e renderizado direto para dar para
-// medir que numero a tela mostra.
-vi.mock('@/components/ui/tooltip', () => ({
-  TooltipProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Tooltip: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TooltipTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TooltipContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
-import { FactoryFloorMap } from './FactoryFloorMap';
-
-const renderMapa = () => {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <FactoryFloorMap />
-    </QueryClientProvider>
-  );
-};
-
-describe('FactoryFloorMap — carga, temperatura e OEE saem de fonte real', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    machinesMock.mockReturnValue([{ id: 'm1', name: 'Laser 01' }]);
-    leituras.mockReturnValue({ data: [] });
-    oeeRows.current = [];
-    jobRows.current = [];
+describe('progressoDaOp', () => {
+  it('calcula o avanço real da OP', () => {
+    expect(progressoDaOp({ id: '1', machine_id: 'maq-1', quantity: 100, produced_quantity: 40 })).toBe(40);
   });
 
-  it('a legenda diz de onde vem cada numero, sem falar de demonstracao', () => {
-    renderMapa();
-    expect(screen.getByText(/AVANÇO: O\.S\. · TEMP: SENSOR · OEE: MÉTRICA DIÁRIA/)).toBeInTheDocument();
-    expect(screen.queryByText(/DEMONSTRAÇÃO/i)).not.toBeInTheDocument();
+  it('devolve null quando a meta de peças não foi informada', () => {
+    expect(progressoDaOp({ id: '1', machine_id: 'maq-1', quantity: 0, produced_quantity: 10 })).toBeNull();
+    expect(progressoDaOp(null)).toBeNull();
   });
 
-  it('o filtro de calor passou de "Carga Nominal" para o avanco da O.S.', () => {
-    renderMapa();
-    expect(screen.getByLabelText('Avanço da O.S.')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Carga Nominal')).not.toBeInTheDocument();
+  it('nunca passa de 100 nem fica negativo', () => {
+    expect(progressoDaOp({ id: '1', machine_id: 'maq-1', quantity: 100, produced_quantity: 150 })).toBe(100);
+    expect(progressoDaOp({ id: '1', machine_id: 'maq-1', quantity: 100, produced_quantity: -5 })).toBe(0);
+  });
+});
+
+describe('FactoryFloorMap', () => {
+  it('não desenha telemetria aleatória', () => {
+    const fonte = readFileSync(path.join(process.cwd(), 'src/components/digital-twin/FactoryFloorMap.tsx'), 'utf8');
+
+    expect(fonte).not.toContain('Math.random');
   });
 
-  it('maquina parada e sem metrica mostra "—", nao numero inventado', async () => {
-    renderMapa();
-    await waitFor(() => expect(screen.getByText('IDLE')).toBeInTheDocument());
-    // Nenhum valor com unidade: a maquina nao tem leitura nem OEE.
-    expect(document.body.textContent).not.toMatch(/\d+\.\d°C/);
+  it('declara que a temperatura vem de leitura registrada', () => {
+    leituras.atual = {};
+    render(<FactoryFloorMap />);
+
+    expect(screen.getByText('MAQ-01')).toBeInTheDocument();
+    expect(screen.getByText(/ÚLTIMA LEITURA DE TELEMETRIA REGISTRADA/)).toBeInTheDocument();
+    expect(screen.queryByText(/DEMONSTRAÇÃO/)).not.toBeInTheDocument();
   });
 
-  it('pede a janela de leituras da fabrica ao hook de telemetria', () => {
-    renderMapa();
-    expect(leituras).toHaveBeenCalledWith(expect.objectContaining({ limit: 200 }));
+  it('mostra a temperatura real da última leitura da máquina', async () => {
+    leituras.atual = {
+      'maq-1': {
+        machineId: 'maq-1',
+        vibration: null,
+        temperature: 72.4,
+        powerW: null,
+        speedRpm: null,
+        fonte: 'sensor',
+        registradaEm: '2026-12-09T10:00:00Z',
+      },
+    };
+    render(<FactoryFloorMap />);
+
+    const cartao = screen.getByText('MAQ-01');
+    await userEvent.hover(cartao);
+
+    expect(await screen.findByText(/72\.4 °C/)).toBeInTheDocument();
+    expect(await screen.findByText(/Última leitura · sensor/)).toBeInTheDocument();
   });
 
-  it('usa a temperatura da ultima leitura e o OEE calculado da maquina', async () => {
-    leituras.mockReturnValue({
-      data: [
-        { id: 'a', machine_id: 'm1', temperature: 50, vibration: null, power_w: null, speed_rpm: null, source: 'sensor', sensor_id: null, notes: null, recorded_at: '2026-12-09T09:00:00Z' },
-        { id: 'b', machine_id: 'm1', temperature: 61.5, vibration: null, power_w: null, speed_rpm: null, source: 'sensor', sensor_id: null, notes: null, recorded_at: '2026-12-09T10:00:00Z' },
-      ],
-    });
-    oeeRows.current = [{ machine_id: 'm1', oee_score: 77.5, calculated_at: '2026-12-09T08:00:00Z' }];
+  it('avisa quando não há leitura registrada em vez de inventar temperatura', async () => {
+    leituras.atual = {};
+    render(<FactoryFloorMap />);
 
-    renderMapa();
+    await userEvent.hover(screen.getByText('MAQ-01'));
 
-    await waitFor(() => expect(screen.getByText('61.5°C')).toBeInTheDocument());
-    expect(screen.getByText('77.5%')).toBeInTheDocument();
+    expect(await screen.findByText(/Sem leitura de telemetria registrada/)).toBeInTheDocument();
+    expect(await screen.findByText(/Equipamento em Standby/)).toBeInTheDocument();
+  });
+
+  it('marca leitura simulada como simulação, nunca como sensor', async () => {
+    leituras.atual = {
+      'maq-1': {
+        machineId: 'maq-1',
+        vibration: null,
+        temperature: 55,
+        powerW: null,
+        speedRpm: null,
+        fonte: 'simulado',
+        registradaEm: '2026-12-09T10:00:00Z',
+      },
+    };
+    render(<FactoryFloorMap />);
+
+    await userEvent.hover(screen.getByText('MAQ-01'));
+
+    expect(await screen.findByText(/Última leitura · simulação/)).toBeInTheDocument();
+    expect(await screen.findByText('SIMULADO')).toBeInTheDocument();
+  });
+
+  it('registra a leitura digitada pelo operador como origem manual', async () => {
+    leituras.atual = {};
+    registrarLeitura.mutate.mockClear();
+    render(<FactoryFloorMap />);
+
+    await userEvent.click(screen.getByRole('button', { name: /Selecionar máquina maq-1/ }));
+    expect(await screen.findByText(/Registrar leitura · MAQ-01/)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(/Temperatura/), '63.5');
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar leitura' }));
+
+    expect(registrarLeitura.mutate).toHaveBeenCalledWith(
+      { machineId: 'maq-1', temperature: 63.5, vibration: null, powerW: null },
+      expect.anything(),
+    );
+  });
+
+  it('não deixa registrar leitura sem nenhum valor informado', async () => {
+    leituras.atual = {};
+    registrarLeitura.mutate.mockClear();
+    render(<FactoryFloorMap />);
+
+    await userEvent.click(screen.getByRole('button', { name: /Selecionar máquina maq-1/ }));
+
+    expect(screen.getByRole('button', { name: 'Registrar leitura' })).toBeDisabled();
   });
 });

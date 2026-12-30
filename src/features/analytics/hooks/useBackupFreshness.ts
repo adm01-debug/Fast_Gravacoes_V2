@@ -12,6 +12,13 @@ export interface BackupFreshness {
   status: BackupFreshnessStatus;
   ultimo_backup: string | null;
   idade_dias: number | null;
+  /**
+   * Etapa 116: tabelas que bateram o teto de páginas na última execução — o
+   * backup saiu incompleto para elas. Lista vazia = cópia completa; `null` =
+   * não foi possível ler `backup_logs` (acesso restrito), então o frescor não
+   * pode ser apresentado como garantia de cópia completa.
+   */
+  tabelas_incompletas: string[] | null;
 }
 
 export function useBackupFreshness() {
@@ -24,7 +31,27 @@ export function useBackupFreshness() {
         logger.error('Falha ao consultar a idade do backup', error, 'useBackupFreshness');
         throw error;
       }
-      return data as BackupFreshness;
+      const frescor = data as Omit<BackupFreshness, 'tabelas_incompletas'>;
+
+      const { data: ultimaExecucao, error: erroExecucao } = await supabase
+        .from('backup_logs')
+        .select('truncated_tables')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (erroExecucao) {
+        logger.error(
+          'Falha ao ler as tabelas incompletas do último backup',
+          erroExecucao,
+          'useBackupFreshness',
+        );
+      }
+
+      return {
+        ...frescor,
+        tabelas_incompletas: erroExecucao
+          ? null
+          : (ultimaExecucao?.[0]?.truncated_tables ?? []),
+      };
     },
   });
 }
