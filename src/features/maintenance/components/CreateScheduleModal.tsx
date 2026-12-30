@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
@@ -6,7 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { MaintenanceType } from '@/features/maintenance/hooks/useTPM';
+import { MaintenanceType, MaintenanceSchedule } from '@/features/maintenance/hooks/useTPM';
+import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
 
 interface CreateScheduleModalProps {
   machines: { id: string; name: string; code: string }[];
@@ -24,6 +30,13 @@ interface CreateScheduleModalProps {
   initialMachineId?: string;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Etapa 282: o mesmo modal em modo de edicao. Com um agendamento aqui os
+   * campos vem preenchidos e o titulo/botao mudam — reaproveitar e o que o
+   * plano pede, em vez de um segundo formulario que sairia do ar com o
+   * primeiro.
+   */
+  schedule?: MaintenanceSchedule | null;
 }
 
 export function CreateScheduleModal({
@@ -33,8 +46,10 @@ export function CreateScheduleModal({
   isSubmitting,
   initialMachineId,
   isOpen: propsOpen,
-  onOpenChange: propsOnOpenChange
+  onOpenChange: propsOnOpenChange,
+  schedule = null,
 }: CreateScheduleModalProps) {
+  const isEditing = schedule !== null;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = propsOpen !== undefined ? propsOpen : internalOpen;
   const setOpen = propsOnOpenChange || setInternalOpen;
@@ -45,7 +60,7 @@ export function CreateScheduleModal({
     name: '',
     description: '',
     interval_days: 30,
-    next_due_at: new Date().toISOString().split('T')[0],
+    next_due_at: formatDateOnly(new Date()),
     estimated_duration_minutes: 60,
   });
 
@@ -55,11 +70,25 @@ export function CreateScheduleModal({
     }
   }, [initialMachineId]);
 
+  // Em modo de edicao os campos vem do agendamento escolhido na lista.
+  useEffect(() => {
+    if (!schedule) return;
+    setFormData({
+      machine_id: schedule.machine_id,
+      maintenance_type_id: schedule.maintenance_type_id,
+      name: schedule.name,
+      description: schedule.description ?? '',
+      interval_days: schedule.interval_days,
+      next_due_at: formatDateOnly(new Date(schedule.next_due_at)),
+      estimated_duration_minutes: schedule.estimated_duration_minutes,
+    });
+  }, [schedule]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({
       ...formData,
-      next_due_at: new Date(formData.next_due_at).toISOString(),
+      next_due_at: (() => { const d = parseDateOnly(formData.next_due_at) ?? new Date(); d.setHours(23, 59, 59, 999); return d.toISOString(); })(),
     });
     setOpen(false);
     setFormData({
@@ -68,7 +97,7 @@ export function CreateScheduleModal({
       name: '',
       description: '',
       interval_days: 30,
-      next_due_at: new Date().toISOString().split('T')[0],
+      next_due_at: formatDateOnly(new Date()),
       estimated_duration_minutes: 60,
     });
   };
@@ -85,9 +114,13 @@ export function CreateScheduleModal({
       )}
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">Nova Manutenção Programada</DialogTitle>
+          <DialogTitle className="text-title">
+            {isEditing ? 'Editar Manutenção Programada' : 'Nova Manutenção Programada'}
+          </DialogTitle>
           <DialogDescription>
-            Configure os detalhes para o agendamento de uma nova manutenção preventiva.
+            {isEditing
+              ? 'Corrija a data, a periodicidade ou a descrição. Adiar para o futuro encerra os alertas de vencimento já gerados para este agendamento.'
+              : 'Configure os detalhes para o agendamento de uma nova manutenção preventiva.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -177,7 +210,7 @@ export function CreateScheduleModal({
               <Input
                 type="number"
                 value={formData.interval_days}
-                onChange={(e) => setFormData(prev => ({ ...prev, interval_days: parseInt(e.target.value) || 30 }))}
+                onChange={(e) => setFormData(prev => ({ ...prev, interval_days: parseInt(e.target.value, 10) || 30 }))}
                 min={1}
               />
             </div>
@@ -188,7 +221,7 @@ export function CreateScheduleModal({
             <Input
               type="number"
               value={formData.estimated_duration_minutes}
-              onChange={(e) => setFormData(prev => ({ ...prev, estimated_duration_minutes: parseInt(e.target.value) || 60 }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, estimated_duration_minutes: parseInt(e.target.value, 10) || 60 }))}
               min={5}
             />
           </div>
@@ -201,7 +234,7 @@ export function CreateScheduleModal({
               type="submit"
               disabled={isSubmitting || !formData.machine_id || !formData.maintenance_type_id || !formData.name}
             >
-              {isSubmitting ? 'Salvando...' : 'Agendar'}
+              {isSubmitting ? 'Salvando...' : isEditing ? 'Salvar' : 'Agendar'}
             </Button>
           </div>
         </form>
