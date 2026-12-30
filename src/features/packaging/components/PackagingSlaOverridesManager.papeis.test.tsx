@@ -41,7 +41,7 @@ vi.mock('../hooks/usePackagingSettings', () => ({
   usePackagingSettings: () => ({ data: null }),
 }));
 
-vi.mock('@/features/jobs/hooks/useSchedulingData', () => ({
+vi.mock('@/features/jobs', () => ({
   useTechniquesData: () => ({ data: [] }),
 }));
 

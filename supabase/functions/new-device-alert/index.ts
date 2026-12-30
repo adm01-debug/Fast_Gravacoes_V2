@@ -283,7 +283,9 @@ Deno.serve(async (req) => {
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
-            url: '/seguranca',
+            // A.10.61: a rota do app e /security (AppRoutes.tsx:312); '/seguranca'
+            // nao existe e o clique na notificacao caia numa tela 404.
+            url: '/security',
             type: 'new_device',
             device_id: deviceId
           }
