@@ -13,35 +13,6 @@ export interface UseFuseSearchOptions<T> {
   findAllMatches?: boolean;
 }
 
-export interface FuseSearchResult<T> {
-  item: T;
-  score: number;
-  matches?: ReadonlyArray<{
-    key?: string;
-    value?: string;
-    indices: ReadonlyArray<[number, number]>;
-  }>;
-}
-
-function createFuseInstance<T>(
-  items: T[],
-  keys: (keyof T | string)[],
-  customOptions?: Partial<UseFuseSearchOptions<T>>
-): Fuse<T> {
-  const fuseOptions: IFuseOptions<T> = {
-    threshold: customOptions?.threshold ?? 0.4,
-    distance: customOptions?.distance ?? 100,
-    minMatchCharLength: customOptions?.minMatchCharLength ?? 1,
-    includeScore: customOptions?.includeScore ?? true,
-    includeMatches: customOptions?.includeMatches ?? true,
-    ignoreLocation: customOptions?.ignoreLocation ?? true,
-    useExtendedSearch: customOptions?.useExtendedSearch ?? false,
-    findAllMatches: customOptions?.findAllMatches ?? true,
-    keys: keys as string[],
-  };
-  return new Fuse<T>(items, fuseOptions);
-}
-
 /**
  * Hook for fuzzy searching with Fuse.js
  *
@@ -70,6 +41,28 @@ export function useFuseSearch<T>(
   }, [fuse, searchTerm, items]);
 
   return results;
+}
+
+/**
+ * Simple function to create a Fuse instance for one-time use
+ */
+function createFuseInstance<T>(
+  items: T[],
+  keys: (keyof T | string)[],
+  customOptions?: Partial<UseFuseSearchOptions<T>>
+): Fuse<T> {
+  const fuseOptions: IFuseOptions<T> = {
+    threshold: customOptions?.threshold ?? 0.4,
+    distance: customOptions?.distance ?? 100,
+    minMatchCharLength: customOptions?.minMatchCharLength ?? 1,
+    includeScore: customOptions?.includeScore ?? true,
+    includeMatches: customOptions?.includeMatches ?? true,
+    ignoreLocation: customOptions?.ignoreLocation ?? true,
+    useExtendedSearch: customOptions?.useExtendedSearch ?? false,
+    findAllMatches: customOptions?.findAllMatches ?? true,
+    keys: keys as string[],
+  };
+  return new Fuse<T>(items, fuseOptions);
 }
 
 /**
