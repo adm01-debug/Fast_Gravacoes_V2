@@ -1,20 +1,10 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
-import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
-import { authenticate, requireRole } from '../_shared/auth.ts';
-import { requireCronSecret } from '../_shared/cronAuth.ts';
-import { escapeHtml } from "../_shared/htmlEscape.ts";
-import {
-  emailsDosPapeis,
-  normalizarRelatorio,
-  PAPEIS_DO_RELATORIO,
-  periodoDoTipo,
-  rodapeRestante,
-  tipoRelatorioValido,
-  type ProductionReport,
-  type TechniqueTotals,
-  type UsuarioComEmail,
-} from "./relatorio.ts";
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -27,257 +17,85 @@ interface ReportRequest {
   machine_ids?: string[];
 }
 
-Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
-
-  const requestId = getOrCreateRequestId(req);
-  const log = createLogger({ fn: 'send-email-report', requestId });
-  const cors = withRequestId(getCorsHeaders(req), requestId);
+serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
+    
+    const body: ReportRequest = await req.json();
+    console.log('[send-email-report] Request:', body);
 
-    // Cron do painel chama no padrão dual-header (Bearer service_role +
-    // x-cron-secret) e não carrega JWT de usuário — avaliar o segredo ANTES
-    // do authenticate, senão a chamada do agendador vira 401 e o segredo
-    // nunca é consultado. failClosed: e-mail de relatório expõe dados de
-    // produção, então sem CRON_SECRET configurado ninguém passa por aqui.
-    const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders: cors });
-    if (!isCron) {
-      // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
-      // duplicada. Contrato preservado: coordinator/admin (sem AAL2).
-      const auth = await authenticate(req, {
-        supabaseUrl,
-        supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
-        requestId,
-        corsHeaders: cors,
-      });
-      if (!auth.ok) {
-        log.warn("auth.rejected");
-        return auth.response;
-      }
-
-      // Restrict to coordinator/admin role — report emails expose production data.
-      const forbidden = requireRole(auth.ctx, ["coordinator", "admin"], { requestId, corsHeaders: cors });
-      if (forbidden) {
-        log.warn("guard.rejected", { roles: auth.ctx.roles });
-        return forbidden;
-      }
+    // Validate required fields
+    if (!body.recipients || body.recipients.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Recipients required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-      return new Response(JSON.stringify({ error: 'Invalid request body' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
+    // Fetch report data
+    let query = supabase
+      .from('jobs')
+      .select(`
+        *,
+        machine:machines(name, code),
+        technique:techniques(name, short_name)
+      `)
+      .gte('created_at', body.start_date)
+      .lte('created_at', body.end_date);
+
+    if (body.technique_ids?.length) {
+      query = query.in('technique_id', body.technique_ids);
+    }
+    if (body.machine_ids?.length) {
+      query = query.in('machine_id', body.machine_ids);
     }
 
-    const VALID_REPORT_TYPES = ['daily', 'weekly', 'monthly', 'custom'] as const;
-    const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
-    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const MAX_DESTINATARIOS = 25;
-    // Teto de linhas da tabela de detalhes. A consulta pede exatamente isso: a
-    // versao antiga trazia o periodo inteiro e o HTML cortava com slice(0, 10).
-    const DETALHES_MAX = 10;
-
-    // A.14.15/A.14.30: o agendador (pg_cron) chama esta funcao sem corpo e sem
-    // usuario logado. Antes isso caia na validacao de recipients e virava 400 --
-    // o agendamento nunca enviava nada. Quando a chamada vem do cron, o periodo
-    // sai da frequencia e os destinatarios sao os papeis de gestao ativos.
-    //
-    // A lista NAO sai de `public.profiles`: essa tabela nao tem email, role nem
-    // is_active (conferido em types.ts). Os papeis estao em `public.user_roles`
-    // e os enderecos em `auth.users`. `listUsers` devolve 50 por pagina por
-    // padrao, entao percorremos as paginas -- mesmo padrao de send-tpm-email e
-    // send-loss-risk-alert.
-    let payload = rawBody as Record<string, unknown>;
-    if (isCron) {
-      const cronBody = payload;
-      const freq = tipoRelatorioValido(cronBody.report_type) ?? 'daily';
-      const { inicio, fim } = periodoDoTipo(freq, new Date());
-
-      let destinatarios = Array.isArray(cronBody.recipients)
-        ? (cronBody.recipients as unknown[]).filter((e): e is string => typeof e === 'string')
-        : [];
-
-      if (destinatarios.length === 0) {
-        const { data: papeis, error: papeisError } = await supabase
-          .from('user_roles')
-          .select('user_id')
-          .in('role', [...PAPEIS_DO_RELATORIO])
-          .eq('is_active', true);
-
-        if (papeisError) {
-          log.error('destinatarios.papeis', papeisError);
-          throw papeisError;
-        }
-
-        const ids = new Set(
-          (papeis ?? [])
-            .map((p: { user_id: string | null }) => p.user_id)
-            .filter((id): id is string => Boolean(id)),
-        );
-
-        const usuarios: UsuarioComEmail[] = [];
-        const perPage = 1000;
-        for (let page = 1; ; page++) {
-          const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-          if (usersError) {
-            log.error('destinatarios.auth', usersError);
-            throw usersError;
-          }
-          const lote = usersData?.users ?? [];
-          for (const u of lote) {
-            if (u.email && ids.has(u.id)) usuarios.push({ id: u.id, email: u.email });
-          }
-          if (lote.length < perPage || usuarios.length >= ids.size) break;
-        }
-
-        destinatarios = emailsDosPapeis(papeis ?? [], usuarios);
-      }
-
-      if (destinatarios.length === 0) {
-        log.warn('agendamento.sem_destinatario', { papeis: PAPEIS_DO_RELATORIO.join(',') });
-        return new Response(JSON.stringify({ error: 'Nenhum destinatário ativo com e-mail para o relatório agendado' }), {
-          status: 409,
-          headers: { ...cors, 'Content-Type': 'application/json' },
-        });
-      }
-
-      payload = {
-        ...cronBody,
-        report_type: freq,
-        recipients: destinatarios,
-        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio,
-        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim,
-      };
-    }
-
-    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = payload as Record<string, unknown>;
-
-    if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
-      return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
-      return new Response(JSON.stringify({ error: 'Informe ao menos um destinat\u00e1rio com e-mail v\u00e1lido' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    // A.10.55: teto de 25 destinatarios por envio. Uma lista sem limite virava
-    // N chamadas paralelas ao Resend e um relatorio gigante por e-mail. A
-    // chamada manual e recusada com mensagem clara; o agendador (isCron), que
-    // monta a lista a partir dos perfis ativos, segue entrando porque o envio
-    // abaixo e feito em lotes de MAX_DESTINATARIOS.
-    if (!isCron && recipients.length > MAX_DESTINATARIOS) {
-      return new Response(JSON.stringify({
-        error: `O relat\u00f3rio aceita no m\u00e1ximo ${MAX_DESTINATARIOS} destinat\u00e1rios por envio (recebido: ${recipients.length})`,
-      }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (typeof start_date !== 'string' || !ISO_DATE_RE.test(start_date)) {
-      return new Response(JSON.stringify({ error: 'start_date must be a valid ISO date string' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (typeof end_date !== 'string' || !ISO_DATE_RE.test(end_date)) {
-      return new Response(JSON.stringify({ error: 'end_date must be a valid ISO date string' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (new Date(start_date) > new Date(end_date)) {
-      return new Response(JSON.stringify({ error: 'start_date must not be after end_date' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (technique_ids !== undefined && !(Array.isArray(technique_ids) && technique_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
-      return new Response(JSON.stringify({ error: 'technique_ids must be an array of UUIDs' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (machine_ids !== undefined && !(Array.isArray(machine_ids) && machine_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
-      return new Response(JSON.stringify({ error: 'machine_ids must be an array of UUIDs' }), {
-        status: 400,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const body: ReportRequest = {
-      report_type: report_type as ReportRequest['report_type'],
-      recipients: recipients as string[],
-      start_date: start_date as string,
-      end_date: end_date as string,
-      include_charts: typeof payload.include_charts === 'boolean' ? payload.include_charts : undefined,
-      include_details: typeof payload.include_details === 'boolean' ? payload.include_details : undefined,
-      technique_ids: technique_ids as string[] | undefined,
-      machine_ids: machine_ids as string[] | undefined,
-    };
-
-    console.log('[send-email-report] Request:', { report_type: body.report_type, recipients_count: body.recipients.length, start_date, end_date });
-
-    // Etapa 134 (EDG-11): os totais sao somados no banco. Ler `jobs` pelo
-    // PostgREST e somar aqui truncava no `max_rows` do projeto (1000 linhas),
-    // entao o relatorio saia calculado sobre uma fatia e era enviado como total.
-    const techniqueIds = body.technique_ids?.length ? body.technique_ids : null;
-    const machineIds = body.machine_ids?.length ? body.machine_ids : null;
-
-    const { data: reportData, error: jobsError } = await supabase
-      .rpc('jobs_production_report', {
-        p_start: body.start_date,
-        p_end: body.end_date,
-        p_technique_ids: techniqueIds,
-        p_machine_ids: machineIds,
-      });
-
+    const { data: jobs, error: jobsError } = await query;
+    
     if (jobsError) {
       console.error('[send-email-report] Jobs fetch error:', jobsError);
       throw jobsError;
     }
 
-    const { stats, byTechnique } = normalizarRelatorio(reportData as ProductionReport | null);
+    // Calculate statistics
+    const stats = {
+      total_jobs: jobs?.length || 0,
+      completed: jobs?.filter(j => j.status === 'finished').length || 0,
+      in_progress: jobs?.filter(j => j.status === 'production').length || 0,
+      delayed: jobs?.filter(j => j.status === 'delayed').length || 0,
+      total_produced: jobs?.reduce((sum, j) => sum + (j.produced_quantity || 0), 0) || 0,
+      total_planned: jobs?.reduce((sum, j) => sum + (j.quantity || 0), 0) || 0,
+      total_lost: jobs?.reduce((sum, j) => sum + (j.lost_pieces || 0), 0) || 0,
+    };
 
-    const efficiency = stats.total_planned > 0
-      ? Math.round((stats.total_produced / stats.total_planned) * 100)
+    const efficiency = stats.total_planned > 0 
+      ? Math.round((stats.total_produced / stats.total_planned) * 100) 
       : 0;
 
     const quality = stats.total_produced > 0
       ? Math.round(((stats.total_produced - stats.total_lost) / stats.total_produced) * 100)
       : 100;
 
-    // Detalhes sao as primeiras OS do periodo - fatia proposital e limitada.
-    let jobs: Array<{ order_number: string; client: string; status: string; quantity: number }> | null = null;
-    if (body.include_details) {
-      let detailsQuery = supabase
-        .from('jobs')
-        .select('order_number, client, status, quantity')
-        .gte('created_at', body.start_date)
-        .lte('created_at', body.end_date)
-        .order('created_at', { ascending: false })
-        .limit(DETALHES_MAX);
-
-      if (techniqueIds) detailsQuery = detailsQuery.in('technique_id', techniqueIds);
-      if (machineIds) detailsQuery = detailsQuery.in('machine_id', machineIds);
-
-      const { data: detalhes, error: detailsError } = await detailsQuery;
-      if (detailsError) throw detailsError;
-      jobs = detalhes;
-    }
+    // Group by technique
+    const byTechnique: Record<string, any> = {};
+    jobs?.forEach(job => {
+      const techName = job.technique?.short_name || job.technique?.name || 'Sem técnica';
+      if (!byTechnique[techName]) {
+        byTechnique[techName] = { jobs: 0, produced: 0, lost: 0 };
+      }
+      byTechnique[techName].jobs++;
+      byTechnique[techName].produced += job.produced_quantity || 0;
+      byTechnique[techName].lost += job.lost_pieces || 0;
+    });
 
     // Build HTML email
     const reportTitle = body.report_type === 'daily' ? 'Diário' :
@@ -375,9 +193,9 @@ Deno.serve(async (req) => {
             </tr>
           </thead>
           <tbody>
-            ${Object.entries(byTechnique).map(([name, data]: [string, TechniqueTotals]) => `
+            ${Object.entries(byTechnique).map(([name, data]: [string, any]) => `
               <tr>
-                <td>${escapeHtml(name)}</td>
+                <td>${name}</td>
                 <td>${data.jobs}</td>
                 <td>${data.produced.toLocaleString('pt-BR')}</td>
                 <td>${data.lost.toLocaleString('pt-BR')}</td>
@@ -403,15 +221,15 @@ Deno.serve(async (req) => {
           <tbody>
             ${jobs.slice(0, 10).map(job => `
               <tr>
-                <td>${escapeHtml(job.order_number)}</td>
-                <td>${escapeHtml(job.client)}</td>
-                <td>${escapeHtml(job.status)}</td>
+                <td>${job.order_number}</td>
+                <td>${job.client}</td>
+                <td>${job.status}</td>
                 <td>${job.quantity}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
-        ${rodapeRestante(stats.total_jobs, jobs.length) ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">${rodapeRestante(stats.total_jobs, jobs.length)}</p>` : ''}
+        ${jobs.length > 10 ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${jobs.length - 10} jobs</p>` : ''}
       </div>
       ` : ''}
     </div>
@@ -427,70 +245,48 @@ Deno.serve(async (req) => {
 
     // Send email via Resend if configured
     if (resendApiKey) {
-      // A.10.55: lotes de MAX_DESTINATARIOS para nunca disparar mais de 25
-      // chamadas simultaneas ao Resend quando o agendador tem muitos perfis.
-      const emailResults: PromiseSettledResult<{ recipient: string; status: string }>[] = [];
-      for (let i = 0; i < body.recipients.length; i += MAX_DESTINATARIOS) {
-        const lote = body.recipients.slice(i, i + MAX_DESTINATARIOS);
-        emailResults.push(...await Promise.allSettled(
-          lote.map(async (recipient) => {
-            const response = await fetch('https://api.resend.com/emails', {
-              method: 'POST',
-              signal: AbortSignal.timeout(10_000),
-              headers: {
-                'Authorization': `Bearer ${resendApiKey}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
-                to: [recipient],
-                subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
-                html: htmlContent,
-              }),
-            });
+      const emailResults = await Promise.allSettled(
+        body.recipients.map(async (recipient) => {
+          const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
+              to: [recipient],
+              subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
+              html: htmlContent,
+            }),
+          });
 
-            if (!response.ok) {
-              const error = await response.text();
-              throw new Error(`Email send failed: ${error}`);
-            }
+          if (!response.ok) {
+            const error = await response.text();
+            throw new Error(`Failed to send to ${recipient}: ${error}`);
+          }
 
-            return { recipient, status: 'sent' };
-          })
-        ));
-      }
+          return { recipient, status: 'sent' };
+        })
+      );
 
       const sentCount = emailResults.filter(r => r.status === 'fulfilled').length;
       const failedCount = emailResults.filter(r => r.status === 'rejected').length;
 
       console.log(`[send-email-report] Sent: ${sentCount}, Failed: ${failedCount}`);
 
-      // Registro do envio em daily_summaries. O banco tem índice único
-      // idx_daily_summaries_date_type em (date, summary_type), então o insert
-      // simples quebrava na segunda execução do mesmo dia (cron + chamada
-      // manual) com 23505 — e, como o retorno não era conferido, o erro
-      // passava em silêncio e o último envio não ficava registrado.
-      // Upsert com onConflict grava o estado do envio mais recente.
-      const { error: summaryError } = await supabase
-        .from('daily_summaries')
-        .upsert({
-          date: new Date().toISOString().split('T')[0],
-          summary_type: 'email_report',
-          data: {
-            report_type: body.report_type,
-            recipients: body.recipients,
-            sent_count: sentCount,
-            failed_count: failedCount,
-            stats,
-          },
-        }, {
-          onConflict: 'date,summary_type',
-        });
-
-      // Falha de registro não invalida o e-mail já enviado, mas não pode
-      // ficar invisível.
-      if (summaryError) {
-        console.error('[send-email-report] daily_summaries upsert error:', summaryError.message);
-      }
+      // Log to daily_summaries table
+      await supabase.from('daily_summaries').insert({
+        date: new Date().toISOString().split('T')[0],
+        summary_type: 'email_report',
+        data: {
+          report_type: body.report_type,
+          recipients: body.recipients,
+          sent_count: sentCount,
+          failed_count: failedCount,
+          stats,
+        },
+      });
 
       return new Response(
         JSON.stringify({
@@ -499,7 +295,7 @@ Deno.serve(async (req) => {
           failed: failedCount,
           stats,
         }),
-        { headers: { ...cors, 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     } else {
       // No Resend API key - return report data for preview
@@ -508,20 +304,19 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: true,
-          sent: false,
           preview: true,
           message: 'Email não enviado - RESEND_API_KEY não configurada',
           html: htmlContent,
           stats,
         }),
-        { headers: { ...cors, 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-  } catch (error: unknown) {
-    console.error('[send-email-report] Error:', error instanceof Error ? error.message : String(error));
+  } catch (error: any) {
+    console.error('[send-email-report] Error:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
