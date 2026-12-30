@@ -8,12 +8,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
+  acaoDeBusca,
+  acaoDeCriarOrdem,
   podeAcessarRota,
   respostaDeEficienciaDeMaquina,
   respostaDeJobsEmProducao,
@@ -67,7 +69,6 @@ export function useVoiceCommands({
   type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     const w = window as unknown as {
@@ -105,11 +106,7 @@ export function useVoiceCommands({
 
       recognitionRef.current.onerror = () => {
         setIsListening(false);
-        toast({
-          title: 'Erro no reconhecimento de voz',
-          description: 'Não foi possível processar sua voz.',
-          variant: 'destructive',
-        });
+        toast.error('Erro no reconhecimento de voz', { description: 'Não foi possível processar sua voz.' });
       };
 
       recognitionRef.current.onend = () => {
@@ -162,7 +159,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }>(function VoiceButton({
   onCommand,
   className,
-}, ref) {
+}, _ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const { speak } = useVoiceFeedback();
@@ -208,7 +205,15 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:buscar|pesquisar|procurar) (.+)/i,
       action: (matches) => {
         const query = matches[1];
-        setLastCommand(`Buscando: ${query}`);
+        const acao = acaoDeBusca(query, role);
+        if (acao.aviso) {
+          setLastCommand(acao.aviso);
+        } else if (acao.path) {
+          navigate(acao.path);
+          setLastCommand(`Mostrando as ordens com "${query.trim()}".`);
+        } else {
+          setLastCommand(`Buscando: ${query}`);
+        }
         onCommand?.(`search:${query}`);
       },
       description: 'Buscar algo',
@@ -217,7 +222,15 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:criar|novo|adicionar) (.+)/i,
       action: (matches) => {
         const item = matches[1];
-        setLastCommand(`Criando: ${item}`);
+        const acao = acaoDeCriarOrdem(role);
+        if (acao.aviso) {
+          setLastCommand(acao.aviso);
+        } else if (acao.path) {
+          navigate(acao.path);
+          setLastCommand('Abrindo o formulário de nova ordem.');
+        } else {
+          setLastCommand(`Criando: ${item}`);
+        }
         onCommand?.(`create:${item}`);
       },
       description: 'Criar novo item',

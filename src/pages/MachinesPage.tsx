@@ -1,9 +1,11 @@
 import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
 
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Map as MapIcon, Search, FileDown, Plus
@@ -23,8 +25,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
-import { supabase } from '@/integrations/supabase/client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
@@ -42,8 +42,7 @@ import type { MachineInput } from '@/features/production/services/machinesServic
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-  const queryClient = useQueryClient();
-  const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
   // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
   const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
@@ -78,7 +77,10 @@ export default function MachinesPage() {
     deselectAll,
     bulkUpdate,
   } = useBulkActions<DbMachine>('machines');
-  const [searchTerm, setSearchTerm] = useState("");
+  // A.11.5: /machines?maquina=<nome> chega do chat do assistente tecnico e abre
+  // a lista ja filtrada pela maquina citada.
+  const [searchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
@@ -219,25 +221,27 @@ export default function MachinesPage() {
           onCancel={deselectAll}
         />
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl text-title font-bold gradient-text">Máquinas</h1>
-            <p className="text-muted-foreground">Orquestração e monitoramento de equipamentos industriais</p>
-          </div>
-          <div className="flex items-center gap-3">
-             {podeGerenciarMaquinas && (
-               <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
-                 <Plus className="h-4 w-4" />
-                 Nova máquina
-               </Button>
-             )}
-             <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
-               <FileDown className="h-4 w-4" />
-               Exportar
-             </Button>
-             <VoiceButton />
-          </div>
-        </div>
+        {/* A.18.36: titulo e acao primaria no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Máquinas"
+          description="Orquestração e monitoramento de equipamentos industriais"
+          actions={
+            <>
+              {podeGerenciarMaquinas && (
+                <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
+                  <Plus className="h-4 w-4" />
+                  Nova máquina
+                </Button>
+              )}
+              <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
+                <FileDown className="h-4 w-4" />
+                Exportar
+              </Button>
+              <VoiceButton />
+            </>
+          }
+        />
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
         <Tabs defaultValue="list" className="space-y-6">
