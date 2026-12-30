@@ -1,4 +1,5 @@
 import { sanitizeCsvCell } from '@/lib/csvSafety';
+import { formatDateOnly } from '@/lib/dateUtils';
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
@@ -11,7 +12,7 @@ import { PackagingThroughputTable } from '@/features/packaging/components/Packag
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, Volume2 as VolumeIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -67,18 +68,18 @@ export default function PackagingDashboard() {
 
   const grouped = useMemo(() => {
     const list = filteredTasks;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = formatDateOnly(new Date());
     return {
       pending: list.filter(t => t.status === 'pending'),
       inProgress: list.filter(t => t.status === 'in_triage' || t.status === 'packaging' || t.status === 'on_hold'),
       triage: list.filter(t => t.status === 'in_triage'),
-      completedToday: list.filter(t => t.status === 'ready_to_ship' && (t.completed_at ?? '').startsWith(today)),
+      completedToday: list.filter(t => t.status === 'ready_to_ship' && !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === today),
     };
   }, [filteredTasks]);
 
   const completedTodayAll = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && (t.completed_at ?? '').startsWith(today));
+    const today = formatDateOnly(new Date());
+    return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === today);
   }, [allTasks]);
 
   return (
@@ -314,7 +315,7 @@ export default function PackagingDashboard() {
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = `manifesto-carga-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.download = `manifesto-carga-${formatDateOnly(new Date())}.csv`;
                   document.body.appendChild(a);
                   a.click();
                   document.body.removeChild(a);
