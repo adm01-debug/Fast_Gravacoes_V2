@@ -3,9 +3,7 @@ import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobsService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 
 interface UseDailyDragDropProps {
   onUpdate: () => void;
@@ -43,7 +41,7 @@ export function useDailyDragDrop({ onUpdate, allJobs }: UseDailyDragDropProps) {
         j.machine_id === machineId &&
         j.scheduled_date === date &&
         j.id !== jobId &&
-        MACHINE_BLOCKING_STATUSES.includes(j.status)
+        j.status !== 'cancelled'
       );
 
       const duration = job.estimated_duration || 60;
@@ -71,8 +69,7 @@ export function useDailyDragDrop({ onUpdate, allJobs }: UseDailyDragDropProps) {
       toast.success('Agendamento movido');
       onUpdate();
     } catch (err) {
-      // A.2.43: a causa era descartada na hora de mover a OS na agenda.
-      logger.error('Falha ao mover agendamento', err, 'useDailyDragDrop');
+
       toast.error('Erro ao mover agendamento');
     }
   };
