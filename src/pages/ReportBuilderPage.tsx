@@ -36,6 +36,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { format, subDays, startOfDay, endOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -165,7 +166,7 @@ export default function ReportBuilderPage() {
       queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
     },
     onError: (error) => {
-      toast.error('Erro ao salvar template: ' + error.message);
+      showErrorToast(error, 'Erro ao salvar template');
     }
   });
 
@@ -559,10 +560,14 @@ export default function ReportBuilderPage() {
                   {TABLE_COLUMNS[selectedTable].map((col) => (
                     <div
                       key={col}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Alternar coluna ${col}`}
+                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         selectedColumns.includes(col) ? 'bg-primary/5 border-primary/40 shadow-inner' : 'bg-background border-border/50 hover:border-primary/20'
                       }`}
                       onClick={() => toggleColumn(col)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleColumn(col); } }}
                     >
                       <Checkbox
                         id={col}
