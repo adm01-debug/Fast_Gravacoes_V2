@@ -10,6 +10,7 @@ import { Save, Mail, MessageCircle, Info, Rocket } from 'lucide-react';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { cn } from '@/lib/utils';
+import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 interface Template {
   id: string;
@@ -63,16 +64,28 @@ export function TPMNotificationTemplates() {
 
       if (updateError) throw updateError;
 
+      // A tela trocou o upsert por apagar-e-inserir porque a tabela de
+      // snapshots nao tinha indice unico em template_id (Postgres 42P10). A G12
+      // criou o indice exatamente para isso -- o proprio COMMENT ON INDEX diz
+      // "suporta o ON CONFLICT (template_id) da publicacao de template TPM"
+      // (20261209030000_g12_publica_template_tpm_de_verdade.sql:32-58, e
+      // `uq_tpm_notification_templates_published_template` consta como unico na
+      // coleta do banco vivo). Com o upsert a publicacao volta a ser uma
+      // operacao so: entre o DELETE e o INSERT, a `tpm-notifications`
+      // (index.ts:148) e a `send-tpm-email` (index.ts:120) liam a tabela e nao
+      // achavam o template publicado.
+      const snapshot = {
+        template_id: template.id,
+        channel: template.channel,
+        severity: template.severity,
+        subject: template.subject,
+        template_body: template.template_body,
+        published_at: new Date().toISOString()
+      };
+
       const { error: publishError } = await supabase
         .from('tpm_notification_templates_published')
-        .upsert({
-          template_id: template.id,
-          channel: template.channel,
-          severity: template.severity,
-          subject: template.subject,
-          template_body: template.template_body,
-          published_at: new Date().toISOString()
-        }, { onConflict: 'template_id' });
+        .upsert(snapshot, { onConflict: 'template_id' });
 
       if (publishError) throw publishError;
     },
@@ -80,7 +93,13 @@ export function TPMNotificationTemplates() {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Template publicado e ativo para uso!');
     },
-    onError: (error: Error) => {
+    onError: (error: Error, template: Template) => {
+      // O update do template foi feito antes do snapshot: rollback manual do
+      // status para nao deixar "published" sem snapshot correspondente.
+      void supabase
+        .from('tpm_notification_templates')
+        .update({ status: template.status })
+        .eq('id', template.id);
       showErrorToast(error, 'Erro ao publicar template');
     }
   });
@@ -98,7 +117,7 @@ export function TPMNotificationTemplates() {
       )}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="capitalize">{severity}</Badge>
+            <Badge variant="outline">{rotuloSeveridade(severity)}</Badge>
             {template.status === 'draft' ? (
               <Badge variant="secondary" className="bg-warning text-warning border-warning">Rascunho</Badge>
             ) : (
@@ -179,6 +198,9 @@ export function TPMNotificationTemplates() {
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-4">
+          <p role="note" className="mb-3 text-xs text-muted-foreground">
+            Sem provedor de WhatsApp configurado: estes modelos ficam salvos, mas nenhuma mensagem é enviada por este canal.
+          </p>
           {renderTemplateEditor('upcoming')}
           {renderTemplateEditor('due')}
           {renderTemplateEditor('overdue')}
