@@ -19,7 +19,7 @@ Branch protection de `main` (`github_get_branch_protection`):
 
 | Item | Valor |
 |---|---|
-| Check obrigatório | **`Quality Gate ✅`** — um só |
+| Checks obrigatórios | **`Quality Gate ✅`** e **`Contratos da automação local`** (`automation-local.yml`, roda em PR para `main`) — conferido em `github_get_branch_protection` em 09/12/2026 |
 | `strict` (PR atualizada com `main`) | **`true`** → PR `BEHIND` não mergeia; atualize a branch |
 | Reviews exigidas | **nenhuma** (chave ausente) |
 | `required_conversation_resolution` | **`true`** → comentário não resolvido bloqueia o merge, mesmo com CI verde |
@@ -46,7 +46,7 @@ Node 24 + `npm ci --legacy-peer-deps --no-fund` em todos os jobs.
 
 | Job | Nome | O que roda |
 |---|---|---|
-| `lint` | Lint & Type Check | guard de artefato de tooling sob `supabase/functions/`; `npm run lint -- --max-warnings 9999`; `npx tsc --noEmit -p tsconfig.app.json` e `-p tsconfig.node.json`; `npm run quality:any` |
+| `lint` | Lint & Type Check | guard de artefato de tooling sob `supabase/functions/`; `npm run lint -- --max-warnings 0` (qualquer warning reprova); `npx tsc --noEmit -p tsconfig.app.json` e `-p tsconfig.node.json`; `npm run quality:any` |
 | `security` | Security Scan | `node scripts/audit-gate.mjs`; TruffleHog (`fetch-depth: 0`, sem `--only-verified`); guard de CORS wildcard em `supabase/functions/` e `src/` |
 | `unit-tests` | Unit & Integration Tests | `npm run test:coverage`; limiares reais em `vitest.config.ts` (lines 34, statements 32, functions 27, branches 26 — **só subir**) |
 | `deno-tests` | Edge Functions (Deno) | `deno check --frozen` em `_shared/auth.ts` + cada `functions/*/index.ts`; `deno test --frozen` nos `_shared/*.test.ts` |
@@ -55,7 +55,7 @@ Node 24 + `npm ci --legacy-peer-deps --no-fund` em todos os jobs.
 | `bundle-diff` | Bundle Diff vs main | só em PR; compara com o report da `main` e comenta na PR; **não** entra no gate |
 | `e2e` | E2E Tests (Playwright) | `--project=chromium --workers=1` (MFA real + rate limit do GoTrue); falha fechado se faltar secret |
 | `rls-regression` | RLS Regression | `node scripts/rls-regression.mjs` contra produção (INSERT negado); falha fechado sem secret |
-| `quality-gate` | **Quality Gate ✅** | agrega os 8 jobs; é o único check obrigatório |
+| `quality-gate` | **Quality Gate ✅** | agrega os 8 jobs; é o check obrigatório principal (o outro é `Contratos da automação local`) |
 
 Duas armadilhas de leitura do gate:
 
@@ -78,7 +78,7 @@ Duas armadilhas de leitura do gate:
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_ALERT_WEBHOOK_URL`, `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_TOTP_SECRET`, `E2E_OPERATOR_EMAIL`,
-`E2E_OPERATOR_PASSWORD`. Valor de secret nunca entra em log — mascare antes de usar.
+`E2E_OPERATOR_PASSWORD`, `SETTINGS_GUARD_TOKEN` (usado só pelo `settings-guard.yml`: sem ele o `GITHUB_TOKEN` não lê branch protection nem campos de merge, e o guard sai como NÃO VERIFICÁVEL com `::warning::`, job verde). Valor de secret nunca entra em log — mascare antes de usar.
 
 ## Commit e hooks
 
@@ -92,7 +92,7 @@ próprio, então vale o do preset: `build`, `chore`, `ci`, `docs`, `feat`, `fix`
 ## Guards que você pode rodar antes da PR
 
 ```bash
-npm run lint -- --max-warnings 9999
+npm run lint -- --max-warnings 0       # igual ao CI; só o lint-staged do commit tolera 9999
 npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json
 npm run quality:any                      # = node scripts/check-any-baseline.mjs (AST; no CI o baseline tem de ser igual à contagem)
 node scripts/audit-gate.mjs              # npm audit com allowlist por advisory

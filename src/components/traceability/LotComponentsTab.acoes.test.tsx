@@ -1,6 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// A aba busca fornecedores (RPC espelho) e materiais; o teste só exercita corrigir/excluir.
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({ order: vi.fn().mockResolvedValue({ data: [], error: null }) })),
+    })),
+  },
+}));
 
 const updateComponentMutate = vi.fn();
 const deleteComponentMutate = vi.fn();
@@ -51,6 +62,15 @@ const componente = {
   created_at: '2026-12-01T10:00:00Z',
 } as LotComponent;
 
+function renderTab(components: LotComponent[]) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <LotComponentsTab lot={lot} components={components} />
+    </QueryClientProvider>,
+  );
+}
+
 describe('LotComponentsTab — corrigir e excluir componente', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -58,7 +78,7 @@ describe('LotComponentsTab — corrigir e excluir componente', () => {
   });
 
   it('corrige um componente existente enviando id e lot_id', () => {
-    render(<LotComponentsTab lot={lot} components={[componente]} />);
+    renderTab([componente]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Editar Tinta Azul' }));
     const nome = screen.getByDisplayValue('Tinta Azul');
@@ -75,7 +95,7 @@ describe('LotComponentsTab — corrigir e excluir componente', () => {
   });
 
   it('só exclui depois da confirmação', () => {
-    render(<LotComponentsTab lot={lot} components={[componente]} />);
+    renderTab([componente]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir Tinta Azul' }));
     expect(deleteComponentMutate).not.toHaveBeenCalled();
@@ -86,7 +106,7 @@ describe('LotComponentsTab — corrigir e excluir componente', () => {
 
   it('esconde as ações de quem não tem papel aceito pela policy', () => {
     papel.atual = 'operator';
-    render(<LotComponentsTab lot={lot} components={[componente]} />);
+    renderTab([componente]);
 
     expect(screen.queryByRole('button', { name: 'Editar Tinta Azul' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Excluir Tinta Azul' })).toBeNull();

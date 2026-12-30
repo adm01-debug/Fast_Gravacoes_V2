@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useId } from 'react';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ import { MaintenanceChecklistItem } from '@/features/maintenance/hooks/types';
 const GLOBAL_TECHNIQUE_VALUE = '__global__';
 
 export function ChecklistManager() {
+  const campoUid = useId();
   const { maintenanceTypes, checklists, machines } = useTPM();
   const queryClient = useQueryClient();
   const [selectedTypeId, setSelectedTypeId] = useState<string>('');
@@ -263,7 +264,7 @@ export function ChecklistManager() {
       if (error) throw error;
       toast.success(`Checklist ${currentChecklist.is_active ? 'desativado' : 'ativado'}`);
       queryClient.invalidateQueries({ queryKey: ['maintenance-checklists'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao alterar status');
     }
   };
@@ -301,9 +302,9 @@ export function ChecklistManager() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Tipo de Manutenção</Label>
+            <Label htmlFor={`${campoUid}-tipo`}>Tipo de Manutenção</Label>
             <Select value={selectedTypeId} onValueChange={setSelectedTypeId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-tipo`}>
                 <SelectValue placeholder="Selecione o tipo..." />
               </SelectTrigger>
               <SelectContent>
@@ -316,12 +317,12 @@ export function ChecklistManager() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Tipo/Categoria de Máquina (Opcional)</Label>
+            <Label htmlFor={`${campoUid}-categoria`}>Tipo/Categoria de Máquina (Opcional)</Label>
             <Select
               value={selectedTechniqueId || GLOBAL_TECHNIQUE_VALUE}
               onValueChange={(v) => setSelectedTechniqueId(v === GLOBAL_TECHNIQUE_VALUE ? '' : v)}
             >
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-categoria`}>
                 <SelectValue placeholder="Global (Toda as máquinas)" />
               </SelectTrigger>
               <SelectContent>
@@ -405,16 +406,16 @@ export function ChecklistManager() {
                     {item.requires_measurement && (
                       <div className="grid grid-cols-3 gap-3 pt-2 animate-in fade-in duration-200">
                         <div className="space-y-1">
-                          <Label className="text-xs">Unidade</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-unidade`} className="text-xs">Unidade</Label>
+                          <Input id={`${campoUid}-unidade`}
                             placeholder="ex: bar, °C"
                             value={item.measurement_unit || ''}
                             onChange={(e) => updateItem(index, { measurement_unit: e.target.value })}
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Min</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-min`} className="text-xs">Min</Label>
+                          <Input id={`${campoUid}-min`}
                             type="number"
                             placeholder="Min"
                             value={item.min_value || ''}
@@ -422,8 +423,8 @@ export function ChecklistManager() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Max</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-max`} className="text-xs">Max</Label>
+                          <Input id={`${campoUid}-max`}
                             type="number"
                             placeholder="Max"
                             value={item.max_value || ''}

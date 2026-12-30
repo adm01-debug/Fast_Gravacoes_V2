@@ -75,7 +75,11 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export function PermissionManager() {
-  const { isCoordinator } = useAuth();
+  // A policy "Coordinators can manage permissions" usa app_private.has_role,
+  // que é estrito: admin não satisfaz 'coordinator'. O isCoordinator do
+  // contexto inclui admin, então a trava desta tela olha o papel real.
+  const { role } = useAuth();
+  const isCoordinator = role === 'coordinator';
   const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   
   const {
@@ -170,7 +174,7 @@ export function PermissionManager() {
                   {ROLE_CONFIG[role].icon}
                 </div>
                 <div>
-                  <h4 className="font-medium">{ROLE_CONFIG[role].label}</h4>
+                  <h3 className="font-medium">{ROLE_CONFIG[role].label}</h3>
                   <p className="text-sm text-muted-foreground">
                     {permissions.length} de {AVAILABLE_PERMISSIONS.length} permissões ativas
                   </p>
