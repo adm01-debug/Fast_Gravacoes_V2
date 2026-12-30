@@ -11,6 +11,5 @@ export * from './hooks/useBIExport';
 export * from './hooks/useDashboardPresets';
 export * from './hooks/useBusinessConfig';
 export * from './hooks/useFeatureFlags';
-export * from './hooks/useVersionHistory';
 export * from './hooks/useOrphanedDataDetection';
 export * from './services/reportsService';

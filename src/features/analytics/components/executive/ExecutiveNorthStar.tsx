@@ -1,4 +1,4 @@
-import { BrainCircuit, Clock, Lightbulb, Target, TrendingUp, Zap } from 'lucide-react';
+import { Clock, Lightbulb, ShieldCheck, Target, TrendingUp, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
@@ -98,12 +98,12 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
 
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <BrainCircuit className="h-5 w-5 text-purple-600" />
+                  <ShieldCheck className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Resiliência Cibernética Ativa</h4>
+                  <h4 className="font-bold text-sm">Qualidade no período</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Integridade de dados auditada em <span className="text-foreground font-semibold">100% dos processos</span>. Sincronização em tempo real com Bitrix24 garantindo orquestração 11/10.
+                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} pe\u00e7as perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS conclu\u00eddas. Indicadores calculados sobre os registros de produ\u00e7\u00e3o do per\u00edodo, n\u00e3o sobre uma proje\u00e7\u00e3o fixa.
                   </p>
                 </div>
               </div>
