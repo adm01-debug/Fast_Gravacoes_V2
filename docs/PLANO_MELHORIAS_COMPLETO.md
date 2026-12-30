@@ -412,40 +412,42 @@ Buscar e substituir textos hardcoded por chaves i18n:
 ### Sprint 1 (Semana 1) — CRÍTICO
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 1.1 | Corrigir imports testing-library | 4h | ⬜ TODO |
-| 2 | Adicionar forwardRef ao JobQRCode | 30min | ⬜ TODO |
-| 3 | Adicionar DialogDescription nos modais | 2h | ⬜ TODO |
+| 1.1 | Corrigir imports testing-library | 4h | ✅ DONE |
+| 2 | Adicionar forwardRef ao JobQRCode | 30min | ✅ DONE |
+| 3 | Adicionar DialogDescription nos modais | 2h | ✅ DONE |
 
 ### Sprint 2 (Semana 2) — Design System
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 4.1 | Definir tokens de cor em index.css | 2h | ⬜ TODO |
-| 4.2 | Registrar tokens em tailwind.config.ts | 1h | ⬜ TODO |
-| 4.3 | Refatorar JobDetailsModal.tsx | 2h | ⬜ TODO |
-| 4.4 | Refatorar MTBFMTTRWidget.tsx | 2h | ⬜ TODO |
-| 4.5 | Refatorar OEEDashboard.tsx | 3h | ⬜ TODO |
+| 4.1 | Definir tokens de cor em index.css | 2h | ✅ DONE |
+| 4.2 | Registrar tokens em tailwind.config.ts | 1h | ✅ DONE |
+| 4.3 | Refatorar JobDetailsModal.tsx | 2h | ✅ DONE |
+| 4.4 | Refatorar MTBFMTTRWidget.tsx | 2h | ✅ DONE |
+| 4.5 | Refatorar OEEDashboard.tsx | 3h | ✅ DONE |
 
 ### Sprint 3 (Semana 3) — Limpeza
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 5 | Remover testes .test.ts duplicados | 2h | ⬜ TODO |
-| 6 | Consolidar stories duplicadas | 1h | ⬜ TODO |
+| 5 | Remover testes .test.ts duplicados | 2h | ✅ DONE |
+| 6 | Consolidar stories duplicadas | 1h | ✅ DONE |
 
 ### Sprint 4 (Semana 4) — UX
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 7.1 | Card glassmorphism variant | 1h | ⬜ TODO |
-| 7.2 | Sidebar hover effects | 2h | ⬜ TODO |
-| 7.3 | Table zebra striping | 30min | ⬜ TODO |
-| 7.4 | Button feedback | 1h | ⬜ TODO |
+| 7.1 | Card glassmorphism variant | 1h | ✅ DONE |
+| 7.2 | Sidebar hover effects | 2h | ✅ DONE |
+| 7.3 | Table zebra striping | 30min | ✅ DONE |
+| 7.4 | Button feedback | 1h | ✅ DONE |
 
 ### Sprint 5+ (Contínuo) — Performance & A11y
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 8.1 | Skip links | 30min | ⬜ TODO |
-| 8.2 | Focus visible | 30min | ⬜ TODO |
-| 9.1 | Code splitting | 4h | ⬜ TODO |
-| 9.2 | Virtualização | 8h | ⬜ TODO |
+| 8.1 | Skip links | 30min | ✅ DONE |
+| 8.2 | Focus visible | 30min | ✅ DONE |
+| 9.1 | Code splitting | 4h | ✅ DONE |
+| 9.2 | Virtualização (Traceability) | 8h | ✅ DONE |
+| 8.3 | ARIA Labels & A11y Audit | 2h | ✅ DONE |
+| 9.3 | Memoização de Componentes | 4h | ✅ DONE |
 
 ---
 

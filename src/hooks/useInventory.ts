@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { subDays, isAfter, parseISO } from 'date-fns';
+import { useMemo } from 'react';
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other';
 
@@ -13,17 +15,22 @@ export interface InventoryItem {
   min_stock_level: number;
   location: string | null;
   specification: string | null;
+  price_per_unit: number;
   created_at: string;
   updated_at: string;
+  daily_usage_avg?: number;
+  days_of_supply?: number;
 }
 
 export interface InventoryMovement {
   id: string;
   item_id: string;
   user_id: string | null;
-  type: 'IN' | 'OUT' | 'ADJUST';
+  type: 'IN' | 'OUT' | 'ADJUST' | 'TRANSFER';
   quantity: number;
   reason: string | null;
+  from_location: string | null;
+  to_location: string | null;
   job_id: string | null;
   created_at: string;
 }
@@ -38,59 +45,117 @@ export function useInventory() {
         .from('inventory_items')
         .select('*')
         .order('name');
-
       if (error) throw error;
       return data as InventoryItem[];
     },
   });
 
+  const calculateAIIntelligence = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke('calculate-inventory-intelligence');
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('IA Recalibrada');
+    },
+  });
+
+  const movementsQuery = useInventoryMovements();
+  const movements = movementsQuery.data || [];
+
+  const stats = useMemo(() => {
+    const now = new Date();
+    const last24h = subDays(now, 1);
+    const recentMovements = (movements as any[]).filter(m => m.created_at && isAfter(parseISO(m.created_at), last24h));
+    const totalValue = (itemsQuery.data || []).reduce((sum, item) => sum + (item.current_stock * (item.price_per_unit || 0)), 0);
+    return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
+  }, [movements, itemsQuery.data]);
+
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
+      // Validação de segurança: estoque insuficiente
+      if (movement.type === 'OUT') {
+        const { data: item, error: itemError } = await supabase
+          .from('inventory_items')
+          .select('current_stock, name')
+          .eq('id', movement.item_id)
+          .single();
+        
+        if (itemError) throw itemError;
+        if (item.current_stock < movement.quantity) {
+          throw new Error(`Estoque insuficiente de ${item.name} para realizar esta saída.`);
+        }
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('inventory_movements')
         .insert([{ ...movement, user_id: user?.id }])
         .select()
         .single();
-
       if (error) throw error;
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-      toast.success('Movimentação registrada com sucesso');
+      toast.success('Movimentação registrada');
     },
-    onError: (error) => {
-      console.error('Error recording movement:', error);
-      toast.error('Erro ao registrar movimentação');
+    onError: (error: any) => {
+      toast.error(error.message || 'Erro ao registrar movimentação');
     },
   });
 
-  const updateItemMutation = useMutation({
-    mutationFn: async ({ id, ...updates }: Partial<InventoryItem> & { id: string }) => {
-      const { data, error } = await supabase
-        .from('inventory_items')
-        .update(updates)
-        .eq('id', id)
-        .select()
-        .single();
-
+  const deleteMovementMutation = useMutation({
+    mutationFn: async (movementId: string) => {
+      const { error } = await supabase
+        .from('inventory_movements')
+        .delete()
+        .eq('id', movementId);
       if (error) throw error;
-      return data;
+      return movementId;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success('Item atualizado com sucesso');
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      toast.success('Movimentação desfeita');
     },
+  });
+
+  const transferItemsMutation = useMutation({
+    mutationFn: async ({ fromLocation, toLocation, itemIds }: { fromLocation: string, toLocation: string, itemIds: string[] }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      const results = await Promise.all(itemIds.map(async (itemId) => {
+        const { error: updateError } = await supabase.from('inventory_items').update({ location: toLocation }).eq('id', itemId);
+        if (updateError) throw updateError;
+        await supabase.from('inventory_movements').insert([{
+          item_id: itemId, user_id: user?.id, type: 'TRANSFER', quantity: 0,
+          from_location: fromLocation, to_location: toLocation,
+          reason: `Transferência de ${fromLocation} para ${toLocation}`
+        }]);
+        return itemId;
+      }));
+      return results;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      toast.success('Transferência concluída');
+    }
   });
 
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
     recordMovement: createMovementMutation.mutateAsync,
-    isMoving: createMovementMutation.isPending,
-    updateItem: updateItemMutation.mutateAsync,
+    deleteMovement: deleteMovementMutation.mutateAsync,
+    transferItems: transferItemsMutation.mutateAsync,
+    isTransferring: transferItemsMutation.isPending,
+    calculateAI: calculateAIIntelligence.mutate,
+    isCalculatingAI: calculateAIIntelligence.isPending,
+    stats,
   };
 }
 
@@ -100,17 +165,9 @@ export function useInventoryMovements(itemId?: string) {
     queryFn: async () => {
       let query = supabase
         .from('inventory_movements')
-        .select(`
-          *,
-          profiles:user_id (display_name),
-          inventory_items:item_id (name)
-        `)
+        .select('*, profiles:user_id (display_name), inventory_items:item_id (name)')
         .order('created_at', { ascending: false });
-
-      if (itemId) {
-        query = query.eq('item_id', itemId);
-      }
-
+      if (itemId) query = query.eq('item_id', itemId);
       const { data, error } = await query;
       if (error) throw error;
       return data;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, fireEvent, screen } from '@testing-library/react';
 import { EmptyState, EmptyStates } from '../empty-state';
 
 // Mock framer-motion to render without animations

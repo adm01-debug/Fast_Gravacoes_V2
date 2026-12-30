@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { Helmet } from 'react-helmet';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
+import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   LineChart,
   Line,
@@ -25,9 +27,9 @@ import {
   AreaChart,
   Area
 } from 'recharts';
-import { 
-  FileDown, 
-  TrendingUp, 
+import {
+  FileDown,
+  TrendingUp,
   TrendingDown,
   Factory,
   Package,
@@ -54,11 +56,12 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
+import { ExecutiveKPICardsGrid } from '@/components/bi/executive/ExecutiveKPICards';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog';
@@ -73,6 +76,7 @@ export default function ExecutiveDashboard() {
   const [globalGoal, setGlobalGoal] = useState<number>(85);
   const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   const [tempGoal, setTempGoal] = useState<string>('85');
+  const [showComparison, setShowComparison] = useState(false);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-list'],
@@ -85,14 +89,14 @@ export default function ExecutiveDashboard() {
   const { data: techniques } = useQuery({
     queryKey: ['techniques-list'],
     queryFn: async () => {
-      const { data } = await supabase.from('techniques').select('id, name');
+      const { data } = await supabase.from('techniques').select('id, name, short_name');
       return data || [];
     }
   });
 
   const { data: kpis, isLoading, error } = useExecutiveDashboard(
-    selectedRange, 
-    { 
+    selectedRange,
+    {
       machineId: machineId === 'all' ? undefined : machineId,
       techniqueId: techniqueId === 'all' ? undefined : techniqueId
     }
@@ -227,8 +231,14 @@ export default function ExecutiveDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
+        <Helmet>
+          <title>Fábrica Autônoma 360 | Dashboard Executivo</title>
+          <meta name="description" content="Orquestração Inteligente & Governança de Dados Industrial de Alta Performance. Visualize KPIs de produção, eficiência e qualidade em tempo real." />
+          <meta property="og:title" content="Dashboard Executivo - Fast Gravações" />
+          <meta property="og:description" content="Monitoramento autônomo e orquestrado da performance industrial." />
+        </Helmet>
         <Breadcrumbs className="mb-0" />
-        
+
         {/* Header Section */}
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6 pb-2 border-b border-border/40">
           <div className="space-y-1.5 flex-1">
@@ -255,7 +265,7 @@ export default function ExecutiveDashboard() {
               Orquestração Inteligente & Governança de Dados Industrial de Alta Performance
             </p>
           </div>
-          
+
           <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
             <div className="flex-1 xl:flex-none">
               <VoiceButton onCommand={(cmd) => {
@@ -264,7 +274,7 @@ export default function ExecutiveDashboard() {
                 }
               }} />
             </div>
-            
+
             <div className="flex flex-wrap gap-2 w-full xl:w-auto">
               <Select value={machineId} onValueChange={setMachineId}>
                 <SelectTrigger className="w-[140px] h-11 rounded-xl glass-card font-bold text-[10px] uppercase tracking-wider">
@@ -290,8 +300,8 @@ export default function ExecutiveDashboard() {
                 </SelectContent>
               </Select>
 
-              <Select 
-                value={selectedRange.label} 
+              <Select
+                value={selectedRange.label}
                 onValueChange={(value) => {
                   const preset = datePresets.find(p => p.label === value);
                   if (preset) setSelectedRange(preset);
@@ -308,6 +318,15 @@ export default function ExecutiveDashboard() {
                   ))}
                 </SelectContent>
               </Select>
+
+              <div className="flex items-center gap-2 px-3 h-11 rounded-xl glass-card border border-primary/10">
+                <Switch
+                  id="comparison-mode"
+                  checked={showComparison}
+                  onCheckedChange={setShowComparison}
+                />
+                <Label htmlFor="comparison-mode" className="text-[10px] font-bold uppercase cursor-pointer whitespace-nowrap">Comparar</Label>
+              </div>
 
               <div className="flex gap-1">
                 <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF">
@@ -400,7 +419,7 @@ export default function ExecutiveDashboard() {
                   </p>
                 </div>
               </div>
-              
+
               <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-4 hover:bg-blue-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
                   <Clock className="h-5 w-5 text-blue-600" />
@@ -429,27 +448,7 @@ export default function ExecutiveDashboard() {
         </div>
 
         {/* KPI Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {kpiCards.map((kpi, index) => (
-            <Card key={index} className="glass-card hover:border-primary/30 transition-all cursor-pointer" onClick={() => toast.info(`Drill-down: ${kpi.title}`)}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className={cn('p-2 rounded-lg', kpi.bgColor)}>
-                    <kpi.icon className={cn('h-4 w-4', kpi.color)} />
-                  </div>
-                  <Badge variant="outline" className={cn(
-                    "text-[10px]",
-                    kpi.trend === 'up' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
-                  )}>
-                    {kpi.trend === 'up' ? '+ ' : ''}{kpi.trendValue?.toFixed(1)}%
-                  </Badge>
-                </div>
-                <p className="text-xl font-bold">{kpi.value}</p>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase">{kpi.title}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <ExecutiveKPICardsGrid kpiCards={kpiCards as any} />
 
         {/* Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -473,25 +472,36 @@ export default function ExecutiveDashboard() {
                     <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'hsl(var(--card))', 
-                        border: '1px solid hsl(var(--border))' 
-                      }} 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))'
+                      }}
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="target" 
-                      stroke="#94a3b8" 
-                      fill="#94a3b8" 
-                      fillOpacity={0.2}
+                    <Area
+                      type="monotone"
+                      dataKey="target"
+                      stroke="#94a3b8"
+                      fill="#94a3b8"
+                      fillOpacity={0.1}
                       name="Meta"
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="produced" 
-                      stroke="#3b82f6" 
-                      fill="#3b82f6" 
+                    {showComparison && (
+                      <Area
+                        type="monotone"
+                        dataKey="prevProduced"
+                        stroke="#94a3b8"
+                        fill="#94a3b8"
+                        fillOpacity={0.2}
+                        strokeDasharray="5 5"
+                        name="Produzido (Período Ant.)"
+                      />
+                    )}
+                    <Area
+                      type="monotone"
+                      dataKey="produced"
+                      stroke="#3b82f6"
+                      fill="#3b82f6"
                       fillOpacity={0.4}
                       name="Produzido"
                     />
@@ -521,19 +531,34 @@ export default function ExecutiveDashboard() {
                     <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip 
-                      formatter={(value: number) => [`${value.toFixed(1)}%`, 'Eficiência']}
-                      contentStyle={{ 
-                        backgroundColor: 'hsl(var(--card))', 
-                        border: '1px solid hsl(var(--border))' 
-                      }} 
+                    <Tooltip
+                      formatter={(value: number, name: string) => [
+                        `${value.toFixed(1)}%`,
+                        name === 'prevEfficiency' ? 'Eficiência (Ant.)' : 'Eficiência'
+                      ]}
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))'
+                      }}
                     />
-                    <Line 
-                      type="monotone" 
-                      dataKey="efficiency" 
-                      stroke="#22c55e" 
+                    {showComparison && (
+                      <Line
+                        type="monotone"
+                        dataKey="prevEfficiency"
+                        stroke="#94a3b8"
+                        strokeWidth={2}
+                        strokeDasharray="5 5"
+                        dot={false}
+                        name="prevEfficiency"
+                      />
+                    )}
+                    <Line
+                      type="monotone"
+                      dataKey="efficiency"
+                      stroke="#22c55e"
                       strokeWidth={2}
                       dot={{ fill: '#22c55e', r: 3 }}
+                      name="efficiency"
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -565,10 +590,18 @@ export default function ExecutiveDashboard() {
                       paddingAngle={2}
                       dataKey="count"
                       nameKey="technique"
-                      label={({ technique, percent }) => 
+                      label={({ technique, percent }) =>
                         `${technique} ${(percent * 100).toFixed(0)}%`
                       }
                       labelLine={false}
+                      onClick={(data) => {
+                        const technique = techniques?.find(t => t.short_name === data.technique || t.name === data.technique);
+                        if (technique) {
+                          setTechniqueId(technique.id);
+                          toast.success(`Filtrando por técnica: ${technique.name}`);
+                        }
+                      }}
+                      className="cursor-pointer"
                     >
                       {kpis.techniqueDistribution.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
@@ -628,7 +661,17 @@ export default function ExecutiveDashboard() {
             <CardContent>
               <div className="space-y-3">
                 {kpis.machinePerformance.slice(0, 5).map((m, index) => (
-                  <div key={index} className="space-y-1">
+                  <div
+                    key={index}
+                    className="space-y-1 cursor-pointer hover:bg-primary/5 p-1 rounded-lg transition-colors"
+                    onClick={() => {
+                      const machine = machines?.find(mac => (mac.code || mac.name) === m.machine);
+                      if (machine) {
+                        setMachineId(machine.id);
+                        toast.success(`Filtrando por máquina: ${machine.code || machine.name}`);
+                      }
+                    }}
+                  >
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">{m.machine}</span>
                       <span className="text-muted-foreground">
