@@ -2,15 +2,15 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check } from 'lucide-react';
+import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check, Server } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/features/notifications/hooks/useNotifications';
 
 interface NotificationItem {
   id: string;
-  type: 'maintenance' | 'prediction' | 'summary';
+  type: 'maintenance' | 'prediction' | 'summary' | 'alert';
   title: string;
   message: string;
   severity: 'critical' | 'warning' | 'info' | 'success';
@@ -33,6 +33,7 @@ function getTypeIcon(type: string) {
     case 'maintenance': return <Wrench className="h-4 w-4" />;
     case 'prediction': return <Brain className="h-4 w-4" />;
     case 'summary': return <Calendar className="h-4 w-4" />;
+    case 'alert': return <Server className="h-4 w-4" />;
     default: return <Bell className="h-4 w-4" />;
   }
 }
@@ -83,13 +84,18 @@ export function NotificationsList({ notifications, isLoading }: NotificationsLis
                   </p>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {!notification.isRead && notification.id.startsWith('push-') && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => markAsRead(notification.id.replace('push-', ''))}>
+                    {/* s- (daily_summaries) é registro imutável: sem ações. */}
+                    {!notification.isRead && !notification.id.startsWith('s-') && (
+                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => markAsRead(notification.id)}>
                         <Check className="h-3.5 w-3.5" />
                       </Button>
                     )}
+                    {/* Lixeira só existe para push_notifications — alertas de
+                        manutenção e predições são registros operacionais
+                        compartilhados: "excluir" não pode marcá-los como
+                        resolvidos/inativos para toda a equipe. */}
                     {notification.id.startsWith('push-') && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => deleteNotification(notification.id.replace('push-', ''))}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => deleteNotification(notification.id)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}

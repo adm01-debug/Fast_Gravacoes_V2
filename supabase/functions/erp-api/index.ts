@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
@@ -18,7 +18,7 @@ function jsonResponse(req: Request, data: unknown, status = 200): Response {
   });
 }
 
-async function validateApiKey(req: Request, supabase: ReturnType<typeof createClient>): Promise<boolean> {
+async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
   const authHeader = req.headers.get('authorization');
   const apiKey = req.headers.get('x-api-key');
 
@@ -138,13 +138,26 @@ serve(async (req: Request) => {
     }
   } catch (error: unknown) {
     log.error("handler.error", error);
+    // Erro de dado (classe 22) ou de integridade (classe 23: FK, unique, check)
+    // vem do corpo enviado, nao do servidor. Sem 4xx explicito um technique_id
+    // inexistente vira 500 e o integrador retenta para sempre em vez de tratar
+    // como falha permanente do evento.
+    const pg = error as { code?: string; message?: string; details?: string } | null;
+    if (pg && typeof pg.code === "string" && /^(22|23)/.test(pg.code)) {
+      return new Response(JSON.stringify({
+        error: pg.message ?? 'Invalid data',
+        code: pg.code,
+        details: pg.details,
+        requestId,
+      }), { status: 400, headers: jsonHeaders });
+    }
     return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
   }
 
   return new Response(JSON.stringify({ error: 'Not Found', requestId }), { status: 404, headers: jsonHeaders });
 });
 
-async function handleJobs(req: Request, supabase: ReturnType<typeof createClient>, jobId: string | undefined, url: URL): Promise<Response> {
+async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
   const method = req.method;
 
   if (method === 'GET') {
@@ -187,13 +200,38 @@ async function handleJobs(req: Request, supabase: ReturnType<typeof createClient
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
 
+    // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
+    // vez de estourar o indice unico parcial em external_ref.
+    const externalRef = (validation.data as { external_ref?: string }).external_ref;
+    if (externalRef) {
+      const { data: existing, error: findError } = await supabase
+        .from('jobs')
+        .select()
+        .eq('external_ref', externalRef)
+        .maybeSingle();
+      if (findError) throw findError;
+      if (existing) return jsonResponse(req, existing);
+    }
+
     const { data, error } = await supabase
       .from('jobs')
-      .insert({ ...validation.data, status: 'queue' })
+      .insert({ ...validation.data, status: 'queue' } as any)
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      // Corrida entre duas entregas simultaneas: a outra transacao gravou
+      // primeiro; devolve o job dela como sucesso.
+      if (error.code === '23505' && externalRef) {
+        const { data: raced } = await supabase
+          .from('jobs')
+          .select()
+          .eq('external_ref', externalRef)
+          .maybeSingle();
+        if (raced) return jsonResponse(req, raced);
+      }
+      throw error;
+    }
     return jsonResponse(req, data, 201);
   }
 
@@ -218,21 +256,21 @@ async function handleJobs(req: Request, supabase: ReturnType<typeof createClient
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
-async function handleMachines(req: Request, supabase: ReturnType<typeof createClient>): Promise<Response> {
+async function handleMachines(req: Request, supabase: any): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const { data, error } = await supabase.from('machines').select('*, technique:techniques(name)').eq('is_active', true).order('name');
   if (error) throw error;
   return jsonResponse(req, data);
 }
 
-async function handleOperators(req: Request, supabase: ReturnType<typeof createClient>): Promise<Response> {
+async function handleOperators(req: Request, supabase: any): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const { data, error } = await supabase.from('profiles').select('id, full_name, created_at').order('full_name');
   if (error) throw error;
   return jsonResponse(req, data);
 }
 
-async function handleLots(req: Request, supabase: ReturnType<typeof createClient>, lotId: string | undefined, url: URL): Promise<Response> {
+async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (lotId) {
       const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
@@ -260,7 +298,7 @@ async function handleLots(req: Request, supabase: ReturnType<typeof createClient
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
-async function handleProductionSummary(req: Request, supabase: ReturnType<typeof createClient>, url: URL): Promise<Response> {
+async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
   const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
@@ -281,7 +319,7 @@ async function handleProductionSummary(req: Request, supabase: ReturnType<typeof
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: ReturnType<typeof createClient>, url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = new Date().toISOString().split('T')[0];
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
