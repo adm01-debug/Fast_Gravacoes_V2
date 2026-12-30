@@ -4,7 +4,7 @@ import { AlertTriangle, Hash, Package, Printer, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { GlobalSearch, SearchResult } from "./GlobalSearch";
+import { GlobalSearch, CompactSearch, SearchResult } from "./GlobalSearch";
 import { useOperatorDashboardData } from "@/features/production";
 import { useInventory } from "@/features/inventory";
 import { useAuth } from "@/features/auth";
@@ -44,7 +44,7 @@ function readRecent(): string[] {
  * (OS, máquinas e estoque) e navega para a tela do item com `?focus=<id>`,
  * que o useDeepLinkFocus do MainLayout usa para rolar até o item e destacá-lo.
  */
-export function GlobalSearchBar({ className }: { className?: string }) {
+export function GlobalSearchBar({ className, compact = false }: { className?: string; compact?: boolean }) {
   const navigate = useNavigate();
   const { role, isLoading: isLoadingRole } = useAuth();
   const { jobs, machines, isLoading: isLoadingProduction, error: productionError, refetchAll } = useOperatorDashboardData();
@@ -205,6 +205,14 @@ export function GlobalSearchBar({ className }: { className?: string }) {
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           Tentar novamente
         </Button>
+      </div>
+    );
+  }
+
+  if (compact) {
+    return (
+      <div className={className}>
+        <CompactSearch onSearch={handleSearch} onSelect={handleSelect} />
       </div>
     );
   }

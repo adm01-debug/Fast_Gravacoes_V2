@@ -161,6 +161,55 @@ ALTER POLICY "Owners and staff can update production-photos" ON storage."objects
 ALTER POLICY "Owners and staff can update technical-documents" ON storage."objects"
   USING (((bucket_id = 'technical-documents'::text) AND ((owner = (SELECT auth.uid())) OR app_private.has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'manager'::app_role))));
 
+-- Normaliza o resto do banco antes da guarda.
+--
+-- A lista acima foi medida no banco de producao em 14/12. Uma base nova
+-- (Supabase Preview, replay de migrations do zero) chega aqui com mais
+-- policies cruas, criadas depois daquela medicao por migrations que
+-- escrevem `user_id = auth.uid()` dentro de EXISTS (20260719200000 entre
+-- elas). A guarda entao derrubava o replay inteiro, e nenhuma migration
+-- nova conseguia passar no Preview.
+--
+-- Este bloco reescreve qualquer policy que ainda tenha auth.uid() cru, com
+-- a mesma semantica (auth.uid() e STABLE, o subselect devolve o mesmo uuid)
+-- e preserva roles/permissive/cmd, que ALTER POLICY nao toca. Idempotente:
+-- reexecutar numa base ja normalizada nao encontra nada e nao faz nada.
+DO $normaliza$
+DECLARE
+  p record;
+  v_qual text;
+  v_check text;
+  v_cmd text;
+BEGIN
+  FOR p IN
+    SELECT schemaname, tablename, policyname, qual, with_check, cmd
+      FROM pg_policies
+     WHERE schemaname IN ('public', 'storage')
+  LOOP
+    v_qual  := p.qual;
+    v_check := p.with_check;
+
+    -- Marca o que ja esta resolvido para nao aninhar subselect.
+    v_qual  := regexp_replace(coalesce(v_qual, ''),
+                              '\(\s*SELECT\s+auth\.uid\(\)(\s+AS\s+\w+)?\s*\)', '@@UID@@', 'g');
+    v_check := regexp_replace(coalesce(v_check, ''),
+                              '\(\s*SELECT\s+auth\.uid\(\)(\s+AS\s+\w+)?\s*\)', '@@UID@@', 'g');
+
+    IF v_qual NOT LIKE '%auth.uid()%' AND v_check NOT LIKE '%auth.uid()%' THEN
+      CONTINUE;
+    END IF;
+
+    v_qual := replace(replace(v_qual, 'auth.uid()', '(SELECT auth.uid())'), '@@UID@@', '(SELECT auth.uid())');
+    v_check := replace(replace(v_check, 'auth.uid()', '(SELECT auth.uid())'), '@@UID@@', '(SELECT auth.uid())');
+
+    v_cmd := CASE WHEN p.qual IS NOT NULL THEN ' USING (' || v_qual || ')' ELSE '' END
+          || CASE WHEN p.with_check IS NOT NULL THEN ' WITH CHECK (' || v_check || ')' ELSE '' END;
+
+    EXECUTE format('ALTER POLICY %I ON %I.%I%s', p.policyname, p.schemaname, p.tablename, v_cmd);
+  END LOOP;
+END
+$normaliza$;
+
 -- Guarda: se sobrou qualquer auth.uid() cru em policy, a migration falha
 -- aqui em vez de passar silenciosamente (fail-closed). O Postgres deparseia
 -- "(SELECT auth.uid())" como "( SELECT auth.uid() AS uid)", entao o padrao
