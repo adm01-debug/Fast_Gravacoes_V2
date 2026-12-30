@@ -16,8 +16,7 @@ import {
   Loader2,
   RefreshCw,
   CheckCircle2,
-  XCircle,
-  AlertTriangle
+  XCircle
 } from 'lucide-react';
 import {
   useRolePermissions,
@@ -52,43 +51,28 @@ const ROLE_CONFIG: Record<AppRole, { label: string; color: string; icon: React.R
 
 const RESOURCE_ICONS: Record<string, React.ReactNode> = {
   jobs: React.createElement(Factory, { className: "h-4 w-4" }),
-  machines: React.createElement(Cog, { className: "h-4 w-4" }),
+  production: React.createElement(Factory, { className: "h-4 w-4" }),
   operators: React.createElement(Users, { className: "h-4 w-4" }),
+  machines: React.createElement(Cog, { className: "h-4 w-4" }),
   reports: React.createElement(FileText, { className: "h-4 w-4" }),
   settings: React.createElement(Settings, { className: "h-4 w-4" }),
   security: React.createElement(Lock, { className: "h-4 w-4" }),
   users: React.createElement(Users, { className: "h-4 w-4" }),
   admin: React.createElement(Shield, { className: "h-4 w-4" }),
-  maintenance: React.createElement(Cog, { className: "h-4 w-4" }),
-  quality: React.createElement(Shield, { className: "h-4 w-4" }),
-  traceability: React.createElement(FileText, { className: "h-4 w-4" }),
-  technical_sheets: React.createElement(FileText, { className: "h-4 w-4" }),
-  goals: React.createElement(Settings, { className: "h-4 w-4" }),
-  gamification: React.createElement(Shield, { className: "h-4 w-4" }),
-  alerts: React.createElement(Shield, { className: "h-4 w-4" }),
-  energy: React.createElement(Factory, { className: "h-4 w-4" }),
-  spc: React.createElement(Shield, { className: "h-4 w-4" }),
-  shifts: React.createElement(Settings, { className: "h-4 w-4" }),
-  bitrix: React.createElement(FileText, { className: "h-4 w-4" }),
-  audit: React.createElement(Lock, { className: "h-4 w-4" }),
-  inventory: React.createElement(Factory, { className: "h-4 w-4" }),
 };
 
 export function PermissionManager() {
-  // A policy "Coordinators can manage permissions" usa app_private.has_role,
-  // que é estrito: admin não satisfaz 'coordinator'. O isCoordinator do
-  // contexto inclui admin, então a trava desta tela olha o papel real.
-  const { role } = useAuth();
-  const isCoordinator = role === 'coordinator';
+  const { isCoordinator } = useAuth();
   const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   
   const {
     permissions,
     isLoading,
     isSaving,
-    isStale,
     fetchPermissions,
-    togglePermission  } = useRolePermissions(selectedRole);
+    togglePermission,
+    hasPermission
+  } = useRolePermissions(selectedRole);
 
   const [togglingPerm, setTogglingPerm] = useState<string | null>(null);
 
@@ -107,13 +91,20 @@ export function PermissionManager() {
   }, {} as Record<string, typeof AVAILABLE_PERMISSIONS>);
 
   const handleToggle = async (permissionStr: string) => {
-    if (!isCoordinator || isStale) return;
+    if (!isCoordinator) return;
 
     setTogglingPerm(permissionStr);
     await togglePermission(selectedRole, permissionStr);
     setTogglingPerm(null);
   };
 
+  const countGrantedPermissions = (role: AppRole) => {
+    // Note: Since useRolePermissions is now keyed to selectedRole,
+    // this count is only accurate for the selected tab.
+    // For a better UX, we'd need a multi-role hook or more complex state.
+    if (role === selectedRole) return permissions.length;
+    return 0; // Simplified for now
+  };
 
   if (isLoading && permissions.length === 0) {
     return (
@@ -174,23 +165,12 @@ export function PermissionManager() {
                   {ROLE_CONFIG[role].icon}
                 </div>
                 <div>
-                  <h3 className="font-medium">{ROLE_CONFIG[role].label}</h3>
+                  <h4 className="font-medium">{ROLE_CONFIG[role].label}</h4>
                   <p className="text-sm text-muted-foreground">
                     {permissions.length} de {AVAILABLE_PERMISSIONS.length} permissões ativas
                   </p>
                 </div>
               </div>
-
-              {isStale && (
-                <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
-                  <p className="text-sm text-destructive">
-                    <AlertTriangle className="h-4 w-4 inline mr-2" />
-                    Dados não vindos do banco: a lista abaixo é o mapa estático de
-                    permissões, exibido porque a consulta ao banco falhou. A edição
-                    está bloqueada — use Atualizar para tentar novamente.
-                  </p>
-                </div>
-              )}
 
               {/* Permission Groups */}
               <div className="space-y-4">
@@ -231,16 +211,14 @@ export function PermissionManager() {
                                     <Switch
                                       checked={isGranted}
                                       onCheckedChange={() => handleToggle(perm.permission)}
-                                      disabled={!isCoordinator || isStale || isSaving || isToggling}
+                                      disabled={!isCoordinator || isSaving || isToggling}
                                     />
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {isStale
-                                    ? 'Dados não vindos do banco: edição bloqueada'
-                                    : isCoordinator
-                                      ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
-                                      : 'Apenas coordenadores podem alterar permissões'
+                                  {isCoordinator
+                                    ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
+                                    : 'Apenas coordenadores podem alterar permissões'
                                   }
                                 </TooltipContent>
                               </Tooltip>
@@ -254,8 +232,8 @@ export function PermissionManager() {
               </div>
 
               {!isCoordinator && (
-                <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
-                  <p className="text-sm text-warning dark:text-warning">
+                <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <p className="text-sm text-amber-600 dark:text-amber-400">
                     <Lock className="h-4 w-4 inline mr-2" />
                     Apenas coordenadores podem modificar permissões.
                   </p>
