@@ -1,6 +1,6 @@
-import { useEffect, useId } from "react";
 import { useForm } from 'react-hook-form';
 import { Monitor } from 'lucide-react';
+import { toast } from 'sonner';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,8 +8,7 @@ import { useSoundFeedback } from '../hooks/useSoundFeedback';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { packagingRegisterFormSchema, type PackagingRegisterForm, type PackagingRegisterFormInput } from '../types/packaging.schema';
-import { useFormDraft } from '@/hooks/useFormDraft';
+import { packagingRegisterFormSchema, type PackagingRegisterForm } from '../types/packaging.schema';
 
 interface Props {
   received: number;
@@ -21,48 +20,24 @@ interface Props {
 
 const DEFAULT_TYPES = ['caixa', 'saco', 'envelope', 'pallet'];
 
-export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit, submitting, onScaleWeight }: Props) {
-  const campoUid = useId();
+export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting, onScaleWeight }: Props) {
   const { playSound } = useSoundFeedback();
-  // A lista oficial vem de packaging_settings.package_types; DEFAULT_TYPES so
-  // cobre o banco sem a linha de configuracao (ou com a lista vazia).
-  const tiposDeEmbalagem = defaultPackageTypes?.length ? defaultPackageTypes : DEFAULT_TYPES;
-  // A.18.122: a pesagem e feita com a balanca na mao; se a tela fechar antes de
-  // registrar, o que ja foi digitado volta no proximo aparelho do mesmo usuario.
-  const { draft, clearDraft, watchForDraft } = useFormDraft<PackagingRegisterFormInput>({ formId: 'packaging-register' });
-  const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
+  const form = useForm<PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
-      package_type: tiposDeEmbalagem.includes(draft?.values.package_type as string)
-        ? (draft?.values.package_type as string)
-        : tiposDeEmbalagem[0],
-      packages_count: draft?.values.packages_count ?? 1,
-      total_weight_kg: draft?.values.total_weight_kg ?? undefined,
-      // O total aprovado vem do job aberto, nao do rascunho: reaproveitar o
-      // numero de outra OS aprovava quantidade errada.
+      package_type: defaultPackageTypes[0],
+      packages_count: 1,
+      total_weight_kg: undefined,
       approved_quantity: received,
-      notes: draft?.values.notes ?? '',
+      notes: '',
     },
   });
-
-  useEffect(() => {
-    const desligar = watchForDraft(form.watch);
-    return desligar;
-  }, [watchForDraft, form.watch]);
-  // A lista do banco pode chegar depois do primeiro render: se o tipo escolhido
-  // nao estiver mais nela, volta para o primeiro da lista.
-  useEffect(() => {
-    if (!tiposDeEmbalagem.includes(form.getValues('package_type'))) {
-      form.setValue('package_type', tiposDeEmbalagem[0]);
-    }
-  }, [tiposDeEmbalagem, form]);
 
   return (
     <form 
       onSubmit={form.handleSubmit(async (v) => {
         try {
           await onSubmit(v);
-          clearDraft();
           playSound('success');
         } catch (e) {
           playSound('error');
@@ -73,14 +48,14 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de embalagem</Label>
+          <Label>Tipo de embalagem</Label>
           <Select
-            value={form.watch('package_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
+            value={form.watch('package_type')}
             onValueChange={(v) => form.setValue('package_type', v)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {tiposDeEmbalagem.map(t => (
+              {defaultPackageTypes.map(t => (
                 <SelectItem key={t} value={t}>{t}</SelectItem>
               ))}
             </SelectContent>
@@ -97,20 +72,26 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
           <Label htmlFor="total_weight_kg">Peso total (kg)</Label>
           <div className="flex gap-2">
             <Input id="total_weight_kg" type="number" step="0.01" min={0} {...form.register('total_weight_kg')} className="flex-1" />
-            {onScaleWeight && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                title="Ler balança"
-                onClick={async () => {
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="icon"
+              title="Ler balança"
+              onClick={async () => {
+                if (onScaleWeight) {
                   const weight = await onScaleWeight();
                   form.setValue('total_weight_kg', weight);
-                }}
-              >
-                <Monitor className="h-4 w-4" />
-              </Button>
-            )}
+                } else {
+                  // Mock para demonstração se não houver handler real
+                  const mockWeight = Number((Math.random() * 50).toFixed(2));
+                  form.setValue('total_weight_kg', mockWeight);
+                  toast.success(`Peso capturado: ${mockWeight}kg (Simulação)`);
+                }
+              }}
+            >
+              <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin-slow hidden group-data-[loading=true]:block" />
+              <Monitor className="h-4 w-4" />
+            </Button>
           </div>
         </div>
         <div>
