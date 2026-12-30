@@ -1,4 +1,4 @@
--- Corrige o trigger de conflito de agendamento, que travava jobs permanentemente.
+﻿-- Corrige o trigger de conflito de agendamento, que travava jobs permanentemente.
 --
 -- Problema: trigger_check_job_overlap e BEFORE INSERT OR UPDATE sem clausula OF,
 -- e check_job_overlap() nunca comparava OLD com NEW. Consequencia: QUALQUER
