@@ -27,12 +27,27 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 | `csp_violation_reports` | 14 dias | condicional (`to_regclass`) — tolerante a ambientes sem a tabela |
 | `blocked_ips` | não expira | — |
 
+> **Conferido em produção em 02/12/2026:** o agendamento `purge-old-logs-daily`
+> (`15 3 * * *`) existe, está **ativo** e chama `purge_old_logs`; a função em
+> produção apaga exatamente as janelas da tabela acima. Entre os agendamentos
+> SQL puros do banco, esse é o único que faz retenção de log — os crons de
+> `security_events`/`login_audit` são da Edge Function citada abaixo.
+>
 > A Edge Function `cleanup-security-logs` faz purge próprio sobre
-> `security_events`/`login_audit` com janelas mais curtas — convive com o
-> purge versionado (o mais restritivo vence na prática). É ela também quem
-> marca `unblocked_at` em `blocked_ips` quando `expires_at` passa (o
-> `purge_old_logs()` não toca nessa tabela). Exige
-> `x-cron-secret` + `x-api-key` (`CRON_API_KEY`).
+> `security_events`/`login_audit` com janelas mais curtas e é também quem marca
+> `unblocked_at` em `blocked_ips` quando `expires_at` passa (o `purge_old_logs()`
+> não toca nessa tabela). Exige `x-cron-secret` + `x-api-key` (`CRON_API_KEY`).
+> **Ela tem agendamento versionado**: o job `cleanup-security-logs-daily` é
+> criado pela migration `20261204040000_f063_cron_rotinas_orfa.sql` às 06:00
+> UTC (etapa 063). Só é agendado quando `cron_secret` existe em
+> `app_private.runtime_config` — em ambiente sem esse secret a função
+> responde 401 e a limpeza não roda. Confirme o estado real com
+> `SELECT jobname, schedule, active FROM cron.job WHERE jobname = 'cleanup-security-logs-daily'`.
+>
+> Isso vale para os crons de rotina em geral: a fonte de verdade é
+> `supabase/migrations/` (ver `supabase/functions/REGISTRY.md`, seção
+> “Crons versionados vs. painel”). A contagem de jobs no painel muda a cada
+> etapa, então não use número fixo como referência.
 
 ## Sem retenção hoje — pendências **[PAINEL]**
 
