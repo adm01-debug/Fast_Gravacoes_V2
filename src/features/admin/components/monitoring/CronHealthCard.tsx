@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlarmClockOff as AlarmClockOffIcon, Timer as TimerIcon } from "lucide-react";
 import { format } from "date-fns";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import {
   useCronHealth,
   isCronCritical,
@@ -23,7 +24,8 @@ function StatusBadge({ row }: { row: CronHealthRow }) {
 }
 
 export function CronHealthCard() {
-  const { data, isLoading, error } = useCronHealth();
+  const documentVisible = useDocumentVisible();
+  const { data, isLoading, error } = useCronHealth(documentVisible);
 
   const rows = data ?? [];
   const critical = rows.filter(isCronCritical);
