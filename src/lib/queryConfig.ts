@@ -158,10 +158,12 @@ export function shouldRetry(error: unknown): boolean {
 // ============================================
 
 /**
- * Intervalo da atualização automática global. Vale apenas para consultas que
- * não definem `refetchInterval` próprio: as telas de operação e de admin já
- * definem o delas (ex.: `useMonitoringData` 30s), então a preferência nunca
- * encurta nem desliga o que elas pedem explicitamente.
+ * Intervalo padrão da atualização automática. NÃO é aplicado no QueryClient:
+ * um `refetchInterval` no default punha TODA consulta do app em poll de 60s
+ * (incluindo cadastro, relatório e tela de consulta). Cada consulta que precisa
+ * de atualização automática declara a sua com
+ * `refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS)`; as telas de
+ * admin já tinham cadência própria (ex.: `useMonitoringData` 30s).
  */
 export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
 
@@ -205,12 +207,13 @@ export function isAutoRefreshEnabled(): boolean {
 }
 
 /**
- * A.17.2: consultas que definem `refetchInterval` próprio sobrescrevem o
- * default do client e ignoravam a preferência 'Atualização Automática'.
- * Envolva o intervalo com esta função para que ela volte a valer.
+ * A.17.2: intervalo de atualizacao que respeita o switch 'Atualizacao
+ * Automatica'. Hooks que querem cadencia propria passavam um numero fixo e
+ * continuavam consultando com o switch desligado — o texto da tela prometia
+ * algo que 12 consultas ignoravam. Use sempre este helper no lugar do numero.
  */
-export function autoRefreshInterval(ms: number): () => number | false {
-  return () => (isAutoRefreshEnabled() ? ms : false);
+export function intervaloAuto(ms: number): number | false {
+  return isAutoRefreshEnabled() ? ms : false;
 }
 
 /**
@@ -265,7 +268,6 @@ export function createQueryClient(): QueryClient {
         ...defaultQueryOptions,
         staleTime: STALE_TIMES.DYNAMIC,
         gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
-        refetchInterval: () => (isAutoRefreshEnabled() ? AUTO_REFRESH_INTERVAL_MS : false),
       },
       mutations: {
         retry: 1, // Mutations retry once by default
