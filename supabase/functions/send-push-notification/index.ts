@@ -1,6 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -125,7 +124,7 @@ async function sendWebPush(
         "TTL": "86400",
         "Authorization": `vapid t=${token}, k=${vapidPublicKey}`,
       },
-      body: await encryptPushPayload(subscription, payload),
+      body: new TextEncoder().encode(payload),
     });
 
     if (response.status === 201 || response.status === 200) {
@@ -152,36 +151,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    // Accept service-role key (internal Edge Function calls) or valid user JWT
-    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!providedKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
-    if (!isServiceRole) {
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-      const userClient = createClient(supabaseUrl, anonKey);
-      const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      callerUserId = user.id;
-    }
-
     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Require authenticated caller
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: callerUser } } = await supabaseAuth.auth.getUser();
+    if (!callerUser) {
+      return new Response(
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
 
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== "object") {
@@ -193,11 +187,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
 
     // Only coordinators/admins can broadcast; operators can only notify themselves
-    if (!isServiceRole && (broadcast || (user_id && user_id !== callerUserId))) {
+    if (broadcast || (user_id && user_id !== callerUser.id)) {
       const { data: roleRows, error: roleCheckError } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", callerUserId!)
+        .eq("user_id", callerUser.id)
         .eq("is_active", true);
       if (roleCheckError) {
         return new Response(
@@ -213,44 +207,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    // Broadcast requires service-role key or admin/manager role.
-    // Filter by eligible roles before limit(1) to handle users with multiple role rows.
-    if (broadcast && !isServiceRole && callerUserId) {
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUserId)
-        .in("role", ["admin", "manager"])
-        .limit(1);
-      if (!roleRows || roleRows.length === 0) {
-        return new Response(JSON.stringify({ error: "Forbidden: broadcast requires admin or manager role" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // Non-broadcast requests must always provide a user_id
-    if (!broadcast) {
-      if (!user_id) {
-        return new Response(JSON.stringify({ error: "user_id is required for non-broadcast push" }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      if (!isServiceRole && user_id !== callerUserId) {
-        return new Response(JSON.stringify({ error: "Forbidden: cannot send to another user's subscriptions" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
     console.log("Sending push notification:", { user_id, title, broadcast });
 
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
-
+    
     if (!broadcast && user_id) {
       subscriptionsQuery = subscriptionsQuery.eq("user_id", user_id);
     }
