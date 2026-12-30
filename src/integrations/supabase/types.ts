@@ -1300,6 +1300,47 @@ export type Database = {
           },
         ]
       }
+      kpi_alerts: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_resolved: boolean | null
+          machine_id: string | null
+          metric_name: string
+          metric_value: number
+          severity: string | null
+          threshold: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name: string
+          metric_value: number
+          severity?: string | null
+          threshold: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name?: string
+          metric_value?: number
+          severity?: string | null
+          threshold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kpi_alerts_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       login_audit: {
         Row: {
           created_at: string
@@ -5314,6 +5355,16 @@ export type Database = {
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
+      }
+      check_and_notify_kpi_alert: {
+        Args: {
+          p_machine_id: string
+          p_metric_name: string
+          p_metric_value: number
+          p_severity: string
+          p_threshold: number
+        }
+        Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
       compute_audit_hash: {
