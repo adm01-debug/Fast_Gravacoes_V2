@@ -41,7 +41,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/operator': 'Painel do Operador',
   '/operators': 'Operadores',
   '/operator-productivity': 'Produtividade',
-  '/operators/productivity': 'Produtividade dos Operadores',
+  '/operators/productivity': 'Produtividade',
   '/operator-history': 'Histórico do Operador',
   '/machines': 'Máquinas',
   '/machines/compare': 'Comparação de Máquinas',
