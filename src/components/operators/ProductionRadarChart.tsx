@@ -1,10 +1,9 @@
-import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Target } from 'lucide-react';
-import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from '@/lib/recharts';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 
-export const ProductionRadarChart = memo(({ operator }: { operator: OperatorProductivityMetrics }) => {
+export function ProductionRadarChart({ operator }: { operator: OperatorProductivityMetrics }) {
   const radarData = [
     { metric: 'Eficiência', value: operator.efficiencyScore, fullMark: 100 },
     { metric: 'Volume', value: Math.min(100, operator.totalJobsCompleted * 10), fullMark: 100 },
@@ -34,6 +33,4 @@ export const ProductionRadarChart = memo(({ operator }: { operator: OperatorProd
       </CardContent>
     </Card>
   );
-});
-
-ProductionRadarChart.displayName = 'ProductionRadarChart';
+}
