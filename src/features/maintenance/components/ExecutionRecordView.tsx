@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
-import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
@@ -9,24 +7,20 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
-import { formatarMoeda } from "@/lib/format";
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/components/ExecutionDetailsModal';
 
 interface ExecutionRecordViewProps {
   record: ExecutionRecord;
   validationErrors: string[];
   onApprove: () => void;
   onSendCorrection: (notes: string) => void | Promise<void>;
-  /** A.4.93/A.4.94: reabre o registro para o tecnico refazer a execucao. */
-  onReopen?: () => void;
-  isReopening?: boolean;
 }
 
 const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
   <label className={`block font-medium ${className}`}>{children}</label>
 );
 
-export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection, onReopen, isReopening = false }: ExecutionRecordViewProps) {
+export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection }: ExecutionRecordViewProps) {
   const [isRequestingCorrection, setIsRequestingCorrection] = useState(false);
   const [correctionNotes, setCorrectionNotes] = useState('');
 
@@ -63,24 +57,6 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                     <Clock className="h-4 w-4" /> Correção em Andamento
                   </h4>
                   <p className="text-xs text-warning/80 pl-6">Motivo: {record.correction_notes}</p>
-                  {record.correction_deadline && (
-                    <p className="text-xs text-warning/80 pl-6">
-                      Prazo: {format(new Date(record.correction_deadline), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
-                    </p>
-                  )}
-                  {onReopen && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="ml-6 gap-2"
-                      onClick={onReopen}
-                      disabled={isReopening}
-                    >
-                      <Wrench className="h-4 w-4" />
-                      Correção solicitada · refazer execução
-                    </Button>
-                  )}
                 </div>
               )}
 
@@ -171,7 +147,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Custo Peças</p>
-                  <p className="text-lg font-bold">{formatarMoeda(record.total_cost)}</p>
+                  <p className="text-lg font-bold">R$ {record.total_cost.toFixed(2)}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Itens Checklist</p>
@@ -228,12 +204,12 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                         {alert.evidence_urls && alert.evidence_urls.length > 0 && (
                           <div className="flex flex-wrap gap-2 pt-2">
                             {alert.evidence_urls.map((url: string, i: number) => (
-                              <StoredEvidenceLink key={i} stored={url} bucket="execution-evidence" className="block relative group">
-                                <StoredEvidenceImage stored={url} bucket="execution-evidence" alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
+                              <a key={i} href={url} target="_blank" rel="noreferrer" className="block relative group">
+                                <img src={url} alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
                                   <Eye className="h-4 w-4 text-white" />
                                 </div>
-                              </StoredEvidenceLink>
+                              </a>
                             ))}
                           </div>
                         )}
@@ -318,9 +294,9 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                           </td>
                           <td className="px-4 py-3 text-center">
                             {r.photo_url ? (
-                              <StoredEvidenceLink stored={r.photo_url} bucket="tpm-evidences" className="text-primary hover:underline flex items-center justify-center gap-1">
+                              <a href={r.photo_url} target="_blank" rel="noreferrer" className="text-primary hover:underline flex items-center justify-center gap-1">
                                 <Camera className="h-4 w-4" /> Ver
-                              </StoredEvidenceLink>
+                              </a>
                             ) : '-'}
                           </td>
                         </tr>
@@ -381,7 +357,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                             <td className="px-4 py-3 font-medium">{p.part_name}</td>
                             <td className="px-4 py-3 text-muted-foreground font-mono">{p.part_code || '-'}</td>
                             <td className="px-4 py-3 text-center">{p.quantity}</td>
-                            <td className="px-4 py-3 text-right">{formatarMoeda(p.cost || 0)}</td>
+                            <td className="px-4 py-3 text-right">R$ {(p.cost || 0).toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
