@@ -1,153 +1,65 @@
 import {
   Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
-  BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
-  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield
+  BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity, FileDown,
+  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck,
+  Binary, Fingerprint, Layers, Cpu as Microchip
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
-import { type AppRole } from '@/features/auth';
-import { ROUTE_PATHS } from '@/routes/routePaths';
-
-// Define common role sets
-const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
-const STAFF_ONLY: AppRole[] = ['coordinator', 'manager', 'admin'];
-const COORD_ONLY: AppRole[] = ['coordinator', 'admin'];
-const MANAGER_ADMIN: AppRole[] = ['manager', 'admin'];
 
 export const navGroups: NavGroup[] = [
-  {
-    id: 'home',
-    icon: Home,
-    label: 'Principal',
-    items: [
-      { icon: Home, label: 'Dashboard', href: '/', allowedRoles: ALL_ROLES }
-    ],
-    defaultOpen: true
-  },
-  {
-    id: 'planning',
-    icon: Calendar,
-    label: 'Planejamento',
-    items: [
-      { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily', allowedRoles: STAFF_ONLY },
-      { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly', allowedRoles: STAFF_ONLY },
-      { icon: CalendarRange, label: 'Calendário Mensal', href: '/calendar/monthly', allowedRoles: STAFF_ONLY },
-      { icon: LayoutGrid, label: 'Kanban', href: '/kanban', allowedRoles: ALL_ROLES },
-      { icon: List, label: 'Pendências', href: '/pending', allowedRoles: COORD_ONLY },
-      { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
-    ]
-  },
-  {
-    id: 'analytics',
-    icon: BarChart3,
-    label: 'Analytics',
-    items: [
-      { icon: BarChart3, label: 'BI Executivo', href: '/bi', allowedRoles: STAFF_ONLY },
-      { icon: Factory, label: 'Produção 10/10', href: '/executive', allowedRoles: STAFF_ONLY },
-      { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder', allowedRoles: STAFF_ONLY },
-      { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis', allowedRoles: STAFF_ONLY },
-      { icon: Gauge, label: 'OEE', href: '/oee', allowedRoles: STAFF_ONLY },
-      { icon: Zap, label: 'Eficiência', href: '/efficiency', allowedRoles: STAFF_ONLY },
-      { icon: Activity, label: 'SPC Qualidade', href: '/spc', allowedRoles: STAFF_ONLY, flag: 'spcDashboard' },
-      { icon: Coins, label: 'Custeio ABC', href: '/abc-costing', allowedRoles: STAFF_ONLY },
-    ]
-  },
-  {
-    id: 'operations',
-    icon: Wrench,
-    label: 'Operações',
-    items: [
-      { icon: Wrench, label: 'TPM', href: '/tpm', allowedRoles: STAFF_ONLY },
-      { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
-      { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
-      { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY, flag: 'energyDashboard' },
-      { icon: PackageCheck, label: 'Manuseio e Embalagem', href: '/packaging', allowedRoles: ALL_ROLES },
-      { icon: Package, label: 'Estoque', href: '/inventory', allowedRoles: STAFF_ONLY },
-      { icon: Package, label: 'Rastreabilidade', href: '/traceability', allowedRoles: STAFF_ONLY },
-      { icon: Truck, label: 'Logística', href: '/logistics', allowedRoles: STAFF_ONLY },
-    ]
-  },
-  {
-    id: 'team',
-    icon: Users,
-    label: 'Equipe',
-    items: [
-      { icon: Users, label: 'Operadores', href: '/operators', allowedRoles: STAFF_ONLY },
-      { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity', allowedRoles: STAFF_ONLY },
-      { icon: Activity, label: 'Histórico de Ações', href: '/operator-history', allowedRoles: STAFF_ONLY },
-      { icon: Trophy, label: 'Gamificação', href: '/gamification', allowedRoles: ALL_ROLES, flag: 'gamification' },
-      { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover', allowedRoles: ALL_ROLES },
-      { icon: UserCircle, label: 'Visão Operador', href: '/operator', allowedRoles: ALL_ROLES },
-    ]
-  },
-  {
-    id: 'intelligence',
-    icon: Brain,
-    label: 'Inteligência',
-    items: [
-      { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY, flag: 'mlPredictions' },
-      { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
-      { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
-      { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
-      { icon: FileText, label: 'Documentos', href: '/documents', allowedRoles: STAFF_ONLY },
-    ]
-  },
-  {
-    id: 'system',
-    icon: Cog,
-    label: 'Sistema',
-    items: [
-      { icon: AlertTriangle, label: 'Alertas', href: '/alerts', allowedRoles: ALL_ROLES },
-      { icon: Bell, label: 'Notificações', href: '/notifications', allowedRoles: ALL_ROLES },
-      { icon: ShieldCheck, label: 'Audit Trail', href: '/audit', allowedRoles: STAFF_ONLY },
-      // A RLS de archived_jobs libera leitura só para gerente/admin; o menu
-      // segue a mesma regra para não oferecer tela que responde lista vazia.
-      { icon: Archive, label: 'OS Arquivadas', href: '/archived-jobs', allowedRoles: STAFF_ONLY },
-      { icon: Shield, label: 'Segurança', href: '/security', allowedRoles: STAFF_ONLY },
-      { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
-      { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
-      // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
-      // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
-      { icon: Activity, label: 'Status do Sistema', href: '/status', allowedRoles: ALL_ROLES },
-      { icon: Settings, label: 'Configurações', href: '/settings', allowedRoles: STAFF_ONLY },
-    ]
-  },
+  { id: 'home', icon: Binary, label: 'Control Center', items: [{ icon: Home, label: 'Performance Pulse', href: '/' }], defaultOpen: true },
+  { id: 'planning', icon: Calendar, label: 'Operations Flow', items: [
+    { icon: Calendar, label: 'Daily Operations', href: '/calendar/daily' },
+    { icon: CalendarDays, label: 'Weekly Schedule', href: '/calendar/weekly' },
+    { icon: CalendarRange, label: 'Monthly Roadmap', href: '/calendar/monthly' },
+    { icon: LayoutGrid, label: 'Visual Kanban', href: '/kanban' },
+    { icon: List, label: 'Operational Queue', href: '/pending' },
+  ]},
+  { id: 'analytics', icon: Layers, label: 'Strategic Insights', items: [
+    { icon: BarChart3, label: 'Executive Intelligence', href: '/bi' },
+    { icon: FileDown, label: 'Strategic Pulse', href: '/executive' },
+    { icon: TrendingUp, label: 'Performance & Load', href: '/kpis' },
+    { icon: Gauge, label: 'OEE Real-time', href: '/oee' },
+    { icon: Zap, label: 'Efficiency Analytics', href: '/efficiency' },
+    { icon: Activity, label: 'Quality Control (SPC)', href: '/spc' },
+    { icon: Coins, label: 'Economic Value (ABC)', href: '/abc' },
+  ]},
+  { id: 'operations', icon: Microchip, label: 'Performance Units', items: [
+    { icon: Wrench, label: 'TPM Hub', href: '/tpm' },
+    { icon: Cpu, label: 'Industrial Units', href: '/machines' },
+    { icon: ArrowRightLeft, label: 'Machine Analytics', href: '/machines/compare' },
+    { icon: BatteryCharging, label: 'Energy Management', href: '/energy' },
+    { icon: Package, label: 'Full Traceability', href: '/traceability' },
+  ]},
+  { id: 'team', icon: Fingerprint, label: 'Human Capital', items: [
+    { icon: Users, label: 'Specialist Directory', href: '/operators' },
+    { icon: TrendingUp, label: 'Output Velocity', href: '/operators/productivity' },
+    { icon: Activity, label: 'Execution Logs', href: '/operator-history' },
+    { icon: Trophy, label: 'Achievement Board', href: '/gamification' },
+    { icon: ArrowRightLeft, label: 'Shift Transition', href: '/shift-handover' },
+    { icon: UserCircle, label: 'Field Console', href: '/operator' },
+  ]},
+  { id: 'intelligence', icon: Brain, label: 'Cognitive Engine', items: [
+    { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions' },
+    { icon: Bot, label: 'AI Synthesis', href: '/assistant' },
+    { icon: BookOpen, label: 'Knowledge Base', href: '/knowledge' },
+    { icon: FileText, label: 'Technical Docs', href: '/documents' },
+  ]},
+  { id: 'system', icon: Cog, label: 'Global Systems', items: [
+    { icon: AlertTriangle, label: 'Active Alerts', href: '/alerts' },
+    { icon: Bell, label: 'Global Notifications', href: '/notifications' },
+    { icon: ShieldCheck, label: 'Audit Trail', href: '/audit' },
+    { icon: Users, label: 'Governance', href: '/admin/users' },
+    { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
+    { icon: Settings, label: 'System Settings', href: '/settings' },
+  ]},
 ];
 
 export const adminNavItems: NavItem[] = [
-  { icon: Gauge, label: 'Monitoramento', href: '/admin/monitoring', allowedRoles: STAFF_ONLY },
-  { icon: Activity, label: 'Telemetria e Performance', href: '/admin/telemetria', allowedRoles: STAFF_ONLY },
-  // Dispara milhares de chamadas reais à edge function webhook-handler (que não
-  // tem modo de simulação), por isso fica restrito ao coordenador.
-  { icon: FlaskConical, label: 'Simulador de Stress', href: '/simulation', allowedRoles: STAFF_ONLY },
-  { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
-  { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
-  { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
+  { icon: Code2, label: 'Optimization Engine', href: '/code-quality' },
+  { icon: RefreshCw, label: 'Data Bridge', href: '/integrations/bitrix24' },
+  { icon: Palette, label: 'Visual Language', href: '/design-system' },
+  { icon: Download, label: 'Platform Deployment', href: '/install' },
 ];
-
-/**
- * Item do menu aparece quando o papel permite E a feature flag do item esta
- * ligada. Flag ausente na tabela conta como ligada: a tela continua no ar ate
- * alguem desligar de proposito no painel de flags.
- */
-export function itemDoMenuVisivel(
-  item: NavItem,
-  papel: string | null | undefined,
-  flagLigada: (flag: string, padrao?: boolean) => boolean,
-): boolean {
-  if (item.allowedRoles && !(papel && item.allowedRoles.includes(papel))) return false;
-  if (item.flag && !flagLigada(item.flag, true)) return false;
-  return true;
-}
-
-/**
- * A.18.112: a barra só pode ficar recolhida quando o rótulo ainda é alcançável.
- * Recolhida, cada item mostra apenas o ícone — o nome só aparece em tooltip,
- * que no tablet (toque, sem hover) nunca abre. Por isso: recolhida só no
- * desktop; mobile e tablet ficam sempre com os nomes à vista.
- */
-export function sidebarDeveRecolher(collapsed: boolean, isMobile: boolean, isTablet: boolean): boolean {
-  return collapsed && !isMobile && !isTablet;
-}
