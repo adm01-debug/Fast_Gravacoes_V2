@@ -1,8 +1,6 @@
 import { Database } from "@/integrations/supabase/types";
 
-// AT.64: fonte única em src/constants (mesma união usada pelo formulário).
-import type { JobStatus } from '@/constants';
-export type { JobStatus };
+export type JobStatus = 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer' | 'packaging';
 export type JobPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 
