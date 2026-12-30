@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { CodeBlock } from '@/components/ui/code-block';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -293,7 +292,7 @@ export default function DesignSystemPage() {
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Standard Variants */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="default">Default</Button>
@@ -302,23 +301,11 @@ export default function DesignSystemPage() {
                     <Button variant="ghost">Ghost</Button>
                     <Button variant="link">Link</Button>
                     <Button variant="destructive">Destructive</Button>
-                    <Button variant="success">Success</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <CodeBlock code={'<Button variant="default">\n  Texto\n</Button>'} label="Default" />
-                    <CodeBlock code={'<Button variant="secondary">\n  Texto\n</Button>'} label="Secondary" />
-                    <CodeBlock code={'<Button variant="outline">\n  Texto\n</Button>'} label="Outline" />
-                    <CodeBlock code={'<Button variant="destructive">\n  Texto\n</Button>'} label="Destructive" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="ghost">\n  Texto\n</Button>'} label="Ghost" />
-                    <CodeBlock code={'<Button variant="link">\n  Texto\n</Button>'} label="Link" />
-                    <CodeBlock code={'<Button variant="success">\n  Texto\n</Button>'} label="Success" />
                   </div>
                 </div>
 
                 {/* Gaming/Gradient Variants */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
@@ -326,32 +313,16 @@ export default function DesignSystemPage() {
                     <Button variant="gradient-success">Gradient Success</Button>
                     <Button variant="glow">Glow</Button>
                     <Button variant="glass">Glass</Button>
-                    <Button variant="premium">Premium</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="gradient">\n  Texto\n</Button>'} label="Gradient" />
-                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
-                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
-                    <CodeBlock code={'<Button variant="glass">\n  Texto\n</Button>'} label="Glass" />
-                    <CodeBlock code={'<Button variant="premium">\n  Texto\n</Button>'} label="Premium" />
                   </div>
                 </div>
 
                 {/* With Shimmer */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Efeito Shimmer</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient" shimmer>Gradient + Shimmer</Button>
                     <Button variant="default" shimmer>Default + Shimmer</Button>
                     <Button variant="gradient-success" shimmer>Success + Shimmer</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="gradient" shimmer>\n  Texto\n</Button>'} label="Gradient + Shimmer" />
-                    <CodeBlock code={'<Button variant="default" shimmer>\n  Texto\n</Button>'} label="Default + Shimmer" />
-                    <CodeBlock code={'<Button variant="gradient-success" shimmer>\n  Texto\n</Button>'} label="Success + Shimmer" />
                   </div>
                 </div>
 
@@ -363,90 +334,18 @@ export default function DesignSystemPage() {
                     <Button size="default">Default</Button>
                     <Button size="lg">Large</Button>
                     <Button size="xl">Extra Large</Button>
-                  </div>
-                </div>
-
-                {/* Icon Sizes */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de Ícone</h4>
-                  
-                  {/* Visual Examples */}
-                  <div className="flex flex-wrap items-end gap-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-sm" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon-sm</span>
-                      <span className="text-[10px] text-muted-foreground/60">32×32px</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon</span>
-                      <span className="text-[10px] text-muted-foreground/60">40×40px</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-lg" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon-lg</span>
-                      <span className="text-[10px] text-muted-foreground/60">48×48px</span>
-                    </div>
-                  </div>
-
-                  {/* Examples with variants */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button size="icon-sm" variant="gradient"><Plus /></Button>
-                    <Button size="icon" variant="gradient"><Plus /></Button>
-                    <Button size="icon-lg" variant="gradient"><Plus /></Button>
-                    <Button size="icon-sm" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon-lg" variant="destructive"><Trash2 /></Button>
-                  </div>
-
-                  {/* Code Examples */}
-                  <div className="space-y-3 mt-4">
-                    <h5 className="text-xs font-medium text-muted-foreground">Código de Uso</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <CodeBlock 
-                        code={'<Button size="icon-sm">\n  <Plus />\n</Button>'} 
-                        label="Icon Small (32px)"
-                      />
-                      <CodeBlock 
-                        code={'<Button size="icon">\n  <Plus />\n</Button>'} 
-                        label="Icon Default (40px)"
-                      />
-                      <CodeBlock 
-                        code={'<Button size="icon-lg">\n  <Plus />\n</Button>'} 
-                        label="Icon Large (48px)"
-                      />
-                    </div>
+                    <Button size="icon"><Star className="h-4 w-4" /></Button>
                   </div>
                 </div>
 
                 {/* With Icons */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Ícones</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient"><Trophy className="h-4 w-4" /> Conquista</Button>
                     <Button variant="gradient-success"><Check className="h-4 w-4" /> Confirmar</Button>
                     <Button variant="destructive"><X className="h-4 w-4" /> Cancelar</Button>
                     <Button variant="outline"><Target className="h-4 w-4" /> Meta</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Button variant="gradient">\n  <Trophy className="h-4 w-4" />\n  Conquista\n</Button>'} 
-                      label="Ícone à esquerda"
-                    />
-                    <CodeBlock 
-                      code={'<Button variant="gradient-success">\n  <Check className="h-4 w-4" />\n  Confirmar\n</Button>'} 
-                      label="Success com ícone"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Button variant="destructive">\n  <X className="h-4 w-4" />\n  Cancelar\n</Button>'} 
-                      label="Destructive com ícone"
-                    />
-                    <CodeBlock 
-                      code={'<Button variant="outline">\n  <Target className="h-4 w-4" />\n  Meta\n</Button>'} 
-                      label="Outline com ícone"
-                    />
                   </div>
                 </div>
               </CardContent>
@@ -480,294 +379,139 @@ export default function DesignSystemPage() {
 
           {/* Cards Tab */}
           <TabsContent value="cards" className="space-y-6">
-            {/* Card Variants Section */}
-            <Card variant="default">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-primary" />
-                  Variantes de Card
-                </CardTitle>
-                <CardDescription>
-                  O componente Card agora suporta variantes via prop: <code className="text-primary">variant="..."</code>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Default */}
-                  <Card variant="default">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Default</CardTitle>
-                      <CardDescription>Variante padrão com sombra sutil</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="default"</code>
-                    </CardContent>
-                  </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Interactive Card */}
+              <Card className="card-interactive card-shine">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Interactive + Shine</CardTitle>
+                  <CardDescription>Hover para ver o efeito de brilho passando</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classes: <code className="text-primary">card-interactive card-shine</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Elevated */}
-                  <Card variant="elevated">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Elevated</CardTitle>
-                      <CardDescription>Maior elevação e profundidade</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="elevated"</code>
-                    </CardContent>
-                  </Card>
+              {/* Float Card */}
+              <Card className="card-float">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Float</CardTitle>
+                  <CardDescription>Elevação suave no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-float</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Interactive */}
-                  <Card variant="interactive">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Interactive</CardTitle>
-                      <CardDescription>Hover com lift e glow (clicável)</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="interactive"</code>
-                    </CardContent>
-                  </Card>
+              {/* Pulse Border Card */}
+              <Card className="card-pulse-border">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Pulse Border</CardTitle>
+                  <CardDescription>Borda com animação pulsante</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-pulse-border</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Glass */}
-                  <Card variant="glass">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Glass</CardTitle>
-                      <CardDescription>Glassmorphism com blur</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="glass"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Blue */}
+              <Card className="card-glow-blue">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(210,100%,55%)]" />
+                    Card Glow Blue
+                  </CardTitle>
+                  <CardDescription>Glow azul no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-blue</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Ghost */}
-                  <Card variant="ghost">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Ghost</CardTitle>
-                      <CardDescription>Transparente, aparece no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="ghost"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Green */}
+              <Card className="card-glow-green">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(142,70%,45%)]" />
+                    Card Glow Green
+                  </CardTitle>
+                  <CardDescription>Glow verde no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-green</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Outline */}
-                  <Card variant="outline">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Outline</CardTitle>
-                      <CardDescription>Apenas borda, sem preenchimento</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="outline"</code>
-                    </CardContent>
-                  </Card>
-                </div>
+              {/* Glow Purple */}
+              <Card className="card-glow-purple">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(280,80%,55%)]" />
+                    Card Glow Purple
+                  </CardTitle>
+                  <CardDescription>Glow roxo no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-purple</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                {/* Code Examples for Card Variants */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card variant="default">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Default"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="elevated">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Elevated"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="interactive">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Interactive"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card variant="glass">\n  ...\n</Card>'} 
-                      label="Glass"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="ghost">\n  ...\n</Card>'} 
-                      label="Ghost"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="outline">\n  ...\n</Card>'} 
-                      label="Outline"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              {/* Glow Orange */}
+              <Card className="card-glow-orange">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(24,95%,50%)]" />
+                    Card Glow Orange
+                  </CardTitle>
+                  <CardDescription>Glow laranja no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-orange</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-            {/* CSS Class Cards Section */}
-            <Card variant="default">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  Classes CSS Utilitárias
-                </CardTitle>
-                <CardDescription>
-                  Classes adicionais para efeitos especiais via className
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Interactive + Shine */}
-                  <Card className="card-interactive card-shine">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Card Shine</CardTitle>
-                      <CardDescription>Efeito de brilho passando</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-interactive card-shine</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Yellow */}
+              <Card className="card-glow-yellow">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(45,100%,50%)]" />
+                    Card Glow Yellow
+                  </CardTitle>
+                  <CardDescription>Glow amarelo no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-yellow</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Float Card */}
-                  <Card className="card-float">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Card Float</CardTitle>
-                      <CardDescription>Elevação suave no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-float</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Pulse Border */}
-                  <Card className="card-pulse-border">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Pulse Border</CardTitle>
-                      <CardDescription>Borda pulsante animada</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-pulse-border</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Blue */}
-                  <Card className="card-glow-blue">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(210,100%,55%)]" />
-                        Glow Blue
-                      </CardTitle>
-                      <CardDescription>Glow azul no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-blue</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Green */}
-                  <Card className="card-glow-green">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(142,70%,45%)]" />
-                        Glow Green
-                      </CardTitle>
-                      <CardDescription>Glow verde no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-green</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Purple */}
-                  <Card className="card-glow-purple">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(280,80%,55%)]" />
-                        Glow Purple
-                      </CardTitle>
-                      <CardDescription>Glow roxo no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-purple</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Orange */}
-                  <Card className="card-glow-orange">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(24,95%,50%)]" />
-                        Glow Orange
-                      </CardTitle>
-                      <CardDescription>Glow laranja no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-orange</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glass Card */}
-                  <Card className="glass-card hover-lift">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Glass Card</CardTitle>
-                      <CardDescription>Glassmorphism clássico</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">glass-card hover-lift</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Hover Lift */}
-                  <Card className="hover-lift">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Hover Lift</CardTitle>
-                      <CardDescription>Eleva no hover com sombra</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">hover-lift</code>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Code Examples for CSS Classes */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="card-interactive card-shine">\n  ...\n</Card>'} 
-                      label="Interactive + Shine"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-float">\n  ...\n</Card>'} 
-                      label="Float"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-pulse-border">\n  ...\n</Card>'} 
-                      label="Pulse Border"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="card-glow-blue">\n  ...\n</Card>'} 
-                      label="Glow Blue"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-green">\n  ...\n</Card>'} 
-                      label="Glow Green"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-purple">\n  ...\n</Card>'} 
-                      label="Glow Purple"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-orange">\n  ...\n</Card>'} 
-                      label="Glow Orange"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="glass-card hover-lift">\n  ...\n</Card>'} 
-                      label="Glass + Hover Lift"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="hover-lift">\n  ...\n</Card>'} 
-                      label="Hover Lift"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              {/* Glass Card */}
+              <Card className="glass-card hover-lift">
+                <CardHeader>
+                  <CardTitle className="text-lg">Glass Card</CardTitle>
+                  <CardDescription>Efeito glassmorphism</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">glass-card hover-lift</code>
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Badges Tab */}
@@ -820,51 +564,6 @@ export default function DesignSystemPage() {
                     <StatusBadge status="cancelled" />
                     <StatusBadge status="delayed" />
                     <StatusBadge status="rework" />
-                  </div>
-                </div>
-
-                {/* Code Examples */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  
-                  {/* Standard Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Badge variant="default">Label</Badge>'} 
-                      label="Default"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="success">Sucesso</Badge>'} 
-                      label="Success"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="destructive">Erro</Badge>'} 
-                      label="Destructive"
-                    />
-                  </div>
-                  
-                  {/* Gamification Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Badge variant="xp" animated>\n  <Sparkles className="h-3 w-3" />\n  +150 XP\n</Badge>'} 
-                      label="XP Badge"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="gold" animated>\n  <Trophy className="h-3 w-3" />\n  Ouro\n</Badge>'} 
-                      label="Gold Badge"
-                    />
-                  </div>
-                  
-                  {/* Status Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<StatusBadge status="production" />'} 
-                      label="Status Badge"
-                    />
-                    <CodeBlock 
-                      code={'<StatusBadge status="finished" />'} 
-                      label="Status Finished"
-                    />
                   </div>
                 </div>
               </CardContent>
@@ -1272,31 +971,6 @@ export default function DesignSystemPage() {
                     <h6 className="text-base font-medium">Heading 6 - Label</h6>
                     <p className="text-xs text-muted-foreground">text-base font-medium</p>
                   </div>
-                  
-                  {/* Code Examples for Headings */}
-                  <div className="space-y-3 pt-4 border-t border-border">
-                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<h1 className="text-4xl font-bold tracking-tight">\n  Título Principal\n</h1>'} 
-                        label="Heading 1"
-                      />
-                      <CodeBlock 
-                        code={'<h2 className="text-3xl font-semibold tracking-tight">\n  Título de Seção\n</h2>'} 
-                        label="Heading 2"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<h3 className="text-2xl font-semibold">\n  Subseção\n</h3>'} 
-                        label="Heading 3"
-                      />
-                      <CodeBlock 
-                        code={'<h4 className="text-xl font-medium">\n  Card Title\n</h4>'} 
-                        label="Heading 4"
-                      />
-                    </div>
-                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -1395,25 +1069,6 @@ export default function DesignSystemPage() {
 };`}
                       </pre>
                     </div>
-                  </div>
-                  
-                  {/* Code Examples */}
-                  <div className="space-y-3 pt-4 border-t border-border">
-                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<code className="px-1.5 py-0.5 rounded bg-muted text-primary text-sm font-mono">\n  .classe-exemplo\n</code>'} 
-                        label="Inline Code"
-                      />
-                      <CodeBlock 
-                        code={'<pre className="p-4 rounded-lg bg-card border text-sm font-mono overflow-x-auto">\n  {codeString}\n</pre>'} 
-                        label="Code Block"
-                      />
-                    </div>
-                    <CodeBlock 
-                      code={'<p className="text-2xl font-bold gradient-text">\n  Texto com Gradiente\n</p>'} 
-                      label="Gradient Text"
-                    />
                   </div>
                 </div>
               </CardContent>
