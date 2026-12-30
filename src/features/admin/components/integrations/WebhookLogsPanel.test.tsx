@@ -31,9 +31,9 @@ describe('WebhookLogsPanel', () => {
       logs: [
         {
           id: 'w1',
-          source: 'bitrix24',
-          event: 'deal.update',
-          payload: { deal_id: 42 },
+          source: 'external_system',
+          event: 'job.updated',
+          payload: { job_id: 42 },
           status_code: null,
           error_message: null,
           created_at: '2026-12-05T15:30:00Z',
@@ -43,9 +43,9 @@ describe('WebhookLogsPanel', () => {
 
     render(<WebhookLogsPanel />);
 
-    expect(screen.getByText('bitrix24')).toBeTruthy();
-    expect(screen.getByText('deal.update')).toBeTruthy();
-    expect(screen.getByText('{"deal_id":42}')).toBeTruthy();
+    expect(screen.getByText('external_system')).toBeTruthy();
+    expect(screen.getByText('job.updated')).toBeTruthy();
+    expect(screen.getByText('{"job_id":42}')).toBeTruthy();
     expect(screen.getByText(/1 webhook/)).toBeTruthy();
   });
 
