@@ -1,5 +1,9 @@
 # Lote 08 — Notificações, Alertas e Comunicação
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > **Método:** auditoria estática do repositório em `/home/user/fast-grava-es-v2`.
 > Nenhum acesso a runtime, banco de produção, logs de edge functions, painel Supabase
 > ou variáveis de ambiente reais. Tudo que depende de configuração em runtime
