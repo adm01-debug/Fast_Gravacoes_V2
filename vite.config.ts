@@ -7,11 +7,25 @@ import { visualizer } from 'rollup-plugin-visualizer';
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8080,
+    port: 8090,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-XSS-Protection': '1; mode=block',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    },
   },
   preview: {
     host: "127.0.0.1",
-    port: 8080,
+    port: 8090,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'X-XSS-Protection': '1; mode=block',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    },
   },
   plugins: [
     react(),
@@ -42,9 +56,21 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: false,
+    // O orçamento por rota (scripts/bundle-report.mjs) soma o fechamento
+    // transitivo das importações estáticas; sem o manifesto ele não tem de
+    // onde ler o grafo e o portão mediria só o chunk de entrada da rota.
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // O helper `__vitePreload` nao mora em node_modules, entao caia no
+          // `return undefined` abaixo e o rollup o absorvia no primeiro manual
+          // chunk que o alcançasse (`addStaticDependenciesToManualChunk`) — o
+          // lib-pdf. Resultado: todo chunk preguiçoso (a rota `/` inclusive)
+          // importava lib-pdf **estaticamente** só pelo helper. Chunk proprio
+          // mantem o helper fora das bibliotecas pesadas.
+          if (id.includes('vite/preload-helper')) return 'vendor-preload';
+
           if (!id.includes('node_modules')) return undefined;
 
           // React Core
@@ -86,7 +112,10 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
+          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
+          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
+          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
+          // gzip) so desce quando o diagrama aparece.
           if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
@@ -125,7 +154,9 @@ export default defineConfig(({ mode }) => ({
       'recharts',
       'clsx',
       'tailwind-merge',
+      'dayjs',
+      '@braintree/sanitize-url',
     ],
-    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas', 'jszip'],
+    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas'],
   },
 }));
