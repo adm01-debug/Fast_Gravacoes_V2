@@ -1,6 +1,7 @@
 import { ReactNode, Suspense, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
@@ -38,7 +39,6 @@ import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { trackNavBack } from '@/lib/navTelemetry';
 
@@ -52,7 +52,7 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
@@ -61,7 +61,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   // Dynamic page title for SEO
   usePageTitle();
-
+  
   // Navigation global hotkeys
   useNavigationHotkeys();
 
@@ -78,23 +78,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     const tryFocusHeading = () => {
       // Não rouba o foco se o usuário já está interagindo (input, dialog…)
       const active = document.activeElement as HTMLElement | null;
-      if (active && active !== document.body && active.tagName !== 'MAIN' && active.id !== 'main-content-scroll') {
-        // Foco em dialog aberto: nunca rouba.
-        if (active.closest('[role="dialog"], [role="alertdialog"]')) return;
-        // Foco dentro do <main> pode ser um controle da ROTA QUE SAI —
-        // transições duram até ~800ms, mais que o delay inicial de 400ms:
-        // ela vai desmontar e devolver o foco ao body, então retenta em
-        // vez de desistir. Se for interação real na página nova, o retry
-        // simplesmente não move o foco (sem roubo).
-        const container = document.querySelector<HTMLElement>('#main-content-scroll');
-        if (container?.contains(active)) {
-          attempts += 1;
-          if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
-          return;
-        }
-        // Foco no chrome persistente (sidebar/header): é o controle que
-        // disparou a navegação — segue para anunciar a página nova no h1.
-      }
+      if (active && active !== document.body && active.tagName !== 'MAIN' && active.id !== 'main-content-scroll') return;
       const heading = document.querySelector<HTMLElement>('#main-content-scroll h1');
       if (heading) {
         heading.setAttribute('tabindex', '-1');
@@ -113,9 +97,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
-        // Sentinela ativa = dialog aberto — Back fecha o dialog, não
-        // deve pedir confirmação de descarte do formulário atr��s dele.
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        confirmIfDirty(goBack);
       }
     },
     threshold: 80,
@@ -124,6 +106,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
 
 
+  const shouldAnimate = !prefersReducedMotion;
 
   return (
     <SessionProvider>
@@ -227,14 +210,14 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
                 </Suspense>
-
+                
                 <div className="flex flex-col gap-1">
                   <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
                     <Breadcrumbs />
                   </Suspense>
                 </div>
               </div>
-
+              
               <div className="hidden sm:flex items-center gap-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
