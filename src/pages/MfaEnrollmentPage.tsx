@@ -11,10 +11,12 @@ import { ShieldCheck } from 'lucide-react';
 export default function MfaEnrollmentPage() {
   return (
     <MainLayout>
-      <main className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
+      <div className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
         <Card className="border-primary/40">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            {/* A.18.38: a tela nao tinha h1 — leitor de tela nao anunciava o
+                contexto da pagina (regra page-has-heading-one do axe). */}
+            <CardTitle as="h1" className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
               Configuração de MFA obrigatória
             </CardTitle>
@@ -26,7 +28,7 @@ export default function MfaEnrollmentPage() {
             <TwoFactorSetup />
           </CardContent>
         </Card>
-      </main>
+      </div>
     </MainLayout>
   );
 }

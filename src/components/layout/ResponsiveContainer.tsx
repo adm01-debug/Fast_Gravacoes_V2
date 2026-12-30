@@ -38,7 +38,7 @@ export const ResponsiveContainer = memo(function ResponsiveContainer({
   withMobileHeader = false,
   fullBleedMobile = false,
 }: ResponsiveContainerProps) {
-  const { isMobile } = useDevice();
+  useDevice();
 
   return (
     <div
