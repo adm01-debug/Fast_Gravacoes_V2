@@ -38,9 +38,9 @@ export function StudioEfficiencyGrid({ studios }: StudioEfficiencyGridProps) {
                   <p className="text-2xl font-black" style={{ color: getOEEColor(studio.oee) }}>
                     {studio.oee.toFixed(1)}%
                   </p>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">OEE Global</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase">OEE Global</p>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-black uppercase bg-primary/5 border-primary/20">
+                <Badge variant="outline" className="text-xs font-black uppercase bg-primary/5 border-primary/20">
                   {studio.oee >= 85 ? 'World Class' : studio.oee >= 70 ? 'Excellent' : 'In Progress'}
                 </Badge>
               </div>
@@ -48,15 +48,15 @@ export function StudioEfficiencyGrid({ studios }: StudioEfficiencyGridProps) {
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/5">
                 <div className="text-center">
                   <p className="text-[11px] font-black">{studio.availability.toFixed(0)}%</p>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase">Disp</p>
+                  <p className="text-[11px] font-bold text-muted-foreground uppercase">Disp</p>
                 </div>
                 <div className="text-center">
                   <p className="text-[11px] font-black">{studio.performance.toFixed(0)}%</p>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase">Perf</p>
+                  <p className="text-[11px] font-bold text-muted-foreground uppercase">Perf</p>
                 </div>
                 <div className="text-center">
                   <p className="text-[11px] font-black">{studio.quality.toFixed(0)}%</p>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase">Qual</p>
+                  <p className="text-[11px] font-bold text-muted-foreground uppercase">Qual</p>
                 </div>
               </div>
             </CardContent>
