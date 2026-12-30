@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
+import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -48,18 +48,13 @@ export function UserManagement() {
   const campoUid = useId();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  // `isAdmin` decide o botao de anonimizacao: acao irreversivel e so de admin.
-  const { user: currentUser, isAdmin: isAdminViewer } = useAuth();
+  const { user: currentUser } = useAuth();
   const { requireReauth } = useReauth();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  // A.17.42 (LGPD): anonimizar e separado e irreversivel -- dialogo proprio,
-  // com confirmacao escrita, para nao ser confundido com "desativar acesso".
-  const [showAnonymizeDialog, setShowAnonymizeDialog] = useState(false);
-  const [anonymizeConfirmacao, setAnonymizeConfirmacao] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
 
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: '' as AppRole | '' });
@@ -183,7 +178,7 @@ export function UserManagement() {
       setShowEditModal(false);
       setSelectedUser(null);
     },
-    onError: () => {
+    onError: (error) => {
       toast.error('Erro ao atualizar usuário');
     },
   });
@@ -218,62 +213,6 @@ export function UserManagement() {
         /nao possui vinculo ativo/i.test(error.message)
           ? 'Este usuário já está sem acesso.'
           : `Erro ao desativar usuário: ${error.message}`,
-      );
-    },
-  });
-
-  // A.17.42 (LGPD): pedido de eliminacao de dados pessoais. Apagar a linha de
-  // profiles destruiria o historico (jobs e auditoria apontam para o id), entao
-  // a funcao troca os dados pessoais por marcador neutro e corta o acesso.
-  const anonymizeUserMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      const { data, error } = await supabase.rpc('anonymize_user', { p_user_id: userId });
-      if (error) throw error;
-      return data as number;
-    },
-    onSuccess: () => {
-      toast.success(
-        'Dados pessoais anonimizados. O histórico de produção continua íntegro e o acesso foi cortado.',
-      );
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
-      setShowAnonymizeDialog(false);
-      setAnonymizeConfirmacao('');
-      setSelectedUser(null);
-    },
-    onError: (error: Error) => {
-      toast.error(
-        error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
-          ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
-          : `Erro ao anonimizar: ${error.message}`,
-      );
-    },
-  });
-
-  // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
-  // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
-  const exportUserDataMutation = useMutation({
-    mutationFn: async (user: Profile) => {
-      const { data, error } = await supabase.rpc('export_user_data', { p_user_id: user.id });
-      if (error) throw error;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `dados-do-titular-${user.id.slice(0, 8)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    },
-    onSuccess: () => {
-      toast.success('Arquivo com os dados do titular gerado.');
-    },
-    onError: (error: Error) => {
-      toast.error(
-        /MFA_REQUIRED/.test(error.message)
-          ? 'A exportação exige verificação em duas etapas. Ative o MFA e tente de novo.'
-          : `Erro ao exportar dados: ${error.message}`,
       );
     },
   });
@@ -365,22 +304,6 @@ export function UserManagement() {
   const handleDeleteUser = (user: Profile) => {
     setSelectedUser(user);
     setShowDeleteDialog(true);
-  };
-
-  const handleAnonymizeUser = (user: Profile) => {
-    setSelectedUser(user);
-    setAnonymizeConfirmacao('');
-    setShowAnonymizeDialog(true);
-  };
-
-  const handleConfirmAnonymize = () => {
-    if (!selectedUser) return;
-    if (anonymizeConfirmacao.trim().toUpperCase() !== 'ANONIMIZAR') {
-      toast.error('Digite ANONIMIZAR para confirmar.');
-      return;
-    }
-    const userId = selectedUser.id;
-    requireReauth('manage_users', () => anonymizeUserMutation.mutate(userId));
   };
 
   const handleSaveEdit = () => {
@@ -541,33 +464,6 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                    {isAdminViewer ? (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
-                        disabled={exportUserDataMutation.isPending}
-                        title="Exportar dados do titular (LGPD)"
-                        aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
-                      >
-                        {exportUserDataMutation.isPending && exportUserDataMutation.variables?.id === user.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <FileDown className="h-4 w-4" />
-                        )}
-                      </Button>
-                    ) : null}
-                    {isAdminViewer ? (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleAnonymizeUser(user)}
-                        title="Anonimizar dados pessoais (LGPD)"
-                        aria-label={`Anonimizar dados pessoais de ${user.full_name || user.id}`}
-                      >
-                        <UserX className="h-4 w-4" />
-                      </Button>
-                    ) : null}
                   </div>
                 </div>
               );
@@ -655,53 +551,6 @@ export function UserManagement() {
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Desativar acesso
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* A.17.42 (LGPD) -- Anonimizar dados pessoais */}
-      <AlertDialog open={showAnonymizeDialog} onOpenChange={setShowAnonymizeDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Anonimizar dados pessoais (LGPD)</AlertDialogTitle>
-            <AlertDialogDescription>
-              Nome, telefone e foto de "{selectedUser?.full_name}" serão substituídos por um
-              marcador neutro e o acesso será cortado. Esta ação é irreversível. O histórico de
-              produção, os apontamentos e a auditoria continuam intactos, porque estão ligados
-              ao identificador da pessoa, não aos dados pessoais.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-2 py-2">
-            <Label htmlFor={`${campoUid}-lgpd`}>
-              Digite ANONIMIZAR para confirmar
-            </Label>
-            <Input
-              id={`${campoUid}-lgpd`}
-              value={anonymizeConfirmacao}
-              onChange={(e) => setAnonymizeConfirmacao(e.target.value)}
-              autoComplete="off"
-              placeholder="ANONIMIZAR"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setAnonymizeConfirmacao('')}>
-              {t('common.cancel')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                // O dialogo nao fecha por conta propria: erro do servidor tem
-                // que aparecer com o texto ja digitado.
-                e.preventDefault();
-                handleConfirmAnonymize();
-              }}
-              disabled={anonymizeUserMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {anonymizeUserMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
-              Anonimizar dados
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

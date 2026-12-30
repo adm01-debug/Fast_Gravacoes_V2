@@ -1,12 +1,9 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
   ERPLotRequestSchema,
-  ERP_JOB_STATUS,
-  dataIsoSchema,
   validateContract,
 } from "../_shared/contracts.ts";
 
@@ -391,12 +388,6 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   const method = req.method;
 
   if (method === 'GET') {
-    // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
-    // lista vazia (200) e `?date=ontem` idem, entao o integrador nao sabia que
-    // o filtro estava errado; id fora do formato UUID estourava no cast do banco.
-    if (jobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) {
-      return jsonResponse(req, { error: 'Invalid job id', message: 'job id must be a UUID' }, 400);
-    }
     if (jobId) {
       // A.13.73: `.single()` em id inexistente gera PGRST116, que virava 500.
       // Id que nao existe e resposta 404, nao falha do servidor.
@@ -414,21 +405,6 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
     const status = url.searchParams.get('status');
     const date = url.searchParams.get('date');
-    if (status && !(ERP_JOB_STATUS as readonly string[]).includes(status)) {
-      return jsonResponse(req, {
-        error: 'Invalid status filter',
-        message: `status must be one of: ${ERP_JOB_STATUS.join(', ')}`,
-      }, 400);
-    }
-    if (date) {
-      const data = dataIsoSchema.safeParse(date);
-      if (!data.success) {
-        return jsonResponse(req, {
-          error: 'Invalid date filter',
-          message: 'date must be an existing YYYY-MM-DD day',
-        }, 400);
-      }
-    }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
     const parsedOffset = parseInt(url.searchParams.get('offset') || '0', 10);
     // Clamp limit to [1, 200] so zero/negative values can't break .range().
@@ -524,15 +500,6 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
 
-    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
-    // trigger do banco devolver um 500 generico.
-    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
-      return jsonResponse(req, {
-        error: 'Contract validation failed',
-        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
-      }, 400);
-    }
-
     const { data, error } = await supabase
       .from('jobs')
       .update(validation.data)
@@ -619,7 +586,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
 
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const date = url.searchParams.get('date') || dataBrasilHoje();
+  const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
   const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
   if (error) throw error;
   const summary = {
@@ -638,9 +605,9 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const today = dataBrasilHoje();
+  const today = new Date().toISOString().split('T')[0];
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
     supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', today).limit(1000),
     supabase.from('machines').select('*', { count: 'exact', head: true }).eq('is_active', true),
