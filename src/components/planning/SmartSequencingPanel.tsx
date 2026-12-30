@@ -1,21 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
+import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { 
-  BrainCircuit, ArrowRight, Zap, AlertTriangle, 
-  CheckCircle2, Sparkles, ChevronRight, LayoutPanelTop,
-  Search, Filter, Clock, TrendingDown, TrendingUp, Info, Activity
+import {
+  BrainCircuit, ArrowRight, Zap, AlertTriangle,
+  Sparkles, LayoutPanelTop,
+  Clock, TrendingUp, Info, Activity
 } from 'lucide-react';
-import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencingWithActions';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface SmartSequencingPanelProps {
@@ -62,7 +60,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {suggestions.map((suggestion) => (
             <motion.div
-              key={suggestion.machineId}
+              key={suggestion.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="group p-4 rounded-xl border border-border/50 bg-card/30 hover:bg-card/50 transition-all cursor-pointer relative overflow-hidden"
@@ -71,7 +69,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
               <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition-opacity">
                 <LayoutPanelTop className="h-12 w-12" />
               </div>
-              
+
               <div className="flex items-center justify-between mb-3">
                 <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary">
                   {suggestion.machineCode}
@@ -80,9 +78,9 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   <div className="flex items-center gap-1.5">
                     <Badge variant="outline" className={cn(
                       "text-[9px] font-black uppercase px-1.5 h-4",
-                      suggestion.setupComplexity === 'high' ? "bg-red-500/10 text-red-500 border-red-500/20" : 
-                      suggestion.setupComplexity === 'medium' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" : 
-                      "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                      suggestion.setupComplexity === 'high' ? "bg-red-500/10 text-red-500 border-red-500/20" :
+                      suggestion.setupComplexity === 'medium' ? "bg-warning/10 text-warning border-warning/20" :
+                      "bg-success/10 text-success border-success/20"
                     )}>
                       Setup {suggestion.setupComplexity === 'high' ? 'Complexo' : suggestion.setupComplexity === 'medium' ? 'Médio' : 'Simples'}
                     </Badge>
@@ -93,7 +91,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   </div>
                   <div className={cn(
                     "text-[10px] font-black flex items-center gap-1 uppercase tracking-tighter",
-                    suggestion.bottleneckRisk === 'high' ? "text-red-500" : suggestion.bottleneckRisk === 'medium' ? "text-amber-500" : "text-emerald-500"
+                    suggestion.bottleneckRisk === 'high' ? "text-red-500" : suggestion.bottleneckRisk === 'medium' ? "text-warning" : "text-success"
                   )}>
                     <Activity className="h-2.5 w-2.5" />
                     {suggestion.bottleneckRisk === 'high' ? 'Crítico' : suggestion.bottleneckRisk === 'medium' ? 'Alerta' : 'Estável'}
@@ -104,6 +102,12 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
               <h3 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors">{suggestion.machineName}</h3>
               <div className="flex items-center gap-2 mb-4">
                 <p className="text-xs text-muted-foreground">{suggestion.techniqueName}</p>
+                {suggestion.date && (
+                  <>
+                    <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
+                    <p className="text-xs text-muted-foreground">{new Date(suggestion.date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</p>
+                  </>
+                )}
                 <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
                 <div className="flex items-center gap-1">
                    <Clock className="h-3 w-3 text-muted-foreground" />
@@ -121,12 +125,12 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                 </div>
                 <div className="flex gap-1">
                   {suggestion.colorGroups.map((group, idx) => (
-                    <div 
+                    <div
                       key={idx}
                       className="h-2 flex-1 rounded-full bg-muted overflow-hidden relative"
                       title={`${group.jobCount} jobs - ${group.color}`}
                     >
-                      <div 
+                      <div
                         className="absolute inset-0 opacity-80"
                         style={{ backgroundColor: group.color === 'sem-cor' || !group.color ? '#444' : group.color }}
                       />
@@ -136,8 +140,8 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
               </div>
 
               <div className="flex gap-2">
-                <Button 
-                  size="sm" 
+                <Button
+                  size="sm"
                   className="flex-1 h-8 text-xs gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-none"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -148,8 +152,8 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   {isApplying ? 'Aplicando...' : 'Aplicar IA'}
                   <ArrowRight className="h-3 w-3" />
                 </Button>
-                <Button 
-                  size="sm" 
+                <Button
+                  size="sm"
                   variant="outline"
                   className="h-8 px-2 border-primary/20 hover:bg-primary/5 text-primary"
                   onClick={(e) => {
@@ -293,8 +297,8 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
 
           <DialogFooter className="gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSuggestionToDetail(null)}>Fechar</Button>
-            <Button 
-              size="sm" 
+            <Button
+              size="sm"
               className="gap-2 bg-primary hover:bg-primary/90"
               onClick={() => {
                 if (suggestionToDetail) applySequencing(suggestionToDetail);
