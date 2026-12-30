@@ -4885,6 +4885,9 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4903,6 +4906,9 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4921,6 +4927,9 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
