@@ -18,17 +18,17 @@ import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/features/jobs';
-import { useUpdateJobStatus } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useUpdateJobStatus } from '@/hooks/useJobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/features/jobs';
-import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
+import { DbJob, DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } from '@dnd-kit/core';
-import { useWeeklyDragDrop } from '@/features/jobs';
+import { useWeeklyDragDrop } from '@/hooks/useWeeklyDragDrop';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
@@ -91,9 +91,9 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               </div>
             )}
             <div className="pt-2 border-t border-border/40 mt-2 flex justify-end">
-              <JobQuickActions
-                jobId={job.id}
-                currentStatus={job.status as JobStatus}
+              <JobQuickActions 
+                jobId={job.id} 
+                currentStatus={job.status as JobStatus} 
                 onStatusChange={(id, status) => updateStatus({ jobId: id, status })}
               />
             </div>
@@ -136,7 +136,7 @@ export default function WeeklyCalendar() {
   const { mutate: updateStatus } = useUpdateJobStatus();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay } = useCalendarPreferences('weekly');
-
+  
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
     filters,
