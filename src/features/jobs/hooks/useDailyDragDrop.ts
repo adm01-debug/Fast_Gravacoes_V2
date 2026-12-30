@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobsService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
+import { format, parse, isValid } from 'date-fns';
 
 interface UseDailyDragDropProps {
   onUpdate: () => void;
@@ -13,7 +13,7 @@ interface UseDailyDragDropProps {
   totalMinutes: number;
 }
 
-export function useDailyDragDrop({ onUpdate, allJobs }: UseDailyDragDropProps) {
+export function useDailyDragDrop({ onUpdate, allJobs, startHour, totalMinutes }: UseDailyDragDropProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -42,7 +42,7 @@ export function useDailyDragDrop({ onUpdate, allJobs }: UseDailyDragDropProps) {
         j.machine_id === machineId &&
         j.scheduled_date === date &&
         j.id !== jobId &&
-        MACHINE_BLOCKING_STATUSES.includes(j.status)
+        j.status !== 'cancelled'
       );
 
       const duration = job.estimated_duration || 60;
