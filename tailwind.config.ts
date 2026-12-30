@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -7,15 +8,32 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1.5rem",
+        lg: "2rem",
+      },
       screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
         "2xl": "1400px",
       },
     },
+    // Custom breakpoints matching useDevice hook
+    screens: {
+      xs: "375px",    // Small phones
+      sm: "640px",    // Large phones / small tablets
+      md: "768px",    // Tablets - MOBILE_BREAKPOINT
+      lg: "1024px",   // Small laptops - TABLET_BREAKPOINT  
+      xl: "1280px",   // Desktops
+      "2xl": "1536px", // Large desktops
+    },
     extend: {
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Outfit", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["Outfit", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
@@ -136,6 +154,43 @@ export default {
           DEFAULT: "hsl(var(--rank-bronze))",
           foreground: "hsl(var(--rank-bronze-foreground))",
         },
+        indicator: {
+          success: "hsl(var(--indicator-success))",
+          warning: "hsl(var(--indicator-warning))",
+          danger: "hsl(var(--indicator-danger))",
+          info: "hsl(var(--indicator-info))",
+          neutral: "hsl(var(--indicator-neutral))",
+        },
+        priority: {
+          urgent: "hsl(var(--priority-urgent))",
+          high: "hsl(var(--priority-high))",
+          medium: "hsl(var(--priority-medium))",
+          low: "hsl(var(--priority-low))",
+        },
+        danger: {
+          DEFAULT: "hsl(var(--danger))",
+          foreground: "hsl(var(--danger-foreground))",
+        },
+        "accent-cyan": "hsl(var(--accent-cyan))",
+        "accent-purple": "hsl(var(--accent-purple))",
+        "accent-orange": "hsl(var(--accent-orange))",
+        "accent-pink": "hsl(var(--accent-pink))",
+      },
+      // Extended Z-Index Scale
+      zIndex: {
+        "hide": "-1",
+        "base": "0",
+        "docked": "10",
+        "dropdown": "1000",
+        "sticky": "1100",
+        "banner": "1200",
+        "overlay": "1300",
+        "modal": "1400",
+        "popover": "1500",
+        "toast": "1600",
+        "tooltip": "1700",
+        "spotlight": "1800",
+        "max": "9999",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -241,5 +296,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;
