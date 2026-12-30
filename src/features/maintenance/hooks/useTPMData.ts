@@ -27,7 +27,7 @@ export function useTPMData() {
   });
 
   // Fetch maintenance types
-  const { data: maintenanceTypes = [], isLoading: loadingTypes } = useQuery({
+  const { data: maintenanceTypes = [], isLoading: loadingTypes, isError: typesError } = useQuery({
     queryKey: ['maintenance-types'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -42,7 +42,7 @@ export function useTPMData() {
   });
 
   // Fetch schedules with machine info
-  const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
+  const { data: schedules = [], isLoading: loadingSchedules, isError: schedulesError } = useQuery({
     queryKey: ['maintenance-schedules'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -65,7 +65,7 @@ export function useTPMData() {
   });
 
   // Fetch checklists
-  const { data: checklists = [], isLoading: loadingChecklists } = useQuery({
+  const { data: checklists = [], isLoading: loadingChecklists, isError: checklistsError } = useQuery({
     queryKey: ['maintenance-checklists'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -87,7 +87,7 @@ export function useTPMData() {
   });
 
   // Fetch maintenance records
-  const { data: records = [], isLoading: loadingRecords } = useQuery({
+  const { data: records = [], isLoading: loadingRecords, isError: recordsError } = useQuery({
     queryKey: ['maintenance-records'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -166,7 +166,7 @@ export function useTPMData() {
   };
 
   // Fetch alerts
-  const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
+  const { data: alerts = [], isLoading: loadingAlerts, isError: alertsError } = useQuery({
     queryKey: ['maintenance-alerts'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -208,6 +208,13 @@ export function useTPMData() {
     alerts,
     machines,
     isLoading: loadingTypes || loadingSchedules || loadingChecklists || loadingRecords || loadingAlerts,
+    // Etapa 295: a tela nao distinguia falha de leitura de 'sem manutencao'.
+    isError:
+      Boolean(typesError) ||
+      Boolean(schedulesError) ||
+      Boolean(checklistsError) ||
+      Boolean(recordsError) ||
+      Boolean(alertsError),
     fetchRecordDetails,
   };
 }
