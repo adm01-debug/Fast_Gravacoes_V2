@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react';
-import { EmptyState } from '@/components/ui/empty-state';
+import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -7,14 +6,12 @@ import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analy
 import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
 import { useBIExport } from '@/features/admin';
-import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
-import { toast } from 'sonner';
 import {
   History as HistoryIcon,
   Cpu,
   Settings2,
   Calendar,
-  Download, RefreshCw} from 'lucide-react';
+  Download} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -37,7 +34,6 @@ import {
 } from "@/components/ui/dialog";
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob } from '@/features/analytics/components/bi/types';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { useSchedulingData } from '@/features/jobs';
 import { KPIOverviewTab } from '@/features/analytics/components/bi/executive/KPIOverviewTab';
 import { KPIMachinesTab } from '@/features/analytics/components/bi/executive/KPIMachinesTab';
@@ -51,44 +47,14 @@ import {
 export default function KPIDashboard() {
   const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
-  // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
-  // cada reload — agora são gravadas em business_config.
-  const { getConfig, updateConfig, isUpdating: isSavingTargets } = useBusinessConfig();
-  const metasSalvas = getConfig<unknown>('kpi_targets', null);
-  // Derivado no render (sem setState em efeito): o que estiver salvo vence o padrão.
-  const metasDoBanco = useMemo<Partial<KPITargets>>(() => {
-    if (!metasSalvas || typeof metasSalvas !== 'object') return {};
-    const v = metasSalvas as Record<string, unknown>;
-    const limpo: Partial<KPITargets> = {};
-    (['completionRate', 'occupancyRate', 'lossRate'] as const).forEach((campo) => {
-      const valor = v[campo];
-      if (typeof valor === 'number' && Number.isFinite(valor)) limpo[campo] = valor;
-    });
-    return limpo;
-  }, [metasSalvas]);
-  const [metasEditadas, setMetasEditadas] = useState<Partial<KPITargets>>({});
-  const customTargets = useMemo(
-    () => ({ ...metasDoBanco, ...metasEditadas }),
-    [metasDoBanco, metasEditadas],
-  );
+  const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
-  const salvarMetas = async (patch: Partial<KPITargets>) => {
-    const proximo = { ...customTargets, ...patch };
-    setMetasEditadas(proximo);
-    try {
-      await updateConfig({ key: 'kpi_targets', value: proximo });
-      toast.success('Meta salva');
-    } catch {
-      // updateConfig já mostra o erro
-    }
-  };
-
-  const { data: kpis, periodJobs, isLoading: isLoadingKPIs, error: kpisError } = useKPIs(period, customTargets);
+  const { data: kpis, isLoading: isLoadingKPIs } = useKPIs(period, customTargets);
   const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
-  const { jobs, isLoading: isLoadingJobs, error: schedulingError, refetchAll } = useSchedulingData();
+  const { jobs, isLoading: isLoadingJobs } = useSchedulingData();
 
   const { goalAlerts } = useGoalAlerts({ enableNotifications: false });
-  const { handleExport } = useBIExport({ periodJobsList: periodJobs });
+  const { handleExport } = useBIExport({ periodJobsList: [] });
   const [searchTerm, setSearchTerm] = useState('');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
@@ -118,16 +84,14 @@ export default function KPIDashboard() {
         if (segment === 'queue') return j.status === 'scheduled' || j.status === 'queue';
         return true;
       }).map((j) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product || 'Produto',
-          produced_quantity: j.produced_quantity ?? 0,
-          lost_pieces: j.lost_pieces ?? 0,
-          // Etapa 283 — era `produced_quantity || quantity || 1`: OS sem peca
-          // registrada aparecia como 100% de eficiencia. Usa a definicao unica
-          // que devolve '--' quando nada foi medido.
-          efficiency: jobEfficiencyLabel(j)
+          produced_quantity: j.produced_quantity || 0,
+          lost_pieces: j.lost_pieces || 0,
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
         };
       });
       setDrillDownJobs(filtered);
@@ -136,21 +100,6 @@ export default function KPIDashboard() {
   };
 
 
-  // Etapa 266: falha de leitura caía no mesmo "Nenhum dado disponível" do periodo sem produção.
-  if (kpisError || schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os indicadores"
-            description="A leitura das ordens de serviço ou dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   if (isLoading) {
     return (
       <MainLayout>
@@ -288,7 +237,6 @@ export default function KPIDashboard() {
                         size="sm"
                         className="h-6 px-2 text-[10px]"
                         onClick={() => setIsEditingTargets(!isEditingTargets)}
-                        disabled={isSavingTargets}
                       >
                         {isEditingTargets ? 'Fechar' : 'Editar'}
                       </Button>
@@ -303,7 +251,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
-                            onBlur={(e) => salvarMetas({ completionRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, completionRate: Number(e.target.value) }))}
                           />
                         </div>
                         <div className="space-y-1">
@@ -313,7 +261,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
-                            onBlur={(e) => salvarMetas({ occupancyRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, occupancyRate: Number(e.target.value) }))}
                           />
                         </div>
                         <div className="space-y-1">
@@ -323,7 +271,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
-                            onBlur={(e) => salvarMetas({ lossRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, lossRate: Number(e.target.value) }))}
                           />
                         </div>
                       </div>
@@ -365,7 +313,6 @@ export default function KPIDashboard() {
               completionRate={completionRate}
               statusData={statusData}
               handleDrillDown={handleDrillDown}
-              onTargetsChange={(patch) => { void salvarMetas(patch); }}
             />
           </TabsContent>
 
