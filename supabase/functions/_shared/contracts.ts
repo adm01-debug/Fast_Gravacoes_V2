@@ -63,6 +63,8 @@ export const ERPJobRequestSchema = z.object({
   technique_id: z.string().min(1).max(ERP_TEXTO_CURTO),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
   scheduled_date: dataIsoSchema.optional(),
+  // Data-limite de despacho: dia em que a OS precisa sair para a expedicao.
+  dispatch_deadline: dataIsoSchema.optional(),
   machine_id: z.string().uuid().optional(),
   notes: z.string().max(ERP_OBSERVACAO_MAX).optional(),
   // Chave de idempotencia do sistema de origem (ex.: id da OS no Promo Design).
@@ -81,12 +83,13 @@ export const ERPJobResponseSchema = z.object({
 });
 
 /** A.13.72: status aceito por patch e por filtro de listagem — um enum so. */
-export const ERP_JOB_STATUS = ["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework"] as const;
+export const ERP_JOB_STATUS = ["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework", "waiting_art", "waiting_material"] as const;
 
 export const ERPJobPatchSchema = z.object({
   status: z.enum(ERP_JOB_STATUS).optional(),
   machine_id: z.string().uuid().optional(),
   scheduled_date: dataIsoSchema.optional(),
+  dispatch_deadline: dataIsoSchema.optional(),
   notes: z.string().max(ERP_OBSERVACAO_MAX).optional(),
   priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
   produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(),
@@ -120,10 +123,9 @@ export const ERPListResponseSchema = z.object({
 /**
  * Resposta de contrato inválido do `erp-api`, nas duas versões.
  *
- * A v2 (`422` no formato único) é o padrão, como no resto do projeto. A v1 —
- * `400` com `{error, message, details}`, byte a byte a de antes — sai para quem
- * mandar `x-contract-version: 1`, que é o caminho do ERP do cliente enquanto
- * ele não acompanha. A v2, pedida em `x-contract-version: 2` (ou `?contract_version=2`),
+ * A v1 (padrão AQUI, ao contrário do resto do projeto) é byte a byte a de
+ * antes — `400` com `{error, message, details}`, porque quem chama é o ERP do
+ * cliente e não dá para mudar o que ele já lê. A v2, pedida em `x-contract-version: 2` (ou `?contract_version=2`),
  * devolve o formato único: `422` com `{ok:false, error:{code,message,fields}}`.
  *
  * Devolve `null` quando a versão pedida não existe — aí o chamador responde
@@ -142,11 +144,11 @@ export function respostaDeContratoErp(opts: {
 }): { versaoInvalida: string } | { resposta: Response } | { versao1: true } {
   const resolucao = resolverVersaoDeContrato(opts.req);
   if (resolucao.versao === null) return { versaoInvalida: resolucao.valorRecebido };
-  // Sem exceção: o `erp-api` segue o padrão do projeto (v2 = 422). O ERP do
-  // cliente que ainda lê o `400` manda `x-contract-version: 1` e recebe a
-  // resposta antiga byte a byte, com `Deprecation` e `Sunset` dizendo até
-  // quando. Voltar atrás é trocar esta linha por `!resolucao.pedida ||`.
-  if (resolucao.versao === 1) return { versao1: true };
+  // `!pedida` entra aqui de propósito: o padrão do projeto passou a ser a v2
+  // (422), mas o `erp-api` é chamado pelo ERP do cliente, que não dá para
+  // mudar de um lado só. Aqui quem não escolhe versão continua na v1; a v2 sai
+  // para quem pedir `x-contract-version: 2`.
+  if (!resolucao.pedida || resolucao.versao === 1) return { versao1: true };
   return {
     resposta: respostaDeContratoInvalido({
       campos: camposDeZod(opts.issues, opts.corpo),
