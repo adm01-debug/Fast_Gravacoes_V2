@@ -109,17 +109,16 @@ const KPIOverviewTabComponent = ({
             <Card
               className="glass-card hover-scale relative overflow-hidden group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE CONCLUSÃO', 'finished')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento da Taxa de Conclusão"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('TAXA DE CONCLUSÃO', 'finished');
+                }
+              }}
             >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE CONCLUSÃO', 'finished'); }}
-                aria-label="Abrir detalhamento da Taxa de Conclusão"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
 
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -161,17 +160,16 @@ const KPIOverviewTabComponent = ({
             <Card
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('OCUPAÇÃO MÉDIA', 'production')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento da Ocupação Média"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('OCUPAÇÃO MÉDIA', 'production');
+                }
+              }}
             >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('OCUPAÇÃO MÉDIA', 'production'); }}
-                aria-label="Abrir detalhamento da Ocupação Média"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -207,17 +205,16 @@ const KPIOverviewTabComponent = ({
             <Card
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento do Índice de Perdas"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('TAXA DE PERDA', 'lost');
+                }
+              }}
             >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE PERDA', 'lost'); }}
-                aria-label="Abrir detalhamento do Índice de Perdas"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -339,7 +336,6 @@ const KPIOverviewTabComponent = ({
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
-                <caption className="sr-only">Eficiencia e produtividade por dia</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
                     <th scope="col" className="py-1">Data</th>
@@ -409,7 +405,6 @@ const KPIOverviewTabComponent = ({
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
-                  <caption className="sr-only">OS por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Status</th>
@@ -497,7 +492,6 @@ const KPIOverviewTabComponent = ({
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Volume estimado por data</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Data</th>

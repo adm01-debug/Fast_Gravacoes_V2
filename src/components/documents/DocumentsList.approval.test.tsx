@@ -24,8 +24,6 @@ const documentoPendente = {
 };
 
 vi.mock('@/hooks/useDocuments', () => ({
-  // A.12.5 — o modal de nova versão usa o hook dedicado
-  useCreateDocumentVersion: () => ({ mutate: vi.fn(), isPending: false }),
   useDocuments: () => ({
     documents: [documentoPendente],
     isLoading: false,

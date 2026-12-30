@@ -1,5 +1,5 @@
 import { ReactNode, type ComponentType } from "react";
-import { MotionConfig } from "framer-motion";
+import { HelmetProvider } from "react-helmet-async";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -101,13 +101,9 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      {/* A.18.56: respeita "reduzir movimento" do sistema operacional em todas
-          as animacoes framer-motion, sem desligar animacao por componente. */}
-      <MotionConfig reducedMotion="user">
-        <ProviderComposer providers={APP_PROVIDERS}>
-          {children}
-        </ProviderComposer>
-      </MotionConfig>
+      <ProviderComposer providers={APP_PROVIDERS}>
+        {children}
+      </ProviderComposer>
     </ThemeProvider>
   );
 }
@@ -139,18 +135,20 @@ function Observers() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <DirtyGuardProvider>
-            <ComposedProviders>
-              <HighContrastObserver />
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </DirtyGuardProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <HelmetProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <DirtyGuardProvider>
+              <ComposedProviders>
+                <HighContrastObserver />
+                <Observers />
+                {children}
+              </ComposedProviders>
+            </DirtyGuardProvider>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </HelmetProvider>
   );
 }
