@@ -109,7 +109,7 @@ export function TPMExecutionHistory() {
       });
       setSelectedIds([]);
       setIsPreviewModalOpen(false);
-    } catch {
+    } catch (error) {
       // Handled by mutation
     } finally {
       setIsBatchProcessing(false);
