@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +36,7 @@ export function useFavorites() {
 
   const saveFavorites = (items: FavoriteItem[]) => {
     setFavorites(items);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* quota exceeded */ }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   };
 
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
