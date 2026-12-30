@@ -83,7 +83,7 @@ export function MachineCard<M extends MachineCardData>({ machine, isSelected, on
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              size="icon"
+              size="icon-sm"
               variant="ghost"
               aria-label={`Configurações da máquina ${machine.name}`}
               className="h-9 w-9 opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-primary/10 hover:text-primary"

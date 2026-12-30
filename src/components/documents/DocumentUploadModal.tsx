@@ -138,8 +138,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                 </div>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
+                  size="icon-sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     setFile(null);

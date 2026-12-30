@@ -411,9 +411,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label="Editar favoritos"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
           </Button>

@@ -266,9 +266,8 @@ export default function SPCDashboard() {
                         <div className="flex items-center gap-1">
                           <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
                           <Button
-                            size="icon"
+                            size="icon-sm"
                             variant="ghost"
-                            className="h-7 w-7"
                             aria-label={`Editar parâmetro ${param.name}`}
                             onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}
                           >

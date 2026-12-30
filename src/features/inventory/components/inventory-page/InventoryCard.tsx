@@ -148,8 +148,8 @@ export function InventoryCard({
             {onEdit && (
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-primary"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => onEdit(item)}
               >
@@ -159,7 +159,7 @@ export function InventoryCard({
             {onToggleActive && (
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active
@@ -170,7 +170,7 @@ export function InventoryCard({
                 <Power className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
+            <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
               <QrCode className="h-4 w-4" />
             </Button>
           </div>

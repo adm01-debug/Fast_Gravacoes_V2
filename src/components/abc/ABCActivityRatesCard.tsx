@@ -146,7 +146,7 @@ export function ABCActivityRatesCard({
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
                     className="h-9 w-9"
                     aria-label="Salvar taxa"
@@ -156,7 +156,7 @@ export function ABCActivityRatesCard({
                   >
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon-sm" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>
