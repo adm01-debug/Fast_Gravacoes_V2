@@ -9,8 +9,8 @@ export default defineConfig({
   reporter: 'html',
   use: {
     baseURL: 'http://localhost:8080',
-    trace: 'retain-on-failure',
-    screenshot: 'on',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
     video: 'on-first-retry',
   },
   projects: [

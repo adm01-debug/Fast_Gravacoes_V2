@@ -1,11 +1,7 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 serve(async (req) => {
-  const unauthorized = requireCronSecret(req);
-  if (unauthorized) return unauthorized;
-
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -17,12 +13,12 @@ serve(async (req) => {
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
-    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "production");
+    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "in_progress");
     const { count: completedToday } = await supabase
       .from("jobs")
       .select("*", { count: "exact", head: true })
-      .eq("status", "finished")
-      .gte("actual_end_time", (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); return d.toISOString(); })());
+      .eq("status", "completed")
+      .gte("completed_at", new Date(now.setHours(0, 0, 0, 0)).toISOString());
 
     metrics.jobs = { total: totalJobs, active: activeJobs, completedToday };
 
