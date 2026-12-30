@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 284,
+ "migrations": 287,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -126,8 +126,7 @@
   "validate_job_delete_allowed",
   "validate_job_rework_depth",
   "validate_packaging_loss_reason",
-  "validate_stock_before_movement",
-  "verify_audit_chain"
+  "validate_stock_before_movement"
  ],
  "triggers": [
   {
@@ -290,6 +289,13 @@
    "evento": "update of status",
    "tabela": "jobs",
    "funcao": "trigger_auto_promotion"
+  },
+  {
+   "nome": "tr_audit_job_changes",
+   "quando": "after",
+   "evento": "update",
+   "tabela": "jobs",
+   "funcao": "audit_job_changes"
   },
   {
    "nome": "tr_audit_job_status",
@@ -1574,7 +1580,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
     "audit_log_no_delete",
@@ -3086,6 +3092,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -3160,7 +3173,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -5107,11 +5122,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "job_status_history": {
    "colunas": {
@@ -5592,7 +5607,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 24,
+   "usada_no_front": 23,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -5605,6 +5620,7 @@
    "triggers": [
     "audit_jobs",
     "on_job_finished_promote",
+    "tr_audit_job_changes",
     "tr_audit_job_status",
     "trg_job_cancelled_hold_packaging",
     "trg_on_job_finished_create_packaging_task",
@@ -7456,6 +7472,13 @@
      "default": null,
      "ref": null
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -7521,7 +7544,9 @@
     "responded_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -9199,6 +9224,13 @@
      "default": null,
      "ref": "packaging_tasks"
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -9312,7 +9344,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -10833,7 +10867,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 17,
+   "usada_no_front": 16,
    "usada_em_edges": [
     "approve-password-reset",
     "create-operator",
@@ -14268,6 +14302,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -14399,7 +14440,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -15685,7 +15728,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -18022,7 +18065,7 @@
   {
    "nome": "rate_limit_check_and_record_pair",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "record_packaging_defect",
@@ -18036,7 +18079,7 @@
   },
   {
    "nome": "verify_audit_chain",
-   "definida": true,
+   "definida": false,
    "usada_em": 1
   }
  ]
