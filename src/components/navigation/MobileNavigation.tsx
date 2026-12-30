@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
@@ -283,6 +284,7 @@ function MoreMenuContent({
 }
 
 export function MobileNavigation() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).

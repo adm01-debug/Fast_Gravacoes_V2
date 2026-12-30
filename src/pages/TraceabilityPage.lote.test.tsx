@@ -21,17 +21,7 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 
 vi.mock('@/features/jobs', () => ({ useJobs: vi.fn() }));
 
-// `useFormDraft` (rascunho do lote) usa `useDebouncedCallback`: o mock precisa
-// manter os dois exports.
-vi.mock('@/hooks/useDebounce', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  return { ...actual, useDebounce: (v: unknown) => v };
-});
-
-// A.18.122: a pagina grava rascunho do lote por usuario.
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
-}));
+vi.mock('@/hooks/useDebounce', () => ({ useDebounce: (v: unknown) => v }));
 
 // jsdom não tem layout: o virtualizador real mede 0px de altura e não renderiza
 // linha nenhuma, então as ações por lote ficariam fora do DOM.

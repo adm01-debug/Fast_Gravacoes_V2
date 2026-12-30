@@ -2,7 +2,7 @@
    Dependências intencionalmente omitidas: incluí-las causaria loops
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -215,7 +215,7 @@ export default function OperatorsPage() {
                 />
               </div>
               <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
-                <SelectTrigger aria-label="Filtrar operadores por status" className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
                 <SelectContent>
@@ -228,7 +228,7 @@ export default function OperatorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
-                <SelectTrigger aria-label="Filtrar operadores por turno" className="w-full sm:w-[160px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
