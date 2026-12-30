@@ -449,6 +449,14 @@ class GraphifyCliTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn('perfil all', out)
 
+    def test_ratchet_profile_is_rejected_before_reading_the_snapshot(self):
+        # A.25.25: sem snapshot construido, o perfil errado ainda é o erro que aparece
+        # (antes inventory/check_snapshot rodavam primeiro e o usuário via 'rode graph:build').
+        code, out = self.run_cli('ratchet', '--profile', 'security')
+        self.assertEqual(code, 1, out)
+        self.assertIn('perfil all', out)
+        self.assertNotIn('graph:build', out)
+
     def test_missing_or_malformed_snapshot_gives_actionable_error(self):
         code, out = self.run_cli('check')
         self.assertEqual(code, 1, out)
