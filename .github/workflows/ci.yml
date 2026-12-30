@@ -84,6 +84,13 @@ jobs:
         # aconteceu no #723 -> deploy da main vermelho).
         run: npm run quality:unused
 
+      - name: Tela nao fala direto com o banco — ratchet do client na UI
+        # AT.13: src/components e src/pages importando @/integrations/supabase/client
+        # fazem .from()/.rpc() inline - schema ou policy muda e a quebra aparece na
+        # tela, nao num hook testavel. Sao 48 arquivos herdados; o baseline
+        # (.ui-db-imports-baseline.json) impede que o numero cresca.
+        run: npm run quality:ui-db
+
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
@@ -113,6 +120,14 @@ jobs:
 
       - name: Testes das ferramentas de CI
         run: npm run ci:test
+
+      - name: Testes dos scripts de automação
+        # AT.38: `ci:test` acima só cobre `scripts/ci/*.test.mjs`. Os 8 arquivos
+        # de `scripts/*.test.mjs` (rls-regression, seed-users, check-any-baseline,
+        # check-navigation, check-unused-baseline, check-trail-writes, graphify,
+        # bundle) nunca rodavam no CI — um deles quebrar só aparecia depois do
+        # merge, travando o deploy. São 174 testes, todos offline (mockam o Auth).
+        run: npm run test:scripts
 
       - name: AGENTS.md integrity guard
         run: |
@@ -285,6 +300,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
+        # Etapa 302: o glob era só `*/index.test.ts` — 28 arquivos de teste por
+        # function (cadeiaDeAlerta, persistencia, schemas, rotinas, policy…) nunca
+        # rodavam no CI, então quebra neles passava despercebida até virar
+        # incidente. O glob abaixo pega todo *.test.ts de primeiro nível em
+        # supabase/functions/<function>/.
         run: |
           # A.22.7/A.22.11/A.13.41: o glob era só */index.test.ts e 10 testes
           # escritos (cadeiaDeAlerta, rotinas, persistencia, policy, schemas,
