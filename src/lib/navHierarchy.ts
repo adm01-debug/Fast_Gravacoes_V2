@@ -49,7 +49,6 @@ const PAIS: ReadonlyArray<readonly [string, string]> = [
   ['/traceability', '/'],
   ['/security', '/settings'],
   ['/master-api', '/settings'],
-  ['/integracoes/bitrix24', '/settings'],
   ['/documents', '/'],
   ['/logistics', '/'],
   ['/inventory', '/'],

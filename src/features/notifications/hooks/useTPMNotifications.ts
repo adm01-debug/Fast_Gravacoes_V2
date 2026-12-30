@@ -40,29 +40,6 @@ export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPre
   return updated;
 };
 
-/**
- * O alerta de manutencao deve tocar som? Depende da permissao do navegador e
- * das preferencias (som ligado + aquele tipo de alerta ligado). Fica fora do
- * hook porque `NotificationsPage` pergunta isso ao chegar o evento em tempo
- * real, antes de montar qualquer componente.
- */
-export const tpmAlertHasSound = (alertType: string) => {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-  const prefs = getPreferences();
-  if (!prefs.soundEnabled) return false;
-  return (alertType === 'critical' && prefs.criticalAlerts) || (alertType === 'overdue' && prefs.overdueMaintenance);
-};
-
-// `NotificationIntegrator` e cada tela que use alertas de manutencao (dashboard
-// de TPM, configuracoes) montam este hook. Com o dedup por `useRef`, o mesmo
-// alerta virava uma notificacao por tela montada - tres abas abertas, tres
-// avisos iguais. O conjunto e compartilhado pelo modulo para que o alerta seja
-// avisado uma unica vez, na primeira tela que o receber.
-const alertasJaAvisados = new Set<string>();
-
-/** Zera o dedup global (isolamento entre testes). */
-export const __resetAlertasJaAvisados = () => alertasJaAvisados.clear();
-
 export const useTPMNotifications = () => {
   const {
     permission,
@@ -88,9 +65,8 @@ export const useTPMNotifications = () => {
     if (!shouldNotify) return null;
 
     // Don't notify for already notified alerts
-    if (notifiedAlertsRef.current.has(alert.id) || alertasJaAvisados.has(alert.id)) return null;
+    if (notifiedAlertsRef.current.has(alert.id)) return null;
     notifiedAlertsRef.current.add(alert.id);
-    alertasJaAvisados.add(alert.id);
 
     // Play sound for critical and overdue alerts
     if (prefs.soundEnabled && (alert.alert_type === 'critical' || alert.alert_type === 'overdue')) {
@@ -288,17 +264,31 @@ export const useTPMNotifications = () => {
     }
   }, [sendNotification]);
 
+  // Listen to realtime maintenance alerts
+  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
+    if (permission !== 'granted') return;
+    const newAlert = payload.new as MaintenanceAlert;
+
+    const { data: machine } = await supabase
+      .from('machines')
+      .select('id, name, code')
+      .eq('id', newAlert.machine_id)
+      .single();
+
+    const alertWithMachine = {
+      ...newAlert,
+      machine: machine || undefined
+    };
+
+    sendMaintenanceNotification(alertWithMachine);
+  });
+
   // Cleanup old notified alerts periodically
   useEffect(() => {
     const cleanup = setInterval(() => {
       if (notifiedAlertsRef.current.size > 100) {
         const arr = Array.from(notifiedAlertsRef.current);
         notifiedAlertsRef.current = new Set(arr.slice(-50));
-      }
-      if (alertasJaAvisados.size > 200) {
-        const arr = Array.from(alertasJaAvisados);
-        alertasJaAvisados.clear();
-        arr.slice(-100).forEach((id) => alertasJaAvisados.add(id));
       }
     }, 5 * 60 * 1000);
 
@@ -318,38 +308,4 @@ export const useTPMNotifications = () => {
     savePreferences: saveTPMNotificationPreferences,
     sendTestNotification,
   };
-};
-
-/**
- * Unico assinante dos alertas de manutencao em tempo real: montar so no
- * NotificationIntegrator. Antes vivia dentro de `useTPMNotifications`, que cada
- * tela monta - cada tela registrava o proprio canal e o alerta aparecia varias
- * vezes.
- */
-export const useTPMAlertListener = () => {
-  const { sendMaintenanceNotification } = useTPMNotifications();
-  // O useRealtimeChannel guarda o callback da 1a renderizacao; o ref entrega o atual.
-  const notificarRef = useRef(sendMaintenanceNotification);
-  useEffect(() => {
-    notificarRef.current = sendMaintenanceNotification;
-  }, [sendMaintenanceNotification]);
-
-  // So INSERT: resolver ou marcar como lido e' UPDATE e nao pode avisar de novo.
-  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    // UPDATE e DELETE chegam aqui quando o alerta e' resolvido, marcado como
-    // lido ou apagado. Avisar nesses casos transformava "marcar como lido" em
-    // novo aviso na tela do operador: so' INSERT e' alerta novo.
-    if (payload.eventType !== 'INSERT') return;
-    const newAlert = payload.new as unknown as MaintenanceAlert;
-    if (alertasJaAvisados.has(newAlert.id)) return;
-
-    const { data: machine } = await supabase
-      .from('machines')
-      .select('id, name, code')
-      .eq('id', newAlert.machine_id)
-      .single();
-
-    notificarRef.current({ ...newAlert, machine: machine || undefined });
-  });
 };

@@ -106,13 +106,6 @@ describe('useEnergy: escrita em energia confirma as linhas afetadas (A.9.10)', (
     await waitFor(() => expect(result.current.updateConsumption.isError).toBe(false));
   });
 
-  it('corrigir leitura nao envia total_cost: quem calcula e o banco', async () => {
-    setup({ data: [{ id: 'c1' }], error: null });
-    const { result } = renderHook(() => useEnergy(dataRange), { wrapper: makeWrapper() });
-    await result.current.updateConsumption.mutateAsync({ id: 'c1', consumption_kwh: 120 });
-    expect(capturado.payload).toEqual({ consumption_kwh: 120 });
-  });
-
   it('corrigir leitura falha quando nenhuma linha e alterada', async () => {
     setup({ data: [], error: null });
     const { result } = renderHook(() => useEnergy(dataRange), { wrapper: makeWrapper() });

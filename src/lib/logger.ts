@@ -575,12 +575,7 @@ function createEntry(
       errorHistory.pop();
     }
 
-    // `warn` respondia pela maior parte das 594,7 mil linhas / 1,3 GB de
-    // `error_logs` (de um banco de 1,4 GB). Aviso continua no console e no
-    // histórico em memória; só erro e crítico vão para o banco.
-    if (level !== 'warn') {
-      enqueuePersist(level, message, context, data);
-    }
+    enqueuePersist(level, message, context, data);
   }
 
   return entry;

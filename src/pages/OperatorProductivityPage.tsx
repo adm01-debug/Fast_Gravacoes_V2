@@ -25,7 +25,6 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 
@@ -106,29 +105,32 @@ export default function OperatorProductivityPage() {
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
-        {/* A.18.37: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Produtividade"
-          description="Métricas avançadas de capital humano e inteligência operacional"
-          actions={
-            <>
-              <Button variant="outline" size="sm" onClick={handleExportReport} disabled={isExporting}><Download className="h-4 w-4 mr-2" />{isExporting ? 'Exportando...' : 'Exportar PDF'}</Button>
-              <Button variant="outline" size="sm" onClick={() => { setGoalOperatorId(undefined); setShowCreateGoalModal(true); }}><Plus className="h-4 w-4 mr-2" />Nova Meta</Button>
-              <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                <Tabs value={String(period)} onValueChange={(v) => setPeriod(v === 'all' ? 'all' : Number(v) as ProductivityPeriod)}>
-                  <TabsList className="bg-muted/50">
-                    <TabsTrigger value="7" className="text-xs px-3">7 dias</TabsTrigger>
-                    <TabsTrigger value="30" className="text-xs px-3">30 dias</TabsTrigger>
-                    <TabsTrigger value="90" className="text-xs px-3">90 dias</TabsTrigger>
-                    <TabsTrigger value="all" className="text-xs px-3">Tudo</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              </div>
-            </>
-          }
-        />
+        <Breadcrumbs />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Produtividade</span>
+              </h1>
+            </div>
+            <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={handleExportReport} disabled={isExporting}><Download className="h-4 w-4 mr-2" />{isExporting ? 'Exportando...' : 'Exportar PDF'}</Button>
+            <Button variant="outline" size="sm" onClick={() => { setGoalOperatorId(undefined); setShowCreateGoalModal(true); }}><Plus className="h-4 w-4 mr-2" />Nova Meta</Button>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-muted-foreground" />
+              <Tabs value={String(period)} onValueChange={(v) => setPeriod(v === 'all' ? 'all' : Number(v) as ProductivityPeriod)}>
+                <TabsList className="bg-muted/50">
+                  <TabsTrigger value="7" className="text-xs px-3">7 dias</TabsTrigger>
+                  <TabsTrigger value="30" className="text-xs px-3">30 dias</TabsTrigger>
+                  <TabsTrigger value="90" className="text-xs px-3">90 dias</TabsTrigger>
+                  <TabsTrigger value="all" className="text-xs px-3">Tudo</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+          </div>
+        </div>
 
         {period !== 'all' && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
