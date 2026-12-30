@@ -1,12 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useSchedulingData, jobsService } from '@/features/jobs';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import { useAuth } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { toast } from 'sonner';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
-import { createElement } from 'react';
-import { Button } from '@/components/ui/button';
 
 /**
  * Proactively detects jobs that are approaching or exceeding their estimated duration
@@ -22,10 +18,18 @@ export function useSmartDelayAlerts() {
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
 
-  // A.3.29 / A.10.30: valor vem de business_config (compartilhado entre usuarios),
-  // com o localStorage antigo ainda servindo de semente.
-  const { limites } = useAlertLimits();
-  const delayedJobMinutes = limites.delayedJobMinutes;
+  // A.3.29: "Job Atrasado (minutos)" da tela de Configurações estava sem leitor.
+  const delayedJobMinutes = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('alert-thresholds');
+      const value = stored
+        ? Number((JSON.parse(stored) as Record<string, unknown>).delayedJobMinutes)
+        : NaN;
+      return Number.isFinite(value) && value >= 0 ? value : 60;
+    } catch {
+      return 60;
+    }
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -67,32 +71,11 @@ export function useSmartDelayAlerts() {
           alertedRef.current.add(key);
 
           const overtime = Math.round(elapsedMinutes - job.estimated_duration);
-          const aviso = {
+          add({
             title: '🚨 Job Excedeu Tempo Estimado!',
             message: `${job.order_number} está ${overtime}min além do previsto`,
-            type: 'error' as const,
+            type: 'error',
             href: '/alerts',
-          };
-          add(aviso);
-          // A.10.11: o alerta critico so entrava na lista de contexto, que a tela
-          // nao exibe — na pratica ninguem era avisado. Agora vira toast sem
-          // auto-fechar (`duration: Infinity`) com o botao que leva a OS.
-          const jobId = job.id;
-          toast.error(aviso.title, {
-            description: aviso.message,
-            duration: Infinity,
-            closeButton: true,
-            id: `job-atrasado-${jobId}`,
-            action: createElement(
-              Button,
-              {
-                size: 'sm',
-                variant: 'outline',
-                className: 'h-7 text-xs',
-                onClick: () => { window.location.assign(`/kanban?os=${encodeURIComponent(job.order_number)}`); },
-              },
-              'Ver job',
-            ),
           });
 
           // Etapa 283 — gravava o status direto, sem `assertTransition`. Se a OS
