@@ -115,14 +115,19 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
+      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
+      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select()
-        .single();
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
+      }
       return data;
     },
     onSuccess: () => {
@@ -137,12 +142,17 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // Mesmo cuidado do update: DELETE barrado pela RLS volta 204 com 0 linhas.
+      const { data, error } = await supabase
         .from('operator_goals')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
 
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Nenhuma meta foi removida. Verifique sua permissão (coordenador).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-goals'] });

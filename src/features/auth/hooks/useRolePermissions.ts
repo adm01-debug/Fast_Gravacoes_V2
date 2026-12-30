@@ -51,18 +51,11 @@ export function useRolePermissions(role: AppRole | null) {
     const isEnabled = permissions.includes(permissionStr);
     try {
       if (isEnabled) {
-        // DELETE barrado pela policy (apenas 'coordinator' em
-        // role_permissions) volta 204 com 0 linhas e sem erro: sem o
-        // .select() a tela confirmava uma revogação que não aconteceu.
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from('role_permissions')
           .delete()
-          .match({ role: targetRole, permission: permissionStr })
-          .select('permission');
+          .match({ role: targetRole, permission: permissionStr });
         if (error) throw error;
-        if (!data || data.length === 0) {
-          throw new Error('Nenhuma permissão foi revogada. Apenas coordenadores podem alterar permissões.');
-        }
         setPermissions(prev => prev.filter(p => p !== permissionStr));
       } else {
         const [resource, action = 'read'] = permissionStr.split(':');
@@ -79,10 +72,7 @@ export function useRolePermissions(role: AppRole | null) {
       }
       toast.success('Permissão atualizada');
     } catch (error: unknown) {
-      showErrorToast(
-        error instanceof Error ? error : new Error(String(error)),
-        error instanceof Error ? error.message : 'Erro ao atualizar permissão'
-      );
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar permissão');
     } finally {
       setIsSaving(false);
     }
