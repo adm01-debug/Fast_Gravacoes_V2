@@ -230,7 +230,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <BufferPromotionStatus />
+        <Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
+          <BufferPromotionStatus />
+        </Suspense>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -349,17 +351,18 @@ const Index = () => {
               <div className="xl:col-span-2 flex flex-col min-h-0">
                 <ScrollArea className="flex-1">
                   <div className="space-y-4 pr-2">
-                    <AutoShiftSummary />
-                    <InventoryAlertsWidget />
-                    <OperatorGoalsWidget />
-                    <ShiftHandoverWidget />
-                    <LeaderboardWidget />
-                    <ActivityFeedWidget />
-
-                    <DailySummaryCard />
-                    <MaintenanceAlertsWidget />
-                    <EnergyWidget />
-                    <PredictiveAnalyticsWidget />
+                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                      <AutoShiftSummary />
+                      <InventoryAlertsWidget />
+                      <OperatorGoalsWidget />
+                      <ShiftHandoverWidget />
+                      <LeaderboardWidget />
+                      <ActivityFeedWidget />
+                      <DailySummaryCard />
+                      <MaintenanceAlertsWidget />
+                      <EnergyWidget />
+                      <PredictiveAnalyticsWidget />
+                    </Suspense>
 
                     <SortableWidgetSection
                       widgets={sidebarWidgets}
@@ -441,7 +444,9 @@ const Index = () => {
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
             <div className="h-full">
-              <QuickChat />
+              <Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
+                <QuickChat />
+              </Suspense>
             </div>
           </TabsContent>
 

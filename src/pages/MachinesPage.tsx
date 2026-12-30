@@ -34,6 +34,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineCard } from '@/components/machines/MachineCard';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
+import { useOEE } from '@/hooks/useOEE';
+import { QrCode as QrCodeIcon, Download, Trash2, Power } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
@@ -48,8 +51,10 @@ export default function MachinesPage() {
   } = useTPM();
   const { summary: reliabilitySummary, isLoading: isLoadingReliability } = useMTBFMTTR();
   const { exportData } = useDataExport('machines');
+  const { data: oeeData } = useOEE(30);
 
   const [selectedMachine, setSelectedMachine] = useState<any>(null);
+  const [machineForQR, setMachineForQR] = useState<any>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
@@ -330,23 +335,44 @@ export default function MachinesPage() {
                         </CardHeader>
                         <CardContent className="pt-6">
                           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {techMachines.map((machine, idx) => (
-                              <MachineCard 
-                                key={machine.id}
-                                machine={machine}
-                                isSelected={selectedMachines.has(machine.id)}
-                                onSelect={(id) => {
-                                  setSelectedMachines(prev => {
-                                    const next = new Set(prev);
-                                    if (next.has(id)) next.delete(id);
-                                    else next.add(id);
-                                    return next;
-                                  });
-                                }}
-                                onOpenSettings={setSelectedMachine}
-                                index={idx}
-                              />
-                            ))}
+                            {techMachines.map((machine, idx) => {
+                              const machineMetrics = oeeData?.byMachine.find(m => m.machineId === machine.id);
+                              return (
+                                <div key={machine.id} className="relative group">
+                                  <MachineCard 
+                                    machine={machine}
+                                    isSelected={selectedMachines.has(machine.id)}
+                                    onSelect={(id) => {
+                                      setSelectedMachines(prev => {
+                                        const next = new Set(prev);
+                                        if (next.has(id)) next.delete(id);
+                                        else next.add(id);
+                                        return next;
+                                      });
+                                    }}
+                                    onOpenSettings={setSelectedMachine}
+                                    index={idx}
+                                    metrics={machineMetrics ? {
+                                      oee: machineMetrics.oee,
+                                      availability: machineMetrics.availability,
+                                      performance: machineMetrics.performance,
+                                      quality: machineMetrics.quality
+                                    } : undefined}
+                                  />
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute top-2 right-12 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setMachineForQR(machine);
+                                    }}
+                                  >
+                                    <QrCodeIcon className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              );
+                            })}
                           </div>
                         </CardContent>
                       </Card>
@@ -361,6 +387,40 @@ export default function MachinesPage() {
              <FactoryHeatmap machines={machines} techniques={techniques} />
           </TabsContent>
         </Tabs>
+
+        {/* Machine QR Code Dialog */}
+        <Dialog open={!!machineForQR} onOpenChange={() => setMachineForQR(null)}>
+          <DialogContent className="sm:max-w-xs text-center">
+            <DialogHeader>
+              <DialogTitle className="text-center">TAG de Máquina</DialogTitle>
+              <DialogDescription className="text-center">Escaneie para acesso mobile</DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col items-center gap-4 py-4">
+              <div className="p-4 bg-white rounded-xl border-2 border-black">
+                <QRCodeSVG 
+                  value={JSON.stringify({ id: machineForQR?.id, code: machineForQR?.code, type: 'machine' })} 
+                  size={200}
+                  level="H"
+                />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xl font-black">{machineForQR?.code}</p>
+                <p className="text-xs text-muted-foreground uppercase font-bold">{machineForQR?.name}</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" className="gap-2" onClick={() => window.print()}>
+                <Printer className="h-4 w-4" /> Imprimir
+              </Button>
+              <Button className="gap-2" onClick={() => {
+                toast.success("QR Code enviado para o terminal móvel.");
+                setMachineForQR(null);
+              }}>
+                <Zap className="h-4 w-4" /> Enviar
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Machine Profile / TPM Dialog */}
         <Dialog open={!!selectedMachine} onOpenChange={() => setSelectedMachine(null)}>
@@ -492,12 +552,38 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
 }
 
 function FactoryHeatmap({ machines, techniques }: { machines: any[]; techniques: any[] }) {
+  const { jobs } = useSchedulingData();
+
   const getHeatColor = (machine: any) => {
     if (!machine.is_active) return 'bg-slate-200 dark:bg-slate-800 opacity-40';
-    const heatValue = Math.random(); 
-    if (heatValue > 0.8) return 'bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]';
-    if (heatValue > 0.5) return 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.3)]';
+    
+    // Count jobs in production for this machine
+    const productionJobs = jobs.filter(j => j.machine_id === machine.id && j.status === 'production').length;
+    
+    if (productionJobs > 0) return 'bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]';
+    
+    // Check if machine is scheduled for today
+    const today = new Date().toISOString().split('T')[0];
+    const scheduledToday = jobs.filter(j => j.machine_id === machine.id && j.scheduled_date === today).length;
+    
+    if (scheduledToday > 0) return 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.3)]';
+    
     return 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.2)]';
+  };
+
+  const getMachineStats = (machine: any) => {
+    const machineJobs = jobs.filter(j => j.machine_id === machine.id);
+    const productionCount = machineJobs.filter(j => j.status === 'production').length;
+    const today = new Date().toISOString().split('T')[0];
+    const todayCount = machineJobs.filter(j => j.scheduled_date === today).length;
+    const completedCount = machineJobs.filter(j => j.status === 'finished').length;
+
+    return {
+      productionCount,
+      todayCount,
+      completedCount,
+      occupancy: machineJobs.length > 0 ? Math.min(100, (todayCount / 5) * 100) : 0
+    };
   };
 
   return (
@@ -541,11 +627,24 @@ function FactoryHeatmap({ machines, techniques }: { machines: any[]; techniques:
                          <span className="text-[8px] font-mono font-bold text-white/80">{machine.code}</span>
                        </motion.div>
                      </TooltipTrigger>
-                     <TooltipContent>
-                        <p className="font-bold">{machine.code}</p>
-                        <p className="text-xs">{machine.name}</p>
-                        <p className="text-[10px] uppercase mt-1 opacity-70">Ocupação: {Math.round(Math.random() * 100)}%</p>
-                     </TooltipContent>
+                      <TooltipContent>
+                         <p className="font-bold">{machine.code}</p>
+                         <p className="text-xs">{machine.name}</p>
+                         <div className="mt-2 space-y-1 pt-1 border-t border-border/50">
+                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                               <span>Em Produção:</span> 
+                               <span className="text-primary">{getMachineStats(machine).productionCount}</span>
+                            </p>
+                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                               <span>Agendados Hoje:</span> 
+                               <span>{getMachineStats(machine).todayCount}</span>
+                            </p>
+                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                               <span>Ocupação:</span> 
+                               <span className="text-amber-500">{Math.round(getMachineStats(machine).occupancy)}%</span>
+                            </p>
+                         </div>
+                      </TooltipContent>
                    </Tooltip>
                  </TooltipProvider>
                ))}
