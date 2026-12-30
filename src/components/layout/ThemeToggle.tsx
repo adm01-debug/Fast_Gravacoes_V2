@@ -79,7 +79,7 @@ export function ThemeToggle() {
     return (
       <Button
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         className="h-9 w-9"
         disabled
         aria-label="Carregando controle de tema"
@@ -99,7 +99,7 @@ export function ThemeToggle() {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             className={cn(
               'relative h-9 w-9 overflow-hidden transition-all duration-300 ease-out rounded-xl',
               'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
