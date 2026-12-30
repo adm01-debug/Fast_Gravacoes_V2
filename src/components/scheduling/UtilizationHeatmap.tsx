@@ -1,15 +1,20 @@
 import { useMachineUtilization } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { DbJob } from '@/features/jobs';
 
+interface MachineForHeatmap {
+  id: string;
+  code: string;
+  name: string;
+  technique_id?: string | null;
+}
+
 interface UtilizationHeatmapProps {
   jobs: DbJob[];
-  machines: any[];
+  machines: MachineForHeatmap[];
 }
 
 export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) {
@@ -40,7 +45,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
         <span className="text-[10px] uppercase font-bold text-muted-foreground mr-2 tracking-widest">Carga:</span>
         {machines.map((machine) => {
           const value = utilization[machine.id] || 0;
-          const technique = getTechniqueById(machine.technique_id);
+          const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
 
           return (
             <Tooltip key={machine.id}>
