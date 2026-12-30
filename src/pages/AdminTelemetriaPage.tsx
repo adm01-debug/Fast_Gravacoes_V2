@@ -585,7 +585,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
+                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 
