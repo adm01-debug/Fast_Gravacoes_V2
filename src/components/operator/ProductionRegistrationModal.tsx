@@ -14,7 +14,6 @@ import { DbJob } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
@@ -63,7 +62,7 @@ function sanitizeOperatorPayload(data: {
   actual_end_time?: string;
   production_photos?: string[] | null;
   notes?: string | null;
-  [key: string]: unknown;
+  [key: string]: any;
 }): SanitizedPayload {
   const sanitized: SanitizedPayload = {};
 
@@ -232,12 +231,12 @@ export function ProductionRegistrationModal({
       if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro ao salvar registro de produção: ${message}`);
     } finally {
       setIsSaving(false);
     }
