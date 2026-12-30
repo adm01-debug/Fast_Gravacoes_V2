@@ -22,6 +22,13 @@ function isAppRole(value: unknown): value is AppRole {
   return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
 }
 
+// Prioridade do papel efetivo quando a conta tem mais de uma linha ativa em
+// user_roles (ex.: usuário de teste com operator + coordinator). Sem isso, a
+// query sem ORDER BY + .limit(1) devolve uma linha em ordem não garantida
+// pelo Postgres — o papel "atual" do usuário podia mudar de forma
+// não-determinística entre logins.
+const ROLE_PRIORITY: Record<AppRole, number> = { admin: 4, manager: 3, coordinator: 2, operator: 1 };
+
 class LockoutError extends Error {
   isLockout = true as const;
   remainingMinutes?: number;
@@ -33,6 +40,25 @@ class LockoutError extends Error {
     this.lockoutMinutes = opts?.lockoutMinutes;
   }
 }
+
+// Rascunhos de formulário (ex.: Novo Job) guardam dados de cliente/OS
+// em localStorage por usuário — limpa em qualquer saída (logout manual,
+// inatividade, token expirado) para não ficarem legíveis após o logout.
+// Só o rascunho do USUÁRIO QUE SAI: contas diferentes em abas distintas
+// compartilham o localStorage — apagar tudo destruiria o rascunho da
+// outra conta ainda logada.
+const clearFormDrafts = (userId?: string) => {
+  try {
+    if (userId) {
+      localStorage.removeItem(`fg-new-job-draft:${userId}`);
+      return;
+    }
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('fg-new-job-draft:')) localStorage.removeItem(key);
+    }
+  } catch { /* storage indisponível — best-effort */ }
+};
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -59,6 +85,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const authRequestSeqRef = useRef(0);
+  // Último usuário autenticado — o evento SIGNED_OUT chega sem session,
+  // então o id precisa vir daqui para limpar só o rascunho dele.
+  const lastUserIdRef = useRef<string | null>(null);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
@@ -75,15 +104,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from('user_roles')
             .select('role')
             .eq('user_id', userId)
-            .eq('is_active', true)
-            .limit(1),
+            .eq('is_active', true),
         ]),
         USER_DATA_TIMEOUT_MS,
         'Carregamento dos dados do usuário'
       );
 
       const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
-      const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data?.[0]?.role : null;
+      const roleRows = roleResult.status === 'fulfilled' ? roleResult.value?.data : null;
+      const roleData = Array.isArray(roleRows)
+        ? roleRows
+            .map((r) => r.role)
+            .filter(isAppRole)
+            .sort((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a])[0] ?? null
+        : null;
 
       if (authRequestSeqRef.current !== requestSeq) return;
 
@@ -181,6 +215,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
 
       logger.debug('Auth state change event:', { event, hasSession: !!nextSession }, 'AuthProvider');
+
+      // Qualquer saída (logout manual, inatividade, token expirado) limpa
+      // rascunhos com dados de cliente/OS — não só o signOut do contexto.
+      if (event === 'SIGNED_OUT') {
+        clearFormDrafts(lastUserIdRef.current ?? undefined);
+        lastUserIdRef.current = null;
+      }
+      if (nextSession?.user) lastUserIdRef.current = nextSession.user.id;
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
@@ -298,6 +340,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     offlineStorage.clearAll().catch((err) => {
       logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
     });
+    // Rascunhos de formulário (ex.: Novo Job) guardam dados de cliente/OS
+    // em localStorage por usuário — não podem ficar legíveis após logout.
+    clearFormDrafts(user?.id ?? undefined);
   };
 
   // Memoizado: evita re-render em cascata de todos os consumidores quando
