@@ -391,5 +391,77 @@
       "title": "Agendamientos",
       "content": "Crea nuevos trabajos y agenda producciones directamente aquí."
     }
+  },
+  "logistics": {
+    "title": "Gestión de Logística",
+    "description": "Siga y gestione todos los envíos y fletes.",
+    "newShipment": "Nuevo Envío",
+    "editShipment": "Editar Envío",
+    "shipmentDetails": "Detalles del Envío",
+    "trackingCode": "Código de Seguimiento",
+    "provider": "Transportista",
+    "destination": "Destino",
+    "estimatedDelivery": "Entrega Prevista",
+    "actualDelivery": "Fecha de Entrega",
+    "freightCost": "Costo del Flete",
+    "status": {
+      "pending": "Pendiente",
+      "in_transit": "En Tránsito",
+      "delivered": "Entregado",
+      "returned": "Devuelto",
+      "cancelled": "Cancelado"
+    },
+    "copyLink": "Copiar Enlace de Seguimiento",
+    "markAsDelivered": "Marcar como Entregado",
+    "cancelShipment": "Cancelar Envío",
+    "noShipments": "No se encontró ningún envío",
+    "viewPublicPortal": "Ver Portal Público",
+    "shipmentCreated": "Envío creado con éxito",
+    "shipmentUpdated": "Envío actualizado con éxito"
+  },
+  "tracking": {
+    "title": "Siga su Pedido",
+    "portalName": "Portal Oficial de Seguimiento",
+    "description": "Informe el número de la OS o el código de seguimiento para ver el estado en tiempo real.",
+    "placeholder": "Ej: OS-123456",
+    "trackButton": "Rastrear",
+    "trackingButton": "Buscando...",
+    "orderNotFound": "No se encontró ningún pedido con este código.",
+    "errorFetching": "Error al buscar el pedido. Inténtelo de nuevo.",
+    "tooManyRequests": "Demasiadas búsquedas seguidas. Espere unos segundos e inténtelo de nuevo.",
+    "orderNumber": "Pedido OS",
+    "client": "Cliente",
+    "product": "Producto",
+    "deliveryForecast": "Entrega Prevista",
+    "shippingStatus": "Estado del Envío",
+    "productionEvidence": "Evidencias de Producción",
+    "supportMessage": "¿Tiene alguna duda sobre su pedido? Contacte a su consultor comercial mencionando la OS {{order}}.",
+    "steps": {
+      "received": "Recibido",
+      "production": "Producción",
+      "finished": "Finalizado"
+    }
+  },
+  "gamification": {
+    "ranking": "Ranking de Operadores",
+    "shop": "Tienda de Recompensas",
+    "history": "Historial de Canjes",
+    "balance": "Su Saldo",
+    "level": "NIVEL {{level}}",
+    "xpProgress": "PROGRESO XP",
+    "redeem": "Canjear Ahora",
+    "redeeming": "Procesando...",
+    "insufficientBalance": "Saldo de puntos insuficiente",
+    "pointsNeeded": "Faltan {{points}} pts",
+    "sufficientBalance": "Saldo Suficiente",
+    "recalculate": "Recalcular",
+    "recalculateHint": "Recalcula el ranking del período con las órdenes de servicio actuales",
+    "stock": "Stock: {{stock}}",
+    "infiniteStock": "Stock: ∞",
+    "noRanking": "No hay datos de ranking para este período",
+    "noAchievements": "Ningún logro todavía",
+    "noRedemptions": "Ningún canje realizado todavía",
+    "redemptionSuccess": "¡Canje solicitado con éxito! Esperando aprobación.",
+    "recentAchievements": "Logros Recientes"
   }
 }
