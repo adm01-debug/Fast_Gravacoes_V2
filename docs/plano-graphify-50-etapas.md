@@ -392,7 +392,7 @@ Evidência: `test-contract-map.json` e fixture de imports/contratos; resolução
 ### Etapa 31 — Validar extração SQL histórica [P]
 
 Responsável: backend/DBA. Dependência: 11, 26.
-1. Instalar parser SQL e medir representação das migrations atuais.
+1. Instalar parser SQL e medir representação das 218 migrations atuais.
 2. Relacionar tabelas, funções e triggers quando o parser reconhecer a construção.
 3. Testar PL/pgSQL, SQL dinâmico e objetos condicionais.
 4. Distinguir CREATE, ALTER, DROP e ordem temporal.
@@ -561,12 +561,6 @@ Responsável: experiência de desenvolvimento. Dependência: 17, 41.
 Checkpoint: dez commits/edições de teste não duplicam processos nem atrapalham commits.
 Evidência: ensaio em checkout isolado; automação não ativada nesta baseline.
 
-**Decisão (22/12/2026) — etapa encerrada como "não aplicável".** O build do grafo roda no
-CI (`graphify.yml`) a cada PR/push que toca os paths do grafo, e não localmente a cada commit.
-Não há hook pós-commit do Graphify; os hooks que existem são os da automação local
-(`npm run automation:install-hooks`). Construir watcher/hook local agora só duplicaria o custo
-do build sem mudar o resultado do PR. Estado real: `docs/graphify/VALIDACAO.md`.
-
 ### Etapa 45 — Medir utilidade e economia [P]
 
 Responsável: QA e arquitetura. Dependência: 26, 40–42.
@@ -590,10 +584,6 @@ Responsável: plataforma. Dependência: 21–25, 45.
 
 Checkpoint: cliente autorizado consulta o snapshot atual sem ampliar acesso ao sistema.
 Evidência: configuração revisada e teste de conexão; não instalado implicitamente.
-
-**Decisão (26/12/2026) — descartada.** O passo 1 foi respondido: os comandos `graph:*` e os dois
-hooks `PreToolUse` de `.claude/settings.json` (`hook-guard search` e `hook-guard read`) já atendem
-aos agentes. Não há `.mcp.json` nem dependência MCP no repositório, e nada será instalado.
 
 ### Etapa 47 — Versionar evolução e rollback da ferramenta [I]
 
