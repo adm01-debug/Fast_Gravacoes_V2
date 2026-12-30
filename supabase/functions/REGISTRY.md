@@ -27,56 +27,75 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 |---|---|---|---|
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
-| backup-scheduler | pg_cron **(painel — não versionado)** | — | própria |
+| backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
 | bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
-| calculate-inventory-intelligence | frontend + pg_cron (painel) | `src/` | `_shared` |
-| calculate-rankings | frontend + pg_cron (painel) | `src/` | própria |
+| calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
+| calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
-| cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
+| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC) | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
-| cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
+| cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
+| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC) | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
-| daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
+| daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
-| excel-export | **órfã** — frontend usa `src/lib/excelExport.ts` (geração client-side); esta function não tem chamador | — | própria |
 | external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | nenhum — stub 501 por design | — | n/a |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
-| security-alert | pg_cron **(painel — não versionado)** | — | própria |
-| send-email-report | pg_cron **(painel — não versionado)** | — | própria |
+| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
+| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron **(painel — não versionado)** | — | própria |
+| tpm-notifications | pg_cron `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | update-operator | frontend (admin) | `src/` | própria |
-| validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel
 
 Versionados em `supabase/migrations/`:
-- `rollup-cron-p95-daily` (`20260726161334`) — SQL interno, sem function.
+
+### Chamam uma edge function (URL + secret lidos na execução)
+
 - `auto-promote-jobs-fallback` (`20260512110942`, reagendado com URL corrigida
   em `20261001143100`) — */5min → `auto-promote-jobs`.
 - `health-monitor-every-5min`, `metrics-collector-every-5min` e
-  `cron-alert-email-every-30min` (`20261126120000`) — o comando do job chama
+  `cron-alert-email-every-30min` (`20261126120000`, reagendados por URL
+  derivada em `20261129190000`) — o comando do job chama
   `app_private.functions_base_url()` e o secret é lido de
   `app_private.runtime_config` **na execução**, não no agendamento: nem a
   rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
-- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()` (SQL).
+- `cleanup-security-logs-daily` (06:00 UTC), `calculate-rankings-daily`
+  (06:10), `calculate-inventory-intelligence-daily` (06:20) e
+  `daily-maintenance-summary-daily` (06:35) — `20261204040000` (etapa 063).
+  Só são agendados se `cron_secret` existir em `runtime_config`.
+- `backup-scheduler-daily` — `20261203270000` (F-116), 06:30 UTC.
+- `cron-cleanup-daily` — `20261205125000` (etapa 063), 06:50 UTC.
+- `security-alert-daily` (07:15 UTC), `send-email-report-daily` (07:20) e
+  `tpm-notifications-daily` (08:10) — `20261207180000` (A.4.74). Só são
+  agendados se `cron_secret` existir em `runtime_config`.
+- `sync-<integracao>` — `20261205153000` (INT-02), um job por integração
+  cadastrada com `cron_expressao` preenchida.
 
-**Os demais crons (backup-scheduler, cron-cleanup, cleanup-security-logs,
-security-alert, send-email-report, tpm-notifications, daily-maintenance-summary,
-calculate-rankings, calculate-inventory-intelligence) vivem só no painel do
-Supabase.** Não há fonte de verdade versionada — documentar schedules aqui ou
-migrá-los para `cron.schedule` em migrations futuras.
+### SQL puro, sem function
+
+- `rollup-cron-p95-daily` (`20260726161334`, reescrito em `20261019140000`).
+- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()`.
+- `archive-finished-jobs-daily` (`20261128130000`, etapa 038) — 04:07 UTC.
+- `refresh-machine-health-metrics` (`20261129110000`) — 04:10 UTC.
+- `auto-reassign-packaging-30min` (`20261108000001`) — */5min.
+- `tpm-maintenance-notifications-daily` (`20261204090000`, etapa 132) — 08:05 UTC.
+
+**Nenhum cron de edge function vive só no painel.** Os três que faltavam
+(`security-alert`, `send-email-report` e `tpm-notifications`) foram versionados
+em `20261207180000` (A.4.74), com URL derivada e secret lido na execução, no
+mesmo padrão dos demais. Se um job desses aparecer no painel com outro horário,
+o painel é que está divergente — a fonte passa a ser a migration.
 
 ## Webhooks/triggers de banco
 
@@ -89,14 +108,16 @@ migrá-los para `cron.schedule` em migrations futuras.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
+**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
+foram removidas do código (etapa 019): quem as lia recusava o próprio
+chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 ## Órfãs — decisão documentada
 
 | Function | Decisão |
 |---|---|
-| excel-export | Manter por ora — pode ser chamada por script/ERP externo. Reavaliar após confirmar ausência no painel e nos logs de invocação. |
+| excel-export | **Removida em `f88db1f7b`** — o navegador exporta por `src/lib/excel.ts`; não havia chamador em `src/` nem em outra function. |
 | external-db-bridge | Manter — ponte genérica que integrações externas podem usar. Alto risco se for lixo real (expõe SQL arbitrário com service role? revisar). |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
-| validate-login-ip | Manter — mesma situação; fail-open por design. |
-| image-optimizer | Manter — stub explícito (501), documentado. |
+| validate-login-ip | **Removida em `f88db1f7b`** — `check-login-lockout` é o gate real do login. |
+| image-optimizer | **Removida em `f88db1f7b`** — stub 501 sem autenticação e sem chamador; a compressão real é client-side (`src/lib/imageCompression.ts`, cobre HEIC). |
