@@ -74,9 +74,7 @@
     "close": "Fechar",
     "finish": "Finalizar",
     "skip": "Pular",
-    "average": "média",
-    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português.",
-    "backToPreviousPage": "Voltar para a página anterior"
+    "average": "média"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -158,7 +156,6 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
-    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -166,11 +163,7 @@
       "production": "Em Produção",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado",
-      "delayed": "Atrasado",
-      "rework": "Retrabalho",
-      "buffer": "Buffer",
-      "packaging": "Embalagem"
+      "cancelled": "Cancelado"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
@@ -188,8 +181,7 @@
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
     "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado",
-    "viewDetailsAndManage": "Ver detalhes e gerenciar"
+    "noJobsFound": "Nenhum job encontrado"
   },
   "operators": {
     "title": "Operadores",
@@ -348,6 +340,7 @@
       "system": "Sistema"
     },
     "integrations": "Integrações",
+    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -389,8 +382,6 @@
     "estimatedDelivery": "Previsão de Entrega",
     "actualDelivery": "Data de Entrega",
     "freightCost": "Custo de Frete",
-    "insuranceCost": "Custo de Seguro",
-    "taxCost": "Custo de Impostos",
     "status": {
       "pending": "Pendente",
       "in_transit": "Em Trânsito",
