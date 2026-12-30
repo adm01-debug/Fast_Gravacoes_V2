@@ -104,6 +104,7 @@ export function MLRiskDistributionChart({ predictions, history }: MLRiskDistribu
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Maquinas por faixa de risco</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Faixa</th><th scope="col" className="py-1 text-right">Nível</th><th scope="col" className="py-1 text-right">Máquinas</th></tr>
               </thead>
