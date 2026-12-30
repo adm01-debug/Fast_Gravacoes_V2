@@ -438,10 +438,57 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
     },
   });
 
+  /**
+   * E496: a tela so sabia DESATIVAR a agenda, que e "paro de vez, sem motivo".
+   * Cancelar um servico pontual exigia falsificar uma execucao para o
+   * vencimento andar - o que suja o MTBF/MTTR e o historico da maquina.
+   * A RPC guarda autor, motivo, hora, reagenda o vencimento e resolve o aviso
+   * pendente; o historico nao se apaga.
+   */
+  const cancelSchedule = useMutation({
+    mutationFn: async ({ id, motivo }: { id: string; motivo: string }) => {
+      const { data, error } = await supabase.rpc('cancelar_servico_manutencao' as never, {
+        p_schedule_id: id,
+        p_motivo: motivo,
+      } as never);
+      if (error) throw error;
+      return data as unknown as { schedule_id: string; proximo_vencimento: string }[];
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Servi?o cancelado e reagendado. O motivo fica no hist?rico da m?quina.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao cancelar servi?o', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
+  /** E496: desfaz um cancelamento (engano ou o servi?o voltou). */
+  const reactivateSchedule = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.rpc('reativar_servico_manutencao' as never, {
+        p_schedule_id: id,
+      } as never);
+      if (error) throw error;
+      return data as unknown as { schedule_id: string; proximo_vencimento: string }[];
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Servi?o reativado e de volta ao ciclo normal.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao reativar servi?o', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
   return {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
     cancelExecution,

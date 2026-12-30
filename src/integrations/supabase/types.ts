@@ -2897,6 +2897,9 @@ export type Database = {
       }
       maintenance_schedules: {
         Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -2912,6 +2915,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -2927,6 +2933,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -6626,6 +6635,14 @@ export type Database = {
           entregue_em: string
         }[]
       }
+      cancelar_servico_manutencao: {
+        Args: { p_schedule_id: string; p_motivo: string }
+        Returns: {
+          proximo_vencimento: string
+          reativado: boolean
+          schedule_id: string
+        }[]
+      }
       complete_maintenance_record: {
         Args: { payload: Json }
         Returns: undefined
@@ -6702,6 +6719,14 @@ export type Database = {
           packages_count: number
           shipping_address: string
           total_weight: number
+        }[]
+      }
+      reativar_servico_manutencao: {
+        Args: { p_schedule_id: string }
+        Returns: {
+          proximo_vencimento: string
+          reativado: boolean
+          schedule_id: string
         }[]
       }
       get_public_tracking: {

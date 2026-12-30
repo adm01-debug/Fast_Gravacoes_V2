@@ -88,11 +88,11 @@ BEGIN
    WHERE id = p_schedule_id;
 
   -- O aviso pendente daquele servico deixa de valer.
-  UPDATE public.maintenance_alerts
+  UPDATE public.maintenance_alerts AS a
      SET is_resolved = true,
          resolved_at = now()
-   WHERE schedule_id = p_schedule_id
-     AND is_resolved = false;
+   WHERE a.schedule_id = p_schedule_id
+     AND a.is_resolved = false;
 
   RETURN QUERY SELECT p_schedule_id, v_proximo, false;
 END;
@@ -134,7 +134,13 @@ BEGIN
   END IF;
 
   v_intervalo := GREATEST(COALESCE(v_agenda.interval_days, 0), 1);
-  v_proximo := GREATEST(COALESCE(v_agenda.last_completed_at, now()) + make_interval(days => v_intervalo), now());
+  -- A tabela exige next_due_at >= created_at; sem o piso pelo created_at a
+  -- reativacao de uma agenda antiga estourava a restricao.
+  v_proximo := GREATEST(
+    COALESCE(v_agenda.last_completed_at, v_agenda.created_at) + make_interval(days => v_intervalo),
+    now(),
+    v_agenda.created_at
+  );
 
   UPDATE public.maintenance_schedules
      SET cancelled_at = NULL,
@@ -148,7 +154,12 @@ BEGIN
 END;
 $$;
 
+-- O padrao do Supabase concede EXECUTE a anon, authenticated e service_role
+-- em toda funcao nova; revogar de PUBLIC nao tira isso. Conferido no ensaio:
+-- sem o REVOKE de anon abaixo, o papel anon cancelava o agendamento.
 REVOKE ALL ON FUNCTION public.cancelar_servico_manutencao(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.reativar_servico_manutencao(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cancelar_servico_manutencao(uuid, text) FROM anon;
+REVOKE ALL ON FUNCTION public.reativar_servico_manutencao(uuid) FROM anon;
 GRANT EXECUTE ON FUNCTION public.cancelar_servico_manutencao(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.reativar_servico_manutencao(uuid) TO authenticated;
