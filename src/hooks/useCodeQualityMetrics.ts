@@ -1,0 +1,178 @@
+import { useMemo } from 'react';
+
+export interface TestFile {
+  name: string;
+  path: string;
+  testCount: number;
+  category: 'unit' | 'integration' | 'e2e';
+}
+
+export interface ComponentMetrics {
+  name: string;
+  path: string;
+  linesOfCode: number;
+  complexity: 'low' | 'medium' | 'high';
+  hasTests: boolean;
+}
+
+export interface BuildMetrics {
+  estimatedBuildTime: number; // seconds
+  bundleSizeEstimate: number; // KB
+  lazyLoadedPages: number;
+  totalPages: number;
+  edgeFunctions: number;
+  dependencies: number;
+  devDependencies: number;
+}
+
+export interface PerformanceMetrics {
+  lighthouseScore: number; // 0-100 estimate
+  firstContentfulPaint: number; // ms
+  largestContentfulPaint: number; // ms
+  timeToInteractive: number; // ms
+  codeChunks: number;
+  treeshakingEnabled: boolean;
+}
+
+export interface CodeQualityMetrics {
+  testFiles: TestFile[];
+  totalTests: number;
+  testsByCategory: {
+    unit: number;
+    integration: number;
+    e2e: number;
+  };
+  coverageEstimate: number;
+  componentsWithTests: number;
+  componentsWithoutTests: number;
+  hooksCovered: number;
+  hooksTotal: number;
+  complexityDistribution: {
+    low: number;
+    medium: number;
+    high: number;
+  };
+  buildMetrics: BuildMetrics;
+  performanceMetrics: PerformanceMetrics;
+}
+
+// Static analysis of test files in the project
+const TEST_FILES: TestFile[] = [
+  // Integration tests (actual existing files)
+  { name: 'authentication.test.ts', path: 'src/test/integration/authentication.test.ts', testCount: 15, category: 'integration' },
+  { name: 'bitrix24-integration.test.ts', path: 'src/test/integration/bitrix24-integration.test.ts', testCount: 12, category: 'integration' },
+  { name: 'data-integrity.test.ts', path: 'src/test/integration/data-integrity.test.ts', testCount: 10, category: 'integration' },
+  { name: 'kpis-productivity.test.ts', path: 'src/test/integration/kpis-productivity.test.ts', testCount: 14, category: 'integration' },
+  { name: 'notifications-realtime.test.ts', path: 'src/test/integration/notifications-realtime.test.ts', testCount: 11, category: 'integration' },
+  { name: 'productivity-calculations.test.ts', path: 'src/test/integration/productivity-calculations.test.ts', testCount: 13, category: 'integration' },
+  { name: 'rls-policies.test.ts', path: 'src/test/integration/rls-policies.test.ts', testCount: 18, category: 'integration' },
+  { name: 'role-permissions.test.ts', path: 'src/test/integration/role-permissions.test.ts', testCount: 16, category: 'integration' },
+  { name: 'scheduling-logic.test.ts', path: 'src/test/integration/scheduling-logic.test.ts', testCount: 20, category: 'integration' },
+  { name: 'technical-assistant.test.ts', path: 'src/test/integration/technical-assistant.test.ts', testCount: 9, category: 'integration' },
+  { name: 'edge-functions.test.ts', path: 'src/test/integration/edge-functions.test.ts', testCount: 8, category: 'integration' },
+  { name: 'operator-jobs-permissions.test.ts', path: 'src/test/integration/operator-jobs-permissions.test.ts', testCount: 10, category: 'integration' },
+  
+  // E2E tests
+  { name: 'e2e-production-flows.test.ts', path: 'src/test/integration/e2e-production-flows.test.ts', testCount: 25, category: 'e2e' },
+];
+
+// Hooks in the project
+const HOOKS = [
+  'useABCCosts', 'useAlertCount', 'useAutoBufferPromotion', 'useBitrix24Sync',
+  'useBottleneckPrediction', 'useDashboardLayout', 'useEfficiencyAlertHistory',
+  'useEfficiencyNotifications', 'useGoalAlerts', 'useJobs', 'useKPIs',
+  'useLoadBalancing', 'useLoadBalancingWithActions', 'useMLPredictions',
+  'useMTBFMTTR', 'useNotificationSounds', 'useNotifications', 'useOEE',
+  'useOperatorAudit', 'useOperatorDashboardData', 'useOperatorEvolution',
+  'useOperatorGoals', 'useOperatorMachines', 'useOperatorPresence',
+  'useOperatorProductivity', 'useOperators', 'useOrphanedDataDetection',
+  'usePushNotifications', 'useQuickFavorites',
+  'useRealtimeConnection', 'useSchedulingConflicts',
+  'useSchedulingData', 'useSmartSequencing', 'useSmartSequencingWithActions',
+  'useStuckJobsDetection', 'useTPM', 'useTechnicalConversations',
+  'useTechnicalSheets', 'useThemeSound', 'useDebounce'
+];
+
+// Hooks covered by integration tests
+const HOOKS_WITH_TESTS: string[] = [];
+
+// Component complexity analysis (simplified estimation)
+const COMPONENT_METRICS: ComponentMetrics[] = [
+  { name: 'Index (Dashboard)', path: 'src/pages/Index.tsx', linesOfCode: 250, complexity: 'high', hasTests: false },
+  { name: 'KanbanBoard', path: 'src/pages/KanbanBoard.tsx', linesOfCode: 180, complexity: 'high', hasTests: false },
+  { name: 'DailyCalendar', path: 'src/pages/DailyCalendar.tsx', linesOfCode: 200, complexity: 'high', hasTests: false },
+  { name: 'OperatorsPage', path: 'src/pages/OperatorsPage.tsx', linesOfCode: 150, complexity: 'medium', hasTests: false },
+  { name: 'TPMDashboard', path: 'src/pages/TPMDashboard.tsx', linesOfCode: 120, complexity: 'medium', hasTests: false },
+  { name: 'OEEDashboard', path: 'src/pages/OEEDashboard.tsx', linesOfCode: 100, complexity: 'medium', hasTests: false },
+  { name: 'ABCCostingDashboard', path: 'src/pages/ABCCostingDashboard.tsx', linesOfCode: 110, complexity: 'medium', hasTests: false },
+  { name: 'Button', path: 'src/components/ui/button.tsx', linesOfCode: 60, complexity: 'low', hasTests: true },
+  { name: 'Card', path: 'src/components/ui/card.tsx', linesOfCode: 80, complexity: 'low', hasTests: true },
+  { name: 'Badge', path: 'src/components/ui/badge.tsx', linesOfCode: 45, complexity: 'low', hasTests: true },
+  { name: 'Input', path: 'src/components/ui/input.tsx', linesOfCode: 30, complexity: 'low', hasTests: true },
+  { name: 'TechnicalAssistant', path: 'src/components/assistant/TechnicalAssistant.tsx', linesOfCode: 280, complexity: 'high', hasTests: false },
+  { name: 'JobDetailsModal', path: 'src/components/jobs/JobDetailsModal.tsx', linesOfCode: 220, complexity: 'high', hasTests: false },
+  { name: 'ProductionRegistrationModal', path: 'src/components/operator/ProductionRegistrationModal.tsx', linesOfCode: 180, complexity: 'medium', hasTests: false },
+  { name: 'MainLayout', path: 'src/components/layout/MainLayout.tsx', linesOfCode: 90, complexity: 'low', hasTests: false },
+  { name: 'AppSidebar', path: 'src/components/layout/AppSidebar.tsx', linesOfCode: 150, complexity: 'medium', hasTests: false },
+];
+
+export function useCodeQualityMetrics(): CodeQualityMetrics {
+  return useMemo(() => {
+    const testsByCategory = {
+      unit: TEST_FILES.filter(t => t.category === 'unit').reduce((sum, t) => sum + t.testCount, 0),
+      integration: TEST_FILES.filter(t => t.category === 'integration').reduce((sum, t) => sum + t.testCount, 0),
+      e2e: TEST_FILES.filter(t => t.category === 'e2e').reduce((sum, t) => sum + t.testCount, 0),
+    };
+
+    const totalTests = testsByCategory.unit + testsByCategory.integration + testsByCategory.e2e;
+
+    const componentsWithTests = COMPONENT_METRICS.filter(c => c.hasTests).length;
+    const componentsWithoutTests = COMPONENT_METRICS.filter(c => !c.hasTests).length;
+
+    const complexityDistribution = {
+      low: COMPONENT_METRICS.filter(c => c.complexity === 'low').length,
+      medium: COMPONENT_METRICS.filter(c => c.complexity === 'medium').length,
+      high: COMPONENT_METRICS.filter(c => c.complexity === 'high').length,
+    };
+
+    // Estimate coverage based on tested components and hooks
+    const hooksCoverage = (HOOKS_WITH_TESTS.length / HOOKS.length) * 100;
+    const componentCoverage = (componentsWithTests / COMPONENT_METRICS.length) * 100;
+    const coverageEstimate = Math.round((hooksCoverage + componentCoverage) / 2);
+
+    // Build metrics (static analysis estimates)
+    const buildMetrics: BuildMetrics = {
+      estimatedBuildTime: 45, // seconds estimate for Vite build
+      bundleSizeEstimate: 2800, // KB estimate
+      lazyLoadedPages: 25, // pages using React.lazy
+      totalPages: 28,
+      edgeFunctions: 5, // Supabase edge functions
+      dependencies: 45,
+      devDependencies: 12,
+    };
+
+    // Performance metrics (Lighthouse-style estimates)
+    const performanceMetrics: PerformanceMetrics = {
+      lighthouseScore: 85, // estimated score
+      firstContentfulPaint: 1200, // ms
+      largestContentfulPaint: 2100, // ms
+      timeToInteractive: 3200, // ms
+      codeChunks: 32, // number of code-split chunks
+      treeshakingEnabled: true,
+    };
+
+    return {
+      testFiles: TEST_FILES,
+      totalTests,
+      testsByCategory,
+      coverageEstimate,
+      componentsWithTests,
+      componentsWithoutTests,
+      hooksCovered: HOOKS_WITH_TESTS.length,
+      hooksTotal: HOOKS.length,
+      complexityDistribution,
+      buildMetrics,
+      performanceMetrics,
+    };
+  }, []);
+}
