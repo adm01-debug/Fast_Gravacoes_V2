@@ -33,6 +33,11 @@ export interface SequencingSuggestion {
   optimizedSequence: DbJob[];
   estimatedSavings: number; // minutes saved
   colorGroups: ColorGroup[];
+  bottleneckRisk: 'low' | 'medium' | 'high';
+  estimatedColumnTime?: string; // e.g., "2h 15m"
+  totalMinutes: number;
+  aiPriorityScore: number;
+  setupComplexity: 'low' | 'medium' | 'high';
 }
 
 export interface ColorGroup {
@@ -79,7 +84,7 @@ export function useSmartSequencing() {
     );
 
     if (validJobs.length === 0 && jobs.length > 0) {
-      console.warn('[useSmartSequencing] All jobs failed validation');
+      if (import.meta.env.DEV) console.warn('[useSmartSequencing] All jobs failed validation');
     }
 
     const result: SequencingSuggestion[] = [];
@@ -151,9 +156,25 @@ export function useSmartSequencing() {
         optimizedSequence.push(...sortedGroup);
       });
 
-      const estimatedSavings = calculateSetupSavings(currentSequence, optimizedSequence, setupTime);
+      // Calculate complexity and priority score
+      const colorComplexity = colorGroups.size;
+      const setupComplexity = colorComplexity > 5 ? 'high' : colorComplexity > 3 ? 'medium' : 'low';
+      
+      const urgentJobs = machineJobs.filter(j => j.priority === 'urgent').length;
+      const highPriorityJobs = machineJobs.filter(j => j.priority === 'high').length;
+      const aiPriorityScore = Math.min(100, (urgentJobs * 30) + (highPriorityJobs * 15) + (machineJobs.length * 5));
 
-      if (estimatedSavings > 0) {
+      const estimatedSavings = calculateSetupSavings(currentSequence, optimizedSequence, setupTime);
+      
+      const totalMinutes = optimizedSequence.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      const estimatedColumnTime = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+
+      // Calculate bottleneck risk based on capacity (480min = 8h shift)
+      const bottleneckRisk = totalMinutes > 480 ? 'high' : totalMinutes > 300 ? 'medium' : 'low';
+
+      if (estimatedSavings > 0 || totalMinutes > 0) {
         result.push({
           machineId,
           machineName: machine.name,
@@ -163,6 +184,11 @@ export function useSmartSequencing() {
           currentSequence,
           optimizedSequence,
           estimatedSavings,
+          estimatedColumnTime,
+          bottleneckRisk,
+          totalMinutes,
+          aiPriorityScore,
+          setupComplexity,
           colorGroups: Array.from(colorGroups.entries()).map(([color, jobs]) => ({
             color,
             jobs,
