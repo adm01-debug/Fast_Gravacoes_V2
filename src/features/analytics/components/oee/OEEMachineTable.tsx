@@ -20,13 +20,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye } from 'lucide-react';
 import { MachineOEE, getOEEColor } from '@/features/production';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPanel';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 interface OEEMachineTableProps {
   machines: MachineOEE[];
@@ -70,8 +71,8 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         trend: m.oee - (m.previousOee || 0)
       }))
       .sort((a, b) => {
-        const aVal = (a as any)[sortField];
-        const bVal = (b as any)[sortField];
+        const aVal = a[sortField as keyof typeof a];
+        const bVal = b[sortField as keyof typeof b];
         const dir = sortDirection === 'asc' ? 1 : -1;
 
         if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -80,6 +81,11 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         return ((aVal as number) - (bVal as number)) * dir;
       });
   }, [fuseSearchedMachines, techniqueFilter, sortField, sortDirection]);
+  const maquinasVirtual = useVirtualRows(filteredMachines, 72, 8);
+
+  // A.18.106: cabecalho ordenavel informa o estado por aria-sort.
+  const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
+    sortField === field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none';
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -173,54 +179,64 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       </CardHeader>
 
       <CardContent className="p-0 sm:p-6">
-        <div className="rounded-md border-x sm:border overflow-x-auto">
-          <Table className="min-w-[800px] sm:min-w-full">
+        {/* A rolagem horizontal fica no wrapper da propria Table (tabIndex so quando
+            transborda); manter overflow + tabIndex aqui criaria uma segunda parada
+            de Tab para a mesma tabela. */}
+        {/* Etapa 154 (A.19.41): o parque tem centenas de maquinas; rolagem
+            vertical propria (o wrapper shadcn da Table nao aceita altura). */}
+        <div
+          ref={maquinasVirtual.scrollRef}
+          className="rounded-md border-x sm:border max-h-[520px] overflow-auto"
+          role="region"
+          aria-label="Tabela de OEE por máquina"
+        >
+          <Table className="min-w-[800px] sm:min-w-full" caption="OEE por máquina, ordenável por coluna">
             <TableHeader>
               <TableRow>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('machineName')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('machineName')}>
                     Máquina
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
                 <TableHead>Técnica</TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('availability')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('availability')}>
                     Disponibilidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('performance')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('performance')}>
                     Performance
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('quality')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('quality')}>
                     Qualidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('oee')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('oee')}>
                     OEE
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('gap')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('gap')}>
                     Gap vs Meta
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('trend')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('trend')}>
                     Tendência
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead>
+                <TableHead aria-sort={ariaSort('totalPiecesProduced')}>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('totalPiecesProduced')}>
                     Produção
                     <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -230,7 +246,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody style={maquinasVirtual.bodyStyle}>
               {filteredMachines.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
@@ -238,8 +254,8 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredMachines.map(machine => (
-                  <TableRow key={machine.machineId} className="hover:bg-muted/50 content-visibility-auto">
+                maquinasVirtual.rows.map(({ item: machine, key: _key, ...row }) => (
+                  <TableRow key={machine.machineId} style={maquinasVirtual.rowStyle(row)} className="hover:bg-muted/50 bg-card">
                     <TableCell>
                       <div>
                         <div className="font-medium">{machine.machineName}</div>
@@ -273,10 +289,10 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                     <TableCell>
                       <div className={cn(
                         "flex items-center gap-1 font-bold",
-                        (machine as any).trend >= 0 ? "text-success" : "text-destructive"
+                        machine.trend >= 0 ? "text-success" : "text-destructive"
                       )}>
-                        {(machine as any).trend > 0 ? <TrendingUp className="h-3 w-3" /> : (machine as any).trend < 0 ? <TrendingDown className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
-                        {Math.abs((machine as any).trend).toFixed(1)}%
+                        {machine.trend > 0 ? <TrendingUp className="h-3 w-3" /> : machine.trend < 0 ? <TrendingDown className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
+                        {Math.abs(machine.trend).toFixed(1)}%
                       </div>
                     </TableCell>
                     <TableCell>
@@ -294,6 +310,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={`Ver detalhes da máquina ${machine.machineName}`}
                         onClick={() => {
                           setSelectedMachineId(machine.machineId);
                           setDetailsOpen(true);
