@@ -46,6 +46,13 @@ describe('jobSchema', () => {
     expect(resultado.success).toBe(true);
   });
 
+  // Etapa 054: public.techniques.id e text (bordado, laser, ...); exigir UUID
+  // fazia toda leitura cair no fallback do jobsService.
+  it('aceita qualquer identificador textual de tecnica, inclusive slug com hifen', () => {
+    const resultado = jobSchema.safeParse({ ...linhaDoBanco, technique_id: 'silk-textile' });
+    expect(resultado.success).toBe(true);
+  });
+
   it('o schema do formulario segue descartando os campos fora do contrato', () => {
     const form = jobFormSchema.parse({
       order_number: 'ORD-1', client: 'Cliente', product: 'Caneca', quantity: 10,
