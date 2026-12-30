@@ -26,21 +26,7 @@ export interface SwipeState {
   direction: SwipeDirection | null;
   distance: number;
   velocity: number;
-  /**
-   * A.18.61: o dedo nasceu dentro da faixa de `edgeWidth`. O toque que comeca
-   * no meio da tela continua medindo o arrasto, mas nao deve acender o
-   * indicador de "Voltar" — o gesto ali nem vai voltar.
-   */
-  origemNaBorda: boolean;
 }
-
-const SEM_GESTO: SwipeState = {
-  swiping: false,
-  direction: null,
-  distance: 0,
-  velocity: 0,
-  origemNaBorda: false,
-};
 
 export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
   options: SwipeGestureOptions = {}
@@ -64,12 +50,26 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
   const gestoDesligado = disabled || reduzirMovimento;
 
   const ref = React.useRef<T>(null);
-  const [state, setState] = React.useState<SwipeState>(SEM_GESTO);
+  const [state, setState] = React.useState<SwipeState>({
+    swiping: false,
+    direction: null,
+    distance: 0,
+    velocity: 0,
+  });
+  // A.18.61: informa se o toque nasceu na faixa de borda exigida. O gesto de
+  // "Voltar" so vale da borda (A.18.153), mas o indicador acendia com
+  // qualquer arrasto para a direita; agora ele le este sinal.
+  const [fromEdge, setFromEdge] = React.useState(false);
 
   const touchStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   // Live mirror of the swipe state so touchend reads the latest values without
   // forcing `state` into the effect deps (which re-binds listeners every move).
-  const swipeRef = React.useRef<SwipeState>(SEM_GESTO);
+  const swipeRef = React.useRef<SwipeState>({
+    swiping: false,
+    direction: null,
+    distance: 0,
+    velocity: 0,
+  });
 
   React.useEffect(() => {
     const element = ref.current;
@@ -77,17 +77,20 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
+      // A.18.61: com borda configurada, arrasto que nasce no meio da tela nem
+      // comeca - antes o estado acendia e o indicador de voltar piscava.
+      if (edgeWidth > 0 && touch.clientX > edgeWidth) return;
       touchStart.current = {
         x: touch.clientX,
         y: touch.clientY,
         time: Date.now(),
       };
+      setFromEdge(edgeWidth > 0 ? touch.clientX <= edgeWidth : true);
       const next: SwipeState = {
         swiping: true,
         direction: null,
         distance: 0,
         velocity: 0,
-        origemNaBorda: edgeWidth > 0 && touch.clientX <= edgeWidth,
       };
       swipeRef.current = next;
       setState(next);
@@ -125,7 +128,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
         direction,
         distance,
         velocity,
-        origemNaBorda: swipeRef.current.origemNaBorda,
       };
       swipeRef.current = next;
       setState(next);
@@ -142,8 +144,9 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       if (direction && (distance >= threshold || velocity >= velocityThreshold)) {
         if (direction === 'right' && edgeWidth > 0 && !nasceuNaBorda) {
           touchStart.current = null;
-          swipeRef.current = SEM_GESTO;
-          setState(SEM_GESTO);
+          const resetIgnorado: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+          swipeRef.current = resetIgnorado;
+          setState(resetIgnorado);
           return;
         }
         switch (direction) {
@@ -164,14 +167,18 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       }
 
       touchStart.current = null;
-      swipeRef.current = SEM_GESTO;
-      setState(SEM_GESTO);
+      setFromEdge(false);
+      const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+      swipeRef.current = reset;
+      setState(reset);
     };
 
     const handleTouchCancel = () => {
       touchStart.current = null;
-      swipeRef.current = SEM_GESTO;
-      setState(SEM_GESTO);
+      setFromEdge(false);
+      const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+      swipeRef.current = reset;
+      setState(reset);
     };
 
     element.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -187,5 +194,5 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
     };
   }, [gestoDesligado, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold, edgeWidth]);
 
-  return { ref, ...state };
+  return { ref, ...state, fromEdge };
 }
