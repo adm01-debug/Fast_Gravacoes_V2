@@ -122,6 +122,36 @@ recente num Postgres novo + redeploy do front/functions).
 da plataforma (`auth`, `storage`, `extensions`) — decisão de custo do
 dono, não dado de negócio que este repo controla.
 
+## Admin perdeu o segundo fator (MFA) ? break-glass
+
+`user_roles` e as demais tabelas de escrita exigem `aal2` no token
+(migration `20260910120000_user_roles_writes_require_aal2`). Quem perde o
+celular autentica com a senha, fica em `aal1` e **nao consegue escrever em
+lugar nenhum** ? inclusive em `user_roles`, que daria o papel a outra pessoa.
+Por isso nao existe saida pelo proprio usuario: a recuperacao e feita por
+outro admin ja verificado.
+
+**Pelo sistema (caminho normal):** outro `admin`, `coordinator` ou `manager`,
+autenticado com o proprio segundo fator, abre **Configuracoes > Usuarios**,
+clica no escudo cortado do usuario travado e digita `REDEFINIR`. A senha dele
+e conferida de novo (reautenticacao) e a edge function `admin-reset-mfa`
+remove os fatores TOTP. A pessoa entra so com a senha e cadastra o autenticador
+novo em **Configuracoes > Seguranca**.
+
+**Recusas que a funcao aplica** (todas verificadas no servidor, nao no front):
+
+| Situacao | Resposta |
+|---|---|
+| Chamador sem papel admin/coordinator/manager | 403 `PAPEL_INSUFICIENTE` |
+| Chamador em `aal1` (nao verificou o proprio MFA) | 403 `AAL2_NECESSARIO` |
+| Chamador tentando limpar o proprio MFA | 400 `ALVO_E_CHAMADOR` |
+| E-mail sem usuario | 404 `ALVO_INEXISTENTE` |
+
+**Ultimo recurso ? nao ha nenhum admin com MFA ativo.** Nesse caso a
+recuperacao e manual, pelo painel do Supabase (projeto `uoujzvpecohinketylud`):
+Authentication > Users > usuario > campo MFA. Depois de recuperar, um admin
+deve entrar em Configuracoes > Seguranca e recadastrar o fator.
+
 ## Incidentes comuns
 
 | Sintoma | Provável causa | Ação |
