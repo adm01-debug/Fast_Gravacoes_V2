@@ -39,7 +39,7 @@ npx playwright test tests/e2e/auth.spec.ts
 npx playwright test --project=chromium        # or --project=mobile-chrome
 ```
 
-Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `deploy.yml` and `visual-baselines.yml` run). `bun.lock`/`bun.lockb` are still committed and `bun install` still works (Bun ≥1.3), but no workflow uses them — do not mix; the single rule is in `AGENTS.md` §8.
+Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `deploy.yml` and `visual-baselines.yml` run). `bun.lock`/`bun.lockb` are still committed and `bun install` still works (Bun ≥1.3), but no workflow uses them — do not mix; the single rule is in `AGENTS.md`, section "Stack e comandos".
 
 ## Test layout
 
@@ -90,4 +90,4 @@ Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitl
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment files exist (`.env.production`, `.env.staging`). Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
