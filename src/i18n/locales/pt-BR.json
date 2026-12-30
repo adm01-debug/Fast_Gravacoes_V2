@@ -53,7 +53,6 @@
     "noResults": "Nenhum resultado encontrado",
     "required": "Obrigatório",
     "language": "Idioma",
-    "changeLanguage": "Alterar idioma",
     "optional": "Opcional",
     "today": "Hoje",
     "yesterday": "Ontem",
@@ -86,7 +85,7 @@
     "loginWithGoogle": "Entrar com Google",
     "rememberMe": "Lembrar meu e-mail",
     "register": "Cadastrar",
-    "systemSlogan": "Qualidade + Velocidade",
+    "systemSlogan": "Sistema de Gestão de Produção",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -107,10 +106,7 @@
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
     "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor.",
-    "resetNeedsApproval": "Digite seu e-mail. A solicitação será enviada para aprovação do gestor.",
-    "resetApprovalNote": "Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.",
-    "sendRequest": "Enviar Solicitação"
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
   },
   "dashboard": {
     "title": "Dashboard Principal",
