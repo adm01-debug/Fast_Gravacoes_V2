@@ -22,18 +22,6 @@ test.describe('Regressão Visual', () => {
   });
 
   test('snapshot da dashboard principal', async ({ page }) => {
-    // Causa raiz real do diff de 0,01% que travava merge nesta suíte,
-    // confirmada comparando actual vs expected via playwright-report: não é
-    // regressão de UI — MFALoginVerification.tsx dispara um
-    // toast.success('Autenticação confirmada!') sem duration explícita
-    // (padrão do sonner) assim que o login (beforeEach acima) termina. Sem
-    // esperar ele sumir, o snapshot captura o toast num frame arbitrário do
-    // fade-out, cobrindo os mini-cards de estatística — mesmo commit,
-    // resultado diferente a cada run. .catch() é tolerante a esse toast não
-    // aparecer (login sem MFA, cópia mudar) — nesse caso o locator já
-    // resolve "hidden" de imediato.
-    await page.getByText('Autenticação confirmada!').waitFor({ state: 'hidden', timeout: 6_000 }).catch(() => {});
-
     // Esperar carregamento de dados assíncronos (React Query) antes do
     // snapshot — isso é sobre dados chegando da rede, não sobre animação;
     // `animations: 'disabled'` abaixo cobre a parte de animação/transição.
@@ -41,17 +29,7 @@ test.describe('Regressão Visual', () => {
     await waitForFonts(page);
     await expect(page).toHaveScreenshot('dashboard-desktop.png', {
       fullPage: true,
-      // Rasterização de fonte/subpixel difere entre a máquina que gera o
-      // snapshot e o runner do CI — diferença determinística de ~1% de pixels
-      // sem nenhuma mudança de layout. O limiar absorve esse ruído de ambiente
-      // sem esconder regressões reais (deslocamentos de layout passam de 5%).
-      maxDiffPixelRatio: 0.02,
-      mask: [
-        page.locator('.stats-value'), // Mascarar valores que mudam com o tempo
-        // Barra de favoritos tem animações JS (framer-motion/dnd-kit) que
-        // `animations: 'disabled'` não congela — o frame capturado varia.
-        page.getByTestId('quick-favorites-bar'),
-      ],
+      mask: [page.locator('.stats-value')], // Mascarar valores que mudam com o tempo
       animations: 'disabled',
     });
   });
@@ -81,8 +59,6 @@ test.describe('Regressão Visual', () => {
     await page.waitForTimeout(1000);
     await waitForFonts(page);
     await expect(page).toHaveScreenshot('dashboard-mobile.png', {
-      maxDiffPixelRatio: 0.02,
-      mask: [page.getByTestId('quick-favorites-bar')],
       animations: 'disabled',
     });
   });
