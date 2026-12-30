@@ -1,10 +1,9 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
+import { useAuth, AppRole, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 
 const ROLE_LABEL: Record<AppRole, string> = {
   admin: 'Administrador',
@@ -16,13 +15,11 @@ const ROLE_LABEL: Record<AppRole, string> = {
 function AccessDeniedRedirect({
   role,
   allowedRoles,
-  requiredPermission,
   path,
   to,
 }: {
   role: AppRole;
-  allowedRoles?: AppRole[];
-  requiredPermission?: string;
+  allowedRoles: AppRole[];
   path: string;
   to: string;
 }) {
@@ -30,15 +27,13 @@ function AccessDeniedRedirect({
   useEffect(() => {
     if (notified.current) return;
     notified.current = true;
-    const needed = requiredPermission
-      ? `permissão: ${requiredPermission}`
-      : `perfil: ${(allowedRoles || []).map((r) => ROLE_LABEL[r] ?? r).join(', ')}`;
+    const needed = allowedRoles.map((r) => ROLE_LABEL[r] ?? r).join(', ');
     toast.error('Acesso restrito', {
-      description: `Esta área requer ${needed}. Seu perfil atual (${ROLE_LABEL[role] ?? role}) não tem permissão. Fale com um administrador para solicitar acesso.`,
+      description: `Esta área requer perfil: ${needed}. Seu perfil atual (${ROLE_LABEL[role] ?? role}) não tem permissão. Fale com um administrador para solicitar acesso.`,
       duration: 8000,
     });
-    logger.warn('Access denied: role not allowed', { role, allowedRoles, requiredPermission, path }, 'ProtectedRoute');
-  }, [role, allowedRoles, requiredPermission, path]);
+    logger.warn('Access denied: role not allowed', { role, allowedRoles, path }, 'ProtectedRoute');
+  }, [role, allowedRoles, path]);
   return <Navigate to={to} replace />;
 }
 
@@ -61,50 +56,13 @@ function MfaEnrollmentRedirect({ role, path }: { role: AppRole; path: string }) 
   return <Navigate to="/mfa-enrollment" state={{ from: path, mfaEnrollmentRequired: true }} replace />;
 }
 
-// Etapa 095: papel que não chegou (rede lenta, timeout de 6s no
-// AuthProvider) não é o mesmo que "sem permissão". Antes, a rota mandava a
-// pessoa para a home sem explicação e ela perdia o acesso até recarregar.
-function RoleLoadFailure({ path, onRetry }: { path: string; onRetry: () => void }) {
-  const attempted = useRef(false);
-  useEffect(() => {
-    if (attempted.current) return;
-    attempted.current = true;
-    logger.error('Role load failed for protected route', { path }, 'ProtectedRoute');
-  }, [path]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="max-w-md w-full rounded-lg border border-destructive/30 bg-card p-6 text-center space-y-4">
-        <AlertTriangle className="h-10 w-10 mx-auto text-destructive" aria-hidden="true" />
-        <div className="space-y-1">
-          <h1 className="text-lg font-semibold">Não foi possível confirmar seu perfil de acesso</h1>
-          <p className="text-sm text-muted-foreground">
-            A verificação demorou mais que o esperado. Isso costuma ser instabilidade de conexão —
-            tente novamente; se persistir, avise um administrador.
-          </p>
-        </div>
-        <Button onClick={onRetry} className="w-full" type="button">
-          <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-          Tentar novamente
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 interface ProtectedRouteProps {
   children: ReactNode;
   allowedRoles?: AppRole[];
-  requiredPermission?: string;
 }
 
-export function ProtectedRoute({ children, allowedRoles, requiredPermission }: ProtectedRouteProps) {
-  const { user, role, isLoading, roleLoadFailed, refetchUserData } = useAuth();
-  // Rotas que so exigem perfil nao disparam query de permissoes (F-007):
-  // enabled=false usa o mapa estatico e pula a consulta ao banco.
-  const { hasPermission, isPermissionLoading: rbacLoading } = useRBAC({
-    enabled: Boolean(requiredPermission),
-  });
+export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+  const { user, role, isLoading } = useAuth();
   const { checked: aalChecked, needsMfaChallenge, hasNoVerifiedFactor } = useAuthenticatorAssuranceLevel();
   const location = useLocation();
 
@@ -119,7 +77,7 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     }, 'ProtectedRoute');
   }
 
-  if (isLoading || (user && !aalChecked) || (requiredPermission && rbacLoading)) {
+  if (isLoading || (user && !aalChecked)) {
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -172,14 +130,10 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
 
   // If role verification finished without a valid role, do not keep users stuck
   // on the permission loader. Redirect to the safest available authenticated route.
-  if ((allowedRoles || requiredPermission) && role === null) {
-    if (roleLoadFailed) {
-      return <RoleLoadFailure path={location.pathname} onRetry={() => { void refetchUserData(); }} />;
-    }
+  if (allowedRoles && role === null) {
     logger.warn('Role unavailable after auth loading completed', {
       path: location.pathname,
       allowedRoles,
-      requiredPermission,
     }, 'ProtectedRoute');
     return <Navigate to="/" replace />;
   }
@@ -196,19 +150,6 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     );
   }
 
-  // Permission gate: when a required permission is defined, the RBAC runtime
-  // (banco-autoritativo) decides access, not the static role list.
-  if (requiredPermission && !rbacLoading && !hasPermission(requiredPermission)) {
-    const to = role === 'operator' ? '/operator' : '/';
-    return (
-      <AccessDeniedRedirect
-        role={role as AppRole}
-        requiredPermission={requiredPermission}
-        path={location.pathname}
-        to={to}
-      />
-    );
-  }
 
   return <>{children}</>;
 }
