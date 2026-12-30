@@ -282,9 +282,6 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 shrink-0">
-          <QuickActions />
-        </div>
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>
