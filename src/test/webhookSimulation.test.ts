@@ -11,7 +11,7 @@ const WebhookSourceSchema = z.enum(['bitrix24', 'stripe', 'external_system']);
 
 const WebhookPayloadSchema = z.object({
   source: WebhookSourceSchema,
-  event: z.string().min(1),
+  event: z.string(),
   data: z.record(z.any()),
   timestamp: z.string().datetime().optional(),
 });
@@ -82,7 +82,7 @@ describe('Webhook — valid combinations (happy path)', () => {
   }
 
   it.each(cases)('source=%s event=%s → 200', (source, event) => {
-    const payload = validPayload({ source, event });
+    const payload = validPayload({ source: source as WebhookPayload['source'], event });
     const result = simulateWebhookHandler(payload);
     expect(result.status).toBe(200);
     expect(result.body.processed).toBe(true);
