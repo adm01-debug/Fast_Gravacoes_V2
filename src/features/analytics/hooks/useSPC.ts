@@ -118,7 +118,10 @@ export function useSPCAlerts(onlyActive = true) {
         .order('created_at', { ascending: false });
 
       if (onlyActive) {
-        query = query.is('resolved_at', null);
+        // A fila ativa e o que ninguem reconheceu ainda. Filtrar por
+        // resolved_at fazia o alerta reconhecido (sem resolucao) reaparecer
+        // na lista como se nada tivesse sido feito.
+        query = query.eq('is_acknowledged', false);
       }
 
       const { data, error } = await query.limit(100);
@@ -240,7 +243,12 @@ export function useSPCMutations() {
 
       // Create alert if out of control
       if (!isInControl) {
-        await supabase.from('spc_alerts').insert({
+        // spc_alerts só aceita escrita de coordenador (policy
+        // "Coordinators can manage SPC alerts") e nao tem trigger que crie o
+        // alerta no banco. Sem ler o error aqui, a falha era descartada e a
+        // tela dizia apenas "Medição registrada": o ponto fora de controle
+        // sumia sem registro.
+        const { error: alertError } = await supabase.from('spc_alerts').insert({
           parameter_id: data.parameter_id,
           alert_type: 'out_of_control',
           severity: 'critical',
@@ -248,28 +256,51 @@ export function useSPCMutations() {
           description: `Média ${mean.toFixed(3)} está ${outOfControlType === 'above_ucl' ? 'acima do UCL' : 'abaixo do LCL'}`,
           value: mean
         });
+        // A medição já está gravada: lançar erro aqui faria o operador repetir
+        // o lançamento e duplicar a amostra. Devolvemos o estado para o aviso.
+        return { outOfControl: true, alertSaved: !alertError, alertError: alertError?.message ?? null };
       }
+
+      return { outOfControl: false, alertSaved: false, alertError: null };
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.parameter_id] });
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
-      toast.success('Medição registrada');
+      if (result.outOfControl && !result.alertSaved) {
+        toast.error(
+          `Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ? `: ${result.alertError}` : ''}. Avise a qualidade (abrir alerta exige papel de coordenador).`
+        );
+      } else if (result.outOfControl) {
+        toast.warning('Medição registrada: ponto fora de controle, alerta aberto.');
+      } else {
+        toast.success('Medição registrada');
+      }
     },
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const acknowledgeAlert = useMutation({
     mutationFn: async ({ id, resolution }: { id: string; resolution?: string }) => {
-      const { error } = await supabase
+      // UPDATE barrado pela policy de coordenador volta 204 com 0 linhas, nao
+      // erro: sem o .select('id') a tela dizia "Alerta reconhecido" e o alerta
+      // voltava na lista. acknowledged_by registra quem reconheceu.
+      const { data: authData } = await supabase.auth.getUser();
+      const { data: updated, error } = await supabase
         .from('spc_alerts')
         .update({
           is_acknowledged: true,
+          acknowledged_by: authData?.user?.id ?? null,
           acknowledged_at: new Date().toISOString(),
           resolution,
           resolved_at: resolution ? new Date().toISOString() : null
         })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!updated) {
+        throw new Error('Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
