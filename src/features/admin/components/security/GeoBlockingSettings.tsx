@@ -10,16 +10,20 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Globe,
   Plus,
   Trash2,
+  Shield,
   ShieldCheck,
+  ShieldX,
   AlertTriangle,
   History,
+  Settings,
   MapPin
 } from 'lucide-react';
-import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, useToggleCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
+import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
 import { useAuth } from '@/features/auth';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -32,12 +36,6 @@ export function GeoBlockingSettings() {
   const updateSettings = useUpdateGeoSettings();
   const addCountry = useAddCountryRule();
   const removeCountry = useRemoveCountryRule();
-  const toggleCountry = useToggleCountryRule();
-  // A tabela lista as regras visiveis; a coluna "Permitido" alterna entre
-  // liberar e bloquear sem remover a regra (o registro fica para auditoria).
-  const toggleCountryRule = (ruleId: string, isAllowed: boolean) => {
-    toggleCountry.mutate({ ruleId, isAllowed });
-  };
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
@@ -268,7 +266,6 @@ export function GeoBlockingSettings() {
                     <TableHead>Código</TableHead>
                     <TableHead>Motivo</TableHead>
                     <TableHead>Adicionado em</TableHead>
-                    <TableHead className="text-center">Permitido</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -289,14 +286,6 @@ export function GeoBlockingSettings() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {format(new Date(rule.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Switch
-                          checked={!rule.is_blocked && rule.block_type !== 'block'}
-                          onCheckedChange={(permitido) => toggleCountryRule(rule.id, permitido)}
-                          disabled={toggleCountry.isPending}
-                          aria-label={`Permitir acesso de ${rule.country_name}`}
-                        />
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
@@ -349,9 +338,7 @@ export function GeoBlockingSettings() {
                         {format(new Date(log.created_at), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })}
                       </TableCell>
                       <TableCell className="font-mono text-sm">
-                        {String(log.ip_address) === '0.0.0.0'
-                          ? <span className="text-muted-foreground italic">IP não identificado</span>
-                          : String(log.ip_address)}
+                        {String(log.ip_address)}
                       </TableCell>
                       <TableCell>
                         {log.country_name ? (

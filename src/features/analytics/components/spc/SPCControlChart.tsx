@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Activity, BarChart2, Plus, Sparkles, TrendingUp, Info, Target } from 'lucide-react';
+import { Activity, BarChart2, Plus, Sparkles, TrendingUp, History, Info, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart } from '@/lib/recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart, Area } from '@/lib/recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { cn } from '@/lib/utils';
 
@@ -116,30 +116,6 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Amostra</th><th scope="col" className="py-1 text-right">Média</th><th scope="col" className="py-1 text-right">Amplitude</th><th scope="col" className="py-1 text-right">LSC</th><th scope="col" className="py-1 text-right">LIC</th></tr>
-              </thead>
-              <tbody>
-              {(chartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.sample}</th>
-                <td className="py-1 text-right">{d.mean}</td>
-                <td className="py-1 text-right">{d.range}</td>
-                <td className="py-1 text-right">{d.ucl ?? '-'}</td>
-                <td className="py-1 text-right">{d.lcl ?? '-'}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
 
             {capability && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

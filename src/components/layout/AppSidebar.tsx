@@ -7,12 +7,12 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ChevronLeft, ChevronRight, Plus, LogOut, Shield, Menu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
 
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
-import { StaggeredList } from '../ui/micro-interactions';
+import { StaggeredList, useRipple } from '../ui/micro-interactions';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -43,11 +43,11 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<string[]>(['home', 'planning']);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, user } = useAuth();
+  const { profile, role, signOut, isCoordinator, isAdmin, user } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
-  const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
+  const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -69,33 +69,22 @@ export function AppSidebar() {
     confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
   }, [confirmIfDirty, signOut, navigate]);
 
-  // A.8.3: o operador de chao nao precisa do mapa de telas de gestao. Ele
-  // ve' o que executa no turno -- e' o mesmo recorte da Visao Operador, sem
-  // esconder nada que a RLS ja' libera para ele. Coordenador/gerente/admin
-  // seguem com o menu completo.
-  const isOperador = role === 'operator';
-  const OPERADOR_GRUPOS = ['home', 'planning', 'operations', 'team', 'intelligence'];
-  const OPERADOR_TELAS = ['/operator', '/packaging', '/kanban', '/alerts', '/notifications', '/assistant', '/knowledge'];
-
   const filteredNavGroups = useMemo(() => {
-    const grupos = isOperador ? navGroups.filter(g => OPERADOR_GRUPOS.includes(g.id)) : navGroups;
-    return grupos
+    return navGroups
       .map(group => ({
         ...group,
-        items: group.items.filter(item => {
-          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
-          return !isOperador || OPERADOR_TELAS.includes(item.href);
-        })
+        items: group.items.filter(item => 
+          !item.allowedRoles || (role && item.allowedRoles.includes(role))
+        )
       }))
       .filter(group => group.items.length > 0);
-  }, [role, isOperador]);
+  }, [role]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item => {
-      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
-      return !isOperador || OPERADOR_TELAS.includes(item.href);
-    });
-  }, [role, isOperador]);
+    return adminNavItems.filter(item => 
+      !item.allowedRoles || (role && item.allowedRoles.includes(role))
+    );
+  }, [role]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
@@ -162,9 +151,9 @@ export function AppSidebar() {
                   exit={{ width: 0, opacity: 0 }}
                   className="flex-shrink-0"
                 >
-                  <Button
-                    variant="ghost"
-                    size="icon"
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
                     aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
@@ -186,11 +175,11 @@ export function AppSidebar() {
                 </motion.div>
               )}
             </AnimatePresence>
-
+            
             <div className="flex-shrink-0">
-              <BrandLogo
-                collapsed={collapsed && !isMobile}
-                size={collapsed && !isMobile ? "sm" : "md"}
+              <BrandLogo 
+                collapsed={collapsed && !isMobile} 
+                size={collapsed && !isMobile ? "sm" : "md"} 
                 showSubtitle={!collapsed || isMobile}
               />
             </div>
@@ -206,29 +195,25 @@ export function AppSidebar() {
 
         {role !== 'operator' && (
           <div className={cn('p-4', collapsed && !isMobile && 'px-2')}>
-            {/* Etapa 274 (UI-24): o <Link> envolvia o <Button>, gerando <a><button>.
-                Agora o botao e o proprio link (asChild), com um unico rotulo. */}
-            {collapsed && !isMobile ? (
-              <Tooltip delayDuration={0}>
-                <TooltipTrigger asChild>
-                  <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+            <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+              {collapsed && !isMobile ? (
+                <Tooltip delayDuration={0}>
+                  <TooltipTrigger asChild>
+                    <Button className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
                       <Plus className="h-5 w-5" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                  Novo Agendamento
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
+                    Novo Agendamento
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Button className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
                   <Plus className="h-5 w-5" />
                   {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
-                </Link>
-              </Button>
-            )}
+                </Button>
+              )}
+            </Link>
           </div>
         )}
 
@@ -255,7 +240,6 @@ export function AppSidebar() {
                     alertCount={alertCount}
                     notificationCount={notificationCount}
                     packagingOverdueCount={packagingOverdueCount}
-                    packagingOverdueFailed={packagingOverdueFailed}
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />
@@ -316,7 +300,7 @@ export function AppSidebar() {
               </div>
             </div>
           )}
-
+          
           {collapsed && !isMobile ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
