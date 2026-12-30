@@ -1,3 +1,4 @@
+import type * as React from 'react';
 // Centralized Recharts entrypoint.
 //
 // Production builds previously split Recharts' ESM graph across route/vendor
@@ -7,7 +8,7 @@
 // initialization order seen in production previews.
 import * as Recharts from 'recharts/lib';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
-import type { LegendProps } from 'recharts';
+import type { LegendPayload, LegendProps, TooltipContentProps, TooltipPayload, TooltipPayloadEntry as RechartsTooltipPayloadEntry } from 'recharts';
 
 export const Area = Recharts.Area;
 export const AreaChart = Recharts.AreaChart;
@@ -32,6 +33,37 @@ export const Tooltip = Recharts.Tooltip;
 export const XAxis = Recharts.XAxis;
 export const YAxis = Recharts.YAxis;
 
-export type { LegendProps, NameType, ValueType };
+export type { LegendPayload, LegendProps, NameType, ValueType, TooltipContentProps, TooltipPayload };
+export type TooltipPayloadEntry = RechartsTooltipPayloadEntry;
 export type TooltipProps<TValue extends ValueType, TName extends NameType> =
   Recharts.TooltipProps<TValue, TName>;
+
+/**
+ * Valor de tooltip do Recharts v3 chega como `ValueType` (string | number |
+ * array). Formatters que fazem conta ou `.toFixed()` precisam de numero.
+ * Array usa o primeiro item; o que nao converte vira 0.
+ */
+export function asNumber(value: ValueType | undefined): number {
+  const bruto = Array.isArray(value) ? value[0] : value;
+  const n = typeof bruto === 'number' ? bruto : Number(bruto);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Adaptador para o `formatter` do Tooltip do Recharts v3.
+ *
+ * No v2 bastava `(value, name) => ...`; no v3 o tipo `Formatter` exige os cinco
+ * parametros (value, name, item, index, payload) e devolve `TName` no 2o item da
+ * tupla. Este helper aceita o formato antigo — que e o que o codigo do projeto
+ * usa — e devolve a assinatura completa esperada pelo v3, sem mudar
+ * comportamento no tooltip.
+ */
+export function tooltipFormatter<TValue extends ValueType = ValueType>(
+  fn: (value: TValue | undefined, name?: NameType) => React.ReactNode | [React.ReactNode, React.ReactNode],
+): (value: TValue | undefined, name: NameType | undefined) => [React.ReactNode, NameType] | React.ReactNode {
+  return (value, name) => {
+    const r = fn(value, name);
+    if (Array.isArray(r)) return [r[0], (r[1] ?? name ?? '') as NameType];
+    return r;
+  };
+}
