@@ -1,6 +1,5 @@
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
-import { formatarNumero } from '@/lib/format';
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
@@ -13,10 +12,10 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
-import { PackagingGeneralSettingsCard } from '@/features/packaging/components/PackagingGeneralSettingsCard';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
 import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { Badge } from '@/components/ui/badge';
@@ -32,10 +31,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
-  usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
   const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
@@ -120,6 +117,11 @@ export default function PackagingDashboard() {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Manuseio e Embalagem — Fast Gravações</title>
+        <meta name="description" content="Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." />
+      </Helmet>
+
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
@@ -230,9 +232,9 @@ export default function PackagingDashboard() {
                   t.assigned_to ?? '',
                   t.created_at,
                   t.started_at ?? '',
-                  formatarNumero(sla.elapsedHours, 2),
-                  formatarNumero(sla.slaHours, 2),
-                  formatarNumero(Math.max(0, sla.elapsedHours - sla.slaHours), 2),
+                  sla.elapsedHours.toFixed(2),
+                  sla.slaHours.toFixed(2),
+                  Math.max(0, sla.elapsedHours - sla.slaHours).toFixed(2),
                 ].map(escape).join(';'));
               }
               const csv = '\uFEFF' + lines.join('\n');
@@ -285,7 +287,7 @@ export default function PackagingDashboard() {
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
             {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
-            <TabsTrigger value="settings">Regras</TabsTrigger>
+            <TabsTrigger value="settings">SLA</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending" className="mt-4">
@@ -393,8 +395,7 @@ export default function PackagingDashboard() {
               </div>
             </div>
           </TabsContent>}
-          <TabsContent value="settings" className="mt-4 space-y-4">
-            <PackagingGeneralSettingsCard />
+          <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
           </TabsContent>
         </Tabs>

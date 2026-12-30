@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Clock } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
 import { toast } from '@/hooks/use-toast';
 import { showErrorToast } from '@/lib/errorHandling';
 import {
@@ -29,8 +28,11 @@ const TURNOS: { chave: ShiftKey; nome: string }[] = [
  * `business_config.shift_schedule` e todas as telas passam a ler de lá.
  */
 export function ShiftScheduleCard() {
-  const { updateConfig, isUpdating } = useBusinessConfig();
-  const { schedule: salvo } = useShiftSchedule();
+  const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
+  const salvo = useMemo(
+    () => normalizeShiftSchedule(getConfig<unknown>('shift_schedule', DEFAULT_SHIFT_SCHEDULE)),
+    [getConfig],
+  );
   // Enquanto o gestor não mexe, a tela mostra o que está gravado no banco;
   // a partir da primeira alteração, vale o rascunho local.
   const [editado, setEditado] = useState<ShiftSchedule | null>(null);
@@ -89,22 +91,22 @@ export function ShiftScheduleCard() {
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-inicio`} className="text-[10px] uppercase text-muted-foreground">Início</Label>
+              <Label className="text-[10px] uppercase text-muted-foreground">Início</Label>
               <Select
                 value={String(rascunho[chave].start)}
                 onValueChange={(v) => alterar(chave, 'start', Number(v))}
               >
-                <SelectTrigger id={`turno-${chave}-inicio`} className="w-28"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
                 <SelectContent>{opcoesHora}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-fim`} className="text-[10px] uppercase text-muted-foreground">Fim</Label>
+              <Label className="text-[10px] uppercase text-muted-foreground">Fim</Label>
               <Select
                 value={String(rascunho[chave].end)}
                 onValueChange={(v) => alterar(chave, 'end', Number(v))}
               >
-                <SelectTrigger id={`turno-${chave}-fim`} className="w-28"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
                 <SelectContent>{opcoesHora}</SelectContent>
               </Select>
             </div>

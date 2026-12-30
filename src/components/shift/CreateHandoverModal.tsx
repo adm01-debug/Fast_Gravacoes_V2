@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,19 +30,16 @@ import {
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { toast } from '@/hooks/use-toast';
-import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
-  machine_id: z.string().max(64).optional(),
-  // AT.102: nota de passagem ia sem teto para `shift_handovers.general_notes`.
-  general_notes: z.string().max(2000, 'Resumo com mais de 2000 caracteres').optional(),
+  machine_id: z.string().optional(),
+  general_notes: z.string().optional(),
   // A.8.4: aceita so' caminho interno do app -- o mesmo prefixo validado pelo
   // gatilho shift_handovers_valida_links, para o erro aparecer no campo.
-  link_para_adicionar: z.string().max(500, 'Caminho muito longo').optional(),
+  link_para_adicionar: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -85,32 +82,8 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
 
-  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
-
-  // A.18.43: passagem de turno preenchida pela metade era descartada ao sair.
-  const checklistPadrao =
-    checklistItems.length === DEFAULT_CHECKLIST.length &&
-    checklistItems.every((item, i) => item === DEFAULT_CHECKLIST[i]);
-  const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
-  const descartar = useCallback(() => {
-    form.reset({
-      shift_type: getCurrentShiftType(),
-      machine_id: '',
-      general_notes: '',
-      link_para_adicionar: '',
-    });
-    setChecklistItems(DEFAULT_CHECKLIST);
-    setContextLinks([]);
-    clearDraft();
-    try {
-      localStorage.removeItem(DRAFT_LOCAL_KEY);
-    } catch {
-      /* storage indisponivel */
-    }
-  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
-  useDirtyForm(open && sujo, descartar);
-
   // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
   const [localDraft] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
@@ -251,17 +224,14 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Máquina (opcional)</FormLabel>
-                    <Select
-                      onValueChange={(v) => field.onChange(v === SELECT_SEM_OPCAO ? '' : v)}
-                      value={field.value || SELECT_SEM_OPCAO}
-                    >
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione a máquina" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (geral)</SelectItem>
+                        <SelectItem value="">Nenhuma (geral)</SelectItem>
                         {machines.map((m) => (
                           <SelectItem key={m.id} value={m.id}>
                             {m.name} ({m.code})
@@ -404,7 +374,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>
