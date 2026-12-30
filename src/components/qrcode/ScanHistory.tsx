@@ -1,6 +1,5 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -100,19 +99,10 @@ const actionSounds: Record<string, { frequencies: number[]; durations: number[];
   },
 };
 
-// Extended window interface for WebkitAudioContext compatibility
-interface WebkitWindow extends Window {
-  webkitAudioContext?: typeof AudioContext;
-}
-
 // Function to play notification sound using Web Audio API
 const playNotificationSound = (action: string) => {
   try {
-    const windowWithWebkit = window as WebkitWindow;
-    const AudioContextClass = window.AudioContext || windowWithWebkit.webkitAudioContext;
-    if (!AudioContextClass) return;
-    
-    const audioContext = new AudioContextClass();
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     const soundConfig = actionSounds[action] || actionSounds.view;
     
     let currentTime = audioContext.currentTime;
@@ -137,7 +127,7 @@ const playNotificationSound = (action: string) => {
       currentTime += duration * 0.9; // Slight overlap for smoother sound
     });
   } catch (error) {
-    if (import.meta.env.DEV) console.log('Could not play notification sound:', error);
+    console.log('Could not play notification sound:', error);
   }
 };
 
@@ -151,7 +141,6 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const [newScanIds, setNewScanIds] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(15);
-  const listParentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -201,13 +190,8 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
           schema: 'public',
           table: 'qr_scan_history'
         },
-        async (payload: { new: Record<string, unknown> }) => {
-          const newScan = payload.new as {
-            id: string;
-            job_id: string;
-            operator_id: string;
-            action: string;
-          };
+        async (payload) => {
+          const newScan = payload.new as any;
           
           // Only show notification if not filtering by specific job, or if it's for this job
           if (jobId && newScan.job_id !== jobId) return;
@@ -382,23 +366,9 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
     return filteredScans.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredScans, currentPage, itemsPerPage]);
 
-  // Virtualization for the list
-  const rowVirtualizer = useVirtualizer({
-    count: paginatedScans.length,
-    getScrollElement: () => listParentRef.current,
-    estimateSize: () => 88, // Estimated row height
-    overscan: 5,
-  });
-
-  const virtualItems = rowVirtualizer.getVirtualItems();
-  const totalVirtualSize = rowVirtualizer.getTotalSize();
-
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-    if (listParentRef.current) {
-      listParentRef.current.scrollTop = 0;
-    }
   }, [operatorFilter, actionFilter, dateRange]);
 
   const hasActiveFilters = operatorFilter !== "all" || actionFilter !== "all" || dateRange?.from;
