@@ -6,11 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  History, Search, Filter, FileSpreadsheet, 
+  History, Search, Filter, FileSpreadsheet, Download,
   Eye, Calendar, Wrench, CheckCircle, Clock, AlertTriangle,
-  CheckSquare} from 'lucide-react';
+  CheckSquare, XSquare
+} from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from 'sonner';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -122,7 +124,7 @@ export function TPMExecutionHistory() {
               <History className="h-6 w-6" />
             </div>
             <div>
-              <CardTitle className="text-2xl text-title">Histórico de Execuções</CardTitle>
+              <CardTitle className="text-2xl font-display">Histórico de Execuções</CardTitle>
               <p className="text-sm text-muted-foreground">Consulte e aprove intervenções realizadas nas máquinas</p>
             </div>
           </div>
