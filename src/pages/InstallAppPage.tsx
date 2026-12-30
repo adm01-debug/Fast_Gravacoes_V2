@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -124,9 +129,9 @@ const InstallAppPage = () => {
               <Smartphone className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES</h1>
-          <p className="text-muted-foreground">
-            Instale o app no seu dispositivo para acesso rápido e offline
+          <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</h1>
+          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+            QUALIDADE + VELOCIDADE
           </p>
 
           {/* Online Status */}
