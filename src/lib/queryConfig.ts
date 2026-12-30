@@ -21,7 +21,14 @@ export const QUERY_KEYS = {
   // hook resolved/invalidated last would silently overwrite the other's data
   // for every consumer of that key (see useJobs vs useSchedulingData).
   JOBS_RECENT: ['jobs', 'recent'],
-  MACHINES: ['machines'],
+  // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
+  // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
+  // O react-query identifica a consulta so pela chave, entao qual funcao rodava
+  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
+  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+  // continua atingindo as duas.
+  MACHINES: ['machines', 'active'],
+  MACHINES_ALL: ['machines', 'all'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
