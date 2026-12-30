@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
+import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import type { ReactNode } from 'react';
-import { useStoredFileUrl } from '@/hooks/useStoredFileUrl';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
@@ -206,12 +206,12 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                         {alert.evidence_urls && alert.evidence_urls.length > 0 && (
                           <div className="flex flex-wrap gap-2 pt-2">
                             {alert.evidence_urls.map((url: string, i: number) => (
-                              <a key={i} href={url} target="_blank" rel="noreferrer" className="block relative group">
-                                <img src={url} alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
+                              <StoredEvidenceLink key={i} stored={url} bucket="execution-evidence" className="block relative group">
+                                <StoredEvidenceImage stored={url} bucket="execution-evidence" alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
                                   <Eye className="h-4 w-4 text-white" />
                                 </div>
-                              </a>
+                              </StoredEvidenceLink>
                             ))}
                           </div>
                         )}
@@ -296,9 +296,9 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                           </td>
                           <td className="px-4 py-3 text-center">
                             {r.photo_url ? (
-                              <StoredPhotoLink value={r.photo_url} className="text-primary hover:underline flex items-center justify-center gap-1">
+                              <StoredEvidenceLink stored={r.photo_url} bucket="tpm-evidences" className="text-primary hover:underline flex items-center justify-center gap-1">
                                 <Camera className="h-4 w-4" /> Ver
-                              </StoredPhotoLink>
+                              </StoredEvidenceLink>
                             ) : '-'}
                           </td>
                         </tr>
@@ -439,24 +439,5 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
               </div>
             </div>
-  );
-}
-
-/** Link "Ver" que resolve a referência da foto antes de abrir (etapa 021). */
-function StoredPhotoLink({
-  value,
-  className,
-  children,
-}: {
-  value: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const url = useStoredFileUrl(value);
-  if (!url) return <>-</>;
-  return (
-    <a href={url} target="_blank" rel="noreferrer" className={className}>
-      {children}
-    </a>
   );
 }
