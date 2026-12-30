@@ -54,8 +54,73 @@ serve(async (req) => {
     const totalPurged = purge.reduce((acc, r) => acc + Number(r.deleted_count), 0);
     log.info("cleanup.completed", { totalPurged, archivedJobs, byTable: purgeSummary });
 
+    // 3) Poda do balde `backups` — tem de ser aqui, e não em SQL: desde a
+    //    lockdown do schema, `storage.objects` recusa DELETE direto ("Direct
+    //    deletion from storage tables is not allowed"). O cron
+    //    `backup-retention-weekly` fazia exatamente isso e falhava desde a
+    //    criação, então o balde crescia sem limite (5 tabelas/dia).
+    //    `backups` só é escrito por `backup-scheduler`, cujo prefixo é
+    //    `<backupId>/<tabela>.json`; a data de corte casa com a retenção de
+    //    30 dias já aplicada a `backup_logs` na migration G17.
+    let backupFilesRemoved = 0;
+    const backupRetentionDays = 30;
+    const cutoff = new Date(Date.now() - backupRetentionDays * 24 * 60 * 60 * 1000);
+    try {
+      const { data: folders, error: listError } = await supabase.storage
+        .from("backups")
+        .list("", { limit: 1000, sortBy: { column: "name", order: "asc" } });
+
+      if (listError) {
+        log.error("backups.list_failed", listError);
+      } else {
+        const expired: string[] = [];
+        for (const folder of folders ?? []) {
+          // Pasta = um backup inteiro. `updated_at` ausente cai em `created_at`;
+          // se os dois faltarem, preserva — apagar backup por engano é pior que
+          // guardar um dia a mais.
+          const stamp = folder.updated_at ?? folder.created_at;
+          if (!stamp) continue;
+          if (new Date(stamp) >= cutoff) continue;
+          expired.push(folder.name);
+        }
+
+        for (const folder of expired) {
+          const { data: files, error: filesError } = await supabase.storage
+            .from("backups")
+            .list(folder, { limit: 1000 });
+          if (filesError) {
+            log.error("backups.list_folder_failed", { folder, error: filesError.message });
+            continue;
+          }
+          const paths = (files ?? []).map((f) => `${folder}/${f.name}`);
+          if (paths.length === 0) continue;
+
+          const { error: removeError } = await supabase.storage.from("backups").remove(paths);
+          if (removeError) {
+            log.error("backups.remove_failed", { folder, error: removeError.message });
+          } else {
+            backupFilesRemoved += paths.length;
+          }
+        }
+
+        if (expired.length > 0) {
+          log.info("backups.pruned", { backupsRemoved: expired.length, files: backupFilesRemoved });
+        }
+      }
+    } catch (backupPruneError) {
+      // Poda é higiene, não pode derrubar o purge de logs que já rodou.
+      log.error("backups.prune_threw", backupPruneError);
+    }
+
     return new Response(
-      JSON.stringify({ success: true, requestId, purged: purgeSummary, archivedJobs, totalPurged }),
+      JSON.stringify({
+        success: true,
+        requestId,
+        purged: purgeSummary,
+        archivedJobs,
+        totalPurged,
+        backupsRemoved: backupFilesRemoved,
+      }),
       { headers: jsonHeaders },
     );
   } catch (error) {
