@@ -6,7 +6,8 @@ import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { destinatariosDoEmail, usuariosComEmail } from "../_shared/destinatariosDeEmail.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -17,9 +18,8 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on maintenance_alerts INSERT —
   // requires the shared secret configured on that webhook's headers.
@@ -65,49 +65,30 @@ serve(async (req) => {
       .eq('id', alert.machine_id ?? '')
       .single();
 
-    // 2. Find users who should receive this notification
-    const { data: subscribers } = await supabase
+    // 2. Destinatarios: opt-out (sem linha em user_notification_settings = recebe).
+    // Antes so recebia quem tinha linha com email_enabled=true; a tabela e'
+    // criada sob demanda (ao abrir as preferencias), ficou vazia em producao e
+    // nenhum alerta de TPM saia por e-mail (A.10.29).
+    const { data: preferencias, error: preferenciasError } = await supabase
       .from('user_notification_settings')
-      .select('user_id, email_enabled, notification_types, machine_filters')
-      .eq('email_enabled', true);
+      .select('user_id, email_enabled, notification_types, machine_filters');
+    if (preferenciasError) throw preferenciasError;
 
-    if (!subscribers || subscribers.length === 0) {
+    const usuarios = await usuariosComEmail(supabase);
+    const destinatarios = new Set(destinatariosDoEmail(
+      usuarios.map((u) => u.id),
+      preferencias,
+      { tipo: alert.alert_type ?? null, machineId: alert.machine_id ?? null, tipoDesligado: 'tpm_off' },
+    ));
+
+    if (destinatarios.size === 0) {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
     }
 
-    const filteredSubscribers = subscribers.filter(s => {
-      // notification_types / machine_filters can be NULL in the DB — guard against it.
-      const types = s.notification_types ?? [];
-      const machineFilters = s.machine_filters ?? [];
-      const typeMatch = alert.alert_type ? types.includes(alert.alert_type) : false;
-      // machine_filters vazio = inscrição em todas as máquinas (ver default em
-      // 20260508115841). Sem parênteses, `?:` tem precedência menor que `||`
-      // e um array vazio exigiria conter o machine_id — filtro errado.
-      const machineMatch = machineFilters.length === 0 ||
-        (alert.machine_id != null && machineFilters.includes(alert.machine_id));
-      return typeMatch && machineMatch;
-    });
-
-    if (filteredSubscribers.length === 0) {
-      return new Response(JSON.stringify({ message: 'No matching subscribers for this alert' }), { status: 200 });
-    }
-
-    // 3. Get subscriber emails — must paginate: default listUsers() returns only 50 rows
-    const subscriberIds = new Set(filteredSubscribers.map(s => s.user_id));
-    const emailById = new Map<string, string>();
-    const perPage = 1000;
-    for (let page = 1; ; page++) {
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-      if (usersError) throw usersError;
-      const users = usersData?.users ?? [];
-      for (const u of users) {
-        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
-      }
-      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
-    }
-    const subscriberEmails = filteredSubscribers
-      .map(s => emailById.get(s.user_id))
-      .filter((email): email is string => !!email);
+    // 3. Emails dos destinatarios (a paginacao do Auth ja foi feita acima).
+    const subscriberEmails = usuarios
+      .filter((u) => destinatarios.has(u.id))
+      .map((u) => u.email);
 
     if (subscriberEmails.length === 0) {
       return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });

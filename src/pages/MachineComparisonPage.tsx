@@ -141,6 +141,7 @@ export default function MachineComparisonPage() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar a comparação"
             description="A leitura das máquinas, das ordens de serviço ou do OEE falhou, então o comparativo não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -301,6 +302,7 @@ export default function MachineComparisonPage() {
                   </summary>
                   <div className="overflow-x-auto px-3 pb-3">
                     <table className="w-full text-[10px]">
+                      <caption className="sr-only">Metricas comparadas</caption>
                       <thead>
                         <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Métrica</th><th scope="col" className="py-1 text-right">Máquinas avaliadas</th></tr>
                       </thead>
@@ -343,6 +345,7 @@ export default function MachineComparisonPage() {
                   </summary>
                   <div className="overflow-x-auto px-3 pb-3">
                     <table className="w-full text-[10px]">
+                      <caption className="sr-only">Indicadores por maquina</caption>
                       <thead>
                         <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Máquina</th><th scope="col" className="py-1 text-right">Jobs</th><th scope="col" className="py-1 text-right">Peças</th><th scope="col" className="py-1 text-right">Perdas</th></tr>
                       </thead>

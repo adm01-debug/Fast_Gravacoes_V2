@@ -1,12 +1,13 @@
-import { useId } from "react";
+import { useCallback, useId, useState } from "react";
 import { format } from 'date-fns';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 export interface NewLotState {
   lot_number: string;
@@ -18,6 +19,13 @@ export interface NewLotState {
   notes: string;
 }
 
+/** Inteiro como se digita no Brasil ("1500" ou "1.500"). Vazio vira 0; o resto vira NaN e o schema recusa. */
+function lerQuantidade(texto: string): number {
+  const limpo = texto.trim();
+  if (!limpo) return 0;
+  return /^-?(\d+|\d{1,3}(\.\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\./g, '')) : NaN;
+}
+
 interface CreateLotModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,15 +34,37 @@ interface CreateLotModalProps {
   jobs: Array<{ id: string; order_number: string; client: string }> | undefined;
   onCreateLot: () => void;
   isPending: boolean;
+  /** Estado em branco do pai: o guard compara com ele e o "sair sem salvar" volta para ele. */
+  valorInicial?: NewLotState;
 }
 
-export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, onCreateLot, isPending }: CreateLotModalProps) {
+export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, onCreateLot, isPending, valorInicial }: CreateLotModalProps) {
   const campoUid = useId();
+  const [quantidadeDigitada, setQuantidadeDigitada] = useState('');
+  // O texto digitado só vale enquanto representa o número do pai, que também muda por fora (rascunho, limpeza).
+  const quantidadeNoCampo = Object.is(lerQuantidade(quantidadeDigitada), newLot.quantity)
+    ? quantidadeDigitada
+    : String(newLot.quantity || '');
   const generateLotNumber = () => {
     const date = format(new Date(), 'yyyyMMdd');
     const random = Math.random().toString(36).substring(2, 6).toUpperCase();
     return `LOT-${date}-${random}`;
   };
+
+  // A.18.43: lote digitado pela metade era descartado ao sair da tela.
+  const sujo =
+    !!valorInicial &&
+    (newLot.lot_number !== valorInicial.lot_number ||
+      newLot.product_name !== valorInicial.product_name ||
+      newLot.quantity !== valorInicial.quantity ||
+      newLot.job_id !== valorInicial.job_id ||
+      newLot.production_date !== valorInicial.production_date ||
+      newLot.expiration_date !== valorInicial.expiration_date ||
+      newLot.notes !== valorInicial.notes);
+  const descartar = useCallback(() => {
+    if (valorInicial) setNewLot({ ...valorInicial });
+  }, [valorInicial, setNewLot]);
+  useDirtyForm(open && sujo, descartar);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,7 +88,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-3`}>Quantidade *</Label>
-              <Input id={`${campoUid}-3`} type="number" value={newLot.quantity} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
+              <Input id={`${campoUid}-3`} type="text" inputMode="numeric" placeholder="0" value={quantidadeNoCampo} onChange={(e) => { const texto = e.target.value; setQuantidadeDigitada(texto); setNewLot((prev: NewLotState) => ({ ...prev, quantity: lerQuantidade(texto) })); }} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>Data de Produção</Label>
@@ -85,7 +115,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={onCreateLot} disabled={isPending}>Criar Lote</Button>
+            <LoadingButton onClick={onCreateLot} isLoading={isPending}>Criar Lote</LoadingButton>
           </div>
         </div>
       </DialogContent>
