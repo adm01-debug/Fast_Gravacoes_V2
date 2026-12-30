@@ -1,168 +1,188 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { AlertTriangle, ChevronDown, ChevronUp, Wand2, Clock, Building2 } from 'lucide-react';
+import { format, parse, addMinutes } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, Clock, Loader2, Sparkles } from 'lucide-react';
-import { toast } from 'sonner';
-import { SchedulingConflict } from '@/features/jobs';
-import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { supabase } from '@/integrations/supabase/client';
-import { logger } from '@/lib/logger';
+import { toast } from 'sonner';
+import type { SchedulingConflict, ConflictingJob } from '@/hooks/useSchedulingConflicts';
 
 interface ConflictResolutionPanelProps {
   conflicts: SchedulingConflict[];
-  onResolved: () => void;
+  onResolved?: () => void;
 }
 
-interface Reallocation {
-  jobId: string;
-  orderNumber: string;
-  startTime: string;
-  endTime: string;
-}
+const priorityWeight: Record<string, number> = {
+  urgent: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+};
+
+const statusWeight: Record<string, number> = {
+  production: 5,
+  scheduled: 3,
+  ready: 2,
+  queue: 1,
+};
 
 /**
- * A.3.12 — o botao "Otimizar via IA" tinha `onClick` vazio: prometia uma acao
- * que nao existia. Agora ele faz a realocacao: percorre os conflitos, mantem a
- * primeira OS de cada maquina e empurra as demais para o primeiro horario livre
- * no mesmo dia (findNextAvailableSlot), sem inventar horario. Quem nao couber
- * fica de fora e o usuario e avisado.
+ * Picks the job that should be shifted (lowest priority + lowest status weight).
  */
+function pickShiftCandidate(jobs: ConflictingJob[], jobMetaMap: Map<string, { priority?: string }>) {
+  return [...jobs].sort((a, b) => {
+    const pa = priorityWeight[jobMetaMap.get(a.id)?.priority || 'medium'] || 2;
+    const pb = priorityWeight[jobMetaMap.get(b.id)?.priority || 'medium'] || 2;
+    if (pa !== pb) return pa - pb;
+    const sa = statusWeight[a.status] || 0;
+    const sb = statusWeight[b.status] || 0;
+    return sa - sb;
+  })[0];
+}
+
 export function ConflictResolutionPanel({ conflicts, onResolved }: ConflictResolutionPanelProps) {
-  const [optimizing, setOptimizing] = useState(false);
+  const [open, setOpen] = useState(true);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
 
-  if (conflicts.length === 0) return null;
+  const summary = useMemo(() => {
+    const errorCount = conflicts.filter((c) => c.severity === 'error').length;
+    const warningCount = conflicts.length - errorCount;
+    const totalJobs = conflicts.reduce((sum, c) => sum + c.jobs.length, 0);
+    return { errorCount, warningCount, totalJobs };
+  }, [conflicts]);
 
-  const handleOptimize = async () => {
-    setOptimizing(true);
+  if (!conflicts.length) return null;
+
+  const handleAutoShift = async (conflict: SchedulingConflict) => {
+    setResolvingId(conflict.id);
     try {
-      const takenByMachine = new Map<string, { start_time: string; end_time: string }[]>();
-      const plan: Reallocation[] = [];
+      // Fetch full job records to access priority
+      const ids = conflict.jobs.map((j) => j.id);
+      const { data: fullJobs, error } = await supabase
+        .from('jobs')
+        .select('id, priority, end_time')
+        .in('id', ids);
+      if (error) throw error;
 
-      for (const conflict of conflicts) {
-        const occupied = takenByMachine.get(conflict.machineId) ?? [];
-        const ordered = [...conflict.jobs].sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const metaMap = new Map(fullJobs?.map((j) => [j.id, { priority: j.priority }]) || []);
+      const candidate = pickShiftCandidate(conflict.jobs, metaMap);
 
-        ordered.forEach((job, index) => {
-          if (index === 0) {
-            occupied.push({ start_time: job.startTime, end_time: job.endTime });
-            return;
-          }
-          const [sh, sm] = job.startTime.split(':').map(Number);
-          const [eh, em] = job.endTime.split(':').map(Number);
-          const duration = Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
-          const slot = findNextAvailableSlot(occupied, duration);
-          if (!slot) return;
-          plan.push({ jobId: job.id, orderNumber: job.orderNumber, startTime: slot.start, endTime: slot.end });
-          occupied.push({ start_time: slot.start, end_time: slot.end });
-        });
+      // Find the job that ends latest among the others to shift after it
+      const others = conflict.jobs.filter((j) => j.id !== candidate.id);
+      const latestEnd = others
+        .map((j) => parse(j.endTime, 'HH:mm', conflict.date))
+        .sort((a, b) => b.getTime() - a.getTime())[0];
 
-        takenByMachine.set(conflict.machineId, occupied);
-      }
+      const candStart = parse(candidate.startTime, 'HH:mm', conflict.date);
+      const candEnd = parse(candidate.endTime, 'HH:mm', conflict.date);
+      const durationMin = Math.max(0, (candEnd.getTime() - candStart.getTime()) / 60000);
+      const newStart = addMinutes(latestEnd, 5);
+      const newEnd = addMinutes(newStart, durationMin);
 
-      if (plan.length === 0) {
-        toast.warning('Nenhum horário livre no dia', {
-          description: 'Não há espaço na agenda para realocar essas OS. Ajuste manualmente ou mova para outro dia.',
-        });
-        return;
-      }
+      const { error: upErr } = await supabase
+        .from('jobs')
+        .update({
+          start_time: format(newStart, 'HH:mm'),
+          end_time: format(newEnd, 'HH:mm'),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', candidate.id);
+      if (upErr) throw upErr;
 
-      const results = await Promise.all(
-        plan.map(item =>
-          supabase
-            .from('jobs')
-            .update({ start_time: item.startTime, end_time: item.endTime })
-            .eq('id', item.jobId)
-            .select('id')
-        )
-      );
-      const failed = results.filter(r => r.error).length;
-      const moved = results.length - failed;
-
-      if (failed > 0) {
-        logger.error('Falha ao realocar OS conflitantes', { failed, total: results.length }, 'ConflictResolutionPanel');
-      }
-      if (moved > 0) {
-        toast.success(`${moved} OS realocada(s)`, {
-          description: plan.map(p => `${p.orderNumber} → ${p.startTime}`).join(' · '),
-        });
-      }
-      if (failed > 0) {
-        toast.error(`${failed} OS não puderam ser movidas`, {
-          description: 'O banco recusou o novo horário (sobreposição ou permissão).',
-        });
-      }
-      onResolved();
-    } catch (err) {
-      logger.error('Otimizacao de conflitos falhou', err, 'ConflictResolutionPanel');
-      toast.error('Não foi possível otimizar os conflitos');
+      toast.success('Conflito resolvido', {
+        description: `Job ${candidate.orderNumber} reagendado para ${format(newStart, 'HH:mm')}.`,
+      });
+      onResolved?.();
+    } catch (e) {
+      if (import.meta.env.DEV) console.error(e);
+      toast.error('Falha ao resolver conflito automaticamente');
     } finally {
-      setOptimizing(false);
+      setResolvingId(null);
     }
   };
 
   return (
-    <Card className="border-destructive/30 bg-destructive/5 overflow-hidden animate-in fade-in slide-in-from-top-4">
-      <CardHeader className="bg-destructive/10 pb-3">
-        <CardTitle className="text-destructive flex items-center gap-2 text-base">
-          <AlertTriangle className="h-5 w-5" />
-          Conflitos de Agendamento Detectados ({conflicts.length})
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-4 space-y-4">
-        {conflicts.map((conflict) => (
-          <div
-            key={conflict.id}
-            className="p-3 rounded-lg border border-destructive/20 bg-card/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-destructive/30 text-destructive font-mono text-[10px]">
-                  {conflict.machineCode}
+    <Card className="border-destructive/40 bg-destructive/5">
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-base font-display">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              Conflitos detectados
+              <Badge variant="destructive" className="ml-1">{conflicts.length}</Badge>
+              {summary.errorCount > 0 && (
+                <Badge variant="outline" className="border-destructive/50 text-destructive">
+                  {summary.errorCount} críticos
                 </Badge>
-                <span className="font-semibold text-sm">{conflict.machineName}</span>
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {conflict.jobs.map((job) => (
-                  <div key={job.id} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3 text-destructive/70" />
-                    <span className="font-medium text-foreground">{job.startTime} - {job.endTime}</span>
-                    <span className="truncate max-w-[100px]">{job.orderNumber}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10"
-                onClick={() => onResolved()}
-              >
-                Resolver Manualmente
+              )}
+              {summary.warningCount > 0 && (
+                <Badge variant="outline" className="border-yellow-500/50 text-yellow-500">
+                  {summary.warningCount} aviso{summary.warningCount !== 1 ? 's' : ''}
+                </Badge>
+              )}
+            </CardTitle>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm">
+                {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </Button>
-              <Button
-                variant="default"
-                size="sm"
-                className="h-8 text-xs bg-destructive hover:bg-destructive/90"
-                onClick={handleOptimize}
-                disabled={optimizing}
-              >
-                {optimizing
-                  ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                  : <Sparkles className="h-3.5 w-3.5 mr-1.5" />}
-                {optimizing ? 'Realocando…' : 'Otimizar via IA'}
-              </Button>
-            </div>
+            </CollapsibleTrigger>
           </div>
-        ))}
-
-        <p className="text-[10px] text-muted-foreground text-center italic">
-          A otimização mantém a primeira OS de cada máquina e move as demais para o primeiro
-          horário livre do dia. Os conflitos comprometem os KPIs de eficiência (OEE) e atrasam a entrega.
-        </p>
-      </CardContent>
+        </CardHeader>
+        <CollapsibleContent>
+          <CardContent className="space-y-3 pt-0">
+            {conflicts.map((conflict) => (
+              <div
+                key={conflict.id}
+                className="rounded-lg border border-border/40 bg-card/60 p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="font-medium">{conflict.machineCode}</span>
+                    <span className="text-muted-foreground">{conflict.machineName}</span>
+                    <Badge
+                      variant={conflict.severity === 'error' ? 'destructive' : 'outline'}
+                      className="text-xs"
+                    >
+                      {format(conflict.date, "dd MMM", { locale: ptBR })}
+                    </Badge>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="gap-1.5"
+                    disabled={resolvingId === conflict.id}
+                    onClick={() => handleAutoShift(conflict)}
+                  >
+                    <Wand2 className="h-3.5 w-3.5" />
+                    {resolvingId === conflict.id ? 'Resolvendo…' : 'Resolver automaticamente'}
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {conflict.jobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className="flex items-center justify-between rounded-md border border-border/30 bg-background/50 px-2.5 py-1.5 text-xs"
+                    >
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-medium truncate">{job.orderNumber}</span>
+                        <span className="text-muted-foreground truncate">{job.client}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-muted-foreground shrink-0 ml-2">
+                        <Clock className="h-3 w-3" />
+                        <span>{job.startTime}–{job.endTime}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   );
 }
