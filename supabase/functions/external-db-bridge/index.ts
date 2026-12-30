@@ -158,25 +158,16 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // This bridge runs with the service-role key (bypassing RLS), so it must be
-    // restricted to administrators. Without this, any authenticated user could
-    // run arbitrary CRUD against any table (privilege escalation / data loss).
-    const serviceClient = createClient(supabaseUrl, serviceRoleKey);
-    const { data: roleRows, error: roleError } = await serviceClient
+    // Role check — only admin/manager may use this service-role bridge
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const { data: roleData } = await adminClient
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (roleError) {
-      // A backend failure must not masquerade as an authorization denial.
-      return new Response(JSON.stringify({ error: "Failed to verify user role" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === "admin");
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), {
+      .maybeSingle();
+
+    if (!roleData || !["admin", "manager"].includes(roleData.role)) {
+      return new Response(JSON.stringify({ error: "Insufficient permissions" }), {
         status: 403,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
@@ -193,19 +184,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const { action, table, rpc, params } = validation.data!;
-
-    // Defense-in-depth: never allow an unscoped (empty match) update/delete,
-    // which would mutate/wipe an entire table.
-    if (action === "delete" || action === "update") {
-      const match = params?.match;
-      const hasScope = match && typeof match === "object" && Object.keys(match as object).length > 0;
-      if (!hasScope) {
-        return new Response(
-          JSON.stringify({ error: `Action '${action}' requires a non-empty 'match' filter` }),
-          { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-        );
-      }
-    }
     const startTime = performance.now();
     let result: any = null;
     let errorMessage: string | null = null;

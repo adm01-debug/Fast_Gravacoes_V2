@@ -14,7 +14,6 @@ import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useTechniques } from '@/features/jobs';
 import {
   XAxis,
   YAxis,
@@ -28,7 +27,7 @@ import {
   Cell,
   AreaChart,
   Area
-} from '@/lib/recharts';
+} from 'recharts';
 import {
   FileDown,
   TrendingUp,
@@ -85,12 +84,16 @@ export default function ExecutiveDashboard() {
     queryFn: async () => {
       const { data } = await supabase.from('machines').select('id, name, code');
       return data || [];
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    }
   });
 
-  const { data: techniques } = useTechniques();
+  const { data: techniques } = useQuery({
+    queryKey: ['techniques-list'],
+    queryFn: async () => {
+      const { data } = await supabase.from('techniques').select('id, name, short_name');
+      return data || [];
+    }
+  });
 
   const { data: kpis, isLoading, error } = useExecutiveDashboard(
     selectedRange,
