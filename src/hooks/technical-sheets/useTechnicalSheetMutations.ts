@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
-import { TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip, TechnicalSheet } from './technicalSheetsTypes';
+import { TechnicalSheet, TechnicalSheetStep } from './technicalSheetsTypes';
 
 export const useTechnicalSheetMutations = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const createSheet = useMutation({
@@ -40,17 +41,17 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-      toast('Ficha técnica criada com sucesso!');
+      toast({ title: 'Ficha técnica criada com sucesso!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao criar ficha', { description: createAppError(error).message });
+      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'create' });
+      if (import.meta.env.DEV) console.error('[createSheet]', appError);
+      toast({ title: 'Erro ao criar ficha', description: error.message, variant: 'destructive' });
     }
   });
 
   const updateSheet = useMutation({
-    mutationFn: async ({ id, techniques, machines, product_categories, materials, ...sheet }: Partial<TechnicalSheet> & { id: string }) => {
-      // Strip joined relations — not columns on `technical_sheets`.
-      void techniques; void machines; void product_categories; void materials;
+    mutationFn: async ({ id, ...sheet }: Partial<TechnicalSheet> & { id: string }) => {
       const { data: userData } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('technical_sheets')
@@ -62,10 +63,12 @@ export const useTechnicalSheetMutations = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
-      toast('Ficha técnica atualizada!');
+      toast({ title: 'Ficha técnica atualizada!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao atualizar', { description: createAppError(error).message });
+      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'update' });
+      if (import.meta.env.DEV) console.error('[updateSheet]', appError);
+      toast({ title: 'Erro ao atualizar', description: error.message, variant: 'destructive' });
     }
   });
 
@@ -80,10 +83,12 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-      toast('Ficha técnica removida!');
+      toast({ title: 'Ficha técnica removida!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao remover', { description: createAppError(error).message });
+      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'delete' });
+      if (import.meta.env.DEV) console.error('[deleteSheet]', appError);
+      toast({ title: 'Erro ao remover', description: error.message, variant: 'destructive' });
     }
   });
 
@@ -107,16 +112,11 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps', variables.technical_sheet_id] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao adicionar etapa', { description: createAppError(error).message });
     }
   });
 
   const updateStep = useMutation({
-    mutationFn: async ({ id, image_url, ...step }: Partial<TechnicalSheetStep> & { id: string }) => {
-      // `image_url` is not a column on `technical_sheet_steps`.
-      void image_url;
+    mutationFn: async ({ id, ...step }: Partial<TechnicalSheetStep> & { id: string }) => {
       const { error } = await supabase
         .from('technical_sheet_steps')
         .update(step)
@@ -126,9 +126,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps'] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao atualizar etapa', { description: createAppError(error).message });
     }
   });
 
@@ -143,14 +140,11 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-steps'] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao remover etapa', { description: createAppError(error).message });
     }
   });
 
   const addMaterial = useMutation({
-    mutationFn: async (material: { technical_sheet_id: string; name: string; specification?: string; quantity?: string; notes?: string; inventory_item_id?: string | null }) => {
+    mutationFn: async (material: { technical_sheet_id: string; name: string; specification?: string; quantity?: string; notes?: string }) => {
       const { data, error } = await supabase
         .from('technical_sheet_materials')
         .insert([{
@@ -158,10 +152,7 @@ export const useTechnicalSheetMutations = () => {
           name: material.name,
           specification: material.specification || null,
           quantity: material.quantity || null,
-          notes: material.notes || null,
-          // F-155: vinculo explicito com o item de estoque. Sem ele a
-          // checagem de disponibilidade caia em comparacao por nome.
-          inventory_item_id: material.inventory_item_id || null
+          notes: material.notes || null
         }])
         .select()
         .single();
@@ -171,9 +162,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials', variables.technical_sheet_id] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao adicionar material', { description: createAppError(error).message });
     }
   });
 
@@ -188,35 +176,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials'] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao remover material', { description: createAppError(error).message });
-    }
-  });
-
-  // A.12.1: material ja cadastrado precisava ser editavel — antes so dava para
-  // remover e cadastrar de novo, perdendo o vinculo com o item de estoque (F-155).
-  const updateMaterial = useMutation({
-    mutationFn: async ({ id, ...material }: Partial<TechnicalSheetMaterial> & { id: string }) => {
-      const { error } = await supabase
-        .from('technical_sheet_materials')
-        .update({
-          name: material.name,
-          specification: material.specification ?? null,
-          quantity: material.quantity ?? null,
-          notes: material.notes ?? null,
-          inventory_item_id: material.inventory_item_id ?? null,
-        })
-        .eq('id', id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-materials'] });
-      toast('Material atualizado!');
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao atualizar material', { description: createAppError(error).message });
     }
   });
 
@@ -237,9 +196,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips', variables.technical_sheet_id] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao adicionar dica', { description: createAppError(error).message });
     }
   });
 
@@ -254,28 +210,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips'] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao remover dica', { description: createAppError(error).message });
-    }
-  });
-
-  // A.12.1: dica com texto errado ou tipo trocado exigia remover e recriar.
-  const updateTip = useMutation({
-    mutationFn: async ({ id, ...tip }: Partial<TechnicalSheetTip> & { id: string }) => {
-      const { error } = await supabase
-        .from('technical_sheet_tips')
-        .update({ tip_type: tip.tip_type, content: tip.content })
-        .eq('id', id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-tips'] });
-      toast('Dica atualizada!');
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao atualizar dica', { description: createAppError(error).message });
     }
   });
 
@@ -300,9 +234,6 @@ export const useTechnicalSheetMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-favorites'] });
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao atualizar favorito', { description: createAppError(error).message });
     }
   });
 
@@ -314,10 +245,8 @@ export const useTechnicalSheetMutations = () => {
     updateStep,
     deleteStep,
     addMaterial,
-    updateMaterial,
     deleteMaterial,
     addTip,
-    updateTip,
     deleteTip,
     toggleFavorite
   };
