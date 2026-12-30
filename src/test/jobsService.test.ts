@@ -198,9 +198,7 @@ describe('jobsService.updateStatus', () => {
     const currentChain = makeChain(async () => ({ data: { status: 'ready' }, error: null }));
     const updated = { id: 'job-1', status: 'production', actual_start_time: new Date().toISOString() };
     const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
+    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
 
     const result = await jobsService.updateStatus('job-1', 'production');
@@ -211,9 +209,7 @@ describe('jobsService.updateStatus', () => {
     const currentChain = makeChain(async () => ({ data: { status: 'production' }, error: null }));
     const updated = { id: 'job-1', status: 'finished', actual_end_time: new Date().toISOString() };
     const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
+    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
 
     const result = await jobsService.updateStatus('job-1', 'finished');
@@ -224,9 +220,7 @@ describe('jobsService.updateStatus', () => {
     const currentChain = makeChain(async () => ({ data: { status: 'queue' }, error: null }));
     const updated = { id: 'job-1', status: 'cancelled', cancel_reason: 'Cliente desistiu' };
     const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
+    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
 
     const result = await jobsService.updateStatus('job-1', 'cancelled', '  Cliente desistiu  ');
