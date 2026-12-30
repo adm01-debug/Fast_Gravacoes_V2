@@ -41,7 +41,10 @@ import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement, stats, canManageItems, createItem, isCreatingItem } = useInventory();
+  const {
+    items, isLoading, recordMovement, stats, canManageItems,
+    createItem, isCreatingItem, updateItem, isUpdatingItem,
+  } = useInventory();
   const { data: movements } = useInventoryMovements();
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
@@ -90,6 +93,12 @@ export default function InventoryPage() {
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
   const [isNewItemModalOpen, setIsNewItemModalOpen] = useModalParam('novo-item');
+  // Mesmo modal para cadastrar e corrigir: com item preenchido entra em edicao
+  // (etapa 281). O item nao vai para a URL porque o link compartilhado deve
+  // abrir o cadastro, nao a edicao de um id que o outro usuario pode nao ver.
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+  const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
+  const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -134,7 +143,7 @@ export default function InventoryPage() {
                  aparece para quem a policy deixa escrever (admin, gestor ou
                  coordenador) — oferecê-lo aos outros daria erro no envio. */}
              {canManageItems && (
-               <Button className="gap-2" onClick={() => setIsNewItemModalOpen(true)}>
+               <Button className="gap-2" onClick={abrirCadastro}>
                  <Plus className="h-4 w-4" />
                  Novo Item
                </Button>
@@ -214,6 +223,7 @@ export default function InventoryPage() {
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
+                    onEdit={canManageItems ? abrirEdicao : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -278,9 +288,15 @@ export default function InventoryPage() {
 
       <InventoryItemFormModal
         open={isNewItemModalOpen}
-        onOpenChange={setIsNewItemModalOpen}
-        onSubmit={createItem}
-        isSubmitting={isCreatingItem}
+        onOpenChange={(proximo) => {
+          if (!proximo) setEditingItem(null);
+          setIsNewItemModalOpen(proximo);
+        }}
+        item={editingItem}
+        onSubmit={(form) => editingItem
+          ? updateItem({ id: editingItem.id, form })
+          : createItem(form)}
+        isSubmitting={isCreatingItem || isUpdatingItem}
       />
 
       <AIPredictionValidationModal

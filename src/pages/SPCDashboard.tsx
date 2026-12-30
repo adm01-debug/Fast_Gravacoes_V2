@@ -17,6 +17,7 @@ import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPC
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
 import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
 import { exportSPCReport } from '@/lib/spcExport';
+import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 
 export default function SPCDashboard() {
@@ -110,11 +111,13 @@ export default function SPCDashboard() {
       return;
     }
     // Período analisado = janela das medições que alimentaram o Cp/Cpk.
+    // period_start/period_end são DATE: manda o dia LOCAL (fuso do usuário), não
+    // o timestamp ISO — medição das 23h em Brasília cai no dia seguinte em UTC.
     const momentos = measurements.map(m => m.measured_at).sort();
     saveCapabilitySnapshot.mutate({
       parameter_id: selectedParameter.id,
-      period_start: momentos[0],
-      period_end: momentos[momentos.length - 1],
+      period_start: formatDateOnly(new Date(momentos[0])),
+      period_end: formatDateOnly(new Date(momentos[momentos.length - 1])),
       sample_count: measurements.length,
       mean: capability.mean,
       std_deviation: capability.stdDev,
