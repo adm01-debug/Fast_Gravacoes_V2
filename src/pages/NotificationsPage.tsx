@@ -17,7 +17,6 @@ import { useDailySummaryNotifications } from '@/features/notifications';
 import { usePushNotifications } from '@/features/notifications';
 import { useNotificationSounds } from '@/features/notifications';
 import { useNotifications } from '@/features/notifications';
-import { tpmAlertHasSound } from '@/features/notifications';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -91,9 +90,9 @@ const NotificationsPage = () => {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
-  const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal', jaTemSom = false) => {
+  const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal') => {
     setNewNotificationsCount(prev => prev + 1);
-    if (!jaTemSom && isSoundEnabled()) playSound('alert');
+    if (isSoundEnabled()) playSound('alert');
     const label = type === 'maintenance' ? 'manutenção' : type === 'prediction' ? 'predição' : type === 'summary' ? 'resumo' : 'aviso';
     toast.info('Nova notificação', { description: `Uma nova ${label} foi adicionada.` });
     const key = type === 'maintenance' ? 'maintenance-alerts-history' : type === 'prediction' ? 'ml-predictions-history' : type === 'summary' ? 'daily-summaries-history' : 'notifications';
@@ -121,7 +120,7 @@ const NotificationsPage = () => {
         else if (tabela === 'machine_predictions') queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
         return;
       }
-      if (tabela === 'maintenance_alerts') handleNewNotification('maintenance', tpmAlertHasSound((payload.new as { alert_type: string }).alert_type));
+      if (tabela === 'maintenance_alerts') handleNewNotification('maintenance');
       else if (tabela === 'machine_predictions') handleNewNotification('prediction');
       else if (tabela === 'daily_summaries') handleNewNotification('summary');
       else if (tabela === 'push_notifications') handleNewNotification('personal');
