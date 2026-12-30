@@ -6,7 +6,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
@@ -72,7 +71,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
   // Track key sequence for multi-key shortcuts
   const [keySequence, setKeySequence] = React.useState<string[]>([]);
-  const sequenceTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sequenceTimeout = React.useRef<NodeJS.Timeout | null>(null);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -191,11 +190,8 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Keyboard className="h-5 w-5" />
-               Atalhos de Teclado
+              Atalhos de Teclado
             </DialogTitle>
-            <DialogDescription className="sr-only">
-              Lista de atalhos de teclado disponíveis para navegação e ações rápidas no sistema.
-            </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6">

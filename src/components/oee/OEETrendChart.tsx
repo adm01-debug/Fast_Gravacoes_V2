@@ -1,7 +1,4 @@
-import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { 
   LineChart, 
   Line, 
@@ -15,7 +12,6 @@ import {
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
 
 interface TrendDataPoint {
   date: string;
@@ -28,76 +24,18 @@ interface TrendDataPoint {
 interface OEETrendChartProps {
   data: TrendDataPoint[];
   worldClassBenchmark: number;
-  comparison?: {
-    currentOEE: number;
-    previousOEE: number;
-    currentAvailability: number;
-    previousAvailability: number;
-    currentPerformance: number;
-    previousPerformance: number;
-    currentQuality: number;
-    previousQuality: number;
-  };
 }
 
-import { memo } from 'react';
-
-export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETrendChartProps) {
-
-  const chartData = useMemo(() => {
-    // Show data points based on the comparison requirement
-    // If we have comparison data, we show the full trend to visualize the periods
-    return data.map(d => ({
-      ...d,
-      dateLabel: format(parseISO(d.date), 'dd/MM', { locale: ptBR })
-    }));
-  }, [data]);
-
-  const oeeDiff = comparison ? comparison.currentOEE - comparison.previousOEE : 0;
-  const availabilityDiff = comparison ? comparison.currentAvailability - comparison.previousAvailability : 0;
-  const performanceDiff = comparison ? comparison.currentPerformance - comparison.previousPerformance : 0;
-  const qualityDiff = comparison ? comparison.currentQuality - comparison.previousQuality : 0;
-  
-  const isPositive = oeeDiff > 0;
-  const isNegative = oeeDiff < 0;
+export function OEETrendChart({ data, worldClassBenchmark }: OEETrendChartProps) {
+  const chartData = data.map(d => ({
+    ...d,
+    dateLabel: format(parseISO(d.date), 'dd/MM', { locale: ptBR })
+  }));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span>Evolução do OEE (Timeline Comparativa)</span>
-          {comparison && (
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className={cn(
-                "flex items-center gap-1 px-2 py-1",
-                oeeDiff > 0 ? "text-emerald-500 border-emerald-500/30 bg-emerald-500/10" : 
-                oeeDiff < 0 ? "text-red-500 border-red-500/30 bg-red-500/10" : 
-                "text-muted-foreground border-border bg-muted/20"
-              )}>
-                {oeeDiff > 0 ? <TrendingUp className="h-3 w-3" /> : 
-                 oeeDiff < 0 ? <TrendingDown className="h-3 w-3" /> : 
-                 <Minus className="h-3 w-3" />}
-                <span className="text-xs font-bold">
-                  OEE: {oeeDiff > 0 ? '+' : ''}{oeeDiff.toFixed(1)}%
-                </span>
-              </Badge>
-              
-              <Badge variant="outline" className={cn(
-                "flex items-center gap-1 px-2 py-1 text-[10px]",
-                availabilityDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
-              )}>
-                Disponibilidade: {availabilityDiff > 0 ? '+' : ''}{availabilityDiff.toFixed(1)}%
-              </Badge>
-              
-              <Badge variant="outline" className={cn(
-                "flex items-center gap-1 px-2 py-1 text-[10px]",
-                performanceDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
-              )}>
-                Desempenho: {performanceDiff > 0 ? '+' : ''}{performanceDiff.toFixed(1)}%
-              </Badge>
-            </div>
-          )}
-        </CardTitle>
+        <CardTitle>Evolução do OEE (Últimos 14 dias)</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-80">
@@ -192,4 +130,4 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
       </CardContent>
     </Card>
   );
-});
+}
