@@ -1,16 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { validateFileMagicBytes } from '@/lib/file-validation';
 import type {
   PackagingTask,
   PackagingTaskStatus,
   DefectTriageForm,
   PackagingRegisterForm,
 } from '../types/packaging.schema';
-
-/** Teto de tamanho da foto de defeito (mesmo limite do balde, etapa 023). */
-export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
-
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -177,10 +172,10 @@ export const packagingService = {
       p_defect_type: form.defect_type,
       p_severity: form.severity,
       p_decision: form.decision,
-      p_photo_url: form.photo_url || undefined,
-      p_notes: form.notes ?? undefined,
-      p_loss_reason: form.loss_reason || undefined,
-      p_request_id: form.requestId || undefined,
+      p_photo_url: form.photo_url || null,
+      p_notes: form.notes ?? null,
+      p_loss_reason: form.loss_reason || null,
+      p_request_id: form.requestId || null,
     });
     if (error) throw error;
   },
@@ -188,16 +183,6 @@ export const packagingService = {
   async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
-
-    // Etapa 146: valida o conteúdo real antes de enviar (defesa no serviço,
-    // porque a restrição do balde sozinha não barra um .exe renomeado).
-    const validation = await validateFileMagicBytes(file);
-    if (!validation.isValid) {
-      throw new Error(validation.error ?? 'Arquivo inválido');
-    }
-    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
-      throw new Error('Foto muito grande (máximo 10 MB)');
-    }
 
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
@@ -207,9 +192,7 @@ export const packagingService = {
     if (error) throw error;
     const { data } = await supabase.storage
       .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 5);
-    // Etapa 021: o registro guarda o caminho; a URL curta serve só para a
-    // pré-visualização imediata.
-    return data?.signedUrl || path;
+      .createSignedUrl(path, 60 * 60 * 24 * 30);
+    return data?.signedUrl ?? '';
   },
 };
