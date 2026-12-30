@@ -5,9 +5,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { trackNavBack } from '@/lib/navTelemetry';
 
 interface MobileHeaderProps {
   title?: string;
@@ -46,14 +43,16 @@ export function MobileHeader({
 
   const { trigger } = useHapticFeedback();
 
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(backTo ?? '/');
-  const { confirmIfDirty } = useDirtyGuard();
-
   const handleBack = useCallback(() => {
     trigger('light');
-    trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
-    confirmIfDirty(goBack);
-  }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
+    if (backTo) {
+      navigate(backTo);
+    } else if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }, [backTo, navigate, trigger]);
 
   const handleHome = useCallback(() => {
     trigger('light');
