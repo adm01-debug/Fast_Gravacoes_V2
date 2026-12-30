@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
-import { useSchedulingData } from "@/features/jobs";
-import { useUpdateJobStatus } from "@/features/jobs";
-import { notifyStatusChange } from "@/features/notifications";
-import { useAuth } from "@/features/auth";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { useUpdateJobStatus } from "@/hooks/useJobs";
+import { notifyStatusChange } from "@/hooks/useNotifications";
+import { useAuth } from "@/contexts/AuthContext";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,7 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString() });
       notifyStatusChange(job.client, job.status, "production");
     } catch (error) {}
   };
@@ -78,7 +78,7 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      await updateJobOffline(jobId, { status: "paused" });
       notifyStatusChange(job.client, job.status, "paused");
     } catch (error) {}
   };

@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,23 +27,16 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const validation = await validateContract(WebhookPayloadSchema, payload);
-    
-    if (!validation.success) {
-      console.warn("Received webhook failed contract validation:", validation.details);
-      return new Response(JSON.stringify({ 
-        error: validation.error, 
-        details: validation.details 
-      }), {
+    const { source, event, data } = payload;
+
+    if (!source || !event) {
+      return new Response(JSON.stringify({ error: "Source and event are required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const { source, event, data } = validation.data;
-    const sanitizedData = data;
-
-    // HMAC verification for security (Always use production keys if available)
+    // HMAC verification for security
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (secret) {
       const encoder = new TextEncoder();
@@ -86,8 +78,8 @@ export const handler = async (req: Request): Promise<Response> => {
     const { error: logError } = await supabase.from("webhook_logs").insert({
       source,
       event,
-      payload: sanitizedData,
-      created_at: new Date().toISOString(),
+      payload: data,
+      received_at: new Date().toISOString(),
     });
 
     if (logError) {
@@ -99,28 +91,16 @@ export const handler = async (req: Request): Promise<Response> => {
 
     switch (source) {
       case "bitrix24":
-        result = await processBitrix24Webhook(supabase, event, sanitizedData);
+        result = await processBitrix24Webhook(supabase, event, data);
         break;
       case "stripe":
-        result = await processStripeWebhook(supabase, event, sanitizedData);
+        result = await processStripeWebhook(supabase, event, data);
         break;
       default:
         console.log(`Unknown webhook source: ${source}`);
     }
 
-    const responsePayload = {
-      ...result,
-      source,
-      event,
-      timestamp: new Date().toISOString()
-    };
-
-    const responseValidation = WebhookResponseSchema.safeParse(responsePayload);
-    if (!responseValidation.success) {
-      console.error("Outgoing webhook response failed contract validation:", responseValidation.error.format());
-    }
-
-    return new Response(JSON.stringify(responsePayload), {
+    return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
