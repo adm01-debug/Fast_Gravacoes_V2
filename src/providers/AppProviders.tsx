@@ -1,4 +1,4 @@
-import { ReactNode, type ComponentType } from "react";
+import { ReactNode } from "react";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -13,7 +13,7 @@ import { ProductDesignProvider } from "@/components/design-system/ProductDesignP
 import { CelebrationProvider } from "@/components/ui/celebration";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
-// OfflineProvider removed (redundant)
+import { OfflineProvider } from "@/hooks/useLocalStorage";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { InAppNotificationWatcher } from "@/features/notifications/components/InAppNotificationWatcher";
@@ -35,46 +35,44 @@ import { createQueryClient } from "@/lib/queryConfig";
 
 const queryClient = createQueryClient();
 
-function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
-  return (
-    <ProductDesignProvider
-      enableOnboarding
-      enableCommandPalette
-      enableKeyboardShortcuts
-      enableToastWithUndo
-    >
-      {children}
-    </ProductDesignProvider>
-  );
-}
-
-const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
-  ThemeContextProvider,
-  TooltipProvider,
-  UserPreferencesProvider,
-  FeatureFlagsProvider,
-  BreadcrumbProvider,
-  SearchProvider,
-  SidebarProvider,
-  ConfirmationProvider,
-  NotificationsProvider,
-  AuthProvider,
-  ReauthProvider,
-  PermissionsProvider,
-  OfflineSyncProvider,
-  NetworkStatusProvider,
-  WebSocketProvider,
-  EfficiencyNotificationProvider,
-  RealtimeNotificationsProvider,
-  ProductDesignFeatureProvider,
-  CelebrationProvider,
-  FeedbackProvider,
-];
-
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      <ProviderComposer providers={APP_PROVIDERS}>
+      <ProviderComposer
+        providers={[
+          ThemeContextProvider,
+          TooltipProvider,
+          UserPreferencesProvider,
+          FeatureFlagsProvider,
+          BreadcrumbProvider,
+          SearchProvider,
+          SidebarProvider,
+          ConfirmationProvider,
+          NotificationsProvider,
+          AuthProvider,
+          ReauthProvider,
+          PermissionsProvider,
+          OfflineSyncProvider,
+          NetworkStatusProvider,
+          OfflineProvider,
+          WebSocketProvider,
+          EfficiencyNotificationProvider,
+          RealtimeNotificationsProvider,
+          // Special case for ProductDesignProvider as it has props
+          ({ children }) => (
+            <ProductDesignProvider
+              enableOnboarding
+              enableCommandPalette
+              enableKeyboardShortcuts
+              enableToastWithUndo
+            >
+              {children}
+            </ProductDesignProvider>
+          ),
+          CelebrationProvider,
+          FeedbackProvider,
+        ]}
+      >
         {children}
       </ProviderComposer>
     </ThemeProvider>

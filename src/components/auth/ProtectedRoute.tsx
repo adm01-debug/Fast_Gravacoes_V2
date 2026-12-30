@@ -14,7 +14,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const location = useLocation();
 
   // Log rendering path in development
-  if (import.meta.env.DEV) {
+  if (process.env.NODE_ENV === 'development') {
     logger.debug('Rendering path:', {
       path: location.pathname,
       hasUser: !!user,
