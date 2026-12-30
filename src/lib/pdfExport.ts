@@ -15,7 +15,7 @@ export interface PDFExportOptions {
 }
 
 export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Promise<void> {
-  const { title, subtitle, dateRange, kpis, companyName = 'Fast Gravações' } = options;
+  const { title, subtitle, dateRange, kpis, companyName = 'GravuraPro' } = options;
   
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -258,7 +258,7 @@ function addSection(doc: jsPDF, title: string, yPosition: number, margin: number
 
 // Export production report
 export async function exportProductionReport(
-  jobs: Array<{ order_number: string; client: string; product: string; status: string; quantity: number; produced_quantity?: number | null; lost_pieces?: number | null; scheduled_date?: string | null }>,
+  jobs: any[],
   dateRange: DateRange,
   title = 'Relatório de Produção'
 ): Promise<void> {

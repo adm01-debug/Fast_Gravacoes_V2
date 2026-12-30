@@ -16,12 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
-
+import { FloatingAIAssistant } from '@/components/ai/FloatingAIAssistant';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
-import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
-import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
-import { QuickChat } from '@/components/chat/QuickChat';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
@@ -34,10 +30,7 @@ import {
   LayoutDashboard,
   TrendingUp,
   Table2,
-  Clock,
-  Cpu,
-  MessageCircle,
-  FileText
+  Clock
 } from 'lucide-react';
 
 // Type definitions for widget components
@@ -351,6 +344,8 @@ const Index = () => {
         </Tabs>
       </div>
       
+      {/* Floating AI Assistant */}
+      <FloatingAIAssistant />
     </MainLayout>
   );
 };

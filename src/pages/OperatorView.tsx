@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
 import { notifyStatusChange } from '@/hooks/useNotifications';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
@@ -40,14 +40,14 @@ export default function OperatorView() {
   const [productionJob, setProductionJob] = useState<DbJob | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useOperatorDashboardData();
+  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useSchedulingData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData, getCachedJobs, getCachedMachines } = useOfflineSync();
 
   // Cache data on mount for offline use
   useEffect(() => {
     cacheData();
-  }, [cacheData]);
+  }, []);
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -68,7 +68,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'production' });
       notifyStatusChange(job.client, job.status, 'production');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error starting production:', error);
+      console.error('Error starting production:', error);
     }
   };
 
@@ -77,7 +77,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'paused' });
       notifyStatusChange(job.client, job.status, 'paused');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error pausing production:', error);
+      console.error('Error pausing production:', error);
     }
   };
 

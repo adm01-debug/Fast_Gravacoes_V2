@@ -17,8 +17,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt", "pwa-icons/*.png"],
       manifest: {
-        name: "Fast Gravações - Sistema de Produção",
-        short_name: "FastGravações",
+        name: "GravuraPro - Sistema de Produção",
+        short_name: "GravuraPro",
         description: "Sistema completo de agendamento e gestão de produção para gravação e personalização",
         theme_color: "#f97316",
         background_color: "#0a0a0a",
@@ -80,7 +80,6 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
-        navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
