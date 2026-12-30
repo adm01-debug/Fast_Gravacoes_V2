@@ -11,7 +11,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { 
   RefreshCw, 
   ArrowRight, 
@@ -84,7 +83,6 @@ const Bitrix24ConfigPage = () => {
   const [allMappings, setAllMappings] = useState<MappingRecord[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [addDialogOpen, setAddDialogOpen] = useState(false);
-  const [deleteMappingConfirm, setDeleteMappingConfirm] = useState<MappingRecord | null>(null);
   const [newMapping, setNewMapping] = useState({ 
     mapping_type: 'field', 
     source_key: '', 
@@ -124,11 +122,10 @@ const Bitrix24ConfigPage = () => {
         title: 'Campos carregados',
         description: `${result.totalCustomFields || 0} campos personalizados encontrados.`
       });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao carregar campos',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -141,12 +138,11 @@ const Bitrix24ConfigPage = () => {
     try {
       const result = await callBitrixSync('list-mappings');
       setAllMappings(result.mappings || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching mappings:', error);
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao carregar mapeamentos',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -174,11 +170,10 @@ const Bitrix24ConfigPage = () => {
       setAddDialogOpen(false);
       setNewMapping({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 });
       await fetchMappings();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao salvar',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
@@ -186,27 +181,25 @@ const Bitrix24ConfigPage = () => {
     }
   };
 
-  const handleDeleteMapping = async () => {
-    if (!deleteMappingConfirm) return;
+  const deleteMapping = async (mapping: MappingRecord) => {
+    if (!confirm('Tem certeza que deseja remover este mapeamento?')) return;
 
     setIsLoading(true);
     try {
-      await callBitrixSync('delete-mapping', { id: deleteMappingConfirm.id });
+      await callBitrixSync('delete-mapping', { id: mapping.id });
       toast({
         title: 'Mapeamento removido',
         description: 'O mapeamento foi removido com sucesso.'
       });
       await fetchMappings();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao remover',
-        description: message,
+        description: error.message,
         variant: 'destructive'
       });
     } finally {
       setIsLoading(false);
-      setDeleteMappingConfirm(null);
     }
   };
 
@@ -464,7 +457,7 @@ const Bitrix24ConfigPage = () => {
                                       variant="ghost" 
                                       size="icon" 
                                       className="h-5 w-5 text-destructive hover:text-destructive"
-                                      onClick={() => setDeleteMappingConfirm(mapping)}
+                                      onClick={() => deleteMapping(mapping)}
                                     >
                                       <X className="h-3 w-3" />
                                     </Button>
@@ -510,7 +503,7 @@ const Bitrix24ConfigPage = () => {
                             variant="ghost" 
                             size="icon" 
                             className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive"
-                            onClick={() => setDeleteMappingConfirm(mapping)}
+                            onClick={() => deleteMapping(mapping)}
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -556,7 +549,7 @@ const Bitrix24ConfigPage = () => {
                             variant="ghost" 
                             size="icon" 
                             className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive"
-                            onClick={() => setDeleteMappingConfirm(mapping)}
+                            onClick={() => deleteMapping(mapping)}
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -604,7 +597,7 @@ const Bitrix24ConfigPage = () => {
                           variant="ghost" 
                           size="icon" 
                           className="h-6 w-6 opacity-0 group-hover:opacity-100 text-destructive"
-                          onClick={() => setDeleteMappingConfirm(mapping)}
+                          onClick={() => deleteMapping(mapping)}
                         >
                           <Trash2 className="h-3 w-3" />
                         </Button>
@@ -680,25 +673,6 @@ const Bitrix24ConfigPage = () => {
           </TabsContent>
         </Tabs>
       </div>
-
-      {/* Delete Mapping Confirmation Dialog */}
-      <AlertDialog open={!!deleteMappingConfirm} onOpenChange={() => setDeleteMappingConfirm(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remover Mapeamento</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tem certeza que deseja remover este mapeamento? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteMapping} disabled={isLoading}>
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Remover
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </MainLayout>
   );
 };

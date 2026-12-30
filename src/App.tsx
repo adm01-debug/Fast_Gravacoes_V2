@@ -17,10 +17,8 @@ import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { ProductDesignProvider } from "@/components/design-system/ProductDesignProvider";
 import { CelebrationProvider } from "@/components/ui/celebration";
-import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
-import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 import {
   DashboardPageSkeleton,
   CalendarPageSkeleton,
@@ -440,25 +438,21 @@ const App = () => (
             <ReauthProvider>
               <SessionManager>
                 <OfflineSyncProvider>
-                  <NetworkStatusProvider>
-                    <EfficiencyNotificationProvider>
-                      <RealtimeNotificationsProvider>
-                        <ProductDesignProvider
-                          enableOnboarding={true}
-                          enableCommandPalette={true}
-                          enableKeyboardShortcuts={true}
-                          enableToastWithUndo={true}
-                        >
-                          <CelebrationProvider>
-                            <FeedbackProvider>
-                              <AnimatedRoutes />
-                              <PushNotificationPrompt delay={15000} />
-                            </FeedbackProvider>
-                          </CelebrationProvider>
-                        </ProductDesignProvider>
-                      </RealtimeNotificationsProvider>
-                    </EfficiencyNotificationProvider>
-                  </NetworkStatusProvider>
+                  <EfficiencyNotificationProvider>
+                    <RealtimeNotificationsProvider>
+                      <ProductDesignProvider
+                        enableOnboarding={true}
+                        enableCommandPalette={true}
+                        enableKeyboardShortcuts={true}
+                        enableToastWithUndo={true}
+                      >
+                        <CelebrationProvider>
+                          <AnimatedRoutes />
+                          <PushNotificationPrompt delay={15000} />
+                        </CelebrationProvider>
+                      </ProductDesignProvider>
+                    </RealtimeNotificationsProvider>
+                  </EfficiencyNotificationProvider>
                 </OfflineSyncProvider>
               </SessionManager>
             </ReauthProvider>
