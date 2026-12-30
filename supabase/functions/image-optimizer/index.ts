@@ -29,6 +29,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
 
+// A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
+// ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
+// compressão do navegador, um arquivo por foto que falhou no aparelho) e trava
+// quem tenta transformar a função em serviço de processamento de imagem.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+function inteiroEntre(valor: string | null, min: number, max: number, padrao: number): number {
+  const n = Number(valor);
+  return Number.isFinite(n) && valor !== null && valor !== "" ? Math.min(max, Math.max(min, Math.round(n))) : padrao;
+}
+
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
