@@ -1,21 +1,17 @@
 import { ReactNode, Suspense, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
-import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
-import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { SessionProvider, useAuth } from '@/features/auth';
-import { FadeTransition } from '@/components/loading';
-import { AnimatePresence, motion } from 'framer-motion';
+import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
+import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
-import { useSincronizacaoEntreAbas } from '@/hooks/useSincronizacaoEntreAbas';
-import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -31,7 +27,6 @@ const MobileQuickActions = lazyWithRetry(() => import('../navigation/MobileQuick
 
 const SystemOnboarding = lazyWithRetry(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
 const Breadcrumbs = lazyWithRetry(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
-const GlobalSearchBar = lazyWithRetry(() => import('../navigation/GlobalSearchBar').then(m => ({ default: m.GlobalSearchBar })));
 const BackButton = lazyWithRetry(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
 const SwipeIndicator = lazyWithRetry(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
 const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
@@ -42,11 +37,11 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useBackNavigation } from '@/hooks/use-back-navigation';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
-import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
-import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
-import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
+import { trackNavBack } from '@/lib/navTelemetry';
 
 
 
@@ -58,33 +53,16 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
 
-  // A.10.13: o sino, os alertas de manutencao e o SLA de embalagem mostram
-  // numeros que mudam em outra aba; aqui a tela avisa quais escopos exibe para
-  // receber o aviso e descartar o cache velho.
-  useSincronizacaoEntreAbas([
-    'notifications',
-    'maintenance-alerts-history',
-    'ml-predictions-history',
-    'push-notifications-history',
-    'packaging-overdue',
-  ]);
-  const { user } = useAuth();
-  const { isOnline } = useNetworkStatus();
-  // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
-  // historico/pai logico -> telemetria), agora numa implementacao so.
-  const { voltar } = useBackNavigation({ origin: 'swipe' });
-
-
-  // A.18.130: guarda a tela atual para o card "continuar onde parei".
-  useTrackLastVisited(user?.id);
 
   // Dynamic page title for SEO
   usePageTitle();
-
+  
   // Navigation global hotkeys
   useNavigationHotkeys();
 
@@ -132,22 +110,22 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, [location.pathname]);
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
+  const { ref: swipeRef } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
+        trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
-        // deve pedir confirmação de descarte do formulário atrás dele.
-        voltar();
+        // deve pedir confirmação de descarte do formulário atr��s dele.
+        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
       }
     },
     threshold: 80,
-    preventScroll: false,
-    // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
-    edgeWidth: 32,
+    preventScroll: false
   });
 
 
 
+  const shouldAnimate = !prefersReducedMotion;
 
   return (
     <SessionProvider>
@@ -170,32 +148,13 @@ export function MainLayout({ children }: MainLayoutProps) {
           id="main-content-scroll"
         >
 
-          <AnimatePresence initial={false}>
-            <motion.div
-              key="offline-status"
-              initial={false}
-              animate={{ height: 'auto' }}
-              exit={{ height: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="overflow-hidden"
-            >
-              {/* A.18b.75: o aviso de offline entra/sai com fade em vez de pular o conteudo. */}
-              <FadeTransition show>
-                <OfflineStatusBanner />
-              </FadeTransition>
-            </motion.div>
-          </AnimatePresence>
-          <UpdateAvailableBanner />
+          <OfflineStatusBanner />
           <Suspense fallback={null}>
-            <SwipeIndicator
-              swiping={swipingBack}
-              direction={swipeDirection}
-              distance={swipeDistance}
-            />
+            <SwipeIndicator />
           </Suspense>
 
           {/* Desktop top bar */}
-          <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
+          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
               <Suspense fallback={EmptyFallback}>
                 <QuickFavoritesBar />
@@ -214,19 +173,16 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
-            <Button asChild variant="ghost" size="icon" className="relative h-11 w-11">
-              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+              <Button variant="ghost" size="icon" className="relative h-11 w-11" aria-label="Abrir notificações">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
                   <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </Badge>
                 )}
-              </Link>
-            </Button>
-
-            <InAppNotificationBell />
+              </Button>
+            </Link>
 
             <SectionErrorBoundary section="Realtime" compact>
               <Suspense fallback={EmptyFallback}>
@@ -236,7 +192,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </div>
 
           {/* Mobile/Tablet top bar */}
-          <div className="print-hidden fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
             <Suspense fallback={EmptyFallback}>
               <NetworkStatusIndicator />
             </Suspense>
@@ -245,18 +201,16 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
-            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
-              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+              <Button variant="ghost" size="icon" className="relative min-h-11 min-w-11" aria-label="Abrir notificações">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
                   <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </Badge>
                 )}
-              </Link>
-            </Button>
-            <InAppNotificationBell compactBadge />
+              </Button>
+            </Link>
           </div>
 
           {/* Content with proper padding and safe-area insets */}
@@ -270,32 +224,26 @@ export function MainLayout({ children }: MainLayoutProps) {
 
             {/* Global Navigation Header - Only show when not on home page or auth pages */}
             {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-              <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+              <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
               <div className="flex items-center gap-4">
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
                 </Suspense>
-
+                
                 <div className="flex flex-col gap-1">
                   <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
                     <Breadcrumbs />
                   </Suspense>
                 </div>
               </div>
-
+              
               <div className="hidden sm:flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <CommandPaletteTriggerAdvanced />
-                </Suspense>
-                <CopyViewLinkButton />
-                <SectionErrorBoundary section="Busca global" compact>
-                  <Suspense fallback={EmptyFallback}>
-                    <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
-                  </Suspense>
-                </SectionErrorBoundary>
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <NetworkStatusIcon />
-                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                  </span>
+                  Sistema Online
                 </div>
                 <Suspense fallback={null}>
                   <RealtimeIndicator />
