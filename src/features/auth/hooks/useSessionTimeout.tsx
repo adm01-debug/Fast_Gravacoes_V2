@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Clock, LogOut, RefreshCw } from "lucide-react";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 
 // ============================================
 // SESSION TIMEOUT HANDLER
@@ -67,7 +68,7 @@ export function useSessionTimeout({
   const warningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const logoutTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
-  const lastActivityRef = React.useRef<number>(Date.now());
+  const lastActivityRef = React.useRef<number>(0);
   // Mirror of showWarning so the activity listener can read it without being a
   // dependency of the setup effect (which would tear down/rebuild all timers
   // every time the warning toggles — that bug made the warning flash and reset,
@@ -291,6 +292,18 @@ interface SessionProviderProps {
 
 export function SessionProvider({ children, config, enabled = true }: SessionProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+  // A.18.108: o limite de inatividade vem da preferência do usuário (aba
+  // Segurança). O aviso abre 5 minutos antes, com contagem regressiva.
+  const { preferences } = useUserPreferences();
+  const minutosTotais = preferences.sessionTimeout ?? 30;
+  const configEfetivo = React.useMemo<SessionTimeoutConfig>(
+    () =>
+      config ?? {
+        warningTimeout: Math.max(1, minutosTotais - 5),
+        logoutTimeout: 5,
+      },
+    [config, minutosTotais],
+  );
 
   React.useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -303,7 +316,7 @@ export function SessionProvider({ children, config, enabled = true }: SessionPro
   return (
     <>
       {children}
-      {enabled && isAuthenticated && <SessionTimeoutDialog config={config} />}
+      {enabled && isAuthenticated && <SessionTimeoutDialog config={configEfetivo} />}
     </>
   );
 }
