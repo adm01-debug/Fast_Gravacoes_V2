@@ -29,7 +29,6 @@ export const ALLOWED_TABLES = new Set<string>([
   "push_subscriptions",
   "query_telemetry",
   "webhook_logs",
-  "bitrix24_sync_history",
 ]);
 
 /** Acoes que alteram dados; no bridge exigem o papel admin. */
@@ -42,7 +41,6 @@ export const ALLOWED_RPCS = new Set<string>([
   "verify_audit_chain",
   "increment_sheet_view_count",
   "check_and_notify_kpi_alert",
-  "refresh_operator_rankings",
 ]);
 
 /**
