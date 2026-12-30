@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { PackagingSettings, SlaLevel, SlaTaskInput } from './usePackagingSettings';
-import { intervaloAuto } from '@/lib/queryConfig';
 
 export interface ServerSla {
   level: SlaLevel;
@@ -36,7 +35,7 @@ export function usePackagingSlaServer(items: ServerSlaItem[]) {
     enabled: items.length > 0,
     staleTime: 60_000,
     // O tempo corre: reconfere a cada minuto com a tela aberta.
-    refetchInterval: () => intervaloAuto(60_000),
+    refetchInterval: 60_000,
     queryFn: async (): Promise<Map<string, ServerSla>> => {
       const mapa = new Map<string, ServerSla>();
       await Promise.all(
