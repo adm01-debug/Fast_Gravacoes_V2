@@ -4906,9 +4906,6 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
-          void_reason: string | null
-          voided_at: string | null
-          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4927,9 +4924,6 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4948,9 +4942,6 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Relationships: [
           {
@@ -6820,10 +6811,6 @@ export type Database = {
           p_task_id: string
         }
         Returns: undefined
-      }
-      decidir_resgate: {
-        Args: { p_id: string; p_status: string }
-        Returns: string
       }
       resgatar_recompensa: {
         Args: { p_reward_id: string }

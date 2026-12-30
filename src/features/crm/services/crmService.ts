@@ -90,13 +90,11 @@ export const STATUS_PARA_ESTAGIO: Record<JobStatus, EstagioNegocio> = {
   rework: 'ganho',
   buffer: 'ganho',
   packaging: 'ganho',
-  finished: 'ganho',
-  cancelled: 'perdido',
-  // AT.64: as esperas existem no enum do banco e nao podem ficar de fora do
-  // mapa - um Record<JobStatus, ...> incompleto quebra o typecheck. A OS que
-  // espera arte ou material ja e negocio ganho; ela so nao pode produzir.
+  // Esperas ficam em aberto (sem ganho) — a OS ainda pode não acontecer.
   waiting_art: 'ganho',
   waiting_material: 'ganho',
+  finished: 'ganho',
+  cancelled: 'perdido',
 };
 
 export function estagioDoStatus(status: JobStatus): EstagioNegocio {
