@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ArrowLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } fr
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useKioskClaim } from '@/hooks/useKioskClaim';
+import { useOperationGuard } from '@/hooks/use-operation-guard';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
@@ -27,6 +28,18 @@ export default function PackagingKioskPage() {
   // despachava atrasado e o relatorio de atraso nunca sabia por que.
   const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
   const claim = useKioskClaim('packaging');
+  // A.18.136: marcar a tarefa grava no banco; sair no meio deixava a fila
+  // desatualizada e o operador sem saber se a acao valeu.
+  useOperationGuard(busyId !== null, 'Aguarde a gravação da tarefa terminar para sair.');
+
+  // A.18b.60: o rodape do quiosque mostrava `new Date()` no render. A tela
+  // quase nao re-renderiza, entao o relogio congelava no horario em que a
+  // bancada abriu. Um tique de 30s mantem data e hora corretas.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const tique = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(tique);
+  }, []);
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
@@ -48,7 +61,7 @@ export default function PackagingKioskPage() {
       await packagingService.updateStatus(id, next, extra);
       toast.success(`Tarefa marcada como ${label}`);
       await refetch();
-    } catch (e) {
+    } catch {
       toast.error('Não foi possível atualizar. Tente novamente.');
     } finally {
       setBusyId(null);
@@ -75,7 +88,7 @@ export default function PackagingKioskPage() {
             <Package className="h-8 w-8 text-primary" />
             <div>
               <h1 className="text-2xl font-bold leading-tight">Manuseio e Embalagem</h1>
-              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(new Date(), "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
+              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(agora, "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -94,8 +107,24 @@ export default function PackagingKioskPage() {
 
       <main className="p-6">
         {isLoading ? (
-          <div className="flex items-center justify-center py-24 text-muted-foreground">
-            <Loader2 className="h-6 w-6 animate-spin mr-2" /> Carregando fila…
+          /* A.18.80: esqueleto com a forma dos cartoes da fila, igual ao quiosque de producao. */
+          <div role="status" aria-busy="true" aria-label="Carregando fila de embalagem">
+            <span className="sr-only">Carregando fila…</span>
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <li key={i} className="rounded-xl border-2 border-border bg-card p-5 shadow-sm space-y-3">
+                  <div className="h-3 w-16 bg-muted animate-pulse rounded" />
+                  <div className="h-7 w-40 bg-muted animate-pulse rounded" />
+                  <div className="h-4 w-3/4 bg-muted animate-pulse rounded" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="h-14 bg-muted animate-pulse rounded-md" />
+                    <div className="h-14 bg-muted animate-pulse rounded-md" />
+                  </div>
+                  <div className="h-16 w-full bg-muted animate-pulse rounded-lg" />
+                  <div className="h-14 w-full bg-muted animate-pulse rounded-lg" />
+                </li>
+              ))}
+            </ul>
           </div>
         ) : error ? (
           /* Etapa 294: sem este ramo, a falha de leitura caia no "Fila zerada"
