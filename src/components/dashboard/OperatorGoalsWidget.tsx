@@ -1,13 +1,27 @@
-import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/features/production';
+import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS } from '@/features/production';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight, Gauge, Package, TriangleAlert } from 'lucide-react';
 import { useOperatorProductivity } from '@/features/production';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+
+// GOAL_TYPE_ICONS guarda o nome lucide em kebab-case; o mapa abaixo resolve
+// para o componente. `check-circle` nao precisa de entrada: a meta concluida
+// ja usa CheckCircle2 verde como indicador de estado.
+const GOAL_ICON_COMPONENTS: Record<string, typeof Gauge> = {
+  gauge: Gauge,
+  package: Package,
+  'alert-triangle': TriangleAlert,
+};
+
+function GoalTypeIcon({ type, className }: { type: string; className?: string }) {
+  const Icon = GOAL_ICON_COMPONENTS[GOAL_TYPE_ICONS[type as keyof typeof GOAL_TYPE_ICONS] ?? ''] ?? Target;
+  return <Icon className={className} aria-hidden="true" />;
+}
 
 export function OperatorGoalsWidget() {
   const { user, isOperator } = useAuth();
@@ -72,6 +86,7 @@ export function OperatorGoalsWidget() {
           <div key={goal.id} className="space-y-1.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
+                <GoalTypeIcon type={goal.goal_type} className="h-3 w-3 text-muted-foreground/70" />
                 {goal.is_achieved ? (
                   <CheckCircle2 className="h-3 w-3 text-success" />
                 ) : goal.progress_percentage < 50 ? (
