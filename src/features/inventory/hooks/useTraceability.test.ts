@@ -3,6 +3,12 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
+vi.mock('@/lib/realtimeChannel', () => ({
+  useRealtimeChannel: vi.fn(),
+  usePresenceChannel: vi.fn(() => null),
+  __resetRealtimeRegistryForTests: vi.fn(),
+}));
+
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -34,13 +40,16 @@ describe('useProductionLots', () => {
 
   it('busca lotes de produção com o job vinculado, mais recentes primeiro', async () => {
     const order = vi.fn().mockResolvedValue({ data: [{ id: 'lot-1' }], error: null });
-    const select = vi.fn(() => ({ order }));
+    // A.6.5: a listagem esconde lotes excluídos (deleted_at IS NULL).
+    const is = vi.fn(() => ({ order }));
+    const select = vi.fn(() => ({ is }));
     (supabase.from as unknown as Mock).mockReturnValue({ select });
 
     const { result } = renderHook(() => useProductionLots(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(supabase.from).toHaveBeenCalledWith('production_lots');
+    expect(is).toHaveBeenCalledWith('deleted_at', null);
     expect(order).toHaveBeenCalledWith('created_at', { ascending: false });
     expect(result.current.data).toEqual([{ id: 'lot-1' }]);
   });
@@ -255,5 +264,34 @@ describe('useTraceabilityMutations', () => {
     });
 
     expect(insert).toHaveBeenCalledWith(payload);
+  });
+
+  it('exclui lote por exclusao logica, sem apagar o historico', async () => {
+    const eqId = vi.fn().mockResolvedValue({ error: null });
+    const is = vi.fn(() => ({ eq: eqId }));
+    const eq = vi.fn(() => ({ is }));
+    const update = vi.fn(() => ({ eq }));
+    (supabase.from as unknown as Mock).mockReturnValue({ update });
+
+    const { result } = renderHook(() => useTraceabilityMutations(), { wrapper: createWrapper() });
+    await act(async () => { await result.current.deleteLot.mutateAsync('lot-9'); });
+
+    const payload = (update.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(Object.keys(payload)).toEqual(['deleted_at']);
+    expect(typeof payload.deleted_at).toBe('string');
+    // Só exclui o que ainda não foi excluído (evita sobrescrever a trilha).
+    expect(is).toHaveBeenCalledWith('deleted_at', null);
+    expect(eq).toHaveBeenCalledWith('id', 'lot-9');
+  });
+
+  it('restaura lote limpando deleted_at e deleted_by', async () => {
+    const eq = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn(() => ({ eq }));
+    (supabase.from as unknown as Mock).mockReturnValue({ update });
+
+    const { result } = renderHook(() => useTraceabilityMutations(), { wrapper: createWrapper() });
+    await act(async () => { await result.current.restoreLot.mutateAsync('lot-9'); });
+
+    expect(update).toHaveBeenCalledWith({ deleted_at: null, deleted_by: null });
   });
 });
