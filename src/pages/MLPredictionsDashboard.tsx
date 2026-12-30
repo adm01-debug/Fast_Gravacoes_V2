@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings } from 'lucide-react';
+import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,18 +12,30 @@ import { useMLPredictionNotifications } from '@/features/notifications';
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
+import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyPanel';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export default function MLPredictionsDashboard() {
   const {
     predictions,
+    predictionHistory,
+    machines,
     stats,
     isLoading,
+    error,
+    refetchAll,
     generatePredictions,
     acknowledgePrediction,
+    savePredictionAccuracy,
+    reopenPredictionAccuracy,
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
+  // A policy de prediction_history exige coordinator e app_private.has_role e
+  // estrito: admin nao herda o papel, por isso nao serve o isCoordinator.
+  const { role } = useAuth();
 
   // Initialize ML prediction notifications listener
   useMLPredictionNotifications();
@@ -37,6 +49,22 @@ export default function MLPredictionsDashboard() {
             {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 167: falha de leitura mostrava "nenhuma previsao", indistinguivel de maquina sem risco.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as previsões"
+            description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );
@@ -182,6 +210,7 @@ export default function MLPredictionsDashboard() {
               Baixo Risco
               <Badge variant="secondary" className="ml-2">{stats.lowRisk}</Badge>
             </TabsTrigger>
+            <TabsTrigger value="accuracy">Acurácia</TabsTrigger>
           </TabsList>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -257,10 +286,22 @@ export default function MLPredictionsDashboard() {
                   ))}
                 </div>
               </TabsContent>
+
+              <TabsContent value="accuracy" className="mt-0">
+                <MLPredictionAccuracyPanel
+                  predictions={predictions}
+                  history={predictionHistory}
+                  machines={machines}
+                  canManage={role === 'coordinator'}
+                  isSaving={savePredictionAccuracy.isPending}
+                  onSave={(input) => savePredictionAccuracy.mutate(input)}
+                  onReopen={(historyId) => reopenPredictionAccuracy.mutate(historyId)}
+                />
+              </TabsContent>
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} />
+              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
 
               {/* Model Info */}
               <Card className="card-glass">
