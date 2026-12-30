@@ -1,21 +1,6 @@
 import { useMemo } from 'react';
 import { useJobs, useMachines, useTechniques, DbJob, DbTechnique } from './useJobs';
-import { format, addDays, parseISO, isValid } from 'date-fns';
-
-// Data validation helpers
-function isValidJob(job: DbJob): boolean {
-  return (
-    typeof job.id === 'string' && job.id.length > 0 &&
-    typeof job.technique_id === 'string' &&
-    typeof job.estimated_duration === 'number' && job.estimated_duration >= 0 &&
-    typeof job.status === 'string'
-  );
-}
-
-function sanitizeNumber(value: any, fallback = 0): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
-  return Math.max(0, value);
-}
+import { format, addDays, parseISO } from 'date-fns';
 
 export interface BottleneckAlert {
   id: string;
@@ -48,14 +33,9 @@ export interface TechniqueCapacity {
 }
 
 const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00
-let CRITICAL_THRESHOLD = 90;
-let WARNING_THRESHOLD = 75;
-const DAYS_AHEAD = 14;
-
-export function setBottleneckThresholds(warning: number, critical: number) {
-  WARNING_THRESHOLD = warning;
-  CRITICAL_THRESHOLD = critical;
-}
+const CRITICAL_THRESHOLD = 90;
+const WARNING_THRESHOLD = 75;
+const DAYS_AHEAD = 5;
 
 export function useBottleneckPrediction() {
   const { data: jobs } = useJobs();
@@ -67,21 +47,9 @@ export function useBottleneckPrediction() {
       return { alerts: [], capacityByDate: [], isLoading: true };
     }
 
-    // Validate input data
-    const validJobs = jobs.filter(isValidJob);
-    const validMachines = machines.filter(m =>
-      typeof m.id === 'string' && typeof m.technique_id === 'string'
-    );
-    const validTechniques = techniques.filter(t =>
-      typeof t.id === 'string' && typeof t.name === 'string'
-    );
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-    }
-
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
+    
     const alerts: BottleneckAlert[] = [];
     const capacityByDate: TechniqueCapacity[] = [];
 
@@ -89,43 +57,44 @@ export function useBottleneckPrediction() {
     for (let dayOffset = 0; dayOffset < DAYS_AHEAD; dayOffset++) {
       const targetDate = addDays(today, dayOffset);
       const dateStr = format(targetDate, 'yyyy-MM-dd');
-      const dateLabel = dayOffset === 0 ? 'Hoje' :
-                        dayOffset === 1 ? 'Amanhã' :
+      const dateLabel = dayOffset === 0 ? 'Hoje' : 
+                        dayOffset === 1 ? 'Amanhã' : 
                         format(targetDate, 'dd/MM');
 
       // Analyze each technique
-      validTechniques.forEach(technique => {
-        const techniqueMachines = validMachines.filter(m => m.technique_id === technique.id);
+      techniques.forEach(technique => {
+        const techniqueMachines = machines.filter(m => m.technique_id === technique.id);
         const machineCount = techniqueMachines.length;
-
+        
         if (machineCount === 0) return;
 
         const totalCapacityMinutes = machineCount * DAILY_CAPACITY_MINUTES;
 
         // Get scheduled jobs for this technique and date
-        const scheduledJobs = validJobs.filter(job =>
+        const scheduledJobs = jobs.filter(job => 
           job.technique_id === technique.id &&
           job.scheduled_date === dateStr &&
           !['finished', 'cancelled'].includes(job.status)
         );
 
         // Get pending jobs (queue/ready without scheduled date)
-        // Exclude paused jobs from capacity calculations
-        const pendingJobs = validJobs.filter(job => {
+        // Also include jobs in production for "today" to account for active work
+        const pendingJobs = jobs.filter(job => {
           if (job.technique_id !== technique.id) return false;
-          if (['finished', 'cancelled', 'paused'].includes(job.status)) return false;
-
-          // For today, include production jobs without scheduled_date
+          if (['finished', 'cancelled'].includes(job.status)) return false;
+          
+          // For today (dayOffset === 0), include production jobs without scheduled_date
           if (dayOffset === 0 && job.status === 'production' && !job.scheduled_date) {
             return true;
           }
-
+          
+          // Include queue/ready jobs without scheduled date
           return ['queue', 'ready'].includes(job.status) && !job.scheduled_date;
         });
 
-        const usedMinutes = scheduledJobs.reduce((acc, job) => acc + sanitizeNumber(job.estimated_duration), 0);
-        const pendingMinutes = pendingJobs.reduce((acc, job) => acc + sanitizeNumber(job.estimated_duration), 0);
-
+        const usedMinutes = scheduledJobs.reduce((acc, job) => acc + job.estimated_duration, 0);
+        const pendingMinutes = pendingJobs.reduce((acc, job) => acc + job.estimated_duration, 0);
+        
         const occupancyRate = (usedMinutes / totalCapacityMinutes) * 100;
         const projectedOccupancy = ((usedMinutes + pendingMinutes) / totalCapacityMinutes) * 100;
 

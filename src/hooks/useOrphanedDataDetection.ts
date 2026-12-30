@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, useMachines, DbJob, DbTechnique, DbMachine } from './useJobs';
+import { useJobs, useTechniques, useMachines, DbJob, DbTechnique } from './useJobs';
 
 export interface OrphanedTechnique {
   technique: DbTechnique;
@@ -16,23 +16,16 @@ export interface DataIntegrityIssue {
 }
 
 export function useOrphanedDataDetection() {
-  const { data: jobsData } = useJobs();
-  const { data: techniquesData } = useTechniques();
-  const { data: machinesData } = useMachines();
-
-  // Ensure we have arrays even if data is undefined
-  const jobs = jobsData || [];
-  const techniques = techniquesData || [];
-  const machines = machinesData || [];
+  const { data: jobs } = useJobs();
+  const { data: techniques } = useTechniques();
+  const { data: machines } = useMachines();
 
   const analysis = useMemo(() => {
-    if (!jobsData || !techniquesData || !machinesData) {
-      return {
-        orphanedTechniques: [],
-        issues: [],
-        isLoading: true,
-        errorCount: 0,
-        warningCount: 0,
+    if (!jobs || !techniques || !machines) {
+      return { 
+        orphanedTechniques: [], 
+        issues: [], 
+        isLoading: true 
       };
     }
 
@@ -43,7 +36,7 @@ export function useOrphanedDataDetection() {
     techniques.forEach(technique => {
       const techniqueMachines = machines.filter(m => m.technique_id === technique.id);
       const techniqueJobs = jobs.filter(j => j.technique_id === technique.id);
-      const activeJobs = techniqueJobs.filter(j =>
+      const activeJobs = techniqueJobs.filter(j => 
         !['finished', 'cancelled'].includes(j.status)
       );
 
@@ -67,7 +60,7 @@ export function useOrphanedDataDetection() {
     });
 
     // Check for jobs in production without assigned machine
-    const productionWithoutMachine = jobs.filter(j =>
+    const productionWithoutMachine = jobs.filter(j => 
       j.status === 'production' && !j.machine_id
     );
 
@@ -87,7 +80,7 @@ export function useOrphanedDataDetection() {
       errorCount: issues.filter(i => i.severity === 'error').length,
       warningCount: issues.filter(i => i.severity === 'warning').length,
     };
-  }, [jobsData, techniquesData, machinesData]); // Use original data for dependency tracking
+  }, [jobs, techniques, machines]);
 
   return analysis;
 }

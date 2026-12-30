@@ -1,19 +1,9 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
-import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-
-// Error context for debugging
-const GOALS_ERROR_CONTEXT = {
-  fetch: { hook: 'useOperatorGoals', entity: 'operator_goals', operation: 'fetch' },
-  create: { hook: 'useOperatorGoals', entity: 'operator_goals', operation: 'create' },
-  update: { hook: 'useOperatorGoals', entity: 'operator_goals', operation: 'update' },
-  delete: { hook: 'useOperatorGoals', entity: 'operator_goals', operation: 'delete' },
-};
 
 export type GoalType = 'efficiency' | 'jobs_completed' | 'pieces_produced' | 'loss_rate';
 
@@ -66,45 +56,16 @@ export function useOperatorGoals() {
   const { data: goals, isLoading } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('operator_goals')
-          .select('*')
-          .order('period_start', { ascending: false });
+      const { data, error } = await supabase
+        .from('operator_goals')
+        .select('*')
+        .order('period_start', { ascending: false });
 
-        if (error) {
-          throw error;
-        }
-        return (data || []) as OperatorGoal[];
-      } catch (err) {
-        throw err;
-      }
+      if (error) throw error;
+      return (data || []) as OperatorGoal[];
     },
-    staleTime: STALE_TIMES.USER,
-    ...defaultQueryOptions,
+    staleTime: 1000 * 60 * 2,
   });
-
-  // Subscribe to realtime updates for operator goals
-  useEffect(() => {
-    const channel = supabase
-      .channel('operator-goals-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'operator_goals'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   // Create goal mutation
   const createGoalMutation = useMutation({
@@ -130,7 +91,8 @@ export function useOperatorGoals() {
       toast.success('Meta criada com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao criar meta', GOALS_ERROR_CONTEXT.create);
+      console.error('Error creating goal:', error);
+      toast.error('Erro ao criar meta');
     },
   });
 
@@ -152,7 +114,8 @@ export function useOperatorGoals() {
       toast.success('Meta atualizada com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar meta', GOALS_ERROR_CONTEXT.update);
+      console.error('Error updating goal:', error);
+      toast.error('Erro ao atualizar meta');
     },
   });
 
@@ -171,7 +134,8 @@ export function useOperatorGoals() {
       toast.success('Meta removida com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao remover meta', GOALS_ERROR_CONTEXT.delete);
+      console.error('Error deleting goal:', error);
+      toast.error('Erro ao remover meta');
     },
   });
 
@@ -224,25 +188,14 @@ export function calculateGoalProgress(
   let is_achieved: boolean;
 
   if (goal.goal_type === 'loss_rate') {
-    // For loss rate, lower is better — granular progress that distinguishes performance levels
-    // Formula: if currentValue <= target → scale from 100% (at 0 loss) to target-match level
-    // if currentValue > target → scale down proportionally
-    if (goal.target_value > 0) {
-      if (currentValue <= goal.target_value) {
-        // Met the goal: show granular progress (0% loss = 100%, at target = 75% baseline)
-        const bonusRange = 25; // 25% extra for being better than target
-        progress_percentage = 75 + bonusRange * (1 - currentValue / goal.target_value);
-      } else {
-        // Above target: scale down from 75% to 0%
-        progress_percentage = Math.max(0, 75 * (1 - (currentValue - goal.target_value) / goal.target_value));
-      }
-    } else {
-      progress_percentage = currentValue === 0 ? 100 : 0;
-    }
+    // For loss rate, lower is better
+    progress_percentage = goal.target_value > 0 
+      ? Math.max(0, Math.min(100, ((goal.target_value - currentValue) / goal.target_value) * 100 + 100))
+      : currentValue === 0 ? 100 : 0;
     is_achieved = currentValue <= goal.target_value;
   } else {
     // For other metrics, higher is better
-    progress_percentage = goal.target_value > 0
+    progress_percentage = goal.target_value > 0 
       ? Math.min(100, (currentValue / goal.target_value) * 100)
       : 0;
     is_achieved = currentValue >= goal.target_value;
