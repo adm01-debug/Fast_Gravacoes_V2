@@ -1,71 +1,47 @@
-import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
-import { 
-  WebhookPayloadSchema, 
-  ERPJobRequestSchema, 
-  validateContract 
+import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import {
+  ERPJobRequestSchema,
+  ERPJobPatchSchema,
+  ERPLotRequestSchema,
+  dataIsoSchema,
 } from "./contracts.ts";
 
-Deno.test("Webhook Contract - Valid Payload", async () => {
-  const payload = {
-    source: "stripe",
-    event: "payment_intent.succeeded",
-    data: { id: "pi_123", amount: 1000 },
-    timestamp: new Date().toISOString()
-  };
-  
-  const result = await validateContract(WebhookPayloadSchema, payload);
-  assertEquals(result.success, true);
+const baseJob = {
+  order_number: "OS-1",
+  client: "Cliente",
+  product: "Caneca",
+  quantity: 10,
+  technique_id: "laser-co2",
+};
+
+Deno.test("data precisa existir no calendario", () => {
+  assertEquals(dataIsoSchema.safeParse("2026-02-28").success, true);
+  assertEquals(dataIsoSchema.safeParse("2024-02-29").success, true);
+  assertEquals(dataIsoSchema.safeParse("2026-02-29").success, false);
+  assertEquals(dataIsoSchema.safeParse("2026-02-31").success, false);
+  assertEquals(dataIsoSchema.safeParse("2026-13-01").success, false);
+  assertEquals(dataIsoSchema.safeParse("31/01/2026").success, false);
 });
 
-Deno.test("Webhook Contract - Invalid Source", async () => {
-  const payload = {
-    source: "invalid_source",
-    event: "test",
-    data: {}
-  };
-  
-  const result = await validateContract(WebhookPayloadSchema, payload);
-  assertEquals(result.success, false);
+Deno.test("job aceita o minimo e recusa texto acima do teto", () => {
+  assertEquals(ERPJobRequestSchema.safeParse(baseJob).success, true);
+  assertEquals(ERPJobRequestSchema.safeParse({ ...baseJob, notes: "x".repeat(5001) }).success, false);
+  assertEquals(ERPJobRequestSchema.safeParse({ ...baseJob, order_number: "x".repeat(121) }).success, false);
+  assertEquals(ERPJobRequestSchema.safeParse({ ...baseJob, scheduled_date: "2026-02-31" }).success, false);
+  assertEquals(ERPJobRequestSchema.safeParse({ ...baseJob, quantity: 1_000_001 }).success, false);
+  assertEquals(ERPJobRequestSchema.safeParse({ ...baseJob, quantity: 0 }).success, false);
 });
 
-Deno.test("ERP Job Contract - Valid Request", async () => {
-  const payload = {
-    order_number: "ORD-001",
-    client: "Acme Corp",
-    product: "Engraved Pen",
-    quantity: 50,
-    technique_id: "laser-co2",
-    priority: "high",
-    scheduled_date: "2026-05-20"
-  };
-  
-  const result = await validateContract(ERPJobRequestSchema, payload);
-  assertEquals(result.success, true);
+Deno.test("patch valida status, data e teto de quantidade", () => {
+  assertEquals(ERPJobPatchSchema.safeParse({ status: "production" }).success, true);
+  assertEquals(ERPJobPatchSchema.safeParse({ status: "Pronto" }).success, false);
+  assertEquals(ERPJobPatchSchema.safeParse({ scheduled_date: "2026-02-31" }).success, false);
+  assertEquals(ERPJobPatchSchema.safeParse({ lost_pieces: 1_000_001 }).success, false);
 });
 
-Deno.test("ERP Job Contract - Missing Required Field", async () => {
-  const payload = {
-    order_number: "ORD-001",
-    // client missing
-    product: "Engraved Pen",
-    quantity: 50,
-    technique_id: "laser-co2"
-  };
-  
-  const result = await validateContract(ERPJobRequestSchema, payload);
-  assertEquals(result.success, false);
-});
-
-Deno.test("ERP Job Contract - Invalid Priority", async () => {
-  const payload = {
-    order_number: "ORD-001",
-    client: "Acme Corp",
-    product: "Engraved Pen",
-    quantity: 50,
-    technique_id: "laser-co2",
-    priority: "super-urgent" // Invalid enum value
-  };
-  
-  const result = await validateContract(ERPJobRequestSchema, payload);
-  assertEquals(result.success, false);
+Deno.test("lot valida numero e quantidade", () => {
+  const base = { job_id: "3f2504e0-4f89-11d3-9a0c-0305e82c3301", lot_number: "L-1", quantity: 5 };
+  assertEquals(ERPLotRequestSchema.safeParse(base).success, true);
+  assertEquals(ERPLotRequestSchema.safeParse({ ...base, lot_number: "x".repeat(121) }).success, false);
+  assertEquals(ERPLotRequestSchema.safeParse({ ...base, quantity: 0 }).success, false);
 });
