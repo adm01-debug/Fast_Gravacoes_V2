@@ -45,18 +45,16 @@ Classificação:
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
 | erp-api | user | `auth.getUser(token)` |
-| excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
-| image-optimizer | public-stub | não implementado — sempre responde 501, sem side effect |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
 | pdf-generator | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
-| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
+| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })` (o trigger `notify_loss_risk()` manda o `CRON_SECRET`) |
 | send-push-notification | user + hmac | `auth.getUser(providedKey)`; valida assinatura de push provider |
 | send-tpm-email | cron | `requireCronSecret({ failClosed: true })` |
 | technical-assistant | user | `auth.getUser()` |

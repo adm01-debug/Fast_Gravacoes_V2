@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -5,9 +6,23 @@ import { cn } from '@/lib/utils';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { Map as MapIcon } from 'lucide-react';
 import { useSchedulingData, type DbMachine, type DbTechnique } from '@/features/jobs';
+import { useOverflowing } from '@/hooks/use-overflowing';
+import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
+
+/** Duracao de um bloco de agenda; a jornada dividida por ele da os blocos do dia. */
+const SLOT_MINUTES = 120;
 
 export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques: DbTechnique[] }) {
   const { jobs } = useSchedulingData();
+  const { getConfig } = useBusinessConfig();
+  const slotsPerDay = useMemo(() => {
+    const minutos = operatingWindowMinutes(getConfig('operating_hours', {}));
+    return Math.max(1, Math.round(minutos / SLOT_MINUTES));
+  }, [getConfig]);
+  // O mapa tem largura minima de 800px; a rolagem horizontal fica no CardContent,
+  // que so deve virar parada de Tab quando transbordar.
+  const { ref: mapScrollRef, overflowing: mapOverflowing } = useOverflowing<HTMLDivElement>();
 
   const getHeatColor = (machine: DbMachine) => {
     if (!machine.is_active) return 'bg-slate-200 dark:bg-slate-800 opacity-40';
@@ -38,7 +53,11 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
       productionCount,
       todayCount,
       completedCount,
-      occupancy: machineJobs.length > 0 ? Math.min(100, (todayCount / 5) * 100) : 0
+      // A.9.69: ocupacao era `todayCount / 5` — o 5 nao vinha de lugar nenhum.
+      // Agora e a fracao do dia de trabalho ja preenchida por OS de hoje sobre a
+      // jornada configurada (operating_hours), com o mesmo corte de 5 OS usado
+      // como referencia antes quando a jornada nao esta configurada.
+      occupancy: machineJobs.length > 0 ? Math.min(100, (todayCount / slotsPerDay) * 100) : 0
     };
   };
 
@@ -61,7 +80,11 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-8 overflow-auto">
+        <CardContent
+          ref={mapScrollRef}
+          tabIndex={mapOverflowing ? 0 : undefined}
+          className="p-8 overflow-auto"
+        >
           <div className="min-w-[800px] relative aspect-[21/9] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12 overflow-hidden">
              {/* Grid background */}
              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { supabase } from '@/integrations/supabase/client';
+import { techniquesService } from '@/features/jobs/services/techniquesService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,27 +33,14 @@ export function TechniqueManagement() {
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
     queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .select('*')
-        .order('name');
-      if (error) throw error;
-      return data;
-    }
+    queryFn: () => techniquesService.getAll(),
   });
 
   const isLoading = isLoadingTech || isLoadingData;
 
   const saveMutation = useMutation({
-    mutationFn: async (technique: TechniqueRow) => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .upsert(technique)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: (technique: TechniqueRow) =>
+      techniquesService.upsert(technique),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       setIsDialogOpen(false);
@@ -66,10 +53,7 @@ export function TechniqueManagement() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('techniques').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: (id: string) => techniquesService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       toast.success('Técnica excluída');
@@ -157,16 +141,16 @@ export function TechniqueManagement() {
                   <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</Label>
                   <div className="grid grid-cols-3 gap-3 mt-2">
                     <div className="grid gap-1.5">
-                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt;)</Label>
-                      <Input id="low_threshold" name="low_threshold" type="number" defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
+                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt; %) de aproveitamento</Label>
+                      <Input id="low_threshold" name="low_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt;)</Label>
-                      <Input id="medium_threshold" name="medium_threshold" type="number" defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
+                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt; %) de aproveitamento</Label>
+                      <Input id="medium_threshold" name="medium_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt;)</Label>
-                      <Input id="high_threshold" name="high_threshold" type="number" defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
+                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt; %) de aproveitamento</Label>
+                      <Input id="high_threshold" name="high_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
                     </div>
                   </div>
                 </div>
