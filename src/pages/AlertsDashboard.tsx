@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, RefreshCw } from "lucide-react";
-import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
+import { useSchedulingData, DbJob, StuckJob, useJobNavigation } from "@/features/jobs";
 import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
 
 import { useEfficiencyNotifications } from "@/features/notifications";
@@ -21,6 +21,7 @@ import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
 import { useJobDeepLink } from "@/hooks/useJobDeepLink";
+import { useHighlightAfterClose } from "@/hooks/use-highlight-after-close";
 // Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
 import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
@@ -47,6 +48,9 @@ export default function AlertsDashboard() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink(jobs);
   const activeJob = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+  // A.18.138: ao fechar o detalhe, o cartao de alerta de origem volta a receber foco e destaque.
+  useHighlightAfterClose(isJobModalOpen, activeJob?.id);
+
 
 
   const alertData = useMemo(() => {
@@ -71,6 +75,9 @@ export default function AlertsDashboard() {
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
+
+  // A.18.137: anterior/proximo percorrem as OS carregadas pelo painel.
+  const jobNavigation = useJobNavigation(jobs, activeJob, handleJobClick);
 
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
@@ -116,6 +123,7 @@ export default function AlertsDashboard() {
           setIsModalOpen(open);
           if (!open) clearDeepLink();
         }}
+        {...jobNavigation}
       />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>

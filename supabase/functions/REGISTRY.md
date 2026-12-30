@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-35 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+38 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -16,7 +16,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
   Configurado no painel, **não** versionável por migration — a única fonte de
   verdade é o painel. Ver seção "Webhooks de banco" abaixo.
 - **db-trigger** — `pg_net.http_post` dentro de trigger PL/pgSQL versionado.
-- **externo** — chamado por sistema de fora (ERP, Bitrix24, webhooks de push).
+- **externo** — chamado por sistema de fora (ERP, webhooks de push).
 - **interno** — chamado por outra edge function.
 - **órfã** — nenhum gatilho encontrado em código, migrations ou integrações
   conhecidas. Não deletar sem confirmar no painel de crons/webhooks.
@@ -25,11 +25,11 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
+| admin-reset-mfa | frontend (admin, AAL2) | `src/components/settings/UserManagement.tsx` | própria (papel admin/coordinator/manager + chamador em `aal2`) |
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
 | backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
-| bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
 | calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
 | calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
@@ -39,7 +39,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
-| erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
+| erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
 | excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
 | external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
@@ -49,6 +49,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
+| query-telemetry | frontend (`src/lib/queryTelemetry.ts`, fire-and-forget) | `src/` | `validarCorpoDeTelemetria` (`_shared/queryTelemetryRules.ts`) |
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
 | send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
@@ -58,7 +59,8 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
-| validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
+| validate-login-ip | **órfã** — nunca ligada ao login; cron-only (`requireCronSecret` fail-closed, A.21.2) | — | `validateIPRequestSchema` |
+| webhook-dispatch | frontend (botão "Testar" do `WebhooksPanel`); sem cron versionado — a fila `webhook_deliveries` é alimentada por trigger (`enfileirar_webhook`) | `src/components/integrations/WebhooksPanel.tsx` | `_shared` (`requireUserOrCronSecret`) |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel
@@ -125,5 +127,5 @@ Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 | excel-export | Manter — chamada por `useDataExport` quando a exportação passa de 10.000 linhas (servidor exporta até 20.000, só CSV; filtros de igualdade ou lista `in`). |
 | external-db-bridge | Manter — não expõe SQL arbitrário: só tabelas e RPCs da allowlist (`policy.ts`, coberta por `externalDbBridgePolicy.test.ts`); tabelas de trilha (`user_roles`, `audit_log`, `job_status_audit`, `security_events`) ficam fora. Consultas lentas ou com erro aparecem na tela de telemetria; as normais não são gravadas. |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
-| validate-login-ip | Manter — mesma situação; fail-open por design. |
+| validate-login-ip | Manter — órfã e cron-only desde A.21.2 (`requireCronSecret` fail-closed no lugar de `WEBHOOK_API_KEY`/`CRON_API_KEY`, que não existem e a deixavam sempre em 401). |
 | image-optimizer | Manter — reduz JPEG/PNG para JPEG (imagescript), até 12 MB; o navegador segue sendo o caminho normal. |
