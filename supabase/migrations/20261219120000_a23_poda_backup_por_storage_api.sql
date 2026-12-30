@@ -1,3 +1,7 @@
+-- NAO RENOMEAR NEM APAGAR: esta versao esta no registro do banco de producao. Sem o arquivo, a
+-- integracao do Supabase para em "Remote migration versions not found in local" e nenhuma outra
+-- migration e aplicada (aconteceu em 27/12/2026, quando ele virou 20261219110000).
+-- Conteudo identico ao da 20261219110000: rodar os dois da o mesmo resultado.
 -- A.4.15 / A.4.16 / A.23.7 / A.23.30 / A.23.37 / A.23.38 / A.23.39 —
 -- o cron `backup-retention-weekly` (migration G17) nunca conseguiu podar o
 -- balde `backups`: o comando fazia
