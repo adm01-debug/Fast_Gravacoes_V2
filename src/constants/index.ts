@@ -2,18 +2,14 @@
 // Constantes do sistema Fast-Grava-ES
 // ============================================================
 
-// Status de jobs (Sincronizado com JobStateMachine)
+// Status de jobs
 export const JOB_STATUSES = {
-  QUEUE: 'queue',
+  PENDING: 'pending',
   SCHEDULED: 'scheduled',
-  READY: 'ready',
-  PRODUCTION: 'production',
-  PAUSED: 'paused',
-  DELAYED: 'delayed',
-  FINISHED: 'finished',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
   CANCELLED: 'cancelled',
-  REWORK: 'rework',
-  BUFFER: 'buffer',
+  ON_HOLD: 'on_hold',
 } as const;
 
 export type JobStatus = (typeof JOB_STATUSES)[keyof typeof JOB_STATUSES];
