@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import {
-  useBlockedIPs,
-  useBlockedIPsHistory,
-  useBlockIP,
-  useUnblockIP
-} from '@/features/admin';
-import { useRealtimeBlockedIPs } from '@/features/admin';
+import { useBlockedIPs, useBlockedIPsHistory, useBlockIP, useUnblockIP, isBlockedIPActive } from '@/features/admin/hooks/useRateLimitLogs';
+import { useRealtimeBlockedIPs } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,7 +44,7 @@ import { ptBR } from 'date-fns/locale';
 
 export function BlockedIPsPanel() {
   const { data: blockedIPs, isLoading } = useBlockedIPs();
-  const { data: history } = useBlockedIPsHistory();
+  const { data: history, isLoading: isLoadingHistory } = useBlockedIPsHistory();
   const { newBlocks } = useRealtimeBlockedIPs();
   const blockIP = useBlockIP();
   const unblockIP = useUnblockIP();
@@ -66,7 +61,7 @@ export function BlockedIPsPanel() {
 
     const expiresAt = isPermanent
       ? undefined
-      : new Date(Date.now() + parseInt(expiresHours) * 60 * 60 * 1000).toISOString();
+      : new Date(Date.now() + parseInt(expiresHours, 10) * 60 * 60 * 1000).toISOString();
 
     await blockIP.mutateAsync({
       ipAddress: newIP.trim(),
@@ -88,11 +83,16 @@ export function BlockedIPsPanel() {
     setIpToUnblock(null);
   };
 
-  // Merge realtime new blocks with existing
+  // Merge realtime new blocks with existing. O bloqueio chega pelo realtime ainda
+  // valendo, mas fica em `newBlocks` depois de vencer (observação da #565): o
+  // `.filter` de prazo no fim cobre as duas origens, por isso fecha a lista toda.
   const allBlocked = [
     ...newBlocks.filter(nb => !blockedIPs?.some(b => b.id === nb.id)),
     ...(blockedIPs || [])
-  ];
+  ].filter(ip => isBlockedIPActive(ip));
+
+  // Ainda abertos no banco, mas o login já não barra: validade vencida ou ausente.
+  const expiredBlocked = (history || []).filter(ip => !ip.unblocked_at && !isBlockedIPActive(ip));
 
   return (
     <Card>
@@ -119,6 +119,10 @@ export function BlockedIPsPanel() {
             <TabsTrigger value="active" className="gap-2">
               <ShieldOff className="h-4 w-4" />
               Ativos ({allBlocked.length})
+            </TabsTrigger>
+            <TabsTrigger value="expired" className="gap-2">
+              <Clock className="h-4 w-4" />
+              Expirados ({expiredBlocked.length})
             </TabsTrigger>
             <TabsTrigger value="history" className="gap-2">
               <History className="h-4 w-4" />
@@ -188,6 +192,65 @@ export function BlockedIPsPanel() {
             )}
           </TabsContent>
 
+          <TabsContent value="expired">
+            {isLoadingHistory ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            ) : expiredBlocked.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>Nenhum bloqueio expirado em aberto</p>
+              </div>
+            ) : (
+              <ScrollArea className="h-[400px]">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>IP</TableHead>
+                      <TableHead>Motivo</TableHead>
+                      <TableHead>Bloqueado em</TableHead>
+                      <TableHead>Validade</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {expiredBlocked.map((ip) => (
+                      <TableRow key={ip.id}>
+                        <TableCell className="font-mono">{ip.ip_address}</TableCell>
+                        <TableCell className="max-w-[200px] truncate">
+                          {ip.reason}
+                        </TableCell>
+                        <TableCell>
+                          {format(new Date(ip.blocked_at), "dd/MM/yy HH:mm", { locale: ptBR })}
+                        </TableCell>
+                        <TableCell>
+                          {ip.expires_at ? (
+                            <Badge variant="outline">
+                              Venceu em {format(new Date(ip.expires_at), "dd/MM HH:mm", { locale: ptBR })}
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary">Sem validade</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setIpToUnblock(ip.id)}
+                          >
+                            <Unlock className="h-4 w-4 mr-1" />
+                            Desbloquear
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
+            )}
+          </TabsContent>
+
           <TabsContent value="history">
             <ScrollArea className="h-[400px]">
               <Table>
@@ -235,7 +298,7 @@ export function BlockedIPsPanel() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="h-5 w-5 text-warning" />
               Bloquear IP
             </DialogTitle>
             <DialogDescription>
