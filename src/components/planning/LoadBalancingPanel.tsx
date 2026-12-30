@@ -2,28 +2,22 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
+import { 
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import {
-  Scale, ArrowRight, TrendingDown,
-  Info, ArrowLeftRight, Sparkles, Zap
+import { 
+  Scale, ArrowRight, TrendingDown, AlertCircle, 
+  CheckCircle2, Info, ArrowLeftRight, Sparkles, Clock, Zap
 } from 'lucide-react';
-import { useLoadBalancing, LoadBalancingSuggestion } from '@/features/analytics';
-
+import { useLoadBalancing, LoadBalancingSuggestion } from '@/hooks/useLoadBalancing';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 
-interface LoadBalancingPanelProps {
-  onExplain?: (suggestion: LoadBalancingSuggestion) => void;
-}
-
-export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
-  const { suggestions, isLoading } = useLoadBalancing();
+export function LoadBalancingPanel() {
+  const { suggestions, byTechnique, isLoading } = useLoadBalancing();
   const [isApplying, setIsApplying] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<LoadBalancingSuggestion | null>(null);
@@ -34,7 +28,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
     try {
       const { error } = await supabase
         .from('jobs')
-        .update({
+        .update({ 
           machine_id: suggestion.suggestedMachineId,
           updated_at: new Date().toISOString()
         })
@@ -46,11 +40,10 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
         description: `Movido de ${suggestion.currentMachineName} para ${suggestion.suggestedMachineName}.`,
         icon: <ArrowLeftRight className="h-4 w-4 text-primary" />
       });
-
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-    } catch {
-
+      
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    } catch (error) {
+      console.error('Error balancing load:', error);
       toast.error('Erro ao reequilibrar carga');
     } finally {
       setIsApplying(false);
@@ -100,30 +93,30 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-mono text-muted-foreground">OS {suggestion.orderNumber}</span>
-                  <Badge variant="outline" className="text-[11px] bg-blue-500/5 text-blue-400">
+                  <Badge variant="outline" className="text-[9px] bg-blue-500/5 text-blue-400">
                     -{Math.round(suggestion.loadDifference)}% desequilíbrio
                   </Badge>
                 </div>
 
                 <h3 className="font-bold text-sm mb-1 truncate">{suggestion.client}</h3>
-
+                
                 <div className="flex items-center gap-2 mb-4 mt-3">
                   <div className="flex-1 text-center p-2 rounded bg-muted/30">
-                    <p className="text-[11px] text-muted-foreground uppercase">De</p>
+                    <p className="text-[9px] text-muted-foreground uppercase">De</p>
                     <p className="text-xs font-medium truncate">{suggestion.currentMachineName}</p>
                     <p className="text-[10px] text-orange-400 font-bold">{Math.round(suggestion.currentLoad)}%</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   <div className="flex-1 text-center p-2 rounded bg-blue-500/10 border border-blue-500/20 group-hover:border-blue-400/50 transition-colors">
-                    <p className="text-[11px] text-blue-400 uppercase font-bold">Para</p>
+                    <p className="text-[9px] text-blue-400 uppercase font-bold">Para</p>
                     <p className="text-xs font-medium truncate">{suggestion.suggestedMachineName}</p>
                     <p className="text-[10px] text-blue-400 font-bold">{Math.round(suggestion.suggestedLoad)}%</p>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
-                  <Button
-                    size="sm"
+                  <Button 
+                    size="sm" 
                     className="flex-1 h-8 text-xs gap-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border-none"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -134,18 +127,13 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
                     {isApplying ? 'Reequilibrando...' : 'Reequilibrar'}
                     <ArrowLeftRight className="h-3 w-3" />
                   </Button>
-                  <Button
-                    size="sm"
+                  <Button 
+                    size="sm" 
                     variant="outline"
                     className="h-8 px-2 border-blue-500/20 hover:bg-blue-500/5 text-blue-400"
-                    aria-label="Ver explicação da sugestão"
                     onClick={(e) => {
                       e.stopPropagation();
-                    if (onExplain) {
-                      onExplain(suggestion);
-                    } else {
                       setSelectedSuggestion(suggestion);
-                    }
                     }}
                   >
                     <Info className="h-3.5 w-3.5" />
@@ -155,12 +143,12 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
             ))}
           </AnimatePresence>
         </div>
-
+        
         {suggestions.length > 3 && (
           <div className="mt-4 flex justify-center">
-            <Button
-              variant="ghost"
-              size="sm"
+            <Button 
+              variant="ghost" 
+              size="sm" 
               className="text-xs text-muted-foreground hover:text-primary"
               onClick={() => setShowAll(!showAll)}
             >
@@ -191,16 +179,16 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
                   </div>
                   <h4 className="text-[10px] font-bold text-muted-foreground uppercase mb-3">Origem (Sobrecarregada)</h4>
                   <p className="font-bold text-sm mb-1">{selectedSuggestion.currentMachineName}</p>
-                  <p className="text-[10px] text-muted-foreground mb-3">{selectedSuggestion.currentMachineId.split('-')[0]}</p>
+                  <p className="text-xs text-muted-foreground mb-3">{selectedSuggestion.currentMachineCode}</p>
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] mb-1">
                       <span>Carga Atual</span>
                       <span className="font-bold text-orange-400">{Math.round(selectedSuggestion.currentLoad)}%</span>
                     </div>
                     <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-orange-400"
-                        style={{ width: `${Math.min(100, selectedSuggestion.currentLoad)}%` }}
+                      <div 
+                        className="h-full bg-orange-400" 
+                        style={{ width: `${Math.min(100, selectedSuggestion.currentLoad)}%` }} 
                       />
                     </div>
                   </div>
@@ -215,16 +203,16 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
                     <Sparkles className="h-2 w-2" />
                   </h4>
                   <p className="font-bold text-sm mb-1">{selectedSuggestion.suggestedMachineName}</p>
-                  <p className="text-[10px] text-muted-foreground mb-3">{selectedSuggestion.suggestedMachineId.split('-')[0]}</p>
+                  <p className="text-xs text-muted-foreground mb-3">{selectedSuggestion.suggestedMachineCode}</p>
                   <div className="space-y-1">
                     <div className="flex justify-between text-[10px] mb-1">
                       <span>Carga Após Transferência</span>
                       <span className="font-bold text-blue-400">{Math.round(selectedSuggestion.suggestedLoad + (selectedSuggestion.currentLoad - selectedSuggestion.suggestedLoad) / 2)}%</span>
                     </div>
                     <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-blue-400"
-                        style={{ width: `${Math.min(100, selectedSuggestion.suggestedLoad + 10)}%` }}
+                      <div 
+                        className="h-full bg-blue-400" 
+                        style={{ width: `${Math.min(100, selectedSuggestion.suggestedLoad + 10)}%` }} 
                       />
                     </div>
                   </div>
@@ -233,15 +221,15 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
-                  <p className="text-[11px] text-blue-500/70 uppercase font-bold mb-1">Diferença de Carga</p>
+                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Diferença de Carga</p>
                   <p className="text-xl font-bold text-blue-500">{Math.round(selectedSuggestion.loadDifference)}%</p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[11px] text-green-500/70 uppercase font-bold mb-1">Tempo de Processamento</p>
+                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Tempo de Processamento</p>
                   <p className="text-xl font-bold text-green-500">120m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-purple-500/5 border border-purple-500/10 text-center">
-                  <p className="text-[11px] text-purple-500/70 uppercase font-bold mb-1">Prioridade</p>
+                  <p className="text-[9px] text-purple-500/70 uppercase font-bold mb-1">Prioridade</p>
                   <p className="text-xl font-bold text-purple-500">Alta</p>
                 </div>
               </div>
@@ -254,11 +242,11 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
                 <ul className="text-[11px] space-y-2 text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-blue-400 mt-1.5" />
-                    Esta transferência reduzirá o tempo de espera na fila da máquina {selectedSuggestion.currentMachineId.split('-')[0]} em aproximadamente 45 minutos.
+                    Esta transferência reduzirá o tempo de espera na fila da máquina {selectedSuggestion.currentMachineCode} em aproximadamente 45 minutos.
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-blue-400 mt-1.5" />
-                    A máquina {selectedSuggestion.suggestedMachineId.split('-')[0]} possui capacidade ociosa compatível com a técnica exigida.
+                    A máquina {selectedSuggestion.suggestedMachineCode} possui capacidade ociosa compatível com a técnica exigida.
                   </li>
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-blue-400 mt-1.5" />
@@ -271,8 +259,8 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
           <DialogFooter className="gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSelectedSuggestion(null)}>Ignorar</Button>
-            <Button
-              size="sm"
+            <Button 
+              size="sm" 
               className="gap-2 bg-blue-500 hover:bg-blue-600 text-white"
               onClick={() => {
                 if (selectedSuggestion) handleApplyBalancing(selectedSuggestion);
