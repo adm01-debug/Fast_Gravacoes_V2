@@ -14,6 +14,19 @@ export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], '
   priority: JobPriority;
 }
 
+/**
+ * Etapa 237 (RN-03): gravacao recusada porque outra pessoa alterou a OS antes.
+ * A tela mostra esta mensagem e recarrega, em vez de sobrescrever em silencio.
+ */
+export class JobConflictError extends Error {
+  readonly jobId: string;
+  constructor(jobId: string) {
+    super('Esta OS foi alterada por outra pessoa. Recarregue e confira os números antes de salvar de novo.');
+    this.name = 'JobConflictError';
+    this.jobId = jobId;
+  }
+}
+
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
@@ -149,7 +162,27 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async update(id: string, updates: JobUpdate): Promise<Job> {
+  /**
+   * @param opts.expectedUpdatedAt Etapa 237: marca de versao lida junto com a OS.
+   * Quando vem preenchida, a gravacao so acontece se `updated_at` no banco ainda
+   * for esse valor, e o proprio update carimba a marca nova. Duas pessoas
+   * concluindo a mesma OS: a segunda recebe JobConflictError em vez de
+   * sobrescrever o numero da primeira.
+   *
+   * E opcional de proposito. Gravacao de campo independente (ordenacao do
+   * Kanban) e a promocao automatica do servidor NAO passam a marca — ali
+   * conflito seria aviso indevido, como o plano da etapa pede.
+   *
+   * ATENCAO (divergencia do plano): o plano supoe um gatilho
+   * `update_jobs_updated_at` mantendo `updated_at` a cada UPDATE. Esse gatilho
+   * NAO existe em producao — `jobs` tem `now()` so como default de INSERT (os
+   * gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de
+   * cancelamento). Por isso a guarda carimba `updated_at` ela mesma: sem isso a
+   * marca nunca mudaria e a comparacao nao protegeria nada. Consequencia: uma
+   * gravacao que NAO passe por aqui (ou pelo servidor) nao move a marca, e um
+   * conflito com ela nao e detectado.
+   */
+  async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
     // que carrega status passa por assertTransition contra o status real do banco;
     // os chamadores (Kanban, acoes em massa, agendamento, registro de producao)
@@ -169,12 +202,32 @@ export const jobsService = {
       }
     }
 
-    const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
+    const esperado = opts?.expectedUpdatedAt;
+    if (!esperado) {
+      const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
+      if (error) throw error;
+      return data as unknown as Job;
+    }
+
+    const { data, error } = await supabase
+      .from('jobs')
+      .update({ ...updates, updated_at: updates.updated_at ?? new Date().toISOString() })
+      .eq('id', id)
+      .eq('updated_at', esperado)
+      .select()
+      .maybeSingle();
     if (error) throw error;
+    if (!data) {
+      // Nenhuma linha gravada: ou a marca mudou (outra pessoa salvou antes) ou a
+      // OS saiu. Os dois casos pedem recarregar; so o texto muda.
+      const { data: existe } = await supabase.from('jobs').select('id').eq('id', id).maybeSingle();
+      if (!existe) throw new Error('Esta OS não existe mais. Recarregue a lista.');
+      throw new JobConflictError(id);
+    }
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string): Promise<Job> {
+  async updateStatus(id: string, status: JobStatus, cancelReason?: string, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
@@ -214,7 +267,7 @@ export const jobsService = {
       }
     }
 
-    const job = await this.update(id, updateData);
+    const job = await this.update(id, updateData, opts);
 
     // Push status update to Bitrix24 (fire and forget)
     this.syncToBitrix24(id, status);
