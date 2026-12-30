@@ -1,11 +1,8 @@
-import * as React from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Database, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { addDays, differenceInDays, isBefore, parseISO } from 'date-fns';
+import { addDays, differenceInDays } from 'date-fns';
 import { showErrorToast, categorizeError } from '@/lib/errorHandling';
-import { CheckCircle2 } from 'lucide-react';
 import { 
   MaintenanceSchedule, 
   MaintenanceAlert, 
@@ -138,54 +135,16 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         .maybeSingle();
 
       if (recordFetchError || !recordData) {
-        throw new Error('Registro de manutenção não encontrado no sistema.');
+        throw new Error('Registro não encontrado');
       }
 
-      // Validar Snapshot do Checklist
-      if (data.checklist_snapshot) {
-        if (!data.checklist_snapshot.id || !data.checklist_snapshot.items || data.checklist_snapshot.items.length === 0) {
-          throw new Error('Snapshot do checklist inválido: estrutura de dados corrompida ou incompleta.');
-        }
+      // Runtime validation
+      if (data.checklist_snapshot && !data.checklist_snapshot.id) {
+        throw new Error('Snapshot do checklist inválido: ID ausente');
       }
 
-      // Validar Parâmetros de Ajuste
-      if (data.adjustment_parameters) {
-        const params = data.adjustment_parameters;
-        if (typeof params !== 'object') {
-          throw new Error('Parâmetros de ajuste inválidos: formato incorreto.');
-        }
-        
-        // Se houver ficha técnica, os parâmetros devem estar dentro dos limites aceitáveis
-        if (params.ranges) {
-          const criticalAlerts = (data.execution_alerts || []).filter(a => a.alert_type === 'out_of_range' && a.severity === 'critical');
-          const hasEvidence = criticalAlerts.every(a => a.evidence_urls && a.evidence_urls.length > 0);
-          
-          if (criticalAlerts.length > 0 && !hasEvidence) {
-            throw new Error(`Existem ${criticalAlerts.length} parâmetros fora do range crítico sem evidências fotográficas anexadas.`);
-          }
-        }
-      }
-
-      // Validar Requisitos de Qualidade
-      if (data.quality_checklist_results && Array.isArray(data.quality_checklist_results)) {
-        const failures = data.quality_checklist_results.filter(r => r.status === 'fail' && (!r.notes || r.notes.length < 5));
-        if (failures.length > 0) {
-          throw new Error(`Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada.`);
-        }
-      }
-
-      // Validar Tempos e Custos
-      if (data.downtime_minutes && data.downtime_minutes > 480) {
-         toast.warning("Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto.", {
-           action: { label: 'Revisar', onClick: () => {} }
-         });
-      }
-
-      if (data.total_cost && data.total_cost > 10000) {
-         toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
-           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
-           duration: 6000
-         });
+      if (data.adjustment_parameters && typeof data.adjustment_parameters !== 'object') {
+        throw new Error('Parâmetros de ajuste inválidos');
       }
 
       // Update the main record to 'completed' (Pending Approval)
@@ -199,11 +158,11 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           downtime_minutes: data.downtime_minutes || 0,
           signature_url: data.signature,
           checklist_version: data.checklist_version,
-          checklist_snapshot: data.checklist_snapshot as unknown as Json,
+          checklist_snapshot: data.checklist_snapshot as any,
           technical_sheet_id: data.technical_sheet_id,
           technical_sheet_version: data.technical_sheet_version,
-          adjustment_parameters: data.adjustment_parameters as unknown as Json,
-          quality_checklist_results: data.quality_checklist_results as unknown as Json,
+          adjustment_parameters: data.adjustment_parameters as any,
+          quality_checklist_results: data.quality_checklist_results as any,
           failure_risk_detected: data.failure_risk_detected || false,
         })
         .eq('id', data.record_id);
@@ -352,8 +311,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       const scheduleData = recordData.schedule;
       const nextDue = addDays(new Date(), scheduleData?.interval_days || 30).toISOString();
 
-
-
       // Update the record to 'approved'
       const { error: recordError } = await supabase
         .from('maintenance_records')
@@ -391,10 +348,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Manutenção aprovada e próximo agendamento atualizado', {
-        description: `Próxima revisão agendada.`,
-        icon: React.createElement(CheckCircle2, { className: "h-4 w-4 text-success" } as any)
-      });
+      toast.success('Manutenção aprovada e próximo agendamento atualizado');
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao aprovar manutenção', TPM_ERROR_CONTEXT.records);
@@ -419,12 +373,9 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
       if (error) throw error;
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      toast.info('Solicitação de correção enviada ao técnico', {
-        description: variables.notes.substring(0, 100) + (variables.notes.length > 100 ? '...' : ''),
-        duration: 5000
-      });
+      toast.info('Solicitação de correção enviada ao técnico');
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao solicitar correção', TPM_ERROR_CONTEXT.records);
