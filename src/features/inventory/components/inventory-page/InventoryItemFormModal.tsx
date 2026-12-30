@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -38,6 +38,7 @@ import {
   type InventoryItemFormInput,
 } from '../../types/inventory.schema';
 import type { InventoryItem } from '../../hooks/useInventory';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface InventoryItemFormModalProps {
   open: boolean;
@@ -145,6 +146,26 @@ export function InventoryItemFormModal({
         }
       : VALORES_INICIAIS);
   }, [open, item, form, emEdicao]);
+
+  // A.18.43: item de estoque preenchido pela metade era descartado ao sair.
+  const sujo = form.formState.isDirty;
+  const descartar = useCallback(() => {
+    form.reset(item
+      ? {
+          name: item.name,
+          category: item.category as InventoryItemFormInput['category'],
+          unit: item.unit,
+          min_stock_level: item.min_stock_level,
+          price_per_unit: item.price_per_unit ?? 0,
+          location: item.location ?? '',
+          specification: item.specification ?? '',
+        }
+      : VALORES_INICIAIS);
+    // Descartar tambem tem de apagar o rascunho: sem isso o conteudo volta
+    // na proxima abertura e o descarte nao aconteceu de fato.
+    clearDraft();
+  }, [form, item, clearDraft]);
+  useDirtyForm(open && sujo, descartar);
 
   const enviar = async (data: InventoryItemFormData) => {
     enviado.current = true;
