@@ -18,20 +18,14 @@ import {
   ArrowRightLeft,
   Download,
   X,
-  ChevronRight,
-  ArrowLeft
+  ChevronRight
 } from 'lucide-react';
-import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -111,7 +105,6 @@ const MobileNavButton = memo(function MobileNavButton({
 
   const handleClick = useCallback(() => {
     onHaptic();
-    SoundFeedback.navForward();
     onClick();
   }, [onHaptic, onClick]);
 
@@ -121,9 +114,8 @@ const MobileNavButton = memo(function MobileNavButton({
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
       className={cn(
-        'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
-        'touch-target transition-all duration-300 ease-in-out',
-
+        'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
+        'touch-target transition-colors duration-200 ease-out',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         isActive
           ? 'text-primary'
@@ -136,26 +128,21 @@ const MobileNavButton = memo(function MobileNavButton({
       <AnimatePresence>
         {isActive && (
           <motion.span
-            layoutId="mobile-nav-active-pill"
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.5, opacity: 0 }}
-            className="absolute inset-0 bg-primary/10 rounded-xl"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            exit={{ scaleX: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-primary origin-center"
             aria-hidden="true"
           />
-
         )}
       </AnimatePresence>
 
       <motion.div
-        className="relative"
-        animate={{
-          scale: isActive ? 1.2 : 1,
-          y: isActive ? -2 : 0
-        }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        className="relative mt-1"
+        animate={{ scale: isActive ? 1.1 : 1 }}
+        transition={{ duration: 0.2 }}
       >
-
         <Icon className="h-6 w-6" />
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
@@ -171,12 +158,11 @@ const MobileNavButton = memo(function MobileNavButton({
         </AnimatePresence>
       </motion.div>
       <span className={cn(
-        'text-[10px] mt-1 font-bold tracking-tight truncate max-w-full transition-all duration-300',
-        isActive ? 'text-primary opacity-100' : 'text-muted-foreground opacity-70'
+        'text-[11px] mt-1.5 font-medium truncate max-w-full transition-all duration-200',
+        isActive && 'font-semibold text-primary'
       )}>
         {item.label}
       </span>
-
     </motion.button>
   );
 });
@@ -290,15 +276,10 @@ export function MobileNavigation() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
   const { isVisible } = useScrollDirection({ threshold: 20 });
-  // Sem destino fixo para onde voltar: `href` do item so existe porque o
-  // tipo exige, e quem executa a acao e o `onClick` do botao.
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
 
+  // Get items based on role
   const primaryItems = useMemo(() => {
     switch (role) {
-      case 'admin':
-        return coordinatorPrimaryItems; // Admin uses coordinator items as base
       case 'operator':
         return operatorPrimaryItems;
       case 'manager':
@@ -309,11 +290,8 @@ export function MobileNavigation() {
     }
   }, [role]);
 
-
   const moreItems = useMemo(() => {
     switch (role) {
-      case 'admin':
-        return coordinatorMoreItems; // Admin uses coordinator items as base
       case 'operator':
         return operatorMoreItems;
       case 'manager':
@@ -330,9 +308,9 @@ export function MobileNavigation() {
   };
 
   const handleNavigate = useCallback((href: string) => {
-    confirmIfDirty(() => navigate(href));
+    navigate(href);
     setSheetOpen(false);
-  }, [navigate, confirmIfDirty]);
+  }, [navigate]);
 
   const handleMoreClick = useCallback(() => {
     trigger('light');
@@ -346,49 +324,23 @@ export function MobileNavigation() {
     <motion.nav
       initial={false}
       animate={{
-        y: isVisible || sheetOpen || location.pathname === '/auth' ? 0 : 100,
-        opacity: isVisible || sheetOpen || location.pathname === '/auth' ? 1 : 0
+        y: isVisible || sheetOpen ? 0 : 100,
+        opacity: isVisible || sheetOpen ? 1 : 0
       }}
-
       transition={{
         duration: prefersReducedMotion ? 0 : 0.2,
         ease: 'easeOut'
       }}
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
-        'bg-background/80 backdrop-blur-2xl border-t border-border/50',
-        'shadow-[0_-8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.3)]',
-        'pb-safe px-2',
-        location.pathname === '/auth' && 'hidden'
-
+        'fixed bottom-0 left-0 right-0 z-50',
+        'bg-background/95 backdrop-blur-xl border-t border-border',
+        'shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.3)]',
+        'pb-safe'
       )}
       role="navigation"
       aria-label="Navegação principal mobile"
     >
-      <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
-        {/* Dynamic Back Button for Mobile Nav Bar */}
-        <AnimatePresence>
-          {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 'auto', opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              className="flex-1 flex overflow-hidden"
-            >
-              <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '/' }}
-                isActive={false}
-                onClick={() => {
-                  SoundFeedback.navBack();
-                  trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
-                  if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
-                }}
-                onHaptic={() => trigger('light')}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
+      <div className="flex items-stretch justify-around max-w-md mx-auto">
         {primaryItems.map((item) => {
           let badge = undefined;
           if (item.id === 'alerts') badge = alertCount;
@@ -414,39 +366,27 @@ export function MobileNavigation() {
               transition={{ duration: 0.1 }}
               onClick={handleMoreClick}
               className={cn(
-                'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
-                'touch-target transition-all duration-300 ease-in-out',
-                sheetOpen ? 'text-primary' : 'text-muted-foreground'
+                'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
+                'touch-target transition-colors duration-200 ease-out',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                sheetOpen
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
               )}
             >
-              <AnimatePresence>
-                {sheetOpen && (
-                  <motion.span
-                    layoutId="mobile-nav-active-pill"
-                    className="absolute inset-0 bg-primary/10 rounded-xl"
-                    aria-hidden="true"
-                  />
-                )}
-              </AnimatePresence>
-
               <motion.div
-                className="relative"
-                animate={{
-                  rotate: sheetOpen ? 90 : 0,
-                  scale: sheetOpen ? 1.2 : 1
-                }}
-                transition={{ duration: 0.3, type: "spring", stiffness: 300 }}
+                className="relative mt-1"
+                animate={{ rotate: sheetOpen ? 90 : 0 }}
+                transition={{ duration: 0.2 }}
               >
                 <Menu className="h-6 w-6" />
               </motion.div>
-
               <span className={cn(
-                'text-[10px] mt-1 font-bold tracking-tight transition-all duration-300',
-                sheetOpen ? 'text-primary opacity-100' : 'text-muted-foreground opacity-70'
+                'text-[11px] mt-1.5 font-medium',
+                sheetOpen && 'font-semibold text-primary'
               )}>
                 Mais
               </span>
-
             </motion.button>
           </SheetTrigger>
           <SheetContent side="bottom" className="h-[65vh] rounded-t-3xl p-0">
