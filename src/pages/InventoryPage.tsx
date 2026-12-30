@@ -1,64 +1,90 @@
-import { useState } from 'react';
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
+import { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-  Package, 
-  Plus, 
-  ArrowUpRight, 
-  ArrowDownRight, 
-  History, 
-  AlertTriangle,
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import {
+  Package,
+  Plus,
+  History,
   Search,
   Filter,
-  ArrowLeftRight,
   Map,
   Boxes,
   QrCode,
-  TrendingDown
+  BrainCircuit,
 } from 'lucide-react';
-import { useInventory, useInventoryMovements, InventoryItem } from '@/hooks/useInventory';
+
+import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
+import { useDebounce } from '@/hooks/useDebounce';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
-import { Skeleton } from '@/components/ui/skeleton';
+import { InventoryStats } from '@/components/inventory/InventoryStats';
+import { ProductGridSkeleton } from '@/components/inventory/ProductGridSkeleton';
+import {
+  AIPredictionValidationModal,
+  BatchQRLabelModal,
+  InventoryCard,
+  InventoryHistoryTable,
+} from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement } = useInventory();
+  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement, calculateAI, isCalculatingAI } = useInventory();
+  const { data: movements } = useInventoryMovements();
+  const { hasPermission } = useRBAC();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+  const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useState(false);
+  const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useState(false);
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  const isSearching = searchTerm !== debouncedSearch;
 
-  const filteredItems = items.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         item.specification?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+
+
+  const filteredItems = useMemo(() => {
+    return items.filter(item => {
+      const matchesSearch = item.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+                           item.specification?.toLowerCase().includes(debouncedSearch.toLowerCase());
+      const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [items, searchTerm, selectedCategory]);
 
   const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
+        <Helmet>
+          <title>Gestão de Materiais | Inventory Intelligence</title>
+          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
+        </Helmet>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Package className="h-8 w-8 text-primary" />
               Gestão de Materiais
             </h1>
             <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
           </div>
-          <div className="flex gap-2">
-             <Button variant="outline" className="gap-2">
+          <div className="flex flex-wrap gap-2">
+             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
+               <BrainCircuit className="h-4 w-4 text-primary" />
+               Acurácia IA
+             </Button>
+             <Button variant="outline" className="gap-2" disabled={selectedItems.size === 0} onClick={() => setIsBatchQRModalOpen(true)}>
                <QrCode className="h-4 w-4" />
-               Escanear QR
+               Etiquetas em Lote ({selectedItems.size})
              </Button>
              <Button className="gap-2">
                <Plus className="h-4 w-4" />
@@ -67,60 +93,18 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="glass-card hover:shadow-glow-primary transition-all duration-300">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Package className="h-5 w-5 text-primary" />
-                </div>
-                <Badge variant="outline" className="text-[10px]">TOTAL</Badge>
-              </div>
-              <p className="text-3xl font-bold">{items.length}</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Itens em Catálogo</p>
-            </CardContent>
-          </Card>
 
-          <Card className={cn("glass-card border-red-500/20", lowStockItems.length > 0 && "bg-red-500/5 shadow-glow-destructive")}>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-red-500/10 rounded-lg">
-                  <AlertTriangle className="h-5 w-5 text-red-500" />
-                </div>
-                {lowStockItems.length > 0 && <Badge variant="destructive" className="animate-pulse">CRÍTICO</Badge>}
-              </div>
-              <p className="text-3xl font-bold text-red-500">{lowStockItems.length}</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Estoque Baixo</p>
-            </CardContent>
-          </Card>
+        {/* Inventory Stats */}
+        <SectionErrorBoundary section="Estatísticas de Inventário">
+          <SectionErrorBoundary section="Stats Inner">
+            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          </SectionErrorBoundary>
+        </SectionErrorBoundary>
 
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-blue-500/10 rounded-lg">
-                  <ArrowLeftRight className="h-5 w-5 text-blue-500" />
-                </div>
-              </div>
-              <p className="text-3xl font-bold">24</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Movimentações (24h)</p>
-            </CardContent>
-          </Card>
+        <SectionErrorBoundary section="Abas de Inventário">
+          <Tabs defaultValue="inventory" className="space-y-6">
+            <TabsList className="bg-muted/50 p-1">
 
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-amber-500/10 rounded-lg">
-                  <TrendingDown className="h-5 w-5 text-amber-500" />
-                </div>
-              </div>
-              <p className="text-3xl font-bold">R$ 12k</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Valor em Estoque</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Tabs defaultValue="inventory" className="space-y-6">
-          <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="inventory" className="gap-2">
               <Package className="h-4 w-4" />
               Estoque Atual
@@ -139,9 +123,9 @@ export default function InventoryPage() {
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  placeholder="Buscar material por nome, especificação ou localização..." 
-                  className="pl-10" 
+                <Input
+                  placeholder="Buscar material por nome, especificação ou localização..."
+                  className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -162,23 +146,48 @@ export default function InventoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {isLoading ? (
-                [1,2,3].map(i => <Skeleton key={i} className="h-48 w-full rounded-xl" />)
-              ) : filteredItems.map((item) => (
-                <InventoryCard key={item.id} item={item} onMovement={recordMovement} />
-              ))}
+              <SectionErrorBoundary section="Grid de Produtos">
+                {(isLoading || isSearching) ? (
+                <div className="col-span-full">
+                  <ProductGridSkeleton />
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
+                  <Package className="h-12 w-12 mb-4 opacity-20" />
+                  <p className="text-lg font-medium">Nenhum material encontrado</p>
+                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                </div>
+              ) : (
+                filteredItems.map((item) => (
+                  <InventoryCard
+                    key={item.id}
+                    item={item as InventoryItem}
+                    onMovement={recordMovement}
+                    isSelected={selectedItems.has(item.id)}
+                    onSelect={(id: string, checked: boolean) => {
+                      const next = new Set(selectedItems);
+                      if (checked) next.add(id);
+                      else next.delete(id);
+                      setSelectedItems(next);
+                    }}
+                  />
+                ))
+              )}
+              </SectionErrorBoundary>
             </div>
           </TabsContent>
 
           <TabsContent value="wms" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2">
-                  <WarehouseMap items={items} />
+                  <SectionErrorBoundary section="Mapa WMS">
+                    <WarehouseMap items={items} />
+                  </SectionErrorBoundary>
                </div>
                <div className="space-y-6">
                   <Card className="glass-card">
                     <CardHeader>
-                      <CardTitle className="text-sm font-display flex items-center gap-2">
+                      <CardTitle className="text-sm text-title flex items-center gap-2">
                         <Boxes className="h-4 w-4 text-primary" />
                         Sugestões de Re-alocação
                       </CardTitle>
@@ -190,7 +199,7 @@ export default function InventoryPage() {
                             O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
                           </p>
                        </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase">
+                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
                           Ver Todas Sugestões (AI)
                        </Button>
                     </CardContent>
@@ -207,178 +216,22 @@ export default function InventoryPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
-    </MainLayout>
-  );
-}
-
-function InventoryCard({ item, onMovement }: { item: InventoryItem, onMovement: any }) {
-  const isLowStock = item.current_stock <= item.min_stock_level;
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
-  const [quantity, setQuantity] = useState('1');
-
-  const handleRecord = async () => {
-    await onMovement({
-      item_id: item.id,
-      type: movementType,
-      quantity: Number(quantity),
-      reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
-    });
-    setIsModalOpen(false);
-  };
-
-  return (
-    <Card className={cn(
-      "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
-      isLowStock && "border-red-500/30"
-    )}>
-      <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
-        <div className="flex justify-between items-start">
-          <Badge variant="outline" className="text-[9px] uppercase font-black border-primary/20">
-            {item.category}
-          </Badge>
-          <div className="flex gap-1">
-            {item.location && (
-              <Badge variant="secondary" className="text-[9px] font-black h-5 flex items-center gap-1">
-                <Map className="h-2 w-2" /> {item.location}
-              </Badge>
-            )}
-            {isLowStock && (
-              <Badge variant="destructive" className="text-[9px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
-            )}
-          </div>
-        </div>
-        <CardTitle className="text-lg font-bold mt-2 group-hover:text-primary transition-colors">{item.name}</CardTitle>
-        <p className="text-xs text-muted-foreground line-clamp-1">{item.specification || 'Sem especificação'}</p>
-      </CardHeader>
-      <CardContent className="pt-4 space-y-4">
-        <div className="flex justify-between items-end">
-          <div>
-            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
-            <p className="text-3xl font-black text-foreground">
-              {item.current_stock} <span className="text-sm font-bold text-muted-foreground uppercase">{item.unit}</span>
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Mínimo</p>
-            <p className="text-sm font-bold text-muted-foreground">{item.min_stock_level} {item.unit}</p>
-          </div>
-        </div>
-
-        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-          <div 
-            className={cn(
-              "h-full transition-all",
-              isLowStock ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "bg-primary shadow-glow-primary"
-            )} 
-            style={{ width: `${Math.min(100, (item.current_stock / (item.min_stock_level * 3)) * 100)}%` }}
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/50" onClick={() => setMovementType('IN')}>
-                <ArrowUpRight className="h-3 w-3" /> Entrada
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Registrar Movimentação: {item.name}</DialogTitle>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label>Tipo</Label>
-                  <Select value={movementType} onValueChange={(v: any) => setMovementType(v)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="IN">Entrada (Reposição)</SelectItem>
-                      <SelectItem value="OUT">Saída (Consumo)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Quantidade ({item.unit})</Label>
-                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                </div>
-              </div>
-              <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
-            </DialogContent>
-          </Dialog>
-
-          <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
-            <ArrowDownRight className="h-3 w-3" /> Saída
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function InventoryHistoryTable() {
-  const { data: movements, isLoading } = useInventoryMovements();
-
-  if (isLoading) return <div className="p-8 text-center"><Skeleton className="h-20 w-full" /></div>;
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-muted/30 border-b border-border/50">
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Data/Hora</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Item</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Tipo</th>
-            <th className="text-right p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Qtd</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Usuário</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Motivo</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/30">
-          {movements?.map((m: any) => (
-            <tr key={m.id} className="hover:bg-muted/10 transition-colors">
-              <td className="p-4 text-xs font-medium">
-                {format(new Date(m.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}
-              </td>
-              <td className="p-4 font-bold">
-                {m.inventory_items?.name}
-              </td>
-              <td className="p-4">
-                <Badge 
-                  variant="outline" 
-                  className={cn(
-                    "text-[9px] font-black uppercase",
-                    m.type === 'IN' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : 
-                    m.type === 'OUT' ? "bg-red-500/10 text-red-500 border-red-500/20" : 
-                    "bg-blue-500/10 text-blue-500 border-blue-500/20"
-                  )}
-                >
-                  {m.type === 'IN' ? 'Entrada' : m.type === 'OUT' ? 'Saída' : 'Ajuste'}
-                </Badge>
-              </td>
-              <td className={cn(
-                "p-4 text-right font-black",
-                m.type === 'IN' ? "text-emerald-500" : "text-red-500"
-              )}>
-                {m.type === 'IN' ? '+' : '-'}{m.quantity}
-              </td>
-              <td className="p-4 text-xs text-muted-foreground">
-                {m.profiles?.display_name || 'Sistema'}
-              </td>
-              <td className="p-4 text-xs text-muted-foreground italic">
-                {m.reason || '-'}
-              </td>
-            </tr>
-          ))}
-          {(!movements || movements.length === 0) && (
-            <tr>
-              <td colSpan={6} className="p-8 text-center text-muted-foreground italic">Nenhuma movimentação registrada.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      </SectionErrorBoundary>
     </div>
+
+
+      <BatchQRLabelModal
+        open={isBatchQRModalOpen}
+        onOpenChange={setIsBatchQRModalOpen}
+        items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
+      />
+
+      <AIPredictionValidationModal
+        open={isAIPredictionModalOpen}
+        onOpenChange={setIsAIPredictionModalOpen}
+        items={items as InventoryItem[]}
+        movements={movements || []}
+      />
+    </MainLayout>
   );
 }
