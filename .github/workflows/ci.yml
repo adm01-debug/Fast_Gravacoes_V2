@@ -103,6 +103,13 @@ jobs:
         # e plano de remoção — ver scripts/audit-gate.mjs.
         run: node scripts/audit-gate.mjs
 
+      - name: Auditoria estática do repositório (regressão vs baseline)
+        # A.21.24: `npm run audit` existia e ninguém rodava. Roda em modo estrito:
+        # reprova achado NOVO crítico/alto contra scripts/audit/baseline.json.
+        # O baseline só aceita herança média/baixa — `--baseline` recusa congelar
+        # crítica/alta sem --baseline-forcado.
+        run: npm run audit -- --estrito
+
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
         uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
