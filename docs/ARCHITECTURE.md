@@ -48,19 +48,14 @@ sequenceDiagram
  │   └── [modulo]/       # Pasta padrão: components/, hooks/, services/
  ├── integrations/       # Configurações externas (Supabase Client, Tipos DB)
  ├── lib/                # Utilitários puros (formatters, validações)
- ├── hooks/              # Hooks globais (useToast, useTheme)
- ├── pages/              # Telas de rota (AppRoutes aponta para cá)
- └── types/              # Tipos compartilhados (Job, JobStatus — ver ADR 0006)
+ ├── services/           # Camada de comunicação com APIs externas
+ └── hooks/              # Hooks globais (useToast, useTheme)
 
 /supabase
  ├── functions/          # Edge Functions (Deno Deploy)
  │   └── external-db-bridge/ # Bridge central para operações complexas
  └── migrations/         # Scripts SQL de evolução do banco
 ```
-
-Não existe `src/services/`: a comunicação com o banco e com APIs externas
-mora em `src/features/<domínio>/services/` (ver ADR 0006), porque serviço sem
-domínio era justamente o que duplicava leitura e mascarava erro.
 
 ### Camadas do Sistema
 1.  **Apresentação (UI):** React + Tailwind + Lucide Icons. Focada em estado visual e experiência do usuário.
