@@ -11,11 +11,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useOperatorDashboardData } from '@/features/production';
 import {
-  acaoDeBusca,
-  acaoDeCriarOrdem,
   podeAcessarRota,
   respostaDeEficienciaDeMaquina,
   respostaDeJobsEmProducao,
@@ -164,28 +161,16 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }>(function VoiceButton({
   onCommand,
   className,
-}, _ref) {
+}, ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const { speak } = useVoiceFeedback();
   const navigate = useNavigate();
   const { role } = useAuth();
   // A.18b.138: a resposta de "quantos jobs em produção" era o número fixo 8.
-  // A contagem sai do banco na hora do comando (o botão de voz aparece em 12
-  // telas; carregar o painel inteiro do operador em todas elas seria caro).
-  const contagemEmProducao = useQuery({
-    queryKey: ['voice', 'jobs-em-producao'],
-    enabled: false,
-    staleTime: 15_000,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from('jobs')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'production');
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
+  // Agora vem dos dados do painel, já filtrados pelo perfil (o operador ouve
+  // apenas as ordens das máquinas dele).
+  const { stats } = useOperatorDashboardData();
 
   const commands: VoiceCommand[] = [
     {
@@ -210,15 +195,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:buscar|pesquisar|procurar) (.+)/i,
       action: (matches) => {
         const query = matches[1];
-        const acao = acaoDeBusca(query, role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand(`Mostrando as ordens com "${query.trim()}".`);
-        } else {
-          setLastCommand(`Buscando: ${query}`);
-        }
+        setLastCommand(`Buscando: ${query}`);
         onCommand?.(`search:${query}`);
       },
       description: 'Buscar algo',
@@ -227,15 +204,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:criar|novo|adicionar) (.+)/i,
       action: (matches) => {
         const item = matches[1];
-        const acao = acaoDeCriarOrdem(role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand('Abrindo o formulário de nova ordem.');
-        } else {
-          setLastCommand(`Criando: ${item}`);
-        }
+        setLastCommand(`Criando: ${item}`);
         onCommand?.(`create:${item}`);
       },
       description: 'Criar novo item',
@@ -253,15 +222,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     {
       pattern: /(?:quantos jobs|o que tem) em produção/i,
       action: () => {
-        void contagemEmProducao
-          .refetch()
-          .then(({ data, error }) => {
-            if (error || data === undefined) {
-              setLastCommand('Não consegui consultar as OS em produção agora.');
-              return;
-            }
-            setLastCommand(respostaDeJobsEmProducao(data));
-          });
+        setLastCommand(respostaDeJobsEmProducao(stats.inProgress));
         onCommand?.('query:jobs_in_production');
       },
       description: 'Consultar jobs ativos',

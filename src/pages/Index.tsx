@@ -1,5 +1,6 @@
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -46,7 +47,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { ResumeCard } from '@/components/dashboard/ResumeCard';
-import { usePageTitle } from '@/hooks/usePageTitle';
 import {
   Calendar,
   CheckCircle2,
@@ -119,10 +119,8 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
 const Index = () => {
-  usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
-  // Hook mantido: registra telemetria de performance da tela; o valor nao e exibido aqui.
-  usePerformanceMetrics('Dashboard');
+  const { metrics } = usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
@@ -210,6 +208,13 @@ const Index = () => {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Dashboard | FAST GRAVAÇÕES</title>
+        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
+        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
+        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
+        <meta property="og:type" content="website" />
+      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
 
@@ -440,9 +445,9 @@ const Index = () => {
                 {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
                 {!isOperator && (
                   <div className="space-y-4">
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
+                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
                       {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h2>
+                    </h3>
                     <SortableWidgetSection
                       section="efficiency"
                       widgets={efficiencyWidgets}
@@ -487,7 +492,7 @@ const Index = () => {
                    <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
                       <div className="max-w-md space-y-4">
                         <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h2 className="text-lg font-bold">Módulo de Eficiência Avançada</h2>
+                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
                         <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
                       </div>
                    </div>
@@ -533,8 +538,6 @@ const Index = () => {
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
-                <MaintenanceAlertsWidget />
-                <EnergyWidget />
               </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>
