@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
 import { useSchedulingData } from "@/features/jobs";
+import { useUpdateJobStatus } from "@/features/jobs";
 import { notifyStatusChange } from "@/features/notifications";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
@@ -19,7 +20,7 @@ export default function KioskPage() {
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
   const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
 
-  const [selectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -75,7 +76,6 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
-                    actualStartTime: job.actual_start_time || undefined,
           status: statusMap[job.status],
           priority: priorityMap[job.priority] ?? "normal",
           technique: technique?.name,
