@@ -124,7 +124,7 @@ export function useSessionTimeout({
       });
       navigate("/auth");
     } catch (error) {
-      if (import.meta.env.DEV) console.error("Logout error:", error);
+      console.error("Logout error:", error);
     }
   }, [navigate, onSessionExpired]);
 
