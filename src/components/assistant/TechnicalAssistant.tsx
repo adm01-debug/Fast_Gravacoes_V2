@@ -1,14 +1,16 @@
+
 import { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Bot, 
-  Send, 
-  User, 
-  Loader2, 
+import {
+  Bot,
+  Send,
+  User,
+  Loader2,
   Sparkles,
   Zap,
   Printer,
@@ -17,14 +19,13 @@ import {
   Scissors,
   X
 } from "lucide-react";
-import { toast } from "sonner";
+import { showErrorToast } from "@/lib/errorHandling";
+import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
-
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/technical-assistant`;
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -53,12 +54,8 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
   }, [messages]);
 
   const streamChat = async (userMessages: Message[]) => {
-    const resp = await fetch(CHAT_URL, {
+    const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-      },
       body: JSON.stringify({ messages: userMessages }),
     });
 
@@ -75,7 +72,10 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let textBuffer = "";
-    let assistantContent = "";
+    // Use an array accumulator to avoid mutating a `let` variable inside a
+    // closure — the React Compiler requires local variables used in closures to
+    // be treated as immutable values.
+    const contentChunks: string[] = [];
 
     while (true) {
       const { done, value } = await reader.read();
@@ -98,11 +98,12 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
           const parsed = JSON.parse(jsonStr);
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) {
-            assistantContent += content;
+            contentChunks.push(content);
+            const assistantContent = contentChunks.join("");
             setMessages(prev => {
               const last = prev[prev.length - 1];
               if (last?.role === "assistant") {
-                return prev.map((m, i) => 
+                return prev.map((m, i) =>
                   i === prev.length - 1 ? { ...m, content: assistantContent } : m
                 );
               }
@@ -130,8 +131,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     try {
       await streamChat(updatedMessages);
     } catch (error) {
-      console.error("Error:", error);
-      toast.error(error instanceof Error ? error.message : "Erro ao processar mensagem");
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao processar mensagem');
       // Remove the failed assistant message if any
       setMessages(prev => {
         if (prev[prev.length - 1]?.role === "assistant" && !prev[prev.length - 1].content) {
@@ -186,7 +186,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
                     Como posso ajudar?
                   </h3>
                   <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                    Sou especialista em técnicas de gravação e personalização. 
+                    Sou especialista em técnicas de gravação e personalização.
                     Pergunte sobre Fiber Laser, Serigrafia, Sublimação, DTF, Tampografia e muito mais!
                   </p>
                 </div>
@@ -259,8 +259,8 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
                 className="min-h-[44px] max-h-32 resize-none"
                 disabled={isLoading}
               />
-              <Button 
-                onClick={() => sendMessage()} 
+              <Button
+                onClick={() => sendMessage()}
                 disabled={isLoading || !input.trim()}
                 className="shrink-0"
               >
