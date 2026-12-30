@@ -40,7 +40,7 @@ export function OperatorQuickHistory({ jobs }: OperatorQuickHistoryProps) {
               <p className="text-xs text-muted-foreground">
                 {job.actual_end_time && format(new Date(job.actual_end_time), "HH:mm", { locale: ptBR })}
               </p>
-              <p className="text-xs font-medium">{(job.produced_quantity || job.quantity).toLocaleString()} pçs</p>
+              <p className="text-xs font-medium">{(job.produced_quantity ?? 0).toLocaleString()} pçs</p>
             </div>
           </div>
         ))}
