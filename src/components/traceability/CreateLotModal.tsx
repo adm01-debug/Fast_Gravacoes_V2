@@ -23,7 +23,7 @@ export interface NewLotState {
 function lerQuantidade(texto: string): number {
   const limpo = texto.trim();
   if (!limpo) return 0;
-  return /^-?(\d+|\d{1,3}(\.\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\./g, '')) : NaN;
+  return /^-?(\d+|[1-9]\d{0,2}(\.\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\./g, '')) : NaN;
 }
 
 interface CreateLotModalProps {

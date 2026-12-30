@@ -123,7 +123,6 @@ export async function handler(req: Request): Promise<Response> {
     });
   }
 
-
   return new Response(JSON.stringify({ registered: true, severity: registro.severity }), {
     status: 202,
     headers: { ...cors, "Content-Type": "application/json" },
