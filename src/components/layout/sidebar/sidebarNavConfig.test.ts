@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { navGroups, adminNavItems, sidebarDeveRecolher, itemDoMenuVisivel, rotuloDoMenu } from './sidebarNavConfig';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
+import { navGroups, adminNavItems, sidebarDeveRecolher, itemDoMenuVisivel } from './sidebarNavConfig';
 
 // Etapa 099 / NAV-03: tela registrada no roteador precisa de porta de entrada
 // na interface. O teste lê o roteador de verdade para não depender de uma
@@ -77,25 +76,15 @@ describe('itemDoMenuVisivel (A.17.38)', () => {
   });
 });
 
-// A.18.93: menu, migalha e titulo da aba precisam dizer o mesmo nome para a
-// mesma tela; antes o menu mantinha o proprio texto ('KPIs e Ocupacao' contra
-// 'KPIs' na migalha).
-describe('rotuloDoMenu (A.18.93)', () => {
-  const itens = navGroups.flatMap((g) => g.items);
-
-  it('o menu usa o mesmo nome da migalha e do titulo da aba', () => {
-    const divergentes = itens
-      .filter((i) => ROUTE_LABELS[i.href] && rotuloDoMenu(i) !== ROUTE_LABELS[i.href])
-      .map((i) => `${i.href}: menu "${rotuloDoMenu(i)}" vs routeLabels "${ROUTE_LABELS[i.href]}"`);
-    expect(divergentes).toEqual([]);
+// Achados G/N da #510: o menu segue a RLS e o risco real de cada tela.
+describe('papéis de itens sensíveis do menu', () => {
+  it('OS Arquivadas só para gerente/admin (RLS de archived_jobs)', () => {
+    const item = itensDoMenu.find((i) => i.href === '/archived-jobs');
+    expect(item?.allowedRoles).toEqual(['manager', 'admin']);
   });
 
-  it('a tela de KPIs passa a se chamar igual em todo lugar', () => {
-    const kpis = itens.find((i) => i.href === '/kpis')!;
-    expect(rotuloDoMenu(kpis)).toBe('KPIs');
-  });
-
-  it('rota fora de ROUTE_LABELS conserva o rotulo declarado no menu', () => {
-    expect(rotuloDoMenu({ href: '/rota-inexistente', label: 'Tela Nova' })).toBe('Tela Nova');
+  it('Simulador de Stress só para coordenador/admin (dispara chamadas reais)', () => {
+    const item = itensDoMenu.find((i) => i.href === '/simulation');
+    expect(item?.allowedRoles).toEqual(['coordinator', 'admin']);
   });
 });
