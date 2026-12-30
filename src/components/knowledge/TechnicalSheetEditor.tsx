@@ -36,6 +36,11 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
     speed_min: '', speed_max: '',
     temperature_min: '', temperature_max: '',
     gap_specifications: '', challenges_notes: '', failure_scenarios: '', quality_requirements: '',
+    setup_instructions: '',
+    quality_checklist: [] as Array<{ id: string; description: string; required: boolean }>,
+    consumables: [] as Array<{ id: string; name: string; quantity: string; alternative?: string }>,
+    gold_standard_image_url: '',
+    failure_standard_image_url: '',
     version: '1'
   });
 
@@ -77,6 +82,11 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         challenges_notes: sheet.challenges_notes || '',
         failure_scenarios: sheet.failure_scenarios || '',
         quality_requirements: sheet.quality_requirements || '',
+        setup_instructions: sheet.setup_instructions || '',
+        quality_checklist: sheet.quality_checklist || [],
+        consumables: sheet.consumables || [],
+        gold_standard_image_url: sheet.gold_standard_image_url || '',
+        failure_standard_image_url: sheet.failure_standard_image_url || '',
         version: sheet.version?.toString() || '1'
       });
     }
@@ -89,7 +99,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
       description: formData.description || undefined,
       product_category_id: formData.product_category_id || undefined,
       material_id: formData.material_id || undefined,
-      estimated_time_minutes: formData.estimated_time_minutes ? parseInt(formData.estimated_time_minutes) : undefined,
+      estimated_time_minutes: formData.estimated_time_minutes ? parseInt(formData.estimated_time_minutes, 10) : undefined,
       recommended_machine_id: formData.recommended_machine_id || undefined,
       ink_specifications: formData.ink_specifications || undefined,
       tooling_specifications: formData.tooling_specifications || undefined,
@@ -104,7 +114,16 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         pressure: { min: formData.pressure_min, max: formData.pressure_max },
         speed: { min: formData.speed_min, max: formData.speed_max },
         temperature: { min: formData.temperature_min, max: formData.temperature_max },
-      }
+      },
+      gap_specifications: formData.gap_specifications || undefined,
+      challenges_notes: formData.challenges_notes || undefined,
+      failure_scenarios: formData.failure_scenarios || undefined,
+      quality_requirements: formData.quality_requirements || undefined,
+      setup_instructions: formData.setup_instructions || undefined,
+      quality_checklist: formData.quality_checklist || [],
+      consumables: formData.consumables || [],
+      gold_standard_image_url: formData.gold_standard_image_url || undefined,
+      failure_standard_image_url: formData.failure_standard_image_url || undefined
     };
     if (isNew) { await createSheet.mutateAsync(payload); onClose(); }
     else { await updateSheet.mutateAsync({ id: sheetId!, ...payload }); toast.success('Ficha atualizada!'); }
