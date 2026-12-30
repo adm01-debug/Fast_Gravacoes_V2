@@ -3,7 +3,7 @@
  * E13 + E14.
  */
 import { format } from 'date-fns';
-import { DbJob, DbMachine } from '@/features/jobs';
+import { DbJob, DbMachine } from '@/hooks/useJobs';
 import { logger } from '@/lib/logger';
 
 /**
@@ -85,7 +85,7 @@ export function buildICalFeed(jobs: DbJob[], machines: DbMachine[], calendarName
         `DTEND:${end}`,
         `SUMMARY:${summary}`,
         `DESCRIPTION:${description}`,
-        `LOCATION:${escapeICal(machine?.name ?? 'FAST GRAVAÇÕES')}`,
+        `LOCATION:${escapeICal(machine?.name ?? 'Fast Gravações')}`,
         'END:VEVENT',
       ].join('\r\n');
     })
@@ -94,7 +94,7 @@ export function buildICalFeed(jobs: DbJob[], machines: DbMachine[], calendarName
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//FAST GRAVAÇÕES//Calendar//PT-BR',
+    'PRODID:-//Fast Gravações//Calendar//PT-BR',
     `X-WR-CALNAME:${escapeICal(calendarName)}`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
