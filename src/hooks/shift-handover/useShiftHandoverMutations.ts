@@ -11,9 +11,9 @@ export function useShiftHandoverMutations() {
   const { user } = useAuth();
 
   const createHandover = useMutation({
-    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[] }) => {
+    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[]; context_links?: string[] }) => {
       if (!user) throw new Error('Usuário não autenticado');
-      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null }).select().single();
+      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null, context_links: data.context_links ?? [] }).select().single();
       if (error) throw error;
       if (data.checklist_items && data.checklist_items.length > 0) {
         const items = data.checklist_items.map((item, index) => ({ handover_id: handover.id, item_description: item, item_order: index }));
