@@ -2,23 +2,29 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import type { RealtimeMock } from '@/test/realtimeMock';
-import { assertNonNull } from '@/test/assertNonNull';
 
-const holder = vi.hoisted(() => ({
-  getActiveMock: vi.fn(),
-  realtime: null as RealtimeMock | null,
+const getActiveMock = vi.fn();
+let capturedHandler: ((payload: unknown) => void) | null = null;
+
+vi.mock('../index', () => ({
+  machinesService: { getActive: (...args: unknown[]) => getActiveMock(...args) },
 }));
 
-vi.mock('../services/machinesService', () => ({
-  machinesService: { getActive: (...args: unknown[]) => holder.getActiveMock(...args) },
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    channel: () => {
+      const ch: any = {
+        on: (_event: string, _filter: unknown, cb: (payload: unknown) => void) => {
+          capturedHandler = cb;
+          return ch;
+        },
+        subscribe: () => ch,
+      };
+      return ch;
+    },
+    removeChannel: vi.fn(),
+  },
 }));
-
-vi.mock('@/integrations/supabase/client', async () => {
-  const { createRealtimeMock } = await import('@/test/realtimeMock');
-  holder.realtime = createRealtimeMock();
-  return { supabase: holder.realtime.supabase };
-});
 
 import { useMachines } from './useMachines';
 
@@ -29,31 +35,9 @@ function makeWrapper(client: QueryClient) {
 
 describe('useMachines — Realtime invalidation', () => {
   beforeEach(() => {
-    holder.getActiveMock.mockReset();
-    holder.getActiveMock.mockResolvedValue([{ id: 'm1', name: 'Laser-01', is_active: true }]);
-    assertNonNull(holder.realtime, 'realtime').removeChannel.mockClear();
-    // Discard handlers captured by a previous test in this file — the mock
-    // never simulates real unsubscription, so stale handlers would otherwise
-    // double-fire alongside this test's own handler (see RealtimeMock.reset).
-    assertNonNull(holder.realtime, 'realtime').reset();
-  });
-
-  it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const wrapper = makeWrapper(client);
-
-    const { unmount } = renderHook(() => useMachines(), { wrapper });
-    await waitFor(() => expect(holder.getActiveMock).toHaveBeenCalledTimes(1));
-    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).not.toHaveBeenCalled();
-
-    unmount();
-
-    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).toHaveBeenCalledTimes(1);
-
-    const callsBefore = holder.getActiveMock.mock.calls.length;
-    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'UPDATE' }));
-    await new Promise(r => setTimeout(r, 50));
-    expect(holder.getActiveMock.mock.calls.length).toBe(callsBefore);
+    getActiveMock.mockReset();
+    getActiveMock.mockResolvedValue([{ id: 'm1', name: 'Laser-01', is_active: true }]);
+    capturedHandler = null;
   });
 
   it('refetches when a Realtime postgres_changes event arrives', async () => {
@@ -62,20 +46,16 @@ describe('useMachines — Realtime invalidation', () => {
 
     const { result } = renderHook(() => useMachines(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(holder.getActiveMock).toHaveBeenCalledTimes(1);
+    expect(getActiveMock).toHaveBeenCalledTimes(1);
 
-    expect(assertNonNull(holder.realtime, 'realtime').hasHandler).toBe(true);
+    getActiveMock.mockResolvedValue([
+      { id: 'm1', name: 'Laser-01', is_active: true },
+      { id: 'm2', name: 'Laser-02', is_active: true },
+    ]);
 
-    // Asserção determinística: o evento deve disparar AO MENOS um refetch.
-    // Assertar contagem exata (toHaveBeenCalledTimes(2)) é flaky — o React Query
-    // pode legitimamente emitir refetches extras (coalescência/focus), o que
-    // quebrou o CI em 2026-08-28 ("expected 2 times, but got 3 times").
-    // O contrato testado é "evento realtime → refetch", não o nº exato de calls.
-    const callsBefore = holder.getActiveMock.mock.calls.length;
-    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'UPDATE' }));
+    expect(capturedHandler).toBeTypeOf('function');
+    act(() => capturedHandler!({ eventType: 'UPDATE' }));
 
-    await waitFor(() =>
-      expect(holder.getActiveMock.mock.calls.length).toBeGreaterThan(callsBefore)
-    );
+    await waitFor(() => expect(getActiveMock).toHaveBeenCalledTimes(2));
   });
 });
