@@ -371,10 +371,7 @@ export default function PendingQueue() {
                       <AlertDialogDescription asChild>
                         <div className="space-y-2 text-sm">
                           <p>
-                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela:
-                                                      perdas de produção, expedições, tarefas de embalagem, histórico de leitura de QR, checklist
-                                                      de pré-produção, custos ABC e a trilha de auditoria de status.
-                          </p>
+                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela: tarefas de embalagem, histórico de leitura de QR, checklist de pré-produção, custos ABC e a trilha de auditoria de status. Perdas de produção e expedições NÃO são apagadas: a OS com perda ou expedição registrada é recusada pelo banco e aparece na lista de não excluídas abaixo.</p>
                           {bulkDeleteBlocked.length > 0 && (
                             <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
                               <p className="font-medium text-warning">
