@@ -215,15 +215,15 @@ function leitorDePerfis(
   erro: unknown = null,
 ): ConsultaDePerfis {
   return {
-    auth: {
-      admin: {
-        getUserById: (id: string) =>
+    from: () => ({
+      select: () => ({
+        in: (_coluna: string, ids: string[]) =>
           Promise.resolve({
-            data: { user: erro ? null : perfis.find((perfil) => perfil.id === id) ?? null },
+            data: erro ? null : perfis.filter((perfil) => ids.includes(perfil.id)),
             error: erro,
           }),
-      },
-    },
+      }),
+    }),
   };
 }
 
@@ -247,21 +247,23 @@ Deno.test("grupos configurados: chaves e JIDs válidos, sem repetição", () => 
 });
 
 Deno.test("contatos por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
-  const pedidos: string[] = [];
-  const emails: Record<string, string | null> = {
-    u1: " Ana@PromoBrindes.com.br ",
-    u2: "sem-arroba",
-    u3: null,
-  };
+  let pedidos: string[] = [];
   const perfis: ConsultaDePerfis = {
-    auth: {
-      admin: {
-        getUserById: (id: string) => {
-          pedidos.push(id);
-          return Promise.resolve({ error: null, data: { user: { email: emails[id] } } });
+    from: () => ({
+      select: () => ({
+        in: (_coluna: string, ids: string[]) => {
+          pedidos = ids;
+          return Promise.resolve({
+            error: null,
+            data: [
+              { id: "u1", email: " Ana@PromoBrindes.com.br " },
+              { id: "u2", email: "sem-arroba" },
+              { id: "u3", email: null },
+            ],
+          });
         },
-      },
-    },
+      }),
+    }),
   };
 
   const mapa = await contatosPorUsuario(perfis, ["u1", "u2", "u1", "u3"]);
