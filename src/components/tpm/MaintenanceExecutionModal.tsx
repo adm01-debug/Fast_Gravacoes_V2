@@ -9,12 +9,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Wrench, CheckCircle2, Camera, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer, Info, CheckSquare, Package } from 'lucide-react';
+import { Wrench, CheckCircle2, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer, Info, CheckSquare, Package, Camera } from 'lucide-react';
 import { MaintenanceSchedule, MaintenanceChecklist, MaintenanceChecklistItem } from '@/hooks/tpm/types';
 import { useTPM } from '@/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { ChecklistItem } from './execution/ChecklistItem';
+import { AlertRiskPanel } from './execution/AlertRiskPanel';
+import { SupplyList } from './execution/SupplyList';
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -382,75 +385,14 @@ export function MaintenanceExecutionModal({
                 </h3>
                 <div className="space-y-3">
                   {checklist.items?.map((item) => (
-                    <div key={item.id} className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
-                      <div className="flex items-start gap-3">
-                        <Checkbox 
-                          id={`item-${item.id}`}
-                          checked={responses[item.id]?.is_checked}
-                          onCheckedChange={(checked) => handleResponseUpdate(item.id, { is_checked: !!checked })}
-                          className="mt-1"
-                        />
-                        <div className="flex-1">
-                          <Label 
-                            htmlFor={`item-${item.id}`}
-                            className="font-medium cursor-pointer"
-                          >
-                            {item.description}
-                            {item.is_critical && <span className="text-destructive ml-1">*</span>}
-                          </Label>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-4 pl-8">
-                        {item.requires_measurement && (
-                          <div className="flex items-center gap-2">
-                            <Label className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
-                            <Input 
-                              type="number"
-                              size={1}
-                              className="h-8 w-24"
-                              placeholder="Valor"
-                              value={responses[item.id]?.measurement_value || ''}
-                              onChange={(e) => handleResponseUpdate(item.id, { measurement_value: parseFloat(e.target.value) })}
-                            />
-                            {(item.min_value !== null || item.max_value !== null) && (
-                              <span className="text-[10px] text-muted-foreground">
-                                Limites: {item.min_value ?? '-'} a {item.max_value ?? '-'}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                        {item.requires_photo && (
-                          <div className="flex items-center gap-2">
-                            {responses[item.id]?.photo_url ? (
-                              <Badge variant="outline" className="text-emerald-500 gap-1 h-8">
-                                <CheckCircle2 className="h-3 w-3" /> Foto OK
-                              </Badge>
-                            ) : (
-                              <div className="relative">
-                                <Input 
-                                  type="file" 
-                                  className="hidden" 
-                                  id={`photo-${item.id}`}
-                                  accept="image/*"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) handleFileUpload(item.id, file);
-                                  }}
-                                  disabled={isUploading}
-                                />
-                                <Label 
-                                  htmlFor={`photo-${item.id}`}
-                                  className="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 cursor-pointer gap-1"
-                                >
-                                  <Camera className="h-3 w-3" /> Foto
-                                </Label>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <ChecklistItem
+                      key={item.id}
+                      item={item}
+                      response={responses[item.id]}
+                      onUpdate={(updates) => handleResponseUpdate(item.id, updates)}
+                      onFileUpload={(file) => handleFileUpload(item.id, file)}
+                      isUploading={isUploading}
+                    />
                   ))}
                 </div>
               </div>
