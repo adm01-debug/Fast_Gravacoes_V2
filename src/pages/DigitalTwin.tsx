@@ -14,9 +14,10 @@ import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 export default function DigitalTwin() {
-  usePageTitle("Digital Twin - Gêmeo Digital | Qualidade + Velocidade");
+  usePageTitle(ROUTE_LABELS['/digital-twin']);
   const simulationRef = useRef<HTMLDivElement>(null);
   // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
   const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
@@ -67,8 +68,9 @@ export default function DigitalTwin() {
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
               Gêmeo Digital
             </h1>
-            {/* A.18.12: "(IA Quântica)" saiu do titulo — o menu chama a tela
-                de "Digital Twin" e o titulo agora usa o mesmo nome. */}
+            {/* A.18.12: o titulo passa a ler o mesmo dicionario do menu e da
+                aba (routeLabels), entao "Digital Twin" x "Gemeo Digital" nao
+                divergem mais. */}
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">

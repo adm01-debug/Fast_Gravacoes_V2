@@ -137,6 +137,7 @@ export function BIComparisonView({
                     </summary>
                     <div className="overflow-x-auto px-3 pb-3">
                       <table className="w-full text-[10px]">
+                        <caption className="sr-only">OS por status na comparacao</caption>
                         <thead>
                           <tr className="text-left text-muted-foreground uppercase">
                             <th scope="col" className="py-1">Status</th>
@@ -200,6 +201,7 @@ export function BIComparisonView({
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Tecnica nos dois periodos</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Técnica</th>
@@ -237,6 +239,7 @@ export function BIComparisonView({
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full">
+              <caption className="sr-only">Maquinas e tecnicas nos dois periodos</caption>
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Máquina</th>
