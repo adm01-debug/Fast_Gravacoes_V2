@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -103,8 +102,6 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
-  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
-  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -206,13 +203,7 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (!ok) return;
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');

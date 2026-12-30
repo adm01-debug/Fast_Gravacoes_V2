@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import {
   Dialog,
   DialogContent,
@@ -34,8 +33,6 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
-  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
-  const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
 
@@ -88,13 +85,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (!ok) return;
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
