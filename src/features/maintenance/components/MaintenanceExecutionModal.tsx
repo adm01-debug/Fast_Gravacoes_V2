@@ -17,7 +17,7 @@ import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { uploadOwnedFile } from '@/lib/storage';
-import { prepararEvidenciaDeManutencao } from '@/features/maintenance/lib/evidenceValidation';
+import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -370,15 +370,9 @@ export function MaintenanceExecutionModal({
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
-      // A.1.44: valida os magic bytes antes de comprimir/subir.
       // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
-      const preparo = await prepararEvidenciaDeManutencao(file);
-      if (!preparo.ok) {
-        toast.error(preparo.erro);
-        return;
-      }
-      const paraEnviar = preparo.arquivo;
+      const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
@@ -398,14 +392,8 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
-      // A.1.44: mesma conferencia de magic bytes da evidencia de checklist.
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
-      const preparo = await prepararEvidenciaDeManutencao(file);
-      if (!preparo.ok) {
-        toast.error(preparo.erro);
-        return;
-      }
-      const paraEnviar = preparo.arquivo;
+      const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;

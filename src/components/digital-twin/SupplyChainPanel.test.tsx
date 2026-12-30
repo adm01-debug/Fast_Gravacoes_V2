@@ -10,14 +10,9 @@ vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: () => {
-      const consulta = {
-        select: () => consulta,
-        order: () => consulta,
-        range: () => Promise.resolve(resposta.current),
-      };
-      return consulta;
-    },
+    from: () => ({
+      select: () => Promise.resolve(resposta.current),
+    }),
   },
 }));
 
@@ -86,7 +81,7 @@ describe('SupplyChainPanel — estoque crítico', () => {
       expect(screen.getByText('Papel Transfer')).toBeInTheDocument();
     });
 
-    const nomes = Array.from(document.querySelectorAll('span.text-xs.font-black')).map(
+    const nomes = Array.from(document.querySelectorAll('span.text-\\[10px\\].font-black')).map(
       el => el.textContent
     );
     expect(nomes).toEqual(['Papel Transfer', 'Caneca Branca', 'Tinta Azul']);

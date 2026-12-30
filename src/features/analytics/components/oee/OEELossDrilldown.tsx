@@ -147,7 +147,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <History className="h-4 w-4 text-primary" />
               Análise Hierárquica de Perdas
             </CardTitle>
-            <p className="text-xs text-muted-foreground uppercase font-bold mt-1">
+            <p className="text-[10px] text-muted-foreground uppercase font-bold mt-1">
               {path.length === 0 ? 'Visão Geral por Categoria' : path.length === 1 ? 'Detalhamento por Motivo' : 'Relação de Ordens de Produção'}
             </p>
           </div>
@@ -174,7 +174,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 </Button>
               </div>
             )}
-            <Badge variant="outline" className="text-xs font-black border-primary/30">
+            <Badge variant="outline" className="text-[10px] font-black border-primary/30">
               {losses?.length || 0} REGISTROS
             </Badge>
           </div>
@@ -185,7 +185,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
           <button 
             onClick={reset}
             className={cn(
-              "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
+              "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
               path.length === 0 
                 ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                 : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -200,7 +200,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <button 
                 onClick={() => setPath(path.slice(0, idx + 1))}
                 className={cn(
-                  "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
+                  "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
                   idx === path.length - 1 
                     ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -247,13 +247,13 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                       </div>
                       <div>
                         <p className="text-sm font-bold tracking-tight">{item.label}</p>
-                        {item.sublabel && <p className="text-xs text-muted-foreground uppercase">{item.sublabel}</p>}
+                        {item.sublabel && <p className="text-[10px] text-muted-foreground uppercase">{item.sublabel}</p>}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="text-sm font-black text-primary">{item.value}</p>
-                        <p className="text-xs font-bold text-muted-foreground uppercase">UNID.</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase">UNID.</p>
                       </div>
                       {item.type !== 'job' && (
                         <ChevronRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-primary transition-all group-hover:translate-x-1" />
