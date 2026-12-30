@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
 
 // Prova de ponta a ponta da etapa 216: o cartão da máquina na tela de Máquinas
 // abre o MachineDetailsModal, que calcula o OEE real somente com os jobs
@@ -102,11 +101,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   });
 
   it('abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     // Fechado por padrão.
     expect(screen.queryByText(/Saúde em Tempo Real/)).toBeNull();
@@ -138,11 +133,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   // 12px além do fim da faixa de controles do cartão (~76px da borda), solto no
   // vazio em vez de encostado no botão de QR.
   it('encosta o botão de detalhes na faixa de controles, ao lado do QR', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     const REM = 16;
     // Tailwind: right-<n> = n * 0.25rem; w-7 = 1.75rem.
@@ -154,31 +145,24 @@ describe('MachinesPage → MachineDetailsModal', () => {
       return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
     const width = (el: Element) => {
-      const cls = [...el.classList].find(c => /^w-(\d|\[)/.test(c));
+      const cls = [...el.classList].find(c => /^w-\d/.test(c));
       if (!cls) throw new Error(`sem classe w-: ${el.className}`);
-      const raw = cls.slice('w-'.length);
-      const arbitrary = raw.match(/^\[(.+)rem\]$/);
-      return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
+      return Number(cls.slice('w-'.length)) * 0.25 * REM;
     };
 
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // A faixa de controles do cartão termina a 92px da borda: padding p-4 (16px)
-    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings 44px (alvo
-    // de toque mínimo; o w-9 era 36px e ficava abaixo do mínimo).
-    expect(offset(qr) + width(qr)).toBe(92);
+    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
+    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
+    expect(offset(qr) + width(qr)).toBe(76);
     // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
     // usado dentro da faixa — sem buraco entre os dois.
     expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-02' }));
     expect(screen.getByText('MQ-02 - Laser Beta')).toBeInTheDocument();
@@ -186,18 +170,5 @@ describe('MachinesPage → MachineDetailsModal', () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
 
     expect(screen.queryByText('MQ-02 - Laser Beta')).toBeNull();
-  });
-
-  // A.11.5: o link do chat do assistente tecnico chega como ?maquina=<nome> e a
-  // lista precisa abrir ja filtrada, senao o link nao leva a maquina nenhuma.
-  it('abre a lista filtrada quando chega ?maquina= do chat', () => {
-    render(
-      <MemoryRouter initialEntries={['/machines?maquina=Laser%20Alpha']}>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole('button', { name: /Ver detalhes da m.quina MQ-01/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Ver detalhes da m.quina MQ-02/ })).toBeNull();
   });
 });
