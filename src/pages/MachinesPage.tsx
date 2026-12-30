@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
@@ -24,6 +23,8 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
@@ -41,7 +42,8 @@ import type { MachineInput } from '@/features/production/services/machinesServic
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+  const queryClient = useQueryClient();
+  const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
   // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
   const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
@@ -76,10 +78,7 @@ export default function MachinesPage() {
     deselectAll,
     bulkUpdate,
   } = useBulkActions<DbMachine>('machines');
-  // A.11.5: /machines?maquina=<nome> chega do chat do assistente tecnico e abre
-  // a lista ja filtrada pela maquina citada.
-  const [searchParams] = useSearchParams();
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
+  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {

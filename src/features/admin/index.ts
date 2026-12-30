@@ -1,3 +1,4 @@
+export * from './hooks/useActivityLog';
 export * from './hooks/useAuditTrail';
 export * from './hooks/useDetailedAuditTrail';
 export * from './hooks/useSecurityEvents';

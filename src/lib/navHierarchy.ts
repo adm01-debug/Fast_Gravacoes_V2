@@ -1,5 +1,3 @@
-import { ROUTE_PATHS } from '@/routes/routePaths';
-
 /**
  * Hierarquia de rotas para o botao Voltar.
  *
@@ -39,7 +37,7 @@ const PAIS: ReadonlyArray<readonly [string, string]> = [
   ['/shift-handover', '/kanban'],
   ['/archived-jobs', '/kanban'],
   ['/pending', '/kanban'],
-  [ROUTE_PATHS.newJob, '/kanban'],
+  ['/new-job', '/kanban'],
   ['/efficiency', '/oee'],
   ['/simulation', '/digital-twin'],
   ['/digital-twin', '/'],

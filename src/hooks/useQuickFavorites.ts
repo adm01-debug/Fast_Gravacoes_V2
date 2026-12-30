@@ -10,7 +10,6 @@ import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
-import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -44,7 +43,7 @@ const AVAILABLE_SHORTCUTS: QuickFavorite[] = [
   { id: 'assistant', label: 'Assistente IA', href: '/assistant', icon: 'Bot' },
   { id: 'machines', label: 'Máquinas', href: '/machines', icon: 'Printer' },
   { id: 'operators', label: 'Operadores', href: '/operators', icon: 'Users' },
-  { id: 'new-job', label: 'Novo Agendamento', href: ROUTE_PATHS.newJob, icon: 'Plus' },
+  { id: 'new-job', label: 'Novo Agendamento', href: '/new-job', icon: 'Plus' },
 ];
 
 const MAX_FAVORITES = 6;
@@ -62,7 +61,7 @@ export function useQuickFavorites() {
   // por substituicao, a primeira edicao depois de uma falha SOBRESCREVIA os
   // favoritos reais da pessoa. Agora o erro sobe, a consulta fica em `isError`
   // e nenhuma gravacao parte de um estado inventado.
-  const { data: dbFavorites, isLoading, isFetched, isSuccess, isError, error: favoritesError, refetch: refetchFavorites } = useQuery({
+  const { data: dbFavorites, isLoading, isFetched, isSuccess, error: favoritesError } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
@@ -267,8 +266,6 @@ export function useQuickFavorites() {
     favorites,
     /** Etapa 102: a tela precisa distinguir "sem favoritos" de "nao carregou". */
     error: favoritesError,
-    /** Etapa 102 / A.18.147: permite recarregar sem sair da tela. */
-    retryLoad: refetchFavorites,
     availableShortcuts: AVAILABLE_SHORTCUTS,
     addFavorite,
     removeFavorite,
@@ -278,7 +275,5 @@ export function useQuickFavorites() {
     maxFavorites: MAX_FAVORITES,
     isLoading,
     isSyncing: isSyncing || saveMutation.isPending,
-    /** A.18.147: verdadeiro quando a leitura falhou e nao ha base confiavel. */
-    isLoadFailed: isError || !isSuccess,
   };
 }
