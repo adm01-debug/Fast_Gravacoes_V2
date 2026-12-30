@@ -88,8 +88,15 @@ vi.mock('@/components/ui/select', () => ({
     onValueChange: (v: string) => void;
     children: React.ReactNode;
   }) => (
-    <select data-testid="select" value={value} onChange={(e) => onValueChange(e.target.value)}>
-      <option value="" />
+    // aria-label no stub: sem ele o jsx-a11y/control-has-associated-label emite
+    // warning e o gate do CI roda com --max-warnings 0.
+    <select
+      aria-label="Seleção (stub de teste)"
+      data-testid="select"
+      value={value}
+      onChange={(e) => onValueChange(e.target.value)}
+    >
+      <option value="">Selecione</option>
       {children}
     </select>
   ),
