@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useMemo, memo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,7 +7,7 @@ import { TrendingUp as TrendingUpIcon } from 'lucide-react';
 import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
   Legend, Line, Area, AreaChart,
-} from 'recharts';
+} from '@/lib/recharts';
 import { format } from 'date-fns';
 
 function calculateLinearRegression(data: { x: number; y: number }[]) {
@@ -30,11 +30,11 @@ interface EvolutionChartProps {
   isLoading: boolean;
 }
 
-export function EvolutionChart({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) {
+export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) => {
   const FORECAST_DAYS = 7;
 
   const { chartData, trendDirection, forecastValue } = useMemo(() => {
-    let baseData = selectedOperatorId === 'all'
+    const baseData = selectedOperatorId === 'all'
       ? overallDailyData
       : evolutionData.find(o => o.operatorId === selectedOperatorId)?.dailyData || [];
 
@@ -96,7 +96,7 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
               <TrendingUpIcon className="h-5 w-5" />
               Evolução da Eficiência
             </CardTitle>
-            <CardDescription className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
               Acompanhamento diário com tendência e previsão de {FORECAST_DAYS} dias
               {hasData && (
                 <Badge variant="outline" className={
@@ -107,7 +107,7 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
                   {trendDirection === 'up' ? '↑ Tendência de alta' : trendDirection === 'down' ? '↓ Tendência de queda' : '→ Estável'}
                 </Badge>
               )}
-            </CardDescription>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             {hasData && (
@@ -175,4 +175,6 @@ export function EvolutionChart({ evolutionData, overallDailyData, selectedOperat
       </CardContent>
     </Card>
   );
-}
+});
+
+EvolutionChart.displayName = 'EvolutionChart';
