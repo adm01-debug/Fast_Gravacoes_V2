@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 export function TPMNotificationLogs() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -58,14 +57,10 @@ export function TPMNotificationLogs() {
     },
   });
 
-  // O badge mostra a severidade em PT-BR, entao o filtro tem de aceitar o rotulo
-  // exibido ("Criticas") alem do valor cru do banco ("critical") -- so o cru
-  // deixava o usuario sem nenhum termo visivel na tela para digitar.
   const filteredLogs = logs?.filter(log =>
     log.machine?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.machine?.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.severity.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    rotuloSeveridade(log.severity).toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.channel.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -79,7 +74,7 @@ export function TPMNotificationLogs() {
         log.sent_at ? format(new Date(log.sent_at), 'dd/MM/yyyy HH:mm') : '',
         log.machine?.name || '',
         log.channel,
-        rotuloSeveridade(log.severity),
+        log.severity,
         log.status,
         log.recipient || '',
         log.error_message || ''
@@ -118,10 +113,10 @@ export function TPMNotificationLogs() {
         <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
           <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
           <div>
-            <p className="font-medium">Nenhum destinatário de manutenção configurado</p>
+            <p className="font-medium">Nenhum destinat?rio de manuten??o configurado</p>
             <p className="text-muted-foreground">
-              A rotina diária não enfileira avisos enquanto não houver destinatário. Configure a chave
-              {' '}<code className="text-xs">tpm_notification_recipients</code> em Configurações do Negócio
+              A rotina di?ria n?o enfileira avisos enquanto n?o houver destinat?rio. Configure a chave
+              {' '}<code className="text-xs">tpm_notification_recipients</code> em Configura??es do Neg?cio
               {' '}com a lista de e-mails/telefones que devem receber os avisos.
             </p>
           </div>
@@ -129,10 +124,10 @@ export function TPMNotificationLogs() {
       )}
 
       <div className="rounded-md border">
-        <Table caption="Registro de notificacoes TPM">
+        <Table>
           <TableHeader>
             <TableRow>
-              <TableHead aria-sort="descending">Data/Hora</TableHead>
+              <TableHead>Data/Hora</TableHead>
               <TableHead>Máquina</TableHead>
               <TableHead>Canal</TableHead>
               <TableHead>Severidade</TableHead>
@@ -177,8 +172,8 @@ export function TPMNotificationLogs() {
                       log.severity === 'critical' || log.severity === 'critical_approved' ? 'destructive' :
                       log.severity === 'overdue' || log.severity === 'correction' ? 'secondary' :
                       log.severity === 'due' ? 'outline' : 'secondary'
-                    }>
-                      {rotuloSeveridade(log.severity)}
+                    } className="capitalize">
+                      {log.severity.replace('_', ' ')}
                     </Badge>
                   </TableCell>
                   <TableCell>
