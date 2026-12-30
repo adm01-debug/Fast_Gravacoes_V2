@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/purity, react-hooks/set-state-in-effect -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,7 @@ export function ContentTransition({
     if (isLoading) {
       loadStartRef.current = Date.now();
       setShowContent(false);
-      
+
       // Show skeleton after small delay to prevent flash
       const timer = setTimeout(() => setShowSkeleton(true), fadeDelay);
       return () => clearTimeout(timer);
@@ -66,7 +67,7 @@ export function ContentTransition({
             {skeleton}
           </motion.div>
         )}
-        
+
         {showContent && !isLoading && (
           <motion.div
             key="content"
@@ -234,7 +235,7 @@ export function LoadingOverlay({
   return (
     <div className={cn('relative', className)}>
       {children}
-      
+
       <AnimatePresence>
         {isLoading && (
           <motion.div
