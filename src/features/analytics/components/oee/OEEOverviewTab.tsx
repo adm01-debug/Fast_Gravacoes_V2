@@ -112,17 +112,17 @@ export function OEEOverviewTab({ data, currentBenchmark }: OEEOverviewTabProps) 
                         <div key={idx} className="p-3 rounded-lg bg-background/50 border border-border/50 group hover:border-primary/20 transition-all">
                           <div className="flex justify-between items-start mb-1">
                             <span className="text-[10px] font-black uppercase text-primary">{alert.machineName}</span>
-                            <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[8px] h-4">
+                            <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[11px] h-4">
                               {alert.severity.toUpperCase()}
                             </Badge>
                           </div>
                           <p className="text-xs font-medium leading-tight mb-2">{alert.message}</p>
                           <div className="flex items-center gap-2">
-                             <div className="flex items-center gap-1 text-[9px] font-bold text-destructive">
+                             <div className="flex items-center gap-1 text-[11px] font-bold text-destructive">
                                <TrendingDown className="h-2.5 w-2.5" />
                                {alert.trend}%
                              </div>
-                             <span className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Impacto em {alert.type}</span>
+                             <span className="text-[11px] text-muted-foreground uppercase font-black tracking-tighter">Impacto em {alert.type}</span>
                           </div>
                         </div>
                       ))}
