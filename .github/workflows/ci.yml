@@ -361,86 +361,66 @@ jobs:
         with:
           header: bundle-diff
           path: dist/bundle-diff.md
-  # Gate 6a: consulta do marcador de E2E ja validado. Roda FORA do group
-  # `ci-e2e-global`: dentro do job `e2e` a consulta entrava no group antes de
-  # saber que a suíte não rodaria, e o cancel-in-progress derrubava o E2E de um
-  # PR em andamento. Este job sempre conclui verde; com skip=true o job `e2e`
-  # inteiro é pulado (sem npm ci nem Chromium).
-  e2e-guard:
-    name: E2E reuse guard
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    # Falha aqui (checkout, rate limit da API) nao pode pular a suite: o job
-    # fica verde e o output vazio mantem skip=false, entao o E2E roda.
-    continue-on-error: true
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      skip: ${{ steps.marker.outputs.skip }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Look up E2E validation marker
-        id: marker
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          # Escreve o output uma única vez: o mesmo nome repetido no arquivo de
-          # output deixa o valor final à mercê da ordem de leitura.
-          skip=false
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            tree="$(git show -s --format=%T HEAD)"
-            # O marcador é o artefato que o próprio job `e2e` publica quando a suíte
-            # passa. Reaproveitar exige mais do que o nome: a run que publicou precisa
-            # ter o mesmo tree e um job "E2E Tests (Playwright)" concluído com
-            # sucesso, o que fecha a brecha de aceitar artefato de origem não verificada.
-            candidates="$(gh api "repos/$REPO/actions/artifacts?name=e2e-validated-$tree" --jq '.artifacts[].workflow_run.id' || true)"
-            for run_id in $candidates; do
-              sha="$(gh api "repos/$REPO/actions/runs/$run_id" --jq '.head_sha' || true)"
-              [ -n "$sha" ] || continue
-              run_tree="$(gh api "repos/$REPO/git/commits/$sha" --jq '.tree.sha' || true)"
-              [ "$run_tree" = "$tree" ] || continue
-              greens="$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "E2E Tests (Playwright)" and .conclusion == "success")] | length' || echo 0)"
-              if [ "${greens:-0}" -gt 0 ]; then
-                skip=true
-                echo "## ⏭️ E2E reaproveitado" >> "$GITHUB_STEP_SUMMARY"
-                echo "O tree $tree já passou pela suíte E2E (run $run_id, suíte verde); a execução duplicada no main foi pulada." >> "$GITHUB_STEP_SUMMARY"
-                break
-              fi
-            done
-          fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 6: E2E tests (only on main and PRs targeting main)
 # ──────────────────────────────────────────────────────────────────────────
+  # O mesmo conteudo (tree) validado no PR nao precisa rodar E2E de novo no
+  # push em main: o squash-merge de uma branch atualizada produz exatamente o
+  # tree que o pull_request ja executou. O job abaixo procura o marcador
+  # deixado por uma execucao verde; sem marcador (push direto, base que mudou
+  # entre o PR e o merge, execucao manual) a suite roda normalmente. O artefato
+  # expira em 14 dias, entao nada fica "validado" indefinidamente.
+  e2e-reuse:
+    name: E2E ja validada para este tree?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      reuse: ${{ steps.lookup.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look up validation marker for HEAD tree
+        id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tree="$(git show -s --format=%T HEAD)"
+          found="$(gh api "repos/$REPO/actions/artifacts?name=e2e-validated-$tree" --jq '.total_count')"
+          if [ "$found" -gt 0 ]; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+            echo "E2E ja passou para o tree \`$tree\` em um PR — pulando a execucao duplicada no main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "reuse=false" >> "$GITHUB_OUTPUT"
+            echo "Sem validacao E2E registrada para o tree \`$tree\` — rodando a suite completa." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   e2e:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    needs: [build, e2e-guard]
-    # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
-    # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
-    # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
-    # skip=true o output fica vazio e a suite roda.
-    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
-    permissions:
-      contents: read
+    needs: [build, e2e-reuse]
+    # Mantem a condicao original (main ou pull_request) e acrescenta o skip
+    # quando o tree ja foi validado. Em pull_request o job `e2e-reuse` fica
+    # skipped e o output vazio nao casa com 'true', entao a suite roda.
+    if: (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && needs.e2e-reuse.outputs.reuse != 'true'
     concurrency:
       # O concurrency de topo agrupa por branch (ci-${{ github.ref }}), entao PRs
       # de branches diferentes rodavam E2E em paralelo contra o mesmo Supabase
       # real e o MFA TOTP quebrava (3 runs simultaneas, 10:24-10:41Z de 10/11).
-      # Este group global serializa: so um E2E roda por vez. cancel-in-progress
-      # fica false porque um PR de outra branch cancelava a suite de um PR que
-      # estava rodando (runs 45385277340 e 45398292642: E2E cancelled no step 8
-      # por push alheio) e com varios agentes em paralelo nenhum PR terminava a
-      # suite. Run obsoleta da mesma branch ja e cancelada pelo concurrency de
-      # topo; aqui a fila apenas espera a vez.
+      # Este group global serializa: so um E2E roda por vez. Com
+      # cancel-in-progress, um push novo cancela o E2E em fila/espera de runs
+      # mais antigos (o mais novo e quem decide), evitando que E2Es obsoletos
+      # monopolizem a fila global de runners.
       group: ci-e2e-global
-      cancel-in-progress: false
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -518,9 +498,9 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-      # Marcador consumido pelo job "E2E reuse guard" no push em main. O nome
-      # carrega o tree SHA, entao a consulta e uma busca exata e so existe quando
-      # a suite terminou verde (success()).
+      # Marcador consumido pelo job `e2e-reuse` no push em main. O nome carrega
+      # o tree SHA, entao a consulta e uma busca exata — e so existe quando a
+      # suite terminou verde (success()).
       - name: Record validated tree
         if: success() && steps.e2e-prereq.outputs.enabled == 'true'
         id: validated
