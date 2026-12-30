@@ -223,3 +223,121 @@ Arquivo de producao ausente da `main`, **sem substituto medido** e **sem migrati
 | G-RES-1221 | #1221 | supabase/migrations/20261230130000_eventos_publicar_so_servico.sql | C | nao existe em origin/main e nao ha arquivo de mesmo nome | resgatar na #1404 |
 | G-RES-1129 | #1129 | supabase/migrations/20261222131500_a9_78_kpi_alerts_coordenador.sql | C | nao existe em origin/main e nao ha arquivo de mesmo nome | resgatar na #1404 |
 | G-RES-1126 | #1126 | src/features/inventory/components/inventory-page/inventoryHistoryRollback.ts | C | nao existe em origin/main e nao ha arquivo de mesmo nome | resgatar na #1404 |
+
+### F1 reclassificado — o que a medicao arquivo a arquivo decidiu
+
+O coordenador pediu: se o efeito ja esta na `main`, a letra e **A**, nao **C**. Aplicado.
+
+**A — ja esta na main** (o efeito existe com outro nome ou noutro arquivo):
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F1-1367 | #1367 | fix: aponta o IntegrationHub para o CRM proprio (/crm) | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1366 | #1366 | fix(backup): snapshot de contagem encontra o banco pelo | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1362 | #1362 | fix(toque): botao de icone volta a ter 44 px no celular | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1354 | #1354 | test(telas): cinco testes de outra IA que ja rodam cont | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1352 | #1352 | test(ganhos): onze testes que ja rodam contra o codigo  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1351 | #1351 | test(operadores): cadastro de operador ganha teste de c | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1349 | #1349 | feat(funcoes): corpo de PDF recusado deixa registro em  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1348 | #1348 | fix(os): telas so oferecem status que o banco aceita e  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1347 | #1347 | fix(telas): maquinas, importacao, avisos, pendentes, pa | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1345 | #1345 | fix(scripts): registra os 3 testes do graphify no docto | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1342 | #1342 | feat(docs): resgata auditoria de UI, contrato de erro e | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1336 | #1336 | ci(grafo): deixa de rodar em toda PR e de disputar a co | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1335 | #1335 | chore(ci): testes dos scripts de operacao rodam na PR,  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1334 | #1334 | fix(ci): registra os testes Python do graphify na autom | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1333 | #1333 | ci: escolher qual PR o executor próprio atende antes | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1332 | #1332 | ci: guarda de configuração exige a trava de banco pelo  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1331 | #1331 | chore(grafo): atualiza o relatório do grafo para a main | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1330 | #1330 | chore(seguranca): excecao do audit gate passa a exigir  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1329 | #1329 | docs(bitrix): inventario do que ainda cita o nome no co | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1327 | #1327 | docs(bitrix): inventario do que ainda cita o nome no co | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1326 | #1326 | fix(paginacao): voltar a um filtro anterior abre na pág | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1325 | #1325 | fix(assistente): status mostra IA indisponível quando f | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1324 | #1324 | fix(maquinas): perfil da máquina volta a ter o botão Ed | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1323 | #1323 | fix(importacao): valida o CSV de cadastro antes de grav | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1322 | #1322 | fix(notificacoes): avisos de manutenção voltam a dispar | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1321 | #1321 | fix(fila): mostrar as OS na tabela de pendentes e não p | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1318 | #1318 | fix(funcoes): bloqueio de IP passa a ver o endereco rea | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1316 | #1316 | fix(ci): teste vermelho volta a barrar a entrada na mai | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1315 | #1315 | docs(bitrix): mapa do substituto volta a bater com a ma | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1303 | #1303 | fix(edge): inteligência de estoque volta a gravar consu | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1302 | #1302 | fix(analytics): aplicar todas as sugestões de balanceam | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1301 | #1301 | fix(assistente): painel diz 'IA indisponível' quando a  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1297 | #1297 | fix(jobs): telas só oferecem status que o banco aceita  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1286 | #1286 | feat(contratos): formato unico de erro 422 com schemas  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1278 | #1278 | ci: verificações obrigatórias podem rodar no executor p | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1268 | #1268 | feat(contratos): formato unico de erro 422 com schemas  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1267 | #1267 | fix(rastreabilidade): quantidade do lote não é mais tro | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1256 | #1256 | feat: contratos 422 com versionamento v1/v2 em todos os | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1250 | #1250 | feat(edge): formato único de erro 422 também nos 5 que  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1248 | #1248 | infra(ci): main nunca cancela a propria CI, para o depl | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1247 | #1247 | feat(edge): valida por schema Zod os 6 endpoints que ch | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1242 | #1242 | fix(ci): testes e build do Fast cabem na máquina menor  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1240 | #1240 | infra: backup do banco passa a sair criptografado [NÃO  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1233 | #1233 | fix(nav): cancela o timer do indicador de swipe no desm | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1229 | #1229 | fix(ci): na main a CI deixa de se cancelar e volta a de | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1213 | #1213 | fix(ci): ubuntu-24.04 não existe — o CI está parado des | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1211 | #1211 | chore(ci): graphify deixa de competir com o CI que bloq | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1207 | #1207 | infra(ci): roda os testes dos scripts de automacao na P | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1203 | #1203 | fix(e2e): elimina asserções silenciosas nos specs de da | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1202 | #1202 | fix(infra): roda todos os testes das funções no CI, pra | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1201 | #1201 | fix(auth): desativação do 2FA grava o espelho e usa cam | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1198 | #1198 | resgate: WIP on copilot/fix-a18b48-a18b50-rotulos-26122 | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1195 | #1195 | resgate: fix(ui): PageHeader empilha titulo e acoes no  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1181 | #1181 | feat(loading): esqueletos com a forma de cada tela em t | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1180 | #1180 | chore(auditoria): fecha 51 itens ja implementados no CS | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1179 | #1179 | chore(auditoria): registra 63 itens ja implementados no | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1172 | #1172 | chore(bitrix24): descomissiona a integracao legada do B | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1166 | #1166 | fix(security): trava parse5 em 8.1.1 corrigida (GHSA-wp | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1165 | #1165 | fix(a11y): nome acessível nos botões de ícone e rótulos | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1164 | #1164 | fix(ui): alvo de toque de 44px no login e no cabeçalho  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1159 | #1159 | fix(kanban): desfazer usa a marca gravada e restaura os | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1154 | #1154 | fix(buffer): widget espera a configuracao antes de most | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1152 | #1152 | fix(producao): exclusao de foto usa o dialogo da app e  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1150 | #1150 | fix(mobile): indicador de voltar exige borda e nomeia o | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1147 | #1147 | chore(auditoria): marca A.18.12 e A.18b.136 como resolv | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1143 | #1143 | fix(ui): alvo de toque de 44px no login e no cabecalho  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1142 | #1142 | fix(docs): inventario das edge functions, rota do push  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1141 | #1141 | fix(ux): botoes-icone nao encolhem abaixo de 44px (A.18 | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1140 | #1140 | fix(kanban): desfazer usa a versao gravada e restaura c | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1139 | #1139 | fix(mobile): indicador de voltar so acende da borda e n | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1138 | #1138 | chore(auditoria): fecha itens ja resolvidos na main (A. | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1137 | #1137 | fix(config): cadencia propria dos hooks obedece a atual | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1136 | #1136 | feat(nav): barra inferior mobile aquece a rota no toque | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1135 | #1135 | chore(auditoria): fecha A.14.17 com a evidencia dos bot | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1134 | #1134 | fix(gemeo-digital): mostra carregamento em vez de sem l | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1133 | #1133 | fix(seo): titulo da manutencao autonoma volta ao usePag | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1132 | #1132 | fix(a11y): remove providers de Tooltip locais redundant | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1131 | #1131 | fix(buffer): cartão espera a configuração para mostrar  | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1125 | #1125 | chore(auditoria): fecha no CSV itens ja entregues na ma | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1124 | #1124 | fix(manutencao): valida magic bytes nas evidencias da e | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1121 | #1121 | docs(edge): completa OpenAPI e REGISTRY, trava o contra | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1118 | #1118 | fix(edge): prazo e tratamento de erro no alerta de geo  | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1117 | #1117 | chore: remove zustand sem uso, alinha o script ci e lim | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1114 | #1114 | chore: remove codigo morto e variantes sem uso (A.16.81 | A | nenhum arquivo novo de producao | nada a fazer |
+| G-F1-1113 | #1113 | fix(ux): exclusao de foto usa o dialogo do sistema (A.1 | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1110 | #1110 | fix(bi): cartão de ROI usa o OEE medido e a meta config | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1103 | #1103 | feat(loading): esqueletos com a forma de cada tela em t | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-1102 | #1102 | feat(onboarding): dicas contextuais por fluxo em Kanban | A | os arquivos novos sao testes que acompanham codigo ja na main | nada a fazer |
+| G-F1-484 | #484 | feat(etapa 099): Logistica, Simulacao e Status do Siste | A | etapa 099 entregue | nada a fazer |
+| G-F1-475 | #475 | fix(etapa 171): Resetar Simulacao e Iniciar What-If gan | A | 0/2 ausente | nada a fazer |
+| G-F1-468 | #468 | feat: botao que prometia acao passa a executar a acao ( | A | 12/13 na main; extrairParametros->diagnosticParameters | nada a fazer |
+| G-F1-466 | #466 | feat(ui): busca global, acoes rapidas e apoio de celula | A | 0/22 ausente | nada a fazer |
+| G-F1-460 | #460 | fix(ui): resolver os botoes habilitados sem acao e trav | A | 0/11 | nada a fazer |
+| G-F1-451 | #451 | fix(rls): external_ref dos jobs vira imutavel para usua | A | migration 20261204010500 | nada a fazer |
+| G-F1-450 | #450 | fix: recuperar trabalho não mergeado de 22 branches (et | A | 0/40 | nada a fazer |
+| G-F1-441 | #441 | feat(estoque): cadastrar e editar material de estoque ( | A | 0/6 | nada a fazer |
+| G-F1-435 | #435 | feat: editar e desativar agendamento de manutenção (eta | A | 0/7 | nada a fazer |
+| G-F1-434 | #434 | feat: cadastrar item de estoque pela tela (etapa 280) | A | 0/8 | nada a fazer |
+| G-F1-433 | #433 | fix: estado vazio nas seis tabelas que mostravam só o c | A | 0/8 | nada a fazer |
+| G-F1-432 | #432 | fix: paginação do histórico de rotinas e exportação de  | A | 0/5 | nada a fazer |
+| G-F1-430 | #430 | fix: botão deixa de ser aninhado dentro de link nos sei | A | 0/6 | nada a fazer |
+| G-F1-428 | #428 | fix: estado de erro nos nove painéis que ficavam em bra | A | 0/16 | nada a fazer |
+| G-F1-408 | #408 | feat: etapa 021 - gravar caminho do arquivo em vez de l | A | StoredEvidenceImage + src/lib/storage.ts | nada a fazer |
+| G-F1-404 | #404 | fix: remover painel de IA e cartoes com diagnostico inv | A | 0/10 | nada a fazer |
+| G-F1-398 | #398 | fix: paginacao do historico de rotinas e exportacao de  | A | 0/3 | nada a fazer |
+
+---
+
+
