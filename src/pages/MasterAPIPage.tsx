@@ -3,17 +3,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Code2,
   Terminal,
   Activity,
   Server,
-  Webhook,
+  Globe,
+  Database,
   ExternalLink
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErpApiKeysPanel } from '@/features/admin/components/integrations/ErpApiKeysPanel';
 import { useErpApiKeys } from '@/features/admin/hooks/useErpApiKeys';
-import { WebhookLogsPanel } from '@/features/admin/components/integrations/WebhookLogsPanel';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
@@ -59,53 +60,64 @@ export default function MasterAPIPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        {/* A.18.37: titulo e selo de chaves no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Master API Hub"
-          description="Conecte sua fábrica a qualquer ERP, CRM ou BI Externo"
-          actions={
-            <Badge
-              variant="outline"
-              className={cn(
-                'uppercase font-black px-3 py-1',
-                chavesOk
-                  ? 'bg-success/10 text-success border-success/20'
-                  : 'bg-muted/50 text-muted-foreground border-border',
-              )}
-            >
-              <div className={cn('w-1.5 h-1.5 rounded-full mr-2', chavesOk && 'bg-success animate-pulse')} />
-              {rotuloChaves}
-            </Badge>
-          }
-        />
+        <Breadcrumbs />
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
+              <Code2 className="h-8 w-8 text-primary" />
+              Master API Hub
+            </h1>
+            <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
+          </div>
+          <div className="flex gap-2 items-center">
+             <Badge
+               variant="outline"
+               className={cn(
+                 'uppercase font-black px-3 py-1',
+                 chavesOk
+                   ? 'bg-success/10 text-success border-success/20'
+                   : 'bg-muted/50 text-muted-foreground border-border',
+               )}
+             >
+               <div className={cn('w-1.5 h-1.5 rounded-full mr-2', chavesOk && 'bg-success animate-pulse')} />
+               {rotuloChaves}
+             </Badge>
+          </div>
+        </div>
 
         {/* Chaves da API ERP — antes esta área exibia a chave fictícia
             `sk_live_fast_XXXX` e métricas fixas ("12,482", "42ms"); agora lê
             public.erp_api_keys e emite/revoga chaves de verdade. */}
         <ErpApiKeysPanel />
 
-        {/* A.13.60: aqui havia dois cards sem acao nenhuma ("Webhooks de
-            Eventos" e "Data Warehouse Sync") que prometiam receber eventos e
-            exportar dados por SFTP/Azure — nada disso existe. A recepcao de
-            webhook que existe de verdade e a edge function `webhook-handler`,
-            cujo historico aparece na aba "API Health & Logs" (/webhook-handler
-            no openapi-edge-functions.yaml). */}
-        <Card className="glass-card">
-           <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
-                 <div className="p-3 rounded-xl bg-blue-500/10 text-blue-600">
-                    <Webhook className="h-6 w-6" />
-                 </div>
-                 <div>
-                    <h4 className="font-bold text-sm">Recebimento de webhooks</h4>
-                    <p className="text-xs text-muted-foreground mt-1">
-                       URL: <code className="font-mono">{apiBase.replace('/erp-api', '/webhook-handler')}</code> — o histórico do que chegou de cada sistema externo fica na aba <strong>API Health &amp; Logs</strong>.
-                    </p>
-                 </div>
-              </div>
-           </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <Card className="glass-card hover:border-primary/40 transition-all cursor-pointer">
+                <CardContent className="pt-6">
+                   <div className="flex items-start gap-4">
+                      <div className="p-3 rounded-xl bg-blue-500/10 text-blue-600">
+                         <Globe className="h-6 w-6" />
+                      </div>
+                      <div>
+                         <h4 className="font-bold text-sm">Webhooks de Eventos</h4>
+                         <p className="text-xs text-muted-foreground mt-1">Configure URLs para receber notificações em tempo real de fim de produção.</p>
+                      </div>
+                   </div>
+                </CardContent>
+             </Card>
+             <Card className="glass-card hover:border-primary/40 transition-all cursor-pointer">
+                <CardContent className="pt-6">
+                   <div className="flex items-start gap-4">
+                      <div className="p-3 rounded-xl bg-purple-500/10 text-purple-600">
+                         <Database className="h-6 w-6" />
+                      </div>
+                      <div>
+                         <h4 className="font-bold text-sm">Data Warehouse Sync</h4>
+                         <p className="text-xs text-muted-foreground mt-1">Exportação bruta diária via SFTP ou Azure Blob Storage.</p>
+                      </div>
+                   </div>
+                </CardContent>
+             </Card>
+          </div>
 
         {/* A aba de uso reaproveita a consulta da pagina e o projeto desliga
             refetchOnWindowFocus (src/lib/queryConfig.ts), entao testar a chave
@@ -137,7 +149,7 @@ export default function MasterAPIPage() {
                          <Server className="h-5 w-5" />
                          Endpoints Restful v1
                       </CardTitle>
-                      <CardDescription>API REST autenticada por chave (header <code className="font-mono">x-api-key</code>); contrato completo no OpenAPI abaixo</CardDescription>
+                      <CardDescription>Siga o padrão JSON:API para integração bidirecional</CardDescription>
                    </div>
                    {/* asChild: sem ele sai <a><button>, dois controles focaveis
                        para um unico link (mesmo achado UI-24 da navegacao). */}
@@ -167,7 +179,7 @@ export default function MasterAPIPage() {
                            {ep.params && (
                               <div className="mt-4 flex flex-wrap gap-2">
                                  {ep.params.split(', ').map(p => (
-                                   <Badge key={p} variant="secondary" className="text-[11px] bg-muted/50 text-muted-foreground border-none">
+                                   <Badge key={p} variant="secondary" className="text-[9px] bg-muted/50 text-muted-foreground border-none">
                                       {p}
                                    </Badge>
                                  ))}
@@ -219,13 +231,13 @@ const data = await response.json();
              </Card>
           </TabsContent>
 
-          <TabsContent value="logs" className="space-y-6">
+          <TabsContent value="logs">
              <Card className="glass-card">
                 <CardHeader className="pb-3">
                    <CardTitle className="text-sm font-black uppercase tracking-widest">Uso das chaves da API</CardTitle>
                    <CardDescription>
-                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). O histórico
-                      por requisição recebida do ERP/CRM está no painel de webhooks abaixo.
+                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). A API não guarda
+                      histórico por requisição.
                    </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -258,8 +270,6 @@ const data = await response.json();
                    )}
                 </CardContent>
              </Card>
-
-             <WebhookLogsPanel />
           </TabsContent>
         </Tabs>
       </div>

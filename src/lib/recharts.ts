@@ -7,7 +7,7 @@
 // initialization order seen in production previews.
 import * as Recharts from 'recharts/lib';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
-import type { LegendPayload, LegendProps, TooltipContentProps, TooltipPayload, TooltipPayloadEntry as RechartsTooltipPayloadEntry } from 'recharts';
+import type { LegendProps } from 'recharts';
 
 export const Area = Recharts.Area;
 export const AreaChart = Recharts.AreaChart;
@@ -32,18 +32,6 @@ export const Tooltip = Recharts.Tooltip;
 export const XAxis = Recharts.XAxis;
 export const YAxis = Recharts.YAxis;
 
-export type { LegendPayload, LegendProps, NameType, ValueType, TooltipContentProps, TooltipPayload };
-export type TooltipPayloadEntry = RechartsTooltipPayloadEntry;
+export type { LegendProps, NameType, ValueType };
 export type TooltipProps<TValue extends ValueType, TName extends NameType> =
   Recharts.TooltipProps<TValue, TName>;
-
-/**
- * Valor de tooltip do Recharts v3 chega como `ValueType` (string | number |
- * array). Formatters que fazem conta ou `.toFixed()` precisam de numero.
- * Array usa o primeiro item; o que nao converte vira 0.
- */
-export function asNumber(value: ValueType | undefined): number {
-  const bruto = Array.isArray(value) ? value[0] : value;
-  const n = typeof bruto === 'number' ? bruto : Number(bruto);
-  return Number.isFinite(n) ? n : 0;
-}
