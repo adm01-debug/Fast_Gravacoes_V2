@@ -195,7 +195,7 @@ export function DroppableColumn({
               </div>
             </TooltipTrigger>
             <TooltipContent className="bg-red-950 border-red-500 text-red-100">
-              <p className="font-bold text-[10px] mb-1">RISCO DE QUEBRA</p>
+              <p className="font-bold text-xs mb-1">RISCO DE QUEBRA</p>
               <p className="text-[11px]">Máquinas críticas nesta coluna:</p>
               <ul className="list-disc list-inside text-[11px] mt-1">
                 {criticalMachinesInColumn.map(m => (
@@ -206,7 +206,7 @@ export function DroppableColumn({
           </Tooltip>
         )}
         {leadTimeLabel && (
-          <div className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
+          <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
             <Clock className="h-3 w-3 text-primary/70" />
             {leadTimeLabel}
           </div>
@@ -218,7 +218,7 @@ export function DroppableColumn({
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex flex-col gap-1.5 mb-2 px-1 cursor-help group/risk">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <Activity className={cn(
                   "h-3 w-3",
                   totalEstimatedTime > columnLimit ? "text-red-500 animate-pulse" :
@@ -278,7 +278,7 @@ export function DroppableColumn({
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground italic leading-relaxed">
+              <p className="text-xs text-muted-foreground italic leading-relaxed">
                 {totalEstimatedTime > columnLimit
                   ? "Esta coluna representa um gargalo crítico. O tempo de processamento excede a disponibilidade estimada."
                   : totalEstimatedTime > columnLimit * 0.7

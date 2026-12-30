@@ -60,6 +60,7 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 import { CreateScheduleModal } from './CreateScheduleModal';
 
 const tipoPreventiva: MaintenanceType = {
@@ -78,6 +79,7 @@ function renderAgendamento(maintenanceTypes: MaintenanceType[] = [tipoPreventiva
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
   render(
     <QueryClientProvider client={queryClient}>
+      <ConfirmationProvider>
       <CreateScheduleModal
         machines={[{ id: 'm1', name: 'Laser 01', code: 'L01' }]}
         maintenanceTypes={maintenanceTypes}
@@ -86,6 +88,7 @@ function renderAgendamento(maintenanceTypes: MaintenanceType[] = [tipoPreventiva
         isOpen
         onOpenChange={vi.fn()}
       />
+      </ConfirmationProvider>
     </QueryClientProvider>,
   );
   return { invalidate };

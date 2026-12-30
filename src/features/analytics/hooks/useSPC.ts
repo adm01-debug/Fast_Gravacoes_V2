@@ -41,16 +41,6 @@ export interface SPCMeasurement {
   notes: string | null;
   measured_at: string;
   created_at: string;
-  // A.9.9: anulacao marca a linha em vez de apaga-la (o DELETE era barrado
-  // pela RLS e voltava com 0 linhas).
-  voided_at?: string | null;
-  voided_by?: string | null;
-  void_reason?: string | null;
-}
-
-/** Amostras que entram no grafico e nas contas (anuladas ficam so no historico). */
-export function amostrasValidas<T extends { voided_at?: string | null }>(medicoes: T[]): T[] {
-  return medicoes.filter((m) => !m.voided_at);
 }
 
 export interface SPCAlert {
@@ -427,24 +417,10 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
-  // A.9.9: "Anular amostra" fazia DELETE em spc_measurements, mas a tabela nao
-  // tem policy de DELETE — o PostgREST devolvia 0 linhas sem erro e a tela
-  // dizia "Amostra anulada" com o ponto ainda no grafico. Agora a linha e
-  // marcada (voided_at/voided_by/void_reason) e o rastro fica em spc_alerts.
+  // Anular medicao = apagar a linha. O rastro fica em spc_alerts, que nao tem
+  // chave estrangeira para spc_measurements e guarda o numero da amostra.
   const deleteMeasurement = useMutation({
     mutationFn: async ({ measurement, reason }: { measurement: SPCMeasurement; reason: string }) => {
-      const agora = new Date().toISOString();
-      const { data: anuladas, error } = await supabase
-        .from('spc_measurements')
-        .update({ voided_at: agora, voided_by: (await supabase.auth.getUser()).data.user?.id ?? null, void_reason: reason || 'não informado' })
-        .eq('id', measurement.id)
-        .is('voided_at', null)
-        .select('id');
-      if (error) throw error;
-      if (!anuladas || anuladas.length === 0) {
-        throw new Error('A amostra não foi anulada: sem permissão (só quem lançou, coordenação, gerência ou admin) ou já anulada.');
-      }
-
       const { error: alertError } = await supabase.from('spc_alerts').insert({
         parameter_id: measurement.parameter_id,
         alert_type: 'measurement_voided',
@@ -453,19 +429,20 @@ export function useSPCMutations() {
         description: `Medição anulada (média ${measurement.mean_value}). Motivo: ${reason || 'não informado'}.`,
         value: measurement.mean_value,
         is_acknowledged: true,
-        resolved_at: agora,
+        resolved_at: new Date().toISOString(),
       });
-      // A anulacao ja esta gravada: falhar aqui faria o usuario repetir a acao.
-      return { alertSaved: !alertError, alertError: alertError?.message ?? null };
+      if (alertError) throw alertError;
+
+      const { error } = await supabase
+        .from('spc_measurements')
+        .delete()
+        .eq('id', measurement.id);
+      if (error) throw error;
     },
-    onSuccess: (resultado, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.measurement.parameter_id] });
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
-      if (resultado?.alertSaved === false) {
-        toast.warning(`Amostra anulada, mas o registro do rastro em alertas falhou: ${resultado.alertError ?? 'erro desconhecido'}`);
-      } else {
-        toast.success('Amostra anulada');
-      }
+      toast.success('Amostra anulada');
     },
     onError: (error) => showErrorToast(error, 'Erro')
   });

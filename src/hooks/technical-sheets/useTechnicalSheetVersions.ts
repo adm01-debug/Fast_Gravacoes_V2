@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import type { Database } from '@/integrations/supabase/types';
+import { queryKeys } from '@/lib/queryKeys';
 
 type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['Update'];
 
@@ -135,7 +136,7 @@ export function diffVersionFields(
 
 export const useTechnicalSheetVersions = (sheetId: string | null) => {
   return useQuery({
-    queryKey: ['technical-sheet-versions', sheetId],
+    queryKey: queryKeys.technicalSheets.versionsOf(sheetId),
     queryFn: async (): Promise<TechnicalSheetVersion[]> => {
       if (!sheetId) return [];
       try {
@@ -222,10 +223,10 @@ export const useRestoreTechnicalSheetVersion = () => {
       return data.id;
     },
     onSuccess: (_id, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-versions', variables.sheetId] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit', variables.sheetId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.details });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.versionsOf(variables.sheetId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.auditOf(variables.sheetId) });
       toast.success(`Versão ${variables.version.version_number} restaurada.`);
     },
     onError: (error: unknown) => {

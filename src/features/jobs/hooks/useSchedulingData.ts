@@ -8,6 +8,7 @@ import { type Machine as DbMachine } from '../../production/services/machinesSer
 import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, calculateRetryDelay, intervaloAuto } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
 import { formatDateOnly } from '@/lib/dateUtils';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobsService } from '../services/jobsService';
 import { machinesService } from '../../production/services/machinesService';
 import { useAuth } from '@/features/auth';
@@ -32,10 +33,16 @@ const SCHEDULING_ERROR_CONTEXT = {
  *
  * This reduces duplicate subscriptions and provides a centralized data layer.
  * Includes automatic retry on connection failures and specific error handling.
+ *
+ * `intervalo` (datas `yyyy-MM-dd`) é para quem navega no tempo (calendários): a
+ * lista recente deixa de fora OS finalizada criada há mais de 30 dias, então a
+ * janela visível é lida do servidor e unida a ela.
  */
-export function useSchedulingData() {
+export function useSchedulingData(intervalo?: { start: string; end: string }) {
     const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
+  const inicio = intervalo?.start ?? '';
+  const fim = intervalo?.end ?? '';
 
   // Using useQueries for parallel data fetching
   const results = useQueries({
@@ -93,10 +100,54 @@ export function useSchedulingData() {
         refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
         ...RETRY_CONFIG,
       },
+      {
+        // Prefixo ['jobs']: as invalidações de OS alcançam a janela também.
+        queryKey: [...QUERY_KEYS.JOBS, 'range', inicio, fim],
+        queryFn: async () => {
+          try {
+            const query = supabase
+              .from('jobs')
+              .select('*, machines(name, code)')
+              .gte('scheduled_date', inicio)
+              .lte('scheduled_date', fim)
+              .order('scheduled_date')
+              .order('id');
+            return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as DbJob[];
+          } catch (error) {
+            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.jobs);
+          }
+        },
+        enabled: isAuthenticated && Boolean(intervalo),
+        staleTime: STALE_TIMES.DYNAMIC,
+        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
+        ...RETRY_CONFIG,
+      },
     ],
   });
 
-  const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
+  const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery, rangeQuery] = results;
+
+  const jobs = useMemo(() => {
+    const recentes = jobsQuery.data || [];
+    if (!rangeQuery.data) return recentes;
+    const ids = new Set(recentes.map((j) => j.id));
+    return [...recentes, ...rangeQuery.data.filter((j) => !ids.has(j.id))];
+  }, [jobsQuery.data, rangeQuery.data]);
+
+  // Só segura a tela no esqueleto quando, sem a janela, ela diria "vazio": assim
+  // navegar por datas que a lista recente já cobre não pisca.
+  const carregandoJanela =
+    rangeQuery.isLoading &&
+    !jobs.some((j) => !!j.scheduled_date && j.scheduled_date >= inicio && j.scheduled_date <= fim);
+  const isLoadingJobs = jobsQuery.isLoading || carregandoJanela;
+
+  const refetchRecentes = jobsQuery.refetch;
+  const refetchJanela = rangeQuery.refetch;
+  const refetchComJanela = useCallback(
+    () => Promise.all([refetchRecentes(), refetchJanela()]).then(([recentes]) => recentes),
+    [refetchRecentes, refetchJanela],
+  );
+  const refetchJobs = intervalo ? refetchComJanela : refetchRecentes;
 
   // Note: the original "app-core-sync" channel was removed because it collided
   // with `useJobs`/`useMachines`/`useTechniques`, which already invalidate the
@@ -288,19 +339,19 @@ export function useSchedulingData() {
 
   return {
     // Raw data
-    jobs: jobsQuery.data || [],
+    jobs,
     techniques: techniquesQuery.data || [],
     machines: machinesQuery.data || [],
     profiles: profilesQuery.data || [],
 
     // Loading states
-    isLoading: jobsQuery.isLoading || techniquesQuery.isLoading || machinesQuery.isLoading,
-    isLoadingJobs: jobsQuery.isLoading,
+    isLoading: isLoadingJobs || techniquesQuery.isLoading || machinesQuery.isLoading,
+    isLoadingJobs,
     isLoadingTechniques: techniquesQuery.isLoading,
     isLoadingMachines: machinesQuery.isLoading,
 
     // Error states
-    error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
+    error: jobsQuery.error || rangeQuery.error || techniquesQuery.error || machinesQuery.error,
 
     // A.18.82: carimbo "Atualizado às" das telas de operacao
     jobsUpdatedAt: jobsQuery.dataUpdatedAt,
@@ -319,9 +370,9 @@ export function useSchedulingData() {
     stats,
 
     // Refetch functions
-    refetchJobs: jobsQuery.refetch,
+    refetchJobs,
     refetchAll: () => {
-      jobsQuery.refetch();
+      refetchJobs();
       techniquesQuery.refetch();
       machinesQuery.refetch();
     },

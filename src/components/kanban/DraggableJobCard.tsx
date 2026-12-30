@@ -147,7 +147,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             status vem escrito, e a prioridade tem rotulo legivel. */}
         <span className="flex items-center gap-1 shrink-0" title={`Há ${aging.label} neste status`}>
           <span className={`w-1.5 h-1.5 rounded-full ${aging.dot}`} aria-hidden="true" />
-          <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
+          <span className={`text-xs ${aging.color}`}>{aging.label}</span>
         </span>
         <Badge
           variant="outline"
@@ -166,7 +166,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           </Badge>
         )}
         {progress > 0 && (
-          <span className="text-[10px] text-muted-foreground shrink-0">{progress}%</span>
+          <span className="text-xs text-muted-foreground shrink-0">{progress}%</span>
         )}
       </div>
     );
@@ -250,12 +250,12 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {/* Aging dot */}
           <div className="flex items-center gap-1" title={`Há ${aging.label} neste status`}>
             <div className={`w-2 h-2 rounded-full ${aging.dot}`} />
-            <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
+            <span className={`text-xs ${aging.color}`}>{aging.label}</span>
           </div>
         </div>
         <Badge
           variant="outline"
-          className="text-[10px] font-black tracking-tighter shrink-0 border-2"
+          className="text-xs font-black tracking-tighter shrink-0 border-2"
           style={{
             borderColor: technique?.color,
             color: technique?.color,
@@ -269,13 +269,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       {/* Client + Product */}
       <div className="flex-1 min-w-0 space-y-1">
         <p className="font-black text-sm text-foreground truncate group-hover:text-primary transition-colors tracking-tight uppercase">{job.client}</p>
-        <p className="text-[10px] leading-relaxed font-medium text-muted-foreground line-clamp-2 h-7 italic opacity-80">{job.product}</p>
+        <p className="text-xs leading-relaxed font-medium text-muted-foreground line-clamp-2 h-7 italic opacity-80">{job.product}</p>
       </div>
 
       {/* Progress bar */}
       {job.produced_quantity != null && job.quantity > 0 && job.status !== 'finished' && (
         <div className="mb-3 bg-white/5 p-2 rounded-lg border border-white/10 shadow-inner">
-          <div className="flex items-center justify-between text-[10px] mb-1.5">
+          <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-black text-primary/80 tracking-widest uppercase">{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} PCS</span>
             <Badge variant="outline" className="text-[11px] h-4 px-1.5 leading-none font-black border-primary/40 bg-primary/10 text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">{progress}%</Badge>
           </div>
@@ -284,7 +284,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       )}
 
       {/* OS + qty */}
-      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground bg-muted/20 px-2 py-1 rounded border border-border/10">
+      <div className="flex items-center justify-between text-xs font-bold text-muted-foreground bg-muted/20 px-2 py-1 rounded border border-border/10">
         <span className="font-mono text-primary/80">OS {job.order_number}</span>
         {!job.produced_quantity && <span>{job.quantity.toLocaleString()} pçs</span>}
       </div>

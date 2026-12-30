@@ -1,4 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +10,7 @@ import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, OperatorGoal } from '@/fe
 import { Loader2, Pencil } from 'lucide-react';
 import { safeParseFloat } from '@/lib/utils';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
+import { editGoalSchema, PERIODO_INVALIDO } from './goalForm.schema';
 
 interface EditGoalModalProps {
   open: boolean;
@@ -36,28 +39,26 @@ function toFormState(goal: OperatorGoal): GoalFormState {
 // formulario comecar na meta clicada, e nao na anterior.
 export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGoalModalProps) {
   const { updateGoal, isUpdating } = useOperatorGoals();
-  const [formData, setFormData] = useState<GoalFormState | null>(goal ? toFormState(goal) : null);
+  const form = useForm<GoalFormState>({
+    resolver: zodResolver(editGoalSchema),
+    defaultValues: goal ? toFormState(goal) : undefined,
+  });
+  const valores = useWatch({ control: form.control }) as GoalFormState;
+  const formData = goal ? valores : null;
+  const definir = <K extends keyof GoalFormState>(campo: K, valor: GoalFormState[K]) =>
+    form.setValue<keyof GoalFormState>(campo, valor, { shouldDirty: true });
 
   // A.18.43: meta corrigida pela metade era descartada ao sair da tela.
-  const inicial = goal ? toFormState(goal) : null;
-  const sujo =
-    !!formData &&
-    !!inicial &&
-    (formData.goal_type !== inicial.goal_type ||
-      formData.target_value !== inicial.target_value ||
-      formData.period_start !== inicial.period_start ||
-      formData.period_end !== inicial.period_end);
   const descartar = useCallback(() => {
-    setFormData(goal ? toFormState(goal) : null);
-  }, [goal]);
-  useDirtyForm(open && sujo, descartar);
+    if (goal) form.reset(toFormState(goal));
+  }, [form, goal]);
+  useDirtyForm(open && !!goal && form.formState.isDirty, descartar);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!goal || !formData || periodoInvalido) return;
+  const gravar = (meta: GoalFormState) => {
+    if (!goal) return;
 
     updateGoal(
-      { id: goal.id, ...formData },
+      { id: goal.id, ...meta },
       { onSuccess: () => onOpenChange(false) }
     );
   };
@@ -87,12 +88,12 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
         {!formData ? (
           <p className="py-4 text-sm text-muted-foreground">Nenhuma meta selecionada.</p>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={form.handleSubmit(gravar)} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="edit-goal-type">Tipo de Meta</Label>
               <Select
                 value={formData.goal_type}
-                onValueChange={(value: GoalType) => setFormData(prev => (prev ? { ...prev, goal_type: value } : prev))}
+                onValueChange={(value: GoalType) => definir('goal_type', value)}
               >
                 <SelectTrigger id="edit-goal-type">
                   <SelectValue />
@@ -116,9 +117,7 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
                 min="0"
                 max={isPercent ? '100' : undefined}
                 value={formData.target_value}
-                onChange={(e) =>
-                  setFormData(prev => (prev ? { ...prev, target_value: safeParseFloat(e.target.value, 0) } : prev))
-                }
+                onChange={(e) => definir('target_value', safeParseFloat(e.target.value, 0))}
               />
               {formData.goal_type === 'loss_rate' && (
                 <p className="text-xs text-muted-foreground">Para taxa de perda, quanto menor, melhor</p>
@@ -132,9 +131,7 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
                   id="edit-goal-start"
                   type="date"
                   value={formData.period_start}
-                  onChange={(e) =>
-                    setFormData(prev => (prev ? { ...prev, period_start: e.target.value } : prev))
-                  }
+                  onChange={(e) => definir('period_start', e.target.value)}
                 />
               </div>
               <div className="space-y-2">
@@ -143,15 +140,13 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
                   id="edit-goal-end"
                   type="date"
                   value={formData.period_end}
-                  onChange={(e) =>
-                    setFormData(prev => (prev ? { ...prev, period_end: e.target.value } : prev))
-                  }
+                  onChange={(e) => definir('period_end', e.target.value)}
                 />
               </div>
             </div>
 
             {periodoInvalido && (
-              <p className="text-xs text-destructive">O fim do período não pode ser antes do início.</p>
+              <p className="text-xs text-destructive">{PERIODO_INVALIDO}</p>
             )}
 
             <DialogFooter>

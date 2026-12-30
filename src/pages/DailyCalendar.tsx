@@ -66,7 +66,8 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData();
+  const dayKey = format(selectedDate, 'yyyy-MM-dd');
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData({ start: dayKey, end: dayKey });
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -143,7 +144,6 @@ export default function DailyCalendar() {
     endHour: END_HOUR,
   });
 
-  const dayKey = format(selectedDate, 'yyyy-MM-dd');
   const dayConflicts = useMemo(
     () => conflicts.filter((c) => format(c.date, 'yyyy-MM-dd') === dayKey),
     [conflicts, dayKey]

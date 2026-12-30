@@ -5,6 +5,7 @@ import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { parseOrError } from '../_shared/validation.ts'
 import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
+import { assertMethod } from '../_shared/http.ts'
 
 // Etapa 007: o default antigo (`https://fastgravacoes.com.br`) nao responde e
 // o secret APP_URL nunca foi criado — todo `redirect_to` vindo da Vercel caia
@@ -19,6 +20,8 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: 'approve-password-reset', requestId });
   const cors = withRequestId(getCorsHeaders(req), requestId);
+  const naoPermitido = assertMethod(req, ['POST'], cors);
+  if (naoPermitido) return naoPermitido;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!

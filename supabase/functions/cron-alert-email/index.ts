@@ -40,6 +40,7 @@ import {
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { assertMethod } from "../_shared/http.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 // A.22.11: regras de decisao separadas para terem teste Deno proprio.
@@ -333,6 +334,9 @@ if (import.meta.main) serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  const naoPermitido = assertMethod(req, ["POST"], corsHeaders);
+  if (naoPermitido) return naoPermitido;
 
   // Autenticação antes de qualquer trabalho: é um endpoint de rotina.
   const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });

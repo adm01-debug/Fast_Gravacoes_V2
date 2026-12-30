@@ -132,7 +132,7 @@ function MetricChip({ icon: Icon, label, value, color, alert }: {
     }`}>
       <Icon className={`h-4 w-4 shrink-0 ${color}`} />
       <div className="min-w-0">
-        <p className="text-[10px] text-muted-foreground truncate">{label}</p>
+        <p className="text-xs text-muted-foreground truncate">{label}</p>
         <p className="text-sm font-bold">{value}</p>
       </div>
     </div>

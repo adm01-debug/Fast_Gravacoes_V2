@@ -53,7 +53,7 @@ export const ParetoLossesChart = memo(function ParetoLossesChart({ losses }: Par
         <CardTitle className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
           Análise de Pareto (Regra 80/20)
         </CardTitle>
-        <Badge variant="outline" className="text-[10px] font-black border-primary/30 text-primary">CRITICAL CAUSES</Badge>
+        <Badge variant="outline" className="text-xs font-black border-primary/30 text-primary">CRITICAL CAUSES</Badge>
       </CardHeader>
       <CardContent>
         <div className="h-64">
@@ -113,11 +113,11 @@ export const ParetoLossesChart = memo(function ParetoLossesChart({ losses }: Par
           </ResponsiveContainer>
         </div>
         <details className="mt-2 rounded-lg border bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
             Ver dados em tabela ({paretoData.length} causas)
           </summary>
           <div className="max-h-64 overflow-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
+            <table className="w-full text-xs">
               <caption className="sr-only">Pareto de perdas por causa</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase">

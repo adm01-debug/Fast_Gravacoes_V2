@@ -139,7 +139,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                 </div>
                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{notification.message}</p>
                 <div className="flex items-center justify-between mt-2">
-                  <p className="text-[10px] uppercase font-bold tracking-tighter text-muted-foreground/60">
+                  <p className="text-xs uppercase font-bold tracking-tighter text-muted-foreground/60">
                     {formatDistanceToNow(new Date(notification.timestamp), { addSuffix: true, locale: ptBR })}
                   </p>
 
