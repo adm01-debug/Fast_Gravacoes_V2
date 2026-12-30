@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
+import { fichasComLimites } from "./parameterLimits";
+import { useMachines } from "@/features/production";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -74,10 +78,29 @@ export function ChatArea({
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
   const { data: allJobs } = useJobs();
+  // A.11.5: a resposta do assistente cita maquina pelo nome/codigo - o chat
+  // precisa da lista para transformar a citacao em link.
+  const { data: allMachines } = useMachines();
+  const machinesDoChat = useMemo(
+    () => (allMachines ?? []).map((m: { id: string; name: string; code?: string | null }) => ({
+      id: m.id,
+      name: m.name,
+      code: m.code ?? null,
+    })),
+    [allMachines],
+  );
   const openJobs = useMemo(
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
+  // cair no limite que a propria IA citou no texto (A.11.44).
+  const { sheets } = useTechnicalSheets();
+  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
+
+  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
+  // reabrir a conversa.
+  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -269,7 +292,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -293,10 +316,10 @@ export function ChatArea({
                 </div>
                 <h3 className="text-xl font-medium text-foreground">Selecione ou crie uma conversa</h3>
                 <p className="text-sm text-muted-foreground max-w-md">Use o painel lateral para criar uma nova conversa ou retomar uma conversa anterior.</p>
-                <Button onClick={onNewConversation} disabled={isCreating}>
+                <LoadingButton onClick={onNewConversation} isLoading={isCreating}>
                   <Plus className="h-4 w-4 mr-2" />
                   Iniciar Nova Conversa
-                </Button>
+                </LoadingButton>
                 <div className="flex justify-center gap-4 mt-8 opacity-50 grayscale hover:grayscale-0 transition-all">
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -368,6 +391,14 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
+                      rating={message.id ? (votos.get(message.id) ?? null) : null}
+                      onAvaliar={
+                        message.id
+                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
+                          : undefined
+                      }
                     />
                   );
                 })}
@@ -420,7 +451,7 @@ export function ChatArea({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
@@ -444,7 +475,7 @@ export function ChatArea({
                       aria-pressed={isListening}
                       aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
                       className={cn(
-                        "h-8 w-8 rounded-xl transition-all",
+                        "rounded-xl transition-all",
                         isListening
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
