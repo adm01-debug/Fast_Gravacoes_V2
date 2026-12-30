@@ -348,7 +348,6 @@
       "system": "Sistema"
     },
     "integrations": "Integraciones",
-    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -361,7 +360,19 @@
     "forbidden": "No tienes permiso para esta acción.",
     "notFound": "Recurso no encontrado.",
     "validation": "Datos inválidos. Verifica los campos.",
-    "serverError": "Error del servidor. Intenta nuevamente más tarde."
+    "serverError": "Error del servidor. Intenta nuevamente más tarde.",
+    "boundary": {
+      "titleGeneric": "No fue posible abrir esta pantalla",
+      "titleInfra": "Falla de Infraestructura",
+      "titleSync": "Falla de Sincronización",
+      "descGeneric": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
+      "descInfra": "Detectamos inestabilidad en los servicios de telemetría. El sistema principal sigue operando; intenta nuevamente y, si persiste, envía el código de soporte al equipo técnico.",
+      "descSync": "La conexión en tiempo real se interrumpió. Intenta nuevamente para restablecer el flujo de datos. Si persiste, envía el código de soporte al equipo técnico.",
+      "authTitle": "No fue posible cargar la autenticación",
+      "authDesc": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
+      "authHint": "Si el problema persiste, envía el código de soporte al equipo técnico.",
+      "supportCode": "Código de soporte: {{code}}"
+    }
   },
   "validation": {
     "required": "Campo obligatorio",
