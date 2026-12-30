@@ -210,8 +210,8 @@ describe('pdfExport', () => {
       );
 
       const [, opts] = autoTableMock.mock.calls[0] as [unknown, { body: string[][] }];
-      expect(opts.body[0]).toEqual(['OS-2002', 'Squeeze 500ml', '10', 'Risco na superfície', 'R$ 155.00']);
-      expect(opts.body[1]).toEqual(['no-metad', 'Produto', '3', 'Não informado', 'R$ 46.50']);
+      expect(opts.body[0]).toEqual(['OS-2002', 'Squeeze 500ml', '10', 'Risco na superfície', 'R$\u00a0155,00']);
+      expect(opts.body[1]).toEqual(['no-metad', 'Produto', '3', 'Não informado', 'R$\u00a046,50']);
       expect(jsPdfSave.mock.calls[0][0]).toMatch(/^relatorio-perdas-.*\.pdf$/);
     });
 
