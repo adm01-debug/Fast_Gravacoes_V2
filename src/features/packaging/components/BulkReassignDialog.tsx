@@ -51,7 +51,18 @@ export function BulkReassignDialog({
     mutationFn: async () => packagingService.bulkAssign(taskIds, userId),
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] });
-      toast.success(`${count} tarefa(s) reatribuída(s) com sucesso.`);
+      // A.7.9/A.7.19: o banco pode recusar parte das tarefas (RLS/escopo), e o
+      // toast precisa dizer o que realmente aconteceu em vez de anunciar a
+      // lista inteira.
+      if (count === 0) {
+        toast.error('Nenhuma tarefa foi reatribuída — confira se elas estão no seu escopo.');
+      } else if (count < taskIds.length) {
+        toast.warning(
+          `${count} de ${taskIds.length} tarefa(s) reatribuída(s) — as demais estão fora do seu escopo.`,
+        );
+      } else {
+        toast.success(`${count} tarefa(s) reatribuída(s) com sucesso.`);
+      }
       setUserId('');
       onOpenChange(false);
     },
