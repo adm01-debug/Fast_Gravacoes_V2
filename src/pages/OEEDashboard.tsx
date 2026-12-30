@@ -3,6 +3,7 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -51,7 +52,8 @@ import {
   LayoutDashboard,
   Bookmark,
   Save,
-  Trash2
+  Trash2,
+  RefreshCw,
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
@@ -183,7 +185,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
 
-  const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
@@ -227,6 +229,21 @@ const OEEDashboard = memo(function OEEDashboard() {
   const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
 
+  // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
+  if (oeeError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o OEE"
+            description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
+            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   if (isLoading) {
     return (
       <MainLayout>
