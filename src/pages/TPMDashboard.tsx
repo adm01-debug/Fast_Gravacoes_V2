@@ -1,6 +1,5 @@
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,17 +13,11 @@ import { TPMCalendar } from '@/components/tpm/TPMCalendar';
 import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
 import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
-import { ChecklistManager } from '@/components/tpm/ChecklistManager';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function TPMDashboard() {
-  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
     maintenanceTypes,
@@ -35,6 +28,7 @@ export default function TPMDashboard() {
     isLoading,
     createSchedule,
     startMaintenance,
+    completeMaintenance,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
@@ -75,30 +69,17 @@ export default function TPMDashboard() {
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-bold">
-                <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
-              </h1>
-              <FavoriteButton 
-                path="/tpm" 
-                name="TPM" 
-              />
-            </div>
+            <h1 className="text-3xl font-display font-bold">
+              <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
+            </h1>
             <p className="text-muted-foreground">
               Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <VoiceButton />
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
+          <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
@@ -220,9 +201,6 @@ export default function TPMDashboard() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="config" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Configurações
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="calendar" className="space-y-6 animate-fade-in">
@@ -254,10 +232,6 @@ export default function TPMDashboard() {
               onResolve={(id) => resolveAlert.mutate(id)}
               onStartMaintenance={handleStartMaintenance}
             />
-          </TabsContent>
-
-          <TabsContent value="config" className="animate-fade-in">
-            <ChecklistManager />
           </TabsContent>
         </Tabs>
       </div>
