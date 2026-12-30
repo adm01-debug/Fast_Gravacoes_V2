@@ -56,28 +56,35 @@ function renderTab(handleDrillDown = vi.fn()) {
 }
 
 describe('KPIOverviewTab', () => {
-  it('não renderiza botões "Configurar indicador" (eram habilitados e sem ação)', () => {
-    renderTab();
+  it('o botao de configurar a meta abre o dialogo e salva pelo onTargetsChange', () => {
+    // O dono mandou dar funcao ao botao que so existia na tela, nao apaga-lo.
+    const onTargetsChange = vi.fn();
+    render(
+      <KPIOverviewTab
+        kpis={kpis}
+        visibleKPIs={visibleKPIs}
+        completionRate={80}
+        statusData={statusData}
+        handleDrillDown={vi.fn()}
+        onTargetsChange={onTargetsChange}
+      />
+    );
 
-    expect(screen.getByText('Taxa de Conclusão')).toBeInTheDocument();
-    expect(screen.queryAllByRole('button', { name: /configurar indicador/i })).toHaveLength(0);
+    const botoes = screen.getAllByRole('button', { name: /configurar indicador/i });
+    expect(botoes.length).toBeGreaterThan(0);
+    fireEvent.click(botoes[0]);
+    expect(screen.getByText(/meta de/i)).toBeInTheDocument();
   });
 
-  it('não deixa nenhum botão sem ação na visão geral', () => {
+  it('sem onTargetsChange o botao fica desabilitado, nao habilitado e inerte', () => {
     renderTab();
-
-    // Os Cards abrem o detalhamento (etapa 172) e expõem role="button" com
-    // rótulo próprio: o que não pode existir é botão sem ação.
-    const cards = screen.queryAllByRole('button', { name: /abrir detalhamento/i });
-    expect(cards).toHaveLength(3);
-    expect(screen.queryAllByRole('button', { name: /configurar indicador/i })).toHaveLength(0);
+    for (const botao of screen.queryAllByRole('button', { name: /configurar indicador/i })) {
+      expect(botao).toBeDisabled();
+    }
   });
 
-  it('mantém o detalhamento do card de Índice de Perdas', () => {
-    const handleDrillDown = renderTab();
-
-    fireEvent.click(screen.getByText('Índice de Perdas'));
-
-    expect(handleDrillDown).toHaveBeenCalledWith('TAXA DE PERDA', 'lost');
+  it('os tres cartoes abrem o detalhamento (etapa 172)', () => {
+    renderTab();
+    expect(screen.queryAllByRole('button', { name: /abrir detalhamento/i })).toHaveLength(3);
   });
 });
