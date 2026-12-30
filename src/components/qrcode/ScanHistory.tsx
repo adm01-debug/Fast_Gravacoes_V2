@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid } from "lucide-react";
+import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid, ScanFace } from "lucide-react";
 import { startOfDay, endOfDay, isWithinInterval, subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
@@ -29,6 +29,7 @@ interface ScanHistoryProps {
 }
 
 const actionConfig: Record<string, { label: string; icon: typeof Play; color: string }> = {
+  badge_checkin: { label: "Crachá lido", icon: ScanFace, color: "text-orange-400 bg-orange-500/20" },
   view: { label: "Visualizou", icon: Eye, color: "text-blue-400 bg-blue-500/20" },
   start: { label: "Iniciou", icon: Play, color: "text-green-400 bg-green-500/20" },
   pause: { label: "Pausou", icon: Pause, color: "text-yellow-400 bg-yellow-500/20" },
@@ -91,7 +92,13 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
     if (soundEnabledRef.current) playNotificationSound(newScan.action);
     const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", newScan.operator_id).maybeSingle();
     const actionLabel = actionConfig[newScan.action]?.label || newScan.action;
-    sonnerToast("Novo scan registrado", { description: `${profile?.full_name || "Operador"} ${actionLabel.toLowerCase()} uma produção`, duration: 4000 });
+    sonnerToast("Novo scan registrado", {
+      // A.8.60: cracha nao e producao; o aviso diz o que aconteceu.
+      description: newScan.action === "badge_checkin"
+        ? `${profile?.full_name || "Operador"} leu o cracha`
+        : `${profile?.full_name || "Operador"} ${actionLabel.toLowerCase()} uma produção`,
+      duration: 4000,
+    });
     setNewScanIdsRef.current(prev => new Set(prev).add(newScan.id));
     if (highlightTimeoutRef.current) window.clearTimeout(highlightTimeoutRef.current);
     highlightTimeoutRef.current = window.setTimeout(() => {
@@ -143,7 +150,7 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
     if (!filteredScans.length) return [];
     const counts = new Map<string, number>();
     filteredScans.forEach(s => counts.set(s.action, (counts.get(s.action) || 0) + 1));
-    const colors: Record<string, string> = { view: "hsl(217, 91%, 60%)", start: "hsl(142, 76%, 36%)", pause: "hsl(45, 93%, 47%)", resume: "hsl(187, 85%, 53%)", finish: "hsl(271, 91%, 65%)" };
+    const colors: Record<string, string> = { view: "hsl(217, 91%, 60%)", start: "hsl(142, 76%, 36%)", pause: "hsl(45, 93%, 47%)", resume: "hsl(187, 85%, 53%)", finish: "hsl(271, 91%, 65%)", badge_checkin: "hsl(25, 95%, 53%)" };
     return Array.from(counts.entries()).map(([action, count]) => ({ action, label: actionConfig[action]?.label || action, count, fill: colors[action] || "hsl(var(--primary))", percentage: ((count / filteredScans.length) * 100).toFixed(0) }));
   }, [filteredScans]);
 

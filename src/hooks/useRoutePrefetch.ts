@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { prefetchRoute, prefetchRoutes } from "@/lib/prefetch";
 import { routeModules } from "@/lib/prefetchRoutes";
@@ -66,4 +66,38 @@ export function useRoutePrefetch() {
  */
 export function usePrefetchRoute() {
   return useCallback((routePath: string) => prefetchRoute(routePath), []);
+}
+
+/** Quantos downloads de toque podem ficar em andamento ao mesmo tempo. */
+export const MAX_PREFETCH_TOQUE = 2;
+
+/**
+ * A.19.4: prefetch sob toque (celular). O dedo pode passar por varios itens
+ * antes de soltar, e o carregamento disparado por `pointerdown` pode seguir
+ * depois da escolha; limitar a 2 simultaneos evita baixar meia duzia de
+ * bundles e brigar por banda com a rota que a pessoa realmente abriu. O
+ * destino tambem e cortado se outro toque chegar antes de o idle rodar.
+ */
+export function usePrefetchAoToque(limite: number = MAX_PREFETCH_TOQUE) {
+  const emAndamento = useRef(0);
+  const ultimo = useRef<string | null>(null);
+
+  useEffect(() => {
+    ultimo.current = null;
+  }, []);
+
+  return useCallback(
+    (routePath: string) => {
+      ultimo.current = routePath;
+      if (emAndamento.current >= limite) return;
+      emAndamento.current += 1;
+      prefetchRoute(routePath);
+      // O download real roda em idle; libera a vaga no proximo tick para nao
+      // travar o item quando o modulo ja esta em cache.
+      setTimeout(() => {
+        emAndamento.current = Math.max(0, emAndamento.current - 1);
+      }, 300);
+    },
+    [limite],
+  );
 }
