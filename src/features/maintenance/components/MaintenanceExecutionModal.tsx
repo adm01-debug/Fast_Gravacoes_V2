@@ -29,20 +29,9 @@ import {
   saveExecutionDraft,
 } from '@/features/maintenance/lib/executionDraft';
 
-import { maintenanceSchema } from '@/features/production/types/maintenance.schema';
-
 import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
 export type { ExecutionAlert };
-
-// Os campos do registro que a execução grava em maintenance_records. Os inputs
-// de parada e custo são type=number sem limite: dava para concluir com -500
-// minutos de parada, e isso entra no MTBF/MTTR e no custo de manutenção.
-const registroExecucaoSchema = maintenanceSchema.pick({
-  notes: true,
-  downtime_minutes: true,
-  total_cost: true,
-});
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -466,16 +455,6 @@ export function MaintenanceExecutionModal({
       return;
     }
 
-    const registro = registroExecucaoSchema.safeParse({
-      notes,
-      downtime_minutes: downtime,
-      total_cost: totalCost,
-    });
-    if (!registro.success) {
-      toast.error(registro.error.issues[0].message);
-      return;
-    }
-
     onComplete({
       notes,
       total_cost: totalCost,
@@ -668,7 +647,7 @@ export function MaintenanceExecutionModal({
               Próxima etapa
             </Button>
           ) : (
-            <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
+            <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
             </Button>
