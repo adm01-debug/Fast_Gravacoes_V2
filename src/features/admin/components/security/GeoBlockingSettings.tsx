@@ -354,7 +354,7 @@ export function GeoBlockingSettings() {
                   </AlertDescription>
                 </Alert>
               )}
-              <Table caption="Paises bloqueados">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>País</TableHead>
@@ -402,7 +402,7 @@ export function GeoBlockingSettings() {
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => handleRemoveCountry(rule.id)} aria-label={'Remover país bloqueado'}
+                          onClick={() => handleRemoveCountry(rule.id)}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -433,7 +433,7 @@ export function GeoBlockingSettings() {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[300px]">
-              <Table caption="Tentativas bloqueadas por pais">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Data/Hora</TableHead>

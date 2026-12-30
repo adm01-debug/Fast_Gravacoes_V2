@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { intervaloAuto } from '@/lib/queryConfig';
 
 // #189/#214/#215: as abas Geral e Backup mostravam "Conectado", "Ativa e
 // segura" e "Configurar" como texto fixo, igual para todo mundo e sempre.
@@ -36,7 +35,7 @@ export function useSystemHealth() {
       return data as HealthReport;
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(120_000),
+    refetchInterval: 120_000,
     retry: 1,
   });
 }

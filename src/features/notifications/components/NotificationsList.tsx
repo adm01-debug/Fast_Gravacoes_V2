@@ -157,7 +157,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                         toast.success('Aviso marcado como lido', {
                           action: { label: 'Desfazer', onClick: () => markAsUnread(notification.id) },
                         });
-                      }} aria-label={'Marcar como lida'}>
+                      }}>
                         <Check className="h-3.5 w-3.5" />
                       </Button>
                     )}
@@ -173,7 +173,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                         } else {
                           deleteNotification(notification.id);
                         }
-                      }} aria-label={'Excluir notificação'}>
+                      }}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}

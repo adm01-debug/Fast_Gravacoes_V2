@@ -219,7 +219,7 @@ export function TwoFactorSetup() {
     <>
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle as="h2" className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
             Autenticação de Dois Fatores (2FA)
           </CardTitle>
@@ -313,9 +313,9 @@ export function TwoFactorSetup() {
                     </div>
 
                     <div className="space-y-2">
-                      <span className="text-xs text-muted-foreground">
+                      <Label className="text-xs text-muted-foreground">
                         Ou digite manualmente a chave:
-                      </span>
+                      </Label>
                       <div className="flex gap-2">
                         <code className="flex-1 p-2 bg-muted rounded text-xs font-mono break-all">
                           {enrollData.secret}

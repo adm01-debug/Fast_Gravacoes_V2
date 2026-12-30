@@ -105,7 +105,7 @@ export function ThemeToggle() {
               'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
               isAnimating && 'scale-90 opacity-80'
             )}
-            title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'} aria-label={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
           >
             {/* Sun icon */}
             <Sun

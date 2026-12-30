@@ -17,7 +17,6 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -30,12 +29,8 @@ import {
   AlertTriangle,
   Package,
   Trash2,
-  Loader2,
-  ScanEye
+  Loader2
 } from 'lucide-react';
-import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
-import { useRBAC } from '@/features/auth/hooks/useRBAC';
-import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -103,7 +98,6 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
-  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -123,17 +117,6 @@ export function ProductionRegistrationModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
-
-  // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
-  // fechamento sem a primeira peca aprovada. A tela mostra o portao antes de o
-  // operador preencher tudo e levar um erro do banco no fim.
-  const [pecaOpen, setPecaOpen] = useState(false);
-  const { aprovada: pecaAprovada, vigente: pecaVigente, isLoading: carregandoPeca } = usePrimeiraPeca(job?.id);
-  // Enquanto o papel nao chega, o botao de registrar fica escondido (o gate nao
-  // pode liberar antes de saber quem e o usuario).
-  const { role, isLoading: carregandoPapel } = useRBAC({ enabled: true });
-  const podeRegistrarPeca =
-    carregandoPapel || !role ? false : ['operator', 'coordinator', 'manager'].includes(role);
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -205,14 +188,7 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto do servidor?',
-      description: 'A foto sai do servidor e não pode ser recuperada.',
-      confirmLabel: 'Excluir',
-      cancelLabel: 'Cancelar',
-      variant: 'destructive',
-    });
-    if (!ok) return;
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
@@ -259,16 +235,14 @@ export function ProductionRegistrationModal({
     // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
     // na oficina sem sinal.
     if (!isOnline) {
-      // FAST[17]: quando a primeira peca ainda nao esta aprovada, a fila guarda
-      // o que foi produzido sem pedir o fechamento, e a OS continua em
-      // producao (o replay era recusado pela trava do banco).
+      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
+      // uniao com o builder do Supabase (caminho online), por isso o cast.
       const resultado = registerProductionOffline(
         job.id,
         producedQuantity,
         lostPieces,
         finalNotes,
         photos.length > 0 ? photos : undefined,
-        { finalizar: pecaAprovada },
       ) as unknown as { error: Error | null };
       if (resultado.error) {
         showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
@@ -278,11 +252,7 @@ export function ProductionRegistrationModal({
       logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      toast.success(
-        pecaAprovada
-          ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
-          : 'Producao salva offline. A OS so fecha online, com a primeira peca aprovada.',
-      );
+      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
       onOpenChange(false);
       setIsSaving(false);
       return;
@@ -361,51 +331,6 @@ export function ProductionRegistrationModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <ScanEye className="h-4 w-4 text-primary" />
-              Primeira peça
-            </span>
-            {carregandoPeca ? (
-              <Badge variant="outline">Verificando…</Badge>
-            ) : pecaAprovada ? (
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                Aprovada
-              </Badge>
-            ) : pecaVigente ? (
-              <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">
-                Aguardando aprovação
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
-                Não registrada
-              </Badge>
-            )}
-          </div>
-          {!carregandoPeca && !pecaAprovada && (
-            <>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {pecaVigente
-                  ? 'A coordenação precisa aprovar a peça registrada antes de finalizar a produção.'
-                  : 'Fotografe a primeira peça e envie para aprovação — sem isso a produção não fecha.'}
-              </p>
-              {!pecaVigente && podeRegistrarPeca && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="mt-2"
-                  onClick={() => setPecaOpen(true)}
-                >
-                  <ScanEye className="h-4 w-4 mr-2" />
-                  Registrar primeira peça
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-
         <ScrollArea className="max-h-[70vh] pr-4">
           <div className="space-y-6 py-4">
             {/* Job Info */}
@@ -462,10 +387,10 @@ export function ProductionRegistrationModal({
 
             {/* Quality Checklist (Hyper-Excellence) */}
             <div className="space-y-4 p-4 rounded-xl bg-primary/5 border border-primary/20 shadow-inner">
-              <span className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+              <Label className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4" />
                 Protocolo de Qualidade 5.0
-              </span>
+              </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -525,14 +450,13 @@ export function ProductionRegistrationModal({
 
             {/* Photos */}
             <div className="space-y-3">
-              <Label htmlFor="production-photos" className="flex items-center gap-2">
+              <Label className="flex items-center gap-2">
                 <Camera className="h-4 w-4" />
                 Fotos da Produção
               </Label>
 
               <input
                 ref={fileInputRef}
-                id="production-photos"
                 type="file"
                 accept="image/*"
                 multiple
@@ -605,8 +529,7 @@ export function ProductionRegistrationModal({
           <Button
             className="flex-1 bg-green-600 hover:bg-green-700"
             onClick={handleSave}
-            disabled={isSaving || (!carregandoPeca && !pecaAprovada)}
-            title={!carregandoPeca && !pecaAprovada ? 'A primeira peça precisa estar aprovada para finalizar' : undefined}
+            disabled={isSaving}
           >
             {isSaving ? (
               <>
@@ -622,12 +545,6 @@ export function ProductionRegistrationModal({
           </Button>
         </div>
       </DialogContent>
-
-      <FirstPieceModal
-        open={pecaOpen}
-        onOpenChange={setPecaOpen}
-        job={job ? { id: job.id, order_number: job.order_number, product: job.product } : null}
-      />
     </Dialog>
   );
 }

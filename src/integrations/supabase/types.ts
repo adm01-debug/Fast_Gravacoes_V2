@@ -528,28 +528,19 @@ export type Database = {
           backup_id: string
           created_at: string
           id: string
-          row_counts: Json | null
-          storage_path: string | null
           tables_backed_up: Json
-          truncated_tables: string[] | null
         }
         Insert: {
           backup_id: string
           created_at?: string
           id?: string
-          row_counts?: Json | null
-          storage_path?: string | null
           tables_backed_up?: Json
-          truncated_tables?: string[] | null
         }
         Update: {
           backup_id?: string
           created_at?: string
           id?: string
-          row_counts?: Json | null
-          storage_path?: string | null
           tables_backed_up?: Json
-          truncated_tables?: string[] | null
         }
         Relationships: []
       }
@@ -1369,53 +1360,6 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: []
-      }
-      first_piece_approvals: {
-        Row: {
-          decidido_em: string | null
-          decidido_por: string | null
-          fotos: string[]
-          id: string
-          job_id: string
-          motivo_reprovacao: string | null
-          observacao: string | null
-          registrado_em: string
-          registrado_por: string | null
-          status: string
-        }
-        Insert: {
-          decidido_em?: string | null
-          decidido_por?: string | null
-          fotos: string[]
-          id?: string
-          job_id: string
-          motivo_reprovacao?: string | null
-          observacao?: string | null
-          registrado_em?: string
-          registrado_por?: string | null
-          status?: string
-        }
-        Update: {
-          decidido_em?: string | null
-          decidido_por?: string | null
-          fotos?: string[]
-          id?: string
-          job_id?: string
-          motivo_reprovacao?: string | null
-          observacao?: string | null
-          registrado_em?: string
-          registrado_por?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "first_piece_approvals_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       gamification_rewards: {
         Row: {
@@ -5209,35 +5153,6 @@ export type Database = {
           },
         ]
       }
-      technical_sheet_checklist_progress: {
-        Row: {
-          completed_items: string[]
-          technical_sheet_id: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          completed_items?: string[]
-          technical_sheet_id: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          completed_items?: string[]
-          technical_sheet_id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
-            columns: ["technical_sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       technical_sheet_materials: {
         Row: {
           created_at: string
@@ -5388,6 +5303,35 @@ export type Database = {
           {
             foreignKeyName: "technical_sheet_versions_sheet_id_fkey"
             columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
             referencedColumns: ["id"]
@@ -6808,10 +6752,6 @@ export type Database = {
           p_status_code: number
         }
         Returns: string
-      }
-      replace_abc_job_costs: {
-        Args: { p_job_id: string; p_costs: Json }
-        Returns: number
       }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }

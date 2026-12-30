@@ -336,7 +336,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               size="icon" variant="ghost"
               className="h-6 w-6"
               title="Iniciar produção"
-              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }} aria-label={"Iniciar produção"}
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
             >
               <Play className="h-3 w-3 text-green-400" />
             </Button>
@@ -347,7 +347,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
                 size="icon" variant="ghost"
                 className="h-6 w-6"
                 title="Pausar"
-                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }} aria-label={"Pausar"}
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
               >
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
@@ -355,7 +355,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
                 size="icon" variant="ghost"
                 className="h-6 w-6"
                 title="Finalizar"
-                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }} aria-label={"Finalizar"}
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
               >
                 <CheckCircle2 className="h-3 w-3 text-green-400" />
               </Button>
@@ -366,7 +366,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               size="icon" variant="ghost"
               className="h-6 w-6"
               title="Retomar"
-              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }} aria-label={"Retomar"}
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
             >
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
