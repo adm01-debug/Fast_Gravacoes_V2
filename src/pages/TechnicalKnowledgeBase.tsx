@@ -10,7 +10,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Plus, Lightbulb } from 'lucide-react';
+import { ArrowLeft, BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
 import { useRegisterSheetView } from '@/hooks/technical-sheets/useRegisterSheetView';
 import { useQuery } from '@tanstack/react-query';
@@ -223,7 +223,8 @@ const TechnicalKnowledgeBase = () => {
                   setIsEditing(false);
                 }}
               >
-                ← Voltar para lista
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Voltar para lista
               </Button>
             )}
 
@@ -252,9 +253,9 @@ const TechnicalKnowledgeBase = () => {
               <Card className="glass-card border-border/50 h-full flex items-center justify-center">
                 <div className="text-center p-8">
                   <Lightbulb className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground/30 mx-auto mb-4" />
-                  <h3 className="text-base sm:text-lg font-medium text-muted-foreground">
+                  <h2 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                     Escolha uma ficha na lista para visualizar
                   </p>
