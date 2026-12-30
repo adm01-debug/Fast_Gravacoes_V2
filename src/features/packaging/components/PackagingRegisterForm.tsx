@@ -1,4 +1,3 @@
-import { useEffect, useId } from "react";
 import { useForm } from 'react-hook-form';
 import { Monitor } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,30 +19,18 @@ interface Props {
 
 const DEFAULT_TYPES = ['caixa', 'saco', 'envelope', 'pallet'];
 
-export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit, submitting, onScaleWeight }: Props) {
-  const campoUid = useId();
+export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting, onScaleWeight }: Props) {
   const { playSound } = useSoundFeedback();
-  // A lista oficial vem de packaging_settings.package_types; DEFAULT_TYPES so
-  // cobre o banco sem a linha de configuracao (ou com a lista vazia).
-  const tiposDeEmbalagem = defaultPackageTypes?.length ? defaultPackageTypes : DEFAULT_TYPES;
   const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
-      package_type: tiposDeEmbalagem[0],
+      package_type: defaultPackageTypes[0],
       packages_count: 1,
       total_weight_kg: undefined,
       approved_quantity: received,
       notes: '',
     },
   });
-
-  // A lista do banco pode chegar depois do primeiro render: se o tipo escolhido
-  // nao estiver mais nela, volta para o primeiro da lista.
-  useEffect(() => {
-    if (!tiposDeEmbalagem.includes(form.getValues('package_type'))) {
-      form.setValue('package_type', tiposDeEmbalagem[0]);
-    }
-  }, [tiposDeEmbalagem, form]);
 
   return (
     <form 
@@ -60,14 +47,14 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de embalagem</Label>
+          <Label>Tipo de embalagem</Label>
           <Select
             value={form.watch('package_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
             onValueChange={(v) => form.setValue('package_type', v)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {tiposDeEmbalagem.map(t => (
+              {defaultPackageTypes.map(t => (
                 <SelectItem key={t} value={t}>{t}</SelectItem>
               ))}
             </SelectContent>
@@ -93,7 +80,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
                 onClick={async () => {
                   const weight = await onScaleWeight();
                   form.setValue('total_weight_kg', weight);
-                }} aria-label={"Ler balança"}
+                }}
               >
                 <Monitor className="h-4 w-4" />
               </Button>
