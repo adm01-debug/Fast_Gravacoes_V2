@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -33,6 +34,8 @@ const LIMITE = 4;
 
 export function MaintenanceAlertsPanel() {
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const { alerts, isLoading, error, refetchAll } = useTPMData();
 
   const abertos = useMemo(
@@ -83,7 +86,7 @@ export function MaintenanceAlertsPanel() {
                 {alerta.machine?.name ?? 'Máquina não identificada'}
                 {alerta.machine?.code ? <span className="font-mono text-muted-foreground"> · {alerta.machine.code}</span> : null}
               </p>
-              <Badge variant={VARIANTE_TIPO[alerta.alert_type]} className="text-[9px] uppercase shrink-0">
+              <Badge variant={VARIANTE_TIPO[alerta.alert_type]} className="text-[11px] uppercase shrink-0">
                 {ROTULO_TIPO[alerta.alert_type] ?? alerta.alert_type}
               </Badge>
             </div>
@@ -99,7 +102,7 @@ export function MaintenanceAlertsPanel() {
             variant="outline"
             size="sm"
             className="w-full h-8 text-[10px] font-black uppercase tracking-widest gap-2"
-            onClick={() => navigate('/tpm')}
+            onPointerDown={avancarImediato} onClick={() => navigate('/tpm')}
           >
             <AlertTriangle className="h-3 w-3" />
             Ver {alerts.length} alerta(s) no TPM
