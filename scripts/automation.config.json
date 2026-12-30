@@ -1020,6 +1020,37 @@
       "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
+      "id": "legacy-ci-navigation",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-navigation.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299 (NAV-01/NAV-03). Referências literais: package.json:quality:navigation, .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-ci-navigation-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-navigation.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de navegação (etapa 299); referência literal: package.json:test:scripts (glob scripts/*.test.mjs). O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-ci-inject-sw-version-unit",
       "kind": "legacy",
       "files": [

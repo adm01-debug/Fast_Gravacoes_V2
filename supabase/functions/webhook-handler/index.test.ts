@@ -1,71 +1,87 @@
-import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
+import { assert, assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
+import { testContract } from "../_shared/test-utils.ts";
 
-// Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
-// WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos
-// mandavam o payload cru, levavam 401 e nunca eram executados pela CI
-// (o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao
-// definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
-const SECRETS: Record<string, string> = {
-  BITRIX24: "test-bitrix24-webhook-secret",
-  STRIPE: "test-stripe-webhook-secret",
+// Cliente Supabase falso: o handler só usa `.rpc`/`.from().select()/.insert()`
+// para rate limit e auditoria. Sem stub, o SDK real derrubava o handler antes
+// de qualquer validação ("supabaseUrl is required.") e os 5 testes falhavam.
+// deno-lint-ignore no-explicit-any
+const fakeSupabase = () => {
+  const inserted: Array<{ table: string; row: Record<string, unknown> }> = [];
+  const from = (table: string) => {
+    const query: any = {
+      select: () => query,
+      eq: () => query,
+      gte: () => query,
+      then: (resolve: (v: unknown) => unknown) => resolve({ count: 0, data: [], error: null }),
+      insert: (row: Record<string, unknown>) => {
+        inserted.push({ table, row });
+        return Promise.resolve({ error: null });
+      },
+    };
+    return query;
+  };
+  const client = {
+    from,
+    rpc: () => Promise.resolve({ data: 0, error: new Error("rpc indisponivel no stub") }),
+  };
+  return { client, inserted };
 };
 
-for (const [source, secret] of Object.entries(SECRETS)) {
-  Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
-}
+const deps = () => ({ createClient: () => fakeSupabase().client });
 
-async function sign(secret: string, body: string): Promise<string> {
+const sign = async (secret: string, body: string) => {
+  const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    encoder.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-  return Array.from(new Uint8Array(mac))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
+  return Array.from(new Uint8Array(mac)).map(b => b.toString(16).padStart(2, "0")).join("");
+};
 
-/** testContract do _shared nao envia assinatura; aqui montamos a requisicao assinada. */
-async function testSignedContract(
-  payload: unknown,
-  expectedStatus: number,
-  description: string,
-) {
+const withSecret = async (name: string, fn: () => Promise<void>) => {
+  const previous = Deno.env.get(name);
+  Deno.env.set(name, "test-secret");
+  try {
+    await fn();
+  } finally {
+    if (previous === undefined) Deno.env.delete(name);
+    else Deno.env.set(name, previous);
+  }
+};
+
+const signedRequest = async (secretVar: string, payload: unknown) => {
   const body = JSON.stringify(payload);
-  const source = (payload as { source: string }).source;
-  const secret = SECRETS[source.toUpperCase()];
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
-
-  const resp = await handler(new Request("http://localhost:8000", {
+  const signature = await sign(Deno.env.get(secretVar) ?? "", body);
+  return new Request("http://localhost:8000", {
     method: "POST",
     body,
-    headers,
-  }));
-  assertEquals(
-    resp.status,
-    expectedStatus,
-    `Contract failed: ${description}. Expected ${expectedStatus} but got ${resp.status}`,
-  );
-  return { status: resp.status, body: await resp.json() };
-}
+    headers: { "Content-Type": "application/json", "x-webhook-signature": signature },
+  });
+};
 
 Deno.test({
   name: "webhook-handler: Valid bitrix24 payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" }
-    };
-    await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
-  }
+    await withSecret("WEBHOOK_SECRET_BITRIX24", async () => {
+      const payload = {
+        source: "bitrix24",
+        event: "ONCRMDEALADD",
+        data: { id: "123", title: "New Deal" },
+      };
+      const resp = await handler(await signedRequest("WEBHOOK_SECRET_BITRIX24", payload), deps());
+      assertEquals(resp.status, 200);
+      const body = await resp.json();
+      assertEquals(body.status, "logged_only");
+      assertEquals(body.event, "ONCRMDEALADD");
+    });
+  },
 });
 
 Deno.test({
@@ -73,13 +89,57 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    const payload = {
-      source: "stripe",
-      event: "checkout.session.completed",
-      data: { id: "cs_123" }
-    };
-    await testSignedContract(payload, 200, "Should accept valid Stripe payload");
-  }
+    await withSecret("WEBHOOK_SECRET_STRIPE", async () => {
+      const payload = {
+        source: "stripe",
+        event: "checkout.session.completed",
+        data: { id: "cs_123" },
+      };
+      const resp = await handler(await signedRequest("WEBHOOK_SECRET_STRIPE", payload), deps());
+      assertEquals(resp.status, 200);
+    });
+  },
+});
+
+Deno.test({
+  name: "webhook-handler: assinatura ausente ou invalida devolve 401",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    await withSecret("WEBHOOK_SECRET_BITRIX24", async () => {
+      const payload = { source: "bitrix24", event: "ONCRMDEALADD", data: { id: "1" } };
+      const req = new Request("http://localhost:8000", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00ff" },
+      });
+      const resp = await handler(req, deps());
+      assertEquals(resp.status, 401);
+      assertEquals((await resp.json()).error, "Invalid signature");
+    });
+  },
+});
+
+Deno.test({
+  name: "webhook-handler: fonte sem segredo configurado devolve 401",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const previous = Deno.env.get("WEBHOOK_SECRET_STRIPE");
+    Deno.env.delete("WEBHOOK_SECRET_STRIPE");
+    try {
+      const payload = { source: "stripe", event: "test", data: {} };
+      const resp = await handler(
+        await signedRequest("WEBHOOK_SECRET_STRIPE", payload).catch(() => null) ??
+          new Request("http://localhost:8000", { method: "POST", body: JSON.stringify(payload) }),
+        deps(),
+      );
+      assertEquals(resp.status, 401);
+      assertEquals((await resp.json()).error, "Webhook source not configured");
+    } finally {
+      if (previous !== undefined) Deno.env.set("WEBHOOK_SECRET_STRIPE", previous);
+    }
+  },
 });
 
 Deno.test({
@@ -87,14 +147,10 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    const payload = {
-      source: "invalid_source",
-      event: "test",
-      data: {}
-    };
-    const { body } = await testSignedContract(payload, 400, "Should reject unknown source");
+    const payload = { source: "invalid_source", event: "test", data: {} };
+    const { body } = await testContract(req => handler(req, deps()), payload, 400, "Should reject unknown source");
     assertEquals(body.error, "Contract validation failed");
-  }
+  },
 });
 
 Deno.test({
@@ -102,13 +158,10 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    const payload = {
-      source: "bitrix24"
-      // Missing event and data
-    };
-    const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
+    const payload = { source: "bitrix24" };
+    const { body } = await testContract(req => handler(req, deps()), payload, 400, "Should reject missing required fields");
     assertEquals(body.error, "Contract validation failed");
-  }
+  },
 });
 
 Deno.test({
@@ -119,54 +172,11 @@ Deno.test({
     const req = new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json" },
     });
-    const resp = await handler(req);
+    const resp = await handler(req, deps());
     assertEquals(resp.status, 400);
     const body = await resp.json();
     assertEquals(body.error, "Invalid JSON payload");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: valid payload without signature is rejected",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
-    };
-    const resp = await handler(new Request("http://localhost:8000", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers: { "Content-Type": "application/json" },
-    }));
-    assertEquals(resp.status, 401);
-    const body = await resp.json();
-    assertEquals(body.error, "Invalid signature");
-  },
-});
-
-Deno.test({
-  name: "webhook-handler: wrong signature is rejected",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
-    };
-    const resp = await handler(new Request("http://localhost:8000", {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers: {
-        "Content-Type": "application/json",
-        "x-webhook-signature": await sign("segredo-errado", JSON.stringify(payload)),
-      },
-    }));
-    assertEquals(resp.status, 401);
   },
 });

@@ -329,6 +329,7 @@ export default function KPIDashboard() {
               completionRate={completionRate}
               statusData={statusData}
               handleDrillDown={handleDrillDown}
+              onTargetsChange={(patch) => setCustomTargets(prev => ({ ...prev, ...patch }))}
             />
           </TabsContent>
 
