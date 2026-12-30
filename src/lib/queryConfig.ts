@@ -21,7 +21,14 @@ export const QUERY_KEYS = {
   // hook resolved/invalidated last would silently overwrite the other's data
   // for every consumer of that key (see useJobs vs useSchedulingData).
   JOBS_RECENT: ['jobs', 'recent'],
-  MACHINES: ['machines'],
+  // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
+  // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
+  // O react-query identifica a consulta so pela chave, entao qual funcao rodava
+  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
+  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+  // continua atingindo as duas.
+  MACHINES: ['machines', 'active'],
+  MACHINES_ALL: ['machines', 'all'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
@@ -71,7 +78,20 @@ const NO_RETRY_POSTGREST_CODES = new Set([
  * @param error - The error to check
  * @returns true if the error is retryable
  */
+function isAppErrorLike(error: unknown): error is { retryable: boolean } {
+  return (
+    typeof error === 'object' && error !== null &&
+    typeof (error as { retryable?: unknown }).retryable === 'boolean'
+  );
+}
+
 export function shouldRetry(error: unknown): boolean {
+  // AppError already classified the failure once (retryable true only for network,
+  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
+  if (isAppErrorLike(error) && !error.retryable) {
+    return false;
+  }
+
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
     // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
