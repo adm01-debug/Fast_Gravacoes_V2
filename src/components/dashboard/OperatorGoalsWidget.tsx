@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS } from '@/features/production';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,8 +26,6 @@ function GoalTypeIcon({ type, className }: { type: string; className?: string })
 export function OperatorGoalsWidget() {
   const { user, isOperator } = useAuth();
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { activeGoals, isLoading: loadingGoals } = useOperatorGoals();
   const { operators, isLoading: loadingProd } = useOperatorProductivity('all');
 
@@ -78,7 +75,7 @@ export function OperatorGoalsWidget() {
             variant="ghost"
             size="sm"
             className="h-6 text-[10px] uppercase font-bold"
-            onPointerDown={avancarImediato} onClick={() => navigate('/operator-productivity')}
+            onClick={() => navigate('/operator-productivity')}
           >
             Detalhes <ChevronRight className="h-3 w-3 ml-0.5" />
           </Button>
