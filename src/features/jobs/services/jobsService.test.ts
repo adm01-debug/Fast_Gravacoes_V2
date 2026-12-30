@@ -229,9 +229,10 @@ describe('jobsService', () => {
 
         warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
         await jobsService.getAll();
+        // Aviso agregado (1 log por leitura, em vez de 1 por linha reprovada)
         expect(warnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Job validation failed for ID 77777777'),
-          expect.anything(),
+          expect.stringContaining('1 job(s) reprovados'),
+          undefined,
           'jobsService',
         );
       });
