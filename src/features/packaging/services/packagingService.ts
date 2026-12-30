@@ -203,9 +203,8 @@ export const packagingService = {
       upsert: false,
     });
     if (error) throw error;
-    const { data } = await supabase.storage
-      .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 24 * 30);
-    return data?.signedUrl ?? '';
+    // Devolve o caminho do objeto, nao a URL assinada: a assinatura expirava
+    // e a evidencia deixava de abrir (etapa 021).
+    return path;
   },
 };
