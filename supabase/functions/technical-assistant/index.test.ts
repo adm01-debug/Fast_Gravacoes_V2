@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler, normalizarMensagens, type HandlerDeps } from "./index.ts";
 import type { UserClient } from "../_shared/auth.ts";
+import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Cliente de usuário mínimo para `authenticate`: usuário válido, sem papéis
 // (o contrato da function é "qualquer autenticado", sem role gate).
@@ -182,3 +183,41 @@ Deno.test({
     }
   },
 });
+
+// A.22b.74: contrato HTTP da function no harness generico.
+const depsDeContrato: HandlerDeps = {
+  createUserClient: () => userClient("user-a", "a@fast.com"),
+  createAdminClient: () => adminClient(),
+};
+
+runContractSuite("technical-assistant", (req) => handler(req, depsDeContrato), [
+  {
+    nome: "OPTIONS devolve preflight 204 com CORS",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "OPTIONS",
+        headers: { Origin: "http://localhost:5173" },
+      }),
+    esperado: 204,
+    exigirCors: true,
+  },
+  {
+    nome: "POST sem Authorization devolve 401 UNAUTHENTICATED",
+    montar: () => requestJson("POST", { messages: [{ role: "user", content: "oi" }] }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      const body = corpo as { error?: { code?: string } };
+      assertEquals(body.error?.code, "UNAUTHENTICATED");
+    },
+  },
+  {
+    nome: "POST autenticado com messages vazio devolve 400",
+    montar: () =>
+      requestJson("POST", { messages: [] }, { Authorization: "Bearer fake-token" }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      const body = corpo as { error?: string };
+      assertEquals(body.error, "'messages' must be a non-empty array");
+    },
+  },
+]);
