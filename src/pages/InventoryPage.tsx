@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -45,23 +44,14 @@ import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
-  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
-  useAnuncioDeCarga({
-    carregando: isLoading,
-    erro: Boolean(inventoryError),
-    rotulo: 'Estoque',
-    quantidade: items.length,
-  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -229,7 +219,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Controle de insumos, tintas, telas e solventes"
+          description="Inventory Intelligence & Controle de Insumos"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
@@ -256,7 +246,9 @@ export default function InventoryPage() {
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          <SectionErrorBoundary section="Stats Inner">
+            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          </SectionErrorBoundary>
         </SectionErrorBoundary>
 
         {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
@@ -271,7 +263,7 @@ export default function InventoryPage() {
         )}
 
         <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs {...propriedadesAbas} className="space-y-6">
+          <Tabs defaultValue="inventory" className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
 
             <TabsTrigger value="inventory" className="gap-2">
@@ -304,7 +296,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
