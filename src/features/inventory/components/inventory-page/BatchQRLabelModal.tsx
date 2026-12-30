@@ -58,10 +58,10 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
         <div className={expanded ? 'flex flex-col gap-6 flex-1 overflow-hidden' : 'grid grid-cols-1 md:grid-cols-4 gap-6 flex-1 overflow-hidden'}>
           <div className={expanded ? 'hidden' : 'md:col-span-1 space-y-6 p-1'}>
             <div className="space-y-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</span>
+              <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</Label>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs"><span>Tamanho: {size}px</span></div>
-                <Slider aria-label="Tamanho da etiqueta" value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
+                <Slider value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
               </div>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`${campoUid}-1`} className="text-xs">Exibir Nome/ID</Label>

@@ -182,7 +182,7 @@ export function TechniqueManagement() {
                 </div>
 
                 <div className="pt-2 border-t border-border mt-2">
-                  <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</span>
+                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</Label>
                   <div className="grid grid-cols-3 gap-3 mt-2">
                     <div className="grid gap-1.5">
                       <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt; %) de aproveitamento</Label>
@@ -259,7 +259,7 @@ export function TechniqueManagement() {
                     <Button variant="ghost" size="icon" disabled={!canManage} title={!canManage ? semPermissao : undefined} onClick={() => {
                       setEditingTechnique(tech);
                       setIsDialogOpen(true);
-                    }} aria-label={'Editar técnica'}>
+                    }}>
                       <Edit2 className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="text-destructive" disabled={!canManage || deleteMutation.isPending} title={!canManage ? semPermissao : undefined} onClick={() => {
@@ -276,7 +276,7 @@ export function TechniqueManagement() {
                       }).then((ok) => {
                         if (ok) deleteMutation.mutate(tech.id);
                       });
-                    }} aria-label={'Excluir técnica'}>
+                    }}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
