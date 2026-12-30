@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmExecutionAlertWebhookSchema } from "../_shared/validation.ts";
 
@@ -17,7 +17,9 @@ function safeImageUrl(url: unknown): string | null {
   }
 }
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { destinatariosDoEmail, usuariosComEmail } from "../_shared/destinatariosDeEmail.ts";
+import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -27,10 +29,34 @@ function formatSaoPaulo(value: string | null | undefined): string {
   return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+/**
+ * Chave de idempotencia do aviso de risco de perda.
+ *
+ * Usa o `id` da linha de `tpm_execution_alerts`: cada alerta novo vira entrega
+ * nova, e a repeticao do webhook do MESMO alerta (mesmo id) nao duplica. Sem o
+ * id (payload antigo), cai na assinatura completa, inclusive o horario, para
+ * nao engolir um segundo alerta do mesmo parametro na mesma execucao.
+ */
+export function requestIdDoAlerta(alerta: {
+  id?: string | null;
+  execution_id?: string | null;
+  parameter_name?: string | null;
+  created_at?: string | null;
+}): string {
+  const id = typeof alerta.id === 'string' && alerta.id.trim() ? alerta.id.trim() : null;
+  if (id) return `risco-perda-${id}`;
+  const execucao = alerta.execution_id || 'sem-execucao';
+  const parametro = alerta.parameter_name || 'parametro';
+  const criadoEm = alerta.created_at || '';
+  return `risco-perda-${execucao}-${parametro}-${criadoEm}`;
+}
+
+// Exportado e so iniciado quando o modulo e o ponto de entrada: o
+// `requestIdDoAlerta.test.ts` importa este arquivo e, sem a guarda, o
+// `serve` abria o listener na importacao e derrubava a suite do Deno.
+export async function handler(req: Request): Promise<Response> {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on loss-risk-alert INSERT —
   // requires the shared secret configured on that webhook's headers.
@@ -80,7 +106,7 @@ serve(async (req) => {
       .eq('id', alert.execution_id)
       .maybeSingle();
 
-    let execution = maintenanceRecord as { performed_by_name?: string | null } | null;
+    const execution = maintenanceRecord as { performed_by_name?: string | null } | null;
     let machine = (maintenanceRecord as { machine?: { id: string; name: string; code: string }[] | { id: string; name: string; code: string } | null } | null)?.machine ?? null;
     if (Array.isArray(machine)) machine = machine[0] ?? null;
 
@@ -89,40 +115,65 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Execution not found' }), { status: 404 });
     }
 
-    // 2. Find users with critical notification enabled
-    const { data: subscribers } = await supabase
+    // 2. Destinatarios: opt-out (sem linha em user_notification_settings = recebe).
+    // O risco de perda e' o alerta mais critico do TPM e, com a tabela de
+    // preferencias vazia em producao, ficava sem nenhum destinatario (A.10.29).
+    const { data: preferencias, error: preferenciasError } = await supabase
       .from('user_notification_settings')
-      .select('user_id, email_enabled')
-      .eq('email_enabled', true);
+      .select('user_id, email_enabled, notification_types, machine_filters');
+    if (preferenciasError) throw preferenciasError;
 
-    if (!subscribers || subscribers.length === 0) {
+    const usuarios = await usuariosComEmail(supabase);
+    const destinatarios = new Set(destinatariosDoEmail(
+      usuarios.map((u) => u.id),
+      preferencias,
+      { tipo: 'critical', machineId: machine?.id ?? null, tipoDesligado: 'loss_risk_off' },
+    ));
+
+    if (destinatarios.size === 0) {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
     }
 
-    // 3. Get subscriber emails. listUsers() is paginated (default 50/page), so
-    // we must walk every page or subscribers beyond the first page silently
-    // never receive this critical alert.
-    const subscriberIds = new Set(subscribers.map(s => s.user_id));
-    const emailById = new Map<string, string>();
-    const perPage = 1000;
-    for (let page = 1; ; page++) {
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-      if (usersError) throw usersError;
-      const users = usersData?.users ?? [];
-      for (const u of users) {
-        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
-      }
-      // Stop early once every subscriber email is resolved or the last page is reached.
-      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
+    // WhatsApp do Zapp (decisão do dono 2026-12-15): o mesmo alerta crítico vai
+    // ao colaborador no contato e nos grupos de trabalho. Canal adicional: sem
+    // ZAPP_API_URL/ZAPP_API_KEY nada muda e o e-mail segue como está.
+    const whatsapp = await enviarAvisoAColaboradores(
+      supabase as unknown as ConsultaDePerfis,
+      {
+        userIds: Array.from(destinatarios),
+        // Idempotencia pela LINHA do alerta. Antes a chave era (execucao +
+        // parametro): um segundo alerta do mesmo parametro na mesma execucao
+        // voltava como `duplicate` e sumia sem avisar ninguem. A linha repetida
+        // pelo retry do webhook traz o mesmo id, entao continua idempotente.
+        requestId: requestIdDoAlerta(alert),
+        titulo: `🚨 RISCO DE PERDA: ${machine?.code ?? 'Máquina'} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
+        corpo: [
+          `Máquina: ${machine?.name ?? 'N/A'} (${machine?.code ?? 'N/A'})`,
+          `Evento: ${alert.description}`,
+          `Valor registrado: ${alert.actual_value}`,
+          `Range esperado: ${alert.expected_range}`,
+          `Operador: ${execution.performed_by_name || 'N/A'}`,
+        ].join('\n'),
+      },
+    );
+    if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
+      console.error(
+        `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
+      );
     }
 
-    const subscriberEmails = subscribers
-      .map(s => emailById.get(s.user_id))
-      .filter((email): email is string => !!email);
+    const subscriberEmails = usuarios
+      .filter((u) => destinatarios.has(u.id))
+      .map((u) => u.email);
 
     if (subscriberEmails.length === 0) {
-      return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
+      // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
+      return new Response(JSON.stringify({
+        message: 'No subscriber emails found',
+        whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
+      }), { status: 200 });
     }
+
 
     // 4. Send email via Resend
     // Contadores fora do bloco do provedor: a resposta precisa do total real
@@ -160,11 +211,10 @@ serve(async (req) => {
         </div>
       `;
 
-      // Resend allows at most 50 recipients per send, so chunk the list — a
-      // single 100+ recipient request would fail and nobody would be alerted.
-      const RESEND_MAX_RECIPIENTS = 50;
-      for (let i = 0; i < subscriberEmails.length; i += RESEND_MAX_RECIPIENTS) {
-        const chunk = subscriberEmails.slice(i, i + RESEND_MAX_RECIPIENTS);
+      // Cada envio leva um unico destinatario: o Resend limita 50 por
+      // requisicao e a lista inteira em `to` expunha o endereco dos colegas.
+      for (const destinatario of subscriberEmails) {
+        const chunk = [destinatario];
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           signal: AbortSignal.timeout(10_000),
@@ -183,7 +233,7 @@ serve(async (req) => {
         if (response.ok) {
           sentCount += chunk.length;
         } else {
-          // Don't let one failed batch suppress the others.
+          // Falha de um destinatario nao suprime os demais.
           sendErrors.push(await response.text());
         }
       }
@@ -196,6 +246,7 @@ serve(async (req) => {
         console.error('[send-loss-risk-alert] Some email batches failed:', sendErrors.join('; '));
       }
     }
+
 
     // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
     if (!resendApiKey) {
@@ -210,10 +261,15 @@ serve(async (req) => {
       success: !parcial,
       notified: sentCount,
       failed: subscriberEmails.length - sentCount,
+      whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
       ...(parcial ? { errors: sendErrors } : {}),
     }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   }
-});
+}
+
+if (import.meta.main) {
+  serve(handler);
+}
