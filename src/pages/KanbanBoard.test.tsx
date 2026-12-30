@@ -104,6 +104,14 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   };
 });
 
+// A.18.41: a exclusao em massa saiu do `window.confirm` e usa o dialogo do
+// sistema; o mock devolve "confirmado" e registra a pergunta.
+// Sem argumento no tipo: a asserção abaixo lê o objeto do diálogo (A.18.126).
+const confirmMock = vi.fn<(pedido: unknown) => Promise<boolean>>(() => Promise.resolve(true));
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: confirmMock }),
+}));
+
 import KanbanBoard from './KanbanBoard';
 
 const renderPage = () =>
@@ -132,7 +140,7 @@ describe('KanbanBoard - exclusao em massa (etapa 037)', () => {
     deleteMany.mockReset();
     toastSuccess.mockClear();
     toastError.mockClear();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmMock.mockClear();
     schedulingState.jobs = [makeJob('j1', 'PED-1', 'queue'), makeJob('j2', 'PED-2', 'production')];
   });
 
@@ -189,5 +197,20 @@ describe('KanbanBoard - exclusao em massa (etapa 037)', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
     // Nada saiu do banco: a OS continua no quadro e continua marcada.
     expect(screen.getByTestId('job-j1')).toHaveAttribute('data-selected', 'sim');
+  });
+
+  it('nomeia objeto e quantidade na confirmacao da exclusao (A.18.126)', async () => {
+    deleteMany.mockResolvedValue({ deleted: ['j1'], refused: [] });
+    renderPage();
+
+    fireEvent.click(screen.getByTestId('job-j1'));
+    fireEvent.click(screen.getByRole('button', { name: /Excluir/i }));
+
+    await waitFor(() => expect(confirmMock).toHaveBeenCalled());
+    const pedido = confirmMock.mock.calls[0][0] as { title: string; description: string };
+    expect(pedido.title).toMatch(/este job/i);
+    expect(pedido.description).toContain('Cliente');
+    expect(pedido.description).toContain('Produto');
+    expect(pedido.description).toContain('não tem desfazer');
   });
 });

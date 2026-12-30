@@ -4,9 +4,11 @@ import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
+import { checkWipCapacity } from '@/features/jobs/services/kanbanWipLimits';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
 
 interface UseKanbanDragDropProps {
@@ -90,6 +92,9 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       toast.success('Ordem atualizada');
       onJobsUpdate();
     } catch (error) {
+      // A.2.43: a causa era descartada — o usuario via "Erro ao reordenar" sem
+      // que nada chegasse ao log. RLS negando e rede caindo ficavam iguais.
+      logger.error('Falha ao reordenar OS no Kanban', error, 'useKanbanDragDrop');
       toast.error('Erro ao reordenar');
     } finally {
       setIsUpdating(false);
@@ -104,6 +109,17 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     } catch (err) {
       toast.error('Transição não permitida', {
         description: err instanceof Error ? err.message : 'Estado inválido'
+      });
+      return;
+    }
+
+    // O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop
+    // acima da capacidade era aceito. A regra vive em kanbanWipLimits para que
+    // a barra e o bloqueio leiam o mesmo número.
+    const capacity = checkWipCapacity(targetStatus, jobs, draggedJob.id);
+    if (!capacity.allowed) {
+      toast.error('Limite de WIP atingido', {
+        description: `${capacity.current}/${capacity.limit} em ${targetStatus}. Conclua uma OS desta coluna antes de mover outra para cá.`,
       });
       return;
     }
