@@ -293,48 +293,6 @@ export type Database = {
         }
         Relationships: []
       }
-      blocked_ips: {
-        Row: {
-          blocked_at: string
-          blocked_by: string | null
-          created_at: string
-          expires_at: string | null
-          id: string
-          ip_address: unknown
-          is_permanent: boolean
-          reason: string
-          request_count_at_block: number | null
-          unblocked_at: string | null
-          unblocked_by: string | null
-        }
-        Insert: {
-          blocked_at?: string
-          blocked_by?: string | null
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          ip_address: unknown
-          is_permanent?: boolean
-          reason: string
-          request_count_at_block?: number | null
-          unblocked_at?: string | null
-          unblocked_by?: string | null
-        }
-        Update: {
-          blocked_at?: string
-          blocked_by?: string | null
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          ip_address?: unknown
-          is_permanent?: boolean
-          reason?: string
-          request_count_at_block?: number | null
-          unblocked_at?: string | null
-          unblocked_by?: string | null
-        }
-        Relationships: []
-      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -458,33 +416,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      email_verification_tokens: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          token: string
-          user_id: string
-          verified_at: string | null
-        }
-        Insert: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          token: string
-          user_id: string
-          verified_at?: string | null
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          token?: string
-          user_id?: string
-          verified_at?: string | null
-        }
-        Relationships: []
       }
       energy_alerts: {
         Row: {
@@ -672,42 +603,6 @@ export type Database = {
         }
         Relationships: []
       }
-      ip_allowlist: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          description: string | null
-          expires_at: string | null
-          id: string
-          ip_address: unknown
-          is_active: boolean
-          is_global: boolean
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          expires_at?: string | null
-          id?: string
-          ip_address: unknown
-          is_active?: boolean
-          is_global?: boolean
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          expires_at?: string | null
-          id?: string
-          ip_address?: unknown
-          is_active?: boolean
-          is_global?: boolean
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       jobs: {
         Row: {
           actual_end_time: string | null
@@ -797,39 +692,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      login_audit: {
-        Row: {
-          created_at: string
-          failure_reason: string | null
-          id: string
-          ip_address: unknown
-          login_status: string
-          user_agent: string | null
-          user_email: string
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          failure_reason?: string | null
-          id?: string
-          ip_address?: unknown
-          login_status: string
-          user_agent?: string | null
-          user_email: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          failure_reason?: string | null
-          id?: string
-          ip_address?: unknown
-          login_status?: string
-          user_agent?: string | null
-          user_email?: string
-          user_id?: string | null
-        }
-        Relationships: []
       }
       lot_components: {
         Row: {
@@ -1535,53 +1397,6 @@ export type Database = {
         }
         Relationships: []
       }
-      new_device_alerts: {
-        Row: {
-          acknowledged: boolean
-          acknowledged_at: string | null
-          created_at: string
-          device_id: string | null
-          email_sent: boolean
-          email_sent_at: string | null
-          id: string
-          ip_address: unknown
-          user_agent: string | null
-          user_id: string
-        }
-        Insert: {
-          acknowledged?: boolean
-          acknowledged_at?: string | null
-          created_at?: string
-          device_id?: string | null
-          email_sent?: boolean
-          email_sent_at?: string | null
-          id?: string
-          ip_address?: unknown
-          user_agent?: string | null
-          user_id: string
-        }
-        Update: {
-          acknowledged?: boolean
-          acknowledged_at?: string | null
-          created_at?: string
-          device_id?: string | null
-          email_sent?: boolean
-          email_sent_at?: string | null
-          id?: string
-          ip_address?: unknown
-          user_agent?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "new_device_alerts_device_id_fkey"
-            columns: ["device_id"]
-            isOneToOne: false
-            referencedRelation: "user_devices"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       operator_achievements: {
         Row: {
           achieved_at: string
@@ -1767,45 +1582,6 @@ export type Database = {
           performed_by?: string
           performed_by_name?: string | null
           reason?: string | null
-        }
-        Relationships: []
-      }
-      password_reset_requests: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          rejection_reason: string | null
-          requested_by_name: string | null
-          reviewed_at: string | null
-          reviewed_by: string | null
-          reviewed_by_name: string | null
-          status: string
-          user_email: string
-        }
-        Insert: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          rejection_reason?: string | null
-          requested_by_name?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          reviewed_by_name?: string | null
-          status?: string
-          user_email: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          rejection_reason?: string | null
-          requested_by_name?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          reviewed_by_name?: string | null
-          status?: string
-          user_email?: string
         }
         Relationships: []
       }
@@ -2073,117 +1849,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      rate_limit_logs: {
-        Row: {
-          created_at: string
-          endpoint: string
-          id: string
-          ip_address: unknown
-          is_blocked: boolean
-          request_count: number
-          user_email: string | null
-          user_id: string | null
-          window_end: string
-          window_start: string
-        }
-        Insert: {
-          created_at?: string
-          endpoint: string
-          id?: string
-          ip_address: unknown
-          is_blocked?: boolean
-          request_count?: number
-          user_email?: string | null
-          user_id?: string | null
-          window_end?: string
-          window_start?: string
-        }
-        Update: {
-          created_at?: string
-          endpoint?: string
-          id?: string
-          ip_address?: unknown
-          is_blocked?: boolean
-          request_count?: number
-          user_email?: string | null
-          user_id?: string | null
-          window_end?: string
-          window_start?: string
-        }
-        Relationships: []
-      }
-      rate_limit_settings: {
-        Row: {
-          block_duration_minutes: number
-          created_at: string
-          created_by: string | null
-          endpoint_pattern: string
-          id: string
-          is_active: boolean
-          max_requests: number
-          updated_at: string
-          window_seconds: number
-        }
-        Insert: {
-          block_duration_minutes?: number
-          created_at?: string
-          created_by?: string | null
-          endpoint_pattern: string
-          id?: string
-          is_active?: boolean
-          max_requests?: number
-          updated_at?: string
-          window_seconds?: number
-        }
-        Update: {
-          block_duration_minutes?: number
-          created_at?: string
-          created_by?: string | null
-          endpoint_pattern?: string
-          id?: string
-          is_active?: boolean
-          max_requests?: number
-          updated_at?: string
-          window_seconds?: number
-        }
-        Relationships: []
-      }
-      security_events: {
-        Row: {
-          created_at: string
-          details: Json | null
-          event_type: string
-          id: string
-          ip_address: unknown
-          severity: string
-          user_agent: string | null
-          user_email: string | null
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          details?: Json | null
-          event_type: string
-          id?: string
-          ip_address?: unknown
-          severity?: string
-          user_agent?: string | null
-          user_email?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          details?: Json | null
-          event_type?: string
-          id?: string
-          ip_address?: unknown
-          severity?: string
-          user_agent?: string | null
-          user_email?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
       }
       shift_checklist_templates: {
         Row: {
@@ -3077,57 +2742,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_devices: {
-        Row: {
-          browser_name: string | null
-          city: string | null
-          country: string | null
-          created_at: string
-          device_fingerprint: string
-          device_type: string | null
-          first_seen_at: string
-          id: string
-          ip_address: unknown
-          is_trusted: boolean
-          last_seen_at: string
-          os_name: string | null
-          user_agent: string | null
-          user_id: string
-        }
-        Insert: {
-          browser_name?: string | null
-          city?: string | null
-          country?: string | null
-          created_at?: string
-          device_fingerprint: string
-          device_type?: string | null
-          first_seen_at?: string
-          id?: string
-          ip_address?: unknown
-          is_trusted?: boolean
-          last_seen_at?: string
-          os_name?: string | null
-          user_agent?: string | null
-          user_id: string
-        }
-        Update: {
-          browser_name?: string | null
-          city?: string | null
-          country?: string | null
-          created_at?: string
-          device_fingerprint?: string
-          device_type?: string | null
-          first_seen_at?: string
-          id?: string
-          ip_address?: unknown
-          is_trusted?: boolean
-          last_seen_at?: string
-          os_name?: string | null
-          user_agent?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       user_favorites: {
         Row: {
           created_at: string
@@ -3147,36 +2761,6 @@ export type Database = {
           created_at?: string
           favorites?: Json
           id?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_mfa_settings: {
-        Row: {
-          backup_codes_generated_at: string | null
-          created_at: string
-          id: string
-          totp_enabled: boolean
-          totp_verified_at: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          backup_codes_generated_at?: string | null
-          created_at?: string
-          id?: string
-          totp_enabled?: boolean
-          totp_verified_at?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          backup_codes_generated_at?: string | null
-          created_at?: string
-          id?: string
-          totp_enabled?: boolean
-          totp_verified_at?: string | null
           updated_at?: string
           user_id?: string
         }
