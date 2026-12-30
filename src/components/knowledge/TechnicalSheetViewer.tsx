@@ -31,7 +31,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
   const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { items: inventoryItems } = useInventory();
-  const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
+  const { toggleFavorite } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
   const [showQR, setShowQR] = useState(false);
@@ -187,15 +187,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
           onExportPDF={handleExportPDF}
           onEdit={onEdit}
           onDuplicate={onDuplicate}
-          onStatusChange={(status) => {
-            if (status === 'published' && sheet.status !== 'published') {
-              toast('Publicando deixa esta ficha disponível para toda a equipe.', {
-                description: 'Rascunhos ficam restritos ao editor.',
-              });
-            }
-            updateSheet.mutate({ id: sheetId, status });
-          }}
-          isUpdatingStatus={updateSheet.isPending}
         />
         <Separator />
 

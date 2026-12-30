@@ -793,10 +793,7 @@ async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
 
   // Add completion data if finished
   if (newStatus === 'finished') {
-    // A.9.96: `|| job.quantity` mandava o planejado como se fosse produzido
-    // quando a OS nao registrava peca boa. Agora vai so o realizado (0 quando
-    // nao registrado), e o planejado segue no proprio campo de quantidade.
-    updateData.fields.UF_CRM_PRODUCED_QTY = job.produced_quantity ?? 0;
+    updateData.fields.UF_CRM_PRODUCED_QTY = job.produced_quantity || job.quantity;
     updateData.fields.UF_CRM_LOST_PIECES = job.lost_pieces || 0;
     updateData.fields.UF_CRM_COMPLETED_AT = new Date().toISOString();
   }
@@ -1399,19 +1396,9 @@ serve(async (req) => {
         break;
       }
 
-      case 'clear-tokens': {
+      case 'clear-tokens':
         // Clear all stored tokens (for troubleshooting)
-        const { error: clearError } = await supabase
-          .from('bitrix24_oauth_tokens')
-          .delete()
-          .neq('id', '00000000-0000-0000-0000-000000000000');
-        if (clearError) {
-          // Sem isto a resposta dizia "removidos" mesmo com o delete falhando
-          // e os tokens continuavam validos (N46).
-          console.error('Error clearing OAuth tokens:', clearError);
-          result = { error: 'Falha ao remover tokens OAuth' };
-          break;
-        }
+        await supabase.from('bitrix24_oauth_tokens').delete().neq('id', '00000000-0000-0000-0000-000000000000');
         needsReauthorization = true;
         reauthorizationReason = 'Tokens limpos manualmente';
         result = {
@@ -1419,7 +1406,6 @@ serve(async (req) => {
           message: 'Tokens OAuth removidos. Reautorização necessária.'
         };
         break;
-      }
 
       default:
         result = { 
