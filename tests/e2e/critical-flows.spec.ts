@@ -72,10 +72,8 @@ test.describe('Main Application Navigation', () => {
     const sidebar = page.locator('aside');
     await expect(sidebar).toBeVisible();
 
-    // `name` do Playwright casa por substring: o atalho "Ir para Kanban" do
-    // dashboard tambem batia e o locator resolvia para 2 elementos. Escopo no
-    // <aside> + exact: o teste e' do item da sidebar.
-    await sidebar.getByRole('link', { name: 'Kanban', exact: true }).click();
+    // Navigate to Kanban (visível para operator)
+    await page.getByRole('link', { name: 'Kanban' }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Back to dashboard via logo
