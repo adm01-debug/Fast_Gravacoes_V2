@@ -16,7 +16,6 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
@@ -30,9 +29,20 @@ import {
   saveExecutionDraft,
 } from '@/features/maintenance/lib/executionDraft';
 
+import { maintenanceSchema } from '@/features/production/types/maintenance.schema';
+
 import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
 export type { ExecutionAlert };
+
+// Os campos do registro que a execução grava em maintenance_records. Os inputs
+// de parada e custo são type=number sem limite: dava para concluir com -500
+// minutos de parada, e isso entra no MTBF/MTTR e no custo de manutenção.
+const registroExecucaoSchema = maintenanceSchema.pick({
+  notes: true,
+  downtime_minutes: true,
+  total_cost: true,
+});
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -372,7 +382,7 @@ export function MaintenanceExecutionModal({
 
       handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao enviar foto');
     } finally {
       setIsUploading(false);
@@ -396,7 +406,7 @@ export function MaintenanceExecutionModal({
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao enviar evidência');
     } finally {
@@ -453,6 +463,16 @@ export function MaintenanceExecutionModal({
       toast.warning("Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir.", {
         description: "Você anexou as evidências, mas uma explicação textual é necessária para o override."
       });
+      return;
+    }
+
+    const registro = registroExecucaoSchema.safeParse({
+      notes,
+      downtime_minutes: downtime,
+      total_cost: totalCost,
+    });
+    if (!registro.success) {
+      toast.error(registro.error.issues[0].message);
       return;
     }
 

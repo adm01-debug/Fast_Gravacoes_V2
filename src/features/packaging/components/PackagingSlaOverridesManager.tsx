@@ -52,14 +52,12 @@ export function PackagingSlaOverridesManager() {
   const { data: techniques } = useTechniquesData();
   const { data: settings } = usePackagingSettings();
   const { save, remove } = usePackagingSlaOverrideMutations();
-  const { isCoordinator, isManager } = useRBAC();
+  const { isCoordinator, isManager, isAdmin } = useRBAC();
   const { confirm } = useConfirmation();
-  // R2.4: as policies de escrita de packaging_sla_overrides (insert_coord,
-  // update_coord, delete_coord) liberam coordinator e manager e NAO incluem
-  // admin — app_private.has_role compara o papel exato, sem hierarquia. Um
-  // admin puro via os botoes ativos e recebia erro do banco ou nenhum efeito.
-  // Ate a policy incluir admin (DDL, depende do dono), a tela espelha o banco.
-  const canManageSla = isCoordinator || isManager;
+  // R2.4: coordinator, manager e admin escrevem; operator e viewer nao. As
+  // policies de escrita (migration 20261209180000) enumeram os tres papeis,
+  // porque app_private.has_role compara o papel exato, sem hierarquia.
+  const canManageSla = isCoordinator || isManager || isAdmin;
 
   const defaults = {
     triage: settings?.sla_triage_hours ?? 4,
@@ -256,7 +254,7 @@ export function PackagingSlaOverridesManager() {
                   Cancelar
                 </Button>
               )}
-              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores e gerentes podem gerenciar overrides de SLA' : undefined}>
+              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores, gerentes e administradores podem gerenciar overrides de SLA' : undefined}>
                 <SaveIcon className="w-4 h-4 mr-2" />
                 {form.id ? 'Salvar alterações' : 'Criar override'}
               </Button>

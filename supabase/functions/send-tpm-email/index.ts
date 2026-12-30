@@ -113,6 +113,34 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
     }
 
+    // 3.5. Template publicado na aba "Notificações TPM" (severidade × canal).
+    // A tela grava em `tpm_notification_templates_published` e nada lia essa
+    // tabela: o e-mail saía sempre com o texto fixo abaixo, então editar e
+    // publicar um template não mudava nada no envio real.
+    const { data: publishedTemplate } = await supabase
+      .from('tpm_notification_templates_published')
+      .select('subject, template_body')
+      .eq('channel', 'email')
+      .eq('severity', alert.alert_type ?? '')
+      .order('published_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const templateVars: Record<string, string> = {
+      machine_name: machine?.name ?? '',
+      machine_code: machine?.code ?? '',
+      due_date: formatSaoPaulo(alert.created_at),
+      days: String(alert.days ?? ''),
+      message: alert.message ?? '',
+    };
+
+    const renderTemplate = (texto: string): string =>
+      texto.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, chave: string) =>
+        escapeHtml(templateVars[chave.toLowerCase()] ?? ''));
+
+    const customBody = publishedTemplate?.template_body?.trim();
+    const customSubject = publishedTemplate?.subject?.trim();
+
     // 4. Send email via Resend
     if (resendApiKey) {
       const iconMap: Record<string, string> = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
@@ -144,8 +172,12 @@ serve(async (req) => {
         body: JSON.stringify({
           from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
           to: subscriberEmails,
-          subject: `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
-          html: htmlContent,
+          subject: customSubject
+            ? renderTemplate(customSubject)
+            : `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
+          html: customBody
+            ? `<div style="font-family: sans-serif; padding: 20px;">${renderTemplate(customBody).replace(/\r?\n/g, '<br />')}</div>`
+            : htmlContent,
         }),
       });
 

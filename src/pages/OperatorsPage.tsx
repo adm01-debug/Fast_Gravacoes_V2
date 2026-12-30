@@ -2,10 +2,9 @@
    Dependências intencionalmente omitidas: incluí-las causaria loops
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
-import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
@@ -38,10 +37,12 @@ import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDia
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
+  usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
@@ -153,11 +154,6 @@ export default function OperatorsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" />
-        </Helmet>
-
         {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
         <PageHeader
           showBreadcrumbs={false}
@@ -219,7 +215,7 @@ export default function OperatorsPage() {
                 />
               </div>
               <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar operadores por status" className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
                 <SelectContent>
@@ -232,7 +228,7 @@ export default function OperatorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger aria-label="Filtrar operadores por turno" className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>

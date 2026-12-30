@@ -125,7 +125,7 @@ export default function SettingsPage() {
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
         <Tabs value={settingsTab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="space-y-4">
-          <TabsList className="grid w-full grid-cols-10">
+          <TabsList className="flex flex-wrap h-auto w-full gap-1">
             <TabsTrigger value="general">Geral</TabsTrigger>
             <TabsTrigger value="appearance">Aparência</TabsTrigger>
             <TabsTrigger value="techniques">Técnicas</TabsTrigger>

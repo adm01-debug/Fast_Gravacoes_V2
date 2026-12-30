@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RouteRetryButton } from './RouteRetryButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { logger } from '@/lib/logger';
+import { reportarErroDeBoundary } from './boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -35,9 +35,11 @@ export class RouteErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, info: ErrorInfo) {
-    logger.error(
-      `[RouteErrorBoundary] tela quebrada em ${this.props.resetKey ?? 'rota desconhecida'}: ${info.componentStack ?? ''}`,
+    reportarErroDeBoundary(
+      'route-error-boundary',
       error,
+      info,
+      `tela ${this.props.resetKey ?? 'rota desconhecida'}`,
     );
   }
 
