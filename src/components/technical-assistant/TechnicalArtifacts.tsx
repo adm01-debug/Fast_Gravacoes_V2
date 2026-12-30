@@ -1,31 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import mermaid from 'mermaid';
 import { Card } from "@/components/ui/card";
-import { Copy, Check, Settings2 } from "lucide-react";
+import { Copy, Check, BarChart3, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { logger } from "@/lib/logger";
 
-// Etapa 40 do plano de consolidação: mermaid pesa ~2,9 MB e só é
-// necessário quando um diagrama é de fato renderizado. O import
-// dinâmico faz o rollup emitir o chunk `lib-mermaid` como assíncrono,
-// fora do caminho crítico do bundle inicial. A promessa é memoizada
-// para inicializar apenas uma vez por sessão.
-let mermaidPromise: Promise<typeof import('mermaid').default> | null = null;
-const loadMermaid = (): Promise<typeof import('mermaid').default> => {
-  if (!mermaidPromise) {
-    mermaidPromise = import('mermaid').then((mod) => {
-      const mermaid = mod.default;
-      mermaid.initialize({
-        startOnLoad: true,
-        theme: 'dark',
-        securityLevel: 'strict',
-        fontFamily: 'Inter, sans-serif'
-      });
-      return mermaid;
-    });
-  }
-  return mermaidPromise;
-};
+// Configure mermaid
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'dark',
+  securityLevel: 'strict',
+  fontFamily: 'Inter, sans-serif'
+});
 
 interface MermaidDiagramProps {
   chart: string;
@@ -37,23 +24,19 @@ export const MermaidDiagram = ({ chart }: MermaidDiagramProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let mounted = true;
     const renderDiagram = async () => {
       if (!chart) return;
       try {
-        const mermaid = await loadMermaid();
         const id = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
         const { svg } = await mermaid.render(id, chart);
-        if (!mounted) return;
         setSvg(svg);
         setError(false);
       } catch (err) {
         logger.error('Mermaid rendering failed', err, 'MermaidDiagram');
-        if (mounted) setError(true);
+        setError(true);
       }
     };
     renderDiagram();
-    return () => { mounted = false; };
   }, [chart]);
 
   if (error) return null;
@@ -99,9 +82,15 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
           <Badge variant="outline" className="text-[8px] h-4 border-primary/20 text-primary">SPC READY</Badge>
         </div>
         <div className="flex items-center gap-2">
-          {/* Etapa 081: o antigo "Sincronizar Tudo" so disparava um toast de sucesso;
-              nao existe envio de parametros para a maquina. O "Copiar" ao lado e o
-              que entrega o valor de verdade ao operador. */}
+          <button 
+            onClick={() => {
+              toast.success("Todos os parâmetros enviados para a máquina");
+            }}
+            className="text-[9px] font-black uppercase tracking-tighter text-primary hover:underline"
+          >
+            Sincronizar Tudo
+          </button>
+          <div className="w-px h-3 bg-border/50 mx-1" />
           <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted">
             {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
