@@ -10,6 +10,8 @@ import { DraggableJobCard } from './DraggableJobCard';
 import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, AlertTriangle, Clock, Activity } from 'lucide-react';
 import { ViewMode } from './KanbanFiltersBar';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DroppableColumnProps {
   status: JobStatus;
@@ -53,6 +55,7 @@ export function DroppableColumn({
 }: DroppableColumnProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
+  const { metrics: reliabilityMetrics } = useMTBFMTTR(30);
 
   useEffect(() => {
     const stored = localStorage.getItem('alert-thresholds');
@@ -98,6 +101,14 @@ export function DroppableColumn({
   }, [jobs]);
 
   const jobIds = sortedJobs.map(job => job.id);
+  
+  const criticalMachinesInColumn = useMemo(() => {
+    const machineIds = new Set(jobs.map(j => j.machine_id).filter(Boolean));
+    return reliabilityMetrics.filter(m => 
+      machineIds.has(m.machineId) && 
+      (m.reliabilityScore === 'critical' || m.reliabilityScore === 'poor')
+    );
+  }, [jobs, reliabilityMetrics]);
 
   return (
     <div className={cn(
@@ -129,6 +140,26 @@ export function DroppableColumn({
           {effectiveWipLimit < 50 && <span className="text-[9px] opacity-70 ml-1">/{effectiveWipLimit}</span>}
         </Badge>
         {isOverWip && <AlertTriangle className="h-3.5 w-3.5 text-destructive animate-bounce" />}
+        {criticalMachinesInColumn.length > 0 && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex items-center justify-center bg-red-500/10 p-1 rounded-full animate-pulse border border-red-500/20 cursor-help">
+                  <Activity className="h-3 w-3 text-red-500" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent className="bg-red-950 border-red-500 text-red-100">
+                <p className="font-bold text-[10px] mb-1">RISCO DE QUEBRA</p>
+                <p className="text-[9px]">Máquinas críticas nesta coluna:</p>
+                <ul className="list-disc list-inside text-[9px] mt-1">
+                  {criticalMachinesInColumn.map(m => (
+                    <li key={m.machineId}>{m.machineName} ({m.reliabilityScore})</li>
+                  ))}
+                </ul>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
         {leadTimeLabel && (
           <div className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
             <Clock className="h-3 w-3 text-primary/70" />
@@ -139,37 +170,81 @@ export function DroppableColumn({
       
       {/* Bottleneck Risk Indicator */}
       {totalEstimatedTime > 0 && (
-        <div className="flex flex-col gap-1 mb-2 px-1">
-          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
-            <Activity className={cn(
-              "h-3 w-3",
-              totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "text-red-500 animate-pulse" : 
-              totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.6 ? "text-amber-500" : "text-green-500"
-            )} />
-            <span className={cn(
-              totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "text-red-500" : 
-              totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.6 ? "text-amber-500" : "text-green-500"
-            )}>
-              Risco: {totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "Alto" : totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.6 ? "Médio" : "Baixo"}
-            </span>
-            <Badge 
-              variant="outline" 
-              className={cn(
-                "ml-auto text-[8px] h-4 px-1 leading-none",
-                totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "border-red-500/50 text-red-500 bg-red-500/10" : 
-                totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.6 ? "border-amber-500/50 text-amber-500 bg-amber-500/10" : 
-                "border-green-500/50 text-green-500 bg-green-500/10"
-              )}
-            >
-              {totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "GARGALO" : totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.6 ? "ATENÇÃO" : "ESTÁVEL"}
-            </Badge>
-          </div>
-          {totalEstimatedTime > thresholds.bottleneckRiskMinutes && (
-            <div className="text-[9px] text-red-400 font-medium bg-red-500/5 border border-red-500/10 rounded px-1.5 py-0.5 mt-0.5 animate-in fade-in slide-in-from-top-1">
-              Capacidade excedida: Recomenda-se balancear carga.
-            </div>
-          )}
-        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex flex-col gap-1.5 mb-2 px-1 cursor-help group/risk">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+                  <Activity className={cn(
+                    "h-3 w-3",
+                    totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "text-red-500 animate-pulse" : 
+                    totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "text-orange-500" : "text-emerald-500"
+                  )} />
+                  <span className={cn(
+                    totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "text-red-500" : 
+                    totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "text-orange-500" : "text-emerald-500"
+                  )}>
+                    Risco de Gargalo: {totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "Crítico" : totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "Moderado" : "Baixo"}
+                  </span>
+                  <Badge 
+                    variant="outline" 
+                    className={cn(
+                      "ml-auto text-[8px] h-4 px-1.5 leading-none font-bold border-2",
+                      totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "border-red-500 text-red-500 bg-red-500/10 animate-pulse" : 
+                      totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "border-orange-500 text-orange-500 bg-orange-500/10" : 
+                      "border-emerald-500 text-emerald-500 bg-emerald-500/10"
+                    )}
+                  >
+                    {totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "GARGALO" : totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "ATENÇÃO" : "ESTÁVEL"}
+                  </Badge>
+                </div>
+                {totalEstimatedTime > thresholds.bottleneckRiskMinutes && (
+                  <div className="text-[9px] text-red-400 font-bold bg-red-500/10 border border-red-500/20 rounded-md px-2 py-1 mt-0.5 animate-in fade-in slide-in-from-top-1 shadow-[0_0_15px_rgba(239,68,68,0.1)] group-hover/risk:bg-red-500/20 transition-colors">
+                    CAPACIDADE EXCEDIDA: Recomenda-se balancear carga ou priorizar jobs críticos.
+                  </div>
+                )}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs bg-card border-border p-3 shadow-xl">
+              <div className="space-y-2">
+                <p className="text-xs font-bold flex items-center gap-2">
+                  <Activity className="h-3 w-3 text-primary" />
+                  Análise de Fluxo da Coluna
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-muted/30 p-2 rounded-md">
+                    <p className="text-[9px] text-muted-foreground uppercase">Carga Total</p>
+                    <p className="text-xs font-mono font-bold">{totalEstimatedTime} min</p>
+                  </div>
+                  <div className="bg-muted/30 p-2 rounded-md">
+                    <p className="text-[9px] text-muted-foreground uppercase">Limite Alerta</p>
+                    <p className="text-xs font-mono font-bold">{thresholds.bottleneckRiskMinutes} min</p>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[9px] text-muted-foreground uppercase">Status da Capacidade</p>
+                  <div className="h-1.5 w-full bg-muted/50 rounded-full overflow-hidden">
+                    <div 
+                      className={cn(
+                        "h-full rounded-full transition-all duration-500",
+                        totalEstimatedTime > thresholds.bottleneckRiskMinutes ? "bg-red-500" : 
+                        totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 ? "bg-orange-500" : "bg-emerald-500"
+                      )}
+                      style={{ width: `${Math.min(100, (totalEstimatedTime / thresholds.bottleneckRiskMinutes) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground italic leading-relaxed">
+                  {totalEstimatedTime > thresholds.bottleneckRiskMinutes 
+                    ? "Esta coluna representa um gargalo crítico. O tempo de processamento excede a disponibilidade estimada." 
+                    : totalEstimatedTime > thresholds.bottleneckRiskMinutes * 0.7 
+                      ? "Capacidade em nível de atenção. Monitore novos agendamentos para evitar saturação."
+                      : "Fluxo saudável. A capacidade instalada suporta a carga atual sem riscos imediatos."}
+                </p>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       )}
 
       {/* WIP indicator bar */}
