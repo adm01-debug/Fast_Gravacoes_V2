@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -9,24 +10,35 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 export function TPMNotificationLogs() {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: logs, isLoading } = useQuery({
-    queryKey: ['tpm-notification-logs'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tpm_notification_logs')
-        .select(`
-          *,
-          machine:machines(name, code)
-        `)
-        .order('sent_at', { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return data;
-    }
+  // A.18b.8: o histórico só mostrava os 100 envios mais recentes. Agora rola
+  // infinito — 50 por vez — e o `sentinel` no fim da tabela puxa a próxima página.
+  const {
+    items: logs,
+    isLoading,
+    isFetchingMore,
+    hasMore,
+    error: erroHistorico,
+    setSentinelRef,
+  } = useInfiniteScroll<{
+    id: string;
+    sent_at: string | null;
+    channel: string;
+    severity: string;
+    status: string;
+    recipient: string | null;
+    error_message: string | null;
+    machine: { name: string | null; code: string | null } | null;
+  }>({
+    tableName: 'tpm_notification_logs',
+    pageSize: 50,
+    sortBy: 'sent_at',
+    sortOrder: 'desc',
+    select: '*, machine:machines(name, code)',
   });
 
   // Etapa 132: sem destinatario configurado a rotina do banco nao enfileira nada.
@@ -145,12 +157,12 @@ export function TPMNotificationLogs() {
                     <div className="flex flex-col">
                       <span className="capitalize">{log.channel}</span>
                       {log.severity === 'correction' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
+                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
                           Correção
                         </Badge>
                       )}
                       {log.severity === 'critical_approved' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
+                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
                           Crítico Aprovado
                         </Badge>
                       )}
@@ -161,8 +173,8 @@ export function TPMNotificationLogs() {
                       log.severity === 'critical' || log.severity === 'critical_approved' ? 'destructive' :
                       log.severity === 'overdue' || log.severity === 'correction' ? 'secondary' :
                       log.severity === 'due' ? 'outline' : 'secondary'
-                    } className="capitalize">
-                      {log.severity.replace('_', ' ')}
+                    }>
+                      {rotuloSeveridade(log.severity)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -190,6 +202,21 @@ export function TPMNotificationLogs() {
           </TableBody>
         </Table>
       </div>
+
+      {erroHistorico ? (
+        <p className="text-sm text-destructive text-center" role="alert">
+          Não foi possível carregar mais envios. Role a tabela para tentar de novo.
+        </p>
+      ) : null}
+
+      <div ref={setSentinelRef} aria-hidden className="h-1" />
+      <p className="text-xs text-muted-foreground text-center" aria-live="polite">
+        {isFetchingMore
+          ? 'Carregando mais envios…'
+          : hasMore
+            ? 'Role até o fim da tabela para ver envios mais antigos.'
+            : `${logs?.length ?? 0} envio(s) carregado(s) — fim do histórico.`}
+      </p>
     </div>
   );
 }
