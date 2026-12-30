@@ -1,9 +1,10 @@
 # Edge Functions — inventário de autenticação
 
-34 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+42 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
+report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
+protege no handler — justificativa no config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -44,17 +45,17 @@ Classificação:
 | cron-cleanup | cron | `requireCronSecret` |
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
+| delete-user-account | user+role (AAL2) | `_shared/auth.ts`: `authenticate` + `requireRole` + `decidirEliminacao` (só `admin`, `aal2`, não ser o próprio); chama `anonymize_user` com o JWT do gestor e, com service role, troca o e-mail de login por `anonimizado+<id>@anonimizado.lgpd.invalid`, zera `user_metadata` e bane a conta (A.17.42/LGPD.3) |
 | erp-api | user | `auth.getUser(token)` |
 | excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
-| image-optimizer | public-stub | não implementado — sempre responde 501, sem side effect |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
 | pdf-generator | user | `auth.getUser()` |
-| rate-limit-check | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
 | send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
