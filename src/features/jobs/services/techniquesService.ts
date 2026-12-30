@@ -56,6 +56,22 @@ export const techniquesService = {
     return data;
   },
 
+  /**
+   * A tela de Configuracoes salva pelo mesmo caminho para criar e editar:
+   * `create`/`update` separados exigiriam adivinhar se a linha ja existe
+   * (o id e' derivado do nome), e a corrida entre os dois gerava 23505.
+   */
+  async upsert(technique: TechniqueInsert): Promise<Technique> {
+    const { data, error } = await supabase
+      .from('techniques')
+      .upsert(technique)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
   async delete(id: string): Promise<void> {
     const { error } = await supabase
       .from('techniques')
