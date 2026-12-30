@@ -75,7 +75,7 @@ const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
 const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
 const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
 const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
-const Bitrix24ConfigPage = lazyWithRetry(() => import("@/pages/Bitrix24ConfigPage"));
+const CrmPipelinePage = lazyWithRetry(() => import("@/pages/CrmPipelinePage"));
 const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
 const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
@@ -206,8 +206,8 @@ export function AnimatedRoutes() {
 
   // Registra a profundidade de histórico interno (usado pelo useSmartBack)
   useEffect(() => {
-    recordLocation(navType, location.key);
-  }, [navType, location.key]);
+    recordLocation(navType, location.key, location.pathname);
+  }, [navType, location.key, location.pathname]);
 
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
@@ -303,9 +303,11 @@ export function AnimatedRoutes() {
         <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<GamificationSkeleton />} requiredPermission="gamification:read"><GamificationPage /></ProtectedPage>} />
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<NotificationsPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
+        {/* CRM */}
+        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']}><CrmPipelinePage /></ProtectedPage>} />
+
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
-        <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']} requiredPermission="bitrix:read"><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<SecurityDashboardSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="security:read"><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<AuditTrailSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />

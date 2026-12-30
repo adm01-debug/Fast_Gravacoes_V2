@@ -9,6 +9,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +31,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, Palette, PackageSearch} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 // Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
 // Kanban escondia OS excedentes como se fossem todas.
@@ -43,6 +44,7 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
+import { FirstPieceQueue } from '@/components/jobs/FirstPieceQueue';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -56,6 +58,9 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
   { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
+  // Esperas: a OS não pode começar; sai daqui de volta para a fila.
+  { status: 'waiting_art', label: 'Aguardando arte', icon: Palette, color: 'text-indicator-warning' },
+  { status: 'waiting_material', label: 'Aguardando material', icon: PackageSearch, color: 'text-indicator-warning' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -164,6 +169,8 @@ export default function KanbanBoard() {
   } = useSchedulingData();
   // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  // A URL manda: outra OS no link (fila, setas, aviso) substitui a que ficou guardada do ultimo clique.
+  if (deepLinkJob && deepLinkJob.id !== selectedJob?.id) setSelectedJob(deepLinkJob);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
   // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
@@ -278,8 +285,12 @@ export default function KanbanBoard() {
     // carimbados por jobsService.updateStatus - as copias locais nao
     // respeitavam a retomada nem atribuiam o operador.
 
+    // A.18.75: a linha devolvida traz o updated_at que o banco gravou. Usar o
+    // updated_at antigo do array aqui faria o Desfazer falhar sempre em
+    // JobConflictError, porque a marca ja teria mudado.
+    let movido: DbJob | null = null;
     try {
-      await jobsService.updateStatus(jobId, mapping.status, undefined, {
+      movido = await jobsService.updateStatus(jobId, mapping.status, undefined, {
         expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
       });
     } catch {
@@ -293,7 +304,7 @@ export default function KanbanBoard() {
           if (!job) return;
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+              expectedUpdatedAt: movido?.updated_at ?? null,
               // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
               // voltava para "Agendado" com o cronometro rodando.
               restore: {
@@ -495,6 +506,7 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
+          <FlowOnboarding flow="kanban" />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
@@ -522,6 +534,8 @@ export default function KanbanBoard() {
               {isFetchingJobs ? ' (atualizando...)' : ''}
             </p>
           ) : null}
+
+          <FirstPieceQueue />
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 
