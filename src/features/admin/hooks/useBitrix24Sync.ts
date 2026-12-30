@@ -1,9 +1,8 @@
-/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { createAppError } from '@/lib/errorHandling';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 const BITRIX_ERROR_CONTEXT = {
   call: { entity: 'bitrix24', operation: 'api_call' },
@@ -46,10 +45,16 @@ export const useBitrix24Sync = () => {
   const callBitrixSync = useCallback(async <T = SyncResult>(action: string, body?: Record<string, unknown>, retryCount = 0): Promise<T> => {
     const MAX_RETRIES = 3;
     const RETRY_DELAY_MS = 1000;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const url = `${supabaseUrl}/functions/v1/bitrix24-sync?action=${action}`;
 
     try {
-      const response = await edgeFunctionFetch(`bitrix24-sync?action=${action}`, {
+      const response = await fetch(url, {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
         body: body ? JSON.stringify(body) : undefined
       });
 
@@ -60,7 +65,7 @@ export const useBitrix24Sync = () => {
       }
 
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const appError = createAppError(error, { ...BITRIX_ERROR_CONTEXT.call, action });
 
       // Retry on network errors or 5xx server errors
@@ -88,7 +93,7 @@ export const useBitrix24Sync = () => {
       const result = await callBitrixSync<OAuthStatus>('oauth-status');
       setOAuthStatus(result);
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao verificar OAuth',
@@ -111,7 +116,7 @@ export const useBitrix24Sync = () => {
       });
       await checkOAuthStatus();
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao limpar tokens',
@@ -133,7 +138,7 @@ export const useBitrix24Sync = () => {
         description: 'Conexão com Bitrix24 estabelecida com sucesso.'
       });
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
       if (errorMessage.includes('invalid_token') || errorMessage.includes('expired')) {
@@ -170,7 +175,7 @@ export const useBitrix24Sync = () => {
       });
 
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
       if (errorMessage.includes('invalid_token') || errorMessage.includes('expired') || errorMessage.includes('authentication')) {
@@ -205,7 +210,7 @@ export const useBitrix24Sync = () => {
       }
 
       return result;
-    } catch (error: unknown) {
+    } catch (error: any) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Don't show error toast for non-Bitrix jobs
       return { error: errorMessage };

@@ -292,7 +292,7 @@ export default function ReportBuilderPage() {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-black flex items-center gap-3 tracking-tighter uppercase">
+            <h1 className="text-2xl sm:text-3xl font-display font-black flex items-center gap-3 tracking-tighter uppercase">
               <FileDown className="h-8 w-8 text-primary" />
               FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
@@ -471,15 +471,14 @@ export default function ReportBuilderPage() {
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
-                    {savedTemplates.map((template) => (
+                    {savedTemplates.map((template: any) => (
                       <button
                         key={template.id}
                         onClick={() => {
-                          setSelectedTable(template.table_name as PublicTables);
-                          setSelectedColumns(template.columns as string[]);
+                          setSelectedTable(template.table_name);
+                          setSelectedColumns(template.columns);
                           setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
-                          const filters = template.filters as { status?: string } | null;
-                          if (filters?.status) setSelectedStatus(filters.status);
+                          if (template.filters?.status) setSelectedStatus(template.filters.status);
                           toast.success(`Template "${template.name}" aplicado`);
                         }}
                         className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
@@ -520,13 +519,13 @@ export default function ReportBuilderPage() {
                 </CardContent>
              </Card>
 
-             <Card className="glass-card border-warning/20 bg-warning/5">
+             <Card className="glass-card border-amber-500/20 bg-amber-500/5">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-warning">Formato de Saída</CardTitle>
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
-                    <SelectTrigger className="bg-background/50 border-warning/20 text-warning font-bold h-9">
+                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -559,14 +558,10 @@ export default function ReportBuilderPage() {
                   {TABLE_COLUMNS[selectedTable].map((col) => (
                     <div
                       key={col}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Alternar coluna ${col}`}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
                         selectedColumns.includes(col) ? 'bg-primary/5 border-primary/40 shadow-inner' : 'bg-background border-border/50 hover:border-primary/20'
                       }`}
                       onClick={() => toggleColumn(col)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleColumn(col); } }}
                     >
                       <Checkbox
                         id={col}

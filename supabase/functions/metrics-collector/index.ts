@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 serve(async (req) => {
-  const unauthorized = requireCronSecret(req, { failClosed: true });
+  const unauthorized = requireCronSecret(req);
   if (unauthorized) return unauthorized;
 
   try {

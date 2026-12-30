@@ -1,6 +1,21 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Resend } from 'https://esm.sh/resend@2.0.0';
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 interface DeviceInfo {
   user_id: string;
@@ -15,8 +30,9 @@ interface DeviceInfo {
 }
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -52,10 +68,6 @@ Deno.serve(async (req) => {
     // alert recipients.
     deviceInfo.user_id = authUser.id;
     deviceInfo.user_email = authUser.email ?? '';
-    // Derive IP from the request, not the caller-supplied body, to prevent
-    // a malicious caller from injecting a forged IP into DB rows and alert emails.
-    const forwardedFor = req.headers.get('x-forwarded-for');
-    deviceInfo.ip_address = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
 
     console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
@@ -270,8 +282,7 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${supabaseKey}`
           },
-          body: JSON.stringify(pushPayload),
-          signal: AbortSignal.timeout(10_000),
+          body: JSON.stringify(pushPayload)
         });
 
         if (pushResponse.ok) {
@@ -297,12 +308,13 @@ Deno.serve(async (req) => {
     );
 
   } catch (err: unknown) {
-    console.error('Error in new-device-alert:', err instanceof Error ? err.message : String(err));
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error('Error in new-device-alert:', message);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        status: 500
+      JSON.stringify({ error: message }),
+      { 
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
+        status: 500 
       }
     );
   }

@@ -62,9 +62,6 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração salva');
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao salvar configuração: ' + error.message);
     }
   });
 
@@ -79,9 +76,6 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração removida');
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao remover configuração: ' + error.message);
     }
   });
 
@@ -95,7 +89,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {config.severity === 'upcoming' && <Calendar className="h-4 w-4 text-blue-400" />}
-                {config.severity === 'due' && <Clock className="h-4 w-4 text-warning" />}
+                {config.severity === 'due' && <Clock className="h-4 w-4 text-amber-400" />}
                 {config.severity === 'overdue' && <AlertTriangle className="h-4 w-4 text-orange-400" />}
                 {config.severity === 'critical' && <AlertCircle className="h-4 w-4 text-destructive" />}
                 <span className="font-semibold capitalize">{config.severity}</span>

@@ -1,5 +1,20 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 interface TelemetryPayload {
   operation: string;
@@ -75,56 +90,6 @@ export async function emitTelemetry(
   }
 }
 
-/**
- * Validates a columns string to prevent FK path traversal.
- * Only simple comma-separated identifiers are allowed — no spaces, no nested
- * selects, no FK relationship expansion (e.g. "*, related_table(*)").
- */
-const COLUMNS_PATTERN = /^[a-zA-Z_][a-zA-Z0-9_]*(,[a-zA-Z_][a-zA-Z0-9_]*)*$/;
-
-export function validateColumns(columns: unknown): string | null {
-  if (!columns || columns === "*") return "*";
-  if (typeof columns !== "string") return null;
-  const trimmed = columns.trim();
-  if (!COLUMNS_PATTERN.test(trimmed)) return null;
-  return trimmed;
-}
-
-/**
- * Defense-in-depth allowlist. Even admins must not use this bridge to
- * hit auth/storage internals or arbitrary security-definer functions.
- * Extend cautiously — every entry bypasses RLS.
- */
-export const ALLOWED_TABLES = new Set<string>([
-  "jobs",
-  "job_status_audit",
-  "machines",
-  "operators",
-  "profiles",
-  "user_roles",
-  "inventory_items",
-  "inventory_movements",
-  "technical_sheets",
-  "maintenance_records",
-  "maintenance_schedules",
-  "audit_log",
-  "security_events",
-  "push_subscriptions",
-  "query_telemetry",
-  "webhook_logs",
-  "bitrix24_sync_history",
-]);
-
-export const ALLOWED_RPCS = new Set<string>([
-  "get_user_role",
-  "has_role",
-  "has_any_active_role",
-  "verify_audit_chain",
-  "increment_sheet_view_count",
-  "check_and_notify_kpi_alert",
-  "refresh_operator_rankings",
-]);
-
 /** Validate incoming bridge request */
 export function validateBridgeRequest(body: any): {
   valid: boolean;
@@ -146,20 +111,11 @@ export function validateBridgeRequest(body: any): {
   if (!validActions.includes(body.action)) {
     return { valid: false, error: `Invalid action: ${body.action}. Allowed: ${validActions.join(", ")}` };
   }
-  if (body.action === "rpc") {
-    if (!body.rpc || typeof body.rpc !== "string") {
-      return { valid: false, error: "RPC action requires a 'rpc' field" };
-    }
-    if (!ALLOWED_RPCS.has(body.rpc)) {
-      return { valid: false, error: `RPC '${body.rpc}' is not in the allowlist` };
-    }
-  } else {
-    if (!body.table || typeof body.table !== "string") {
-      return { valid: false, error: "Non-RPC actions require a 'table' field" };
-    }
-    if (!ALLOWED_TABLES.has(body.table)) {
-      return { valid: false, error: `Table '${body.table}' is not in the allowlist` };
-    }
+  if (body.action === "rpc" && (!body.rpc || typeof body.rpc !== "string")) {
+    return { valid: false, error: "RPC action requires a 'rpc' field" };
+  }
+  if (body.action !== "rpc" && (!body.table || typeof body.table !== "string")) {
+    return { valid: false, error: "Non-RPC actions require a 'table' field" };
   }
   return {
     valid: true,
@@ -173,8 +129,9 @@ export function validateBridgeRequest(body: any): {
 }
 
 Deno.serve(async (req: Request) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   try {
     // Auth check
@@ -266,14 +223,7 @@ Deno.serve(async (req: Request) => {
         const query = supabase.from(table!);
         switch (action) {
           case "select": {
-            const cols = validateColumns(params?.columns);
-            if (cols === null) {
-              return new Response(
-                JSON.stringify({ error: "Invalid 'columns' parameter: only simple comma-separated identifiers are allowed" }),
-                { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-              );
-            }
-            const q = query.select(cols);
+            const q = query.select(params?.columns as string || "*");
             if (params?.limit) q.limit(params.limit as number);
             if (params?.offset) q.range(params.offset as number, (params.offset as number) + ((params.limit as number) || 100) - 1);
             const { data, error } = await q;
@@ -338,11 +288,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (errorMessage) {
-      // Log the detailed error server-side; return only a generic message to the caller
-      // to prevent DB internals (table names, column names, constraint names) from leaking.
-      console.error("[external-db-bridge] Operation error:", errorMessage);
       return new Response(
-        JSON.stringify({ error: "Operation failed", telemetry: { severity: telemetry.severity, duration_ms: telemetry.duration_ms } }),
+        JSON.stringify({ error: errorMessage, telemetry: { severity: telemetry.severity, duration_ms: telemetry.duration_ms } }),
         { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
@@ -359,8 +306,8 @@ Deno.serve(async (req: Request) => {
       { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   } catch (err) {
-    console.error("[external-db-bridge] Unhandled exception:", err instanceof Error ? err.message : String(err));
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
+    const msg = err instanceof Error ? err.message : String(err);
+    return new Response(JSON.stringify({ error: msg }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

@@ -1,5 +1,4 @@
 import { ReactNode, type ComponentType } from "react";
-import { HelmetProvider } from "react-helmet-async";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -32,20 +31,16 @@ import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
-import { useAuth } from "@/features/auth";
 
 import { createQueryClient } from "@/lib/queryConfig";
 
 const queryClient = createQueryClient();
 
 function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
   return (
     <ProductDesignProvider
       enableOnboarding
-      enableCommandPalette={isAuthenticated}
+      enableCommandPalette
       enableKeyboardShortcuts
       enableToastWithUndo
     >
@@ -89,36 +84,27 @@ function ComposedProviders({ children }: { children: ReactNode }) {
 }
 
 function Observers() {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
   return (
     <>
       <NavigationListener />
-      {isAuthenticated && (
-        <>
-          <InAppNotificationWatcher />
-          <SmartAlertsWatcher />
-          <BIAlertsWatcher />
-        </>
-      )}
+      <InAppNotificationWatcher />
+      <SmartAlertsWatcher />
+      <BIAlertsWatcher />
     </>
   );
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <HelmetProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <ComposedProviders>
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </BrowserRouter>
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <ComposedProviders>
+            <Observers />
+            {children}
+          </ComposedProviders>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
