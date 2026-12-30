@@ -145,7 +145,7 @@ const ErpApiKeysPanelComponent = () => {
 
         {keys.length > 0 && (
           <ScrollArea className="h-[280px] rounded-md border">
-            <Table>
+            <Table caption="Chaves de API do ERP">
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome</TableHead>
