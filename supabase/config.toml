@@ -1,1 +1,10 @@
-project_id = "xxroejpvloldkmqdydar"
+project_id = "whnnzdreuwxczxelvqjh"
+
+[functions.technical-assistant]
+verify_jwt = true
+
+[functions.bitrix24-sync]
+verify_jwt = false
+
+[functions.ml-predictions]
+verify_jwt = false
