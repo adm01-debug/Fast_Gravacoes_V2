@@ -58,4 +58,29 @@ describe('useTabParam (A.18.44)', () => {
     expect(result.current[0]).toBe('geral');
     expect(url[url.length - 1]).not.toContain('tab=');
   });
+
+  it('aceita outro nome de parametro e nao mexe no ?tab= da pagina', () => {
+    const url: string[] = [];
+    const Spy = () => {
+      const location = useLocation();
+      url.push(location.pathname + location.search);
+      return null;
+    };
+    const { result } = renderHook(() => useTabParam('geral', TABS, 'jobTab'), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <MemoryRouter initialEntries={['/agenda?tab=backup']}>
+          <Spy />
+          {children}
+        </MemoryRouter>
+      ),
+    });
+
+    expect(result.current[0]).toBe('geral');
+
+    act(() => result.current[1]('seguranca'));
+    expect(result.current[0]).toBe('seguranca');
+    const atual = url[url.length - 1];
+    expect(atual).toContain('jobTab=seguranca');
+    expect(atual).toContain('tab=backup');
+  });
 });
