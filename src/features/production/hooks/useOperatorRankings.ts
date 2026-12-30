@@ -30,6 +30,23 @@ function getPeriodRange(rankingType: string): { start: Date; end: Date } {
   return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
 }
 
+/**
+ * O cron grava um retrato por dia (period_end = dia do cálculo), então a janela da
+ * semana/mês repete o operador e o 1º lugar. Fica só o retrato calculado por
+ * último: as linhas com o period_end da linha de calculated_at mais novo. O maior
+ * period_end não serve: o cálculo manual grava o fim do período e esconderia os
+ * retratos seguintes do cron. As linhas recebidas precisam ser de um só period_start.
+ */
+export function latestRankingSnapshot<T extends { period_end: string; calculated_at: string }>(
+  rows: T[],
+): T[] {
+  let latest = rows[0];
+  for (const row of rows) {
+    if (Date.parse(row.calculated_at) > Date.parse(latest.calculated_at)) latest = row;
+  }
+  return rows.filter(row => row.period_end === latest.period_end);
+}
+
 export function useOperatorRankings(rankingType: string = 'weekly') {
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
@@ -58,7 +75,7 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
         .order('position', { ascending: true });
 
       if (error) throw error;
-      return data ?? [];
+      return latestRankingSnapshot(data ?? []);
     },
     enabled: isAuthenticated,
   });
