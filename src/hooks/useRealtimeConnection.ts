@@ -14,18 +14,13 @@ interface UseRealtimeConnectionReturn {
 export function useRealtimeConnection(): UseRealtimeConnectionReturn {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  const [channel, setChannel] = useState<RealtimeChannel | null>(null);
 
   const setupChannel = useCallback(() => {
-    // Clean up existing channel
-    if (channel) {
-      supabase.removeChannel(channel);
-    }
-
     setStatus('connecting');
 
+    const channelId = `realtime-status-monitor-${Math.random().toString(36).substring(7)}`;
     const newChannel = supabase
-      .channel('realtime-status-monitor')
+      .channel(channelId)
       .on(
         'postgres_changes',
         {
@@ -37,31 +32,40 @@ export function useRealtimeConnection(): UseRealtimeConnectionReturn {
           setLastUpdate(new Date());
         }
       )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
+      .subscribe((subscribeStatus, err) => {
+        if (subscribeStatus === 'SUBSCRIBED') {
           setStatus('connected');
-        } else if (status === 'CLOSED') {
+        } else if (subscribeStatus === 'CLOSED') {
           setStatus('disconnected');
-        } else if (status === 'CHANNEL_ERROR') {
+        } else if (subscribeStatus === 'CHANNEL_ERROR') {
+          console.error(`Realtime error on channel ${channelId}:`, err);
           setStatus('error');
+          // Auto-reconnect after exponential backoff or static delay
+          const timer = setTimeout(() => {
+            reconnect();
+          }, 5000);
+          return () => clearTimeout(timer);
         }
       });
-
-    setChannel(newChannel);
 
     return newChannel;
   }, []);
 
   useEffect(() => {
-    const ch = setupChannel();
+    let ch: RealtimeChannel;
+    try {
+      ch = setupChannel();
+    } catch (e) {
+      setStatus('error');
+    }
 
     return () => {
-      supabase.removeChannel(ch);
+      if (ch) supabase.removeChannel(ch);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setupChannel]);
 
   const reconnect = useCallback(() => {
+    setStatus('connecting');
     setupChannel();
   }, [setupChannel]);
 
