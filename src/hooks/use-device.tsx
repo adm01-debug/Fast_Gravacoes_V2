@@ -60,17 +60,13 @@ function getDeviceInfo(): DeviceInfo {
   ).matches;
 
   // Read safe-area insets via CSS custom properties that resolve env()
-  // Check if getComputedStyle and document.documentElement are available (SSR safety)
-  let safeAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
-  if (typeof window !== 'undefined' && document.documentElement) {
-    const cs = getComputedStyle(document.documentElement);
-    safeAreaInsets = {
-      top: parseSafeAreaValue(cs.getPropertyValue('--safe-area-top')),
-      bottom: parseSafeAreaValue(cs.getPropertyValue('--safe-area-bottom')),
-      left: parseSafeAreaValue(cs.getPropertyValue('--safe-area-left')),
-      right: parseSafeAreaValue(cs.getPropertyValue('--safe-area-right')),
-    };
-  }
+  const cs = getComputedStyle(document.documentElement);
+  const safeAreaInsets = {
+    top: parseSafeAreaValue(cs.getPropertyValue('--safe-area-top')),
+    bottom: parseSafeAreaValue(cs.getPropertyValue('--safe-area-bottom')),
+    left: parseSafeAreaValue(cs.getPropertyValue('--safe-area-left')),
+    right: parseSafeAreaValue(cs.getPropertyValue('--safe-area-right')),
+  };
 
   return {
     isMobile: width < MOBILE_BREAKPOINT,
@@ -84,7 +80,7 @@ function getDeviceInfo(): DeviceInfo {
     pixelRatio: window.devicePixelRatio,
     isStandalone,
     prefersReducedMotion,
-    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    isOnline: navigator.onLine,
   };
 }
 
@@ -128,14 +124,9 @@ export function useDevice(): DeviceInfo {
     };
 
     window.addEventListener('resize', throttledUpdate);
-    // Named handler so it can actually be removed on cleanup. The previous
-    // inline arrow could never be unregistered, leaking a listener on every
-    // mount of this widely-used hook.
-    let orientationTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleOrientationChange = () => {
-      orientationTimer = setTimeout(throttledUpdate, 100);
-    };
-    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('orientationchange', () =>
+      setTimeout(throttledUpdate, 100)
+    );
 
     const handleOnline = () =>
       setDevice((prev) => (prev.isOnline ? prev : { ...prev, isOnline: true }));
@@ -156,12 +147,10 @@ export function useDevice(): DeviceInfo {
 
     return () => {
       window.removeEventListener('resize', throttledUpdate);
-      window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       motionQuery.removeEventListener('change', handleMotionChange);
       if (throttleTimer) clearTimeout(throttleTimer);
-      if (orientationTimer) clearTimeout(orientationTimer);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
