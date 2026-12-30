@@ -13,6 +13,12 @@ import { useInventory, useInventoryMovements } from '@/features/inventory/hooks/
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 
+// A.5.6: o gatilho de rollback so espelha IN e OUT. ADJUST e recusado pelo
+// banco (o saldo anterior nao foi guardado) e TRANSFER nao volta o item ao
+// local de origem — oferecer o botao nesses dois casos prometia algo que o
+// sistema nao cumpre.
+const podeReverterTipo = (tipo: string) => tipo === 'IN' || tipo === 'OUT';
+
 export function InventoryHistoryTable() {
   const campoUid = useId();
   const [dateFilter, setDateFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
@@ -196,13 +202,14 @@ export function InventoryHistoryTable() {
                   {m.profiles?.full_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  {podeDesfazer && m.user_id === user?.id && (
+                  {podeDesfazer && m.user_id === user?.id && podeReverterTipo(m.type) && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label="Desfazer movimentação"
+                      className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
-                     aria-label="Ação">
+                    >
                       <History className="h-4 w-4" />
                     </Button>
                   )}

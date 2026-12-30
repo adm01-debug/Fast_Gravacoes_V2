@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart } from '@/lib/recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { cn } from '@/lib/utils';
-import { formatarNumero } from '@/lib/format';
 
 interface SPCControlChartProps {
   selectedParameter: SPCParameter | null;
@@ -153,7 +152,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className={cn(
                     "text-2xl font-black",
                     capability.cp >= 1.33 ? "text-success" : capability.cp >= 1 ? "text-warning" : "text-red-500"
-                  )}>{formatarNumero(capability.cp, 2)}</p>
+                  )}>{capability.cp.toFixed(2)}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 relative overflow-hidden group">
@@ -164,7 +163,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className={cn(
                     "text-2xl font-black",
                     capability.cpk >= 1.33 ? "text-success" : capability.cpk >= 1 ? "text-warning" : "text-red-500"
-                  )}>{formatarNumero(capability.cpk, 2)}</p>
+                  )}>{capability.cpk.toFixed(2)}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
