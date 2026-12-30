@@ -1,0 +1,156 @@
+import { useMemo, useState } from "react";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FileSpreadsheet, FileText, Search, Filter, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
+
+
+interface DrillDownDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  jobs: any[];
+  onExport: (format: 'csv' | 'pdf') => void;
+}
+
+export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: DrillDownDialogProps) {
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredJobs = useMemo(() => {
+    if (!searchTerm) return jobs;
+    const lowerSearch = searchTerm.toLowerCase();
+    return jobs.filter(job => 
+      job.order_number?.toLowerCase().includes(lowerSearch) ||
+      job.product?.toLowerCase().includes(lowerSearch) ||
+      job.status?.toLowerCase().includes(lowerSearch)
+    );
+  }, [jobs, searchTerm]);
+
+  return (
+    <Dialog open={open} onOpenChange={(val) => {
+      onOpenChange(val);
+      if (!val) setSearchTerm("");
+    }}>
+      <DialogContent className="max-w-4xl bg-black/95 border-primary/30 backdrop-blur-3xl text-white shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+        <DialogHeader className="flex flex-col space-y-4">
+          <div className="flex flex-row items-center justify-between">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-3">
+                <DialogTitle className="text-2xl font-display tracking-widest text-primary uppercase">
+                  {title}
+                </DialogTitle>
+                <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30 h-6">
+                  {jobs.length} itens
+                </Badge>
+              </div>
+              <DialogDescription className="text-muted-foreground mt-1">
+                Lista detalhada de pedidos e métricas de execução para o segmento selecionado.
+              </DialogDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-9 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs text-white"
+                onClick={() => onExport('csv')}
+              >
+                <FileSpreadsheet className="h-4 w-4 text-emerald-400" /> CSV
+              </Button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-9 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs text-white"
+                onClick={() => onExport('pdf')}
+              >
+                <FileText className="h-4 w-4 text-primary" /> PDF
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative group">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+            <Input
+              placeholder="Pesquisar por OS, produto ou status..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 bg-white/5 border-white/10 focus:border-primary/50 transition-all h-10 pr-10"
+            />
+            {searchTerm && (
+              <button 
+                onClick={() => setSearchTerm("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </DialogHeader>
+
+        <div className="mt-4">
+          <ScrollArea className="h-[500px] pr-4">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-white/20">
+                  <TableHead className="text-primary text-xs uppercase font-bold">OS</TableHead>
+                  <TableHead className="text-primary text-xs uppercase font-bold">Produto</TableHead>
+                  <TableHead className="text-primary text-xs uppercase font-bold text-center">Status</TableHead>
+                  <TableHead className="text-primary text-xs uppercase font-bold text-center">Qtd</TableHead>
+                  <TableHead className="text-primary text-xs uppercase font-bold text-right">Eficiência</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {jobs.length > 0 ? (
+                  jobs.map((job: any) => (
+                    <TableRow key={job.id} className="border-white/10 hover:bg-primary/5 transition-colors cursor-pointer" onClick={() => navigate(`/job/${job.id}`)}>
+                      <TableCell className="font-mono text-sm">{job.order_number}</TableCell>
+                      <TableCell className="text-xs">{job.product}</TableCell>
+                      <TableCell className="text-center">
+                        <Badge variant="outline" className={cn(
+                          "text-[10px] uppercase",
+                          job.status === 'finished' ? "text-emerald-400 border-emerald-400/30 bg-emerald-400/5" :
+                          job.status === 'production' ? "text-blue-400 border-blue-400/30 bg-blue-400/5" :
+                          "text-amber-400 border-amber-400/30 bg-amber-400/5"
+                        )}>
+                          {job.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center font-bold">{job.quantity}</TableCell>
+                      <TableCell className="text-right font-mono">
+                        {job.efficiency}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
+                      Nenhum pedido encontrado para este filtro.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
