@@ -1,9 +1,10 @@
-import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/hooks/useOperatorGoals';
-import { useOperatorEvolution } from '@/hooks/useOperatorEvolution';
+import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/features/production';
+import { useOperatorEvolution } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Target, Trophy, AlertCircle, CheckCircle2, Gauge, Package } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
@@ -13,8 +14,8 @@ interface OperatorGoalsTabProps {
 }
 
 export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
-  const { getGoalsByOperator, isLoading: isLoadingGoals } = useOperatorGoals();
-  const { evolutionData, isLoading: isLoadingEvolution } = useOperatorEvolution(30);
+  const { getGoalsByOperator, isLoading: isLoadingGoals, error: goalsError } = useOperatorGoals();
+  const { evolutionData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(30);
 
   const goals = getGoalsByOperator(operatorId);
   const operatorStats = evolutionData.find(d => d.operatorId === operatorId);
@@ -27,28 +28,44 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
 
       // Calculate current value based on goal type for the period
       switch (goal.goal_type) {
-        case 'efficiency':
+        case 'efficiency': {
           const activeDays = operatorStats.dailyData.filter(d => d.jobsCompleted > 0);
           currentValue = activeDays.length > 0
             ? activeDays.reduce((sum, d) => sum + d.efficiencyScore, 0) / activeDays.length
             : 0;
           break;
+        }
         case 'jobs_completed':
           currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.jobsCompleted, 0);
           break;
         case 'pieces_produced':
           currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
           break;
-        case 'loss_rate':
+        case 'loss_rate': {
           const totalProduced = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
           const totalLost = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesLost, 0);
           currentValue = totalProduced > 0 ? (totalLost / (totalProduced + totalLost)) * 100 : 0;
           break;
+        }
       }
 
       return calculateGoalProgress(goal, currentValue);
     });
   }, [goals, operatorStats]);
+
+  // Com erro de leitura, isLoading vira false e goals/evolutionData ficam vazios:
+  // o fluxo caía no estado vazio abaixo e afirmava "não possui metas" sem saber disso.
+  if (goalsError || evolutionError) {
+    return (
+      <EmptyState
+        variant="error"
+        size="sm"
+        title="Não foi possível carregar as metas"
+        description="A leitura falhou, então não é possível saber quais metas este operador já tem no período. Não cadastre uma nova meta antes de recarregar."
+        action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+      />
+    );
+  }
 
   if (isLoadingGoals || isLoadingEvolution) {
     return (
