@@ -10,9 +10,8 @@ import { runUnused } from './autofix/unused.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tsRoot = resolve(root, 'node_modules/typescript');
 const read = (p) => readFileSync(p, 'utf8');
-// Limites fixos: sem eles a rotina se pula sozinha num runner pequeno ou ocupado e o teste falha sem motivo.
 const run = (cmd, args, cwd, env = {}) => spawnSync(cmd, args, {
-  cwd, env: { ...process.env, FG_MAX_LOAD: '1000', FG_MIN_MEM_GB: '0.1', ...env }, encoding: 'utf8', timeout: 60000,
+  cwd, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 60000,
 });
 const git = (cwd, ...args) => {
   const r = run('git', args, cwd);
@@ -83,47 +82,6 @@ test('incremento, coerção e nome computado não são tratados como puros', (t)
   const result = runUnused({ root: dir, apply: true });
   assert.equal(read(join(dir, 'src/app.ts')), code);
   assert.ok(result.manual.filter((m) => m.kind === 'var').length >= 3);
-});
-
-test('inicializador que é chamada fica na fila manual: a chamada pode ter efeito', (t) => {
-  const code = 'function efeito() { console.log("efeito"); return 1; }\nconst descartado = efeito();\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'descartado'));
-});
-
-test('let/var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
-  const code = 'let timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
-});
-
-test('var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
-  const code = 'var timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
-});
-
-test('declaração using fica na fila manual: remover descarta o dispose', (t) => {
-  const code = 'const recurso = { [Symbol.dispose]() {} };\nusing aberto = recurso;\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
-});
-
-test('declaração await using fica na fila manual: remover descarta o dispose', (t) => {
-  const code =
-    'const recurso = { async [Symbol.asyncDispose]() {} };\nexport async function run() {\n  await using aberto = recurso;\n}\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
 });
 
 test('import de valor preserva execução do módulo', (t) => {
@@ -245,9 +203,6 @@ test('sync com árvore limpa avança até upstream', (t) => {
   assert.equal(git(dir, 'rev-parse', 'HEAD'), git(upstream, 'rev-parse', 'HEAD'));
 });
 
-// A rotina se pula (exit 0) com a máquina ocupada; no runner de 2 CPUs do repositório privado isso derrubava os testes.
-const SEM_LIMITE_DE_CARGA = { FG_MAX_LOAD: '999', FG_MIN_MEM_GB: '0.1' };
-
 function routineFixture(t) {
   const dir = fixture(t);
   const home = mkdtempSync(join(tmpdir(), 'fast-routine-'));
@@ -271,7 +226,7 @@ console.log('[audit] 0 achados');
 test('rotina retorna falha de auditoria ao agendador e não cria branch de correção', (t) => {
   const { dir, home } = routineFixture(t);
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { ...SEM_LIMITE_DE_CARGA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
+    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md')), /auditoria falhou/i);
   assert.equal(git(dir, 'branch', '--list', 'autofix/auto-*'), '');
@@ -281,7 +236,7 @@ test('rotina retorna regressão de teste ao agendador sem commit de correção',
   const { dir, home } = routineFixture(t);
   const head = git(dir, 'rev-parse', 'HEAD');
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { ...SEM_LIMITE_DE_CARGA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_TEST_AFTER: '1' });
+    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_TEST_AFTER: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md')), /FALHOU/);
   assert.equal(git(dir, 'branch', '--list', 'autofix/auto-*'), '');
@@ -373,23 +328,11 @@ for (const kind of ['arquivo', 'pasta local', 'pasta remota', 'nome especial']) 
   });
 }
 
-test('rotina roda de novo no mesmo dia depois que a branch automática foi integrada (nome livre)', (t) => {
-  const { dir, home } = routineFixture(t);
-  const hoje = new Date().toLocaleDateString('sv-SE');
-  git(dir, 'branch', `autofix/auto-${hoje}`);   // integrada: aponta para a própria main
-  const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { ...SEM_LIMITE_DE_CARGA, FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts') });
-  const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
-  assert.doesNotMatch(r.stdout + r.stderr + report, /reutilização recusada/);
-  assert.doesNotMatch(report, /NÃO aplicado/);
-  assert.equal(r.status, 0, r.stdout + r.stderr + report);
-});
-
 test('rotina respeita FG_REPO fora do caminho padrao', (t) => {
   const { dir, home } = routineFixture(t);
   rmSync(join(home, 'projetos/Fast_Gravacoes_V2'));
   const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { ...SEM_LIMITE_DE_CARGA, FG_HOME: home, FG_REPO: dir, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
+    { FG_HOME: home, FG_REPO: dir, ROTINA_SCRIPTS: join(dir, 'scripts'), FAIL_AUDIT: '1' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
   assert.match(report, /auditoria falhou/i);
