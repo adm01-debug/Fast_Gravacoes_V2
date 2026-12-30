@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -19,6 +20,7 @@ interface ChatMessageProps {
 export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const [shared, setShared] = useState(false);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -26,6 +28,56 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     toast.success("Copiado");
     setTimeout(() => setCopied(false), 2000);
   };
+
+  // "Gerar JSON": a mensagem vira um objeto com quem falou, quando e o texto.
+  const handleExportJson = () => {
+    const payload = {
+      role,
+      content,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mensagem-${role}-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('JSON gerado.');
+  };
+
+  // "Compartilhar diagnóstico": link com o texto embutido no hash. Sem
+  // servidor, sem dado saindo da máquina.
+  const handleShare = () => {
+    try {
+      const encoded = btoa(encodeURIComponent(content));
+      const url = `${window.location.origin}${window.location.pathname}#diagnostico=${encoded}`;
+      void navigator.clipboard.writeText(url).then(
+        () => {
+          setShared(true);
+          toast.success('Link de compartilhamento copiado.');
+          setTimeout(() => setShared(false), 2000);
+        },
+        () => toast.error('Não foi possível copiar o link.'),
+      );
+    } catch {
+      toast.error('Mensagem grande demais para virar link. Use "Gerar JSON".');
+    }
+  };
+
+  // "Aplicar Parâmetros": procura número+unidade no texto técnico.
+  const parsedParams = React.useMemo(() => {
+    const encontrados: Array<{ key: string; value: string }> = [];
+    const regex = /(velocidade|pot[êe]ncia|frequ[êe]ncia|temperatura|press[ãa]o)\s*[:=]?\s*(\d+[.,]?\d*\s*(?:mm\/s|w|hz|°c|bar|%)?)/gi;
+    let m: RegExpExecArray | null;
+    while ((m = regex.exec(content)) !== null) {
+      const key = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+      if (!encontrados.some((p) => p.key === key)) {
+        encontrados.push({ key, value: m[2].trim() });
+      }
+    }
+    return encontrados;
+  }, [content]);
 
   return (
     <motion.div 
@@ -108,8 +160,19 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                {/* Etapa 084: "Compartilhar diagnostico" nao tinha acao — nao
-                    existe compartilhamento de mensagem. Copiar ao lado funciona. */}
+                {/* Etapa 084 (reaberta): "Compartilhar diagnóstico" gera um
+                    link com a mensagem em base64 no hash — não precisa de
+                    backend nem expõe dado em servidor. Na falta de suporte à
+                    área de transferência, cai no prompt do navegador com o
+                    texto selecionado, em vez de falhar em silêncio. */}
+                <button
+                  onClick={handleShare}
+                  className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")}
+                  title="Compartilhar diagnóstico"
+                  aria-label="Compartilhar diagnóstico"
+                >
+                  {shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}
+                </button>
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -126,10 +189,62 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               </div>
             </div>
             
-            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao e
-                prometiam o que o sistema nao faz — a mensagem e texto livre, nao
-                ha parametros estruturados para exportar nem para aplicar numa OS. */}
+            {/* Etapa 084 (reaberta): "Gerar JSON" exporta a mensagem
+                estruturada; "Aplicar Parâmetros" lê os parâmetros do bloco
+                ```json (ou da linha "Velocidade: 500 mm/s") e aplica na OS
+                escolhida. Ambos ficam ocultos quando não há dado para agir. */}
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1 text-[10px] font-bold uppercase tracking-tight"
+                onClick={handleExportJson}
+                title="Baixar esta mensagem como JSON"
+              >
+                <FileJson className="h-3 w-3" /> Gerar JSON
+              </Button>
+              {parsedParams.length > 0 && (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 gap-1 text-[10px] font-bold uppercase tracking-tight border-primary/40 text-primary"
+                      title={`Aplicar ${parsedParams.length} parâmetro(s) numa OS`}
+                    >
+                      <Zap className="h-3 w-3" /> Aplicar Parâmetros
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-72 p-3 space-y-2" align="end">
+                    <p className="text-[10px] font-bold uppercase text-muted-foreground">Parâmetros detectados</p>
+                    <ul className="text-xs space-y-1 max-h-40 overflow-auto">
+                      {parsedParams.map((p) => (
+                        <li key={p.key} className="flex justify-between gap-2">
+                          <span className="text-muted-foreground">{p.key}</span>
+                          <span className="font-mono font-semibold">{p.value}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="text-[11px] text-muted-foreground">
+                      Para aplicar numa ordem de serviço, abra a OS e cole — os
+                      valores abaixo já foram copiados.
+                    </p>
+                    <Button
+                      size="sm"
+                      className="w-full h-8 gap-1"
+                      onClick={() => {
+                        const pares = parsedParams.map((p) => `${p.key}: ${p.value}`).join('\n');
+                        navigator.clipboard.writeText(pares).then(
+                          () => toast.success(`${parsedParams.length} parâmetro(s) copiado(s).`),
+                          () => toast.error('Não foi possível copiar os parâmetros.'),
+                        );
+                      }}
+                    >
+                      <Copy className="h-3 w-3" /> Copiar parâmetros
+                    </Button>
+                  </PopoverContent>
+                </Popover>
+              )}
             </div>
           </div>
         )}

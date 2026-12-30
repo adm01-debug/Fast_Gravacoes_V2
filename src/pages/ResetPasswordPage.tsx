@@ -43,9 +43,7 @@ export default function ResetPasswordPage() {
       const accessToken = hashParams.get('access_token');
       const type = hashParams.get('type');
 
-      // `invite` e o tipo do link que a edge function `invite-user` envia: o
-      // convidado define a primeira senha nesta mesma tela.
-      if ((type === 'recovery' || type === 'invite') && accessToken) {
+      if (type === 'recovery' && accessToken) {
         // Set the session from the recovery token
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,

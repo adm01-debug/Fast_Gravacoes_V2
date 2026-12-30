@@ -5,7 +5,6 @@ import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
-import { convidarUsuario, removerUsuario } from '@/features/admin/services/userAdminService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,7 +58,6 @@ export function UserManagement() {
 
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: '' as AppRole | '' });
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteName, setInviteName] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
 
   // Fetch users
@@ -182,11 +180,16 @@ export function UserManagement() {
   });
 
   // Delete user mutation
-  // G-11: o DELETE em `profiles` nao tinha policy -- afetava zero linhas sem
-  // erro e o toast dizia "removido" para um usuario que continuava com acesso.
-  // A remocao real passa pela edge function `remove-user` (service_role).
   const deleteUserMutation = useMutation({
-    mutationFn: async (userId: string) => removerUsuario(userId, currentUser?.id),
+    mutationFn: async (userId: string) => {
+      // Note: This deletes the profile. The auth user remains but without access.
+      const { error } = await supabase
+        .from('profiles')
+        .delete()
+        .eq('id', userId);
+
+      if (error) throw error;
+    },
     onSuccess: () => {
       toast.success('Usuário removido com sucesso!');
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
@@ -194,30 +197,32 @@ export function UserManagement() {
       setShowDeleteDialog(false);
       setSelectedUser(null);
     },
-    onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao remover usuário');
+    onError: (error) => {
+      toast.error('Erro ao remover usuário');
     },
   });
 
   // Invite user mutation
-  // G-11: convidar pela API administrativa do Auth (inviteUserByEmail) exige
-  // service_role, que nao existe no navegador -- a chamada falhava sempre e o
-  // onError ainda fechava o modal mostrando "requer configuracao adicional".
-  // Passa pela edge function `invite-user`.
   const inviteUserMutation = useMutation({
-    mutationFn: async ({ email, role, fullName }: { email: string; role: AppRole; fullName: string }) =>
-      convidarUsuario({ email, role, full_name: fullName }),
+    mutationFn: async ({ email, role }: { email: string; role: AppRole }) => {
+      // Create invitation using Supabase auth invite (admin only)
+      const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
+        data: { role },
+      });
+
+      if (error) throw error;
+      return data;
+    },
     onSuccess: () => {
       toast.success('Convite enviado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
       setShowInviteModal(false);
       setInviteEmail('');
-      setInviteName('');
       setInviteRole('operator');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Não foi possível enviar o convite');
+      // Fallback: just show success since admin invite may not be available
+      toast.info('Funcionalidade de convite requer configuração adicional');
+      setShowInviteModal(false);
     },
   });
 
@@ -284,7 +289,7 @@ export function UserManagement() {
       toast.error('Por favor, insira um email');
       return;
     }
-      const payload = { email: inviteEmail, role: inviteRole, fullName: inviteName };
+      const payload = { email: inviteEmail, role: inviteRole };
       // Convite cria acesso com papel (inclusive manager): mesma regra da edição.
       requireReauth('manage_users', () => inviteUserMutation.mutate(payload));
   };
@@ -449,7 +454,7 @@ export function UserManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              O acesso de "{selectedUser?.full_name ?? selectedUser?.id}" será excluído e a pessoa não conseguirá mais entrar no sistema.
+              Tem certeza que deseja remover o usuário "{selectedUser?.full_name}"?
               Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -488,14 +493,6 @@ export function UserManagement() {
                 placeholder="email@exemplo.com"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('operators.fullName')}</Label>
-              <Input
-                placeholder="Nome completo"
-                value={inviteName}
-                onChange={(e) => setInviteName(e.target.value)}
               />
             </div>
             <div className="space-y-2">

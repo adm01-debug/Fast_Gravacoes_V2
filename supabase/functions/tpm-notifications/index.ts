@@ -78,8 +78,22 @@ serve(async (req) => {
 
     console.log('Iniciando processamento de notificações TPM...')
 
-    // 1. Verificar manutenções que precisam ser notificadas (Regras atuais)
-    // Buscamos manutenções pendentes/atrasadas
+    // 1. Alimentar a fila com as manutencoes que precisam de aviso (etapa 132).
+    // Antes este passo so imprimia console.log e a fila nunca recebia item: a
+    // central de manutencao ficava vazia para sempre. A regra de severidade,
+    // janela, destinatarios, throttle e idempotencia vive no banco
+    // (public.enqueue_tpm_maintenance_notifications), uma unica fonte para o
+    // cron diario e para esta execucao.
+    const { data: enfileirados, error: enqueueError } = await supabase
+      .rpc('enqueue_tpm_maintenance_notifications')
+
+    if (enqueueError) {
+      console.error('Erro ao enfileirar notificacoes de manutencao:', enqueueError.message)
+    } else {
+      console.log(`Itens enfileirados nesta execucao: ${enfileirados ?? 0}`)
+    }
+
+    // 2. Buscamos manutenções pendentes/atrasadas
     const { data: schedules, error: scheduleError } = await supabase
       .from('maintenance_schedules')
       .select(`

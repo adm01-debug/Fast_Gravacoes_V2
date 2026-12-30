@@ -4,18 +4,7 @@ import path from 'path';
 import { componentTagger } from "lovable-tagger";
 import { visualizer } from 'rollup-plugin-visualizer';
 
-// AT.55: versao que o Sentry usa para agrupar/identificar o build. No Vercel o
-// SHA do commit vem pronto; fora dele, `VITE_APP_RELEASE` ou "dev".
-const APP_RELEASE =
-  process.env.VITE_APP_RELEASE ||
-  process.env.VERCEL_GIT_COMMIT_SHA ||
-  process.env.GITHUB_SHA ||
-  'dev';
-
 export default defineConfig(({ mode }) => ({
-  define: {
-    __APP_RELEASE__: JSON.stringify(APP_RELEASE),
-  },
   server: {
     host: "::",
     port: 8090,
@@ -123,10 +112,7 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
-          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
-          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
-          // gzip) so desce quando o diagrama aparece.
+          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
           if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
