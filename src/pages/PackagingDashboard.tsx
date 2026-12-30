@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
+import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
 import { PackagingQueueList } from '@/features/packaging/components/PackagingQueueList';
 import { PackagingStatsCards } from '@/features/packaging/components/PackagingStatsCards';
 import { PackagingTaskDetail } from '@/features/packaging/components/PackagingTaskDetail';
@@ -12,7 +13,7 @@ import { PackagingThroughputTable } from '@/features/packaging/components/Packag
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -21,10 +22,11 @@ import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -34,13 +36,19 @@ export default function PackagingDashboard() {
   const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
   const debouncedSearch = useDebounce(searchTerm, 250);
   const { user } = useAuth();
-  const { data: allTasks, isLoading } = usePackagingQueue();
-  const { data: settings } = usePackagingSettings();
+  const { isManager, isCoordinator } = useRBAC();
+  // O painel de qualidade agrega defeitos de todos os pedidos; a RLS entrega ao
+  // operador só as tarefas dele, então o número sairia pela metade. Mostra só
+  // para quem vê a fila inteira.
+  const showQuality = isManager || isCoordinator;
+  const { data: allTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue();
+  const { data: settings, error: settingsError, refetch: refetchSettings } = usePackagingSettings();
+  const { data: slaOverrides, error: overridesError, refetch: refetchOverrides } = usePackagingSlaOverrides();
 
   const overdueTasks = useMemo(() => {
     if (!settings || !allTasks) return [];
-    return allTasks.filter(t => computeSla(t, settings).level === 'overdue');
-  }, [allTasks, settings]);
+    return allTasks.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
+  }, [allTasks, settings, slaOverrides]);
   const overdueCount = overdueTasks.length;
 
   const mineCount = useMemo(() => {
@@ -51,7 +59,7 @@ export default function PackagingDashboard() {
   const filteredTasks = useMemo(() => {
     let list = allTasks ?? [];
     if (mineOnly && user) list = list.filter(t => t.assigned_to === user.id);
-    if (overdueOnly && settings) list = list.filter(t => computeSla(t, settings).level === 'overdue');
+    if (overdueOnly && settings) list = list.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
     const term = debouncedSearch.trim().toLowerCase();
     if (term) {
       list = list.filter(t => {
@@ -64,7 +72,7 @@ export default function PackagingDashboard() {
       });
     }
     return list;
-  }, [allTasks, overdueOnly, mineOnly, settings, user, debouncedSearch]);
+  }, [allTasks, overdueOnly, mineOnly, settings, slaOverrides, user, debouncedSearch]);
 
   const grouped = useMemo(() => {
     const list = filteredTasks;
@@ -81,6 +89,27 @@ export default function PackagingDashboard() {
     const today = formatDateOnly(new Date());
     return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === today);
   }, [allTasks]);
+
+  // Etapa 167/294: falha de leitura deixava a fila vazia, igual a "nada para embalar",
+  // e o prazo (SLA) era calculado sem as excecoes cadastradas.
+  if (queueError || settingsError || overridesError) {
+    return (
+      <MainLayout>
+        <div className="container mx-auto px-4 py-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a fila de embalagem"
+            description="A leitura da fila, das configurações de prazo ou das exceções falhou, então esta tela não mostra o que realmente está pendente. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchQueue(); void refetchSettings(); void refetchOverrides(); },
+              icon: <RotateCcwIcon className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -162,7 +191,7 @@ export default function PackagingDashboard() {
             disabled={!settings || !allTasks || overdueCount === 0}
             onClick={() => {
               if (!settings || !allTasks) return;
-              const rows = allTasks.filter(t => computeSla(t, settings).level === 'overdue');
+              const rows = allTasks.filter(t => computeSla(t, settings, slaOverrides).level === 'overdue');
               if (rows.length === 0) {
                 toast.info('Nenhuma tarefa com SLA vencido para exportar.');
                 return;
@@ -177,7 +206,7 @@ export default function PackagingDashboard() {
               };
               const lines = [headers.join(';')];
               for (const t of rows) {
-                const sla = computeSla(t, settings);
+                const sla = computeSla(t, settings, slaOverrides);
                 lines.push([
                   t.id,
                   t.jobs?.order_number ?? '',
@@ -242,7 +271,7 @@ export default function PackagingDashboard() {
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
-            <TabsTrigger value="quality">Qualidade</TabsTrigger>
+            {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
             <TabsTrigger value="settings">SLA</TabsTrigger>
           </TabsList>
 
@@ -329,7 +358,7 @@ export default function PackagingDashboard() {
               </Button>
             </div>
           </TabsContent>
-          <TabsContent value="quality" className="mt-4 space-y-4">
+          {showQuality && <TabsContent value="quality" className="mt-4 space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-4">
                 <PackagingQualityDashboard />
@@ -339,7 +368,7 @@ export default function PackagingDashboard() {
                 <PackagingLeaderboard />
               </div>
             </div>
-          </TabsContent>
+          </TabsContent>}
           <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
           </TabsContent>
