@@ -1,4 +1,4 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { Suspense, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
-import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
+import { OfflineBanner, ConnectionStatus } from '@/hooks/useLocalStorage';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
@@ -57,6 +57,7 @@ import {
   Clock,
   Cpu,
   MessageCircle,
+  FileText,
   Brain,
   Users,
   ShieldCheck,
@@ -189,7 +190,7 @@ const Index = () => {
   }, [reorderWidgets]);
 
   // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab

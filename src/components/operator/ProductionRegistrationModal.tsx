@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,10 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile, getStorageUrl } from '@/lib/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob, jobsService } from '@/features/jobs';
+import { DbJob } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
@@ -21,6 +20,7 @@ import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
   Camera,
   Upload,
+  X,
   CheckCircle2,
   AlertTriangle,
   Package,
@@ -29,7 +29,16 @@ import {
 } from 'lucide-react';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
+const ALLOWED_OPERATOR_FIELDS = [
+  'produced_quantity',
+  'lost_pieces',
+  'actual_start_time',
+  'actual_end_time',
+  'production_photos',
+  'notes'
+] as const;
 
+type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
@@ -98,18 +107,6 @@ export function ProductionRegistrationModal({
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  // Etapa 021: o registro guarda o caminho; a imagem exibida usa URL curta gerada na hora.
-  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let ativo = true;
-    photos.forEach((photo) => {
-      if (photoUrls[photo]) return;
-      getStorageUrl('production-photos', photo).then((url) => {
-        if (ativo) setPhotoUrls((prev) => ({ ...prev, [photo]: url }));
-      });
-    });
-    return () => { ativo = false; };
-  }, [photos, photoUrls]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -161,13 +158,20 @@ export function ProductionRegistrationModal({
         const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        try {
-          const { path: ownedPath } = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(ownedPath);
-        } catch (uploadError) {
+        const { error: uploadError } = await supabase.storage
+          .from('production-photos')
+          .upload(fileName, file);
+
+        if (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('production-photos')
+          .getPublicUrl(fileName);
+
+        uploadedUrls.push(publicUrl);
       }
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
@@ -218,8 +222,8 @@ export function ProductionRegistrationModal({
 
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        // Etapa 051: status e carimbo de fim ficam com jobsService.updateStatus;
-        // a copia local recarimbava o fim sem a regra de retorno de embalagem.
+        status: 'finished',
+        actual_end_time: new Date().toISOString(),
         lost_pieces: lostPieces,
         notes: finalNotes,
         produced_quantity: producedQuantity,
@@ -229,12 +233,12 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
-      // transicao contra o status real do banco e carimba inicio/fim; os campos de
-      // producao vao num update comum, sem mexer em status.
-      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
-      await jobsService.updateStatus(job.id, 'finished');
-      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
+      const { error } = await supabase
+        .from('jobs')
+        .update(sanitizedPayload)
+        .eq('id', job.id);
+
+      if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -424,7 +428,7 @@ export function ProductionRegistrationModal({
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
                       <img
-                        src={photoUrls[photo] ?? ''}
+                        src={photo}
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
