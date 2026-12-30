@@ -2,11 +2,11 @@ import { useState, createContext, useContext, ReactNode, useCallback, useMemo } 
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 
 type SensitiveAction =
   | 'change_password'
@@ -112,7 +112,8 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
         onSuccessCallback();
       }
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Falha na verificação');
+      const message = error instanceof Error ? error.message : 'Falha na verificação';
+      toast.error(message);
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
@@ -179,7 +180,6 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
                       handleReauth();
                     }
                   }}
-                  // eslint-disable-next-line jsx-a11y/no-autofocus -- foco no dialog de reautenticação é UX esperada
                   autoFocus
                 />
               </div>
