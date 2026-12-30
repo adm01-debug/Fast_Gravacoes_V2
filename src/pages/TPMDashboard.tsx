@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { QueryState } from '@/components/ui/query-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
@@ -27,7 +26,7 @@ import { TPMReports } from '@/features/maintenance/components/TPMReports';
 import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -40,8 +39,6 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -197,28 +194,32 @@ export default function TPMDashboard() {
     });
   };
 
-  // Etapa 295: sem o estado de erro, falha de leitura deixava o painel com zero em
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
+          <Skeleton className="h-10 w-64" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
+          </div>
+          <Skeleton className="h-[400px]" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 295: sem este bloco, falha de leitura deixava o painel com zero em
   // todos os cartoes de manutencao, e maquina parada nao aparecia em lugar
   // nenhum — o gestor concluia que a planta estava em dia.
-  if (isLoading || error) {
+  if (error) {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8">
-          <QueryState
-            error={!isLoading && error}
-            isLoading={isLoading}
-            errorTitle="Não foi possível carregar a manutenção"
-            errorDescription="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
-            onRetry={() => void refetchAll()}
-            skeleton={
-              <div className="space-y-6 animate-pulse">
-                <Skeleton className="h-10 w-64" />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                  {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
-                </div>
-                <Skeleton className="h-[400px]" />
-              </div>
-            }
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a manutenção"
+            description="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
           />
         </div>
       </MainLayout>
@@ -228,21 +229,33 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <PageHeader
-          showBreadcrumbs={false}
-          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
-          description="QUALIDADE + VELOCIDADE"
-          actions={
-            <>
-              <FavoriteButton path="/tpm" name="TPM" />
-              <VoiceButton />
-              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-              <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-                <Command className="h-3 w-3" />K para buscar
-              </Badge>
+        <Breadcrumbs />
+
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
+                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              </h1>
+              <FavoriteButton
+                path="/tpm"
+                name="TPM"
+              />
+            </div>
+            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+              QUALIDADE + VELOCIDADE
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <VoiceButton />
+            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
+              <Command className="h-3 w-3" />K para buscar
+            </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -265,9 +278,8 @@ export default function TPMDashboard() {
               onSubmit={(data) => createSchedule.mutate(data)}
               isSubmitting={createSchedule.isPending}
             />
-            </>
-          }
-        />
+          </div>
+        </div>
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -345,7 +357,7 @@ export default function TPMDashboard() {
         {/* MTBF/MTTR Widget */}
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="calendar" className="space-y-6">
           <TabsList className="glass-card p-1 flex-wrap h-auto">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário

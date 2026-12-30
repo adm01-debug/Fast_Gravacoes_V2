@@ -77,7 +77,7 @@ export const OEERankingGap = memo(function OEERankingGap({
           </div>
           <div className="flex items-center gap-2 mt-1">
              <Progress value={item.value} className="h-1 flex-1" />
-             <span className="text-xs font-bold text-muted-foreground w-8 text-right">{item.value.toFixed(0)}%</span>
+             <span className="text-[10px] font-bold text-muted-foreground w-8 text-right">{item.value.toFixed(0)}%</span>
           </div>
         </div>
 

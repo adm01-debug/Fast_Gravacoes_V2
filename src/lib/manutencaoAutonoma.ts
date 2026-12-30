@@ -24,8 +24,7 @@ export type StatusRegistro = 'concluido' | 'abnormalidade';
 export type TipoItem = 'ok_nao_ok' | 'medida';
 
 /** Um item do modelo de checklist (`autonomous_checklist_templates.items`). */
-// `type` (e não `interface`) para caber em `Json` na gravação, sem cast.
-export type ItemChecklist = {
+export interface ItemChecklist {
   id: string;
   label: string;
   obrigatorio: boolean;
@@ -33,17 +32,16 @@ export type ItemChecklist = {
   unidade: string | null;
   min: number | null;
   max: number | null;
-};
+}
 
 /** Uma resposta do operador (`autonomous_maintenance_checks.responses`). */
-// `type` (e não `interface`) para caber em `Json` na gravação, sem cast.
-export type RespostaItem = {
+export interface RespostaItem {
   item_id: string;
   label: string;
   status: StatusItem;
   valor: number | null;
   unidade: string | null;
-};
+}
 
 function texto(valor: unknown): string | null {
   return typeof valor === 'string' && valor.trim() !== '' ? valor : null;

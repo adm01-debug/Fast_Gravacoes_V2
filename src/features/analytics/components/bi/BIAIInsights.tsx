@@ -205,7 +205,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
             </div>
             <div>
               <span className="text-title tracking-[0.2em] uppercase text-sm block">Core Inteligência</span>
-              <span className="text-xs text-primary/60 font-mono tracking-widest uppercase">Neural Analytics 4.0</span>
+              <span className="text-[10px] text-primary/60 font-mono tracking-widest uppercase">Neural Analytics 4.0</span>
             </div>
           </div>
           <div className="flex gap-1">
@@ -279,7 +279,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
                           {insight.remedy && (
                             <div className="bg-gradient-to-r from-primary/10 to-transparent border border-primary/20 p-3 rounded-xl shadow-inner group/remedy">
-                              <p className="text-xs text-primary font-bold uppercase mb-2 flex items-center gap-2">
+                              <p className="text-[10px] text-primary font-bold uppercase mb-2 flex items-center gap-2">
                                 <Zap className="h-3 w-3 text-primary animate-pulse" /> Protocolo de Ação Corretiva
                               </p>
                               <p className="text-[11px] text-white/90 leading-relaxed">
@@ -289,7 +289,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                           )}
 
                           {insight.actionHref && (
-                            <Button asChild size="sm" variant="outline" className="h-8 text-xs w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
+                            <Button asChild size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
                               <Link to={insight.actionHref}>
                                 <span>{insight.action}</span>
                                 <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
@@ -315,7 +315,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                   <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-ping" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-primary font-bold uppercase tracking-[0.1em]">Simulador de Cenário</span>
+                  <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador de Cenário</span>
                   <span className="text-[11px] text-muted-foreground uppercase">OEE = disponibilidade × performance × qualidade</span>
                 </div>
               </div>
@@ -323,7 +323,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 onClick={runSimulation}
                 disabled={projectedOee == null}
                 size="sm"
-                className="h-8 text-xs gap-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all duration-500 shadow-[0_0_15px_rgba(14,165,233,0.1)]"
+                className="h-8 text-[10px] gap-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all duration-500 shadow-[0_0_15px_rgba(14,165,233,0.1)]"
               >
                 <Activity className="h-3 w-3" />
                 CALCULAR CENÁRIO
@@ -337,7 +337,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                     key={id}
                     size="sm"
                     variant={targetComponent === id ? 'default' : 'outline'}
-                    className="h-7 px-2 text-xs"
+                    className="h-7 px-2 text-[10px]"
                     onClick={() => {
                       setTargetComponent(id);
                       setTargetValue(Math.max(85, Math.ceil(componentValue(oeeComponents, id))));
@@ -364,7 +364,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 />
                 <span className="text-[11px] font-mono text-primary w-12 text-right">{targetValue}%</span>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
                 {projectedOee == null
                   ? 'Sem disponibilidade, performance e qualidade medidas no período: não há cenário para calcular.'
                   : `Meta de ${targetValue}% em ${OEE_COMPONENTS.find((c) => c.id === targetComponent)?.label ?? ''} (medido ${componentValue(oeeComponents, targetComponent).toFixed(1)}%), outros componentes como estão.`}
@@ -378,7 +378,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 className="grid grid-cols-2 gap-4 p-4 bg-black/60 border border-primary/30 rounded-2xl relative overflow-hidden group/result shadow-2xl"
               >
                 <div className="absolute top-0 right-0 p-2 opacity-30 group-hover/result:opacity-100 transition-opacity">
-                  <Button variant="ghost" size="icon" className="hover:bg-white/10" onClick={() => setSimulationResult(null)} aria-label="Ação">
+                  <Button variant="ghost" size="icon" className="h-5 w-5 hover:bg-white/10" onClick={() => setSimulationResult(null)}>
                     <RefreshCcw className="h-3 w-3" />
                   </Button>
                 </div>
@@ -389,7 +389,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-black text-white tracking-tighter">{simulationResult.oee.toFixed(1)}%</span>
-                    <div className="flex items-center text-xs text-success font-bold bg-success/10 px-1.5 py-0.5 rounded-md">
+                    <div className="flex items-center text-[10px] text-success font-bold bg-success/10 px-1.5 py-0.5 rounded-md">
                       <TrendingUp className="h-2.5 w-2.5 mr-1" />
                       +{(simulationResult.oee - oeeData.overallOEE).toFixed(1)}%
                     </div>
@@ -404,7 +404,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                     <span className="text-2xl font-black text-white tracking-tighter">
                       R$ {simulationResult.productionCost.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
                     </span>
-                    <div className="flex items-center text-xs text-success font-bold bg-success/10 px-1.5 py-0.5 rounded-md">
+                    <div className="flex items-center text-[10px] text-success font-bold bg-success/10 px-1.5 py-0.5 rounded-md">
                       <TrendingUp className="h-2.5 w-2.5 mr-1" />
                       {averageUnitCost != null ? 'custo médio real' : 'sem custo médio'}
                     </div>

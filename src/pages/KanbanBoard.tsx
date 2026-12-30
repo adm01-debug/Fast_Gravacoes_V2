@@ -9,7 +9,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,7 +30,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2, Palette, PackageSearch} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 // Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
 // Kanban escondia OS excedentes como se fossem todas.
@@ -57,9 +56,6 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
   { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
-  // Esperas: a OS não pode começar; sai daqui de volta para a fila.
-  { status: 'waiting_art', label: 'Aguardando arte', icon: Palette, color: 'text-indicator-warning' },
-  { status: 'waiting_material', label: 'Aguardando material', icon: PackageSearch, color: 'text-indicator-warning' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -282,12 +278,8 @@ export default function KanbanBoard() {
     // carimbados por jobsService.updateStatus - as copias locais nao
     // respeitavam a retomada nem atribuiam o operador.
 
-    // A.18.75: a linha devolvida traz o updated_at que o banco gravou. Usar o
-    // updated_at antigo do array aqui faria o Desfazer falhar sempre em
-    // JobConflictError, porque a marca ja teria mudado.
-    let movido: DbJob | null = null;
     try {
-      movido = await jobsService.updateStatus(jobId, mapping.status, undefined, {
+      await jobsService.updateStatus(jobId, mapping.status, undefined, {
         expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
       });
     } catch {
@@ -301,7 +293,7 @@ export default function KanbanBoard() {
           if (!job) return;
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: movido?.updated_at ?? null,
+              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
               // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
               // voltava para "Agendado" com o cronometro rodando.
               restore: {
@@ -503,7 +495,6 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
-          <FlowOnboarding flow="kanban" />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
@@ -595,16 +586,16 @@ export default function KanbanBoard() {
             <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
               <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
               <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
-              <Button size="sm" variant="outline" className="h-7 text-xs uppercase font-bold tracking-wider gap-1 border-indicator-info/30 text-indicator-info hover:bg-indicator-info/10" onClick={() => handleBulkAction('move', 'production')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-info/30 text-indicator-info hover:bg-indicator-info/10" onClick={() => handleBulkAction('move', 'production')}>
                 <Play className="h-3 w-3" /> Iniciar Produção
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs uppercase font-bold tracking-wider gap-1 border-indicator-success/30 text-indicator-success hover:bg-indicator-success/10" onClick={() => handleBulkAction('move', 'finished')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-success/30 text-indicator-success hover:bg-indicator-success/10" onClick={() => handleBulkAction('move', 'finished')}>
                 <CheckCircle2 className="h-3 w-3" /> Finalizar
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
                 <RotateCcw className="h-3 w-3" /> Retrabalho
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={async () => {
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={async () => {
                 // A.18.126: "estes jobs" não dizia nada — quem apaga em lote
                 // precisa ver na confirmação o que e quanto está apagando.
                 const selecionados = filteredJobs.filter(j => selectedJobs.has(j.id));
@@ -625,7 +616,7 @@ export default function KanbanBoard() {
               }}>
                 <Trash2 className="h-3 w-3" /> Excluir
               </Button>
-              <Button size="sm" variant="ghost" className="h-7 text-xs uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
+              <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
                 Limpar seleção
               </Button>
             </div>
@@ -698,7 +689,7 @@ export default function KanbanBoard() {
                     <AlertTriangle className="h-4 w-4 text-orange-400" />
                     Status de Exceção
                   </div>
-                  <Badge variant="outline" className="text-xs font-black uppercase tracking-widest text-orange-400 border-orange-500/30">
+                  <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest text-orange-400 border-orange-500/30">
                     Ação Requerida
                   </Badge>
                 </CardTitle>

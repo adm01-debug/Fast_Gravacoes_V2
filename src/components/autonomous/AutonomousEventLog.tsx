@@ -151,7 +151,7 @@ export function AutonomousEventLog() {
                           {evento.time.toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
-                      <p className="text-xs font-bold leading-relaxed text-foreground/80 group-hover:text-foreground transition-colors line-clamp-2">
+                      <p className="text-[10px] font-bold leading-relaxed text-foreground/80 group-hover:text-foreground transition-colors line-clamp-2">
                         {evento.mensagem}
                       </p>
                     </div>

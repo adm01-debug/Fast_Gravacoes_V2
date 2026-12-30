@@ -23,7 +23,6 @@ import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts'
-import { adminResetMfaSchema, parseOrError } from '../_shared/validation.ts'
 
 const PAPEIS_QUE_RESETAM = ['admin', 'coordinator', 'manager'] as const
 
@@ -116,17 +115,21 @@ if (import.meta.main) {
         return forbidden
       }
 
+      const corpo = await req.json().catch(() => null)
       // A tela de Usuarios lista `profiles`, que nao tem e-mail - o front so
       // conhece o id. Aceita os dois: id (caminho da UI) e e-mail (suporte
       // manual), para o runbook continuar valendo.
-      const corpoValidado = await parseOrError(adminResetMfaSchema, req, {
-        corsHeaders: cors,
-        requestId,
-        mensagemLegada: 'Informe o userId ou o e-mail do usuario.',
-      })
-      if (corpoValidado.response) return corpoValidado.response
-      const userIdRecebido = corpoValidado.data.userId ?? ''
-      const email = corpoValidado.data.email ?? ''
+      const userIdRecebido =
+        typeof corpo?.userId === 'string' ? corpo.userId.trim() : ''
+      const email =
+        typeof corpo?.email === 'string' ? corpo.email.trim().toLowerCase() : ''
+      if (!userIdRecebido && !email) {
+        return json(
+          { error: 'Informe o userId ou o e-mail do usuario.', codigo: 'ALVO_OBRIGATORIO' },
+          400,
+          cors,
+        )
+      }
 
       const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
         auth: { autoRefreshToken: false, persistSession: false },
