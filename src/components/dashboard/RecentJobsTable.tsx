@@ -9,7 +9,6 @@ import { JobStatus } from '@/types/scheduling';
 import { DbJob, DbTechnique, DbMachine, jobsService } from '@/features/jobs';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useOverflowing } from '@/hooks/use-overflowing';
@@ -97,7 +96,10 @@ function RecentJobsTableComponent() {
 
       await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
 
-      toast.success(t('jobs.statusUpdated', { status: newStatus }));
+      // Traduzir aqui: com o codigo cru (production), o usuario lia o status
+      // em ingles tecnico mesmo com o app em portugues.
+      const statusLabel = t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus });
+      toast.success(t('jobs.statusUpdated', { status: statusLabel }));
       refetchAll();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common.error'));

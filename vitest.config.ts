@@ -55,6 +55,20 @@ export default defineConfig({
     onConsoleLog(_log, type) {
       return type === 'error' || type === 'warn';
     },
+    // A #671 manteve o forward de error/warn para o diagnostico de teste
+    // vermelho, mas isso reabre o mesmo race: o RPC de "onUserConsoleLog"
+    // pode ficar pendente no fechamento do worker quando o log e um
+    // error/warn (ex.: SectionErrorBoundary chamando console.error),
+    // disparando "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" (run 48713686346, 1 erro com
+    // 3184/3184 testes verdes). So ignora essa classe especifica de erro
+    // de teardown; qualquer outro erro/rejeicao nao tratada continua
+    // reprovando a run normalmente.
+    onUnhandledError(error) {
+      if (error.name === 'EnvironmentTeardownError') {
+        return false;
+      }
+    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {
