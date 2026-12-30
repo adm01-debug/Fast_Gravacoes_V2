@@ -50,7 +50,6 @@
     "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
     "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
     "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
-    "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "autofix": "node scripts/autofix/run.mjs",
     "autofix:apply": "node scripts/autofix/run.mjs --apply",
     "autofix:test": "node --test scripts/autofix.test.mjs",
@@ -105,7 +104,6 @@
     "cmdk": "^1.1.1",
     "date-fns": "^3.6.0",
     "date-fns-tz": "^3.2.0",
-    "dompurify": "^3.5.1",
     "exceljs": "^4.4.0",
     "file-saver": "^2.0.5",
     "file-type": "^22.3.0",
@@ -195,7 +193,6 @@
     },
     "glob": "^14.0.2",
     "postcss-selector-parser": "^6.1.5",
-    "cross-spawn": "^7.1.2",
     "editorconfig": {
       "minimatch": "^11.0.9"
     },
