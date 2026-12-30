@@ -1,20 +1,11 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useLocation } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { ChevronLeft, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEffect, useState, useCallback } from "react";
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
 import { useDevice } from "@/hooks/use-device";
-import { SoundFeedback } from "@/lib/soundFeedback";
-import { useSmartBack } from "@/hooks/use-smart-back";
-import { useDirtyGuard } from "@/contexts/DirtyFormContext";
-import { hasActiveDialogSentinel } from "./DialogHistoryGuard";
-import { trackNavBack, trackDeepLinkExit } from "@/lib/navTelemetry";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Tooltip,
   TooltipContent,
@@ -26,49 +17,59 @@ import {
 
 interface BackButtonProps {
   className?: string;
-  /** Destino quando não há entrada interna para voltar (deep-link). */
-  fallbackTo?: string;
 }
 
-export function BackButton({ className, fallbackTo = '/' }: BackButtonProps) {
+export function BackButton({ className }: BackButtonProps) {
+  const navigate = useNavigate();
   const location = useLocation();
   const { trigger } = useHapticFeedback();
   const { isMobile } = useDevice();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(fallbackTo);
-  const { confirmIfDirty } = useDirtyGuard();
-  const [visible, setVisible] = useState(false);
+  const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
-    // Only show if not on home/dashboard or utility pages
-    const isExcluded = ["/", "/operator", "/auth", "/reset-password", "/install", "/track"].includes(location.pathname);
-    setVisible(!isExcluded);
+    // Only show if not on home/dashboard
+    const isHome = location.pathname === "/" || location.pathname === "/operator" || location.pathname === "/auth";
+    setCanGoBack(!isHome);
   }, [location]);
 
   const handleBack = useCallback(() => {
     trigger('light');
-    SoundFeedback.navBack();
-    trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
-    // Sentinela de dialog primeiro (mesmo padrão de MainLayout/Breadcrumbs/
-    // MobileHeader/hotkeys): com dialog aberto o Voltar só consome a
-    // sentinela — pedir confirmação de "descartar alterações?" aqui seria
-    // enganoso, porque "Sair sem salvar" não sairia da página.
-    if (hasActiveDialogSentinel()) {
-      goBack();
-      return;
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
     }
-    confirmIfDirty(() => {
-      // Só conta a saída de deep-link quando ela realmente acontece —
-      // antes de confirmIfDirty um "Continuar editando" viraria métrica
-      // de saída falsa.
-      if (!hasInternalEntry) trackDeepLinkExit(location.pathname);
-      goBack();
-    });
-  }, [trigger, goBack, hasInternalEntry, confirmIfDirty, location.pathname]);
+  }, [navigate, trigger]);
 
-  if (!visible) return null;
+  if (!canGoBack) return null;
 
   if (isMobile) {
-    return null; // Integrated into MobileNavigation
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, x: -20, scale: 0.9 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: -20, scale: 0.9 }}
+          className="fixed bottom-28 left-6 z-[60] md:hidden no-export"
+        >
+          <Button
+            variant="default"
+            size="icon"
+            onClick={handleBack}
+            className={cn(
+              "h-14 w-14 rounded-2xl shadow-xl transition-all active:scale-90 touch-target",
+              "bg-primary text-primary-foreground border-2 border-white/10",
+              "hover:brightness-110",
+              className
+            )}
+            aria-label="Voltar"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+        </motion.div>
+      </AnimatePresence>
+    );
   }
 
   return (
@@ -80,9 +81,7 @@ export function BackButton({ className, fallbackTo = '/' }: BackButtonProps) {
             size="sm"
             onClick={handleBack}
             className={cn(
-              "gap-2 px-3 h-11 text-muted-foreground hover:text-primary transition-all duration-300",
-              "border-2 border-transparent hover:border-primary/20 rounded-xl group/back",
-              "hover:bg-primary/5 hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)] active:scale-95",
+              "gap-2 px-3 h-10 text-muted-foreground hover:text-primary hover:bg-primary/5 active:scale-95 transition-all border-2 border-transparent hover:border-primary/10 rounded-xl group/back",
               className
             )}
             aria-label="Voltar para a página anterior"
