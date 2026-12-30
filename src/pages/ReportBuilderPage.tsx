@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
   FileText, 
@@ -14,19 +14,31 @@ import {
   LayoutDashboard,
   FileDown,
   Clock,
-  Search
+  Search,
+  Calendar,
+  Save,
+  Trash2,
+  Share2,
+  FileCheck,
+  Zap,
+  Info
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
+import { format, subDays, startOfDay, endOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
+import { DateRange } from 'react-day-picker';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
 
 const REPORT_TABLES = [
   { id: 'jobs', name: 'Jobs e Produção', icon: FileText },
@@ -44,20 +56,53 @@ const TABLE_COLUMNS: Record<string, string[]> = {
   maintenance_records: ['id', 'machine_id', 'status', 'maintenance_type_id', 'start_time', 'end_time'],
 };
 
+const TABLE_FILTER_FIELDS: Record<string, string> = {
+  jobs: 'created_at',
+  machines: 'created_at',
+  profiles: 'created_at',
+  inventory_items: 'created_at',
+  maintenance_records: 'start_time',
+};
+
+const STATUS_OPTIONS: Record<string, string[]> = {
+  jobs: ['finished', 'production', 'scheduled', 'queue', 'delayed'],
+  maintenance_records: ['pending', 'in_progress', 'completed', 'cancelled'],
+};
+
+
 export default function ReportBuilderPage() {
   const [selectedTable, setSelectedTable] = useState<string>('jobs');
   const [selectedColumns, setSelectedColumns] = useState<string[]>(TABLE_COLUMNS.jobs);
   const [formatType, setFormatType] = useState<'csv' | 'pdf' | 'excel'>('csv');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    from: subDays(new Date(), 30),
+    to: new Date()
+  });
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const queryClient = useQueryClient();
 
   const { data: reportData, isLoading } = useQuery({
-    queryKey: ['report-preview', selectedTable, selectedColumns],
+    queryKey: ['report-preview', selectedTable, selectedColumns, dateRange, selectedStatus],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from(selectedTable as any)
         .select(selectedColumns.join(','))
         .limit(10);
       
+      const filterField = TABLE_FILTER_FIELDS[selectedTable];
+      if (dateRange?.from && filterField) {
+        query = query.gte(filterField, startOfDay(dateRange.from).toISOString());
+      }
+      if (dateRange?.to && filterField) {
+        query = query.lte(filterField, endOfDay(dateRange.to).toISOString());
+      }
+      
+      if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
+        query = query.eq('status', selectedStatus);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     }
@@ -72,9 +117,23 @@ export default function ReportBuilderPage() {
   const handleExport = async () => {
     setIsGenerating(true);
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from(selectedTable as any)
         .select(selectedColumns.join(','));
+      
+      const filterField = TABLE_FILTER_FIELDS[selectedTable];
+      if (dateRange?.from && filterField) {
+        query = query.gte(filterField, startOfDay(dateRange.from).toISOString());
+      }
+      if (dateRange?.to && filterField) {
+        query = query.lte(filterField, endOfDay(dateRange.to).toISOString());
+      }
+      
+      if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
+        query = query.eq('status', selectedStatus);
+      }
+
+      const { data, error } = await query;
       
       if (error) throw error;
       if (!data || data.length === 0) {
@@ -101,18 +160,49 @@ export default function ReportBuilderPage() {
         const { default: jsPDF } = await import('jspdf');
         const { default: autoTable } = await import('jspdf-autotable');
         const doc = new jsPDF();
-        doc.setFontSize(16);
-        doc.text(`Relatório de ${selectedTable.toUpperCase()}`, 14, 15);
-        doc.setFontSize(10);
-        doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}`, 14, 22);
         
-        const tableBody = data.map(row => selectedColumns.map(col => String(row[col as keyof typeof row] || '')));
+        // Custom Header
+        doc.setFillColor(14, 165, 233);
+        doc.rect(0, 0, 210, 40, 'F');
+        doc.setFontSize(22);
+        doc.setTextColor(255, 255, 255);
+        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
+        doc.setFontSize(10);
+        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+
+        doc.setFontSize(18);
+        doc.setTextColor(14, 165, 233); // Primary color
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}`, 14, 48);
+        
+        if (dateRange?.from) {
+          doc.text(`Período: ${format(dateRange.from, 'dd/MM/yyyy')} a ${dateRange.to ? format(dateRange.to, 'dd/MM/yyyy') : '---'}`, 14, 53);
+        }
+        
+        const tableBody = data.map(row => selectedColumns.map(col => {
+           const val = row[col as keyof typeof row];
+           if (col.includes('created_at') || col.includes('time')) {
+             try { return format(parseISO(String(val)), 'dd/MM/yy HH:mm'); } catch { return String(val || '-'); }
+           }
+           return String(val || '-');
+        }));
         
         autoTable(doc, {
-          startY: 30,
-          head: [selectedColumns.map(c => c.toUpperCase())],
+          startY: 60,
+          head: [selectedColumns.map(c => c.replace(/_/g, ' ').toUpperCase())],
           body: tableBody,
-          styles: { fontSize: 8 },
+          styles: { fontSize: 7, cellPadding: 2 },
+          headStyles: { fillColor: [14, 165, 233] },
+          alternateRowStyles: { fillColor: [245, 245, 245] },
+          margin: { bottom: 20 },
+          didDrawPage: (data) => {
+            // Footer
+            const pageCount = doc.getNumberOfPages();
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text(`Página ${data.pageNumber} de ${pageCount} - Fast Gravações Industrial Intelligence`, 105, 285, { align: 'center' });
+          }
         });
         
         doc.save(`relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
@@ -122,11 +212,13 @@ export default function ReportBuilderPage() {
       
       toast.success(`${data.length} registros exportados!`);
     } catch (error) {
+      console.error('Export error:', error);
       toast.error('Erro ao gerar relatório');
     } finally {
       setIsGenerating(false);
     }
   };
+
 
   return (
     <MainLayout>
@@ -154,6 +246,44 @@ export default function ReportBuilderPage() {
           {/* Step 1: Source Selection */}
           <div className="lg:col-span-1 space-y-6">
             <Card className="glass-card">
+              <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <Filter className="h-3 w-3 text-primary" />
+                   Filtros Inteligentes
+                 </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4 space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
+                  <DateRangePicker date={dateRange} setDate={setDateRange} />
+                </div>
+                
+                {STATUS_OPTIONS[selectedTable] && (
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                      <SelectTrigger className="h-8 text-xs font-bold bg-background">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos os Status</SelectItem>
+                        {STATUS_OPTIONS[selectedTable].map(s => (
+                          <SelectItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { setDateRange({ from: subDays(new Date(), 30), to: new Date() }); setSelectedStatus('all'); }}>
+                    Resetar Filtros
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="glass-card">
               <CardHeader className="pb-3">
                  <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
                    <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">1</span>
@@ -167,6 +297,8 @@ export default function ReportBuilderPage() {
                     onClick={() => {
                       setSelectedTable(table.id);
                       setSelectedColumns(TABLE_COLUMNS[table.id]);
+                      if (table.id === 'jobs') setSelectedStatus('finished');
+                      else setSelectedStatus('all');
                     }}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left group ${
                       selectedTable === table.id 
@@ -184,13 +316,64 @@ export default function ReportBuilderPage() {
               </CardContent>
             </Card>
 
+            <Card className="glass-card">
+               <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <Zap className="h-3 w-3 text-primary" />
+                   Templates Oficiais
+                 </CardTitle>
+               </CardHeader>
+               <CardContent className="pt-4 space-y-2">
+                  <button 
+                    onClick={() => {
+                      setSelectedTable('jobs');
+                      setSelectedColumns(['order_number', 'client', 'product', 'status', 'quantity', 'lost_pieces', 'created_at']);
+                      setSelectedStatus('finished');
+                      setDateRange({ from: subDays(new Date(), 7), to: new Date() });
+                      setFormatType('pdf');
+                      toast.success('Template "Performance Semanal" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">Performance Semanal</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setSelectedTable('inventory_items');
+                      setSelectedColumns(['name', 'category', 'current_stock', 'unit', 'location']);
+                      setSelectedStatus('all');
+                      setFormatType('pdf');
+                      toast.success('Template "Auditoria de Inventário" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">Auditoria de Inventário</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setSelectedTable('maintenance_records');
+                      setSelectedColumns(['machine_id', 'status', 'start_time', 'end_time']);
+                      setSelectedStatus('completed');
+                      setFormatType('pdf');
+                      toast.success('Template "SLA de Manutenção" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">SLA de Manutenção</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
+                  </button>
+               </CardContent>
+            </Card>
+
             <Card className="glass-card border-amber-500/20 bg-amber-500/5">
                <CardHeader className="pb-3">
                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
                </CardHeader>
                <CardContent>
                   <Select value={formatType} onValueChange={(v: any) => setFormatType(v)}>
-                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold">
+                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
