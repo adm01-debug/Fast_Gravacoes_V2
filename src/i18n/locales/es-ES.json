@@ -11,7 +11,7 @@
     "last90Days": "Últimos 90 dias",
     "performance": "Rendimiento",
     "viewDetails": "Ver Detalles",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "52 STÚDIOS DE GRAVAÇÃO",
     "loading": "Cargando...",
     "error": "Error",
     "success": "Éxito",
@@ -53,7 +53,6 @@
     "noResults": "No se encontraron resultados",
     "required": "Obligatorio",
     "language": "Idioma",
-    "changeLanguage": "Cambiar idioma",
     "optional": "Opcional",
     "today": "Hoy",
     "yesterday": "Ayer",
@@ -86,7 +85,7 @@
     "loginWithGoogle": "Iniciar sesión con Google",
     "rememberMe": "Recordar mi correo",
     "register": "Registrarse",
-    "systemSlogan": "Calidad + Velocidad",
+    "systemSlogan": "Sistema de Gestión de Producción",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "confirmPassword": "Confirmar contraseña",
@@ -107,10 +106,7 @@
     "loginSuccess": "¡Inicio de sesión exitoso!",
     "loginError": "Error al iniciar sesión",
     "logoutSuccess": "¡Cierre de sesión exitoso!",
-    "resetRequestSent": "¡Solicitud enviada! Esperando aprobación del gestor.",
-    "resetNeedsApproval": "Ingresa tu correo. La solicitud se enviará para aprobación del gestor.",
-    "resetApprovalNote": "Tu solicitud será revisada por un gestor antes de enviar el correo de restablecimiento.",
-    "sendRequest": "Enviar Solicitud"
+    "resetRequestSent": "¡Solicitud enviada! Esperando aprobación del gestor."
   },
   "dashboard": {
     "title": "Panel Principal",
