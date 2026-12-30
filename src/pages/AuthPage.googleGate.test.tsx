@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-
 import React from 'react';
 import AuthPage from './AuthPage';
 
@@ -16,6 +15,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
+  // O AuthErrorBoundary carrega o i18n real, que encadeia `.use(initReactI18next)`.
+  initReactI18next: { type: '3rdParty', init: () => undefined },
 }));
 
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'dark', setTheme: vi.fn() }) }));
