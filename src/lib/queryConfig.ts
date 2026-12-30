@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { categorizeError, createMutationErrorHandler } from './errorHandling';
 
 // ============================================
 // Query Configuration with Retry Mechanisms
@@ -6,10 +7,41 @@ import { QueryClient } from '@tanstack/react-query';
 
 // Stale time configuration
 export const STALE_TIMES = {
-  STATIC: 5 * 60 * 1000,    // 5 minutes for static data (techniques, machines)
-  DYNAMIC: 30 * 1000,        // 30 seconds for dynamic data (jobs)
+  STATIC: 15 * 60 * 1000,    // 15 minutes for static data (techniques, machines)
+  DYNAMIC: 45 * 1000,        // 45 seconds for dynamic data (jobs)
   REALTIME: 10 * 1000,       // 10 seconds for realtime data
-  USER: 2 * 60 * 1000,       // 2 minutes for user data
+  USER: 5 * 60 * 1000,       // 5 minutes for user data
+} as const;
+
+// Shared Query Keys to avoid duplication
+export const QUERY_KEYS = {
+  JOBS: ['jobs'],
+  // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
+  // different result set (unfinished + last 30 days only) than the plain
+  // JOBS key's full history. They must never share a cache entry — whichever
+  // hook resolved/invalidated last would silently overwrite the other's data
+  // for every consumer of that key (see useJobs vs useSchedulingData).
+  JOBS_RECENT: ['jobs', 'recent'],
+  // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
+  // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
+  // O react-query identifica a consulta so pela chave, entao qual funcao rodava
+  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
+  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+  // continua atingindo as duas.
+  MACHINES: ['machines', 'active'],
+  MACHINES_ALL: ['machines', 'all'],
+  TECHNIQUES: ['techniques'],
+  PROFILES: ['profiles'],
+  OPERATOR_PROFILES: ['operator-profiles'],
+  PAGINATED_JOBS: ['paginated-jobs'],
+  OPERATORS: ['operators'],
+  SCHEDULING_DATA: ['scheduling-data'],
+  USERS_MANAGEMENT: ['users-management'],
+  USER_ROLES_MANAGEMENT: ['user-roles-management'],
+  TECHNIQUES_ADMIN: ['techniques-admin'],
+  AUDIT_TRAIL: ['audit-trail'],
+  LOGIN_AUDIT: ['login-audit'],
+  SECURITY_ALERTS: ['security-alerts'],
 } as const;
 
 // Retry configuration
@@ -34,14 +66,43 @@ export function calculateRetryDelay(attemptIndex: number): number {
   return Math.round(delay + jitter);
 }
 
+// PostgREST error codes that must not be retried (auth/permission/client errors).
+// PGRST301 = JWT expired, PGRST302 = JWT invalid claim, PGRST303 = role claim missing,
+// PGRST304 = JWT secret empty, 42501 = RLS/privilege denied, 28000 = invalid auth spec.
+const NO_RETRY_POSTGREST_CODES = new Set([
+  'PGRST301', 'PGRST302', 'PGRST303', 'PGRST304',
+  '42501', '28000', '28P01',
+]);
+
 /**
  * Determines if an error should trigger a retry
  * @param error - The error to check
  * @returns true if the error is retryable
  */
-export function shouldRetry(error: any): boolean {
+function isAppErrorLike(error: unknown): error is { retryable: boolean } {
+  return (
+    typeof error === 'object' && error !== null &&
+    typeof (error as { retryable?: unknown }).retryable === 'boolean'
+  );
+}
+
+export function shouldRetry(error: unknown): boolean {
+  // AppError already classified the failure once (retryable true only for network,
+  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
+  if (isAppErrorLike(error) && !error.retryable) {
+    return false;
+  }
+
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
+    // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
+    // error code. Check it before falling through to message-based detection so that
+    // RLS violations and JWT errors are never retried (they would always fail identically).
+    const code = (error as Error & { code?: string }).code;
+    if (code && NO_RETRY_POSTGREST_CODES.has(code)) {
+      return false;
+    }
+
     const message = error.message.toLowerCase();
 
     // Network errors - always retry
@@ -64,8 +125,12 @@ export function shouldRetry(error: any): boolean {
       return true;
     }
 
-    // Auth errors - don't retry
-    if (message.includes('401') || message.includes('403') || message.includes('unauthorized') || message.includes('forbidden')) {
+    // Auth/permission errors - don't retry
+    if (
+      message.includes('401') || message.includes('403') ||
+      message.includes('unauthorized') || message.includes('forbidden') ||
+      message.includes('permission denied') || message.includes('jwt')
+    ) {
       return false;
     }
 
@@ -88,7 +153,7 @@ export function shouldRetry(error: any): boolean {
  * Default query options with retry configuration
  */
 export const defaultQueryOptions = {
-  retry: (failureCount: number, error: any) => {
+  retry: (failureCount: number, error: unknown) => {
     if (failureCount >= RETRY_CONFIG.maxRetries) return false;
     return shouldRetry(error);
   },
@@ -98,10 +163,36 @@ export const defaultQueryOptions = {
 } as const;
 
 /**
+ * Falha de leitura não avisava o usuário: a tela simplesmente ficava vazia e
+ * o operador concluía que não havia trabalho. O tratador global cobre todas as
+ * consultas de uma vez, no mesmo formato de mensagem já usado nas mutações.
+ *
+ * Sessão expirada ou rede fora derrubam dezenas de consultas juntas; sem a
+ * janela de deduplicação abaixo o usuário receberia uma avalanche de avisos.
+ */
+const QUERY_ERROR_DEDUP_WINDOW_MS = 15_000;
+const ultimoAvisoPorCodigo = new Map<string, number>();
+
+/** Usado pelos testes para isolar um caso do outro. */
+export function limparJanelaDeduplicacao(): void {
+  ultimoAvisoPorCodigo.clear();
+}
+
+export function reportQueryError(error: unknown): void {
+  const agora = Date.now();
+  const codigo = String(categorizeError(error));
+  const anterior = ultimoAvisoPorCodigo.get(codigo);
+  if (anterior !== undefined && agora - anterior < QUERY_ERROR_DEDUP_WINDOW_MS) return;
+  ultimoAvisoPorCodigo.set(codigo, agora);
+  createMutationErrorHandler(undefined, { source: 'query' })(error);
+}
+
+/**
  * Creates a configured QueryClient with global defaults
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    queryCache: new QueryCache({ onError: reportQueryError }),
     defaultOptions: {
       queries: {
         ...defaultQueryOptions,
