@@ -6,9 +6,9 @@ import { useOperatorDashboardData } from '@/features/production';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { JobStatus } from '@/types/scheduling';
-import { DbJob, DbTechnique, DbMachine, jobsService, useJobNavigation } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine, jobsService } from '@/features/jobs';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useOverflowing } from '@/hooks/use-overflowing';
@@ -24,7 +24,6 @@ interface JobRowProps {
 const JobRow = memo(function JobRow({ job, technique, machine, onClick, isLoading }: JobRowProps) {
   return (
     <TableRow
-      data-focus-id={job.id}
       className={`border-border/20 hover:bg-secondary/50 transition-all hover:-translate-x-0.5 cursor-pointer ${isLoading ? 'opacity-60 pointer-events-none animate-pulse' : ''}`}
       onClick={onClick}
     >
@@ -66,8 +65,6 @@ function RecentJobsTableComponent() {
   const { jobs, isLoading, getTechniqueById, getMachineById, refetchAll } = useOperatorDashboardData();
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  // A.18.138: fechar o detalhe devolve o foco e destaca a linha de origem.
-  useHighlightAfterClose(isModalOpen, selectedJob?.id);
   const [loadingJobId, setLoadingJobId] = useState<string | null>(null);
   // A tabela tem largura minima de 700px: em telas estreitas quem rola e o
   // CardContent, que precisa virar parada de Tab so quando houver transbordo.
@@ -84,13 +81,8 @@ function RecentJobsTableComponent() {
     }, 100);
   };
 
-  // A.18.137: anterior/proximo percorrem as OS exibidas na tabela.
-  const jobNavigation = useJobNavigation(recentJobs, selectedJob, (job: DbJob) => {
-    setSelectedJob(job);
-  });
-
   // Etapa 283 — a troca de status da tabela gravava direto em `jobs`, sem passar
-  // por `assertTransition` nem carimbar operador. Agora usa o mesmo
+  // por `assertTransition` nem carimbar operador/Bitrix24. Agora usa o mesmo
   // caminho do Kanban e das acoes rapidas.
   const handleStatusChange = async (jobId: string, newStatus: DbJob['status']) => {
     try {
@@ -101,10 +93,7 @@ function RecentJobsTableComponent() {
 
       await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
 
-      // Traduzir aqui: com o codigo cru (production), o usuario lia o status
-      // em ingles tecnico mesmo com o app em portugues.
-      const statusLabel = t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus });
-      toast.success(t('jobs.statusUpdated', { status: statusLabel }));
+      toast.success(t('jobs.statusUpdated', { status: newStatus }));
       refetchAll();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common.error'));
@@ -140,7 +129,7 @@ function RecentJobsTableComponent() {
           className="overflow-x-auto"
         >
           <div className="min-w-[700px]">
-            <Table caption="Ordens de servico recentes">
+            <Table>
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
                   <TableHead className="w-[100px] text-muted-foreground">{t('jobs.orderNumber', 'OS')}</TableHead>
@@ -183,7 +172,6 @@ function RecentJobsTableComponent() {
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         onStatusChange={handleStatusChange}
-        {...jobNavigation}
       />
     </>
   );

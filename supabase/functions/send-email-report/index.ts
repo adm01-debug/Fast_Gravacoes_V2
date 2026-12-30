@@ -4,17 +4,6 @@ import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/lo
 import { authenticate, requireRole } from '../_shared/auth.ts';
 import { requireCronSecret } from '../_shared/cronAuth.ts';
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import {
-  mensagemLegadaSendEmailReport,
-  parseOrError,
-  REPORT_TYPES,
-  sendEmailReportSchema,
-} from "../_shared/validation.ts";
-import {
-  emailsDosPapeis,
-  PAPEIS_DO_RELATORIO,
-  type UsuarioComEmail,
-} from "./relatorio.ts";
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -78,121 +67,65 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Enum e regex passaram para `sendEmailReportSchema`. O teto fica aqui: so
-    // vale fora do cron (`!isCron`) e isso nao esta no corpo.
-    const MAX_DESTINATARIOS = 25;
+    const VALID_REPORT_TYPES = ['daily', 'weekly', 'monthly', 'custom'] as const;
+    const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    // A.14.15/A.14.30: o agendador (pg_cron) chama esta função sem corpo e
-    // sem usuário logado. Antes isso caía na validação de recipients e virava
-    // 400 — o agendamento nunca enviava nada. Quando a chamada vem do cron,
-    // o período sai da frequência e os destinatários são os cadastrados em
-    // `report_schedules` (coordenadores e gerentes ativos).
-    let payload = rawBody;
-    if (isCron) {
-      const cronBody = rawBody as Record<string, unknown>;
-      const freq = typeof cronBody.report_type === 'string' ? cronBody.report_type : 'daily';
-      const fim = new Date();
-      const inicio = new Date(fim.getTime());
-      if (freq === 'weekly') inicio.setDate(inicio.getDate() - 7);
-      else if (freq === 'monthly') inicio.setMonth(inicio.getMonth() - 1);
-      else inicio.setDate(inicio.getDate() - 1);
+    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = rawBody as Record<string, unknown>;
 
-      let destinatarios = Array.isArray(cronBody.recipients)
-        ? (cronBody.recipients as unknown[]).filter((e): e is string => typeof e === 'string')
-        : [];
-      if (destinatarios.length === 0) {
-        // `public.profiles` NAO tem email, role nem is_active (so id, full_name,
-        // avatar_url, phone, created_at, updated_at). A consulta anterior pedia
-        // colunas inexistentes, o erro do PostgREST era descartado e os tres
-        // jobs de pg_cron respondiam 409: nenhum relatorio agendado saia.
-        // Papeis vem de `user_roles` e os enderecos de `auth.users`, paginando
-        // listUsers (50 por pagina por padrao) -- mesmo padrao de send-tpm-email
-        // e send-loss-risk-alert.
-        const { data: papeis, error: papeisError } = await supabase
-          .from('user_roles')
-          .select('user_id')
-          .in('role', [...PAPEIS_DO_RELATORIO])
-          .eq('is_active', true);
-
-        if (papeisError) {
-          log.error('destinatarios.papeis', papeisError);
-          throw papeisError;
-        }
-
-        const ids = new Set(
-          (papeis ?? [])
-            .map((p: { user_id: string | null }) => p.user_id)
-            .filter((id): id is string => Boolean(id)),
-        );
-
-        const usuarios: UsuarioComEmail[] = [];
-        const perPage = 1000;
-        for (let page = 1; ; page++) {
-          const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-          if (usersError) {
-            log.error('destinatarios.auth', usersError);
-            throw usersError;
-          }
-          const lote = usersData?.users ?? [];
-          for (const u of lote) {
-            if (u.email && ids.has(u.id)) usuarios.push({ id: u.id, email: u.email });
-          }
-          if (lote.length < perPage || usuarios.length >= ids.size) break;
-        }
-
-        destinatarios = emailsDosPapeis(papeis ?? [], usuarios);
-      }
-      if (destinatarios.length === 0) {
-        log.warn('agendamento.sem_destinatario', { papeis: PAPEIS_DO_RELATORIO.join(',') });
-        return new Response(JSON.stringify({ error: 'Nenhum destinatário para o relatório agendado' }), {
-          status: 409,
-          headers: { ...cors, 'Content-Type': 'application/json' },
-        });
-      }
-
-      payload = {
-        ...cronBody,
-        report_type: (REPORT_TYPES as readonly string[]).includes(freq) ? freq : 'daily',
-        recipients: destinatarios,
-        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio.toISOString(),
-        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim.toISOString(),
-      };
+    if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
+      return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
     }
-
-    // Enums, regex de data/e-mail/UUID e a ordem das mensagens que a v1
-    // devolvia por campo vivem em `_shared/validation.ts`. O corpo ja foi lido
-    // acima (o ramo do cron o reescreve), por isso entra o objeto, nao o Request.
-    const validado = await parseOrError(sendEmailReportSchema, payload, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: mensagemLegadaSendEmailReport,
-    });
-    if (validado.response) return validado.response;
-    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = validado.data;
-
-    // A.10.55: teto de 25 destinatarios por envio. Uma lista sem limite virava
-    // N chamadas paralelas ao Resend e um relatorio gigante por e-mail. A
-    // chamada manual e recusada com mensagem clara; o agendador (isCron), que
-    // monta a lista a partir dos perfis ativos, segue entrando porque o envio
-    // abaixo e feito em lotes de MAX_DESTINATARIOS.
-    if (!isCron && recipients.length > MAX_DESTINATARIOS) {
-      return new Response(JSON.stringify({
-        error: `O relat\u00f3rio aceita no m\u00e1ximo ${MAX_DESTINATARIOS} destinat\u00e1rios por envio (recebido: ${recipients.length})`,
-      }), {
+    if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
+      return new Response(JSON.stringify({ error: 'recipients must be a non-empty array of valid email addresses' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (typeof start_date !== 'string' || !ISO_DATE_RE.test(start_date)) {
+      return new Response(JSON.stringify({ error: 'start_date must be a valid ISO date string' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (typeof end_date !== 'string' || !ISO_DATE_RE.test(end_date)) {
+      return new Response(JSON.stringify({ error: 'end_date must be a valid ISO date string' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (new Date(start_date) > new Date(end_date)) {
+      return new Response(JSON.stringify({ error: 'start_date must not be after end_date' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (technique_ids !== undefined && !(Array.isArray(technique_ids) && technique_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
+      return new Response(JSON.stringify({ error: 'technique_ids must be an array of UUIDs' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (machine_ids !== undefined && !(Array.isArray(machine_ids) && machine_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
+      return new Response(JSON.stringify({ error: 'machine_ids must be an array of UUIDs' }), {
         status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
     const body: ReportRequest = {
-      report_type,
-      recipients,
-      start_date,
-      end_date,
-      include_charts: validado.data.include_charts,
-      include_details: validado.data.include_details,
-      technique_ids,
-      machine_ids,
+      report_type: report_type as ReportRequest['report_type'],
+      recipients: recipients as string[],
+      start_date: start_date as string,
+      end_date: end_date as string,
+      include_charts: typeof rawBody.include_charts === 'boolean' ? rawBody.include_charts : undefined,
+      include_details: typeof rawBody.include_details === 'boolean' ? rawBody.include_details : undefined,
+      technique_ids: technique_ids as string[] | undefined,
+      machine_ids: machine_ids as string[] | undefined,
     };
 
     console.log('[send-email-report] Request:', { report_type: body.report_type, recipients_count: body.recipients.length, start_date, end_date });
@@ -400,7 +333,7 @@ Deno.serve(async (req) => {
             `).join('')}
           </tbody>
         </table>
-        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${(stats.total_jobs - jobs.length).toLocaleString('pt-BR')} jobs no período</p>` : ''}
+        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${stats.total_jobs - jobs.length} jobs no período</p>` : ''}
       </div>
       ` : ''}
     </div>
@@ -416,37 +349,31 @@ Deno.serve(async (req) => {
 
     // Send email via Resend if configured
     if (resendApiKey) {
-      // A.10.55: lotes de MAX_DESTINATARIOS para nunca disparar mais de 25
-      // chamadas simultaneas ao Resend quando o agendador tem muitos perfis.
-      const emailResults: PromiseSettledResult<{ recipient: string; status: string }>[] = [];
-      for (let i = 0; i < body.recipients.length; i += MAX_DESTINATARIOS) {
-        const lote = body.recipients.slice(i, i + MAX_DESTINATARIOS);
-        emailResults.push(...await Promise.allSettled(
-          lote.map(async (recipient) => {
-            const response = await fetch('https://api.resend.com/emails', {
-              method: 'POST',
-              signal: AbortSignal.timeout(10_000),
-              headers: {
-                'Authorization': `Bearer ${resendApiKey}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
-                to: [recipient],
-                subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
-                html: htmlContent,
-              }),
-            });
+      const emailResults = await Promise.allSettled(
+        body.recipients.map(async (recipient) => {
+          const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            signal: AbortSignal.timeout(10_000),
+            headers: {
+              'Authorization': `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
+              to: [recipient],
+              subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
+              html: htmlContent,
+            }),
+          });
 
-            if (!response.ok) {
-              const error = await response.text();
-              throw new Error(`Email send failed: ${error}`);
-            }
+          if (!response.ok) {
+            const error = await response.text();
+            throw new Error(`Email send failed: ${error}`);
+          }
 
-            return { recipient, status: 'sent' };
-          })
-        ));
-      }
+          return { recipient, status: 'sent' };
+        })
+      );
 
       const sentCount = emailResults.filter(r => r.status === 'fulfilled').length;
       const failedCount = emailResults.filter(r => r.status === 'rejected').length;
