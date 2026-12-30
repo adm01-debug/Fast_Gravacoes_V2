@@ -211,7 +211,7 @@ const TechnicalAssistantPage = () => {
       : saudeAssistente === 'sem-provedor'
         ? "Provedor de IA não configurado"
         : assistenteOk
-          ? "Conexão com a internet ativa e assistente respondendo"
+          ? "Sincronizado com SPC"
           : "Assistente sem resposta";
 
   return (

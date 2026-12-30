@@ -19,7 +19,7 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 // requestId para cruzar com o log. jsonError e o envelope canonico do repo:
 // { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
 import { jsonError } from "../_shared/auth.ts";
-import { camposDeZod } from "../_shared/contractError.ts";
+import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
 import { cspReportSchema } from "../_shared/validation.ts";
 
 // Último IP do XFF é o que o ingress anexou — o primeiro pode ser forjado
@@ -208,18 +208,9 @@ Deno.serve(async (req) => {
     // e o padrao porque quem chama e o proprio navegador (nao le o corpo) e o
     // envelope que ja saia daqui era `{ok:false, error:{code,message}}` — a v1
     // (400 + `{error}`) seria uma regressao de forma.
-    // Valida por schema (como todo endpoint), mas responde no envelope canonico
-    // deste arquivo: a regra `csp-report-envelope-canonico`
-    // (scripts/audit/regras.json) e o teste A.16.63
-    // (src/test/cspReportEnvelope.test.ts) exigem que TODO erro daqui saia por
-    // `jsonError`, com os cinco codigos e os cinco status. Quem chama e a
-    // Reporting API do navegador, que descarta o corpo — e `details` leva a
-    // mesma lista de campos que o 422 levaria.
-    return jsonError("INVALID_CSP_REPORT", "Relatorio CSP invalido.", {
-      requestId,
-      corsHeaders,
-      status: 400,
-      details: camposDeZod(parsed.error, body),
+    return respostaDeContratoInvalido({
+      campos: camposDeZod(parsed.error, body),
+      ctx: { corsHeaders, requestId, contractVersion: 2 },
     });
   }
 
