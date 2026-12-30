@@ -135,15 +135,13 @@ describe('logger persistence', () => {
 
     insertMock.mockClear();
     for (let i = 0; i < 3; i++) logger.error('Falha persistente de conexao');
-    // Nada sai durante a janela: a linha-resumo so fecha no fim dela.
-    await vi.advanceTimersByTimeAsync(61_000);
+    await vi.advanceTimersByTimeAsync(2100);
 
     expect(insertMock).toHaveBeenCalledTimes(1);
     const resumo = insertMock.mock.calls[0][0];
     expect(resumo).toHaveLength(1);
-    // 1 da primeira descarga + 3 depois dela: o resumo fecha a janela inteira.
-    expect(resumo[0].metadata?.occurrences).toBe(4);
-    expect(resumo[0].metadata?.resumo).toBe(true);
+    expect(resumo[0].metadata?.occurrences).toBe(3);
+    expect(resumo[0].metadata?.resumo_janela).toBe(true);
   });
 
   it('does not recurse when the error_logs insert itself fails', async () => {
