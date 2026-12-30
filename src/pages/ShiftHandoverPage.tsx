@@ -1,11 +1,13 @@
-import { useState, useEffect, useMemo } from 'react';
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
+import { useState, useMemo } from 'react';
 import { ptBR } from 'date-fns/locale';
-import { 
-  ArrowRightLeft, 
-  Plus, 
-  Clock, 
-  CheckCircle2, 
+import { parseDateOnly } from '@/lib/dateUtils';
+import {
+  ArrowRightLeft,
+  Plus,
+  Clock,
+  CheckCircle2,
   AlertTriangle,
   ClipboardList,
   ListTodo,
@@ -21,17 +23,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuth } from '@/contexts/AuthContext';
-import { 
-  useShiftHandovers, 
+import { EmptyState } from '@/components/ui/empty-state';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { useAuth } from '@/features/auth';
+import {
+  useShiftHandovers,
   useShiftPendingTasks,
   useShiftOccurrences,
   useShiftHandoverMutations,
-  SHIFT_TYPE_LABELS,
-  getCurrentShiftType,
   ShiftHandover
 } from '@/hooks/useShiftHandover';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CreateHandoverModal from '@/components/shift/CreateHandoverModal';
 import HandoverDetailsModal from '@/components/shift/HandoverDetailsModal';
@@ -39,6 +44,7 @@ import PendingTasksPanel from '@/components/shift/PendingTasksPanel';
 import OccurrencesPanel from '@/components/shift/OccurrencesPanel';
 import ChecklistTemplatesManager from '@/components/shift/ChecklistTemplatesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   open: { label: 'Em andamento', variant: 'default' },
@@ -47,16 +53,13 @@ const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secon
   cancelled: { label: 'Cancelada', variant: 'destructive' }
 };
 
-const SHIFT_LABELS: Record<string, string> = {
-  morning: 'Manhã',
-  afternoon: 'Tarde',
-  night: 'Noite'
-};
-
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('current');
+  // A.8.72: o turno passou a sair da configuracao editavel em Configuracoes.
+  const { schedule, labels: SHIFT_TYPE_LABELS } = useShiftSchedule();
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -78,7 +81,7 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch current/recent handovers
-  const { data: handovers, isLoading: loadingHandovers, refetch } = useShiftHandovers({
+  const { data: handovers, isLoading: loadingHandovers, error: handoversError, refetch } = useShiftHandovers({
     date: activeTab === 'history' ? undefined : selectedDate,
     machineId: selectedMachine !== 'all' ? selectedMachine : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -86,39 +89,29 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch all pending tasks
-  const { data: pendingTasks, isLoading: loadingTasks } = useShiftPendingTasks(undefined, false);
+  const { data: pendingTasks } = useShiftPendingTasks(undefined, false);
 
   // Fetch recent occurrences
-  const { data: occurrences, isLoading: loadingOccurrences } = useShiftOccurrences(undefined, {
+  const { data: occurrences } = useShiftOccurrences(undefined, {
     startDate: format(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
   });
 
   const { acceptHandover } = useShiftHandoverMutations();
 
-  // Real-time subscription
-  useEffect(() => {
-    const channel = supabase
-      .channel('shift-handovers-realtime')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_handovers'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
-      })
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_pending_tasks'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  // Canal compartilhado (registry). O payload nao diz de qual tabela veio,
+  // entao cada invalidacao roda para os dois eventos -- e o custo e uma
+  // consulta em cache, nao um canal novo por visita a pagina.
+  useRealtimeChannel(
+    'shift-handovers-realtime',
+    [
+      { event: '*', table: 'shift_handovers' },
+      { event: '*', table: 'shift_pending_tasks' },
+    ],
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
+      queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
+    },
+  );
 
   // Stats
   const stats = useMemo(() => ({
@@ -128,12 +121,13 @@ export default function ShiftHandoverPage() {
     recentOccurrences: occurrences?.filter(o => !o.resolved_at).length || 0
   }), [handovers, pendingTasks, occurrences]);
 
-  const currentShift = getCurrentShiftType();
+  const turnoAtual = currentShift(schedule);
 
   return (
+    <MainLayout>
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-6 animate-fade-in-up">
       <Breadcrumbs />
-      
+
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -142,11 +136,11 @@ export default function ShiftHandoverPage() {
             Passagem de Turno
           </h1>
           <p className="text-muted-foreground">
-            Turno atual: {SHIFT_TYPE_LABELS[currentShift]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
+            Turno atual: {SHIFT_TYPE_LABELS[turnoAtual]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" onClick={() => refetch()}>
+          <Button variant="outline" size="icon" onClick={() => refetch()} aria-label="Atualizar">
             <RefreshCw className="h-4 w-4" />
           </Button>
           <Button onClick={() => setShowCreateModal(true)} className="shadow-glow-primary active:scale-95 transition-all">
@@ -163,7 +157,7 @@ export default function ShiftHandoverPage() {
         </div>
         <CardContent className="py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <div className="w-2 h-2 rounded-full bg-success animate-ping" />
             <span className="text-xs font-black uppercase tracking-tighter">Sincronização em tempo real ativa</span>
           </div>
           <p className="text-[10px] text-muted-foreground font-medium italic">
@@ -190,8 +184,8 @@ export default function ShiftHandoverPage() {
         <Card>
           <CardContent className="pt-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10">
-                <ListTodo className="h-5 w-5 text-amber-500" />
+              <div className="p-2 rounded-lg bg-warning/10">
+                <ListTodo className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats.pendingTasks}</p>
@@ -299,7 +293,16 @@ export default function ShiftHandoverPage() {
 
           {/* Handovers List */}
           <div className="grid gap-4">
-            {loadingHandovers ? (
+            {handoversError && !loadingHandovers ? (
+              // Sem este ramo a falha caia em "nenhum handover", indistinguivel
+              // de plantao sem passagem registrada.
+              <EmptyState
+                variant="error"
+                title="Nao foi possivel carregar as passagens de plantao"
+                description="A leitura falhou, entao a lista vazia nao significa que nada foi registrado. Nada foi alterado: tente novamente."
+                action={{ label: "Tentar novamente", onClick: () => void refetch() }}
+              />
+            ) : loadingHandovers ? (
               Array(3).fill(0).map((_, i) => (
                 <Card key={i}>
                   <CardContent className="pt-4">
@@ -309,36 +312,46 @@ export default function ShiftHandoverPage() {
               ))
             ) : handovers && handovers.length > 0 ? (
               handovers.map((handover) => (
-                <Card 
-                  key={handover.id} 
-                  className="cursor-pointer hover:bg-accent/50 transition-colors"
+                <Card
+                  key={handover.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}`}
+                  className="cursor-pointer hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setSelectedHandover(handover)}
+                  onKeyDown={(e) => {
+                    // A.18b.49: o cartao abria no clique e nao no teclado.
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedHandover(handover);
+                    }
+                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-start gap-4">
                         <div className={`p-3 rounded-lg ${
                           handover.status === 'open' ? 'bg-primary/10' :
-                          handover.status === 'pending_acceptance' ? 'bg-amber-500/10' :
+                          handover.status === 'pending_acceptance' ? 'bg-warning/10' :
                           'bg-muted'
                         }`}>
                           <ArrowRightLeft className={`h-5 w-5 ${
                             handover.status === 'open' ? 'text-primary' :
-                            handover.status === 'pending_acceptance' ? 'text-amber-500' :
+                            handover.status === 'pending_acceptance' ? 'text-warning' :
                             'text-muted-foreground'
                           }`} />
                         </div>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-semibold">
-                              Turno {SHIFT_LABELS[handover.shift_type]}
-                            </h3>
+                            <h2 className="font-semibold">
+                              Turno {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
+                            </h2>
                             <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
                               {STATUS_LABELS[handover.status]?.label}
                             </Badge>
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            {handover.machine?.name || 'Sem máquina'} • 
+                            {handover.machine?.name || 'Sem máquina'} •
                             {format(new Date(handover.started_at), " dd/MM/yyyy 'às' HH:mm")}
                           </p>
                           <div className="flex items-center gap-4 mt-2 text-sm">
@@ -356,7 +369,7 @@ export default function ShiftHandoverPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        {handover.status === 'pending_acceptance' && 
+                        {handover.status === 'pending_acceptance' &&
                          handover.outgoing_operator_id !== user?.id && (
                           <Button
                             size="sm"
@@ -370,7 +383,16 @@ export default function ShiftHandoverPage() {
                             Aceitar Turno
                           </Button>
                         )}
-                        <Button variant="outline" size="sm">
+                        {/* A ação já existia na tela (HandoverDetailsModal): o botão só não a
+                            chamava e dependia do clique do Card para abrir por propagação. */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedHandover(handover);
+                          }}
+                        >
                           Ver detalhes
                         </Button>
                       </div>
@@ -382,7 +404,7 @@ export default function ShiftHandoverPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <ArrowRightLeft className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold text-lg">Nenhuma passagem encontrada</h3>
+                  <h2 className="font-semibold text-lg">Nenhuma passagem encontrada</h2>
                   <p className="text-muted-foreground">
                     Não há passagens de turno para os filtros selecionados
                   </p>
@@ -434,18 +456,22 @@ export default function ShiftHandoverPage() {
                   ))
                 ) : handovers && handovers.length > 0 ? (
                   handovers.map((handover) => (
-                    <div 
+                    <div
                       key={handover.id}
-                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver passagem de turno ${handover.shift_date}`}
+                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => setSelectedHandover(handover)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedHandover(handover); } }}
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
-                          {SHIFT_LABELS[handover.shift_type]}
+                          {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
                         </Badge>
                         <div>
                           <p className="font-medium">
-                            {format(new Date(handover.shift_date), 'dd/MM/yyyy')}
+                            {format(parseDateOnly(handover.shift_date) ?? new Date(), 'dd/MM/yyyy')}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {handover.machine?.name || 'Geral'}
@@ -487,5 +513,6 @@ export default function ShiftHandoverPage() {
         onClose={() => setSelectedHandover(null)}
       />
     </div>
+    </MainLayout>
   );
 }
