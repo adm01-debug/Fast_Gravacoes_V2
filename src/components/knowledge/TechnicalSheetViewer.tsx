@@ -1,24 +1,29 @@
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from '@/components/ui/checkbox';
 import {
-
-  FileDown,
-
-  History } from 'lucide-react';
-import {
-  useTechnicalSheetDetails,
-  useTechnicalSheetAudit,
-  useTechnicalSheetFavorites,
-  useTechnicalSheetMutations
-} from '@/hooks/useTechnicalSheets';
-import { useInventory } from '@/features/inventory';
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { 
+  Edit, Clock, Wrench, ListOrdered, Package, Lightbulb,
+  AlertTriangle, Info, CheckCircle2, FileDown, Copy,
+  QrCode, Maximize2
+} from 'lucide-react';
+import { useTechnicalSheetDetails } from '@/hooks/useTechnicalSheets';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { toast } from 'sonner';
-import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
-import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
-import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -28,14 +33,9 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
-  const { data: favorites = [] } = useTechnicalSheetFavorites();
-  const { items: inventoryItems } = useInventory();
-  const { toggleFavorite } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
   const [showQR, setShowQR] = useState(false);
-  const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
     setCompletedSteps(prev => {
@@ -85,19 +85,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
         doc.setFontSize(9);
         sheetMaterials.forEach(m => {
           doc.text(`• ${m.name}${m.quantity ? ` (${m.quantity})` : ''}${m.specification ? ` - ${m.specification}` : ''}`, 18, y);
-          y += 5;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-        y += 5;
-      }
-
-      if (sheet.quality_checklist && sheet.quality_checklist.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Critérios de Qualidade', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        sheet.quality_checklist.forEach(item => {
-          doc.text(`[ ] ${item.description}${item.required ? ' (OBRIGATÓRIO)' : ''}`, 18, y);
           y += 5;
           if (y > 270) { doc.addPage(); y = 20; }
         });
@@ -167,67 +154,232 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
     );
   }
 
+  const getTipIcon = (type: string) => {
+    switch (type) {
+      case 'warning': return <AlertTriangle className="h-4 w-4 text-destructive" />;
+      case 'important': return <Info className="h-4 w-4 text-primary" />;
+      default: return <Lightbulb className="h-4 w-4 text-accent-foreground" />;
+    }
+  };
 
+  const getTipBgColor = (type: string) => {
+    switch (type) {
+      case 'warning': return 'bg-destructive/10 border-destructive/30';
+      case 'important': return 'bg-primary/10 border-primary/30';
+      default: return 'bg-accent/30 border-accent/50';
+    }
+  };
 
   const progress = steps.length > 0 ? Math.round((completedSteps.size / steps.length) * 100) : 0;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-full overflow-hidden">
-      <Card className="glass-card border-border/50 flex-1 flex flex-col overflow-hidden">
-        <TechnicalSheetHeader
-          sheet={sheet}
-          steps={steps}
-          isFavorite={favorites.includes(sheetId)}
-          onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
-          checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setCompletedSteps(new Set()); }}
-          progress={progress}
-          completedCount={completedSteps.size}
-          onShowQR={() => setShowQR(!showQR)}
-          onExportPDF={handleExportPDF}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-        />
+    <div className="flex flex-col lg:flex-row gap-4 h-full">
+      <Card className="glass-card border-border/50 flex-1 flex flex-col">
+        <CardHeader className="pb-4">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {sheet.techniques && (
+                  <Badge
+                    style={{ backgroundColor: `${sheet.techniques.color}20`, color: sheet.techniques.color, borderColor: `${sheet.techniques.color}50` }}
+                    className="border"
+                  >
+                    {sheet.techniques.short_name}
+                  </Badge>
+                )}
+                {sheet.product_categories && (
+                  <Badge variant="outline">{sheet.product_categories.name}</Badge>
+                )}
+                {sheet.materials && (
+                  <Badge variant="secondary">{sheet.materials.name}</Badge>
+                )}
+              </div>
+              <CardTitle className="text-xl">{sheet.title}</CardTitle>
+              {sheet.description && (
+                <p className="text-sm text-muted-foreground mt-2">{sheet.description}</p>
+              )}
+            </div>
+            <div className="flex gap-1.5 flex-shrink-0">
+              {onDuplicate && (
+                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              )}
+              <Button variant="ghost" size="icon" onClick={() => setShowQR(!showQR)} title="QR Code">
+                <QrCode className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExportPDF} className="gap-1.5">
+                <FileDown className="h-4 w-4" />
+                <span className="hidden sm:inline">PDF</span>
+              </Button>
+              {onEdit && (
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                  <Edit className="h-4 w-4" />
+                  <span className="hidden sm:inline">Editar</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 mt-4 flex-wrap">
+            {sheet.estimated_time_minutes && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                <span>{sheet.estimated_time_minutes} minutos</span>
+              </div>
+            )}
+            {sheet.machines && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Wrench className="h-4 w-4" />
+                <span>{sheet.machines.name} ({sheet.machines.code})</span>
+              </div>
+            )}
+            {steps.length > 0 && (
+              <Button
+                variant={checklistMode ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setChecklistMode(!checklistMode);
+                  if (checklistMode) setCompletedSteps(new Set());
+                }}
+                className="gap-1.5 ml-auto"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {checklistMode ? `${progress}%` : 'Checklist'}
+              </Button>
+            )}
+          </div>
+
+          {checklistMode && steps.length > 0 && (
+            <div className="mt-3">
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {completedSteps.size} de {steps.length} passos concluídos
+              </p>
+            </div>
+          )}
+        </CardHeader>
+
         <Separator />
 
         <CardContent className="flex-1 overflow-hidden p-0">
-          <Tabs defaultValue="sheet" className="h-full flex flex-col">
-            <div className="px-6 pt-2">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="sheet" className="gap-2">
-                  <FileDown className="h-4 w-4" />
-                  Ficha Técnica
-                </TabsTrigger>
-                <TabsTrigger value="history" className="gap-2">
-                  <History className="h-4 w-4" />
-                  Histórico de Auditoria
-                </TabsTrigger>
-              </TabsList>
+          <ScrollArea className="h-full">
+            <div className="p-6 space-y-6">
+              {sheetMaterials.length > 0 && (
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                    <Package className="h-4 w-4 text-primary" />
+                    Materiais e Insumos
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {sheetMaterials.map(material => (
+                      <div key={material.id} className="p-3 rounded-lg bg-muted/20 border border-border/30">
+                        <div className="font-medium text-sm">{material.name}</div>
+                        {material.specification && (
+                          <div className="text-xs text-muted-foreground mt-1">{material.specification}</div>
+                        )}
+                        {material.quantity && (
+                          <Badge variant="outline" className="mt-2 text-xs">{material.quantity}</Badge>
+                        )}
+                        {material.notes && (
+                          <div className="text-xs text-muted-foreground mt-2 italic">{material.notes}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {steps.length > 0 && (
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                    <ListOrdered className="h-4 w-4 text-primary" />
+                    Passo a Passo
+                  </h3>
+                  <div className="space-y-3">
+                    {steps.map(step => (
+                      <div
+                        key={step.id}
+                        className={`relative pl-8 pb-4 border-l-2 last:border-l-0 transition-opacity ${
+                          checklistMode && completedSteps.has(step.id)
+                            ? 'border-primary/50 opacity-60'
+                            : 'border-primary/30'
+                        }`}
+                      >
+                        {checklistMode ? (
+                          <div className="absolute -left-3 top-0">
+                            <Checkbox
+                              checked={completedSteps.has(step.id)}
+                              onCheckedChange={() => toggleStep(step.id)}
+                              className="h-6 w-6 rounded-full"
+                            />
+                          </div>
+                        ) : (
+                          <div className="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
+                            {step.step_number}
+                          </div>
+                        )}
+                        <div className={`p-4 rounded-lg bg-muted/20 border border-border/30 ${
+                          checklistMode && completedSteps.has(step.id) ? 'line-through decoration-muted-foreground/50' : ''
+                        }`}>
+                          <h4 className="font-medium text-sm">{step.title}</h4>
+                          <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{step.description}</p>
+                          {step.tips && (
+                            <div className="mt-3 p-2 rounded bg-accent/30 border border-accent/50 flex items-start gap-2">
+                              <Lightbulb className="h-4 w-4 text-accent-foreground flex-shrink-0 mt-0.5" />
+                              <span className="text-xs text-accent-foreground">{step.tips}</span>
+                            </div>
+                          )}
+                          {step.warnings && (
+                            <div className="mt-2 p-2 rounded bg-destructive/10 border border-destructive/30 flex items-start gap-2">
+                              <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                              <span className="text-xs text-destructive">{step.warnings}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tips.length > 0 && (
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                    <Lightbulb className="h-4 w-4 text-accent-foreground" />
+                    Dicas e Observações
+                  </h3>
+                  <div className="space-y-2">
+                    {tips.map(tip => (
+                      <div
+                        key={tip.id}
+                        className={`p-3 rounded-lg border flex items-start gap-2 ${getTipBgColor(tip.tip_type)}`}
+                      >
+                        {getTipIcon(tip.tip_type)}
+                        <span className="text-sm">{tip.content}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {steps.length === 0 && sheetMaterials.length === 0 && tips.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  <p>Esta ficha técnica ainda não possui conteúdo detalhado.</p>
+                  {onEdit && (
+                    <Button variant="link" onClick={onEdit} className="mt-2">
+                      Adicionar conteúdo
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
-
-            <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetTab
-                sheet={sheet}
-                steps={steps}
-                sheetMaterials={sheetMaterials}
-                tips={tips}
-                inventoryItems={inventoryItems}
-                checklistMode={checklistMode}
-                completedSteps={completedSteps}
-                onToggleStep={toggleStep}
-                productionQuantity={productionQuantity}
-                onProductionQuantityChange={setProductionQuantity}
-                onEdit={onEdit}
-              />
-            </TabsContent>
-
-            <TabsContent value="history" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetHistoryTab
-                auditLogs={auditLogs}
-                isLoading={isLoadingAudit}
-              />
-            </TabsContent>
-          </Tabs>
+          </ScrollArea>
         </CardContent>
       </Card>
 
