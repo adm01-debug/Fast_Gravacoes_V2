@@ -420,8 +420,8 @@ if (import.meta.main) {
               if (!geoEventRes.ok) {
                 console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
               }
-            } catch (erroAlerta) {
-              console.error('[check-login-lockout] security-alert nao respondeu a tempo:', String(erroAlerta));
+            } catch (err) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', String(err));
             }
           }
           return new Response(
