@@ -123,6 +123,17 @@ const KPIMachinesTabComponent = ({
                       </td>
                     </tr>
                   ))}
+                  {/* Etapas 110/271 (UI-23): a tabela mostrava so o cabecalho —
+                      e busca sem resultado e diferente de periodo sem OS. */}
+                  {kpis.productivityByMachine.filter((m) => m.machineName.toLowerCase().includes(searchTerm.toLowerCase())).length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-8 px-4 text-center text-muted-foreground">
+                        {kpis.productivityByMachine.length === 0
+                          ? 'Nenhuma OS no período selecionado.'
+                          : `Nenhuma máquina encontrada para "${searchTerm}".`}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
