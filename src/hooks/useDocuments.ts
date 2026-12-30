@@ -87,8 +87,7 @@ export const useDocuments = (technicalSheetId?: string) => {
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `documents/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('technical-documents', filePath, file);
+      const signedUrl = await uploadOwnedFile('technical-documents', filePath, file);
 
       // Insert document record
       const { data, error } = await supabase
@@ -97,7 +96,7 @@ export const useDocuments = (technicalSheetId?: string) => {
           title,
           description: description || null,
           technical_sheet_id: sheetId || null,
-          file_url: upload.path,
+          file_url: signedUrl,
           file_name: file.name,
           file_size: file.size,
           file_type: file.type,
@@ -167,14 +166,13 @@ export const useDocuments = (technicalSheetId?: string) => {
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `documents/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('technical-documents', filePath, file);
+      const signedUrl = await uploadOwnedFile('technical-documents', filePath, file);
 
       // Update document with new version
       const { data, error } = await supabase
         .from('technical_documents')
         .update({
-          file_url: upload.path,
+          file_url: signedUrl,
           file_name: file.name,
           file_size: file.size,
           file_type: file.type,
