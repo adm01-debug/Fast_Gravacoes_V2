@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useOperatorDashboardData } from '@/features/production';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
@@ -28,10 +28,8 @@ import { SwipeActions } from '@/components/mobile/SwipeActions';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
 
 export default function OperatorView() {
@@ -46,9 +44,9 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll, assignedMachineIds } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
-  const { isOnline, cacheData } = useOfflineSync();
+  const { isOnline, cacheData } = useOfflineSyncContext();
 
   useEffect(() => {
     if (selectedMachine === '_default' && assignedMachineIds && assignedMachineIds.length > 0) {
