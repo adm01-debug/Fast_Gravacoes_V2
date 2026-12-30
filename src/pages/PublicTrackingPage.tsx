@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { trackingLimiter } from '@/lib/rateLimiter';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,8 @@ import {
   AlertTriangle,
   ShieldCheck,
   Calendar,
-  Hash
+  Hash,
+    XCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
@@ -57,6 +59,13 @@ export default function PublicTrackingPage() {
     const safeQuery = query.trim();
     if (!safeQuery) return;
 
+    // Limite do lado do navegador e conveniencia de UI: evita rajada de
+    // clique martelando a RPC publica. Quem barra de verdade e o servidor.
+    if (!trackingLimiter.tryAcquire()) {
+      setError(t('tracking.tooManyRequests'));
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setJob(null);
@@ -77,19 +86,19 @@ export default function PublicTrackingPage() {
 
       if (jobIdParam && UUID_RE.test(jobIdParam)) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: jobIdParam, p_order_number: null }));
+          .rpc('get_public_tracking', { p_job_id: jobIdParam ?? undefined, p_order_number: undefined }));
         typed = (data ?? []) as unknown as TrackingJob[];
       }
 
       if (!supabaseError && typed.length === 0 && isUUID) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: null }));
+          .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: undefined }));
         typed = (data ?? []) as unknown as TrackingJob[];
       }
 
       if (!supabaseError && typed.length === 0) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: null, p_order_number: safeQuery }));
+          .rpc('get_public_tracking', { p_job_id: undefined, p_order_number: safeQuery }));
         typed = (data ?? []) as unknown as TrackingJob[];
       }
 
@@ -124,6 +133,7 @@ export default function PublicTrackingPage() {
       paused: { label: t('jobs.statuses.paused'), color: 'bg-gray-500/10 text-gray-500 border-gray-500/20', icon: AlertTriangle },
       finished: { label: t('jobs.statuses.finished'), color: 'bg-green-500/10 text-green-500 border-green-500/20', icon: CheckCircle2 },
       rework: { label: 'Rework', color: 'bg-purple-500/10 text-purple-500 border-purple-500/20', icon: AlertTriangle },
+            cancelled: { label: t('jobs.statuses.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: XCircle },
     };
     return maps[status] || maps.queue;
   };
