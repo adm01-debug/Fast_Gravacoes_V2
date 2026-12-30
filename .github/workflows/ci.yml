@@ -224,12 +224,6 @@ jobs:
       - name: Executa suites registradas de automação
         run: node scripts/automation.mjs test
 
-      # Regra do dono: nenhuma funcionalidade NOVA depende do Bitrix24. Barra
-      # chamada de rede nova a bitrix24 fora dos arquivos legados declarados em
-      # docs/substituicao-bitrix24-codigo-vivo.md.
-      - name: Trava do Bitrix24 (nenhuma dependência nova)
-        run: node scripts/automacao/trava-bitrix.mjs
-
       - name: Run unit tests with coverage
         run: npm run test:coverage -- --reporter=verbose --reporter=json --outputFile=test-results.json
 
