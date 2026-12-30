@@ -1,88 +1,126 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { webhookPayloadSchema } from "../_shared/validation.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
+import { validateWebhookData } from "../_shared/validation.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature",
-};
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
-export const handler = async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
+// deno-lint-ignore no-explicit-any
+export type WebhookDeps = { createClient?: (url: string, key: string) => any };
+
+export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "webhook-handler", requestId });
+  const started = Date.now();
+  const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = createClient(
+    const supabase = (deps.createClient ?? createClient)(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+
+    // Rate limit: 120 webhooks/min per source IP.
+    const rateLimited = await checkRateLimit(supabase, {
+      endpoint: "webhook-handler",
+      identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
+      max: 120,
+      windowSeconds: 60,
+      corsHeaders: withRequestId(getCorsHeaders(req), requestId),
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited");
+      return rateLimited;
+    }
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch (e) {
-      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
+    } catch {
+      log.warn("payload.invalid_json", { bytes: bodyText.length });
+      return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: jsonHeaders,
       });
     }
 
-    const validationResult = webhookPayloadSchema.safeParse(payload);
-    
-    if (!validationResult.success) {
-      console.warn("Received webhook failed validation:", validationResult.error.format());
-      return new Response(JSON.stringify({ 
-        error: "Validation failed", 
-        details: validationResult.error.format() 
+    const validation = await validateContract(WebhookPayloadSchema, payload);
+
+    if (!validation.success) {
+      log.warn("contract.validation_failed", { details: validation.details });
+      return new Response(JSON.stringify({
+        error: validation.error,
+        details: validation.details,
+        requestId,
       }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: jsonHeaders,
       });
     }
 
-    const { source, event, data } = validationResult.data;
+    const { source, event, data } = validation.data;
     const sanitizedData = data;
+    const scoped = log.child({ source, event });
 
-    // HMAC verification for security (Always use production keys if available)
-    const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
-    if (secret) {
-      const encoder = new TextEncoder();
-      const key = await crypto.subtle.importKey(
-        "raw",
-        encoder.encode(secret),
-        { name: "HMAC", hash: "SHA-256" },
-        false,
-        ["verify"]
-      );
-      
-      const sigBuffer = new Uint8Array(
-        signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
-      );
-      
-      const isValid = await crypto.subtle.verify(
-        "HMAC",
-        key,
-        sigBuffer,
-        encoder.encode(bodyText)
-      );
-
-      if (!isValid) {
-        console.error(`Invalid signature for source: ${source}`);
-        return new Response(JSON.stringify({ error: "Invalid signature" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    } else if (Deno.env.get("ENFORCE_WEBHOOK_SIGNATURES") === "true") {
-       console.error(`Missing secret for source: ${source}`);
-       return new Response(JSON.stringify({ error: "Security enforcement active: missing secret" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+    const dataCheck = validateWebhookData(source, sanitizedData);
+    if (!dataCheck.success) {
+      scoped.warn("payload.data_invalid", { details: dataCheck.details });
+      return new Response(JSON.stringify({
+        error: dataCheck.error,
+        details: dataCheck.details,
+        requestId,
+      }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
     }
 
-    // Log webhook
+    const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
+    if (!secret) {
+      scoped.error("hmac.secret_missing");
+      return new Response(JSON.stringify({ error: "Webhook source not configured", requestId }), {
+        status: 401,
+        headers: jsonHeaders,
+      });
+    }
+
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+
+    const sigBuffer = new Uint8Array(
+      signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
+    );
+
+    const isValid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      sigBuffer,
+      encoder.encode(bodyText)
+    );
+
+    if (!isValid) {
+      scoped.error("hmac.invalid_signature");
+      return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
+        status: 401,
+        headers: jsonHeaders,
+      });
+    }
+
     const { error: logError } = await supabase.from("webhook_logs").insert({
       source,
       event,
@@ -91,62 +129,95 @@ export const handler = async (req: Request): Promise<Response> => {
     });
 
     if (logError) {
-      console.error("Error logging webhook:", logError);
+      scoped.error("webhook_logs.insert_failed", logError);
     }
 
-    // Process based on source
     let result = { processed: true };
 
     switch (source) {
       case "bitrix24":
-        result = await processBitrix24Webhook(supabase, event, sanitizedData);
+        result = await processBitrix24Webhook(supabase, event, sanitizedData, scoped);
         break;
       case "stripe":
-        result = await processStripeWebhook(supabase, event, sanitizedData);
+        result = await processStripeWebhook(supabase, event, sanitizedData, scoped);
         break;
       default:
-        console.log(`Unknown webhook source: ${source}`);
+        scoped.info("source.unknown");
     }
 
-    return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const responsePayload = {
+      ...result,
+      source,
+      event,
+      timestamp: new Date().toISOString(),
+      requestId,
+    };
+
+    const responseValidation = WebhookResponseSchema.safeParse(responsePayload);
+    if (!responseValidation.success) {
+      scoped.error("response.contract_failed", responseValidation.error);
+    }
+
+    scoped.info("webhook.processed", { latencyMs: Date.now() - started });
+    return new Response(JSON.stringify(responsePayload), { headers: jsonHeaders });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error("Webhook Error:", error);
-    return new Response(JSON.stringify({ error: message }), {
+    log.error("unhandled_error", error, { latencyMs: Date.now() - started });
+    return new Response(JSON.stringify({ error: "Internal server error", requestId }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: jsonHeaders,
     });
   }
 };
 
 if (import.meta.main) {
-  serve(handler);
+  serve((req) => handler(req));
 }
 
-async function processBitrix24Webhook(supabase: any, event: string, data: any) {
-  console.log(`Processing Bitrix24 event: ${event}`);
-  
-  // Rastreabilidade: registrar tentativa de sincronização
-  await supabase.from("bitrix24_sync_history").insert({
-    event_type: event,
-    payload: data,
-    status: 'received',
-    sync_date: new Date().toISOString()
+// deno-lint-ignore no-explicit-any
+type Supa = any;
+// deno-lint-ignore no-explicit-any
+type EventData = any;
+interface ScopedLogger {
+  info(m: string, e?: Record<string, unknown>): void;
+  warn(m: string, e?: Record<string, unknown>): void;
+  error(m: string, err?: unknown, e?: Record<string, unknown>): void;
+}
+
+async function processBitrix24Webhook(supabase: Supa, event: string, data: EventData, log: ScopedLogger) {
+  log.info("bitrix24.event_received");
+
+  const { error: logError } = await supabase.from("bitrix24_sync_history").insert({
+    sync_type: 'webhook',
+    status: 'partial',
+    triggered_by: 'webhook',
+    error_message: 'logged_only: endpoint legado — o mapeamento Bitrix24 → jobs roda em bitrix24-sync?action=webhook',
+    details: { event, data },
+    completed_at: new Date().toISOString(),
   });
-
-  // TODO: Implementar mapeamento dinâmico de campos Bitrix24 -> Hyper-Logistics
-  return { source: "bitrix24", event, processed: true, timestamp: new Date().toISOString() };
-}
-
-async function processStripeWebhook(supabase: any, event: string, data: any) {
-  console.log(`Processing Stripe event: ${event}`);
-  
-  if (event === 'checkout.session.completed') {
-    // Lógica para liberar créditos ou funcionalidades Pro
-    console.log("Stripe Checkout Completed - Processing billing update");
+  if (logError) {
+    log.error("bitrix24_sync_history.insert_failed", logError);
   }
 
-  return { source: "stripe", event, processed: true, timestamp: new Date().toISOString() };
+  return {
+    source: "bitrix24",
+    event,
+    processed: false,
+    status: 'logged_only',
+    detail: 'endpoint legado — use bitrix24-sync?action=webhook (mapeia deals em jobs)',
+    timestamp: new Date().toISOString(),
+  };
+}
+
+async function processStripeWebhook(_supabase: Supa, event: string, _data: EventData, log: ScopedLogger) {
+  log.info("stripe.event_received");
+  return {
+    source: "stripe",
+    event,
+    processed: false,
+    status: 'logged_only',
+    detail: event === 'checkout.session.completed'
+      ? 'Stripe checkout handler not yet implemented'
+      : 'No handler for this Stripe event',
+    timestamp: new Date().toISOString(),
+  };
 }
