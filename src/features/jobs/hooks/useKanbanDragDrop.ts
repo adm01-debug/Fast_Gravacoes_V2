@@ -1,15 +1,10 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { type Job as DbJob, jobsService } from '@/features/jobs/services/jobsService';
-import { assertTransition } from '@/features/jobs/services/jobStateMachine';
-import { JobStatus } from '@/features/jobs/types/job.schema';
+import { DbJob } from '@/features/jobs';
+import { JobStatus, assertTransition } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-
-type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -81,7 +76,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      const updates: JobUpdate[] = newOrder.map((job, index) => ({
+      const updates = newOrder.map((job, index) => ({
         id: job.id,
         sort_order: index,
         updated_at: new Date().toISOString(),
@@ -89,7 +84,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
       const { error } = await supabase
         .from('jobs')
-        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
+        .upsert(updates as any, { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
@@ -115,10 +110,24 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      // Passa pelo jobsService.updateStatus (não por update direto):
-      // ele revalida a transição, carimba actual_start/end_time e
-      // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus);
+      const updateData: Record<string, any> = {
+        status: targetStatus,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (targetStatus === 'production' && !draggedJob.actual_start_time) {
+        updateData.actual_start_time = new Date().toISOString();
+      }
+      if (targetStatus === 'finished' && !draggedJob.actual_end_time) {
+        updateData.actual_end_time = new Date().toISOString();
+      }
+
+      const { error } = await supabase
+        .from('jobs')
+        .update(updateData)
+        .eq('id', draggedJob.id);
+
+      if (error) throw error;
       toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
       onJobsUpdate();
     } catch (error) {
@@ -148,7 +157,6 @@ function getStatusLabel(status: JobStatus): string {
     'delayed': 'Atrasado',
     'rework': 'Retrabalho',
     'buffer': 'Buffer',
-    'packaging': 'Embalagem',
   };
   return labels[status] || status;
 }
