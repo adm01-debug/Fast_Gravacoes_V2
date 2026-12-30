@@ -1,0 +1,155 @@
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import type { Machine, MachineInput } from '@/features/production/services/machinesService';
+
+type Technique = { id: string; name: string };
+
+interface MachineFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Nulo = cadastro novo; preenchido = edição da máquina escolhida. */
+  machine: Machine | null;
+  techniques: Technique[];
+  isSubmitting: boolean;
+  onSubmit: (input: MachineInput) => void;
+  onDelete?: () => void;
+  isDeleting?: boolean;
+}
+
+const CODIGO_PADRAO = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
+
+/**
+ * A.4.6: formulário de máquina com validação nos mesmos limites que o banco
+ * usa (código único e curto, técnica existente). Sem isto o parque só crescia
+ * por SQL.
+ */
+export function MachineFormDialog({
+  open,
+  onOpenChange,
+  machine,
+  techniques,
+  isSubmitting,
+  onSubmit,
+  onDelete,
+  isDeleting = false,
+}: MachineFormDialogProps) {
+  const edicao = machine !== null;
+  const [name, setName] = useState(machine?.name ?? '');
+  const [code, setCode] = useState(machine?.code ?? '');
+  const [techniqueId, setTechniqueId] = useState(machine?.technique_id ?? '');
+  const [isActive, setIsActive] = useState(machine?.is_active ?? true);
+  const [erros, setErros] = useState<{ name?: string; code?: string; technique?: string }>({});
+
+  const validar = () => {
+    const novos: typeof erros = {};
+    if (name.trim().length < 2) novos.name = 'Informe o nome da máquina (mínimo 2 letras).';
+    const codigo = code.trim().toUpperCase();
+    if (!CODIGO_PADRAO.test(codigo)) {
+      novos.code = 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.';
+    }
+    if (!techniqueId) novos.technique = 'Escolha a técnica que a máquina executa.';
+    setErros(novos);
+    return Object.keys(novos).length === 0;
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!validar()) return;
+    onSubmit({
+      name: name.trim(),
+      code: code.trim().toUpperCase(),
+      technique_id: techniqueId,
+      is_active: isActive,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{edicao ? 'Editar máquina' : 'Nova máquina'}</DialogTitle>
+          <DialogDescription>
+            O código identifica a máquina nas OS e no QR Code. A técnica define qual fila de produção ela atende.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="machine-name">Nome</Label>
+            <Input
+              id="machine-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ex.: Laser Fibra 3"
+              maxLength={80}
+              aria-invalid={Boolean(erros.name)}
+            />
+            {erros.name && <p className="text-xs text-destructive">{erros.name}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="machine-code">Código</Label>
+            <Input
+              id="machine-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="Ex.: LSR-03"
+              maxLength={20}
+              aria-invalid={Boolean(erros.code)}
+            />
+            {erros.code && <p className="text-xs text-destructive">{erros.code}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="machine-technique">Técnica</Label>
+            <Select value={techniqueId} onValueChange={setTechniqueId}>
+              <SelectTrigger id="machine-technique" aria-invalid={Boolean(erros.technique)}>
+                <SelectValue placeholder="Selecione a técnica" />
+              </SelectTrigger>
+              <SelectContent>
+                {techniques.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {erros.technique && <p className="text-xs text-destructive">{erros.technique}</p>}
+          </div>
+
+          <div className="flex items-center justify-between rounded-md border p-3">
+            <div>
+              <Label htmlFor="machine-active" className="cursor-pointer">Ativa</Label>
+              <p className="text-xs text-muted-foreground">Inativa sai da fila de produção e do cálculo de capacidade.</p>
+            </div>
+            <Switch id="machine-active" checked={isActive} onCheckedChange={setIsActive} />
+          </div>
+
+          <DialogFooter className="gap-2 sm:justify-between">
+            {edicao && onDelete ? (
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={onDelete}
+                disabled={isSubmitting || isDeleting}
+              >
+                {isDeleting ? 'Removendo...' : 'Remover'}
+              </Button>
+            ) : <span />}
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Salvando...' : edicao ? 'Salvar' : 'Cadastrar'}
+              </Button>
+            </div>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -118,7 +118,9 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-lg px-8",
         xl: "h-12 rounded-lg px-10 text-base",
-        icon: "h-10 w-10",
+        // A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet
+        // no chão de fábrica, onde a pessoa opera de luva.
+        icon: "h-11 w-11",
         "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3",
         "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5",
         "icon-lg": "h-12 w-12 rounded-lg [&_svg]:size-5",

@@ -92,6 +92,15 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
               </tr>
             </thead>
             <tbody>
+              {/* Etapa 110 (UI-23): sem maquina no periodo o mapa mostrava so
+                  os cabecalhos, indistinguivel de falha de leitura. */}
+              {data.length === 0 && (
+                <tr>
+                  <td colSpan={dates.length + 1} className="py-8 px-2 text-center text-xs text-muted-foreground">
+                    Nenhuma máquina com leitura de OEE neste período.
+                  </td>
+                </tr>
+              )}
               {data.map((machine) => (
                 <tr key={machine.machineId}>
                   <td className="text-left text-[11px] font-medium p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 whitespace-nowrap border-r border-border/50">
@@ -123,7 +132,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
                                 <p className="text-indicator-warning font-bold text-[10px]">Perf: {day.performance}%</p>
                                 <p className="text-accent-purple font-bold text-[10px]">Qual: {day.quality}%</p>
                               </div>
-                              <p className="text-[9px] italic opacity-70 mt-2">
+                              <p className="text-[11px] italic opacity-70 mt-2">
                                 {day.oee >= 85 ? 'Desempenho de classe mundial' : 
                                  day.oee >= 65 ? 'Dentro da faixa operacional' : 
                                  day.oee > 0 ? 'Necessita investigação de perdas' : 'Sem produção registrada'}
@@ -139,7 +148,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
             </tbody>
           </table>
           <div className="mt-4 flex justify-end">
-             <p className="text-[9px] text-muted-foreground uppercase font-black">Scroll horizontal para ver histórico completo →</p>
+             <p className="text-[11px] text-muted-foreground uppercase font-black">Scroll horizontal para ver histórico completo →</p>
           </div>
         </div>
       </CardContent>
