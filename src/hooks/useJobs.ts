@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 
 // Error context for debugging
@@ -79,11 +79,12 @@ export function useTechniques() {
           .from('techniques')
           .select('*')
           .order('name');
-
+        
         if (error) throw error;
         return data as DbTechnique[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.techniques);
+        if (import.meta.env.DEV) console.error('[useTechniques]', appError);
         throw error;
       }
     },
@@ -127,11 +128,12 @@ export function useMachines() {
           .select('*')
           .eq('is_active', true)
           .order('code');
-
+        
         if (error) throw error;
         return data as DbMachine[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.machines);
+        if (import.meta.env.DEV) console.error('[useMachines]', appError);
         throw error;
       }
     },
@@ -174,11 +176,12 @@ export function useJobs() {
           .from('jobs')
           .select('*')
           .order('created_at', { ascending: false });
-
+        
         if (error) throw error;
         return data as DbJob[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
+        if (import.meta.env.DEV) console.error('[useJobs]', appError);
         throw error;
       }
     },
@@ -218,7 +221,7 @@ export function useUpdateJobStatus() {
       try {
         const { data: { user } } = await supabase.auth.getUser();
         const updateData: Partial<DbJob> = { status };
-
+        
         if (status === 'production') {
           updateData.actual_start_time = new Date().toISOString();
           if (user) updateData.operator_id = user.id;
@@ -230,7 +233,7 @@ export function useUpdateJobStatus() {
           .from('jobs')
           .update(updateData)
           .eq('id', jobId);
-
+        
         if (error) throw error;
 
         // Push status update to Bitrix24 (fire and forget)
@@ -247,9 +250,11 @@ export function useUpdateJobStatus() {
             }).catch(() => { /* fire and forget */ });
           }
         } catch (e) {
+          if (import.meta.env.DEV) console.error('[useUpdateJobStatus] Bitrix24 sync error:', e);
         }
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
+        if (import.meta.env.DEV) console.error('[useUpdateJobStatus]', appError);
         throw error;
       }
     },
@@ -270,10 +275,11 @@ export function useUpdateJob() {
           .from('jobs')
           .update(data)
           .eq('id', jobId);
-
+        
         if (error) throw error;
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateJob);
+        if (import.meta.env.DEV) console.error('[useUpdateJob]', appError);
         throw error;
       }
     },
@@ -295,10 +301,11 @@ export function useDeleteJob() {
           .from('jobs')
           .delete()
           .eq('id', jobId);
-
+        
         if (error) throw error;
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.deleteJob);
+        if (import.meta.env.DEV) console.error('[useDeleteJob]', appError);
         throw error;
       }
     },
@@ -323,47 +330,31 @@ export function useBufferStatus() {
   const { data: jobs } = useJobs();
   const { data: techniques } = useTechniques();
 
-  return useMemo(() => {
-    if (!jobs || !techniques) {
-      return { bufferByTechnique: [] as BufferTechniqueStatus[], isLoading: true };
-    }
+  if (!jobs || !techniques) {
+    return { bufferByTechnique: [] as BufferTechniqueStatus[], isLoading: true };
+  }
 
-    // Optimization: Group jobs by technique in a single pass O(J)
-    const jobsByTechnique = new Map<string, DbJob[]>();
-    for (const job of jobs) {
-      const list = jobsByTechnique.get(job.technique_id) || [];
-      list.push(job);
-      jobsByTechnique.set(job.technique_id, list);
-    }
+  const bufferByTechnique: BufferTechniqueStatus[] = techniques.map(technique => {
+    const techniqueJobs = jobs.filter(job => job.technique_id === technique.id);
+    
+    const readyJobs = techniqueJobs.filter(job => job.status === 'ready');
+    const queueJobs = techniqueJobs.filter(job => job.status === 'queue');
+    const activeJobs = techniqueJobs.filter(job => 
+      ['production', 'scheduled', 'delayed', 'paused', 'rework'].includes(job.status)
+    );
 
-    // Map techniques O(T)
-    const bufferByTechnique: BufferTechniqueStatus[] = techniques.map(technique => {
-      const techniqueJobs = jobsByTechnique.get(technique.id) || [];
+    // Check if this technique has ANY work (active, queued, or ready)
+    const hasWork = readyJobs.length > 0 || queueJobs.length > 0 || activeJobs.length > 0;
 
-      let readyCount = 0;
-      let queueCount = 0;
-      let hasActiveWork = false;
+    return {
+      technique,
+      readyCount: readyJobs.length,
+      queueCount: queueJobs.length,
+      isHealthy: readyJobs.length >= 3,
+      isCritical: hasWork && readyJobs.length === 0, // Critical if has work but no ready jobs
+      isWarning: hasWork && readyJobs.length > 0 && readyJobs.length < 3,
+    };
+  }).filter(item => item.queueCount > 0 || item.readyCount > 0 || item.isCritical);
 
-      for (const job of techniqueJobs) {
-        if (job.status === 'ready') readyCount++;
-        else if (job.status === 'queue') queueCount++;
-        else if (['production', 'scheduled', 'delayed', 'paused', 'rework'].includes(job.status)) {
-          hasActiveWork = true;
-        }
-      }
-
-      const hasWork = readyCount > 0 || queueCount > 0 || hasActiveWork;
-
-      return {
-        technique,
-        readyCount,
-        queueCount,
-        isHealthy: readyCount >= 3,
-        isCritical: hasWork && readyCount === 0,
-        isWarning: hasWork && readyCount > 0 && readyCount < 3,
-      };
-    }).filter(item => item.queueCount > 0 || item.readyCount > 0 || item.isCritical);
-
-    return { bufferByTechnique, isLoading: false };
-  }, [jobs, techniques]);
+  return { bufferByTechnique, isLoading: false };
 }
