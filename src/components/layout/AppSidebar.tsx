@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -27,7 +26,6 @@ export function AppSidebar() {
   const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
-  const { unreadCount: notificationCount } = useNotifications();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -121,15 +119,14 @@ export function AppSidebar() {
                     transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
                   />
                 )}
-                <NavGroupComponent
-                  group={group}
-                  collapsed={collapsed}
-                  isMobile={isMobile}
-                  isActive={isActive}
-                  alertCount={alertCount}
-                  notificationCount={notificationCount}
-                  openGroups={openGroups}
-                  toggleGroup={toggleGroup}
+                <NavGroupComponent 
+                  group={group} 
+                  collapsed={collapsed} 
+                  isMobile={isMobile} 
+                  isActive={isActive} 
+                  alertCount={alertCount} 
+                  openGroups={openGroups} 
+                  toggleGroup={toggleGroup} 
                 />
               </div>
             );

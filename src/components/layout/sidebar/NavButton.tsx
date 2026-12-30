@@ -30,7 +30,6 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
     <Link to={item.href} className="block" onMouseEnter={handlePrefetch} onFocus={handlePrefetch}>
       <Button
         variant="ghost"
-        aria-label={collapsed && !isMobile ? item.label : undefined}
         className={cn(
           'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-300 group/nav',
           'hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:pl-4',
@@ -43,7 +42,7 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
           collapsed && !isMobile && 'justify-center px-0 hover:pl-0'
         )}
       >
-        <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3', isActive && 'text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]')} />
+        <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-110', isActive && 'text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]')} />
         {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
         {(!collapsed || isMobile) && item.badge && (
           <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>
