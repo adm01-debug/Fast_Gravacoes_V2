@@ -41,7 +41,6 @@ export function playNotificationSound(action: string) {
 
       currentTime += duration * 0.9;
     });
-  } catch {
-    // Som de feedback é opcional; ignora se a Web Audio API falhar.
+  } catch (error) {
   }
 }
