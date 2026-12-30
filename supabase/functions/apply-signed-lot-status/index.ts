@@ -18,9 +18,9 @@ import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validate.ts";
 
-export const statusDestinoSchema = z.enum(["consumed", "quarantine", "blocked", "active", "expired"]);
+const statusDestinoSchema = z.enum(["consumed", "quarantine", "blocked", "active", "expired"]);
 
-export const bodySchema = z.object({
+const bodySchema = z.object({
   password: z.string().min(1, "Senha de assinatura obrigatoria"),
   reason: z.string().trim().min(5, "Motivo da alteracao obrigatorio para auditoria").max(2000),
   new_status: statusDestinoSchema,
@@ -33,7 +33,7 @@ function getClientIp(req: Request): string | null {
   return req.headers.get("x-real-ip")?.trim() ?? null;
 }
 
-export async function handler(req: Request): Promise<Response> {
+serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -149,8 +149,4 @@ export async function handler(req: Request): Promise<Response> {
     },
     { requestId, corsHeaders },
   );
-}
-
-if (import.meta.main) {
-  serve(handler);
-}
+});
