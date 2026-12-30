@@ -5,11 +5,14 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
+import { useAuth } from '@/features/auth';
 import { MessageCircle, Send, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 interface ChatMessage {
   id: string;
@@ -46,22 +49,15 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
     loadMessages();
   }, [channel]);
 
-  // Real-time subscription
-  useEffect(() => {
-    const sub = supabase
-      .channel(`chat-${channel}`)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'chat_messages',
-        filter: `channel=eq.${channel}`,
-      }, (payload) => {
-        setMessages(prev => [...prev, payload.new as ChatMessage]);
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(sub); };
-  }, [channel]);
+  // Canal compartilhado (registry): trocar de canal no seletor nao reinicia
+  // a conexao inteira, e o mesmo canal nao e aberto duas vezes na tela.
+  useRealtimeChannel(
+    `chat-${channel}`,
+    [{ event: 'INSERT', table: 'chat_messages', filter: `channel=eq.${channel}` }],
+    (payload) => {
+      setMessages(prev => [...prev, payload.new as ChatMessage]);
+    },
+  );
 
   // Auto-scroll
   useEffect(() => {
@@ -82,6 +78,8 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
       });
       setNewMessage('');
     } catch (err) {
+      logger.error('Falha ao enviar mensagem do chat', err, 'QuickChat');
+      toast.error('Não foi possível enviar a mensagem');
     } finally {
       setIsSending(false);
     }
