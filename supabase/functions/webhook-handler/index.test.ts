@@ -54,7 +54,8 @@ async function testSignedContract(
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (versao) headers["x-contract-version"] = versao;
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  // Fonte sem segredo: uma assinatura qualquer, para passar do 401 e chegar ao contrato.
+  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
 
   const resp = await handler(new Request("http://localhost:8000", {
     method: "POST",
@@ -167,7 +168,7 @@ Deno.test({
     const req = new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json" }
+      headers: { "Content-Type": "application/json", "x-webhook-signature": "00" } // sem ela, 401 antes de ler
     });
     const resp = await handler(req);
     // Corpo que nem é JSON continua 400 (não é falha de campo), no envelope da v2.
@@ -231,7 +232,8 @@ async function postAssinado(payload: unknown, headersExtra: Record<string, strin
   const source = (payload as { source?: string }).source ?? "external_system";
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json", ...headersExtra };
-  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
+  // Fonte sem segredo: uma assinatura qualquer, para passar do 401 e chegar ao contrato.
+  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
   const resp = await handler(new Request("http://localhost:8000", { method: "POST", body, headers }));
   return { status: resp.status, headers: resp.headers, body: await resp.json() };
 }
@@ -333,7 +335,7 @@ Deno.test({
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json", "x-contract-version": "2" },
+      headers: { "Content-Type": "application/json", "x-contract-version": "2", "x-webhook-signature": "00" },
     }));
     assertEquals(resp.status, 400);
     const body = await resp.json();
@@ -370,14 +372,33 @@ Deno.test({
     assertEquals((await resp.json()).meta.contractVersion, 2);
   },
 });
+
 // A.22b.74: contrato HTTP da function no harness generico.
+//
+// Corpo malformado nao e falha de campo: 400 nas duas versoes. A v2 leva a
+// mensagem em `error.message` e a v1, em `error`.
 runContractSuite("webhook-handler", handler, [
   {
-    nome: "POST com JSON invalido devolve 400",
+    nome: "POST com JSON invalido devolve 400 no envelope v2",
     montar: () =>
       new Request("http://localhost:8000", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      const erro = (corpo as { error?: { code?: string; message?: string } }).error;
+      assertEquals(erro?.code, "INVALID_JSON");
+      assertEquals(erro?.message, "Invalid JSON payload");
+    },
+  },
+  {
+    nome: "POST com JSON invalido na v1 devolve 400 no formato legado",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-contract-version": "1", "x-webhook-signature": "00" },
         body: "isto nao e json",
       }),
     esperado: 400,
@@ -386,11 +407,12 @@ runContractSuite("webhook-handler", handler, [
     },
   },
   {
+    // Fonte invalida de proposito: sem assinatura, ninguem fica sabendo o que esta errado no aviso.
     nome: "POST sem assinatura devolve 401",
     montar: () =>
       requestJson("POST", {
-        source: "bitrix24",
-        event: "ONCRMDEALADD",
+        source: "fonte-que-nao-existe",
+        event: "JOB_CREATED",
         data: { id: "123", title: "New Deal" },
       }),
     esperado: 401,

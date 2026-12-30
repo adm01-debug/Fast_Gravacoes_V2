@@ -10,7 +10,7 @@ import {
   respostaDeVersaoNaoSuportada,
 } from "../_shared/contractError.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
+import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
@@ -103,16 +103,17 @@ export async function handler(req: Request): Promise<Response> {
     }
   }
 
-  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
-  if (decisao.status === 400) {
+  const validacao = validarCorpoDeTelemetria(body);
+  if (!validacao.ok || !validacao.valor) {
+    const mensagem = validacao.erro ?? "corpo invalido";
     return respostaDeContratoInvalido({
-      campos: [campoInvalido("body", "invalid", decisao.erro)],
+      campos: [campoInvalido(validacao.campo ?? "body", "invalid", mensagem)],
       ctx: ctxContrato,
-      mensagemLegada: decisao.erro,
+      mensagemLegada: mensagem,
     });
   }
 
-  const registro = decisao.registro;
+  const registro = { ...validacao.valor, user_id: userId };
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
@@ -127,7 +128,6 @@ export async function handler(req: Request): Promise<Response> {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
-
 // So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
 // importa o modulo e nao pode abrir porta.
 if (import.meta.main) {

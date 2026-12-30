@@ -2,56 +2,89 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const RAIZ = process.cwd();
-const MIGRACOES = join(RAIZ, 'supabase', 'migrations');
-const R8 = join(MIGRACOES, '20261205141000_r8_cron_http_failure.sql');
-const ROTULO = join(MIGRACOES, '20261219220000_at50_rotulo_da_funcao_no_enfileiramento.sql');
+const MIGRACOES = join(process.cwd(), 'supabase', 'migrations');
+const ler = (nome: string) => readFileSync(join(MIGRACOES, nome), 'utf8');
+const semComentario = (sql: string) => sql.replace(/^\s*--.*$/gm, '');
 
 /**
- * AT.50: o pg_net apaga o pedido de `net.http_request_queue` ao processa-lo,
- * entao a resposta em `net._http_response` fica sem URL e o monitor de cron
- * volta a ficar cego a 401/500 das edge functions. A garantia aqui e que a
- * funcao seja identificada pelo rotulo gravado no corpo do pedido, com a fila
- * apenas como caminho antigo.
+ * AT.50: o pg_net apaga o pedido (e a URL) de `net.http_request_queue` ao envia-lo, entao a
+ * resposta em `net._http_response` fica sem dono e o monitor de rotinas nao ve 401/500. O
+ * vinculo "pedido -> funcao" e gravado ao enfileirar, em `app_private.cron_http_pedidos`.
+ * O comportamento foi provado em Postgres com pg_net; aqui ficam as travas do texto.
  */
-describe('AT.50 - rotulo da funcao no pedido do cron', () => {
-  const r8 = readFileSync(R8, 'utf8');
-  const rotulo = readFileSync(ROTULO, 'utf8');
+describe('AT.50 - vinculo do pedido das rotinas', () => {
+  const at50 = semComentario(
+    ler('20261231215000_at50_vinculo_do_pedido_das_rotinas.sql')
+  );
 
-  it('identifica a funcao pelo corpo antes de olhar a fila', () => {
-    expect(r8).toContain('app_private.funcao_rotulada_no_corpo');
-    // Nenhum dos dois corpos de monitoracao pode voltar a casar so pela fila.
-    const porFila = r8.match(/GROUP BY app_private\.nome_da_funcao_na_url\(q\.url\)/g) ?? [];
-    expect(porFila).toHaveLength(0);
-    const leituras = r8.match(/COALESCE\(app_private\.funcao_rotulada_no_corpo\(r\.content\)/g) ?? [];
-    expect(leituras.length).toBeGreaterThanOrEqual(2); // get_ e snapshot_cron_health
+  it('o enfileirador recebe os mesmos parametros do net.http_post', () => {
+    const inicio = at50.indexOf('FUNCTION app_private.enfileirar_cron(');
+    const assinatura = at50.slice(inicio, at50.indexOf('RETURNS', inicio));
+    for (const p of [
+      'url text',
+      'body jsonb',
+      'params jsonb',
+      'headers jsonb',
+      'timeout_milliseconds integer',
+    ]) {
+      expect(assinatura).toContain(p);
+    }
   });
 
-  it('nao faz INNER JOIN com a fila que o pg_net apaga', () => {
-    const joins = r8.match(/(LEFT )?JOIN net\.http_request_queue/g) ?? [];
-    expect(joins.length).toBeGreaterThanOrEqual(2);
-    expect(joins.every((j) => j.startsWith('LEFT JOIN'))).toBe(true);
+  it('na rotina muda so o nome da chamada: corpo, cabecalho e tempo limite passam intactos', () => {
+    expect(at50).toContain(
+      "replace(v_job.command, 'net.http_post(', 'app_private.enfileirar_cron(')"
+    );
+    expect(at50).not.toMatch(/regexp_replace\(\s*v_job\.command/);
+    expect(at50).not.toMatch(/cron\.(un)?schedule\(/);
   });
 
-  it('rotula o pedido no unico caminho de enfileiramento', () => {
-    expect(r8).toContain('create or replace function app_private.enfileirar_cron(url text, headers jsonb)');
-    expect(r8).toContain("'_cron_funcao', app_private.nome_da_funcao_na_url(enfileirar_cron.url)");
-    // Parametros nomeados iguais aos de net.http_post: os comandos de cron ja
-    // gravados chamam `url := ...`/`headers := ...` e sao reescritos so no nome.
-    expect(r8).toContain('url := enfileirar_cron.url');
+  it('confere cada comando novo antes de gravar', () => {
+    expect(at50.indexOf("EXECUTE 'EXPLAIN '")).toBeGreaterThan(-1);
+    expect(at50.indexOf("EXECUTE 'EXPLAIN '")).toBeLessThan(
+      at50.indexOf('cron.alter_job(')
+    );
   });
 
-  it('o corpo estranho nao derruba a monitoracao', () => {
-    expect(r8).toContain("left(btrim(p_corpo), 1) = '{'");
-    expect(r8).toContain("jsonb_typeof(p_corpo::jsonb) = 'object'");
+  it('os dois monitores leem o vinculo e nao dependem da fila', () => {
+    expect(
+      at50.match(/LEFT JOIN app_private\.cron_http_pedidos/g)
+    ).toHaveLength(2);
+    expect(at50.match(/(LEFT )?JOIN net\.http_request_queue/g)).toEqual([
+      'LEFT JOIN net.http_request_queue',
+      'LEFT JOIN net.http_request_queue',
+    ]);
+    expect(at50.match(/nome_da_funcao_no_comando\(c\.command\)/g)).toHaveLength(
+      2
+    );
   });
 
-  it('troca o comando das rotinas existentes sem apagar nada', () => {
-    expect(rotulo).toContain('cron.alter_job');
-    expect(rotulo).toContain('app_private.enfileirar_cron(url :=');
-    expect(rotulo).not.toMatch(/cron\.unschedule|cron\.schedule/);
-    expect(rotulo).not.toMatch(/DELETE\s+FROM/i);
-    // Falha de seguranca: nunca gravar segredo literal no comando.
-    expect(rotulo).not.toMatch(/service_role|bearer [a-z0-9]/i);
+  it('o historico da saude das rotinas continua guardado (20261231210000)', () => {
+    expect(at50).not.toMatch(/DELETE FROM public\.cron_health_history/i);
+  });
+
+  it('nenhum segredo entra no arquivo', () => {
+    expect(at50).not.toMatch(/bearer [a-z0-9]|eyJ[A-Za-z0-9]/i);
+  });
+
+  it('a versao antiga nao altera rotina nenhuma', () => {
+    expect(
+      semComentario(
+        ler('20261219220000_at50_rotulo_da_funcao_no_enfileiramento.sql')
+      )
+    ).not.toMatch(/alter_job|enfileirar_cron/);
+  });
+});
+
+describe('A.20.97 - exec_sql so para o servico', () => {
+  const sql = semComentario(
+    ler('20261223210000_a2097_exec_sql_sem_authenticated.sql')
+  );
+
+  it('procura a funcao pela assinatura, que nao traz o nome do argumento', () => {
+    expect(sql).toContain(
+      "to_regprocedure('public.exec_sql(text)') IS NOT NULL"
+    );
+    expect(sql).not.toContain('pg_get_function_identity_arguments');
   });
 });
