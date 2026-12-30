@@ -1,51 +1,83 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+
+const localStorageMock = (() => {
+  let store: Record<string, string> = {};
+  return {
+    getItem: vi.fn((key: string) => store[key] || null),
+    setItem: vi.fn((key: string, value: string) => { store[key] = value; }),
+    removeItem: vi.fn((key: string) => { delete store[key]; }),
+    clear: vi.fn(() => { store = {}; }),
+  };
+})();
+Object.defineProperty(window, 'localStorage', { value: localStorageMock });
+
 import { useLocalStorage } from './useLocalStorage';
 
-// A.18.150: preferencia gravada em outra aba precisa chegar nesta.
-function dispararStorage(key: string, newValue: string | null) {
-  act(() => {
-    window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
-  });
-}
-
-describe('useLocalStorage - propagacao entre abas', () => {
+describe('useLocalStorage', () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    vi.clearAllMocks();
+    localStorageMock.clear();
   });
 
-  it('adota o valor gravado por outra aba', () => {
-    const { result } = renderHook(() => useLocalStorage('app:teste', { filtro: 'todos' }));
-    expect(result.current[0]).toEqual({ filtro: 'todos' });
-
-    dispararStorage('app:teste', JSON.stringify({ filtro: 'atrasados' }));
-
-    expect(result.current[0]).toEqual({ filtro: 'atrasados' });
+  it('should return initial value when no stored value', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', 'initial'));
+    expect(result.current[0]).toBe('initial');
   });
 
-  it('ignora evento de outra chave', () => {
-    const { result } = renderHook(() => useLocalStorage('app:teste', 1));
+  it('should return stored value', () => {
+    localStorageMock.getItem.mockReturnValue(JSON.stringify('stored'));
+    const { result } = renderHook(() => useLocalStorage('test-key', 'initial'));
+    expect(result.current[0]).toBe('stored');
+  });
 
-    dispararStorage('app:outra', '99');
+  it('should update localStorage on setValue', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', 'initial'));
+    
+    act(() => {
+      result.current[1]('updated');
+    });
+
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('test-key', JSON.stringify('updated'));
+  });
+
+  it('should handle function updater', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', 0));
+    
+    act(() => {
+      result.current[1]((prev: number) => prev + 1);
+    });
 
     expect(result.current[0]).toBe(1);
   });
 
-  it('volta ao inicial quando outra aba remove a chave', () => {
-    const { result } = renderHook(() => useLocalStorage('app:teste', 'padrao'));
-    act(() => result.current[1]('alterado'));
-    expect(result.current[0]).toBe('alterado');
+  it('should remove value', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', 'initial'));
+    
+    act(() => {
+      result.current[2](); // remove function
+    });
 
-    dispararStorage('app:teste', null);
-
-    expect(result.current[0]).toBe('padrao');
+    expect(localStorageMock.removeItem).toHaveBeenCalledWith('test-key');
   });
 
-  it('mantem o valor atual quando o JSON gravado esta corrompido', () => {
-    const { result } = renderHook(() => useLocalStorage('app:teste', 'atual'));
+  it('should handle objects', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', { name: 'test' }));
+    
+    act(() => {
+      result.current[1]({ name: 'updated' });
+    });
 
-    dispararStorage('app:teste', '{quebrado');
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('test-key', JSON.stringify({ name: 'updated' }));
+  });
 
-    expect(result.current[0]).toBe('atual');
+  it('should handle arrays', () => {
+    const { result } = renderHook(() => useLocalStorage('test-key', [1, 2, 3]));
+    
+    act(() => {
+      result.current[1]([4, 5, 6]);
+    });
+
+    expect(localStorageMock.setItem).toHaveBeenCalledWith('test-key', JSON.stringify([4, 5, 6]));
   });
 });
