@@ -106,7 +106,7 @@ export function TPMReports() {
 
       doc.save(`relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       toast.success('Relatório PDF gerado com sucesso');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao gerar PDF');
     } finally {
@@ -164,7 +164,7 @@ export function TPMReports() {
       );
 
       toast.success('Relatório Excel gerado com sucesso');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao gerar Excel');
     } finally {
@@ -288,7 +288,7 @@ export function TPMReports() {
       } else {
         toast.success(`Arquivo ZIP gerado com ${downloaded} evidência(s) fotográfica(s)!`);
       }
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao gerar arquivo ZIP');
     } finally {
