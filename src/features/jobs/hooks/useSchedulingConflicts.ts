@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useJobs } from '../index';
 import { useMachines } from '@/features/production';
 import { parseISO, parse, isValid, areIntervalsOverlapping } from 'date-fns';
-import { MACHINE_ACTIVE_SCHEDULE_STATUSES } from '@/constants';
 
 export interface SchedulingConflict {
   id: string;
@@ -33,11 +32,10 @@ export const useSchedulingConflicts = () => {
 
     const detectedConflicts: SchedulingConflict[] = [];
 
-    // Recorte de agenda viva (nao e a regra do banco): check_job_overlap barra
-    // qualquer status menos 'cancelled'. Aqui o alerta e sobre quem ainda vai
-    // produzir, entao finished/delayed/paused ficam fora de proposito.
+    // Filter only scheduled jobs (not finished, cancelled, etc.)
+    const activeStatuses = ['scheduled', 'ready', 'production'];
     const activeJobs = jobs.filter(job =>
-      MACHINE_ACTIVE_SCHEDULE_STATUSES.includes(job.status) &&
+      activeStatuses.includes(job.status) &&
       job.scheduled_date &&
       job.start_time &&
       job.end_time &&
@@ -81,10 +79,10 @@ export const useSchedulingConflicts = () => {
           const job2 = groupJobs[j];
 
           try {
-            const start1 = parse(job1.start_time ?? "00:00", 'HH:mm', date);
-            const end1 = parse(job1.end_time ?? "00:00", 'HH:mm', date);
-            const start2 = parse(job2.start_time ?? "00:00", 'HH:mm', date);
-            const end2 = parse(job2.end_time ?? "00:00", 'HH:mm', date);
+            const start1 = parse(job1.start_time!, 'HH:mm', date);
+            const end1 = parse(job1.end_time!, 'HH:mm', date);
+            const start2 = parse(job2.start_time!, 'HH:mm', date);
+            const end2 = parse(job2.end_time!, 'HH:mm', date);
 
             if (!isValid(start1) || !isValid(end1) || !isValid(start2) || !isValid(end2)) continue;
 
@@ -101,8 +99,8 @@ export const useSchedulingConflicts = () => {
                   orderNumber: job1.order_number,
                   client: job1.client,
                   product: job1.product,
-                  startTime: job1.start_time ?? "00:00",
-                  endTime: job1.end_time ?? "00:00",
+                  startTime: job1.start_time!,
+                  endTime: job1.end_time!,
                   status: job1.status
                 });
               }
@@ -112,8 +110,8 @@ export const useSchedulingConflicts = () => {
                   orderNumber: job2.order_number,
                   client: job2.client,
                   product: job2.product,
-                  startTime: job2.start_time ?? "00:00",
-                  endTime: job2.end_time ?? "00:00",
+                  startTime: job2.start_time!,
+                  endTime: job2.end_time!,
                   status: job2.status
                 });
               }
