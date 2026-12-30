@@ -3,6 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -15,7 +16,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
 import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { Users, Search, X, UserPlus, Command } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Users, Search, X, UserPlus, Command, RotateCcw } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/features/production';
 import { useOperatorPresence } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
@@ -37,18 +39,19 @@ import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard'
 
 export default function OperatorsPage() {
   const navigate = useNavigate();
-  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
-  const { machines } = useSchedulingData();
+  const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // A.18.49: filtros na URL — recarregar/Voltar/colar link preserva a lista filtrada.
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [machineFilter, setMachineFilter] = useUrlState('maquina', 'all');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
@@ -110,6 +113,26 @@ export default function OperatorsPage() {
   };
 
   const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
+
+  // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
+  if (operatorsError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os operadores"
+            description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchOperators(); void refetchScheduling(); },
+              icon: <RotateCcw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
