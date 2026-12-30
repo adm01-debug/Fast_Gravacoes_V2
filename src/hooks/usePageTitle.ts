@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLiveAnnounce } from '@/components/accessibility/AccessibilityProvider';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 const APP_NAME = 'FAST GRAVAÇÕES';
 
@@ -8,59 +9,35 @@ const APP_NAME = 'FAST GRAVAÇÕES';
  * Map of route paths to page titles.
  * Supports exact and prefix matching.
  */
-const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Dashboard',
-  '/auth': 'Login',
-  '/reset-password': 'Redefinir Senha',
-  '/calendar/daily': 'Calendário Diário',
-  '/calendar/weekly': 'Calendário Semanal',
-  '/pending': 'Fila de Espera',
-  '/alerts': 'Alertas',
-  '/kanban': 'Kanban',
-  '/new-job': 'Nova Ordem',
-  '/kpis': 'KPIs',
-  '/efficiency': 'Eficiência',
-  '/oee': 'OEE',
-  '/spc': 'SPC',
-  '/executive': 'Dashboard Executivo',
-  '/bi': 'Business Intelligence',
-  '/abc-costing': 'Custeio ABC',
-  '/tpm': 'TPM',
-  // Etapa 099: as tres telas ganharam entrada no menu; sem isto a aba do
-  // navegador mostraria so o nome do sistema.
-  '/logistics': 'Logística',
-  '/simulation': 'Simulador de Stress e Webhooks',
-  '/status': 'Status do Sistema',
-  '/ml-predictions': 'Predições ML',
-  '/operator': 'Painel do Operador',
-  '/operators': 'Operadores',
-  '/operator-productivity': 'Produtividade',
-  '/operator-history': 'Histórico do Operador',
-  '/machines': 'Máquinas',
-  '/machines/compare': 'Comparação de Máquinas',
-  '/energy': 'Energia',
-  '/traceability': 'Rastreabilidade',
-  '/assistant': 'Assistente Técnico',
-  '/knowledge': 'Base de Conhecimento',
-  '/documents': 'Documentos',
-  '/scanner': 'QR Scanner',
-  '/shift-handover': 'Passagem de Turno',
-  '/gamification': 'Gamificação',
-  '/notifications': 'Notificações',
-  '/integrations/bitrix24': 'Integração Bitrix24',
-  '/settings': 'Configurações',
-  '/security': 'Segurança',
-  '/admin/telemetria': 'Telemetria',
-  '/kiosk': 'Kiosk',
-  '/install': 'Instalar App',
-  '/design-system': 'Design System',
-};
+const ROUTE_TITLES = ROUTE_LABELS;
+
+/** Metas de página por chave: `description`, `og:title`, `og:description`... */
+export type MetasDePagina = Record<string, string>;
+
+/**
+ * A.18b.61: até aqui o título da página era escrito por três mecanismos
+ * diferentes — `usePageTitle` (rota), `react-helmet-async` (13 telas) e
+ * `document.title` na mão (3 telas). Dependendo da ordem de montagem o título
+ * final variava, e as telas que usavam Helmet não anunciavam a troca para
+ * leitor de tela. Este hook passa a ser o único caminho: título + meta tags +
+ * anúncio de acessibilidade.
+ */
+function aplicarMeta(chave: string, valor: string) {
+  const atributo = chave.startsWith('og:') || chave.startsWith('twitter:') ? 'property' : 'name';
+  let elemento = document.head.querySelector<HTMLMetaElement>(`meta[${atributo}="${chave}"]`);
+  if (!elemento) {
+    elemento = document.createElement('meta');
+    elemento.setAttribute(atributo, chave);
+    document.head.appendChild(elemento);
+  }
+  elemento.setAttribute('content', valor);
+}
 
 /**
  * Sets document.title based on current route.
  * Usage: call once in AppRoutes or in a layout component.
  */
-export function usePageTitle(customTitle?: string) {
+export function usePageTitle(customTitle?: string, meta?: MetasDePagina) {
   const location = useLocation();
   // Etapa 199: o AccessibilityProvider ja estava montado em main.tsx e
   // renderizava as duas live regions, mas NENHUM arquivo chamava `announce` —
@@ -71,10 +48,24 @@ export function usePageTitle(customTitle?: string) {
   // da tela (chamado uma vez, em MainLayout.tsx). Toast nao entra aqui: o
   // Toaster do sonner tem a propria regiao aria-live.
   const announce = useLiveAnnounce();
+  const metasSerializadas = meta ? JSON.stringify(meta) : '';
 
   useEffect(() => {
     const nome = customTitle ?? ROUTE_TITLES[location.pathname];
-    document.title = nome ? `${nome} | ${APP_NAME}` : APP_NAME;
+    // Telas que já escrevem a marca no título (ex.: "FAST GRAVAÇÕES | OEE") não
+    // recebem o sufixo de novo.
+    const completo = nome
+      ? new RegExp(APP_NAME, 'i').test(nome)
+        ? nome
+        : `${nome} | ${APP_NAME}`
+      : APP_NAME;
+    document.title = completo;
     if (nome) announce(nome);
   }, [location.pathname, customTitle, announce]);
+
+  useEffect(() => {
+    if (!metasSerializadas) return;
+    const metas = JSON.parse(metasSerializadas) as MetasDePagina;
+    for (const [chave, valor] of Object.entries(metas)) aplicarMeta(chave, valor);
+  }, [metasSerializadas]);
 }
