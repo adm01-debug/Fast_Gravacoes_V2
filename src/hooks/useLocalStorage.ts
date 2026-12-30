@@ -1,88 +1,67 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { logger } from '@/lib/logger';
 
-type SetValue<T> = T | ((prevValue: T) => T);
-
+/**
+ * Persists state in localStorage with automatic JSON serialization and error handling.
+ */
 export function useLocalStorage<T>(
   key: string,
   initialValue: T
-): [T, (value: SetValue<T>) => void, () => void] {
-  // Use ref to avoid re-creating readValue on each render
-  const initialValueRef = useRef(initialValue);
-  
-  const readValue = useCallback((): T => {
-    if (typeof window === 'undefined') {
-      return initialValueRef.current;
-    }
-
+): [T, (value: T | ((prev: T) => T)) => void, () => void] {
+  const [storedValue, setStoredValue] = useState<T>(() => {
     try {
       const item = window.localStorage.getItem(key);
-      return item ? (JSON.parse(item) as T) : initialValueRef.current;
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error reading localStorage key "${key}":`, error);
-      }
-      return initialValueRef.current;
+      return item ? (JSON.parse(item) as T) : initialValue;
+    } catch (e) {
+      logger.error(`Failed to load value for key "${key}" from localStorage`, e, 'useLocalStorage');
+      return initialValue;
     }
-  }, [key]);
+  });
 
-  // Initialize state with the value from localStorage
-  const [storedValue, setStoredValue] = useState<T>(() => readValue());
+  const setValue = useCallback(
+    (value: T | ((prev: T) => T)) => {
+      setStoredValue((prev) => {
+        const nextValue = value instanceof Function ? value(prev) : value;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(nextValue));
+        } catch (e) {
+          logger.error(`Failed to set value for key "${key}" to localStorage`, e, 'useLocalStorage');
+        }
+        return nextValue;
+      });
+    },
+    [key]
+  );
 
-  // Store the latest value in a ref to avoid stale closures in setValue
-  const storedValueRef = useRef(storedValue);
-  storedValueRef.current = storedValue;
-
-  const setValue = useCallback((value: SetValue<T>) => {
-    try {
-      const valueToStore = value instanceof Function ? value(storedValueRef.current) : value;
-      setStoredValue(valueToStore);
-      storedValueRef.current = valueToStore;
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-        window.dispatchEvent(new StorageEvent('local-storage', { key }));
+  // A.18.150: outra aba pode gravar a mesma chave. Sem isso cada aba ficava com
+  // o valor que leu ao montar (filtro, layout, progresso) e "sincronizava" o
+  // sistema pela tela errada. `storage` so chega as outras abas, nunca a esta.
+  const initialRef = useRef(initialValue);
+  useEffect(() => {
+    const aoMudarStorage = (event: StorageEvent) => {
+      if (event.key !== key) return;
+      if (event.newValue === null) {
+        setStoredValue(initialRef.current);
+        return;
       }
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error setting localStorage key "${key}":`, error);
+      try {
+        setStoredValue(JSON.parse(event.newValue) as T);
+      } catch (e) {
+        logger.error(`Failed to sync value for key "${key}" from localStorage`, e, 'useLocalStorage');
       }
-    }
+    };
+    window.addEventListener('storage', aoMudarStorage);
+    return () => window.removeEventListener('storage', aoMudarStorage);
   }, [key]);
 
   const removeValue = useCallback(() => {
     try {
-      if (typeof window !== 'undefined') {
-        window.localStorage.removeItem(key);
-        setStoredValue(initialValueRef.current);
-        storedValueRef.current = initialValueRef.current;
-        window.dispatchEvent(new StorageEvent('local-storage', { key }));
-      }
-    } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error removing localStorage key "${key}":`, error);
-      }
+      window.localStorage.removeItem(key);
+      setStoredValue(initialValue);
+    } catch (e) {
+      logger.error(`Failed to remove key "${key}" from localStorage`, e, 'useLocalStorage');
     }
-  }, [key]);
-
-  // Listen for changes from other tabs/windows
-  useEffect(() => {
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === key || event.type === 'local-storage') {
-        const newValue = readValue();
-        setStoredValue(newValue);
-        storedValueRef.current = newValue;
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('local-storage', handleStorageChange as EventListener);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('local-storage', handleStorageChange as EventListener);
-    };
-  }, [key, readValue]);
+  }, [key, initialValue]);
 
   return [storedValue, setValue, removeValue];
 }
-
-export default useLocalStorage;
