@@ -9,8 +9,6 @@ import type { PersistedKPIAlert } from '@/features/analytics/hooks/useKPIAlerts'
 
 let alertas: PersistedKPIAlert[] = [];
 
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
-
 vi.mock('@/features/analytics/hooks/useKPIAlerts', () => ({
   useKPIAlerts: () => ({
     alertas,

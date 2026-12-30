@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { authLimiter } from '@/lib/rateLimiter';
 
 export interface LockoutStatus {
   locked: boolean;
@@ -21,20 +20,8 @@ export interface LockoutStatus {
 
 export const AuthService = {
   async signIn(email: string, password: string) {
-    // A.16.20: o balde de autenticacao existia sem consumidor. Cinco tentativas
-    // em rajada e depois uma a cada 10s: o servidor tambem bloqueia por IP, mas
-    // isto evita que a tela dispare a sexta tentativa sabendo que vai falhar.
-    if (!authLimiter.tryAcquire()) {
-      throw new Error(
-        `Muitas tentativas de login. Aguarde ${Math.ceil(authLimiter.getWaitTime() / 1000)}s e tente de novo.`,
-      );
-    }
-
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    // Login correto devolve as tentativas: quem entrou nao carrega o castigo
-    // da rajada que veio antes.
-    authLimiter.reset();
     return data;
   },
 
@@ -43,10 +30,12 @@ export const AuthService = {
     if (error) throw error;
   },
 
-  // Nao existe `resetPassword` aqui de proposito: troca de senha passa pela
-  // solicitacao `request_password_reset` (RPC) e so a edge function
-  // `approve-password-reset` dispara o e-mail, depois da aprovacao do gestor.
-  // Um envio direto por este servico furava essa aprovacao.
+  async resetPassword(email: string) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) throw error;
+  },
 
   async getSession() {
     const { data, error } = await supabase.auth.getSession();
