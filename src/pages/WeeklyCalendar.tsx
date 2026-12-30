@@ -1,14 +1,11 @@
-import { useState, useMemo, Suspense, useRef, useCallback, useEffect } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { toast } from 'sonner';
-import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,7 +15,6 @@ const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/Calenda
 const UtilizationHeatmap = lazyWithRetry(() => import('@/components/scheduling/UtilizationHeatmap').then(m => ({ default: m.UtilizationHeatmap })));
 const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 const CalendarToolbar = lazyWithRetry(() => import('@/components/calendar/CalendarToolbar').then(m => ({ default: m.CalendarToolbar })));
-const CalendarOnboarding = lazyWithRetry(() => import('@/components/calendar/CalendarOnboarding').then(m => ({ default: m.CalendarOnboarding })));
 import { JobQuickActions } from '@/components/calendar/JobQuickActions';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
@@ -38,7 +34,6 @@ import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } fr
 import { useWeeklyDragDrop } from '@/features/jobs';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 
 // Helper components for DnD
 interface DraggableJobProps {
@@ -150,35 +145,13 @@ export default function WeeklyCalendar() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const printAreaRef = useRef<HTMLDivElement>(null);
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
   const { conflicts } = useSchedulingConflicts();
-  const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
-    useCalendarPreferences('weekly');
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-
-  // N23: o botao de ajuda do toolbar abria um modal vazio porque o callback era
-  // `() => {}`. Mesmo comportamento da visao diaria: nao reabre sozinho depois
-  // que o usuario concluiu.
-  useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
-    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-
-    if (!prefs.onboardingDone) {
-      const t = setTimeout(() => setOnboardingOpen(true), 600);
-      return () => clearTimeout(t);
-    }
-  }, [prefs.onboardingDone]);
-
-  const handleOnboardingClose = () => {
-    setOnboardingOpen(false);
-    completeOnboarding();
-  };
+  const { prefs, setZoom, setGroupBy, toggleOverlay } = useCalendarPreferences('weekly');
 
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
@@ -205,39 +178,6 @@ export default function WeeklyCalendar() {
       return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
-
-  // d07 #210: os dois botoes chamavam `() => {}`. Os utilitarios ja existiam
-  // em src/lib/calendarExports.ts; faltava ligar.
-  const handleExportPdf = useCallback(async () => {
-    if (!printAreaRef.current) return;
-    try {
-      await exportElementToPdf(
-        printAreaRef.current,
-        `calendario-${format(weekStart, 'yyyy-MM-dd')}.pdf`,
-      );
-      toast.success('PDF gerado');
-    } catch {
-      toast.error('Nao foi possivel gerar o PDF');
-    }
-  }, [weekStart]);
-
-  const handleExportICal = useCallback(() => {
-    if (!weekJobs.length) {
-      toast.info('Nao ha ordens nesta semana para exportar');
-      return;
-    }
-    try {
-      downloadICalFeed(
-        weekJobs,
-        machines,
-        `calendario-${format(weekStart, 'yyyy-MM-dd')}.ics`,
-        'Cronograma FAST Gravacoes',
-      );
-      toast.success('Arquivo iCal gerado');
-    } catch {
-      toast.error('Nao foi possivel gerar o iCal');
-    }
-  }, [weekJobs, machines, weekStart]);
 
   const filteredMachines = useMemo(() => {
     let m = machines;
@@ -363,19 +303,6 @@ export default function WeeklyCalendar() {
   };
 
   // Etapa 263: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
-  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
-  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
-  if (isLoadingJobs) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (schedulingError) {
     return (
       <MainLayout>
@@ -393,13 +320,7 @@ export default function WeeklyCalendar() {
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <Suspense fallback={null}>
-        <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
-      </Suspense>
-      {/* A.18.22: PullToRefresh ficou sem consumidor. No celular, o coordenador
-          puxa a semana para baixo e recarrega as ordens sem procurar botao. */}
-      <MobilePullToRefresh onRefresh={async () => { await refetchJobs(); }} className="min-h-full">
-      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area" ref={printAreaRef}>
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
 
         <div className="space-y-4">
@@ -439,9 +360,9 @@ export default function WeeklyCalendar() {
               onGroupByChange={setGroupBy}
               overlays={prefs.overlays}
               onToggleOverlay={toggleOverlay}
-              onExportPdf={handleExportPdf}
-              onExportICal={handleExportICal}
-              onShowOnboarding={() => setOnboardingOpen(true)}
+              onExportPdf={() => {}}
+              onExportICal={() => {}}
+              onShowOnboarding={() => {}}
             />
           </Suspense></SectionErrorBoundary>
 
@@ -573,7 +494,6 @@ export default function WeeklyCalendar() {
 
       <CalendarLegend />
     </div>
-      </MobilePullToRefresh>
     <MobileFAB />
   </MainLayout>
 );
