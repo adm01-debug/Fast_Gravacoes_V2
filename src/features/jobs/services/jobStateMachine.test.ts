@@ -87,4 +87,31 @@ describe('jobStateMachine', () => {
       expect(() => assertTransition('queue', 'production')).toThrow(/scheduled/);
     });
   });
+
+  // Etapa 256: o ciclo que o negocio vende (pedido -> producao -> embalagem ->
+  // expedicao) precisa ser percorrido inteiro, na ordem real de operacao, e nao
+  // so par a par. Se uma transicao do meio cair, o Kanban trava no meio do turno.
+  describe('ciclo completo da OS (Etapa 256)', () => {
+    it('percorre agendar -> iniciar -> pausar -> retomar -> concluir', () => {
+      const ciclo = ['scheduled', 'production', 'paused', 'production', 'finished'] as const;
+      let atual: (typeof ciclo)[number] | 'queue' = 'queue';
+      for (const proximo of ciclo) {
+        expect(() => assertTransition(atual, proximo)).not.toThrow();
+        atual = proximo;
+      }
+      expect(atual).toBe('finished');
+      expect(getValidTransitions('finished')).toEqual([]);
+    });
+
+    it('depois de finished nao ha proximo passo: embalagem vem do gatilho, nao do status', () => {
+      expect(canTransition('finished', 'finished')).toBe(false);
+      expect(canTransition('finished', 'rework')).toBe(false);
+      expect(getValidTransitions('finished')).toHaveLength(0);
+    });
+
+    it('pausado so volta para producao ou cancela (sem atalho para finished)', () => {
+      expect(getValidTransitions('paused')).toEqual(['production', 'cancelled']);
+      expect(canTransition('paused', 'finished')).toBe(false);
+    });
+  });
 });
