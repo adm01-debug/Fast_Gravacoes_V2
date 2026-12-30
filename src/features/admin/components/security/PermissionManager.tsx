@@ -16,7 +16,8 @@ import {
   Loader2,
   RefreshCw,
   CheckCircle2,
-  XCircle
+  XCircle,
+  AlertTriangle
 } from 'lucide-react';
 import {
   useRolePermissions,
@@ -68,19 +69,24 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
   energy: React.createElement(Factory, { className: "h-4 w-4" }),
   spc: React.createElement(Shield, { className: "h-4 w-4" }),
   shifts: React.createElement(Settings, { className: "h-4 w-4" }),
-  bitrix: React.createElement(FileText, { className: "h-4 w-4" }),
+  crm: React.createElement(FileText, { className: "h-4 w-4" }),
   audit: React.createElement(Lock, { className: "h-4 w-4" }),
   inventory: React.createElement(Factory, { className: "h-4 w-4" }),
 };
 
 export function PermissionManager() {
-  const { isCoordinator } = useAuth();
+  // A policy "Coordinators can manage permissions" usa app_private.has_role,
+  // que é estrito: admin não satisfaz 'coordinator'. O isCoordinator do
+  // contexto inclui admin, então a trava desta tela olha o papel real.
+  const { role } = useAuth();
+  const isCoordinator = role === 'coordinator';
   const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   
   const {
     permissions,
     isLoading,
     isSaving,
+    isStale,
     fetchPermissions,
     togglePermission  } = useRolePermissions(selectedRole);
 
@@ -101,7 +107,7 @@ export function PermissionManager() {
   }, {} as Record<string, typeof AVAILABLE_PERMISSIONS>);
 
   const handleToggle = async (permissionStr: string) => {
-    if (!isCoordinator) return;
+    if (!isCoordinator || isStale) return;
 
     setTogglingPerm(permissionStr);
     await togglePermission(selectedRole, permissionStr);
@@ -168,12 +174,23 @@ export function PermissionManager() {
                   {ROLE_CONFIG[role].icon}
                 </div>
                 <div>
-                  <h4 className="font-medium">{ROLE_CONFIG[role].label}</h4>
+                  <h3 className="font-medium">{ROLE_CONFIG[role].label}</h3>
                   <p className="text-sm text-muted-foreground">
                     {permissions.length} de {AVAILABLE_PERMISSIONS.length} permissões ativas
                   </p>
                 </div>
               </div>
+
+              {isStale && (
+                <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                  <p className="text-sm text-destructive">
+                    <AlertTriangle className="h-4 w-4 inline mr-2" />
+                    Dados não vindos do banco: a lista abaixo é o mapa estático de
+                    permissões, exibido porque a consulta ao banco falhou. A edição
+                    está bloqueada — use Atualizar para tentar novamente.
+                  </p>
+                </div>
+              )}
 
               {/* Permission Groups */}
               <div className="space-y-4">
@@ -214,14 +231,16 @@ export function PermissionManager() {
                                     <Switch
                                       checked={isGranted}
                                       onCheckedChange={() => handleToggle(perm.permission)}
-                                      disabled={!isCoordinator || isSaving || isToggling}
+                                      disabled={!isCoordinator || isStale || isSaving || isToggling}
                                     />
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {isCoordinator
-                                    ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
-                                    : 'Apenas coordenadores podem alterar permissões'
+                                  {isStale
+                                    ? 'Dados não vindos do banco: edição bloqueada'
+                                    : isCoordinator
+                                      ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
+                                      : 'Apenas coordenadores podem alterar permissões'
                                   }
                                 </TooltipContent>
                               </Tooltip>
