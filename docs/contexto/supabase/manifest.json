@@ -1,8 +1,0 @@
-{
-  "carried": [],
-  "entrada": "README.md",
-  "erros": [],
-  "gerado_em": "2026-11-22T12:18:16Z",
-  "gerador": "scripts/supabase_snapshot/snapshot.py",
-  "produtor": "supabase-snapshot"
-}
