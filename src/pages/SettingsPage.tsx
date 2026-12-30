@@ -1,51 +1,110 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Settings, ShieldIcon, BellIcon, AlertTriangleIcon, UsersIcon, DatabaseIcon, ZapIcon, LockIcon, FingerprintIcon, GlobeIcon, KeyIcon } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
-import { useQuery } from '@tanstack/react-query';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
+import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
-import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
+import { SettingsAlertsTab, type AlertThresholds } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
-import { PageTransition } from '@/components/layout/PageTransition';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
+import { useTabParam } from '@/hooks/use-tab-param';
+import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
+import { GestoVoltarSettings } from '@/components/settings/GestoVoltarSettings';
+import { DensitySettings } from '@/components/settings/DensitySettings';
+import { FontSizeSettings } from '@/components/settings/FontSizeSettings';
+import { SessionSecurityCard } from '@/components/settings/SessionSecurityCard';
+import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
+import { useAlertLimits, LIMITES_PADRAO } from '@/hooks/useAlertLimits';
 
 function usePersistedSettings() {
   const { user } = useAuth();
   const storageKey = `app-settings-${user?.id || 'guest'}`;
   const [settings, setSettings] = useState(() => {
     if (typeof window === 'undefined') return { notifications: true, sounds: true, autoRefresh: true };
-    const stored = localStorage.getItem(storageKey);
-    return stored ? JSON.parse(stored) : { notifications: true, sounds: true, autoRefresh: true };
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored ? JSON.parse(stored) : { notifications: true, sounds: true, autoRefresh: true };
+    } catch {
+      return { notifications: true, sounds: true, autoRefresh: true };
+    }
   });
-  useEffect(() => { localStorage.setItem(storageKey, JSON.stringify(settings)); }, [settings, storageKey]);
+  // O evento avisa os leitores da preferência na MESMA aba (`storage` só
+  // dispara entre abas) — hoje o invólucro de avisos visuais (VisualToasters).
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ }
+    window.dispatchEvent(new Event(APP_SETTINGS_CHANGED_EVENT));
+  }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
 function useAlertThresholds() {
-  const [thresholds, setThresholds] = useState(() => {
-    const stored = localStorage.getItem('alert-thresholds');
-    return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100 };
-  });
-  useEffect(() => { localStorage.setItem('alert-thresholds', JSON.stringify(thresholds)); }, [thresholds]);
-  return [thresholds, setThresholds] as const;
+  // A.10.30 / A.17.43: os limites vivem em business_config (chave alert_thresholds),
+  // compartilhados entre usuarios e dispositivos. O localStorage antigo segue
+  // como semente dos valores ja configurados e leitura legada.
+  const { limites, entidades, salvarLimites, salvarLimiteDeEntidade, restaurarPadroes } = useAlertLimits();
+  const [thresholds, setThresholds] = useState<AlertThresholds>(limites as unknown as AlertThresholds);
+  const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>(entidades);
+
+  // O valor do banco chega de forma assincrona: refletir no formulario durante o
+  // render evita o setState dentro de efeito (e o render em cascata).
+  const [limitesAplicados, setLimitesAplicados] = useState(limites);
+  if (limitesAplicados !== limites) {
+    setLimitesAplicados(limites);
+    setThresholds(limites as unknown as AlertThresholds);
+  }
+  const [entidadesAplicadas, setEntidadesAplicadas] = useState(entidades);
+  if (entidadesAplicadas !== entidades) {
+    setEntidadesAplicadas(entidades);
+    setEntityThresholds(entidades);
+  }
+
+  const gravarLimites = useCallback((patch: Record<string, number>) => {
+    setThresholds(prev => ({ ...prev, ...patch }) as unknown as AlertThresholds);
+    void salvarLimites(patch);
+    try { localStorage.setItem('alert-thresholds', JSON.stringify({ ...limites, ...patch })); } catch { /* quota exceeded */ }
+  }, [limites, salvarLimites]);
+
+  const gravarLimiteDeEntidade = useCallback((entityId: string, value: number) => {
+    setEntityThresholds(prev => ({ ...prev, [entityId]: value }));
+    void salvarLimiteDeEntidade(entityId, value);
+  }, [salvarLimiteDeEntidade]);
+
+  const resetarLimites = useCallback(() => {
+    setThresholds({ ...LIMITES_PADRAO } as unknown as AlertThresholds);
+    setEntityThresholds({});
+    void restaurarPadroes();
+    try {
+      localStorage.removeItem('alert-thresholds');
+      localStorage.removeItem('entity-thresholds');
+    } catch { /* quota exceeded */ }
+  }, [restaurarPadroes]);
+
+  return { thresholds, entityThresholds, gravarLimites, gravarLimiteDeEntidade, resetarLimites } as const;
 }
+
+// A.18.45: as 10 abas viravam "geral" toda vez que a pagina recarregava, e um
+// link para "configuracoes > backup" nunca abria no backup.
+const SETTINGS_TABS = [
+  'general', 'appearance', 'techniques', 'security', 'notifications',
+  'alerts', 'users', 'backup', 'import', 'integrations',
+] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export default function SettingsPage() {
   const [settings, setSettings] = usePersistedSettings();
-  const [thresholds, setThresholds] = useAlertThresholds();
+  const { thresholds, entityThresholds, gravarLimites, gravarLimiteDeEntidade, resetarLimites } = useAlertThresholds();
+  const [settingsTab, setSettingsTab] = useTabParam<SettingsTab>('general', SETTINGS_TABS);
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
@@ -53,14 +112,23 @@ export default function SettingsPage() {
   };
 
   const handleThresholdChange = (key: string, value: number) => {
-    setThresholds((prev: typeof thresholds) => ({ ...prev, [key]: value }));
+    gravarLimites({ [key]: value });
   };
-
+  const handleEntityThresholdChange = (entityId: string, value: number) => {
+    gravarLimiteDeEntidade(entityId, value);
+    toast.success('Limite específico aplicado!');
+  };
   const handleExportData = async () => {
     toast.loading('Exportando dados...', { id: 'export' });
     try {
-      const { data: jobs } = await supabase.from('jobs').select('*');
-      const { data: operators } = await supabase.from('profiles').select('*');
+      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
+      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
+      const jobsQuery = supabase.from('jobs').select('*').order('id');
+      const profilesQuery = supabase.from('profiles').select('*').order('id');
+      const [jobs, operators] = await Promise.all([
+        fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
+        fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
+      ]);
       const { data: machines } = await supabase.from('machines').select('*');
       const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -72,93 +140,37 @@ export default function SettingsPage() {
 
   return (
     <MainLayout>
-      <PageTransition>
-        <div className="container mx-auto p-4 sm:p-8 space-y-10 max-w-7xl animate-in fade-in duration-700">
-          <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-border/40 pb-8">
-            <div className="flex items-start gap-5">
-              <div className="p-4 bg-primary/10 rounded-2xl shadow-glow-primary/10 ring-1 ring-primary/20">
-                <Settings className="h-8 w-8 text-primary" aria-hidden />
-              </div>
-              <div className="space-y-1">
-                <h1 className="text-4xl font-black font-display tracking-tight leading-none uppercase gradient-text">System Configuration</h1>
-                <p className="text-base text-muted-foreground font-medium uppercase tracking-[0.2em] opacity-80">Global Parameters & Control Center</p>
-              </div>
-            </div>
-            <Badge variant="outline" className="h-10 px-4 rounded-xl border-primary/20 bg-primary/5 text-xs font-black tracking-widest uppercase text-primary">
-              <LockIcon className="h-3.5 w-3.5 mr-2" />
-              Secure Environment
-            </Badge>
-          </header>
-
-          <Tabs defaultValue="general" className="w-full space-y-8">
-            <TabsList className="inline-flex h-auto w-full items-center justify-start rounded-2xl bg-muted/30 p-1.5 backdrop-blur-xl border border-border/40 shadow-inner flex-wrap gap-1">
-              {[
-                { value: 'general', icon: Settings, label: 'General' },
-                { value: 'security', icon: ShieldIcon, label: 'Security' },
-                { value: 'notifications', icon: BellIcon, label: 'Notifications' },
-                { value: 'alerts', icon: AlertTriangleIcon, label: 'Thresholds' },
-                { value: 'users', icon: UsersIcon, label: 'Identity' },
-                { value: 'backup', icon: DatabaseIcon, label: 'Resilience' },
-                { value: 'integrations', icon: ZapIcon, label: 'Hub' },
-              ].map((tab) => (
-                <TabsTrigger 
-                  key={tab.value}
-                  value={tab.value} 
-                  className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md flex items-center gap-2"
-                >
-                  <tab.icon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            <div className="grid grid-cols-1 gap-8">
-              <TabsContent value="general" className="outline-none">
-                <SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} />
-              </TabsContent>
-
-              <TabsContent value="security" className="space-y-8 outline-none focus-visible:ring-0">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <div className="space-y-8">
-                    <TwoFactorSetup />
-                    <IPAllowlist />
-                  </div>
-                  <LoginAuditLog />
-                </div>
-              </TabsContent>
-
-              <TabsContent value="notifications" className="outline-none">
-                <SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} />
-              </TabsContent>
-
-              <TabsContent value="alerts" className="outline-none">
-                <SettingsAlertsTab 
-                  thresholds={thresholds} 
-                  onThresholdChange={handleThresholdChange} 
-                  onSave={() => toast.success('Limites de alerta salvos!')} 
-                  onReset={() => { 
-                    setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100 }); 
-                    toast.success('Limites restaurados para padrão'); 
-                  }} 
-                />
-              </TabsContent>
-
-              <TabsContent value="users" className="space-y-8 outline-none">
-                <UserManagement />
-                <PasswordResetRequests />
-              </TabsContent>
-
-              <TabsContent value="backup" className="outline-none">
-                <SettingsBackupTab onExportData={handleExportData} />
-              </TabsContent>
-
-              <TabsContent value="integrations" className="outline-none">
-                <IntegrationHub />
-              </TabsContent>
-            </div>
-          </Tabs>
+      <div className="space-y-6">
+        <Breadcrumbs />
+        <div>
+          <h1 className="text-title gradient-text">Configurações Avançadas</h1>
+          <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
-      </PageTransition>
+        <Tabs value={settingsTab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="space-y-4">
+          <TabsList className="flex flex-wrap h-auto w-full gap-1">
+            <TabsTrigger value="general">Geral</TabsTrigger>
+            <TabsTrigger value="appearance">Aparência</TabsTrigger>
+            <TabsTrigger value="techniques">Técnicas</TabsTrigger>
+            <TabsTrigger value="security">Segurança</TabsTrigger>
+            <TabsTrigger value="notifications">Notificações</TabsTrigger>
+            <TabsTrigger value="alerts">Alertas</TabsTrigger>
+            <TabsTrigger value="users">Usuários</TabsTrigger>
+            <TabsTrigger value="backup">Backup</TabsTrigger>
+            <TabsTrigger value="import">Importar</TabsTrigger>
+            <TabsTrigger value="integrations">Integrações</TabsTrigger>
+          </TabsList>
+          <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="appearance" className="space-y-6"><FontSizeSettings /><DensitySettings /><TransitionsSettings /><GestoVoltarSettings /></TabsContent>
+          <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
+          <TabsContent value="security" className="space-y-4"><SessionSecurityCard /><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
+          <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { resetarLimites(); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
+          <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
+          <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
+          <TabsContent value="import"><SettingsImportTab /></TabsContent>
+          <TabsContent value="integrations"><IntegrationHub /></TabsContent>
+        </Tabs>
+      </div>
     </MainLayout>
   );
 }
