@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSchedulingData } from '@/features/jobs';
@@ -60,8 +61,7 @@ export function TechniqueManagement() {
       toast.success('Técnica salva com sucesso');
     },
     onError: (error: unknown) => {
-      const msg = error instanceof Error ? error.message : String(error);
-      toast.error(`Erro ao salvar técnica: ${msg}`);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar técnica');
     }
   });
 
@@ -75,8 +75,7 @@ export function TechniqueManagement() {
       toast.success('Técnica excluída');
     },
     onError: (error: unknown) => {
-      const msg = error instanceof Error ? error.message : String(error);
-      toast.error(`Erro ao excluir técnica: ${msg}`);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao excluir técnica');
     }
   });
 
@@ -84,11 +83,11 @@ export function TechniqueManagement() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const nameValue = formData.get('name') as string;
-    const techniqueData = {
+    const techniqueData: TechniqueRow = {
       id: editingTechnique?.id || (nameValue ? nameValue.toLowerCase().replace(/\s+/g, '-') : crypto.randomUUID()),
-      name: formData.get('name'),
-      short_name: formData.get('short_name'),
-      color: formData.get('color'),
+      name: String(formData.get('name') ?? ''),
+      short_name: String(formData.get('short_name') ?? ''),
+      color: String(formData.get('color') ?? ''),
       setup_time: parseInt(formData.get('setup_time') as string, 10),
       low_threshold: parseInt(formData.get('low_threshold') as string, 10) || 30,
       medium_threshold: parseInt(formData.get('medium_threshold') as string, 10) || 70,
