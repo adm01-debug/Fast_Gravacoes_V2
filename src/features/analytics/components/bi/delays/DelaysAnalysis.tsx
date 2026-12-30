@@ -29,7 +29,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             className="text-muted-foreground hover:text-primary"
             aria-label="Exportar atrasos em CSV"
             onClick={() => onExport('csv', 'Analise_Atrasos')}
@@ -38,7 +38,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </Button>
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             className="text-muted-foreground hover:text-primary"
             aria-label="Exportar atrasos em PDF"
             onClick={() => onExport('pdf', 'Analise_Atrasos')}
@@ -55,7 +55,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </TabsList>
           <TabsContent value="list" className="mt-4">
             <ScrollArea className="h-[250px]">
-              <Table caption="Analise de atrasos por pedido">
+              <Table>
                 <TableHeader>
                   <TableRow className="border-white/10 hover:bg-transparent">
                     <TableHead className="text-muted-foreground text-xs">{t('common.order', 'Pedido')}</TableHead>

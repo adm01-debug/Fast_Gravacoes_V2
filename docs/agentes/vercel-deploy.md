@@ -78,7 +78,7 @@ Divergências reais entre templates e código, para não te enganarem:
 `vercel.json` é quem define, em produção: rewrite SPA `/(.*) → /index.html`, `Cache-Control: immutable`
 em `/assets/(.*)`, headers de segurança e a CSP real (o `<meta>` do `index.html` é só para o dev server).
 `connect-src` libera `https://*.supabase.co`, `https://*.supabase.in` (e os `wss://` equivalentes),
-`https://*.ingest.sentry.io`, `https://*.ingest.us.sentry.io`, `https://*.ingest.de.sentry.io`, `https://api.ipify.org`,
+`https://*.ingest.sentry.io`, `https://*.ingest.us.sentry.io`, `https://api.ipify.org`,
 `https://api.pwnedpasswords.com` e os hosts de fonte do Google; `report-uri` aponta
 para a edge `csp-report`.
 

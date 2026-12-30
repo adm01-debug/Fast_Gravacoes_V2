@@ -217,13 +217,19 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
               {progress.progress_percentage}%
             </Badge>
           )}
-          <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`} onClick={() => setGoalEmEdicao(goal)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
+            onClick={() => setGoalEmEdicao(goal)}
+          >
             <Pencil className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             className="text-destructive hover:text-destructive"
             aria-label={`Excluir meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
             disabled={isDeleting}
@@ -319,7 +325,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
             {/* Past Periods */}
             {pastPeriods.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h3>
+                <h4 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h4>
                 {pastPeriods.map(period => (
                   <div
                     key={period.periodKey}

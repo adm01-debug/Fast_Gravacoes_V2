@@ -101,7 +101,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                 {config.severity === 'critical' && <AlertCircle className="h-4 w-4 text-destructive" />}
                 <span className="font-semibold">{rotuloSeveridade(config.severity)}</span>
               </div>
-              <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteConfig.mutate(config.id)} aria-label="Excluir">
+              <Button variant="ghost" size="icon-sm" className="text-destructive" onClick={() => deleteConfig.mutate(config.id)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>

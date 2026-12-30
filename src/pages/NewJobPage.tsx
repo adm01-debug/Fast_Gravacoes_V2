@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,7 +21,6 @@ import { ptBR } from 'date-fns/locale';
 import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -463,8 +462,6 @@ export default function NewJobPage() {
           showBreadcrumbs={false}
         />
 
-        <FlowOnboarding flow="new-job" />
-
         {/* Stepper de progresso */}
         {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
             mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
@@ -738,15 +735,15 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <LoadingButton
+                    <Button
                       type="submit"
                       className="gradient-primary"
-                      isLoading={isSubmitting}
+                      disabled={isSubmitting}
                       aria-busy={isSubmitting || undefined}
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </LoadingButton>
+                    </Button>
                   )}
                 </div>
               </div>

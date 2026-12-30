@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Stepper } from '@/components/ui/stepper';
 import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
@@ -17,7 +17,7 @@ import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { uploadOwnedFile } from '@/lib/storage';
-import { prepararEvidenciaDeManutencao } from '@/features/maintenance/lib/evidenceValidation';
+import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -370,15 +370,9 @@ export function MaintenanceExecutionModal({
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
-      // A.1.44: valida os magic bytes antes de comprimir/subir.
       // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
-      const preparo = await prepararEvidenciaDeManutencao(file);
-      if (!preparo.ok) {
-        toast.error(preparo.erro);
-        return;
-      }
-      const paraEnviar = preparo.arquivo;
+      const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
@@ -398,14 +392,8 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
-      // A.1.44: mesma conferencia de magic bytes da evidencia de checklist.
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
-      const preparo = await prepararEvidenciaDeManutencao(file);
-      if (!preparo.ok) {
-        toast.error(preparo.erro);
-        return;
-      }
-      const paraEnviar = preparo.arquivo;
+      const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
@@ -659,26 +647,26 @@ export function MaintenanceExecutionModal({
               Cancelar execução
             </Button>
           )}
-          <LoadingButton
+          <Button
             type="button"
             variant="ghost"
             onClick={salvarRascunho}
-            isLoading={isSubmitting}
+            disabled={isSubmitting}
             className="gap-2"
           >
             <Save className="h-4 w-4" />
             Salvar e sair depois
-          </LoadingButton>
-          <LoadingButton variant="outline" onClick={onClose} isLoading={isSubmitting}>Cancelar</LoadingButton>
+          </Button>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
           {step > 1 && (
-            <LoadingButton type="button" variant="outline" onClick={() => setStep((s) => s - 1)} isLoading={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
               Voltar
-            </LoadingButton>
+            </Button>
           )}
           {step < PASSOS_EXECUCAO.length ? (
-            <LoadingButton type="button" onClick={() => setStep((s) => s + 1)} isLoading={isSubmitting} className="gap-2">
+            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
               Próxima etapa
-            </LoadingButton>
+            </Button>
           ) : (
             <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />

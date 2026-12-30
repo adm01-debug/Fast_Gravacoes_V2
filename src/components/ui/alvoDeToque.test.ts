@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -23,4 +23,36 @@ describe('alvo de toque (A.18.66)', () => {
     const alturas = [...linha!.matchAll(/[hw]-\d+/g)].map((m) => px(m[0]));
     expect(Math.min(...alturas)).toBeGreaterThanOrEqual(MINIMO_PX);
   });
+
+  it('nenhum Button size="icon" é encolhido abaixo de 44px pelo className', () => {
+    // `size="icon"` garante 44px, mas um `className="h-6 w-6"` por cima desfaz
+    // o mínimo. Para botão menor no desktop, existem `icon-xs` (24px) e
+    // `icon-sm` (32px), que mantêm 44px em telas pequenas.
+    const arquivos = listarTsx(join(process.cwd(), 'src'));
+    const ofensores: string[] = [];
+    for (const arquivo of arquivos) {
+      const fonte = readFileSync(arquivo, 'utf8');
+      const tags = fonte.match(/<Button\b[^>]*>/g) ?? [];
+      for (const tag of tags) {
+        if (!/size="icon"/.test(tag)) continue;
+        const classe = tag.match(/className=(?:"([^"]*)"|\{`([^`]*)`\})/);
+        if (!classe) continue;
+        const valor = classe[1] ?? classe[2] ?? '';
+        if (/\bh-[4-9]\b/.test(valor) || /\bw-[4-9]\b/.test(valor)) {
+          ofensores.push(`${arquivo.replace(process.cwd() + '/', '')}: ${valor.trim()}`);
+        }
+      }
+    }
+    expect(ofensores).toEqual([]);
+  });
 });
+
+function listarTsx(dir: string): string[] {
+  const saida: string[] = [];
+  for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+    const caminho = join(dir, entrada.name);
+    if (entrada.isDirectory()) saida.push(...listarTsx(caminho));
+    else if (entrada.name.endsWith('.tsx') && !entrada.name.includes('.test.')) saida.push(caminho);
+  }
+  return saida;
+}
