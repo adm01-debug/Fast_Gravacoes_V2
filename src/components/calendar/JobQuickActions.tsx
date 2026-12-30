@@ -10,10 +10,10 @@ export interface JobQuickActionsProps {
   isExpanded?: boolean;
 }
 
-export const JobQuickActions = memo(function JobQuickActions({ 
-  jobId, 
-  currentStatus, 
-  onStatusChange 
+export const JobQuickActions = memo(function JobQuickActions({
+  jobId,
+  currentStatus,
+  onStatusChange
 }: JobQuickActionsProps) {
   const actions: Array<{ status: JobStatus; icon: typeof Play; label: string }> = [
     { status: 'production', icon: Play, label: 'Iniciar' },
@@ -29,8 +29,7 @@ export const JobQuickActions = memo(function JobQuickActions({
         <Button
           key={action.status}
           size="icon"
-          variant="ghost"
-          className="h-7 w-7 bg-background/50 backdrop-blur-sm hover:bg-background/80"
+          variant="ghost" className="bg-background/50 backdrop-blur-sm hover:bg-background/80"
           onClick={(e) => {
             e.stopPropagation();
             onStatusChange(jobId, action.status);
