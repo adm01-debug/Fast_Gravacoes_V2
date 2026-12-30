@@ -9,6 +9,7 @@ export function InventoryAlertsWidget() {
   const { items, isLoading } = useInventory();
   const navigate = useNavigate();
 
+  // Item desativado saiu de linha: nao entra no alerta de reposicao.
   const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
   if (isLoading) return null;
@@ -37,7 +38,7 @@ export function InventoryAlertsWidget() {
               </div>
               <div className="text-right">
                 <p className="text-xs font-black text-red-500">{item.current_stock} {item.unit}</p>
-                <p className="text-[9px] text-muted-foreground">Mín: {item.min_stock_level}</p>
+                <p className="text-[11px] text-muted-foreground">Mín: {item.min_stock_level}</p>
               </div>
             </div>
           ))}

@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
