@@ -3,59 +3,28 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function BILoadingSkeleton() {
   return (
-    <div className="space-y-8 animate-fade-in p-1">
-      {/* Top Stats Skeleton */}
+    <div className="space-y-10 animate-fade-in">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (
-          <Card key={i} className="bg-black/40 border-white/5 backdrop-blur-xl">
-            <CardContent className="pt-6">
-              <div className="flex justify-between items-start">
-                <div className="space-y-3 flex-1">
-                  <Skeleton className="h-3 w-20 bg-white/5" />
-                  <Skeleton className="h-10 w-24 bg-white/10" />
-                  <Skeleton className="h-2 w-32 bg-white/5" />
-                </div>
-                <Skeleton className="h-12 w-12 rounded-xl bg-white/5" />
-              </div>
+          <Card key={i} className="bg-card/40 backdrop-blur-md border-border/40 shadow-xl rounded-3xl overflow-hidden ring-1 ring-white/5 h-32" style={{ animationDelay: `${i * 100}ms` }}>
+            <CardContent className="p-8 h-full flex flex-col justify-center gap-3">
+              <Skeleton className="h-4 w-24 rounded-full opacity-60" />
+              <Skeleton className="h-10 w-32 rounded-lg" />
             </CardContent>
           </Card>
         ))}
       </div>
-
-      {/* Main Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 bg-black/40 border-white/5 backdrop-blur-xl">
-          <CardHeader>
-            <Skeleton className="h-6 w-48 bg-white/10" />
-          </CardHeader>
-          <CardContent>
-            <Skeleton className="h-[350px] w-full bg-white/5" />
-          </CardContent>
-        </Card>
-        <Card className="bg-black/40 border-white/5 backdrop-blur-xl">
-          <CardHeader>
-            <Skeleton className="h-6 w-32 bg-white/10" />
-          </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center space-y-6">
-            <Skeleton className="h-48 w-48 rounded-full bg-white/5" />
-            <div className="grid grid-cols-2 gap-4 w-full">
-              {[...Array(4)].map((_, i) => (
-                <Skeleton key={i} className="h-4 w-full bg-white/5" />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {[...Array(2)].map((_, i) => (
-          <Card key={i} className="bg-black/40 border-white/5 backdrop-blur-xl">
-            <CardHeader>
-              <Skeleton className="h-6 w-40 bg-white/10" />
+          <Card key={i} className="bg-card/40 backdrop-blur-md border-border/40 shadow-2xl rounded-3xl overflow-hidden ring-1 ring-white/5" style={{ animationDelay: `${(i + 4) * 100}ms` }}>
+            <CardHeader className="p-8 pb-0">
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-12 w-12 rounded-2xl opacity-40" />
+                <Skeleton className="h-8 w-48 rounded-lg" />
+              </div>
             </CardHeader>
-            <CardContent>
-              <Skeleton className="h-[300px] w-full bg-white/5" />
+            <CardContent className="p-8 pt-6">
+              <Skeleton className="h-[350px] w-full rounded-2xl opacity-20" />
             </CardContent>
           </Card>
         ))}
