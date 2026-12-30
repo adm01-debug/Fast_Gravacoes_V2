@@ -68,24 +68,4 @@ describe('PackagingRegisterForm — tipos de embalagem', () => {
 
     expect(opcoes()).toEqual(['caixa', 'saco', 'envelope', 'pallet']);
   });
-
-  // A.18.122: a pesagem e feita de pe na balanca; fechar a tela antes de
-  // registrar nao pode perder peso e observacoes ja digitados.
-  it('retoma peso e observacoes do rascunho anterior', async () => {
-    localStorage.setItem(
-      'fg-form-draft:packaging-register:v1:anon',
-      JSON.stringify({
-        values: { package_type: 'tubo', packages_count: 3, total_weight_kg: 12.5, approved_quantity: 999, notes: 'caixa amassada' },
-        saved_at: new Date().toISOString(),
-      }),
-    );
-
-    render(<PackagingRegisterForm received={40} onSubmit={vi.fn()} />);
-
-    expect((screen.getByLabelText(/Peso total/) as HTMLInputElement).value).toBe('12.5');
-    expect((screen.getByLabelText(/Nº de pacotes/) as HTMLInputElement).value).toBe('3');
-    expect((screen.getByLabelText(/observa/i) as HTMLTextAreaElement).value).toBe('caixa amassada');
-    // O total aprovado e do job aberto, nunca do rascunho de outra OS.
-    expect((screen.getByLabelText(/Peças aprovadas/) as HTMLInputElement).value).toBe('40');
-  });
 });

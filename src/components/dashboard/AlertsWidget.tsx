@@ -137,7 +137,7 @@ export function AlertsWidget() {
           <CardTitle className="text-sm text-title flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-status-delayed/20 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-status-delayed" /></div>
             <span className="gradient-text">Alertas</span>
-            {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-xs h-5">{alerts.length}</Badge>}
+            {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-[10px] h-5">{alerts.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-1.5 px-3 pb-3 max-h-[200px] overflow-y-auto scrollbar-thin">
@@ -151,7 +151,7 @@ export function AlertsWidget() {
                   <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', alertColors[alert.type])}><Icon className="w-3 h-3" /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{alert.title}</p>
-                    <p className="text-xs text-muted-foreground truncate">{alert.description}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{alert.description}</p>
                   </div>
                   {alert.canSchedule && <Calendar className="w-3 h-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />}
                 </div>

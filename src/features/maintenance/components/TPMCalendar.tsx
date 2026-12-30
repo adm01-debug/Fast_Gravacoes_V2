@@ -103,7 +103,7 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
                     >
                       <Badge
                         variant="secondary"
-                        className="w-full justify-start truncate text-xs px-1 py-0 h-5"
+                        className="w-full justify-start truncate text-[10px] px-1 py-0 h-5"
                         style={{
                           backgroundColor: schedule.maintenance_type?.color + '20',
                           borderColor: schedule.maintenance_type?.color,
@@ -118,7 +118,7 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
                     </button>
                   ))}
                   {daySchedules.length > 3 && (
-                    <span className="text-xs text-muted-foreground pl-1">
+                    <span className="text-[10px] text-muted-foreground pl-1">
                       +{daySchedules.length - 3} mais
                     </span>
                   )}
