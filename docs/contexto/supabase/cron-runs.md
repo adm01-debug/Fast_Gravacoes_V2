@@ -5,62 +5,49 @@
 
 ## 3 · snapshot-cron-health-15min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:15:00 | succeeded | 3.90 | 1 row |
-| 2026-11-18 03:00:00 | succeeded | 3.59 | 1 row |
-| 2026-11-18 02:45:00 | succeeded | 3.51 | 1 row |
-
-
-## 5 · cron-alert-email-every-30min
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:00:00 | succeeded | 0.01 | 1 row |
-| 2026-11-18 02:30:00 | succeeded | 0.02 | 1 row |
-| 2026-11-18 02:00:00 | succeeded | 0.01 | 1 row |
-
-
-## 6 · health-monitor-every-5min
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:15:00 | succeeded | 0.02 | 1 row |
-| 2026-11-18 03:10:00 | succeeded | 0.01 | 1 row |
-| 2026-11-18 03:05:00 | succeeded | 0.02 | 1 row |
+_nenhum_
 
 
 ## 7 · purge-old-logs-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:15:00 | succeeded | 0.34 | 11 rows |
-| 2026-11-17 03:15:00 | succeeded | 0.36 | 11 rows |
-| 2026-11-16 03:15:00 | succeeded | 0.34 | 11 rows |
+_nenhum_
 
 
 ## 9 · rollup-cron-p95-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-17 03:20:00 | succeeded | 0.26 | 1 row |
-| 2026-11-16 03:20:00 | succeeded | 0.14 | 1 row |
-| 2026-11-15 03:20:00 | succeeded | 0.35 | 1 row |
+_nenhum_
 
 
 ## 12 · auto-reassign-packaging-30min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:15:00 | succeeded | 0.02 | 1 row |
-| 2026-11-18 03:10:00 | succeeded | 0.01 | 1 row |
-| 2026-11-18 03:05:00 | succeeded | 0.04 | 1 row |
+_nenhum_
 
 
 ## 13 · auto-promote-jobs-fallback
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-18 03:15:00 | succeeded | 0.02 | 1 row |
-| 2026-11-18 03:10:00 | succeeded | 0.01 | 1 row |
-| 2026-11-18 03:05:00 | succeeded | 0.02 | 1 row |
+_nenhum_
+
+
+## 22 · archive-finished-jobs-daily
+
+_nenhum_
+
+
+## 35 · refresh-machine-health-metrics
+
+_nenhum_
+
+
+## 39 · cron-alert-email-every-30min
+
+_nenhum_
+
+
+## 40 · health-monitor-every-5min
+
+_nenhum_
+
+
+## 41 · metrics-collector-every-5min
+
+_nenhum_

@@ -4,10 +4,38 @@
  "descricao": "menu → módulo (pasta de domínio) → telas/rotas → hooks → edge functions → tabelas → dependências entre módulos. edges/tabelas/rpcs são TRANSITIVOS (tudo que os arquivos do módulo puxam); `diretos` tem só o que está escrito nos arquivos do próprio módulo.",
  "modulos": [
   {
+   "modulo": "components/a11y",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 89,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
    "modulo": "components/abc",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 738,
+   "linhas": 739,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -64,13 +92,13 @@
   },
   {
    "modulo": "components/accessibility",
-   "arquivos": 5,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 320,
+   "linhas": 213,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 2,
    "hooks_locais": [
     "useAnnounce",
     "useKeyboardNavigation",
@@ -100,7 +128,6 @@
     "components/layout"
    ],
    "depende_de_modulos": [
-    "hooks/utils",
     "lib"
    ],
    "pacotes_externos": []
@@ -157,6 +184,7 @@
    "rotas_http": [],
    "componentes": 6,
    "hooks_locais": [
+    "useArchiveJob",
     "useBufferStatus",
     "useDeleteJob",
     "useJobs",
@@ -177,7 +205,9 @@
     "jobs",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -265,19 +295,20 @@
   },
   {
    "modulo": "components/auth",
-   "arquivos": 6,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 760,
+   "linhas": 761,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 6,
+   "componentes": 5,
    "hooks_locais": [
     "useAuth",
     "useAuthenticatorAssuranceLevel",
     "useDebounce",
     "useDebounceWithLoading",
     "usePasswordStrength",
+    "useRBAC",
     "useRipple",
     "useSearchDebounce"
    ],
@@ -286,7 +317,8 @@
    ],
    "edges": [],
    "tabelas": [
-    "error_logs"
+    "error_logs",
+    "role_permissions"
    ],
    "rpcs": [],
    "buckets": [],
@@ -369,13 +401,14 @@
   {
    "modulo": "components/calendar",
    "arquivos": 17,
-   "testes": 0,
-   "linhas": 2290,
+   "testes": 1,
+   "linhas": 2306,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 16,
    "hooks_locais": [
+    "useArchiveJob",
     "useBufferStatus",
     "useDailyDragDrop",
     "useDeleteJob",
@@ -389,6 +422,7 @@
     "useJobs",
     "useMachines",
     "useOrientation",
+    "useOverflowing",
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "useRealtimeChannel",
@@ -408,7 +442,9 @@
     "machines",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -432,6 +468,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "constants",
     "features/jobs",
     "hooks",
     "integrations/supabase",
@@ -508,8 +545,8 @@
   {
    "modulo": "components/dashboard",
    "arquivos": 32,
-   "testes": 0,
-   "linhas": 4183,
+   "testes": 1,
+   "linhas": 4237,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -519,6 +556,7 @@
     "useABCCosts",
     "useABCData",
     "useABCMutations",
+    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -558,6 +596,7 @@
     "useOperatorProductivity",
     "useOperators",
     "usePresenceChannel",
+    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -642,6 +681,7 @@
     "operator_status_audit",
     "prediction_history",
     "product_categories",
+    "production_losses",
     "production_lots",
     "profiles",
     "qr_scan_history",
@@ -669,7 +709,9 @@
     "user_roles"
    ],
    "rpcs": [
+    "apply_job_sequence",
     "approve_maintenance_record",
+    "archive_jobs",
     "complete_maintenance_record",
     "verify_audit_chain"
    ],
@@ -701,6 +743,7 @@
    "depende_de_modulos": [
     "components/jobs",
     "components/ui",
+    "constants",
     "features/analytics",
     "features/auth",
     "features/inventory",
@@ -731,7 +774,7 @@
    "modulo": "components/design-system",
    "arquivos": 71,
    "testes": 0,
-   "linhas": 7067,
+   "linhas": 7056,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -742,6 +785,8 @@
     "useCommandEntities",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
+    "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
     "useJobsData",
@@ -780,7 +825,9 @@
     "profiles",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -790,7 +837,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "coordinator"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -879,6 +928,7 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
+    "archive_jobs",
     "complete_maintenance_record"
    ],
    "buckets": [],
@@ -979,13 +1029,13 @@
   },
   {
    "modulo": "components/error",
-   "arquivos": 1,
-   "testes": 0,
-   "linhas": 126,
+   "arquivos": 2,
+   "testes": 1,
+   "linhas": 146,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 1,
+   "componentes": 2,
    "hooks_locais": [
     "useRipple"
    ],
@@ -1003,9 +1053,12 @@
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [],
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
    "depende_de_modulos": [
     "components/ui",
+    "hooks",
     "lib"
    ],
    "pacotes_externos": [
@@ -1014,21 +1067,17 @@
   },
   {
    "modulo": "components/feedback",
-   "arquivos": 2,
+   "arquivos": 1,
    "testes": 0,
-   "linhas": 490,
+   "linhas": 188,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 1,
    "hooks_locais": [
-    "useCelebration",
-    "useFeedback",
-    "useHapticButton",
-    "useHapticFeedback"
+    "useFeedback"
    ],
    "hooks_definidos": [
-    "useCelebration",
     "useFeedback"
    ],
    "edges": [],
@@ -1048,7 +1097,6 @@
     "providers"
    ],
    "depende_de_modulos": [
-    "hooks",
     "lib"
    ],
    "pacotes_externos": [
@@ -1192,18 +1240,19 @@
   },
   {
    "modulo": "components/jobs",
-   "arquivos": 8,
-   "testes": 0,
-   "linhas": 1487,
+   "arquivos": 9,
+   "testes": 1,
+   "linhas": 1820,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 9,
    "hooks_locais": [
     "useABCCalculations",
     "useABCCosts",
     "useABCData",
     "useABCMutations",
+    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1223,6 +1272,7 @@
     "useLotMovements",
     "useMachinesData",
     "usePresenceChannel",
+    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -1263,6 +1313,7 @@
     "machines",
     "materials",
     "product_categories",
+    "production_losses",
     "production_lots",
     "profiles",
     "spc_alerts",
@@ -1279,6 +1330,7 @@
     "techniques"
    ],
    "rpcs": [
+    "archive_jobs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -1308,8 +1360,10 @@
     "contexts",
     "features/admin",
     "features/analytics",
+    "features/auth",
     "features/inventory",
     "features/jobs",
+    "features/production",
     "hooks",
     "hooks/technical-sheets",
     "lib"
@@ -1328,12 +1382,13 @@
    "modulo": "components/kanban",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 1566,
+   "linhas": 1568,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 6,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBufferStatus",
@@ -1374,7 +1429,10 @@
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "apply_job_sequence",
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -1416,7 +1474,7 @@
    "modulo": "components/kiosk",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 390,
+   "linhas": 417,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1454,7 +1512,7 @@
    "modulo": "components/knowledge",
    "arquivos": 15,
    "testes": 0,
-   "linhas": 2333,
+   "linhas": 2327,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1463,6 +1521,7 @@
     "useAuth",
     "useInventory",
     "useInventoryMovements",
+    "useMachines",
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple",
@@ -1477,8 +1536,10 @@
     "calculate-inventory-intelligence"
    ],
    "tabelas": [
+    "error_logs",
     "inventory_items",
     "inventory_movements",
+    "machine_health_metrics",
     "machines",
     "materials",
     "product_categories",
@@ -1493,6 +1554,8 @@
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -1500,9 +1563,7 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [
-     "machines"
-    ],
+    "tabelas": [],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -1511,13 +1572,12 @@
    "depende_de_modulos": [
     "components/ui",
     "features/inventory",
+    "features/production",
     "hooks",
     "hooks/technical-sheets",
-    "integrations/supabase",
     "lib"
    ],
    "pacotes_externos": [
-    "@tanstack/react-query",
     "date-fns",
     "jspdf",
     "lucide-react",
@@ -1529,7 +1589,7 @@
    "modulo": "components/layout",
    "arquivos": 12,
    "testes": 0,
-   "linhas": 2154,
+   "linhas": 2157,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1600,7 +1660,9 @@
     "techniques",
     "user_favorites"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [
     "user-favorites-${user.id}"
@@ -1631,6 +1693,7 @@
    },
    "importado_por_outros_modulos": [
     "components/design-system",
+    "components/navigation",
     "pages",
     "routes"
    ],
@@ -1669,7 +1732,7 @@
    "modulo": "components/loading",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 1142,
+   "linhas": 1143,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1706,13 +1769,14 @@
   {
    "modulo": "components/logistics",
    "arquivos": 2,
-   "testes": 0,
-   "linhas": 311,
+   "testes": 1,
+   "linhas": 324,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 2,
    "hooks_locais": [
+    "useArchiveJob",
     "useBufferStatus",
     "useDeleteJob",
     "useJobs",
@@ -1735,7 +1799,10 @@
     "shipping_providers",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs",
+    "update_shipment_status"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -1769,7 +1836,7 @@
    "modulo": "components/machines",
    "arquivos": 10,
    "testes": 0,
-   "linhas": 1095,
+   "linhas": 1105,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1827,6 +1894,7 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
+    "archive_jobs",
     "complete_maintenance_record",
     "verify_audit_chain"
    ],
@@ -1856,6 +1924,7 @@
     "features/jobs",
     "features/maintenance",
     "features/production",
+    "hooks",
     "lib"
    ],
    "pacotes_externos": [
@@ -1969,8 +2038,8 @@
   {
    "modulo": "components/navigation",
    "arquivos": 15,
-   "testes": 0,
-   "linhas": 2640,
+   "testes": 1,
+   "linhas": 2692,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2036,7 +2105,9 @@
     "push_notifications",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2050,6 +2121,7 @@
    ],
    "flags": [],
    "papeis": [
+    "coordinator",
     "manager",
     "operator"
    ],
@@ -2068,6 +2140,7 @@
     "routes"
    ],
    "depende_de_modulos": [
+    "components/layout",
     "components/ui",
     "contexts",
     "features/auth",
@@ -2193,7 +2266,7 @@
    "modulo": "components/operator",
    "arquivos": 8,
    "testes": 0,
-   "linhas": 1056,
+   "linhas": 1050,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2213,7 +2286,9 @@
     "jobs",
     "pre_production_checklists"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2227,7 +2302,6 @@
    "diretos": {
     "edges": [],
     "tabelas": [
-     "jobs",
      "pre_production_checklists"
     ],
     "rpcs": []
@@ -2256,7 +2330,7 @@
    "modulo": "components/operators",
    "arquivos": 27,
    "testes": 0,
-   "linhas": 4152,
+   "linhas": 4153,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2306,7 +2380,10 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs",
+    "get_finished_jobs_for_evolution"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2359,6 +2436,7 @@
    "rotas_http": [],
    "componentes": 7,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useBufferStatus",
     "useBusinessConfig",
@@ -2396,7 +2474,10 @@
     "profiles",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "apply_job_sequence",
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2598,6 +2679,7 @@
     "useABCCosts",
     "useABCData",
     "useABCMutations",
+    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -2622,6 +2704,7 @@
     "useNotificationsContext",
     "useOEE",
     "usePresenceChannel",
+    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -2665,6 +2748,7 @@
     "machines",
     "materials",
     "product_categories",
+    "production_losses",
     "production_lots",
     "profiles",
     "spc_alerts",
@@ -2681,6 +2765,7 @@
     "techniques"
    ],
    "rpcs": [
+    "archive_jobs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -2718,12 +2803,13 @@
    "modulo": "components/settings",
    "arquivos": 12,
    "testes": 1,
-   "linhas": 2576,
+   "linhas": 2672,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 12,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useAutoTheme",
     "useBottleneckPrediction",
@@ -2736,6 +2822,7 @@
     "usePresenceChannel",
     "usePushSubscription",
     "useRealtimeChannel",
+    "useReauth",
     "useRipple",
     "useSchedulingData",
     "useTechniques",
@@ -2760,11 +2847,14 @@
     "password_reset_requests",
     "profiles",
     "push_subscriptions",
+    "security_events",
     "techniques",
     "user_mfa_settings",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2869,7 +2959,9 @@
     "shift_pending_tasks",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2959,13 +3051,13 @@
   },
   {
    "modulo": "components/technical-assistant",
-   "arquivos": 8,
+   "arquivos": 7,
    "testes": 0,
-   "linhas": 1126,
+   "linhas": 1094,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 7,
    "hooks_locais": [
     "useAuth",
     "usePresenceChannel",
@@ -3020,12 +3112,13 @@
    "modulo": "components/traceability",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 1699,
+   "linhas": 1745,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 13,
    "hooks_locais": [
+    "useArchiveJob",
     "useBufferStatus",
     "useDeleteJob",
     "useJobs",
@@ -3055,9 +3148,12 @@
     "lot_movements",
     "lot_quality_inspections",
     "production_lots",
+    "security_events",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -3070,7 +3166,9 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "security_events"
+    ],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -3094,13 +3192,13 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 61,
-   "testes": 0,
-   "linhas": 6485,
+   "arquivos": 53,
+   "testes": 3,
+   "linhas": 5307,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 60,
+   "componentes": 53,
    "hooks_locais": [
     "useCelebration",
     "useDevice",
@@ -3112,14 +3210,12 @@
     "useOrientation",
     "usePrefersReducedMotion",
     "useRipple",
-    "useSidebar",
     "useToast"
    ],
    "hooks_definidos": [
     "useCelebration",
     "useFormField",
-    "useRipple",
-    "useSidebar"
+    "useRipple"
    ],
    "edges": [],
    "tabelas": [
@@ -3203,9 +3299,7 @@
     "types"
    ],
    "pacotes_externos": [
-    "@radix-ui/react-accordion",
     "@radix-ui/react-alert-dialog",
-    "@radix-ui/react-aspect-ratio",
     "@radix-ui/react-avatar",
     "@radix-ui/react-checkbox",
     "@radix-ui/react-collapsible",
@@ -3226,22 +3320,18 @@
     "@radix-ui/react-tabs",
     "@radix-ui/react-toast",
     "@radix-ui/react-toggle",
-    "@radix-ui/react-toggle-group",
     "@radix-ui/react-tooltip",
     "class-variance-authority",
     "cmdk",
     "date-fns",
-    "embla-carousel-react",
     "framer-motion",
-    "input-otp",
     "lucide-react",
     "next-themes",
     "react-day-picker",
     "react-hook-form",
     "react-resizable-panels",
     "react-router-dom",
-    "sonner",
-    "vaul"
+    "sonner"
    ]
   },
   {
@@ -3293,7 +3383,7 @@
    "modulo": "constants",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 153,
+   "linhas": 174,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3314,7 +3404,10 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/calendar",
+    "components/dashboard",
     "features/analytics",
+    "features/jobs",
     "pages"
    ],
    "depende_de_modulos": [],
@@ -3323,8 +3416,8 @@
   {
    "modulo": "contexts",
    "arquivos": 14,
-   "testes": 0,
-   "linhas": 1130,
+   "testes": 1,
+   "linhas": 1176,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3342,7 +3435,6 @@
     "useOfflineSyncContext",
     "usePermissionsContext",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useReauth",
     "useRipple",
@@ -3393,9 +3485,7 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [
-    "admin"
-   ],
+   "papeis": [],
    "diretos": {
     "edges": [],
     "tabelas": [
@@ -3411,6 +3501,7 @@
     "components/qrcode",
     "components/settings",
     "components/shortcuts",
+    "features/admin",
     "features/jobs",
     "features/notifications",
     "hooks",
@@ -3435,13 +3526,13 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 52,
-   "testes": 3,
-   "linhas": 6856,
+   "arquivos": 60,
+   "testes": 14,
+   "linhas": 8098,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 23,
+   "componentes": 27,
    "hooks_locais": [
     "useABCCalculations",
     "useABCCosts",
@@ -3449,6 +3540,7 @@
     "useABCMutations",
     "useActivityLog",
     "useAddCountryRule",
+    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -3463,6 +3555,7 @@
     "useCronHealth",
     "useCronHealthHistory",
     "useCronP95Daily",
+    "useCspViolationReports",
     "useDashboardPresets",
     "useDashboardSettings",
     "useDataExport",
@@ -3470,6 +3563,7 @@
     "useDeleteJob",
     "useDeleteRateLimitSetting",
     "useDetailedAuditTrail",
+    "useEdgeHealthHistory",
     "useEntityAuditTrail",
     "useExecutiveDashboard",
     "useFeatureFlags",
@@ -3477,23 +3571,25 @@
     "useGeoBlockingRules",
     "useGeoBlockingSettings",
     "useJobs",
+    "useLoginLockouts",
     "useMFA",
     "useMachines",
     "useMonitoringData",
     "useNotificationSettings",
     "useOrphanedDataDetection",
     "usePresenceChannel",
-    "useRBAC",
     "useRateLimitLogs",
     "useRateLimitSettings",
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
+    "useReauth",
     "useRemoveCountryRule",
     "useRipple",
     "useRolePermissions",
     "useSavedFilters",
     "useSecurityEvents",
+    "useSystemMetrics",
     "useSystemStatusSummary",
     "useTechniques",
     "useToast",
@@ -3518,11 +3614,13 @@
     "useCronHealth",
     "useCronHealthHistory",
     "useCronP95Daily",
+    "useCspViolationReports",
     "useDashboardPresets",
     "useDashboardSettings",
     "useDataExport",
     "useDataImport",
     "useDetailedAuditTrail",
+    "useEdgeHealthHistory",
     "useFeatureFlags",
     "useAddCountryRule",
     "useGeoBlockingLogs",
@@ -3531,6 +3629,7 @@
     "useRemoveCountryRule",
     "useToggleCountryRule",
     "useUpdateGeoSettings",
+    "useLoginLockouts",
     "useMonitoringData",
     "useOrphanedDataDetection",
     "useBlockIP",
@@ -3546,6 +3645,7 @@
     "useSavedFilters",
     "useRealtimeBlockedIPs",
     "useRealtimeSecurityEvents",
+    "useSystemMetrics",
     "useSystemStatusSummary",
     "useVersionHistory"
    ],
@@ -3565,8 +3665,10 @@
     "business_config",
     "cron_health_history",
     "cron_p95_daily",
+    "csp_violation_reports",
     "daily_summaries",
     "dashboard_presets",
+    "edge_health_history",
     "error_logs",
     "feature_flags",
     "geo_blocking_logs",
@@ -3587,11 +3689,13 @@
     "rate_limit_settings",
     "role_permissions",
     "security_events",
+    "system_metrics",
     "techniques",
     "user_devices",
     "user_notification_settings"
    ],
    "rpcs": [
+    "archive_jobs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -3619,8 +3723,10 @@
      "business_config",
      "cron_health_history",
      "cron_p95_daily",
+     "csp_violation_reports",
      "daily_summaries",
      "dashboard_presets",
+     "edge_health_history",
      "error_logs",
      "feature_flags",
      "geo_blocking_logs",
@@ -3634,7 +3740,9 @@
      "query_telemetry",
      "rate_limit_logs",
      "rate_limit_settings",
-     "security_events"
+     "role_permissions",
+     "security_events",
+     "system_metrics"
     ],
     "rpcs": [
      "verify_audit_chain"
@@ -3652,6 +3760,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "contexts",
     "features/auth",
     "features/jobs",
     "features/notifications",
@@ -3675,18 +3784,19 @@
   },
   {
    "modulo": "features/analytics",
-   "arquivos": 74,
-   "testes": 4,
-   "linhas": 11598,
+   "arquivos": 76,
+   "testes": 10,
+   "linhas": 11909,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 57,
+   "componentes": 58,
    "hooks_locais": [
     "useABCCalculations",
     "useABCCosts",
     "useABCData",
     "useABCMutations",
+    "useArchiveJob",
     "useAuth",
     "useBIExport",
     "useBottleneckPrediction",
@@ -3700,6 +3810,7 @@
     "useFuseSearch",
     "useJobs",
     "useJobsData",
+    "useKPIAlerts",
     "useKPIs",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
@@ -3724,6 +3835,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSmartSequencing",
     "useTPM",
     "useTPMAlertMutations",
     "useTPMApprovalMutations",
@@ -3742,6 +3854,7 @@
     "useEfficiencyAlertHistory",
     "useEnergy",
     "useExecutiveDashboard",
+    "useKPIAlerts",
     "useKPIs",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
@@ -3772,6 +3885,7 @@
     "error_logs",
     "job_status_audit",
     "jobs",
+    "kpi_alerts",
     "machine_event_audit",
     "machine_health_metrics",
     "machine_predictions",
@@ -3802,9 +3916,9 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
+    "archive_jobs",
     "check_and_notify_kpi_alert",
-    "complete_maintenance_record",
-    "increment_job_lost_pieces"
+    "complete_maintenance_record"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3827,6 +3941,7 @@
      "energy_targets",
      "error_logs",
      "jobs",
+     "kpi_alerts",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
@@ -3886,9 +4001,9 @@
   },
   {
    "modulo": "features/auth",
-   "arquivos": 11,
-   "testes": 3,
-   "linhas": 1467,
+   "arquivos": 12,
+   "testes": 6,
+   "linhas": 1906,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3954,6 +4069,7 @@
     "components/dashboard",
     "components/digital-twin",
     "components/documents",
+    "components/jobs",
     "components/layout",
     "components/navigation",
     "components/onboarding",
@@ -3993,7 +4109,7 @@
    "modulo": "features/inventory",
    "arquivos": 9,
    "testes": 4,
-   "linhas": 1364,
+   "linhas": 1401,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4009,7 +4125,6 @@
     "useLotMovements",
     "useProductionLot",
     "useProductionLots",
-    "useRBAC",
     "useRipple",
     "useSearchLots",
     "useTraceabilityMutations"
@@ -4041,7 +4156,9 @@
     "shipments",
     "shipping_providers"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "update_shipment_status"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -4049,9 +4166,7 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [
-    "admin"
-   ],
+   "papeis": [],
    "diretos": {
     "edges": [
      "calculate-inventory-intelligence"
@@ -4067,7 +4182,9 @@
      "shipments",
      "shipping_providers"
     ],
-    "rpcs": []
+    "rpcs": [
+     "update_shipment_status"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/dashboard",
@@ -4099,13 +4216,14 @@
   {
    "modulo": "features/jobs",
    "arquivos": 26,
-   "testes": 8,
-   "linhas": 2718,
+   "testes": 11,
+   "linhas": 2992,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useAutoBufferPromotion",
     "useBufferStatus",
@@ -4143,6 +4261,7 @@
     "useDailyDragDrop",
     "useDuplicateJob",
     "useJobInventoryCheck",
+    "useArchiveJob",
     "useBufferStatus",
     "useDeleteJob",
     "useJobs",
@@ -4183,7 +4302,11 @@
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "apply_job_sequence",
+    "apply_job_sort_order",
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -4207,7 +4330,11 @@
      "technical_sheets",
      "techniques"
     ],
-    "rpcs": []
+    "rpcs": [
+     "apply_job_sequence",
+     "apply_job_sort_order",
+     "archive_jobs"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/alerts",
@@ -4236,6 +4363,7 @@
     "schemas"
    ],
    "depende_de_modulos": [
+    "constants",
     "contexts",
     "features/admin",
     "features/auth",
@@ -4256,9 +4384,9 @@
   },
   {
    "modulo": "features/maintenance",
-   "arquivos": 41,
-   "testes": 0,
-   "linhas": 7328,
+   "arquivos": 42,
+   "testes": 1,
+   "linhas": 7415,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4407,13 +4535,14 @@
   {
    "modulo": "features/notifications",
    "arquivos": 26,
-   "testes": 1,
-   "linhas": 4249,
+   "testes": 2,
+   "linhas": 4389,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 7,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBufferStatus",
@@ -4500,6 +4629,7 @@
     "user_roles"
    ],
    "rpcs": [
+    "archive_jobs",
     "check_and_notify_kpi_alert"
    ],
    "buckets": [],
@@ -4567,8 +4697,8 @@
   {
    "modulo": "features/packaging",
    "arquivos": 35,
-   "testes": 0,
-   "linhas": 3560,
+   "testes": 1,
+   "linhas": 3588,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4630,11 +4760,15 @@
     "packaging_task_checklist",
     "packaging_tasks",
     "profiles",
+    "role_permissions",
     "techniques",
     "user_roles"
    ],
    "rpcs": [
-    "get_packaging_leaderboard"
+    "archive_jobs",
+    "assign_packaging_task",
+    "get_packaging_leaderboard",
+    "record_packaging_defect"
    ],
    "buckets": [
     "production-photos"
@@ -4665,7 +4799,9 @@
      "user_roles"
     ],
     "rpcs": [
-     "get_packaging_leaderboard"
+     "assign_packaging_task",
+     "get_packaging_leaderboard",
+     "record_packaging_defect"
     ]
    },
    "importado_por_outros_modulos": [
@@ -4779,8 +4915,9 @@
     "user_roles"
    ],
    "rpcs": [
+    "archive_jobs",
     "check_and_notify_kpi_alert",
-    "increment_job_lost_pieces"
+    "get_finished_jobs_for_evolution"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -4817,12 +4954,14 @@
     ],
     "rpcs": [
      "check_and_notify_kpi_alert",
-     "increment_job_lost_pieces"
+     "get_finished_jobs_for_evolution"
     ]
    },
    "importado_por_outros_modulos": [
     "components/dashboard",
+    "components/jobs",
     "components/kanban",
+    "components/knowledge",
     "components/layout",
     "components/machines",
     "components/navigation",
@@ -4860,9 +4999,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 44,
-   "testes": 3,
-   "linhas": 5851,
+   "arquivos": 45,
+   "testes": 4,
+   "linhas": 6049,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4947,6 +5086,7 @@
     "useHapticInteraction",
     "useModalParam",
     "useNavigationHotkeys",
+    "useOverflowing",
     "usePullToRefresh",
     "useScrollDirection",
     "useSmartBack",
@@ -5046,7 +5186,9 @@
     "user_devices",
     "user_favorites"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [
     "user-favorites-${user.id}"
@@ -5097,10 +5239,11 @@
     "components/dashboard",
     "components/design-system",
     "components/documents",
-    "components/feedback",
+    "components/error",
     "components/jobs",
     "components/knowledge",
     "components/layout",
+    "components/machines",
     "components/mobile",
     "components/navigation",
     "components/operators",
@@ -5154,7 +5297,7 @@
    "modulo": "hooks/abc",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 512,
+   "linhas": 513,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5293,9 +5436,9 @@
   },
   {
    "modulo": "hooks/technical-sheets",
-   "arquivos": 3,
-   "testes": 0,
-   "linhas": 606,
+   "arquivos": 4,
+   "testes": 1,
+   "linhas": 638,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5306,6 +5449,7 @@
     "useToast"
    ],
    "hooks_definidos": [
+    "useRegisterSheetView",
     "useTechnicalSheetMutations",
     "useTechnicalSheetAudit",
     "useTechnicalSheetDetails",
@@ -5314,6 +5458,7 @@
    ],
    "edges": [],
    "tabelas": [
+    "error_logs",
     "materials",
     "product_categories",
     "technical_sheet_audit",
@@ -5323,10 +5468,14 @@
     "technical_sheet_tips",
     "technical_sheets"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "increment_sheet_view_count"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -5344,12 +5493,15 @@
      "technical_sheet_tips",
      "technical_sheets"
     ],
-    "rpcs": []
+    "rpcs": [
+     "increment_sheet_view_count"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/jobs",
     "components/knowledge",
-    "hooks"
+    "hooks",
+    "pages"
    ],
    "depende_de_modulos": [
     "hooks",
@@ -5404,7 +5556,6 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/accessibility",
     "features/inventory",
     "hooks"
    ],
@@ -5491,7 +5642,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 6351,
+   "linhas": 6467,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5520,7 +5671,6 @@
     "components/chat",
     "components/dashboard",
     "components/digital-twin",
-    "components/knowledge",
     "components/layout",
     "components/operator",
     "components/operators",
@@ -5560,9 +5710,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 37,
-   "testes": 10,
-   "linhas": 4257,
+   "arquivos": 39,
+   "testes": 12,
+   "linhas": 4532,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5609,7 +5759,9 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -5726,7 +5878,7 @@
    "modulo": "lib/offline",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 189,
+   "linhas": 336,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5770,8 +5922,8 @@
   {
    "modulo": "lib/schemas",
    "arquivos": 1,
-   "testes": 0,
-   "linhas": 48,
+   "testes": 1,
+   "linhas": 62,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5839,8 +5991,8 @@
   {
    "modulo": "pages",
    "arquivos": 56,
-   "testes": 2,
-   "linhas": 16551,
+   "testes": 7,
+   "linhas": 16889,
    "itens_menu": [
     "Agenda",
     "Alertas",
@@ -5881,6 +6033,7 @@
     "TPM",
     "TPM Dashboard",
     "Turno",
+    "Voltar",
     "BI Executivo",
     "Construtor de Relatórios",
     "Eficiência",
@@ -5905,6 +6058,7 @@
     "Bitrix24",
     "Design System",
     "Master API Hub",
+    "Monitoramento",
     "Qualidade de Código",
     "Scanner QR",
     "Telemetria e Performance"
@@ -5977,9 +6131,11 @@
     "useActivityLog",
     "useAddCountryRule",
     "useAlertCount",
+    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
+    "useAuthenticatorAssuranceLevel",
     "useAutoBufferPromotion",
     "useAutoTheme",
     "useBIExport",
@@ -6002,6 +6158,7 @@
     "useCronHealth",
     "useCronHealthHistory",
     "useCronP95Daily",
+    "useCspViolationReports",
     "useDailySummaryNotifications",
     "useDashboardLayout",
     "useDashboardPresets",
@@ -6017,6 +6174,7 @@
     "useDirtyGuard",
     "useDocuments",
     "useDuplicateJob",
+    "useEdgeHealthHistory",
     "useEfficiencyAlertHistory",
     "useEfficiencyNotifications",
     "useEnergy",
@@ -6042,10 +6200,12 @@
     "useJobStatusHistory",
     "useJobs",
     "useJobsData",
+    "useKPIAlerts",
     "useKPIs",
     "useKanbanDragDrop",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
+    "useLoginLockouts",
     "useLogistics",
     "useLotComponents",
     "useLotGenealogy",
@@ -6113,6 +6273,8 @@
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
+    "useReauth",
+    "useRegisterSheetView",
     "useRemoveCountryRule",
     "useRipple",
     "useRolePermissions",
@@ -6140,6 +6302,7 @@
     "useSoundFeedback",
     "useStuckJobsDetection",
     "useSwipeGesture",
+    "useSystemMetrics",
     "useSystemStatusSummary",
     "useTPM",
     "useTPMAlertMutations",
@@ -6201,10 +6364,12 @@
     "business_config",
     "cron_health_history",
     "cron_p95_daily",
+    "csp_violation_reports",
     "daily_summaries",
     "dashboard_layouts",
     "dashboard_presets",
     "document_versions",
+    "edge_health_history",
     "efficiency_alert_history",
     "energy_alerts",
     "energy_consumption",
@@ -6220,6 +6385,7 @@
     "job_status_audit",
     "job_status_history",
     "jobs",
+    "kpi_alerts",
     "login_audit",
     "lot_components",
     "lot_movements",
@@ -6277,6 +6443,7 @@
     "spc_capability_history",
     "spc_control_parameters",
     "spc_measurements",
+    "system_metrics",
     "technical_conversations",
     "technical_documents",
     "technical_messages",
@@ -6303,19 +6470,26 @@
     "user_roles"
    ],
    "rpcs": [
+    "apply_job_sequence",
+    "apply_job_sort_order",
     "approve_maintenance_record",
+    "archive_jobs",
+    "assign_packaging_task",
     "check_and_notify_kpi_alert",
     "complete_maintenance_record",
+    "get_finished_jobs_for_evolution",
     "get_packaging_leaderboard",
-    "increment_job_lost_pieces",
+    "get_public_tracking",
+    "increment_sheet_view_count",
+    "record_packaging_defect",
+    "update_shipment_status",
     "verify_audit_chain"
    ],
    "buckets": [
     "production-photos"
    ],
    "canais_realtime": [
-    "admin-telemetry-realtime",
-    "notifications-page-realtime",
+    "notifications-page-realtime-${userId}",
     "shift-handovers-realtime"
    ],
    "env": [
@@ -6352,12 +6526,15 @@
      "machines",
      "maintenance_alerts",
      "password_reset_requests",
+     "production_lots",
      "profiles",
      "query_telemetry",
      "report_templates",
      "telemetry_traces"
     ],
-    "rpcs": []
+    "rpcs": [
+     "get_public_tracking"
+    ]
    },
    "importado_por_outros_modulos": [
     "hooks",
@@ -6375,6 +6552,7 @@
     "components/design-system",
     "components/digital-twin",
     "components/documents",
+    "components/error",
     "components/icons",
     "components/integrations",
     "components/inventory",
@@ -6415,6 +6593,7 @@
     "features/packaging",
     "features/production",
     "hooks",
+    "hooks/technical-sheets",
     "integrations/lovable",
     "integrations/supabase",
     "lib",
@@ -6453,6 +6632,7 @@
    "rotas_http": [],
    "componentes": 2,
    "hooks_locais": [
+    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBreadcrumbContext",
@@ -6470,6 +6650,8 @@
     "useEfficiencyNotifications",
     "useFeatureFlags",
     "useFeedback",
+    "useHapticButton",
+    "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
     "useJobs",
@@ -6493,7 +6675,6 @@
     "usePresenceChannel",
     "usePriorityEscalation",
     "usePushNotifications",
-    "useRBAC",
     "useRealtimeChannel",
     "useRealtimeResetRequests",
     "useReauth",
@@ -6544,6 +6725,7 @@
     "user_roles"
    ],
    "rpcs": [
+    "archive_jobs",
     "check_and_notify_kpi_alert"
    ],
    "buckets": [],
@@ -6594,7 +6776,7 @@
    "modulo": "routes",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 279,
+   "linhas": 281,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6603,13 +6785,16 @@
     "useAuth",
     "useAuthenticatorAssuranceLevel",
     "usePrefetchRoute",
+    "useRBAC",
+    "useRipple",
     "useRoutePrefetch",
     "useTransitionConfig"
    ],
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
-    "error_logs"
+    "error_logs",
+    "role_permissions"
    ],
    "rpcs": [],
    "buckets": [],
@@ -6686,7 +6871,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 29,
+   "testes": 32,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
