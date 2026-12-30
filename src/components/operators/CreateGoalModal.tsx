@@ -1,29 +1,19 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
-import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS, CreateGoalInput } from '@/features/production';
-import { Gauge, Package, TriangleAlert, CheckCircle2, Target, Loader2 } from 'lucide-react';
-import { useOperators } from '@/features/production';
+import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, CreateGoalInput } from '@/hooks/useOperatorGoals';
+import { useOperators } from '@/hooks/useOperators';
+import { Loader2, Target } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, addMonths } from 'date-fns';
-import { safeParseFloat } from '@/lib/utils';
 
 interface CreateGoalModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultOperatorId?: string;
 }
-
-// kebab-case de GOAL_TYPE_ICONS -> componente lucide.
-const GOAL_ICONS: Record<string, typeof Target> = {
-  gauge: Gauge,
-  'check-circle': CheckCircle2,
-  package: Package,
-  'alert-triangle': TriangleAlert,
-};
 
 export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: CreateGoalModalProps) {
   const { createGoal, isCreating, getCurrentMonthPeriod } = useOperatorGoals();
@@ -38,34 +28,9 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
     period_end: defaultPeriod.end,
   });
 
-  // A.18.43: meta preenchida pela metade era descartada ao sair da tela.
-  const inicial: CreateGoalInput = {
-    operator_id: defaultOperatorId || '',
-    goal_type: 'efficiency',
-    target_value: 80,
-    period_start: defaultPeriod.start,
-    period_end: defaultPeriod.end,
-  };
-  const sujo =
-    formData.operator_id !== inicial.operator_id ||
-    formData.goal_type !== inicial.goal_type ||
-    formData.target_value !== inicial.target_value ||
-    formData.period_start !== inicial.period_start ||
-    formData.period_end !== inicial.period_end;
-  const descartar = useCallback(() => {
-    setFormData({
-      operator_id: defaultOperatorId || '',
-      goal_type: 'efficiency',
-      target_value: 80,
-      period_start: defaultPeriod.start,
-      period_end: defaultPeriod.end,
-    });
-  }, [defaultOperatorId, defaultPeriod.start, defaultPeriod.end]);
-  useDirtyForm(open && sujo, descartar);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (!formData.operator_id) {
       return;
     }
@@ -169,8 +134,8 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
             <Label>Tipo de Meta</Label>
             <Select
               value={formData.goal_type}
-              onValueChange={(value: GoalType) => setFormData(prev => ({
-                ...prev,
+              onValueChange={(value: GoalType) => setFormData(prev => ({ 
+                ...prev, 
                 goal_type: value,
                 target_value: getDefaultValue(value),
               }))}
@@ -179,19 +144,11 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(GOAL_TYPE_LABELS) as GoalType[]).map(type => {
-                  // Mesmo mapa do widget: o operador reconhece o tipo da meta pelo
-                  // icone que ja ve no dashboard.
-                  const Icone = GOAL_ICONS[GOAL_TYPE_ICONS[type]] ?? Target;
-                  return (
-                    <SelectItem key={type} value={type}>
-                      <span className="flex items-center gap-2">
-                        <Icone className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                        {GOAL_TYPE_LABELS[type]}
-                      </span>
-                    </SelectItem>
-                  );
-                })}
+                {(Object.keys(GOAL_TYPE_LABELS) as GoalType[]).map(type => (
+                  <SelectItem key={type} value={type}>
+                    {GOAL_TYPE_LABELS[type]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -205,7 +162,7 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
               min="0"
               max={formData.goal_type === 'efficiency' || formData.goal_type === 'loss_rate' ? '100' : undefined}
               value={formData.target_value}
-              onChange={(e) => setFormData(prev => ({ ...prev, target_value: safeParseFloat(e.target.value, 0) }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, target_value: parseFloat(e.target.value) || 0 }))}
             />
             {formData.goal_type === 'loss_rate' && (
               <p className="text-xs text-muted-foreground">Para taxa de perda, quanto menor, melhor</p>
