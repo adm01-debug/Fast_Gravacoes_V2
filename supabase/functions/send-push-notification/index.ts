@@ -1,5 +1,10 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -17,19 +22,14 @@ interface PushSubscription {
   user_id: string;
 }
 
-type PushResult = "sent" | "expired" | "failed";
-
-// Web Push implementation using fetch API.
-// Returns "expired" ONLY for 404/410 (the push service says the subscription is
-// gone). Any other failure (transient 5xx/429, VAPID/key errors, network) is
-// "failed" and must NOT cause the subscription to be deleted.
+// Web Push implementation using fetch API
 async function sendWebPush(
   subscription: PushSubscription,
   payload: string,
   vapidPublicKey: string,
   vapidPrivateKey: string,
   vapidSubject: string
-): Promise<PushResult> {
+): Promise<boolean> {
   try {
     // Create JWT for VAPID
     const header = { alg: "ES256", typ: "JWT" };
@@ -76,7 +76,6 @@ async function sendWebPush(
     // Send push notification
     const response = await fetch(subscription.endpoint, {
       method: "POST",
-      signal: AbortSignal.timeout(10_000),
       headers: {
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "aes128gcm",
@@ -88,23 +87,24 @@ async function sendWebPush(
 
     if (response.status === 201 || response.status === 200) {
       console.log(`Push sent successfully to ${subscription.endpoint.substring(0, 50)}...`);
-      return "sent";
+      return true;
     } else if (response.status === 410 || response.status === 404) {
       console.log(`Subscription expired: ${subscription.endpoint.substring(0, 50)}...`);
-      return "expired";
+      return false;
     } else {
       console.error(`Push failed with status ${response.status}: ${await response.text()}`);
-      return "failed";
+      return false;
     }
   } catch (error) {
     console.error("Web Push error:", error);
-    return "failed";
+    return false;
   }
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+serve(async (req: Request): Promise<Response> => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -114,56 +114,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Require authenticated caller
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado" }),
-        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-
-    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user: callerUser } } = await supabaseAuth.auth.getUser();
-    if (!callerUser) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado" }),
-        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== "object") {
-      return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
-
-    // Only coordinators/admins can broadcast; operators can only notify themselves
-    if (broadcast || (user_id && user_id !== callerUser.id)) {
-      const { data: roleRows, error: roleCheckError } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUser.id)
-        .eq("is_active", true);
-      if (roleCheckError) {
-        return new Response(
-          JSON.stringify({ error: "Falha ao verificar permissão" }),
-          { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-        );
-      }
-      if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
-        return new Response(
-          JSON.stringify({ error: "Sem permissão para enviar notificações a outros usuários" }),
-          { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-        );
-      }
-    }
+    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = await req.json();
 
     console.log("Sending push notification:", { user_id, title, broadcast });
 
@@ -185,7 +136,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.log("No subscriptions found");
       return new Response(
         JSON.stringify({ success: true, message: "No subscriptions found", sent: 0 }),
-        { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -224,14 +175,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     for (const sub of subscriptions as PushSubscription[]) {
       try {
         if (vapidPublicKey && vapidPrivateKey) {
-          const result = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
-          if (result === "sent") {
+          const success = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
+          if (success) {
             successCount++;
-          } else if (result === "expired") {
-            // Only 404/410 means the subscription is truly gone — safe to delete.
+          } else {
             expiredEndpoints.push(sub.endpoint);
           }
-          // result === "failed": transient/config error — keep the subscription.
         } else {
           // Fallback: log that push would be sent (VAPID not configured)
           console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
@@ -279,16 +228,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }),
       {
         status: 200,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error in send-push-notification:", error);
     return new Response(
-      JSON.stringify({ error: "Internal server error" }),
+      JSON.stringify({ error: errorMessage }),
       {
         status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   }
