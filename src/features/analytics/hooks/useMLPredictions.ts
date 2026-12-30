@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { CorpoInvalidoError, exigirContrato, mlPredictionPayloadSchema } from '@/contracts/edgeFunctions';
 import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -48,20 +47,6 @@ export interface PredictionHistory {
   accuracy_notes: string | null;
   created_at: string;
   resolved_at: string | null;
-}
-
-// Fechamento da previsao: o coordenador informa o que aconteceu de verdade.
-// prediction_id, machine_id e predicted_risk_score sao NOT NULL na tabela,
-// por isso vem da previsao que esta sendo encerrada.
-export interface PredictionAccuracyInput {
-  historyId: string | null;
-  predictionId: string;
-  machineId: string;
-  predictedRiskScore: number;
-  predictedFailureDate: string | null;
-  actualFailureDate: string | null;
-  wasAccurate: boolean;
-  accuracyNotes: string | null;
 }
 
 export function useMLPredictions() {
@@ -125,14 +110,9 @@ export function useMLPredictions() {
   // Generate predictions mutation
   const generatePredictions = useMutation({
     mutationFn: async (machineId?: string) => {
-      // A edge so aceita action 'batch_analyze' ou 'single_machine'
-      // (supabase/functions/_shared/validation.ts): 'predict' caia em 400 e
-      // nenhuma previsao era gerada.
-      const body = machineId
-        ? { action: 'single_machine', machine_id: machineId }
-        : { action: 'batch_analyze' };
-      exigirContrato(mlPredictionPayloadSchema, body);
-      const { data, error } = await supabase.functions.invoke('ml-predictions', { body });
+      const { data, error } = await supabase.functions.invoke('ml-predictions', {
+        body: { action: 'predict', machine_id: machineId },
+      });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -156,9 +136,7 @@ export function useMLPredictions() {
         }
       })();
 
-      if (error instanceof CorpoInvalidoError) {
-        toast.error(error.message);
-      } else if (error.message.includes('Rate limit')) {
+      if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
       } else if (error.message.includes('Payment required')) {
         toast.error('Créditos insuficientes. Adicione créditos ao workspace.');
@@ -188,74 +166,6 @@ export function useMLPredictions() {
     },
     onError: (error: Error) => {
       showErrorToast(error, undefined, ML_ERROR_CONTEXT.generate);
-    },
-  });
-
-  // Registra (ou corrige) o resultado real da previsao em prediction_history.
-  const savePredictionAccuracy = useMutation({
-    mutationFn: async (input: PredictionAccuracyInput) => {
-      const row = {
-        prediction_id: input.predictionId,
-        machine_id: input.machineId,
-        predicted_risk_score: input.predictedRiskScore,
-        predicted_failure_date: input.predictedFailureDate,
-        actual_failure_date: input.actualFailureDate,
-        was_accurate: input.wasAccurate,
-        accuracy_notes: input.accuracyNotes,
-        resolved_at: new Date().toISOString(),
-      };
-      // Escrita barrada pela policy volta sem erro e sem linha: o .select('id')
-      // prova que gravou antes de a tela confirmar.
-      const { data, error } = input.historyId
-        ? await supabase
-            .from('prediction_history')
-            .update(row)
-            .eq('id', input.historyId)
-            .select('id')
-            .maybeSingle()
-        : await supabase
-            .from('prediction_history')
-            .insert(row)
-            .select('id')
-            .maybeSingle();
-
-      if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhum registro foi gravado. Verifique sua permissão (coordenador).');
-      }
-      return data.id as string;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
-      toast.success('Resultado da previsão registrado.');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
-    },
-  });
-
-  // Reabre a previsao: apaga o fechamento para ele poder ser refeito.
-  const reopenPredictionAccuracy = useMutation({
-    mutationFn: async (historyId: string) => {
-      const { data, error } = await supabase
-        .from('prediction_history')
-        .delete()
-        .eq('id', historyId)
-        .select('id')
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhum registro foi removido. Verifique sua permissão (coordenador).');
-      }
-      return data.id as string;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
-      toast.success('Previsão reaberta.');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
     },
   });
 
@@ -303,8 +213,6 @@ export function useMLPredictions() {
     error: predictionsError || historyError || machinesError || null,
     generatePredictions,
     acknowledgePrediction,
-    savePredictionAccuracy,
-    reopenPredictionAccuracy,
     refetch,
     refetchAll: () => {
       void refetch();

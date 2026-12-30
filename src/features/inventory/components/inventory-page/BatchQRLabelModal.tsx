@@ -1,4 +1,4 @@
-import { useRef, useState, useId } from 'react';
+import { useRef, useState } from 'react';
 import { Maximize2, Minimize2, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,6 @@ import { escapeHtml } from '@/lib/sanitize';
 import { InventoryItem } from '@/features/inventory/hooks/useInventory';
 
 export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[] }) {
-  const campoUid = useId();
   const [size, setSize] = useState(150);
   const [showText, setShowText] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -64,21 +63,27 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                 <Slider value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
               </div>
               <div className="flex items-center justify-between">
-                <Label htmlFor={`${campoUid}-1`} className="text-xs">Exibir Nome/ID</Label>
-                <Checkbox id={`${campoUid}-1`} checked={showText} onCheckedChange={(v) => setShowText(!!v)} />
+                <Label className="text-xs">Exibir Nome/ID</Label>
+                <Checkbox checked={showText} onCheckedChange={(v) => setShowText(!!v)} />
               </div>
             </div>
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
-              <p className="text-xs font-bold text-primary uppercase">Dica Industrial</p>
+              <p className="text-[10px] font-bold text-primary uppercase">Dica Industrial</p>
               <p className="text-[11px] text-muted-foreground">Use papel adesivo 100x100mm para melhor compatibilidade com o tamanho padrão.</p>
             </div>
           </div>
 
           <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden flex-1">
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
-              <span className="text-xs font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'} onClick={() => setExpanded((prev) => !prev)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'}
+                  onClick={() => setExpanded((prev) => !prev)}
+                >
                   {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                 </Button>
               </div>
@@ -90,8 +95,8 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                     <QRCodeSVG value={JSON.stringify({ id: item.id, type: 'inventory' })} size={size} level="M" />
                     {showText && (
                       <div className="mt-2 text-center">
-                        <p className="text-xs font-black uppercase text-black leading-tight">{item.name}</p>
-                        <p className="text-[11px] font-mono text-black/60">ID: {item.id.substring(0, 8).toUpperCase()}</p>
+                        <p className="text-[10px] font-black uppercase text-black leading-tight">{item.name}</p>
+                        <p className="text-[8px] font-mono text-black/60">ID: {item.id.substring(0, 8).toUpperCase()}</p>
                       </div>
                     )}
                   </div>

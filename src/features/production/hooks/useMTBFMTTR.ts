@@ -1,12 +1,9 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { traduzirErroParaUsuario } from '@/lib/errorHandling';
+import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-import { operatingWindowMinutes } from '@/lib/businessHours';
-import { useBusinessConfig } from '@/features/admin';
 
 const MTBF_ERROR_CONTEXT = {
   records: { entity: 'maintenance_records', operation: 'fetch' },
@@ -59,14 +56,6 @@ function calculateReliabilityScore(mtbf: number | null, mttr: number | null, ava
 }
 
 export function useMTBFMTTR(periodDays: number = 90) {
-  // A.4.65/66: o período era multiplicado por 24h/dia, então a máquina
-  // "falhava" nas madrugadas e nos domingos em que ninguém trabalha — MTBF e
-  // disponibilidade saíam menores que o real. Agora conta só as horas úteis
-  // configuradas em `business_config.operating_hours`.
-  const { getConfig } = useBusinessConfig();
-  const operatingHoursPerDay =
-    operatingWindowMinutes(getConfig<{ start?: string; end?: string }>('operating_hours', {})) / 60;
-
   const queryClient = useQueryClient();
 
   // Fetch maintenance records
@@ -77,23 +66,18 @@ export function useMTBFMTTR(periodDays: number = 90) {
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - periodDays);
 
-        const query = supabase
+        const { data, error } = await supabase
           .from('maintenance_records')
           .select('*')
           .gte('started_at', startDate.toISOString())
           .in('status', ['completed', 'approved'])
-          .order('started_at', { ascending: true })
-          .order('id');
+          .order('started_at', { ascending: true });
 
-        const data = await fetchAllRows(async (offset, limit) => {
-          const page = await query.range(offset, offset + limit - 1);
-          // Lança o erro original: `traduzirErroParaUsuario` lê o `code` dele.
-          if (page.error) throw page.error;
-          return page;
-        });
+        if (error) throw error;
         return data as MaintenanceRecord[];
       } catch (error) {
-        throw traduzirErroParaUsuario(error, MTBF_ERROR_CONTEXT.records);
+        const appError = createAppError(error, MTBF_ERROR_CONTEXT.records);
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -118,7 +102,8 @@ export function useMTBFMTTR(periodDays: number = 90) {
         if (error) throw error;
         return data;
       } catch (error) {
-        throw traduzirErroParaUsuario(error, MTBF_ERROR_CONTEXT.machines);
+        const appError = createAppError(error, MTBF_ERROR_CONTEXT.machines);
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -128,7 +113,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
   const metrics = useMemo((): MachineReliabilityMetrics[] => {
     if (!records || !machines) return [];
 
-    const periodHours = periodDays * operatingHoursPerDay;
+    const periodHours = periodDays * 24;
 
     // machines already filtered to is_active=true in the query
     return machines.map(machine => {
@@ -172,7 +157,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
         reliabilityScore: calculateReliabilityScore(mtbf, mttr, availability),
       };
     }).filter(m => m.totalFailures >= 0); // Include machines even without failures for full context
-  }, [records, machines, periodDays, operatingHoursPerDay]);
+  }, [records, machines, periodDays]);
 
   const summary = useMemo((): MTBFMTTRSummary => {
     const machinesWithData = metrics.filter(m => m.totalFailures > 0);

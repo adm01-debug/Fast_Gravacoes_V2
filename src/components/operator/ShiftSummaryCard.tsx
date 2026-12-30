@@ -22,7 +22,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
 
     const piecesProduced = todayJobs
       .filter(j => j.status === 'finished')
-      .reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0); // etapa 283: planejada nao e produzida
+      .reduce((sum, j) => sum + (j.produced_quantity || j.quantity), 0);
 
     const totalPieces = todayJobs.reduce((sum, j) => sum + j.quantity, 0);
 
@@ -66,7 +66,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
             <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
             <div className="min-w-0">
               <p className="text-lg font-bold text-success">{summary.completed}/{summary.total}</p>
-              <p className="text-xs text-muted-foreground truncate">Jobs concluídos</p>
+              <p className="text-[10px] text-muted-foreground truncate">Jobs concluídos</p>
             </div>
           </div>
 
@@ -74,7 +74,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
             <Package className="h-4 w-4 text-primary shrink-0" />
             <div className="min-w-0">
               <p className="text-lg font-bold text-foreground">{summary.piecesProduced.toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground truncate">Peças produzidas</p>
+              <p className="text-[10px] text-muted-foreground truncate">Peças produzidas</p>
             </div>
           </div>
 
@@ -82,7 +82,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
             <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
             <div className="min-w-0">
               <p className="text-lg font-bold text-foreground">{summary.lossRate.toFixed(1)}%</p>
-              <p className="text-xs text-muted-foreground truncate">Taxa de perda</p>
+              <p className="text-[10px] text-muted-foreground truncate">Taxa de perda</p>
             </div>
           </div>
 
@@ -90,7 +90,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
             <Clock className="h-4 w-4 text-info shrink-0" />
             <div className="min-w-0">
               <p className="text-lg font-bold text-foreground">{formatTime(summary.activeMinutes)}</p>
-              <p className="text-xs text-muted-foreground truncate">Tempo ativo</p>
+              <p className="text-[10px] text-muted-foreground truncate">Tempo ativo</p>
             </div>
           </div>
         </div>
