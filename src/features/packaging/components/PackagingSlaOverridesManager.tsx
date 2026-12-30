@@ -18,6 +18,7 @@ import {
 import { useTechniquesData } from '@/features/jobs/hooks/useSchedulingData';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { useRBAC } from '@/features/auth';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const NONE_TECH = '__none__';
 
@@ -51,8 +52,14 @@ export function PackagingSlaOverridesManager() {
   const { data: techniques } = useTechniquesData();
   const { data: settings } = usePackagingSettings();
   const { save, remove } = usePackagingSlaOverrideMutations();
-  const { isCoordinator, isManager, isAdmin } = useRBAC();
-  const canManageSla = isCoordinator || isManager || isAdmin;
+  const { isCoordinator, isManager } = useRBAC();
+  const { confirm } = useConfirmation();
+  // R2.4: as policies de escrita de packaging_sla_overrides (insert_coord,
+  // update_coord, delete_coord) liberam coordinator e manager e NAO incluem
+  // admin — app_private.has_role compara o papel exato, sem hierarquia. Um
+  // admin puro via os botoes ativos e recebia erro do banco ou nenhum efeito.
+  // Ate a policy incluir admin (DDL, depende do dono), a tela espelha o banco.
+  const canManageSla = isCoordinator || isManager;
 
   const defaults = {
     triage: settings?.sla_triage_hours ?? 4,
@@ -117,13 +124,21 @@ export function PackagingSlaOverridesManager() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm('Remover este override de SLA?')) return;
-    remove.mutate(id, {
-      onSuccess: () => toast.success('Override removido.'),
-      onError: (err: unknown) => {
-        const msg = err instanceof Error ? err.message : 'Erro ao remover.';
-        toast.error(msg);
-      },
+    // A.18b.42: diálogo da aplicação em vez do confirm() nativo.
+    void confirm({
+      title: 'Remover este override de SLA?',
+      description: 'A combinação volta a usar o SLA padrão do sistema.',
+      confirmLabel: 'Remover',
+      variant: 'destructive',
+    }).then((ok) => {
+      if (!ok) return;
+      remove.mutate(id, {
+        onSuccess: () => toast.success('Override removido.'),
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Erro ao remover.';
+          toast.error(msg);
+        },
+      });
     });
   };
 

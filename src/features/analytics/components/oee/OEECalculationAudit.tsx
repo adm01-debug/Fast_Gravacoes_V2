@@ -93,7 +93,7 @@ export const OEECalculationAudit = memo(function OEECalculationAudit({ machine, 
             {oee.toFixed(1)}%
           </div>
           <div className="h-px w-32 bg-primary/20 mt-1" />
-          <p className="text-[9px] font-medium text-muted-foreground text-center max-w-[300px] mt-2 italic">
+          <p className="text-[11px] font-medium text-muted-foreground text-center max-w-[300px] mt-2 italic">
             "Classe Mundial" é atingido quando OEE ≥ 85%. Atualmente {oee >= 85 ? 'atingido' : `faltam ${(85-oee).toFixed(1)}% para a meta`}.
           </p>
         </div>
