@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { packagingService } from '../services/packagingService';
 import type {
   DefectTriageForm,
@@ -34,7 +35,25 @@ export function usePackagingTask(taskId: string | null) {
     queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] });
     queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] });
     queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });
+    queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });
   };
+
+  // Canal compartilhado (registry). A aba de defeitos precisa mostrar o que
+  // outra pessoa registrou na mesma tarefa sem recarregar a pagina; o filtro e
+  // por `packaging_task_id`, entao o nome carrega o id. Sem tarefa, nada e
+  // inscrito.
+  // O mesmo INSERT em `packaging_defects` tambem altera a propria tarefa na
+  // mesma transacao (rejected/approved_quantity, loss_reason e status ->
+  // `on_hold` se o defeito e critico), por isso o handler reusa `invalidate()`:
+  // invalidar so a lista deixaria o cabecalho e o botao de envio com dado
+  // velho ao lado da lista fresca.
+  useRealtimeChannel(
+    taskId ? `packaging-task-defects-${taskId}` : 'packaging-task-defects-sem-tarefa',
+    taskId ? [{ event: '*', table: 'packaging_defects', filter: `packaging_task_id=eq.${taskId}` }] : [],
+    () => {
+      invalidate();
+    },
+  );
 
   const assign = useMutation({
     mutationFn: () => packagingService.assignToMe(requireTaskId()),
