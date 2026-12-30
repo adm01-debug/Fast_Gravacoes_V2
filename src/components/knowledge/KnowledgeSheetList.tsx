@@ -234,6 +234,7 @@ export const KnowledgeSheetList = ({
                                 <button
                                   onClick={(e) => toggleFavorite(e, sheet.id)}
                                   className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+                                  aria-label={favorites.includes(sheet.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                                 >
                                   <Star
                                     className={`h-3.5 w-3.5 ${
