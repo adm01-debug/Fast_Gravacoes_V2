@@ -97,7 +97,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
       setIsConfirming(false);
       setNewLocation('');
       setSelectedLocation(null);
-    } catch {
+    } catch (error) {
       // Error handled by hook
     }
   };
