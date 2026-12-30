@@ -1,0 +1,102 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { execSync } from 'child_process';
+import path from 'path';
+
+/**
+ * Etapa 084 — varredura dos botões sem ação.
+ *
+ * Botão que parece clicável e não faz nada é o defeito que mais faz o sistema
+ * parecer quebrado. A varredura encontrou 20 candidatos em 946 `<Button>`;
+ * destes, 11 estavam realmente mortos (sem nenhum tratador de clique em
+ * nenhum ancestral) e foram resolvidos: 2 ligados a destino real, 9 removidos.
+ *
+ * Este teste mantém a linha de base dos que sobram, cada um com o motivo de
+ * ficar. Botão novo sem ação muda a lista e faz a CI acusar, nomeando o arquivo.
+ */
+const root = path.resolve(__dirname, '../..');
+
+const ACOES = [
+  'onClick', 'type="submit"', "type='submit'", 'asChild',
+  'onPointerDown', 'onMouseDown', 'form=', '{...',
+];
+
+/**
+ * Cada sobrevivente da heurística, com a razão de não ser defeito. Falso
+ * positivo da própria heurística também é listado: ela não lê comentário nem
+ * ancestral, e trocá-la por um parser de JSX custa mais do que entrega.
+ */
+const LINHA_DE_BASE: Record<string, string> = {
+  'src/components/dashboard/AlertScheduleModal.tsx:192':
+    'a div em volta tem clickableProps(handleOpenOptimization); o clique do botão borbulha',
+  'src/components/kiosk/KioskMode.tsx:409':
+    'falso positivo: a string <Button> está num comentário',
+  'src/components/layout/AppSidebar.tsx:198':
+    'falso positivo: a string <Button> está num comentário',
+  'src/components/layout/ThemeToggle.tsx:80':
+    'placeholder disabled enquanto o tema não montou',
+  'src/components/layout/sidebar/NavButton.tsx:38':
+    'falso positivo: a string <Button> está num comentário',
+  'src/components/reports/ReportSourcePanel.tsx:241':
+    'disabled de propósito: a automação de relatório não existe ainda',
+  'src/components/scheduling/StuckJobsPanel.tsx:72':
+    'a div da linha abre o JobDetailsModal; o clique do botão borbulha',
+  'src/pages/GamificationPage.tsx:212':
+    'falso positivo: o >= dentro de cn() corta a leitura das props; tem onClick',
+};
+
+function varrer(): string[] {
+  const arquivos = execSync("git ls-files 'src/**/*.tsx'", { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => f && !f.includes('.test.'));
+
+  const suspeitos: string[] = [];
+  for (const arq of arquivos) {
+    if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
+    const txt = readFileSync(path.join(root, arq), 'utf8');
+    const re = /<Button\b([^>]*?)\/?>/gs;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(txt)) !== null) {
+      if (ACOES.some((a) => m![1].includes(a))) continue;
+      const antes = txt.slice(Math.max(0, m.index - 200), m.index);
+      if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
+      suspeitos.push(`${arq}:${txt.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  return suspeitos;
+}
+
+describe('botões sem ação (etapa 084)', () => {
+  it('nenhum botão sem ação além da linha de base documentada', () => {
+    const novos = varrer().filter((s) => !(s in LINHA_DE_BASE));
+    expect(novos, `Botão sem onClick/submit/asChild fora da linha de base: ${novos.join(', ')}`)
+      .toEqual([]);
+  });
+
+  it('os botões que foram ligados continuam com destino', () => {
+    const telemetria = readFileSync(
+      path.join(root, 'src/components/technical-assistant/TechnicalTelemetryPanel.tsx'), 'utf8');
+    expect(telemetria).toContain('to="/admin/telemetria"');
+
+    const insights = readFileSync(
+      path.join(root, 'src/features/analytics/components/bi/BIAIInsights.tsx'), 'utf8');
+    // O botão de ação do insight só renderiza quando há para onde ir.
+    expect(insights).toContain('insight.actionHref &&');
+  });
+
+  it('os rótulos que prometiam função inexistente não voltaram', () => {
+    // Sem os comentários: eles citam os rótulos removidos para explicar o porquê.
+    const semComentario = (txt: string) =>
+      txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+
+    const removidos: Array<[string, string]> = [
+      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
+      // e afirmava uma propriedade de segurança que nada mede.
+      ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
+    ];
+    for (const [arq, rotulo] of removidos) {
+      const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));
+      expect(fonte, `${arq} voltou a prometer "${rotulo}"`).not.toContain(rotulo);
+    }
+  });
+});
