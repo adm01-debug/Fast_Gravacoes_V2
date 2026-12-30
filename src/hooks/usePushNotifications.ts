@@ -17,7 +17,7 @@ interface NotificationOptions {
   icon?: string;
   tag?: string;
   requireInteraction?: boolean;
-  data?: Record<string, unknown>;
+  data?: any;
 }
 
 export const usePushNotifications = () => {
@@ -52,19 +52,15 @@ export const usePushNotifications = () => {
       setIsLoading(false);
       return;
     }
-
+    
     try {
-      // Um usuário pode ter múltiplas subscriptions (ex: vários dispositivos/endpoints).
-      // Então NÃO podemos usar .single() aqui (vira 406 quando há 0 ou >1 registros).
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from('push_subscriptions')
         .select('id')
         .eq('user_id', user.id)
-        .limit(1);
-
-      if (error) throw error;
-
-      setIsSubscribed((data?.length ?? 0) > 0);
+        .single();
+      
+      setIsSubscribed(!!data);
     } catch {
       setIsSubscribed(false);
     } finally {
@@ -134,7 +130,7 @@ export const usePushNotifications = () => {
         
         // Navigate to specific page if data contains a route
         // Using navigateTo helper for React Router integration
-        if (options.data?.route && typeof options.data.route === 'string') {
+        if (options.data?.route) {
           navigateTo(options.data.route);
         }
       };

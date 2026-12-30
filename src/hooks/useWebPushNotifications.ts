@@ -1,11 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-
-// Extend ServiceWorkerRegistration to include pushManager
-declare global {
-  interface ServiceWorkerRegistration {
-    readonly pushManager: PushManager;
-  }
-}
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -62,7 +55,7 @@ export function useWebPushNotifications() {
           setIsSubscribed(false);
         }
       } catch (error) {
-        if (import.meta.env.DEV) console.error('Error checking subscription:', error);
+        console.error('Error checking subscription:', error);
       } finally {
         setIsLoading(false);
       }
@@ -135,7 +128,7 @@ export function useWebPushNotifications() {
         });
 
       if (error) {
-        if (import.meta.env.DEV) console.error('Error saving subscription:', error);
+        console.error('Error saving subscription:', error);
         throw error;
       }
 
@@ -144,7 +137,7 @@ export function useWebPushNotifications() {
       return true;
 
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error subscribing to push:', error);
+      console.error('Error subscribing to push:', error);
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -178,7 +171,7 @@ export function useWebPushNotifications() {
       return true;
 
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error unsubscribing from push:', error);
+      console.error('Error unsubscribing from push:', error);
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -205,7 +198,7 @@ export function useWebPushNotifications() {
       toast.success('Notificação de teste enviada!');
       return true;
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error sending test notification:', error);
+      console.error('Error sending test notification:', error);
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }
