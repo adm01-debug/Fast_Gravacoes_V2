@@ -125,18 +125,30 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         const mlPredictions: Array<{ machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }> = [];
         let mlTruncated = false;
         let mlError: unknown = null;
+        let mlSemPredicoes = false;
 
         for (let i = 0; i < maquinasParaAnalise.length && i / LOTE_ML < MAX_LOTES_ML; i += LOTE_ML) {
           const lote = maquinasParaAnalise.slice(i, i + LOTE_ML);
           const { data: loteResult, error: loteError } = await supabase.functions.invoke('ml-predictions', {
             body: { action: 'batch_analyze', machine_ids: lote }
           });
-          if (loteError) { mlError = loteError; break; }
+          // `functions.invoke` DEVOLVE o erro em vez de lancar; resposta sem
+          // `predictions` tambem nao significa "sem risco" — e lote nao avaliado.
+          if (loteError) {
+            mlError = loteError;
+            logger.warn('ml-predictions nao respondeu (TPM)', loteError, 'useTPMAlertMutations');
+            break;
+          }
           if (loteResult?.batchTruncated) mlTruncated = true;
-          if (Array.isArray(loteResult?.predictions)) mlPredictions.push(...loteResult.predictions);
+          if (Array.isArray(loteResult?.predictions)) {
+            mlPredictions.push(...loteResult.predictions);
+          } else {
+            mlSemPredicoes = true;
+            logger.warn('ml-predictions respondeu sem predicoes (TPM)', loteResult, 'useTPMAlertMutations');
+          }
         }
         if (maquinasParaAnalise.length > LOTE_ML * MAX_LOTES_ML) mlTruncated = true;
-        if (mlError) {
+        if (mlError || mlSemPredicoes) {
           previsaoStatus = mlPredictions.length > 0 ? 'parcial' : 'indisponivel';
         } else if (mlTruncated) {
           previsaoStatus = 'parcial';

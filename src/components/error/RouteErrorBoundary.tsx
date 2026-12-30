@@ -1,8 +1,10 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { ErrorInfo, ReactNode } from 'react';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { RouteRetryButton } from './RouteRetryButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { logger } from '@/lib/logger';
+import { ErrorBoundaryBase } from './boundaryBase';
+import { reportarErroDeBoundary } from './boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -10,42 +12,24 @@ interface Props {
   resetKey?: string;
 }
 
-interface State {
-  hasError: boolean;
-  error: Error | null;
-}
-
 /**
  * A.18.51: uma tela que quebra não derruba o app inteiro nem trava a navegação.
  * Fica dentro da rota, então o menu lateral continua funcionando.
  */
-export class RouteErrorBoundary extends Component<Props, State> {
+export class RouteErrorBoundary extends ErrorBoundaryBase<Props> {
   public static readonly displayName = 'RouteErrorBoundary';
-  public state: State = { hasError: false, error: null };
-
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
-  }
-
-  public componentDidUpdate(prevProps: Props) {
-    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false, error: null });
-    }
-  }
+  protected readonly defaultNome = 'RouteErrorBoundary';
 
   public componentDidCatch(error: Error, info: ErrorInfo) {
-    logger.error(
-      `[RouteErrorBoundary] tela quebrada em ${this.props.resetKey ?? 'rota desconhecida'}: ${info.componentStack ?? ''}`,
+    reportarErroDeBoundary(
+      'route-error-boundary',
       error,
+      info,
+      `tela ${this.props.resetKey ?? 'rota desconhecida'}`,
     );
   }
 
-  private handleRetry = () => {
-    this.setState({ hasError: false, error: null });
-  };
-
-  public render() {
-    if (!this.state.hasError) return this.props.children;
+  protected renderErro(error: Error | null): ReactNode {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-destructive/20">
@@ -59,9 +43,9 @@ export class RouteErrorBoundary extends Component<Props, State> {
             <p className="text-sm text-muted-foreground">
               As outras telas e o menu continuam funcionando. Nada do que já estava salvo foi alterado.
             </p>
-            {this.state.error?.message && (
+            {error?.message && (
               <p className="rounded-lg bg-muted/50 p-3 text-left text-xs font-mono text-muted-foreground break-words">
-                {this.state.error.message}
+                {error.message}
               </p>
             )}
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
@@ -69,10 +53,7 @@ export class RouteErrorBoundary extends Component<Props, State> {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
               </Button>
-              <Button onClick={this.handleRetry}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Tentar de novo
-              </Button>
+              <RouteRetryButton onRetry={this.resetar} />
             </div>
           </CardContent>
         </Card>
