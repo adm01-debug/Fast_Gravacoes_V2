@@ -29,9 +29,8 @@ export function UpdateAvailableBanner() {
           Recarregar agora
         </Button>
         <Button
-          size="icon"
+          size="icon-sm"
           variant="ghost"
-          className="h-7 w-7"
           aria-label="Ocultar aviso de nova versao"
           onClick={() => setDismissed(true)}
         >

@@ -174,7 +174,7 @@ export function AppSidebar() {
                 >
                   <Button
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
                     aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
@@ -189,7 +189,7 @@ export function AppSidebar() {
                       }
                       confirmIfDirty(goBack);
                     }}
-                    className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
@@ -208,7 +208,7 @@ export function AppSidebar() {
 
 
           {!isMobile && !isTablet && (
-            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
+            <Button variant="ghost" size="icon-sm" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
@@ -283,7 +283,7 @@ export function AppSidebar() {
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={compacto} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
-        </nav>
+        </div>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', compacto && 'p-2')}>
           {!compacto && <div className="mb-4 px-1"><LanguageSwitcher /></div>}
