@@ -18,15 +18,12 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    isError,
     fetchRecordDetails,
   } = useTPMData();
 
   // Mutations for CRUD operations
   const {
     createSchedule,
-    updateSchedule,
-    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
@@ -51,8 +48,6 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    // Etapa 295: falha de leitura propagada para a tela.
-    isError,
     fetchRecordDetails,
 
     // Helpers
@@ -60,8 +55,6 @@ export function useTPM() {
 
     // Mutations
     createSchedule,
-    updateSchedule,
-    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
