@@ -19,34 +19,21 @@ const funcoes = readdirSync(RAIZ, { withFileTypes: true })
 
 const fonte = (nome: string) => readFileSync(join(RAIZ, nome, 'index.ts'), 'utf8');
 
-/** Disparada por cron/segredo do servidor: nao vem do navegador, nao tem preflight. */
-const SEM_PREFLIGHT_POR_DESENHO = new Set([
-  'backup-scheduler',
-  'metrics-collector',
-  // Barramento do kit promo-tarefas: cron (x-cron-secret) e webhook assinado entre sistemas.
-  'eventos-despachante',
-  'eventos-inbox',
-]);
-
 const comServidor = funcoes.filter(
   (nome) => !SEM_CORS_POR_DESENHO.has(nome) && /serve\(/.test(fonte(nome)),
 );
-const comPreflight = comServidor.filter((nome) => !SEM_PREFLIGHT_POR_DESENHO.has(nome));
 
 describe('preflight CORS das edge functions (A.21.53)', () => {
   it('cobre as funcoes esperadas (guarda contra pasta renomeada)', () => {
-    expect(comPreflight.length).toBeGreaterThan(30);
+    expect(comServidor.length).toBeGreaterThan(30);
   });
 
-  it.each(comPreflight)('%s responde OPTIONS por handleCorsPreflight', (nome) => {
+  it.each(comServidor)('%s responde OPTIONS por handleCorsPreflight', (nome) => {
     const s = fonte(nome);
     expect(s, `${nome} nao importa handleCorsPreflight`).toMatch(/handleCorsPreflight/);
-    const padrao = /const preflight = handleCorsPreflight\(req\);?[ \t]*\n\s*if \(preflight\) return preflight;?/;
-    const emLinha = /if \(req\.method === ["']OPTIONS["']\)\s*\{?\s*\n?\s*return handleCorsPreflight\(req\)/;
-    expect(
-      padrao.test(s) || emLinha.test(s),
-      `${nome} nao devolve a resposta do preflight`,
-    ).toBe(true);
+    expect(s, `${nome} nao devolve a resposta do preflight`).toMatch(
+      /const preflight = handleCorsPreflight\(req\);?[ \t]*\n\s*if \(preflight\) return preflight;?/,
+    );
     // Chamada servidor a servidor (cron/secret) nao sofre preflight CORS; so
     // nao pode sobrar a resposta antiga montada na mao.
     expect(s, `${nome} ainda monta a resposta OPTIONS na mao`).not.toMatch(
