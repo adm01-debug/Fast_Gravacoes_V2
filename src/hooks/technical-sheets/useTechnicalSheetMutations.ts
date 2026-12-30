@@ -151,7 +151,7 @@ export const useTechnicalSheetMutations = () => {
   });
 
   const addMaterial = useMutation({
-    mutationFn: async (material: { technical_sheet_id: string; name: string; specification?: string; quantity?: string; notes?: string }) => {
+    mutationFn: async (material: { technical_sheet_id: string; name: string; specification?: string; quantity?: string; notes?: string; inventory_item_id?: string | null }) => {
       const { data, error } = await supabase
         .from('technical_sheet_materials')
         .insert([{
@@ -159,7 +159,10 @@ export const useTechnicalSheetMutations = () => {
           name: material.name,
           specification: material.specification || null,
           quantity: material.quantity || null,
-          notes: material.notes || null
+          notes: material.notes || null,
+          // F-155: vinculo explicito com o item de estoque. Sem ele a
+          // checagem de disponibilidade caia em comparacao por nome.
+          inventory_item_id: material.inventory_item_id || null
         }])
         .select()
         .single();

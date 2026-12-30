@@ -12,7 +12,7 @@ export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchem
 // Resilience
 export { CircuitBreaker, CircuitOpenError } from './circuitBreaker';
 export { retryWithBackoff, isNetworkRetryable } from './retryWithBackoff';
-export { RateLimiter, apiLimiter, searchLimiter, authLimiter } from './rateLimiter';
+export { RateLimiter, apiLimiter, searchLimiter, authLimiter, trackingLimiter } from './rateLimiter';
 
 // Security
 export { escapeHtml, stripTags, sanitizeText, sanitizeUrl, sanitizeInput } from './sanitize';
