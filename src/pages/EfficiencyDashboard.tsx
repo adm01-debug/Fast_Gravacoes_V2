@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip } from '@/components/ui/kpi-tooltip';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Loader2 } from 'lucide-react';
-import { useSmartSequencingWithActions } from '@/features/jobs';
+import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users } from 'lucide-react';
+import { useSmartSequencing } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
 import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
@@ -29,47 +27,11 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
-  const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
-  const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
-  const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
-  const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
-  const { data: oeeData, error: oeeError } = useOEE(30);
-  const [activeTab, setActiveTab] = useState('sequencing');
-  const [isOptimizing, setIsOptimizing] = useState(false);
-
-  /**
-   * "Otimizar" aplica, de uma vez, todas as sugestoes de sequenciamento que a
-   * tela ja calcula — antes ele era um botao sem acao. Aplica em serie: cada
-   * sugestao e um RPC transacional por maquina.
-   */
-  const handleOptimizeAll = async () => {
-    if (sequencingSuggestions.length === 0) {
-      toast.info('Nenhuma sugestão de sequenciamento para aplicar agora.');
-      setActiveTab('sequencing');
-      return;
-    }
-    setIsOptimizing(true);
-    let aplicadas = 0;
-    try {
-      for (const sugestao of sequencingSuggestions) {
-        await applySequencing(sugestao);
-        aplicadas += 1;
-      }
-      toast.success(
-        aplicadas === 1
-          ? 'Sequenciamento otimizado em 1 máquina'
-          : `Sequenciamento otimizado em ${aplicadas} máquinas`,
-      );
-    } catch {
-      toast.error(
-        aplicadas > 0
-          ? `Otimização parou depois de ${aplicadas} máquina(s) — as seguintes não foram alteradas.`
-          : 'Não foi possível otimizar o sequenciamento.',
-      );
-    } finally {
-      setIsOptimizing(false);
-    }
-  };
+  const { suggestions: sequencingSuggestions, totalSavings } = useSmartSequencing();
+  const { byTechnique, suggestions: balancingSuggestions, isLoading: loadBalancingLoading } = useLoadBalancing();
+  const { alerts, capacityByDate, isLoading: bottleneckLoading, criticalCount } = useBottleneckPrediction();
+  const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading } = useEfficiencyAlertHistory();
+  const { data: oeeData } = useOEE(30);
 
   const overallOEE = oeeData?.overallOEE || 0;
 
@@ -79,26 +41,6 @@ export default function EfficiencyDashboard() {
   const totalMachines = allMachineLoads.length;
   const criticalBottlenecks = criticalCount || 0;
   const avgOccupancy = totalMachines > 0 ? Math.round(allMachineLoads.reduce((acc, m) => acc + m.occupancyRate, 0) / totalMachines) : 0;
-
-  // Etapa 167: falha de leitura zerava ocupacao, gargalo e economia de setup sem avisar.
-  if (oeeError || historyError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a eficiência"
-            description="A leitura das ordens de serviço, das máquinas ou do histórico de alerta falhou, então ocupação, gargalos e economia de setup mostrariam zero sem representar a produção real. Nada foi alterado: tente novamente."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => { if (historyError) { void refetchHistory(); } if (oeeError) { window.location.reload(); } },
-              icon: <RefreshCw className="h-4 w-4" />,
-            }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
 
   return (
     <MainLayout>
@@ -121,17 +63,9 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+            <Button variant="outline" size="sm" className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
             <VoiceButton className="no-export" />
-            <Button
-              size="sm"
-              onClick={() => { void handleOptimizeAll(); }}
-              disabled={isOptimizing || isApplyingSequencing}
-              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
-            >
-              {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-              Otimizar
-            </Button>
+            <Button size="sm" className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"><TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Otimizar</Button>
           </div>
         </div>
 
@@ -158,7 +92,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <Tabs defaultValue="sequencing" className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
               <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>
@@ -168,7 +102,7 @@ export default function EfficiencyDashboard() {
               <TabsTrigger value="history" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Histórico</span></TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value="sequencing" className="space-y-4"><SequencingTab suggestions={sequencingSuggestions} onApply={(s) => applySequencing(s).catch(() => undefined)} isApplying={isApplyingSequencing} /></TabsContent>
+          <TabsContent value="sequencing" className="space-y-4"><SequencingTab suggestions={sequencingSuggestions} /></TabsContent>
           <TabsContent value="balancing" className="space-y-4"><BalancingTab machineLoads={allMachineLoads} suggestions={balancingSuggestions} /></TabsContent>
           <TabsContent value="bottlenecks" className="space-y-4"><BottlenecksTab alerts={alerts} capacityByDate={capacityByDate} /></TabsContent>
           <TabsContent value="performance" className="space-y-4">
