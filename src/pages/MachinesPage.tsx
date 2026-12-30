@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
@@ -42,8 +41,6 @@ import { useMachineMutations } from '@/features/production/hooks/useMachineMutat
 import type { MachineInput } from '@/features/production/services/machinesService';
 
 export default function MachinesPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
     const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
@@ -84,16 +81,6 @@ export default function MachinesPage() {
   // a lista ja filtrada pela maquina citada.
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
-
-  // A.18.144: `?focus=<id>` vindo da busca abre a ficha da maquina (o
-  // destaque do cartao fica por conta do useDeepLinkFocus do MainLayout).
-  const focusMachineId = searchParams.get('focus');
-  const maquinaFocada = focusMachineId ? machines.find((m: DbMachine) => m.id === focusMachineId) ?? null : null;
-  const [maquinaAbertaPorLink, setMaquinaAbertaPorLink] = useState<string | null>(null);
-  if (maquinaFocada && maquinaFocada.id !== maquinaAbertaPorLink) {
-    setMaquinaAbertaPorLink(maquinaFocada.id);
-    setSelectedMachine(maquinaFocada);
-  }
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
@@ -257,7 +244,7 @@ export default function MachinesPage() {
         />
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <TabsList className="bg-muted/50 p-1 w-fit">
               <TabsTrigger value="list" className="gap-2">
