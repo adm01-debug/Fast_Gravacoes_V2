@@ -16,12 +16,6 @@
     },
     {
       "detalhe": [
-        "purge-cron-run-details-daily"
-      ],
-      "tipo": "cron_sem_execucao"
-    },
-    {
-      "detalhe": [
         "2026-12-09T11:00Z"
       ],
       "tipo": "cron_parado"
@@ -29,7 +23,6 @@
     {
       "detalhe": [
         "backup-retention-weekly",
-        "purge-cron-run-details-daily",
         "send-email-report-monthly"
       ],
       "tipo": "cron_marcado_parado_no_banco"
@@ -43,9 +36,9 @@
     },
     "historico": {
       "bytes": 40820736,
-      "linhas": 27232,
-      "mais_antigo": "2026-11-14T20:45:00Z",
-      "mais_de_7_dias": 22220
+      "linhas": 28070,
+      "mais_antigo": "2026-11-15T08:00:00Z",
+      "mais_de_7_dias": 22359
     },
     "horas_paradas_7d": [
       {
@@ -141,7 +134,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "calculate-inventory-intelligence-daily",
@@ -157,7 +150,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "calculate-rankings-daily",
@@ -173,7 +166,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-security-logs-daily",
@@ -205,7 +198,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cron-cleanup-daily",
@@ -221,7 +214,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "daily-maintenance-summary-daily",
@@ -237,7 +230,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1440,
-        "execucoes_7d": 1487,
+        "execucoes_7d": 2162,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "dispatch-pending-push-every-minute",
@@ -267,7 +260,7 @@
         "chama": [],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "manutencao-poda-leituras-simuladas",
@@ -299,7 +292,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "operator-achievements-daily",
@@ -313,9 +306,9 @@
         "chama": [
           "public.purge_cron_run_details"
         ],
-        "duracao_max_s_7d": null,
-        "execucoes_24h": 0,
-        "execucoes_7d": 0,
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "purge-cron-run-details-daily",
@@ -329,7 +322,7 @@
         "chama": [
           "public.purge_old_logs"
         ],
-        "duracao_max_s_7d": 90,
+        "duracao_max_s_7d": 14,
         "execucoes_24h": 1,
         "execucoes_7d": 3,
         "falhas_24h": 0,
@@ -363,13 +356,13 @@
         ],
         "duracao_max_s_7d": null,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 2,
         "falhas_24h": 1,
-        "falhas_7d": 1,
+        "falhas_7d": 2,
         "nome": "refresh-operator-rankings-daily",
         "startup_timeout_7d": 0,
         "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-14T02:05:00Z"
+        "ultima_falha": "2026-12-15T02:05:00Z"
       },
       {
         "agenda": "25 2 * * *",
@@ -379,13 +372,13 @@
         ],
         "duracao_max_s_7d": null,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 2,
         "falhas_24h": 1,
-        "falhas_7d": 1,
+        "falhas_7d": 2,
         "nome": "refresh-operator-rankings-monthly",
         "startup_timeout_7d": 0,
         "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-14T02:25:00Z"
+        "ultima_falha": "2026-12-15T02:25:00Z"
       },
       {
         "agenda": "15 2 * * *",
@@ -395,13 +388,13 @@
         ],
         "duracao_max_s_7d": null,
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 2,
         "falhas_24h": 1,
-        "falhas_7d": 1,
+        "falhas_7d": 2,
         "nome": "refresh-operator-rankings-weekly",
         "startup_timeout_7d": 0,
         "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-14T02:15:00Z"
+        "ultima_falha": "2026-12-15T02:15:00Z"
       },
       {
         "agenda": "20 3 * * *",
@@ -427,7 +420,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "security-alert-daily",
@@ -443,7 +436,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "send-email-report-daily",
@@ -474,7 +467,7 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 1,
+        "execucoes_24h": 0,
         "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
@@ -539,7 +532,7 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 24,
-        "execucoes_7d": 25,
+        "execucoes_7d": 36,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "tpm-notifications-every-hour",
@@ -558,28 +551,21 @@
       },
       {
         "ativo": true,
-        "falhas_em_sequencia": 0,
-        "nome": "purge-cron-run-details-daily",
-        "parado": true,
-        "ultimo_status": null
-      },
-      {
-        "ativo": true,
-        "falhas_em_sequencia": 1,
+        "falhas_em_sequencia": 2,
         "nome": "refresh-operator-rankings-daily",
         "parado": false,
         "ultimo_status": "failed"
       },
       {
         "ativo": true,
-        "falhas_em_sequencia": 1,
+        "falhas_em_sequencia": 2,
         "nome": "refresh-operator-rankings-monthly",
         "parado": false,
         "ultimo_status": "failed"
       },
       {
         "ativo": true,
-        "falhas_em_sequencia": 1,
+        "falhas_em_sequencia": 2,
         "nome": "refresh-operator-rankings-weekly",
         "parado": false,
         "ultimo_status": "failed"
@@ -612,270 +598,270 @@
     "no_repo_sem_deploy": [],
     "publicadas": [
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 414
+        "versao": 424
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "auth-hooks-password-verification",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 37
+        "versao": 47
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 410
+        "versao": 420
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 409
+        "versao": 419
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 406
+        "versao": 416
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 408
+        "versao": 418
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 412
+        "versao": 422
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 415
+        "versao": 425
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 411
+        "versao": 421
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "create-operator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 412
+        "versao": 422
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 407
+        "versao": 417
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "cron-cleanup",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 405
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "csp-report",
-        "status": "ACTIVE",
-        "verify_jwt": false,
-        "versao": 414
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "daily-maintenance-summary",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 407
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "erp-api",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 402
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "excel-export",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 406
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "external-db-bridge",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 406
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "health-check",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 410
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "health-monitor",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 412
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "image-optimizer",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 388
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "metrics-collector",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 409
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "ml-predictions",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 411
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "new-device-alert",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 415
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "csp-report",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 424
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "daily-maintenance-summary",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 417
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "erp-api",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 412
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "excel-export",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 416
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "external-db-bridge",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 416
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "health-check",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 420
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "health-monitor",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 422
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "image-optimizer",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 398
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "metrics-collector",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 419
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "ml-predictions",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 421
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "new-device-alert",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 426
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "pdf-generator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 404
+        "versao": 414
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "query-telemetry",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 44
+        "versao": 54
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
+        "atualizada_em": "2026-12-15T07:38Z",
         "slug": "security-alert",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 403
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "send-email-report",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 408
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "send-loss-risk-alert",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 409
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "send-push-notification",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 405
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "send-tpm-email",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 409
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "technical-assistant",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 411
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "tpm-notification-test",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 43
-      },
-      {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "tpm-notifications",
-        "status": "ACTIVE",
-        "verify_jwt": true,
-        "versao": 404
-      },
-      {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "update-operator",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 413
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "validate-login-ip",
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "send-email-report",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 410
+        "versao": 418
       },
       {
-        "atualizada_em": "2026-12-14T19:54Z",
-        "slug": "webhook-dispatch",
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 45
+        "versao": 420
       },
       {
-        "atualizada_em": "2026-12-14T19:51Z",
-        "slug": "webhook-handler",
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "send-push-notification",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 417
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "send-tpm-email",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 419
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "technical-assistant",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 421
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "tpm-notification-test",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 53
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "tpm-notifications",
         "status": "ACTIVE",
         "verify_jwt": true,
         "versao": 414
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "update-operator",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 423
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "validate-login-ip",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 420
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "webhook-dispatch",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 55
+      },
+      {
+        "atualizada_em": "2026-12-15T07:38Z",
+        "slug": "webhook-handler",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 424
       }
     ],
     "publicadas_sem_codigo_no_repo": []
   },
   "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-12-14T20:48:48Z",
+  "medido_em": "2026-12-15T08:03:12Z",
   "operacao": {
     "jobs_7d": 60,
     "jobs_por_status": {
@@ -889,10 +875,10 @@
     "saude_edges": [
       {
         "avisos_7d": 15,
-        "falhas_7d": 5,
-        "latencia_ms": 2241,
-        "leituras_7d": 751,
-        "medido_em": "2026-12-14T20:45:08Z",
+        "falhas_7d": 4,
+        "latencia_ms": 579,
+        "leituras_7d": 750,
+        "medido_em": "2026-12-15T08:00:03Z",
         "origem": "health-monitor",
         "status": "pass"
       }
@@ -909,7 +895,7 @@
     "postgres": "17.6",
     "tabelas_public": 141,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 1542605971,
+    "tamanho_bytes": 1543728275,
     "triggers_public": 107,
     "views_public": 0
   },
@@ -1037,7 +1023,7 @@
     {
       "bytes": 32768,
       "citada_no_banco": true,
-      "linhas": 5,
+      "linhas": 6,
       "linhas_exatas": true,
       "nome": "backup_logs",
       "policies": 3,
@@ -1185,9 +1171,9 @@
       }
     },
     {
-      "bytes": 17162240,
+      "bytes": 17629184,
       "citada_no_banco": true,
-      "linhas": 52814,
+      "linhas": 53933,
       "linhas_exatas": true,
       "nome": "cron_health_history",
       "policies": 3,
@@ -1200,9 +1186,9 @@
       }
     },
     {
-      "bytes": 294912,
+      "bytes": 319488,
       "citada_no_banco": true,
-      "linhas": 772,
+      "linhas": 804,
       "linhas_exatas": true,
       "nome": "cron_p95_daily",
       "policies": 3,
@@ -1230,9 +1216,9 @@
       }
     },
     {
-      "bytes": 49152,
+      "bytes": 81920,
       "citada_no_banco": false,
-      "linhas": 25,
+      "linhas": 26,
       "linhas_exatas": true,
       "nome": "daily_summaries",
       "policies": 2,
@@ -1290,9 +1276,9 @@
       }
     },
     {
-      "bytes": 2703360,
+      "bytes": 2834432,
       "citada_no_banco": true,
-      "linhas": 2891,
+      "linhas": 3025,
       "linhas_exatas": true,
       "nome": "edge_health_history",
       "policies": 3,
@@ -1575,9 +1561,9 @@
       }
     },
     {
-      "bytes": 1785856,
+      "bytes": 1859584,
       "citada_no_banco": true,
-      "linhas": 2439,
+      "linhas": 2749,
       "linhas_exatas": true,
       "nome": "login_audit",
       "policies": 2,
@@ -1682,7 +1668,7 @@
     {
       "bytes": 57344,
       "citada_no_banco": true,
-      "linhas": 55,
+      "linhas": 60,
       "linhas_exatas": true,
       "nome": "machine_health_metrics",
       "policies": 2,
@@ -2185,14 +2171,14 @@
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 5,
+        "edges": 7,
         "src": 31
       }
     },
     {
-      "bytes": 1490944,
+      "bytes": 1499136,
       "citada_no_banco": true,
-      "linhas": 2295,
+      "linhas": 2301,
       "linhas_exatas": true,
       "nome": "push_notifications",
       "policies": 4,
@@ -2252,7 +2238,7 @@
     {
       "bytes": 7168000,
       "citada_no_banco": true,
-      "linhas": 16384,
+      "linhas": 17050,
       "linhas_exatas": true,
       "nome": "rate_limit_logs",
       "policies": 1,
@@ -2340,9 +2326,9 @@
       }
     },
     {
-      "bytes": 1458176,
+      "bytes": 1490944,
       "citada_no_banco": true,
-      "linhas": 1729,
+      "linhas": 2041,
       "linhas_exatas": true,
       "nome": "security_events",
       "policies": 1,
@@ -2535,9 +2521,9 @@
       }
     },
     {
-      "bytes": 1064960,
+      "bytes": 1105920,
       "citada_no_banco": false,
-      "linhas": 2960,
+      "linhas": 3094,
       "linhas_exatas": true,
       "nome": "system_metrics",
       "policies": 3,
@@ -2732,7 +2718,7 @@
     {
       "bytes": 5595136,
       "citada_no_banco": true,
-      "linhas": 6243,
+      "linhas": 6012,
       "linhas_exatas": true,
       "nome": "telemetry_traces",
       "policies": 2,

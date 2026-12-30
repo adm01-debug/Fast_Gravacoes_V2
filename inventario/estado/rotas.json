@@ -1761,7 +1761,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -1918,6 +1918,10 @@
         {
           "nome": "useTechnicalMessages",
           "arquivo": "src/hooks/useTechnicalConversations.ts"
+        },
+        {
+          "nome": "useTechnicalSheets",
+          "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
         {
           "nome": "useTechniques",
@@ -17496,6 +17500,7 @@
       "arquivo": "src/hooks/useTechnicalSheets.ts",
       "rotas": [
         "/alerts",
+        "/assistant",
         "/calendar/daily",
         "/calendar/weekly",
         "/documents",
