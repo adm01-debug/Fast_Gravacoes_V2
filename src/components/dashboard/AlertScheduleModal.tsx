@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar, Clock, Sparkles, Settings2, ListTodo, AlertCircle, Check, X, TrendingUp, TrendingDown, Info, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,7 @@ import { format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
-import { clickableProps } from '@/lib/a11y';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface Job {
   id: string;
@@ -151,7 +152,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <p className="text-xs text-muted-foreground mt-1">{selectedJob.quantity} peças • {selectedJob.estimated_duration} min estimados</p>
               </div>
               {suggestion && (
-                <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <div onClick={handleOpenOptimization} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
                     <Button size="sm" variant="ghost" className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground">Analisar Otimização</Button>
@@ -177,7 +178,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                         )}
                       </SelectContent>
                     </Select>
-                    {selectedMachineId && <Button type="button" variant="outline" size="icon" aria-label="Limpar máquina selecionada" onClick={() => setSelectedMachineId('')} className="shrink-0"><X className="w-4 h-4" /></Button>}
+                    {selectedMachineId && <Button type="button" variant="outline" size="icon" onClick={() => setSelectedMachineId('')} className="shrink-0"><X className="w-4 h-4" /></Button>}
                   </div>
                 </div>
                 {selectedMachineId && (
