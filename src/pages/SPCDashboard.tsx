@@ -24,7 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 export default function SPCDashboard() {
-  usePageTitle("SPC — Controle Estatístico");
+  usePageTitle("SPC - Controle Estatístico | Qualidade + Velocidade");
   const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -438,7 +438,7 @@ export default function SPCDashboard() {
                 <CardContent>
                   {/* Etapa 154 (A.19.41): 200+ amostras por parametro; so as visiveis viram DOM. */}
                   <div ref={amostrasScrollRef} className="h-[420px] overflow-auto rounded-md">
-                  <Table caption="Amostras do controle estatistico">
+                  <Table>
                     <TableHeader className="sticky top-0 z-10 bg-card">
                       <TableRow>
                         <TableHead>Amostra</TableHead>
@@ -487,7 +487,7 @@ export default function SPCDashboard() {
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-yellow-500" />Alertas SPC Ativos</CardTitle></CardHeader>
             <CardContent>
-              <Table caption="Alertas SPC ativos">
+              <Table>
                 <TableHeader><TableRow><TableHead>Parâmetro</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead><TableHead>Data</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {alerts.slice(0, 10).map(alert => (

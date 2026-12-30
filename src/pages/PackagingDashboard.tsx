@@ -1,7 +1,6 @@
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
@@ -13,7 +12,6 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
-import { PackagingGeneralSettingsCard } from '@/features/packaging/components/PackagingGeneralSettingsCard';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
 import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
@@ -35,9 +33,6 @@ import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/se
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('pending', ['done', 'in-progress', 'pending', 'quality', 'settings', 'triage']);
-
   usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
@@ -281,14 +276,14 @@ export default function PackagingDashboard() {
         <PackagingStatsCards tasks={allTasks ?? []} />
         <PackagingSlaAlerts tasks={allTasks ?? []} onOpen={setOpenTaskId} />
 
-        <Tabs {...propriedadesAbas}>
+        <Tabs defaultValue="pending">
           <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
             <TabsTrigger value="pending">Fila ({grouped.pending.length})</TabsTrigger>
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
             {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
-            <TabsTrigger value="settings">Regras</TabsTrigger>
+            <TabsTrigger value="settings">SLA</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending" className="mt-4">
@@ -396,8 +391,7 @@ export default function PackagingDashboard() {
               </div>
             </div>
           </TabsContent>}
-          <TabsContent value="settings" className="mt-4 space-y-4">
-            <PackagingGeneralSettingsCard />
+          <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
           </TabsContent>
         </Tabs>

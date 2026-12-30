@@ -1,5 +1,4 @@
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,8 +26,6 @@ const formatarUso = (valor: string | null) =>
   valor ? new Date(valor).toLocaleString('pt-BR') : 'nunca usada';
 
 export default function MasterAPIPage() {
-  // A.18.46 (onda 2): a aba (docs | logs) fica em ?tab=.
-  const { aba, irParaAba } = useTabDefault('docs', ['docs', 'logs']);
   const { keys: chaves, ativas, isLoading, error: erroChaves, podeGerenciar, refetch: recarregarChaves } = useErpApiKeys();
   const chavesOk = !erroChaves && !isLoading && podeGerenciar && ativas > 0;
   const rotuloChaves = erroChaves
@@ -128,10 +125,9 @@ export default function MasterAPIPage() {
             em outro aplicativo e voltar deixava "nunca usada" ate recarregar.
             Abrir a aba agora relê. */}
         <Tabs
-          value={aba}
+          defaultValue="docs"
           className="space-y-6"
           onValueChange={(valor) => {
-            irParaAba(valor);
             if (valor === 'logs' && podeGerenciar) void recarregarChaves();
           }}
         >

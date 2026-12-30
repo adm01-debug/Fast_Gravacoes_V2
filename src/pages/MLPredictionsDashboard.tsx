@@ -1,5 +1,4 @@
 import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,9 +18,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function MLPredictionsDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('all', ['accuracy', 'all', 'high', 'low', 'medium']);
-
   usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
@@ -38,12 +34,6 @@ export default function MLPredictionsDashboard() {
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
-
-  // A.11.35: a linha fixava 'v1.0-lovable-ai', mas o fallback heurístico da edge
-  // grava 'heuristica-metricas' — a tela mentia sobre o modelo que gerou o dado.
-  const versoesDoModelo = Array.from(
-    new Set(predictions.map((p) => p.model_version).filter(Boolean))
-  );
   // A policy de prediction_history exige coordinator e app_private.has_role e
   // estrito: admin nao herda o papel, por isso nao serve o isCoordinator.
   const { role } = useAuth();
@@ -197,7 +187,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
@@ -327,7 +317,7 @@ export default function MLPredictionsDashboard() {
                       <li>Tempo desde última manutenção</li>
                     </ul>
                     <p className="mt-3 text-xs">
-                      Versão: {versoesDoModelo.length > 0 ? versoesDoModelo.join(' · ') : 'nenhuma previsão carregada'}
+                      Versão: v1.0-lovable-ai
                     </p>
                   </div>
                 </CardContent>

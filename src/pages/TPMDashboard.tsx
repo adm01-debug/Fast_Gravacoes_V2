@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,12 +34,8 @@ import { MonitoramentoAtivoCard } from '@/features/maintenance/components/Monito
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
 import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['alerts', 'autonoma', 'autonomous', 'calendar', 'config', 'history', 'list', 'predictive', 'reliability', 'reports']);
-
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -65,11 +60,7 @@ export default function TPMDashboard() {
     records,
   } = useTPM();
 
-  // A.4.8: `?modal=execucao&execucao=<id do registro>` abre a execucao por link
-  // (o checklist de um operador pode ser mandado no chat em vez de caçar no
-  // painel). O registro traz o agendamento dele, entao o modal abre completo.
-  const [executionModalOpen, setExecutionModalOpen] = useModalParam('execucao');
-  const [searchParams] = useSearchParams();
+  const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   // Etapas 282/283: o mesmo modal de criacao abre em modo de edicao.
   const [scheduleEmEdicao, setScheduleEmEdicao] = useState<MaintenanceSchedule | null>(null);
@@ -96,7 +87,7 @@ export default function TPMDashboard() {
     }, {
       onSuccess: (record) => {
         setCurrentRecordId(record.id);
-        setExecutionModalOpen(true, { execucao: record.id });
+        setExecutionModalOpen(true);
       }
     });
   };
@@ -104,37 +95,6 @@ export default function TPMDashboard() {
   // A.4.93/A.4.94: execucao reaberta de uma correcao — reenviada por cima do
   // mesmo registro em vez de abrir uma execucao nova.
   const [reopenedRecord, setReopenedRecord] = useState<{ id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null>(null);
-
-  // Deep-link `?modal=execucao&execucao=<registro>`: sem este efeito o modal
-  // abria vazio, porque schedule/record vivem no estado do painel.
-  const registroDoLink = searchParams.get('execucao');
-  useEffect(() => {
-    if (!executionModalOpen || !registroDoLink || currentRecordId === registroDoLink) return;
-    let cancelado = false;
-    fetchRecordDetails(registroDoLink)
-      .then((detalhes) => {
-        if (cancelado) return;
-        const agendamento = schedules.find((s) => s.id === detalhes?.schedule_id) ?? null;
-        if (!agendamento) {
-          toast.error('Execução não encontrada neste agendamento.');
-          setExecutionModalOpen(false);
-          return;
-        }
-        setSelectedSchedule(agendamento);
-        setCurrentRecordId(registroDoLink);
-        setReopenedRecord({
-          id: registroDoLink,
-          checklist_snapshot: (detalhes?.checklist_snapshot as ChecklistSnapshot | null) ?? null,
-          technical_sheet_id: detalhes?.technical_sheet_id ?? null,
-        });
-      })
-      .catch(() => {
-        if (!cancelado) toast.error('Não foi possível abrir a execução do link.');
-      });
-    return () => {
-      cancelado = true;
-    };
-  }, [executionModalOpen, registroDoLink, currentRecordId, schedules, fetchRecordDetails, setExecutionModalOpen]);
 
   // Um agendamento pode ter varias execucoes devolvidas; vale a mais recente.
   const correcoesPendentes = useMemo(() => {
@@ -170,7 +130,7 @@ export default function TPMDashboard() {
         checklist_snapshot: (detalhes.checklist_snapshot as ChecklistSnapshot | null) ?? null,
         technical_sheet_id: detalhes.technical_sheet_id ?? null,
       });
-      setExecutionModalOpen(true, { execucao: recordId });
+      setExecutionModalOpen(true);
     } catch {
       toast.error('Não foi possível carregar o registro para correção.');
     }
@@ -354,7 +314,7 @@ export default function TPMDashboard() {
         {/* MTBF/MTTR Widget */}
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="calendar" className="space-y-6">
           <TabsList className="glass-card p-1 flex-wrap h-auto">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
