@@ -127,9 +127,6 @@ const buttonVariants = cva(
         "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3 max-md:min-h-11 max-md:min-w-11",
         "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5 max-md:min-h-11 max-md:min-w-11",
         "icon-lg": "h-12 w-12 rounded-lg [&_svg]:size-5",
-        // A.18.103: alvo de 56px para o quiosque no chao de fabrica, operado em
-        // pe e de luva (44px da variante icon e pequeno para toque rapido).
-        kiosk: "h-14 w-14 rounded-xl [&_svg]:size-6",
       },
       shimmer: {
         true: "relative overflow-hidden",
@@ -181,10 +178,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
         ref={ref}
         onMouseDown={handleMouseDown}
-        // A.18.72/A.18.74: botao desabilitado durante uma acao assincrona e
-        // "ocupado", nao "travado". Sem isso o leitor de tela anuncia apenas
-        // indisponivel e o usuario acha que a tela quebrou.
-        aria-busy={props.disabled ? true : props['aria-busy']}
         {...props}
       >
         <span className="relative z-10 flex items-center justify-center gap-2">
