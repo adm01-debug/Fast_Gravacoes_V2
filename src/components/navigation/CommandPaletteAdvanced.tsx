@@ -9,10 +9,11 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from "@/components/ui/command";
-import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight } from "lucide-react";
+import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight, Layers, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/features/auth";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
@@ -83,7 +84,7 @@ export function CommandPaletteAdvanced() {
     try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
 
-  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
+  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme]);
   const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
   const entityCommands = useCommandEntities(query, setOpen);
 
@@ -91,7 +92,7 @@ export function CommandPaletteAdvanced() {
     let commands = [...allCommands, ...contextualCommands];
     if (mode === "actions") commands = commands.filter(c => c.category === "actions" || c.category === "contextual");
     else if (mode === "navigation") commands = commands.filter(c => c.category === "navigation");
-
+    
     const searchResults = searchCommands(commands, query);
     // Add entity commands to the top if they exist
     return [...entityCommands, ...searchResults];

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 export const MODAL_PUSHED_STATE = 'modalPushed';
@@ -48,12 +48,6 @@ export function useModalParam(
     navigate(`${location.pathname}${base ? `?${base}` : ''}${location.hash}`, { replace: true });
   }, [isOpen, pushedByHook, location.pathname, location.search, location.hash, name, navigate]);
 
-  // Reabre a normalização quando o modal fecha: um NOVO deep-link ?modal=
-  // com a página já montada precisa rodar as fases 1/2 de novo.
-  useEffect(() => {
-    if (!isOpen) normalizedRef.current = false;
-  }, [isOpen]);
-
   // Fase 2 — depois do REPLACE ser observado (entrada base registrada),
   // empurra a entrada do modal com o state que a marca como do hook.
   useEffect(() => {
@@ -63,18 +57,13 @@ export function useModalParam(
     navigate(url, { state: { [MODAL_PUSHED_STATE]: name } });
   }, [isOpen, pushedByHook, name, navigate]);
 
-  // Registra este modal como "dono de URL" enquanto `?modal=` está na
-  // URL — ver urlOwnedDialogCount(). Conta também o deep-link direto
-  // antes da normalização (pushedByHook=false): sem reservar já no
-  // primeiro commit, o MutationObserver da guarda veria o dialog aberto
-  // e empurraria sentinela — que o REPLACE da fase 1 reescreveria,
-  // deixando a URL do modal presa no histórico. Layout effect roda
-  // síncrono no commit, antes do observer (microtask).
-  useLayoutEffect(() => {
-    if (!isOpen) return;
+  // Registra este modal como "dono de URL" enquanto aberto via PUSH do
+  // hook — ver urlOwnedDialogCount().
+  useEffect(() => {
+    if (!isOpen || !pushedByHook) return;
     urlOwnedDialogs += 1;
     return () => { urlOwnedDialogs -= 1; };
-  }, [isOpen]);
+  }, [isOpen, pushedByHook]);
 
   const setOpen = useCallback(
     (open: boolean, extraParams?: Record<string, string>) => {
