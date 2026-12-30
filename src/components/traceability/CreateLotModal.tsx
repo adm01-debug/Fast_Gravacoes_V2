@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 export interface NewLotState {
   lot_number: string;
@@ -64,10 +65,10 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           </div>
           <div className="space-y-2">
             <Label>Job Relacionado (opcional)</Label>
-            <Select value={newLot.job_id} onValueChange={(v) => setNewLot((prev: NewLotState) => ({ ...prev, job_id: v }))}>
+            <Select value={newLot.job_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewLot((prev: NewLotState) => ({ ...prev, job_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
               <SelectTrigger><SelectValue placeholder="Selecione um job" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhum</SelectItem>
+                <SelectItem value={SELECT_SEM_OPCAO}>Nenhum</SelectItem>
                 {jobs?.map(job => (<SelectItem key={job.id} value={job.id}>{job.order_number} - {job.client}</SelectItem>))}
               </SelectContent>
             </Select>
