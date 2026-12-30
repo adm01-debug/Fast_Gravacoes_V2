@@ -8,8 +8,14 @@ import path from 'path';
 // (20251212212803_e2782029-...sql). Valor divergente do seed ou ON CONFLICT
 // trocado por UPDATE sobrescreveria ajuste local da operacao.
 const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
-const SEED = path.join(migrationsDir, '20251212212803_e2782029-230e-4f88-9202-4824107dd660.sql');
-const NOVA = path.join(migrationsDir, '20261206213000_tecnicas_do_seed_ausentes_em_producao.sql');
+const SEED = path.join(
+  migrationsDir,
+  '20251212212803_e2782029-230e-4f88-9202-4824107dd660.sql'
+);
+const NOVA = path.join(
+  migrationsDir,
+  '20261206213000_tecnicas_do_seed_ausentes_em_producao.sql'
+);
 
 const IDS = [
   'fiber-laser',
@@ -25,11 +31,17 @@ const IDS = [
   'dtf-uv-application',
 ];
 
-type Linha = [name: string, shortName: string, color: string, setupTime: number];
+type Linha = [
+  name: string,
+  shortName: string,
+  color: string,
+  setupTime: number,
+];
 
 function linhasDeTecnica(sql: string): Map<string, Linha> {
   const linhas = new Map<string, Linha>();
-  const re = /\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*(\d+)\s*\)/g;
+  const re =
+    /\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*(\d+)\s*\)/g;
   for (const m of sql.matchAll(re)) {
     linhas.set(m[1], [m[2], m[3], m[4], Number(m[5])]);
   }
@@ -51,6 +63,8 @@ describe('migration: tecnicas do seed ausentes em producao', () => {
 
   it('e idempotente e nao sobrescreve tecnica existente', () => {
     expect(nova).toMatch(/ON CONFLICT \(id\) DO NOTHING;/);
-    expect(nova).not.toMatch(/DO UPDATE|\bUPDATE\s+public\.techniques|\bDELETE\b/i);
+    expect(nova).not.toMatch(
+      /DO UPDATE|\bUPDATE\s+public\.techniques|\bDELETE\b/i
+    );
   });
 });
