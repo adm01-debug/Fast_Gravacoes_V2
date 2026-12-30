@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { PAGINATION } from '@/constants';
+import { calculateRange } from '@/lib/queryConfig';
 import type { ArchivedJob } from './useArchivedJobs';
 
 /**
@@ -33,8 +34,9 @@ export function usePaginatedArchivedJobs(initialOptions?: Partial<ArchivedPagina
     queryKey: ['paginated-archived-jobs', options],
     queryFn: async () => {
       const { page, pageSize, search } = options;
-      const from = (page - 1) * pageSize;
-      const to = from + pageSize - 1;
+      // A.2.60: a conta do range saiu daqui e vive em calculateRange, que limita
+      // pagina invalida e tamanho acima do teto antes de virar offset no PostgREST.
+      const { from, to } = calculateRange(page, pageSize);
 
       let query = supabase
         .from('archived_jobs')
