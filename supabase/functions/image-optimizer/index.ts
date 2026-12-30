@@ -21,19 +21,14 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
-import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
-import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
 
-// A.16.50/A.16.59: decodificar e recomprimir imagem e caro em CPU e a funcao
-// ficava sem limite algum. 40 por minuto cobre o uso real e trava quem tenta
-// transformar a funcao em servico de processamento de imagem.
-const RATE_LIMIT_MAX = 40;
-const RATE_LIMIT_WINDOW_SECONDS = 60;
+function inteiroEntre(valor: string | null, min: number, max: number, padrao: number): number {
+  const n = Number(valor);
+  return Number.isFinite(n) && valor !== null && valor !== "" ? Math.min(max, Math.max(min, Math.round(n))) : padrao;
+}
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -55,26 +50,6 @@ Deno.serve(async (req) => {
   });
   if (!auth.ok) return auth.response;
 
-  // A.16.50/A.16.59: limite por usuario autenticado - a CPU e gasta por
-  // requisicao, entao o teto e sobre quem consome, nao sobre o IP do NAT.
-  const rateClient = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-  );
-  const rateLimited = await checkRateLimit(rateClient, {
-    endpoint: "image-optimizer",
-    identity: {
-      userId: auth.ctx.userId,
-      email: auth.ctx.email,
-      ip: req.headers.get("x-forwarded-for"),
-    },
-    max: RATE_LIMIT_MAX,
-    windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
-    corsHeaders: cors,
-    requestId,
-  });
-  if (rateLimited) return rateLimited;
-
   const tipo = (req.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
   if (!TIPOS.has(tipo)) {
     return jsonError("UNSUPPORTED_MEDIA_TYPE", "Envie image/jpeg ou image/png.", {
@@ -87,24 +62,9 @@ Deno.serve(async (req) => {
     return jsonError("PAYLOAD_TOO_LARGE", "Imagem maior que 12 MB.", { requestId, corsHeaders: cors, status: 413 });
   }
 
-  // Antes `inteiroEntre` engolia qualquer coisa: `?quality=abc` virava 82 e
-  // `?maxDimension=99999` virava 4096 em silencio — o chamador acreditava ter
-  // pedido uma coisa e recebia outra. Agora valor fora da faixa ou que nao e
-  // numero e recusado no formato unico (422 + code/message/fields). A v2 e o
-  // padrao aqui: esta function ja respondia `{ok:false, error:{code,message}}`.
   const url = new URL(req.url);
-  const bruto = {
-    maxDimension: url.searchParams.get("maxDimension") ?? undefined,
-    quality: url.searchParams.get("quality") ?? undefined,
-  };
-  const query = imageOptimizerQuerySchema.safeParse(bruto);
-  if (!query.success) {
-    return respostaDeContratoInvalido({
-      campos: camposDeZod(query.error, bruto),
-      ctx: { corsHeaders: cors, requestId, contractVersion: 2 },
-    });
-  }
-  const { maxDimension, quality } = query.data;
+  const maxDimension = inteiroEntre(url.searchParams.get("maxDimension"), 320, 4096, 1920);
+  const quality = inteiroEntre(url.searchParams.get("quality"), 1, 100, 82);
 
   try {
     const entrada = new Uint8Array(await req.arrayBuffer());
