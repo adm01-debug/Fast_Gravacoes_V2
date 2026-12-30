@@ -58,7 +58,7 @@ export function QualityDashboardCards({ inspections }: QualityDashboardCardsProp
             <div className="text-2xl font-bold text-orange-500">{stats.defectRate.toFixed(1)}%</div>
             <p className="text-xs text-muted-foreground">Taxa Defeitos</p>
             {stats.defectRate > 5 && (
-              <Badge variant="destructive" className="text-[9px] mt-1">
+              <Badge variant="destructive" className="text-[11px] mt-1">
                 <AlertTriangle className="h-2.5 w-2.5 mr-0.5" />
                 Alto
               </Badge>
