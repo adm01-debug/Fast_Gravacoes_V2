@@ -5,7 +5,7 @@
  * e cria branch nova antes da primeira escrita. Nunca faz push.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { runUnused } from './unused.mjs';
 
@@ -35,26 +35,6 @@ let erro;
 let criada;
 const originalBranch = git('symbolic-ref', '--quiet', '--short', 'HEAD').stdout.trim();
 const originalHead = checkedGit('rev-parse', 'HEAD').trim();
-
-/**
- * Recusa gravar em caminho cujo componente (ou o próprio alvo) seja symlink: o autofix
- * nunca deve seguir link que aponta para fora da raiz nem sobrescrever destino alheio.
- */
-function rejeitarSymlink(file) {
-  const abs = resolve(ROOT, file);
-  let cursor = ROOT;
-  for (const part of relative(ROOT, abs).split(/[\\/]/).filter(Boolean)) {
-    cursor = resolve(cursor, part);
-    try {
-      if (lstatSync(cursor).isSymbolicLink())
-        throw new Error(`autofix recusa symlink: ${relative(ROOT, cursor)}`);
-    } catch (e) {
-      if (e.code === 'ENOENT') continue;
-      throw e;
-    }
-  }
-  return abs;
-}
 
 function executable(p, a) {
   const r = sh(process.execPath, [bin(p), ...a]);
@@ -118,7 +98,7 @@ function indexLimpo() {
 }
 
 function restaurar() {
-  for (const [file, original] of snapshots) writeFileSync(rejeitarSymlink(file), original);
+  for (const [file, original] of snapshots) writeFileSync(file, original);
   if (criada) {
     if (snapshots.size) checkedGit('restore', '--staged', '--', ...snapshots.keys());
     if (originalBranch) checkedGit('switch', originalBranch);
@@ -170,7 +150,7 @@ try {
       if (!file || isAbsolute(file) || file.startsWith('..') || dirty.has(file)) throw new Error(`alvo não autorizado: ${change.file}`);
       checkedGit('ls-files', '--error-unmatch', '--', file);
       if (!snapshots.has(file)) snapshots.set(file, readFileSync(file));
-      writeFileSync(rejeitarSymlink(file), change.text);
+      writeFileSync(file, change.text);
     }
     entry.arquivosMantidos = res.changes.length;
   }
