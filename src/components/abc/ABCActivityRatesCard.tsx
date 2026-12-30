@@ -148,7 +148,7 @@ export function ABCActivityRatesCard({
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-9 w-9"
+                    className="max-md:h-11 max-md:w-11"
                     aria-label="Salvar taxa"
                     title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
                     disabled={!editData.cost_pool_id}
@@ -156,7 +156,7 @@ export function ABCActivityRatesCard({
                   >
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" className="max-md:h-11 max-md:w-11" aria-label="Cancelar edição" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>

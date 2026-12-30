@@ -226,7 +226,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute -top-1 -right-1 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute -top-1 -right-1 max-md:h-11 max-md:w-11 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(index)}
                       >
                         <Trash2 className="h-3 w-3" />
@@ -266,8 +266,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                     <span className="font-medium text-sm">{insp.inspection_type}</span>
                     <Badge variant={resultConfig?.variant || 'default'}>{resultConfig?.label}</Badge>
                     <div className="ml-auto flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
+                      <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">

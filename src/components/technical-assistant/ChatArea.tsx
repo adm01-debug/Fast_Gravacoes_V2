@@ -292,7 +292,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="max-md:h-11 max-md:w-11 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -451,7 +451,7 @@ export function ChatArea({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          className="max-md:h-11 max-md:w-11 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />
