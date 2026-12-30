@@ -3,10 +3,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useOperatorSkills, type SkillLevel } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
-import type { OperatorWithProfile } from '@/features/production';
+import { useOperatorSkills, type SkillLevel } from '@/hooks/useOperatorSkills';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import type { OperatorWithProfile } from '@/hooks/useOperators';
 import { Loader2, ShieldCheck, Award, Star, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface OperatorSkillsModalProps {
@@ -17,7 +18,7 @@ interface OperatorSkillsModalProps {
 
 export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSkillsModalProps) {
   const { techniques } = useSchedulingData();
-  const { skills = [], upsertSkill, isUpserting, deleteSkill, canManageSkills } = useOperatorSkills(operator?.user_id);
+  const { skills = [], upsertSkill, isUpserting, deleteSkill } = useOperatorSkills(operator?.user_id);
   const [selectedTechnique, setSelectedTechnique] = useState<string>('');
   const [selectedLevel, setSelectedLevel] = useState<SkillLevel>('basic');
 
@@ -35,7 +36,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
 
   const getLevelIcon = (level: SkillLevel) => {
     switch (level) {
-      case 'expert': return <Star className="h-3 w-3 text-success" />;
+      case 'expert': return <Star className="h-3 w-3 text-emerald-500" />;
       case 'advanced': return <Award className="h-3 w-3 text-blue-500" />;
       default: return <ShieldCheck className="h-3 w-3 text-slate-400" />;
     }
@@ -86,7 +87,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
             <div className="sm:col-span-1">
               <Button
                 onClick={handleAddSkill}
-                disabled={!canManageSkills || !selectedTechnique || isUpserting}
+                disabled={!selectedTechnique || isUpserting}
                 size="sm"
                 className="w-full h-9"
               >
@@ -94,12 +95,6 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
               </Button>
             </div>
           </div>
-
-          {!canManageSkills && (
-            <p className="text-xs text-muted-foreground">
-              Somente coordenadores podem adicionar ou remover competências.
-            </p>
-          )}
 
           {/* Skills List */}
           <div className="space-y-3">
@@ -133,17 +128,14 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                             </div>
                           </div>
                         </div>
-                        {canManageSkills && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                            onClick={() => deleteSkill(skill.id)}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => deleteSkill(skill.id)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
                     );
                   })}
