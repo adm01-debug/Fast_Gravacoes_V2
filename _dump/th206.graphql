@@ -1,1 +1,0 @@
-query { repository(owner:"adm01-debug", name:"Fast_Gravacoes_V2") { pullRequest(number:206) { reviewThreads(first:10) { nodes { id isResolved } } reviews(first:10) { nodes { author { login } state } } } } }
