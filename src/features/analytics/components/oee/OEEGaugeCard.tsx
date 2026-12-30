@@ -2,7 +2,7 @@ import { useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { TrendingUp, TrendingDown, Target, Zap, ShieldCheck, Gauge } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 
 interface OEEGaugeCardProps {
   title: string;
@@ -123,7 +123,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
 
           {/* Value text */}
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-3">
-            <span className={cn("font-black font-display leading-none tracking-tighter", config.text)} style={{ color: gaugeData.color }}>
+            <span className={cn("font-black text-title leading-none tracking-tighter", config.text)} style={{ color: gaugeData.color }}>
               {value.toFixed(1)}<span className="text-[0.4em] opacity-70 ml-0.5">%</span>
             </span>
           </div>
