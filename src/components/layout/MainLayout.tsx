@@ -24,7 +24,6 @@ const OfflineReadyIndicator = lazy(() => import('../offline/OfflineReadyIndicato
 const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
 const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
 const CommandPaletteAdvanced = lazy(() => import('../navigation/CommandPaletteAdvanced').then(m => ({ default: m.CommandPaletteAdvanced })));
-const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
 
 import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
@@ -50,27 +49,19 @@ export function MainLayout({ children }: MainLayoutProps) {
     <SessionProvider>
       <div className="flex h-screen w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
-        <a href="#main-navigation" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md outline-none ring-2 ring-primary ring-offset-2 transition-all duration-300 transform hover:scale-105 shadow-glow-primary">
-          Pular para navegação
-        </a>
-
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-40 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md outline-none ring-2 ring-primary ring-offset-2 transition-all duration-300 transform hover:scale-105 shadow-glow-primary">
-          Pular para conteúdo principal
-        </a>
-
         <SkipLinks />
-
+        
         {/* Sidebar - hidden on mobile, shown on tablet+ */}
         <AppSidebar />
-
-        <main
+        
+        <main 
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
             "h-full scrollbar-thin"
           )}
         >
           <OfflineStatusBanner />
-
+          
           {/* Desktop top bar */}
           <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
@@ -90,7 +81,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               <OfflineReadyIndicator />
             </Suspense>
             <ThemeToggle />
-
+            
             <Link to="/notifications">
               <Button variant="ghost" size="icon" className="relative h-9 w-9">
                 <Bell className="h-5 w-5" />
@@ -108,7 +99,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Suspense>
             </SectionErrorBoundary>
           </div>
-
+          
           {/* Mobile/Tablet top bar */}
           <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
             <Suspense fallback={EmptyFallback}>
@@ -118,7 +109,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               <OfflineReadyIndicator />
             </Suspense>
             <ThemeToggle />
-
+            
             <Link to="/notifications">
               <Button variant="ghost" size="icon" className="relative h-8 w-8">
                 <Bell className="h-4.5 w-4.5" />
@@ -130,7 +121,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Button>
             </Link>
           </div>
-
+          
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
@@ -138,29 +129,38 @@ export function MainLayout({ children }: MainLayoutProps) {
             "px-4 sm:px-6 lg:px-8",
             "min-h-0"
           )}>
-            {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
-            {children}
-
+            {shouldAnimate ? (
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.1, ease: 'easeOut' }}
+              >
+                {children}
+              </motion.div>
+            ) : (
+              children
+            )}
           </MainContent>
-
+          
           {/* Mobile navigation spacer */}
           {isMobile && <div className="h-20 shrink-0" aria-hidden="true" />}
         </main>
-
+        
         {/* Mobile navigation */}
         <SectionErrorBoundary section="Navegação mobile" compact>
           <Suspense fallback={EmptyFallback}>
             <MobileNavigation />
           </Suspense>
         </SectionErrorBoundary>
-
+        
         {/* Mobile FAB */}
         <SectionErrorBoundary section="Ações rápidas" compact>
           <Suspense fallback={EmptyFallback}>
             <MobileQuickActions />
           </Suspense>
         </SectionErrorBoundary>
-
+        
         {/* Global components */}
         <SectionErrorBoundary section="Assistente" compact>
           <Suspense fallback={EmptyFallback}>
@@ -172,9 +172,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         </Suspense>
         <Suspense fallback={EmptyFallback}>
           <CommandPaletteAdvanced />
-        </Suspense>
-        <Suspense fallback={EmptyFallback}>
-          <SystemOnboarding />
         </Suspense>
       </div>
     </SessionProvider>

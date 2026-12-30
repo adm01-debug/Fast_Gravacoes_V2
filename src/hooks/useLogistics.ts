@@ -21,10 +21,6 @@ export interface DbShipment {
   estimated_delivery: string | null;
   actual_delivery: string | null;
   notes: string | null;
-  freight_cost: number | null;
-  insurance_cost: number | null;
-  tax_cost: number | null;
-  cost_currency: string | null;
   created_at: string;
   updated_at: string;
   provider?: DbShippingProvider;
@@ -42,7 +38,7 @@ export function useLogistics() {
         .select('*')
         .eq('is_active', true)
         .order('name');
-
+      
       if (error) throw error;
       return data as DbShippingProvider[];
     }
@@ -55,7 +51,7 @@ export function useLogistics() {
         .from('shipments')
         .select('*, provider:shipping_providers(*), job:jobs(order_number, client, product)')
         .order('created_at', { ascending: false });
-
+      
       if (error) throw error;
       return data as DbShipment[];
     }
@@ -68,16 +64,16 @@ export function useLogistics() {
         .insert(data)
         .select()
         .single();
-
+      
       if (error) throw error;
 
       // Update job status if linked
       if (data.job_id) {
         await supabase
           .from('jobs')
-          .update({
+          .update({ 
             shipment_id: shipment.id,
-            shipping_status: data.status
+            shipping_status: data.status 
           })
           .eq('id', data.job_id);
       }
@@ -100,7 +96,7 @@ export function useLogistics() {
         .from('shipments')
         .update(data)
         .eq('id', id);
-
+      
       if (error) throw error;
 
       // Sync with job if status changed
