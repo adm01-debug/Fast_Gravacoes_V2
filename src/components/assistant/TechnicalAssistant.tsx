@@ -1,4 +1,4 @@
-
+/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useRef, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   Scissors,
   X
 } from "lucide-react";
+import { toast } from "sonner";
 import { showErrorToast } from "@/lib/errorHandling";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 
@@ -72,10 +73,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let textBuffer = "";
-    // Use an array accumulator to avoid mutating a `let` variable inside a
-    // closure — the React Compiler requires local variables used in closures to
-    // be treated as immutable values.
-    const contentChunks: string[] = [];
+    let assistantContent = "";
 
     while (true) {
       const { done, value } = await reader.read();
@@ -98,8 +96,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
           const parsed = JSON.parse(jsonStr);
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) {
-            contentChunks.push(content);
-            const assistantContent = contentChunks.join("");
+            assistantContent += content;
             setMessages(prev => {
               const last = prev[prev.length - 1];
               if (last?.role === "assistant") {

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { isSoundEnabled } from '@/lib/soundFeedback';
 
 type SoundType = 'success' | 'error' | 'warning' | 'scan';
 
@@ -15,13 +14,8 @@ export function useSoundFeedback() {
   }, []);
 
   const playSound = (type: SoundType) => {
-    if (!isSoundEnabled()) return;
-
     if (!audioContext.current) {
-      const AudioContextCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioContext.current = new AudioContextCtor();
+      audioContext.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
 
     const ctx = audioContext.current;

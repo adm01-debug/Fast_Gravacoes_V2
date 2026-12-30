@@ -59,25 +59,9 @@ export function useMFA() {
     refreshFactors();
   }, [refreshFactors]);
 
-  // `cancelEnrollment` so roda quando o usuario cancela de forma explicita. Se
-  // ele fechar a aba ou navegar no meio do cadastro, sobra um fator TOTP
-  // `unverified` na conta e o GoTrue passa a recusar todo novo enroll com
-  // 422 "a factor with the friendly name ... already exists", travando o MFA
-  // de vez. Limpar os pendentes antes de criar e a unica saida pela interface.
-  const removeStaleTotpFactors = async () => {
-    const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) return;
-    const stale = (data?.all ?? []).filter(f => f.factor_type === 'totp' && f.status !== 'verified');
-    for (const factor of stale) {
-      await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    }
-  };
-
   const startEnrollment = async (friendlyNameArg?: string) => {
     setIsEnrolling(true);
     try {
-      await removeStaleTotpFactors();
-
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
         issuer: 'Fast Gravações',
@@ -128,16 +112,6 @@ export function useMFA() {
 
   const unenroll = async (factorId: string) => {
     try {
-      // Desativar MFA é uma ação sensível: exige um challenge TOTP fresco
-      // (verify) antes do unenroll — evita que uma sessão roubada remova
-      // o segundo fator sem conhecimento do código.
-      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
-      if (challengeError) throw challengeError;
-      const code = window.prompt('Digite o código do seu app autenticador para confirmar a desativação do MFA:');
-      if (!code) return false;
-      const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
-      if (verifyError) throw verifyError;
-
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
       await refreshFactors();
