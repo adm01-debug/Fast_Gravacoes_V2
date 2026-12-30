@@ -6,6 +6,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { EmptyState } from '@/components/ui/empty-state';
 import { BarChart3, Info, PackageX } from 'lucide-react';
 import { useInventory, useInventoryMovements } from '../../hooks/useInventory';
 import { calcularCurvaAbc, type ClasseAbc } from '../../utils/curvaAbc';
@@ -40,7 +41,7 @@ function formatarNumero(valor: number) {
 export function CurvaAbcPanel() {
   const [periodo, setPeriodo] = useState('90');
   const { items, isLoading: carregandoItens } = useInventory();
-  const { data: movements, isLoading: carregandoMovimentos } = useInventoryMovements();
+  const { data: movements, isLoading: carregandoMovimentos, isError: erroMovimentos, refetch: recarregarMovimentos } = useInventoryMovements();
 
   const resumo = useMemo(
     () => calcularCurvaAbc(items, movements ?? [], { dias: Number(periodo) }),
@@ -52,6 +53,23 @@ export function CurvaAbcPanel() {
       <Card className="glass-card">
         <CardContent className="p-6 text-sm text-muted-foreground">
           Calculando a curva ABC…
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Sem as movimentacoes a curva sai toda classe C — pior que nao mostrar.
+  if (erroMovimentos) {
+    return (
+      <Card className="glass-card">
+        <CardContent className="p-0">
+          <EmptyState
+            variant="error"
+            size="sm"
+            title="Curva ABC indisponível"
+            description="As movimentações de estoque não foram lidas, então a classificação sairia errada."
+            action={{ label: "Tentar de novo", onClick: () => recarregarMovimentos() }}
+          />
         </CardContent>
       </Card>
     );

@@ -170,7 +170,7 @@ html[data-font-scale='maior'] {
     --status-ready: 160 84% 39%;
     --status-ready-foreground: 0 0% 100%;
     --status-scheduled: 24 95% 53%;
-    --status-scheduled-foreground: 0 0% 100%;
+    --status-scheduled-foreground: 24 100% 12%;
     --status-production: 262 83% 58%;
     --status-production-foreground: 0 0% 100%;
     --status-finished: 160 84% 39%;
@@ -179,7 +179,7 @@ html[data-font-scale='maior'] {
     --status-paused-foreground: 45 100% 15%;
     --status-cancelled: 0 72% 51%;
     --status-cancelled-foreground: 0 0% 100%;
-    --status-delayed: 0 72% 55%;
+    --status-delayed: 0 72% 48%;
     --status-delayed-foreground: 0 0% 100%;
     --status-rework: 280 65% 60%;
     --status-rework-foreground: 0 0% 100%;
@@ -341,7 +341,7 @@ html[data-font-scale='maior'] {
     --status-ready: 160 84% 45%;
     --status-ready-foreground: 0 0% 100%;
     --status-scheduled: 24 95% 55%;
-    --status-scheduled-foreground: 0 0% 100%;
+    --status-scheduled-foreground: 24 100% 12%;
     --status-production: 262 83% 65%;
     --status-production-foreground: 0 0% 100%;
     --status-finished: 160 84% 45%;
@@ -350,7 +350,7 @@ html[data-font-scale='maior'] {
     --status-paused-foreground: 45 100% 10%;
     --status-cancelled: 0 72% 55%;
     --status-cancelled-foreground: 0 0% 100%;
-    --status-delayed: 0 72% 58%;
+    --status-delayed: 0 72% 50%;
     --status-delayed-foreground: 0 0% 100%;
     --status-rework: 280 65% 65%;
     --status-rework-foreground: 0 0% 100%;

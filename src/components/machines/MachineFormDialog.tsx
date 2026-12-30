@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
+import { machineFormSchema } from '@/features/production/types/machine.schema';
 import type { Machine, MachineInput } from '@/features/production/services/machinesService';
 
 type Technique = { id: string; name: string };
@@ -21,8 +22,6 @@ interface MachineFormDialogProps {
   onDelete?: () => void;
   isDeleting?: boolean;
 }
-
-const CODIGO_PADRAO = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
 
 /**
  * A.4.6: formulário de máquina com validação nos mesmos limites que o banco
@@ -69,27 +68,35 @@ export function MachineFormDialog({
   }, [inicial.name, inicial.code, inicial.techniqueId, inicial.isActive]);
   useDirtyForm(open && sujo, descartar);
 
-  const validar = () => {
-    const novos: typeof erros = {};
-    if (name.trim().length < 2) novos.name = 'Informe o nome da máquina (mínimo 2 letras).';
-    const codigo = code.trim().toUpperCase();
-    if (!CODIGO_PADRAO.test(codigo)) {
-      novos.code = 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.';
+  // As regras ficam em machineFormSchema: antes estavam duplicadas aqui e lá, e
+  // o schema (que ninguém chamava) exigia uuid na técnica, que é TEXT no banco.
+  const validar = (input: MachineInput) => {
+    const resultado = machineFormSchema.safeParse(input);
+    if (resultado.success) {
+      setErros({});
+      return true;
     }
-    if (!techniqueId) novos.technique = 'Escolha a técnica que a máquina executa.';
+    const novos: typeof erros = {};
+    for (const problema of resultado.error.issues) {
+      const campo = problema.path[0];
+      if (campo === 'name') novos.name ??= problema.message;
+      if (campo === 'code') novos.code ??= problema.message;
+      if (campo === 'technique_id') novos.technique ??= problema.message;
+    }
     setErros(novos);
-    return Object.keys(novos).length === 0;
+    return false;
   };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!validar()) return;
-    onSubmit({
+    const input: MachineInput = {
       name: name.trim(),
       code: code.trim().toUpperCase(),
       technique_id: techniqueId,
       is_active: isActive,
-    });
+    };
+    if (!validar(input)) return;
+    onSubmit(input);
   };
 
   return (
