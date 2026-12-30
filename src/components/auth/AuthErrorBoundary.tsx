@@ -1,6 +1,6 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { registrarErroNoBanco, reportarErroDeBoundary } from "@/components/error/boundaryTelemetry";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -14,7 +14,6 @@ interface State {
 }
 
 export class AuthErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'AuthErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -25,10 +24,29 @@ export class AuthErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // A.18b.38 — canal único de telemetria (Sentry + logger + monitoring) e a
-    // gravação em `error_logs` deixam de ser código repetido neste limite.
-    reportarErroDeBoundary('auth-error-boundary', error, errorInfo);
-    void registrarErroNoBanco('AuthErrorBoundary', error, errorInfo);
+
+    this.logErrorToSupabase(error, errorInfo);
+  }
+
+  private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      await supabase.from('error_logs').insert({
+        message: error.message,
+        stack: error.stack,
+        component_name: 'AuthErrorBoundary',
+        url: window.location.href,
+        user_id: session?.user?.id,
+        metadata: {
+          componentStack: errorInfo.componentStack,
+          userAgent: navigator.userAgent,
+          timestamp: new Date().toISOString()
+        }
+      });
+    } catch (e) {
+
+    }
   }
 
   private handleReset = () => {
@@ -51,7 +69,7 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
             <div className="bg-card border rounded-lg p-6 shadow-sm space-y-4 text-center">
               <p className="text-sm text-muted-foreground italic">
-                Ocorreu um erro inesperado na autenticação. Os detalhes foram registrados.
+                "{this.state.error?.message || "Erro de renderização desconhecido"}"
               </p>
 
               <Button
