@@ -23,10 +23,17 @@ vi.mock('./useTechniques', () => ({
   useTechniques: () => ({ data: fx.techniques }),
 }));
 
-vi.mock('@/features/production', () => ({
+vi.mock('@/features/production/hooks/useMachines', () => ({
   useMachines: () => ({ data: fx.machines }),
 }));
 
+vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
+  useBusinessConfig: () => ({
+    getConfig: (_key: string, fallback: unknown) => fallback,
+    updateConfig: vi.fn(),
+    isUpdating: false,
+  }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const dateKeyCalls = vi.hoisted(() => ({ count: 0 }));
