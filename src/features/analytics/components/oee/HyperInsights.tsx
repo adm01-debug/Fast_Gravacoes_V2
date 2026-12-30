@@ -108,7 +108,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
             <Lightbulb className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-tight">AI Hyper Insights</h3>
+            <h3 className="text-sm font-bold uppercase tracking-tight">Insights e Recomendações (IA)</h3>
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
               Recomendações calculadas do período
             </p>
@@ -125,7 +125,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
             )} />
             <CardHeader className="p-4 pb-2">
               <div className="flex justify-between items-start mb-1">
-                <Badge variant="secondary" className="text-[9px] uppercase font-bold py-0 h-4">
+                <Badge variant="secondary" className="text-[11px] uppercase font-bold py-0 h-4">
                   {insight.type}
                 </Badge>
                 <span className="text-[10px] font-black text-primary text-right">
