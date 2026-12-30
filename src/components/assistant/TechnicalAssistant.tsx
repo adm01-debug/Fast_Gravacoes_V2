@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { showErrorToast } from "@/lib/errorHandling";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
-import { createSseDataReader } from "@/lib/sseDataReader";
 import { useTechnicalConversations, useTechnicalMessages } from "@/hooks/useTechnicalConversations";
 import { Trash2, History, Plus } from "lucide-react";
 
@@ -96,39 +95,51 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
-    // Acumulador em array: o React Compiler exige variaveis de closure imutaveis.
+    let textBuffer = "";
+    // Use an array accumulator to avoid mutating a `let` variable inside a
+    // closure — the React Compiler requires local variables used in closures to
+    // be treated as immutable values.
     const contentChunks: string[] = [];
 
-    const aplicarEvento = (jsonStr: string) => {
-      try {
-        const parsed = JSON.parse(jsonStr);
-        const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-        if (!content) return;
-        contentChunks.push(content);
-        const assistantContent = contentChunks.join("");
-        setMessages(prev => {
-          const last = prev[prev.length - 1];
-          if (last?.role === "assistant") {
-            return prev.map((m, i) =>
-              i === prev.length - 1 ? { ...m, content: assistantContent } : m
-            );
-          }
-          return [...prev, { role: "assistant", content: assistantContent }];
-        });
-      } catch {
-        // Evento malformado: descarta so ele, o resto do stream continua.
-      }
-    };
-
-    // A.11.23: mesmo leitor de SSE da pagina do assistente — so entrega evento
-    // completo, entao pedaco cortado no meio do JSON nao some da resposta.
-    const leitorSse = createSseDataReader(aplicarEvento);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      leitorSse.push(decoder.decode(value, { stream: true }));
+      textBuffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+        let line = textBuffer.slice(0, newlineIndex);
+        textBuffer = textBuffer.slice(newlineIndex + 1);
+
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") break;
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) {
+            contentChunks.push(content);
+            const assistantContent = contentChunks.join("");
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last?.role === "assistant") {
+                return prev.map((m, i) =>
+                  i === prev.length - 1 ? { ...m, content: assistantContent } : m
+                );
+              }
+              return [...prev, { role: "assistant", content: assistantContent }];
+            });
+          }
+        } catch {
+          textBuffer = line + "\n" + textBuffer;
+          break;
+        }
+      }
     }
-    leitorSse.flush();
     return contentChunks.join("");
   };
 
@@ -212,7 +223,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               >
                 <Plus className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
+              <Button variant="ghost" size="icon" onClick={onClose}>
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -243,7 +254,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground hover:text-destructive"
+                      className="h-6 w-6 text-muted-foreground hover:text-destructive"
                       aria-label={`Excluir conversa ${c.title}`}
                       onClick={async () => {
                         await deleteConversation.mutateAsync(c.id);
