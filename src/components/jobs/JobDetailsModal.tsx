@@ -469,17 +469,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </Button>
+                    </LoadingButton>
                   )}
                   <Button
                     variant="outline"
@@ -610,13 +610,13 @@ export function JobDetailsModal({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>{t('jobs.priority')}</Label>
+                    <Label htmlFor="job-priority">{t('jobs.priority')}</Label>
                     <Controller
                       name="priority"
                       control={control}
                       render={({ field }) => (
                         <Select onValueChange={field.onChange} value={field.value}>
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger id="job-priority"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="low">{t('jobs.priorities.low')}</SelectItem>
                             <SelectItem value="medium">{t('jobs.priorities.medium')}</SelectItem>
@@ -654,7 +654,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>

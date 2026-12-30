@@ -17,6 +17,7 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -102,6 +103,7 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -203,7 +205,14 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
@@ -453,10 +462,10 @@ export function ProductionRegistrationModal({
 
             {/* Quality Checklist (Hyper-Excellence) */}
             <div className="space-y-4 p-4 rounded-xl bg-primary/5 border border-primary/20 shadow-inner">
-              <Label className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+              <span className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4" />
                 Protocolo de Qualidade 5.0
-              </Label>
+              </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -516,13 +525,14 @@ export function ProductionRegistrationModal({
 
             {/* Photos */}
             <div className="space-y-3">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="production-photos" className="flex items-center gap-2">
                 <Camera className="h-4 w-4" />
                 Fotos da Produção
               </Label>
 
               <input
                 ref={fileInputRef}
+                id="production-photos"
                 type="file"
                 accept="image/*"
                 multiple

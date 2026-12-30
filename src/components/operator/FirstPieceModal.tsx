@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, ScanEye, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
@@ -33,6 +34,7 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
+  const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
 
@@ -85,7 +87,14 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
@@ -148,9 +157,10 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
         ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Fotos da peça (até {MAX_FOTOS})</Label>
+              <Label htmlFor="first-piece-photos">Fotos da peça (até {MAX_FOTOS})</Label>
               <input
                 ref={inputRef}
+                id="first-piece-photos"
                 type="file"
                 accept="image/*"
                 capture="environment"
