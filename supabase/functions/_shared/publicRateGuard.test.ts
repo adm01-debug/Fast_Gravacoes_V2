@@ -1,4 +1,4 @@
-// Teto de volume da function pública `bitrix24-sync` (verify_jwt = false).
+// Teto de volume das functions públicas (`csp-report`, verify_jwt = false).
 //
 // Cada caso mede as MESMAS 300 requisições contra os dois códigos:
 //
@@ -88,10 +88,10 @@ function makeDb(opts: { rpcError?: string } = {}) {
   return { client, rows, calls };
 }
 
-/** Call-site de 58a1dd52 (bitrix24-sync/index.ts:900), verbatim. */
+/** Call-site anterior ao guard, verbatim. */
 function antes(db: ReturnType<typeof makeDb>, req: Request) {
   return checkRateLimit(db.client, {
-    endpoint: "bitrix24-sync",
+    endpoint: "csp-report",
     identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
     max: PER_IP_MAX,
     windowSeconds: 60,
@@ -106,8 +106,8 @@ function depois(
   throttle: ReturnType<typeof createInboundThrottle>,
 ) {
   return guardPublicRequest(db.client, req, {
-    endpoint: "bitrix24-sync",
-    globalEndpoint: "bitrix24-sync-global",
+    endpoint: "csp-report",
+    globalEndpoint: "csp-report-global",
     perIpMax: PER_IP_MAX,
     globalMax: GLOBAL_MAX,
     memoryIpMax: PER_IP_MAX,
@@ -119,12 +119,12 @@ function depois(
 
 /** XFF com o primeiro IP forjado pelo cliente; o do ingress é sempre o último. */
 const forjado = (i: number) =>
-  new Request("http://local/functions/v1/bitrix24-sync?action=oauth-callback", {
+  new Request("http://local/functions/v1/csp-report?action=oauth-callback", {
     headers: { "x-forwarded-for": `10.9.${(i >> 8) & 255}.${i & 255}, 198.51.100.9` },
   });
 
 const honesto = () =>
-  new Request("http://local/functions/v1/bitrix24-sync?action=oauth-callback", {
+  new Request("http://local/functions/v1/csp-report?action=oauth-callback", {
     headers: { "x-forwarded-for": "198.51.100.9" },
   });
 
@@ -159,7 +159,7 @@ Deno.test("furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto 
   });
   // Um único bucket per-IP, o do ingress — nenhum dos 300 forjados.
   assertEquals(
-    [...new Set(db.rows.filter((r) => r.endpoint === "bitrix24-sync").map((r) => r.ip_address))],
+    [...new Set(db.rows.filter((r) => r.endpoint === "csp-report").map((r) => r.ip_address))],
     ["198.51.100.9"],
   );
 });
@@ -238,8 +238,8 @@ Deno.test("furo 4 DEPOIS: RPC ausente (deploy sem db push) também é unavailabl
     rpc: () => Promise.resolve({ data: null, error: { message: "function does not exist" } }),
   };
   const out = await guardPublicRequest(client, honesto(), {
-    endpoint: "bitrix24-sync",
-    globalEndpoint: "bitrix24-sync-global",
+    endpoint: "csp-report",
+    globalEndpoint: "csp-report-global",
     perIpMax: PER_IP_MAX,
     globalMax: GLOBAL_MAX,
     memoryIpMax: PER_IP_MAX,
@@ -257,8 +257,8 @@ Deno.test("furo 4 DEPOIS: exceção do cliente também vira unavailable", async 
     },
   };
   const out = await guardPublicRequest(client, honesto(), {
-    endpoint: "bitrix24-sync",
-    globalEndpoint: "bitrix24-sync-global",
+    endpoint: "csp-report",
+    globalEndpoint: "csp-report-global",
     perIpMax: PER_IP_MAX,
     globalMax: GLOBAL_MAX,
     memoryIpMax: PER_IP_MAX,
