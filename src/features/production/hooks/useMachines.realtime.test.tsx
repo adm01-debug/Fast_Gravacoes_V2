@@ -2,16 +2,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import { createRealtimeMock } from '@/test/realtimeMock';
+import type { RealtimeMock } from '@/test/realtimeMock';
 
-const getActiveMock = vi.fn();
-const realtime = createRealtimeMock();
-
-vi.mock('../index', () => ({
-  machinesService: { getActive: (...args: unknown[]) => getActiveMock(...args) },
+const holder = vi.hoisted(() => ({
+  getActiveMock: vi.fn(),
+  realtime: null as RealtimeMock | null,
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({ supabase: realtime.supabase }));
+vi.mock('../index', () => ({
+  machinesService: { getActive: (...args: unknown[]) => holder.getActiveMock(...args) },
+}));
+
+vi.mock('@/integrations/supabase/client', async () => {
+  const { createRealtimeMock } = await import('@/test/realtimeMock');
+  holder.realtime = createRealtimeMock();
+  return { supabase: holder.realtime.supabase };
+});
 
 import { useMachines } from './useMachines';
 
@@ -22,8 +28,27 @@ function makeWrapper(client: QueryClient) {
 
 describe('useMachines — Realtime invalidation', () => {
   beforeEach(() => {
-    getActiveMock.mockReset();
-    getActiveMock.mockResolvedValue([{ id: 'm1', name: 'Laser-01', is_active: true }]);
+    holder.getActiveMock.mockReset();
+    holder.getActiveMock.mockResolvedValue([{ id: 'm1', name: 'Laser-01', is_active: true }]);
+    holder.realtime!.removeChannel.mockClear();
+  });
+
+  it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+
+    const { unmount } = renderHook(() => useMachines(), { wrapper });
+    await waitFor(() => expect(holder.getActiveMock).toHaveBeenCalledTimes(1));
+    expect(holder.realtime!.removeChannel).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(holder.realtime!.removeChannel).toHaveBeenCalledTimes(1);
+
+    const callsBefore = holder.getActiveMock.mock.calls.length;
+    act(() => holder.realtime!.emit({ eventType: 'UPDATE' }));
+    await new Promise(r => setTimeout(r, 50));
+    expect(holder.getActiveMock.mock.calls.length).toBe(callsBefore);
   });
 
   it('refetches when a Realtime postgres_changes event arrives', async () => {
@@ -32,11 +57,11 @@ describe('useMachines — Realtime invalidation', () => {
 
     const { result } = renderHook(() => useMachines(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(getActiveMock).toHaveBeenCalledTimes(1);
+    expect(holder.getActiveMock).toHaveBeenCalledTimes(1);
 
-    expect(realtime.hasHandler).toBe(true);
-    act(() => realtime.emit({ eventType: 'UPDATE' }));
+    expect(holder.realtime!.hasHandler).toBe(true);
+    act(() => holder.realtime!.emit({ eventType: 'UPDATE' }));
 
-    await waitFor(() => expect(getActiveMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(holder.getActiveMock).toHaveBeenCalledTimes(2));
   });
 });
