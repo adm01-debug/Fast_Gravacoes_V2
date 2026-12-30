@@ -4,7 +4,7 @@ import { renderHook } from '@testing-library/react';
 const useJobsMock = vi.fn();
 const useMachinesMock = vi.fn();
 
-vi.mock('./useJobs', () => ({
+vi.mock('../index', () => ({
   useJobs: (...args: unknown[]) => useJobsMock(...args),
 }));
 

@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,12 +22,12 @@ import {
   Tooltip,
   Legend,
 } from '@/lib/recharts';
-import { Cpu , RefreshCw} from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function MachineComparisonPage() {
-  const { machines, jobs, techniques, error: schedulingError, refetchAll } = useSchedulingData();
-  const { data: oeeData, error: oeeError } = useOEE();
+  const { machines, jobs, techniques } = useSchedulingData();
+  const { data: oeeData } = useOEE();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const activeMachines = useMemo(() => machines.filter(m => m.is_active), [machines]);
@@ -121,21 +120,6 @@ export default function MachineComparisonPage() {
 
   const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent-foreground))', '#22c55e', '#f59e0b'];
 
-  // Etapa 269: falha de leitura deixava o comparativo sem máquina, indistinguivel de "nenhuma cadastrada".
-  if (schedulingError || oeeError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a comparação"
-            description="A leitura das máquinas, das ordens de serviço ou do OEE falhou, então o comparativo não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
     <MainLayout>
       <div className="space-y-6">

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { computeSla, type PackagingSettings } from './usePackagingSettings';
-import type { PackagingSlaOverride } from './usePackagingSlaOverrides';
 
 export interface HeatmapCell {
   weekday: number; // 0..6 (0 = Domingo)
@@ -30,20 +29,16 @@ type UntypedSupabase = {
 
 const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-export function usePackagingSlaHeatmap(
-  settings: PackagingSettings | undefined,
-  days = 30,
-  overrides?: PackagingSlaOverride[] | null,
-) {
+export function usePackagingSlaHeatmap(settings: PackagingSettings | undefined, days = 30) {
   return useQuery<SlaHeatmapData>({
     enabled: !!settings,
-    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults', overrides?.length ?? 0],
+    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults'],
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
       const db = supabase as unknown as UntypedSupabase;
       const { data, error } = await db
         .from('packaging_tasks')
-        .select('id,status,created_at,started_at,completed_at,jobs(technique_id,client)')
+        .select('id,status,created_at,started_at,completed_at')
         .gte('created_at', since);
       if (error) throw error;
 
@@ -53,7 +48,6 @@ export function usePackagingSlaHeatmap(
         created_at: string;
         started_at: string | null;
         completed_at: string | null;
-        jobs?: { technique_id?: string | null; client?: string | null } | null;
       }>;
 
       const grid = new Map<string, HeatmapCell>();
@@ -73,7 +67,7 @@ export function usePackagingSlaHeatmap(
         const cell = grid.get(key);
         if (!cell) continue;
         cell.total += 1;
-        const sla = computeSla(t, settings as PackagingSettings, overrides);
+        const sla = computeSla(t, settings as PackagingSettings);
         if (sla.level === 'overdue') {
           cell.overdue += 1;
           totalOverdue += 1;

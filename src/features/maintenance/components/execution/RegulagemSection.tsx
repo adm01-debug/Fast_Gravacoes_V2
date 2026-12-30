@@ -1,5 +1,4 @@
 import { AlertTriangle, CheckSquare, Info, Zap, Camera } from 'lucide-react';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -10,7 +9,7 @@ import { AdjustmentParameters } from '@/features/maintenance/components/executio
 import type { AdjustmentParams } from '@/features/maintenance/components/execution/AdjustmentParameters';
 import { SupplyList } from '@/features/maintenance/components/execution/SupplyList';
 import type { TechnicalSheet } from '@/hooks/useTechnicalSheets';
-import type { ExecutionAlert } from '@/features/maintenance/types/execution';
+import type { ExecutionAlert } from '@/features/maintenance/components/MaintenanceExecutionModal';
 
 interface QualityResponse {
   approved: boolean;
@@ -102,7 +101,7 @@ export function RegulagemSection({
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
-                                  <StoredEvidenceImage key={i} stored={url} bucket="execution-evidence" alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
                                 ))}
                               </div>
                             )}

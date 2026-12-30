@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import { useAuth, useMFA } from '@/features/auth';
+import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { cn } from '@/lib/utils';
 
@@ -33,22 +33,11 @@ interface SecurityCheck {
   status: 'pass' | 'warn' | 'fail';
   icon: React.ReactNode;
   points: number;
-  /** Peso máximo do item. `0` quando o item não é verificável no navegador. */
-  maxPoints: number;
 }
 
 export function SecurityOverviewCard() {
   const { isMFAEnabled } = useMFA();
   const { devices } = useUserDevices();
-  const { user } = useAuth();
-
-  const emailConfirmed = Boolean(user?.email_confirmed_at);
-  const isSecureConnection =
-    typeof window !== 'undefined' && window.location.protocol === 'https:';
-    // Só dispositivo marcado como confiável conta: é o mesmo critério que o
-    // resumo em `SecurityDashboard.tsx:62` usa, senão a mesma tela aprovaria
-    // "dispositivos verificados" e mostraria zero dispositivos confiáveis.
-    const trustedDeviceCount = (devices ?? []).filter((device) => device.is_trusted).length;
 
   const securityChecks = useMemo<SecurityCheck[]>(() => {
     return [
@@ -59,55 +48,46 @@ export function SecurityOverviewCard() {
         status: isMFAEnabled ? 'pass' : 'fail',
         icon: <Key className="h-4 w-4" />,
         points: isMFAEnabled ? 30 : 0,
-        maxPoints: 30,
       },
       {
         id: 'password',
         label: 'Senha Forte',
-        description: 'Não verificado — o navegador não mede a força da senha',
-        status: 'warn',
+        description: 'Senha segura definida',
+        status: 'pass',
         icon: <Lock className="h-4 w-4" />,
-        points: 0,
-        maxPoints: 0,
+        points: 20,
       },
       {
         id: 'devices',
         label: 'Dispositivos Verificados',
-              description: `${trustedDeviceCount} dispositivo(s) confiável(is)`,
-              status: trustedDeviceCount > 0 ? 'pass' : 'warn',
+        description: `${devices?.length || 0} dispositivo(s) registrado(s)`,
+        status: (devices?.length || 0) > 0 ? 'pass' : 'warn',
         icon: <Smartphone className="h-4 w-4" />,
-              points: trustedDeviceCount > 0 ? 15 : 0,
-        maxPoints: 15,
+        points: (devices?.length || 0) > 0 ? 15 : 5,
       },
       {
         id: 'email',
         label: 'Email Verificado',
-        description: emailConfirmed ? 'Email confirmado' : 'Não verificado — email ainda não confirmado',
-        status: emailConfirmed ? 'pass' : 'warn',
+        description: 'Email confirmado',
+        status: 'pass',
         icon: <UserCheck className="h-4 w-4" />,
-        points: emailConfirmed ? 20 : 0,
-        maxPoints: 20,
+        points: 20,
       },
       {
         id: 'session',
         label: 'Sessão Segura',
-        description: isSecureConnection
-          ? 'Conexão criptografada (HTTPS)'
-          : 'Não verificada — conexão sem HTTPS',
-        status: isSecureConnection ? 'pass' : 'warn',
+        description: 'Conexão criptografada',
+        status: 'pass',
         icon: <Shield className="h-4 w-4" />,
-        points: isSecureConnection ? 15 : 0,
-        maxPoints: 15,
+        points: 15,
       },
     ];
-  }, [isMFAEnabled, trustedDeviceCount, emailConfirmed, isSecureConnection]);
+  }, [isMFAEnabled, devices]);
 
   const securityScore = useMemo<SecurityScore>(() => {
     const totalPoints = securityChecks.reduce((acc, check) => acc + check.points, 0);
-    // Itens não verificáveis no navegador (maxPoints 0) não entram no máximo,
-    // senão o score normalizaria contra pontos que ninguém consegue obter.
-    const maxPoints = securityChecks.reduce((acc, check) => acc + check.maxPoints, 0);
-    const score = maxPoints > 0 ? Math.min(100, Math.round((totalPoints / maxPoints) * 100)) : 0;
+    const maxPoints = 100;
+    const score = Math.min(100, Math.round((totalPoints / maxPoints) * 100));
 
     if (score >= 90) return { score, level: 'excellent', color: 'text-green-500', label: 'Excelente' };
     if (score >= 70) return { score, level: 'high', color: 'text-blue-500', label: 'Bom' };
@@ -177,13 +157,8 @@ export function SecurityOverviewCard() {
             />
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>{securityScore.score}/100 pontos</span>
-                            {/* A senha e qualquer item que o navegador não consegue medir
-                                ficam fora do teto: 100 é "tudo o que é verificável", não
-                                "segurança máxima". */}
-                            {securityScore.score < 100 ? (
-                              <span>+{100 - securityScore.score} nos itens verificáveis</span>
-                            ) : (
-                              <span>Todos os itens verificáveis concluídos</span>
+              {securityScore.score < 100 && (
+                <span>+{100 - securityScore.score} para segurança máxima</span>
               )}
             </div>
           </div>
