@@ -7,19 +7,28 @@ import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { useKioskClaim } from "@/hooks/useKioskClaim";
 
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
   const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
+  // Com internet boa mas socket de tempo real caído a tela do kiosk congela sem
+  // avisar: `isOnline` so reflete navigator.onLine. O status do socket vem do
+  // WebSocketProvider (canal heartbeat compartilhado).
+  const { status: realtimeStatus } = useWebSocketContext();
+  // Enquanto o socket negocia a primeira conexão não é falha ainda.
+  const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
 
   const [selectedMachineId] = useState<string | null>(null);
+  const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -88,6 +97,10 @@ export default function KioskPage() {
   const selectedMachine = selectedMachineId ? getMachineById(selectedMachineId) : null;
 
   const handleStartProduction = async (jobId: string) => {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
@@ -101,6 +114,10 @@ export default function KioskPage() {
   };
 
   const handlePauseProduction = async (jobId: string) => {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
@@ -114,6 +131,10 @@ export default function KioskPage() {
   };
 
   const handleCompleteProduction = (jobId: string) => {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     setProductionJobId(jobId);
     setIsProductionModalOpen(true);
   };
@@ -156,12 +177,35 @@ export default function KioskPage() {
           <ArrowLeft className="h-4 w-4 mr-2" /> Sair do Kiosk
         </Button>
       </div>
+      {claim.isClaimedByOthers && (
+        <div className="fixed inset-x-0 top-0 z-[60] bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
+          <AlertTriangle className="h-4 w-4" />
+          <span>
+            Esta máquina já está aberta em outra aba{claim.owner?.userName ? ` (por ${claim.owner.userName})` : ""}.
+            Registrar produção em duas abas duplica a peça.
+          </span>
+          <Button size="sm" variant="secondary" className="h-7" onClick={claim.assume}>
+            Assumir aqui
+          </Button>
+        </div>
+      )}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none">
         <AnimatePresence>
           {!isOnline && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
               <Badge variant="destructive" className="gap-2 px-3 py-1.5 shadow-lg border-2 border-white/20 animate-pulse">
                 <CloudOff className="h-4 w-4" /> MODO RESILIÊNCIA ATIVO (OFFLINE)
+              </Badge>
+            </motion.div>
+          )}
+          {realtimeDown && (
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
+              <Badge
+                variant="secondary"
+                className="gap-2 px-3 py-1.5 shadow-lg border-2 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                title="A internet está funcionando, mas a atualização em tempo real caiu. A tela está sendo recarregada a cada 2 minutos."
+              >
+                <AlertTriangle className="h-4 w-4" /> TEMPO REAL INDISPONÍVEL — ATUALIZANDO A CADA 2 MIN
               </Badge>
             </motion.div>
           )}

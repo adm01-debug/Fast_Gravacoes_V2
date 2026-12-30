@@ -22,6 +22,7 @@ export const stripeDataSchema = z.object({
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
   machine_id: z.string().uuid().optional(),
+  machine_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 export type MLPredictionPayload = z.infer<typeof mlPredictionPayloadSchema>;

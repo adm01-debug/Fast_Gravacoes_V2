@@ -32,17 +32,6 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const handleHeartbeat = useCallback(() => setStatus('connected'), []);
   usePresenceChannel('heartbeat', handleHeartbeat);
 
-  // Fallback: if the heartbeat presence never fires (no peer online), we still
-  // want to reflect that the realtime WS is reachable via the connection.
-  // Listen to the underlying channel state for SUBSCRIBED/CLOSED/CHANNEL_ERROR.
-  useEffect(() => {
-    const id = setInterval(() => {
-      // Touch setStatus so React rerenders aren't needed — purely a polling
-      // hook for the underlying realtime socket health.
-      setStatus((prev) => prev);
-    }, 30000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     // Initial state: connecting → connected when supabase realtime socket opens.

@@ -7,6 +7,7 @@ import { assertTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
 
 interface UseKanbanDragDropProps {
@@ -90,6 +91,9 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       toast.success('Ordem atualizada');
       onJobsUpdate();
     } catch (error) {
+      // A.2.43: a causa era descartada — o usuario via "Erro ao reordenar" sem
+      // que nada chegasse ao log. RLS negando e rede caindo ficavam iguais.
+      logger.error('Falha ao reordenar OS no Kanban', error, 'useKanbanDragDrop');
       toast.error('Erro ao reordenar');
     } finally {
       setIsUpdating(false);
