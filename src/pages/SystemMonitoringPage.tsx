@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   AlertTriangle as AlertTriangleIcon,
   ShieldAlert as ShieldAlertIcon,
@@ -43,6 +45,13 @@ import {
   type AlertThresholds,
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
+import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { BackupFreshnessCard } from "@/features/admin/components/monitoring/BackupFreshnessCard";
+import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
+import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
+import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
+import { SystemMetricsCard } from "@/features/admin/components/monitoring/SystemMetricsCard";
+import { EdgeHealthCard } from "@/features/admin/components/monitoring/EdgeHealthCard";
 
 function StatCard({
   title,
@@ -75,7 +84,8 @@ export default function SystemMonitoringPage() {
   const [windowKey, setWindowKey] = useState<MonitoringWindow>("24h");
   const [thresholds, setThresholds] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
-  const { data, isLoading, refetch, isFetching } = useMonitoringData(windowKey);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
 
   useEffect(() => {
     const t = loadThresholds();
@@ -105,6 +115,23 @@ export default function SystemMonitoringPage() {
     toast.success("Limiares de alerta salvos");
   };
 
+  // Etapa 169: falha de leitura mostrava zero em falha de RLS, erro de API e login,
+  // o que se le como "sistema saudavel" justamente quando a medicao nao chegou.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="container mx-auto p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o monitoramento"
+            description="A leitura das medições falhou, então os cartões mostrariam zero falha de RLS, zero erro de API e zero bloqueio de login — o que se lê como sistema saudável sem que haja medição. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RefreshCwIcon className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="container mx-auto p-6 space-y-6">
@@ -125,7 +152,16 @@ export default function SystemMonitoringPage() {
                 <TabsTrigger value="7d">7d</TabsTrigger>
               </TabsList>
             </Tabs>
-            <Button variant="outline" size="icon" onClick={() => refetch()} disabled={isFetching} aria-label="Atualizar">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => {
+                refetch();
+                setRefreshKey((atual) => atual + 1);
+              }}
+              disabled={isFetching}
+              aria-label="Atualizar"
+            >
               <RefreshCwIcon className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
             </Button>
             <Popover>
@@ -211,6 +247,18 @@ export default function SystemMonitoringPage() {
           />
         </div>
 
+        <SystemMetricsCard refreshKey={refreshKey} />
+
+        <CronHealthCard />
+        <BackupFreshnessCard />
+
+        <EdgeHealthCard />
+
+        <CronHealthHistoryCard />
+        <CronP95TrendCard />
+        <CronEmailPreferenceCard />
+
+
         <Card>
           <CardHeader>
             <CardTitle>Timeline por hora</CardTitle>
@@ -243,6 +291,8 @@ export default function SystemMonitoringPage() {
             )}
           </CardContent>
         </Card>
+
+        <FeatureFlagsPanel />
 
         <Tabs defaultValue="rls">
           <TabsList>

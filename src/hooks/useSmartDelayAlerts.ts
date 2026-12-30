@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useEffect, useMemo, useRef } from 'react';
+import { useSchedulingData, jobsService } from '@/features/jobs';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import { useAuth } from '@/features/auth';
-import { supabase } from '@/integrations/supabase/client';
+import { logger } from '@/lib/logger';
 
 /**
  * Proactively detects jobs that are approaching or exceeding their estimated duration
@@ -18,6 +18,19 @@ export function useSmartDelayAlerts() {
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
 
+  // A.3.29: "Job Atrasado (minutos)" da tela de Configurações estava sem leitor.
+  const delayedJobMinutes = useMemo(() => {
+    try {
+      const stored = localStorage.getItem('alert-thresholds');
+      const value = stored
+        ? Number((JSON.parse(stored) as Record<string, unknown>).delayedJobMinutes)
+        : NaN;
+      return Number.isFinite(value) && value >= 0 ? value : 60;
+    } catch {
+      return 60;
+    }
+  }, []);
+
   useEffect(() => {
     if (!user) return;
 
@@ -26,13 +39,18 @@ export function useSmartDelayAlerts() {
 
       for (const job of jobs) {
         if (job.status !== 'production' || !job.actual_start_time) continue;
+        // A.2.41: duracao 0 ou ausente dividia por zero (ratio = Infinity) e a OS
+        // era jogada em `delayed` no primeiro ciclo. Sem estimativa nao ha atraso.
+        if (!job.estimated_duration || job.estimated_duration <= 0) continue;
 
         const startTime = new Date(job.actual_start_time);
         const elapsedMinutes = (now.getTime() - startTime.getTime()) / 60000;
         const ratio = elapsedMinutes / job.estimated_duration;
+        // A.3.29: o aviso antecipado respeita o "Job Atrasado (minutos)" configurado.
+        const warnAtMinutes = Math.max(0, job.estimated_duration - delayedJobMinutes);
 
-        // Warning at 80%
-        if (ratio >= 0.8 && ratio < 1.0) {
+        // Warning ahead of the configured margin
+        if (elapsedMinutes >= warnAtMinutes && elapsedMinutes < job.estimated_duration) {
           const key = `warn-${job.id}`;
           if (alertedRef.current.has(key)) continue;
           alertedRef.current.add(key);
@@ -60,11 +78,14 @@ export function useSmartDelayAlerts() {
             href: '/alerts',
           });
 
-          // Auto-mark as delayed
-          await supabase
-            .from('jobs')
-            .update({ status: 'delayed' })
-            .eq('id', job.id);
+          // Etapa 283 — gravava o status direto, sem `assertTransition`. Se a OS
+          // ja tinha saido de `production` (ex.: concluida no meio do intervalo),
+          // o UPDATE cru a voltava para `delayed`. Agora passa pela maquina de estados.
+          try {
+            await jobsService.updateStatus(job.id, 'delayed');
+          } catch (err) {
+            logger.warn('Nao foi possivel marcar a OS como atrasada', { jobId: job.id, error: String(err) }, 'useSmartDelayAlerts');
+          }
         }
       }
 
@@ -79,5 +100,5 @@ export function useSmartDelayAlerts() {
     const interval = setInterval(checkDelays, 2 * 60 * 1000); // every 2 min
 
     return () => clearInterval(interval);
-  }, [user, jobs, add]);
+  }, [user, jobs, add, delayedJobMinutes]);
 }
