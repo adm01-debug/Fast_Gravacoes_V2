@@ -1,19 +1,8 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ChevronLeft, ChevronRight, Plus, LogOut, Shield, Menu } from 'lucide-react';
-
+import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
@@ -21,20 +10,14 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
-import { usePackagingOverdueCount } from '@/features/packaging/hooks/usePackagingOverdueCount';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
-import { StaggeredList } from '../ui/micro-interactions';
+import { StaggeredList, useRipple } from '../ui/micro-interactions';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -43,13 +26,10 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<string[]>(['home', 'planning']);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, user } = useAuth();
+  const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
-  const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -63,17 +43,13 @@ export function AppSidebar() {
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => { if (!isMobile) setMobileOpen(false); }, [isMobile]);
 
-  // Logout apaga o rascunho do Novo Job — formulário sujo pede
-  // confirmação antes de sair (mesmo guard do Voltar/atalhos).
-  const handleSignOut = useCallback(() => {
-    confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
-  }, [confirmIfDirty, signOut, navigate]);
+  const handleSignOut = useCallback(async () => { await signOut(); navigate('/auth'); }, [signOut, navigate]);
 
   const filteredNavGroups = useMemo(() => {
     return navGroups
       .map(group => ({
         ...group,
-        items: group.items.filter(item =>
+        items: group.items.filter(item => 
           !item.allowedRoles || (role && item.allowedRoles.includes(role))
         )
       }))
@@ -81,13 +57,13 @@ export function AppSidebar() {
   }, [role]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item =>
+    return adminNavItems.filter(item => 
       !item.allowedRoles || (role && item.allowedRoles.includes(role))
     );
   }, [role]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
-    return location.pathname === href || location.pathname.startsWith(href + '/');
+    return location.pathname.startsWith(href);
   }, [location.pathname]);
 
   const activeGroup = useMemo(() => {
@@ -104,19 +80,20 @@ export function AppSidebar() {
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
         <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
-          <Button
-            variant="ghost"
-            size="icon"
+          <Button 
+            variant="ghost" 
+            size="icon" 
             onClick={() => setMobileOpen(true)}
-            aria-label="Abrir menu de navegação"
             className="text-sidebar-foreground"
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="flex items-center">
-            <BrandLogo size="sm" showSubtitle={false} />
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center glow-primary">
+              <Printer className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <span className="font-display font-black text-xs tracking-tighter uppercase">FAST</span>
           </div>
-
           <div className="w-10" /> {/* Spacer */}
         </div>
       )}
@@ -140,52 +117,68 @@ export function AppSidebar() {
 
       >
         {/* Header */}
-        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center px-0' : 'justify-between')}>
-          <div className={cn("flex items-center gap-3 overflow-hidden flex-1", collapsed && !isMobile && "justify-center")}>
+        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
+          <div className="flex items-center gap-3 overflow-hidden">
             <AnimatePresence mode="wait">
-              {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
-                <motion.div
-                  key="back-button"
-                  initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: "auto", opacity: 1 }}
-                  exit={{ width: 0, opacity: 0 }}
-                  className="flex-shrink-0"
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('common.back', 'Voltar')}
-                    onClick={() => {
-                      SoundFeedback.navBack();
-                      trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
-                      // Sentinela de dialog primeiro (mesmo padrão de
-                      // BackButton/MainLayout/Breadcrumbs): com dialog aberto
-                      // o Voltar só o fecha — confirmar "descartar?" aqui seria
-                      // enganoso.
-                      if (hasActiveDialogSentinel()) {
-                        goBack();
-                        return;
-                      }
-                      confirmIfDirty(goBack);
-                    }}
-                    className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+              {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
+                  <motion.div
+                    key="back-icon"
+                    initial={{ x: -20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: -20, opacity: 0 }}
+                    className="flex-shrink-0"
                   >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => {
+                        SoundFeedback.navBack();
+                        navigate(-1);
+                      }}
+                      className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="logo-icon"
+                    initial={{ x: 20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: 20, opacity: 0 }}
+                    className={cn(
+                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
+                      collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
+                    )}
+                    style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
+                    role="img"
+                    aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
+                  >
+                    <picture>
+                      <source srcSet="/logo.webp" type="image/webp" />
+                      <img 
+                        src="/logo.png" 
+                        alt="FAST" 
+                        className="w-full h-full object-contain"
+                        fetchPriority="high"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
+              {(!collapsed || isMobile) && (
+                <motion.div 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex-1 min-w-0"
+                >
+                  <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
                 </motion.div>
               )}
-            </AnimatePresence>
-
-            <div className="flex-shrink-0">
-              <BrandLogo
-                collapsed={collapsed && !isMobile}
-                size={collapsed && !isMobile ? "sm" : "md"}
-                showSubtitle={!collapsed || isMobile}
-              />
             </div>
-          </div>
-
-
           {!isMobile && (
             <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -195,33 +188,18 @@ export function AppSidebar() {
 
         {role !== 'operator' && (
           <div className={cn('p-4', collapsed && !isMobile && 'px-2')}>
-            {/* Etapa 274 (UI-24): o <Link> envolvia o <Button>, gerando <a><button>.
-                Agora o botao e o proprio link (asChild), com um unico rotulo. */}
-            {collapsed && !isMobile ? (
-              <Tooltip delayDuration={0}>
-                <TooltipTrigger asChild>
-                  <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-                      <Plus className="h-5 w-5" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                  Novo Agendamento
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-                  <Plus className="h-5 w-5" />
-                  {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
-                </Link>
+            <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+              <Button className={cn(
+                'w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg',
+                collapsed && !isMobile && 'px-0'
+              )}>
+                <Plus className="h-5 w-5" />{(!collapsed || isMobile) && <span className="font-bold uppercase tracking-widest text-[10px]">Novo Agendamento</span>}
               </Button>
-            )}
+            </Link>
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none" id="main-navigation">
           <StaggeredList staggerDelay={0.03}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
@@ -243,7 +221,6 @@ export function AppSidebar() {
                     isActive={isActive}
                     alertCount={alertCount}
                     notificationCount={notificationCount}
-                    packagingOverdueCount={packagingOverdueCount}
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />
@@ -251,77 +228,38 @@ export function AppSidebar() {
               );
             })}
           </StaggeredList>
-
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
-              {(!collapsed || isMobile) && <p className="text-[10px] font-black text-sidebar-foreground/30 uppercase tracking-[0.2em] px-3 py-2 leading-none">Administração</p>}
+              {(!collapsed || isMobile) && <p className="text-xs font-medium text-sidebar-foreground/30 uppercase tracking-wider px-3 py-2">Administração</p>}
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
         </nav>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', collapsed && !isMobile && 'p-2')}>
-          {(!collapsed || isMobile) && <div className="mb-4 px-1"><LanguageSwitcher /></div>}
-          {collapsed && !isMobile ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <div className="flex items-center justify-center rounded-xl p-2 relative group-user">
-                  <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
-                    {profile?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U'}
-                  </div>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border p-3 shadow-xl">
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-black text-sidebar-foreground tracking-tight uppercase leading-none">
-                    {profile?.full_name || user?.email?.split('@')[0] || 'Usuário'}
-                  </p>
-                  <div className="flex items-center gap-1">
-                    <Shield className="w-2.5 h-2.5 text-primary" />
-                    <p className="text-[9px] font-bold text-primary/80 uppercase tracking-[0.2em]">
-                      {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
-                    </p>
-                  </div>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <div className={cn('flex items-center gap-3 rounded-xl p-2 relative group-user')}>
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
-                {profile?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U'}
-              </div>
+          {(!collapsed || isMobile) && <div className="mb-2 px-1"><LanguageSwitcher /></div>}
+          <div className={cn('flex items-center gap-3 rounded-xl p-2 relative group-user', collapsed && !isMobile && 'justify-center p-2')}>
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
+              {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
+            </div>
+            {(!collapsed || isMobile) && (
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-black text-sidebar-foreground truncate tracking-[0.2em] uppercase leading-none mb-1.5">
-                  {profile?.full_name || user?.email?.split('@')[0] || 'Usuário'}
+                <p className="text-sm font-black text-sidebar-foreground truncate tracking-tight uppercase leading-none mb-1">
+                  {profile?.full_name || 'Usuário'}
                 </p>
                 <div className="flex items-center gap-1">
                   <Shield className="w-2.5 h-2.5 text-primary" />
-                  <p className="text-[9px] font-black text-primary/80 uppercase tracking-[0.2em] truncate">
-                    {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
+                  <p className="text-[9px] font-bold text-primary/80 uppercase tracking-widest truncate">
+                    {role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
                   </p>
                 </div>
               </div>
-            </div>
-          )}
-
-          {collapsed && !isMobile ? (
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
-                  <LogOut className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="bg-destructive/90 text-white border-none text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                {t('common.logout')}
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <Button variant="ghost" size="sm" onClick={handleSignOut} className="w-full mt-4 font-black text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500">
-              <LogOut className="h-4 w-4" />
-              <span className="ml-2">{t('common.logout')}</span>
-            </Button>
-          )}
+            )}
+          </div>
+          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-4 font-black text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500', collapsed && !isMobile && 'px-0')}>
+            <LogOut className="h-3.5 w-3.5" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
+          </Button>
         </div>
       </aside>
     </>

@@ -1,4 +1,4 @@
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -32,7 +32,9 @@ export function OfflineStatusBanner({
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData  } = useOfflineSyncContext();
+    cacheData,
+    hasCachedData
+  } = useOfflineSync();
 
   const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number; percentUsed: number } | null>(null);
   const [isCaching, setIsCaching] = useState(false);
@@ -43,8 +45,7 @@ export function OfflineStatusBanner({
         await offlineStorage.init();
         const info = await offlineStorage.getStorageInfo();
         setStorageInfo(info);
-      } catch {
-        // Informação de armazenamento é best-effort; ignora se indisponível.
+      } catch (error) {
       }
     };
     loadStorageInfo();
@@ -77,7 +78,7 @@ export function OfflineStatusBanner({
       'rounded-lg border p-4 space-y-3',
       isOnline
         ? 'bg-card border-border'
-        : 'bg-warning/5 border-warning/30',
+        : 'bg-amber-500/5 border-amber-500/30',
       className
     )}>
       {/* Main Status */}
@@ -85,7 +86,7 @@ export function OfflineStatusBanner({
         <div className="flex items-center gap-3">
           <div className={cn(
             'w-10 h-10 rounded-lg flex items-center justify-center',
-            isOnline ? 'bg-green-500/10' : 'bg-warning/10'
+            isOnline ? 'bg-green-500/10' : 'bg-amber-500/10'
           )}>
             {isOnline ? (
               isSyncing ? (
@@ -94,7 +95,7 @@ export function OfflineStatusBanner({
                 <Cloud className="w-5 h-5 text-green-500" />
               )
             ) : (
-              <CloudOff className="w-5 h-5 text-warning" />
+              <CloudOff className="w-5 h-5 text-amber-500" />
             )}
           </div>
 
@@ -102,18 +103,18 @@ export function OfflineStatusBanner({
             <div className="flex items-center gap-2">
               <h3 className={cn(
                 'font-semibold',
-                isOnline ? 'text-green-500' : 'text-warning'
+                isOnline ? 'text-green-500' : 'text-amber-500'
               )}>
                 {isOnline ? (isSyncing ? 'Sincronizando...' : 'Online') : 'Modo Offline'}
               </h3>
               {!isOnline && (
-                <WifiOff className="w-4 h-4 text-warning" />
+                <WifiOff className="w-4 h-4 text-amber-500" />
               )}
             </div>
 
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               {pendingActionsCount > 0 ? (
-                <span className="flex items-center gap-1 text-warning">
+                <span className="flex items-center gap-1 text-amber-500">
                   <AlertCircle className="w-3.5 h-3.5" />
                   {pendingActionsCount} ação(ões) pendente(s)
                 </span>
@@ -188,7 +189,7 @@ export function OfflineStatusBanner({
 
       {/* Offline Tips */}
       {!isOnline && (
-        <div className="pt-2 border-t border-warning/20">
+        <div className="pt-2 border-t border-amber-500/20">
           <p className="text-sm text-muted-foreground">
             💡 <strong>Dica:</strong> Você pode continuar trabalhando normalmente.
             Todas as alterações serão sincronizadas automaticamente quando a conexão for restaurada.
