@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { endpointDeSync } from "./syncEndpoints";
 import { CalendarClock, Play, Trash2 } from "lucide-react";
 
 /**
@@ -21,13 +22,31 @@ import { CalendarClock, Play, Trash2 } from "lucide-react";
  * (migration INT-02), que chama a função de sync no horário escolhido.
  */
 
-type Integracao = "bitrix24" | "erp";
+/**
+ * Nomes gravados em `sync_agendamentos`. O legado `bitrix24` permanece no tipo
+ * porque agendamentos antigos ainda são listados para remoção.
+ */
+type Integracao = "cadastros" | "erp" | "bitrix24";
 type Horario = "15min" | "1hora" | "6horas" | "diario";
 
-const INTEGRACOES: { id: Integracao; nome: string }[] = [
-  { id: "bitrix24", nome: "Bitrix24" },
-  { id: "erp", nome: "ERP API" },
+/**
+ * `agendavel: false` = continua aparecendo na lista de agendamentos ja gravados
+ * (para o dono rodar ou remover), mas nao se oferece mais para agendar de novo.
+ */
+const INTEGRACOES: { id: Integracao; nome: string; agendavel: boolean }[] = [
+  // Desligado: o CRM/negócios agora é o módulo nativo `crm_negocios`.
+  { id: "bitrix24", nome: "Bitrix24 (descontinuado)", agendavel: false },
+  {
+    id: "cadastros",
+    nome: "Cadastros (Singu, Promo Gifts, DP)",
+    agendavel: true,
+  },
+  // Nome legado do mesmo sync: antes de 20261217021000 a agenda "ERP API"
+  // chamava `/erp-api?action=jobs`, que so devolvia a documentacao da API.
+  { id: "erp", nome: "ERP API (espelho de cadastros)", agendavel: false },
 ];
+
+const AGENDAVEIS = INTEGRACOES.filter((i) => i.agendavel);
 
 const HORARIOS: { id: Horario; nome: string }[] = [
   { id: "15min", nome: "A cada 15 minutos" },
@@ -50,7 +69,7 @@ const quando = (iso: string | null) =>
 
 export function SyncSchedulePanel() {
   const queryClient = useQueryClient();
-  const [integracao, setIntegracao] = React.useState<Integracao>("bitrix24");
+  const [integracao, setIntegracao] = React.useState<Integracao>("cadastros");
   const [horario, setHorario] = React.useState<Horario>("1hora");
 
   const agendaQuery = useQuery({
@@ -100,7 +119,8 @@ export function SyncSchedulePanel() {
 
   const rodarAgora = useMutation({
     mutationFn: async (id: Integracao) => {
-      const fn = id === "bitrix24" ? "bitrix24-sync?action=pull" : "erp-api?action=jobs";
+      const fn = endpointDeSync(id);
+      if (!fn) throw new Error("Integração desativada: o Bitrix24 foi substituído pelo CRM nativo.");
       const { error } = await supabase.functions.invoke(fn, { method: "POST", body: {} });
       if (error) throw error;
     },
@@ -109,8 +129,13 @@ export function SyncSchedulePanel() {
       recarregar();
     },
     onError: (e: unknown) => {
+      // `supabase.functions.invoke` devolve "Edge Function returned a non-2xx
+      // status code" em qualquer 5xx: texto técnico, em inglês e sem causa. O
+      // título fica em PT-BR e a mensagem crua vira detalhe, para diagnóstico.
       const msg = e instanceof Error ? e.message : "";
-      toast.error(msg || "Falha ao disparar a sincronização.");
+      toast.error("Não foi possível disparar a sincronização.", {
+        description: msg || undefined,
+      });
     },
   });
 
@@ -135,7 +160,7 @@ export function SyncSchedulePanel() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {INTEGRACOES.map((i) => (
+                {AGENDAVEIS.map((i) => (
                   <SelectItem key={i.id} value={i.id}>{i.nome}</SelectItem>
                 ))}
               </SelectContent>
@@ -187,7 +212,8 @@ export function SyncSchedulePanel() {
                     variant="ghost"
                     size="sm"
                     onClick={() => rodarAgora.mutate(a.integracao)}
-                    disabled={rodarAgora.isPending}
+                    disabled={rodarAgora.isPending || !endpointDeSync(a.integracao)}
+                    title={!endpointDeSync(a.integracao) ? "Integração desativada: use o CRM nativo" : undefined}
                   >
                     <Play className="h-3.5 w-3.5 mr-1.5" /> Rodar agora
                   </Button>
