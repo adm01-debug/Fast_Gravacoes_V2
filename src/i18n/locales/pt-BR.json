@@ -74,9 +74,7 @@
     "close": "Fechar",
     "finish": "Finalizar",
     "skip": "Pular",
-    "average": "média",
-    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português.",
-    "backToPreviousPage": "Voltar para a página anterior"
+    "average": "média"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -166,11 +164,7 @@
       "production": "Em Produção",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado",
-      "delayed": "Atrasado",
-      "rework": "Retrabalho",
-      "buffer": "Buffer",
-      "packaging": "Embalagem"
+      "cancelled": "Cancelado"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
@@ -348,6 +342,7 @@
       "system": "Sistema"
     },
     "integrations": "Integrações",
+    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
