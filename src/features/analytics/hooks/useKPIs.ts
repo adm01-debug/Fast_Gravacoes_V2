@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
-import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { useSchedulingData } from '@/features/jobs';
 import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
-import { useABCCosts } from '@/hooks/useABCCosts';
-import { useBusinessConfig } from '@/features/admin';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -160,21 +158,8 @@ const DEFAULT_TARGETS: KPITargets = {
   avgDuration: 45,
 };
 
-export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITargets>): {
-  data: KPIData | null;
-  /** OS do período corrente — as mesmas que alimentam os números, usadas na exportação. */
-  periodJobs: DbJob[];
-  isLoading: boolean;
-} {
+export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
   const { jobs, techniques, machines, isLoading } = useSchedulingData();
-  const { averageUnitCost } = useABCCosts();
-  const { getConfig } = useBusinessConfig();
-  // business_config aceita qualquer valor — coage e valida para não
-  // propagar NaN/negativo nos painéis de receita.
-  const pricePerPiece = (() => {
-    const n = Number(getConfig('price_per_piece', 2.5));
-    return Number.isFinite(n) && n > 0 ? n : 2.5;
-  })();
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
@@ -245,7 +230,7 @@ export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITa
       volumeDiff: prevStats.totalPcs > 0 ? ((currentStats.totalPcs - prevStats.totalPcs) / prevStats.totalPcs) * 100 : 0
     };
 
-    const today = formatDateOnly(now);
+    const today = now.toISOString().split('T')[0];
     const totalJobs = validJobs.length;
     const completedJobs = currentStats.completed;
     const inProgressJobs = validJobs.filter(j => j.status === 'production').length;
@@ -386,13 +371,8 @@ export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITa
     const performanceHistory = Array.from({ length: historyDays }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() - (historyDays - 1 - i));
-      const dayKey = formatDateOnly(date);
-      // Um job conta em um único dia: scheduled_date (DATE local) quando existe;
-      // senão a data local do created_at (timestamptz — o prefixo ISO seria UTC
-      // e misturaria dois calendários no mesmo OR).
-      const dayJobs = validJobsAll.filter(j =>
-        (j.scheduled_date || (j.created_at ? formatDateOnly(new Date(j.created_at)) : '')) === dayKey
-      );
+      const dayKey = date.toISOString().split('T')[0];
+      const dayJobs = validJobsAll.filter(j => j.scheduled_date === dayKey || j.created_at?.startsWith(dayKey));
       const dayStats = calculateStats(dayJobs);
       return {
         date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
@@ -407,24 +387,11 @@ export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITa
       // currentStats.lossRate already uses produced_quantity + lost_pieces as the denominator
       lossRate, averageOccupancy,
       productivityByMachine, productivityByTechnique, productivityByProduct, todayStats, performanceHistory, comparison, predictions, anomalies, targets,
-      estimatedRevenue: completedPieces * pricePerPiece, costOfLosses: lostPieces * averageUnitCost,
+      estimatedRevenue: completedPieces * 2.5, costOfLosses: lostPieces * 1.8,
     };
-  }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
+  }, [jobs, techniques, machines, period, customTargets]);
 
-  const periodJobs = useMemo(() => {
-    if (!jobs) return [];
-    if (period === "all") return jobs.filter(isValidJob);
-    const now = new Date();
-    const days = { day: 1, week: 7, month: 30, year: 365 }[period];
-    return jobs.filter((job) => {
-      if (!isValidJob(job)) return false;
-      const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
-      const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
-      return diffDays >= 0 && diffDays <= days;
-    });
-  }, [jobs, period]);
-
-  return { data, periodJobs, isLoading };
+  return { data, isLoading };
 }
 
 export function calculateEstimatedTime(params: {
