@@ -1,9 +1,5 @@
 # Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2
 
-> **Documento histórico (2026-05-20).** Números e achados abaixo valem para aquela data; não use como
-> estado corrente. Para o estado atual, consulte a branch `contexto` (`docs/contexto/`) e
-> `docs/auditorias/atualizacao-2026-12-14/`.
-
 **Data:** 2026-05-20  
 **Analista:** Desenvolvedor Back-End Sênior (Claude Code)  
 **Escopo:** Análise completa do sistema — arquitetura, segurança, banco de dados, performance, manutenibilidade e operacionalidade  
