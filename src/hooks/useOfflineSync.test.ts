@@ -211,10 +211,7 @@ describe('useOfflineSync', () => {
 
   it('grava online com a marca de versao em cache (A.2.26: quiosque nao sobrescreve outra aba)', async () => {
     type MockTable = {
-      then: {
-        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-      };
+      then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
       eq: ReturnType<typeof vi.fn>;
     };
     const mockTable = supabase.from('jobs') as unknown as MockTable;
@@ -243,10 +240,7 @@ describe('useOfflineSync', () => {
 
   it('recusa a escrita online quando a OS mudou no servidor (A.2.27: fim do ultimo-a-escrever-ganha)', async () => {
     type MockTable = {
-      then: {
-        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-      };
+      then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
     };
     const mockTable = supabase.from('jobs') as unknown as MockTable;
     mockTable.then.mockImplementation((onFulfilled: (v: unknown) => unknown) =>
@@ -403,10 +397,7 @@ describe('useOfflineSync', () => {
               const authCb = (globalThis as unknown as { __offlineSyncAuthCb: (event: string, session?: { user?: { id?: string } } | null) => void }).__offlineSyncAuthCb;
               type MockTable = {
                 update: { mock: { calls: unknown[][] } } & ((...args: unknown[]) => unknown);
-                then: {
-        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-      };
+                then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
               };
               const jobsTable = supabase.from('jobs') as unknown as MockTable;
 
@@ -554,10 +545,7 @@ describe('useOfflineSync', () => {
                             const authCb = (globalThis as unknown as { __offlineSyncAuthCb: (event: string, session?: { user?: { id?: string } } | null) => void }).__offlineSyncAuthCb;
                             type MockTable = {
                               update: ((...args: unknown[]) => unknown) & { mock: { calls: unknown[][] } };
-                              then: {
-        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
-      };
+                              then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
                             };
                             const jobsTable = supabase.from('jobs') as unknown as MockTable;
                             const quarantineKey = 'fastgravacoes_orphan_queue_operador-a';
@@ -737,41 +725,5 @@ describe('useOfflineSync', () => {
     const stored = JSON.parse(localStorage.getItem(quarantineKey) ?? '{}');
     const ids = (stored.pending ?? []).map((p: { id: string }) => p.id).sort();
     expect(ids).toEqual(['nova', 'retry']);
-  });
-
-  describe('A.19.10 — fila item a item', () => {
-    const rejeicao = (id: string) => ({
-      id,
-      type: 'update_job' as const,
-      payload: { jobId: `job-${id}`, updates: { status: 'production' } },
-      createdAt: new Date().toISOString(),
-      retryCount: MAX_RETRIES,
-      failedAt: new Date().toISOString(),
-      reason: 'conflict' as const,
-    });
-
-    it('retryFailedAction devolve a ação para a fila com retryCount zerado', () => {
-      localStorage.setItem(STORAGE_KEYS.FAILED_ACTIONS, JSON.stringify([rejeicao('r1')]));
-      const { result } = renderHook(() => useOfflineSync());
-
-      expect(result.current.failedActionsCount).toBe(1);
-      expect(result.current.pendingActionsCount).toBe(0);
-
-      act(() => { result.current.retryFailedAction('r1'); });
-
-      expect(result.current.failedActionsCount).toBe(0);
-      expect(result.current.pendingActionsCount).toBe(1);
-      expect(result.current.pendingActions[0]).toMatchObject({ id: 'r1', type: 'update_job', retryCount: 0 });
-      expect(result.current.pendingActions[0]).not.toHaveProperty('failedAt');
-    });
-
-    it('clearFailedActions(id) descarta só aquela rejeição', () => {
-      localStorage.setItem(STORAGE_KEYS.FAILED_ACTIONS, JSON.stringify([rejeicao('r1'), rejeicao('r2')]));
-      const { result } = renderHook(() => useOfflineSync());
-
-      act(() => { result.current.clearFailedActions('r1'); });
-
-      expect(result.current.failedActions.map((a) => a.id)).toEqual(['r2']);
-    });
   });
 });

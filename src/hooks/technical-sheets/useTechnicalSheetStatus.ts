@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import { TechnicalSheet } from './technicalSheetsTypes';
 
@@ -24,6 +24,7 @@ const TITULO_SUCESSO: Record<TechnicalSheetStatus, string> = {
  * sheets"); a UI esconde a ação para os outros papéis.
  */
 export const useTechnicalSheetStatus = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const setStatus = useMutation({
@@ -44,10 +45,10 @@ export const useTechnicalSheetStatus = () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit'] });
-      toast(TITULO_SUCESSO[status]);
+      toast({ title: TITULO_SUCESSO[status] });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao alterar status', { description: createAppError(error).message });
+      toast({ title: 'Erro ao alterar status', description: createAppError(error).message, variant: 'destructive' });
     },
   });
 
