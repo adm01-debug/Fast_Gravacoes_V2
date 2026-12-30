@@ -62,7 +62,7 @@ export default function InventoryPage() {
     rotulo: 'Estoque',
     quantidade: items.length,
   });
-  const { data: movements } = useInventoryMovements();
+  const { data: movements, error: movementsError, refetch: refetchMovements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
   const { jobs } = useSchedulingData();
@@ -267,6 +267,17 @@ export default function InventoryPage() {
             title="Não foi possível carregar o estoque"
             description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
             action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
+          />
+        )}
+
+        {/* QA.080: a leitura das movimentacoes alimenta a sugestao de compra e
+            a validacao das previsoes; falhar em silencio escondia a causa. */}
+        {movementsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as movimentações"
+            description="As sugestões de compra e a validação das previsões usam o histórico de saídas e ficam incompletas até a leitura voltar. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchMovements() }}
           />
         )}
 
