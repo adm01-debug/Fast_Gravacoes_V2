@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { Layers, ClipboardCheck } from 'lucide-react';
 import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/features/inventory';
 import { QualityDashboardCards } from './QualityDashboardCards';
+import { EmptyState } from '@/components/ui/empty-state';
 import { LotComponentsTab } from './LotComponentsTab';
 import { LotMovementsTab } from './LotMovementsTab';
 import { LotInspectionsTab } from './LotInspectionsTab';
@@ -43,7 +44,7 @@ const STATUS_OPTIONS: Record<string, { label: string; targets: string[] }> = {
 export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalProps) {
   const { data: components } = useLotComponents(lot.id);
   const { data: movements } = useLotMovements(lot.id);
-  const { data: inspections } = useLotInspections(lot.id);
+  const { data: inspections, isError: inspectionsFailed, refetch: refetchInspections } = useLotInspections(lot.id);
   const { updateLot, deleteLot, restoreLot } = useTraceabilityMutations();
   const { data: jobs } = useJobs();
 
@@ -285,7 +286,17 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           <Card><CardContent className="pt-3 pb-3"><p className="text-xs text-muted-foreground">Validade</p><p className="font-medium text-sm mt-1">{lot.expiration_date ? format(parseDateOnly(lot.expiration_date) ?? new Date(), 'dd/MM/yyyy') : 'N/A'}</p></CardContent></Card>
         </div>
 
-        {inspections && inspections.length > 0 && <QualityDashboardCards inspections={inspections} />}
+        {/* QA.295: falha de leitura nao pode virar "nenhuma inspecao". */}
+        {inspectionsFailed && (
+          <EmptyState
+            variant="error"
+            size="sm"
+            title="N?o foi poss?vel carregar as inspe??es deste lote"
+            description="A leitura das inspe??es falhou, ent?o a aus?ncia delas aqui n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchInspections() }}
+          />
+        )}
+        {!inspectionsFailed && inspections && inspections.length > 0 && <QualityDashboardCards inspections={inspections} />}
 
         <Tabs defaultValue="components">
           <TabsList className="grid w-full grid-cols-4">
@@ -296,7 +307,7 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           </TabsList>
           <TabsContent value="components"><LotComponentsTab lot={lot} components={components} /></TabsContent>
           <TabsContent value="movements"><LotMovementsTab lot={lot} movements={movements} /></TabsContent>
-          <TabsContent value="inspections"><LotInspectionsTab lot={lot} inspections={inspections} /></TabsContent>
+          <TabsContent value="inspections"><LotInspectionsTab lot={lot} inspections={inspections} erroLeitura={inspectionsFailed} onTentarNovamente={() => void refetchInspections()} /></TabsContent>
           <TabsContent value="photos">
             <div className="p-4">
               <ProductionPhotos photos={allPhotos} jobId={lot.job_id || undefined} />

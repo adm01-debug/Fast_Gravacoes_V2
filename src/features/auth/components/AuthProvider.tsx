@@ -7,6 +7,7 @@ import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
+import { authLimiter } from '@/lib/rateLimiter';
 import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 import { offlineStorage } from '@/lib/offlineStorage';
 import { assinarSaidaDeSessao, publicarSaidaDeSessao } from '@/lib/crossTabSync';
@@ -403,6 +404,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
+    // A.16.20: o `AuthService.signIn` so consulta o balde DEPOIS do
+    // `checkLockout` — a rajada ja saiu do navegador antes do balde ver nada.
+    // Aqui o balde segura a sexta tentativa seguida sem gerar requisicao.
+    // A borda real continua sendo o lockout do servidor logo abaixo.
+    if (!authLimiter.tryAcquire()) {
+      const esperaSegundos = Math.max(1, Math.ceil(authLimiter.getWaitTime() / 1000));
+      return {
+        error: new LockoutError(
+          `Muitas tentativas de acesso em sequencia. Aguarde ${esperaSegundos} segundo(s) e tente de novo.`,
+          { remainingMinutes: Math.ceil(esperaSegundos / 60) },
+        ),
+      };
+    }
+
     const lockoutStatus = await AuthService.checkLockout(email);
 
         if (lockoutStatus.geo_blocked) {
@@ -507,10 +522,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signUp = async (_email: string, _password: string, _fullName: string) => {
-    return { error: new Error('Cadastro público desabilitado. Solicite acesso ao gestor.') };
-  };
-
   const avisarSaidaEmOutraAba = () => {
     if (avisoDeSaidaRef.current) return;
     avisoDeSaidaRef.current = true;
@@ -555,7 +566,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetchUserData,
     isLoading,
     signIn,
-    signUp,
     signOut,
     isCoordinator: role === 'coordinator' || role === 'admin',
     isOperator: role === 'operator',
