@@ -4,32 +4,11 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
-import { eventoDoMonitor } from "./persistencia.ts";
-
-/**
- * Etapa 213: grava a degradacao em `security_events` com o contrato real da
- * tabela (`event_type`, `severity`, `details`). Devolve o erro em vez de
- * descarta-lo: o monitor precisa saber que a auditoria nao foi gravada.
- */
-export async function auditDegradation(
-  client: { from: (t: string) => { insert: (r: unknown) => Promise<{ error: { message: string } | null }> } },
-  input: { status: string; health: HealthResponse | null; latencyMs: number; requestId: string },
-): Promise<{ error: { message: string } | null }> {
-  const { error } = await client.from("security_events").insert(
-    eventoDoMonitor({
-      status: input.status,
-      latencyMs: input.latencyMs,
-      checks: input.health?.checks ?? {},
-      requestId: input.requestId,
-    }),
-  );
-  return { error: error ?? null };
-}
 
 interface HealthResponse {
   // O health-check responde healthy/degraded/unhealthy; chamadas antigas
@@ -126,15 +105,20 @@ Deno.serve(async (req) => {
     // Audit in security_events
     // security_events nao possui description/metadata: as colunas reais sao
     // severity (NOT NULL) e details. O insert anterior passava colunas
-    // inexistentes e a degradacao nunca era auditada. O payload fica em
-    // persistencia.ts para o teste travar o formato (etapa 213).
-    const { error: auditError } = await auditDegradation(
-      supabase as unknown as Parameters<typeof auditDegradation>[0],
-      { status, health, latencyMs, requestId },
-    );
-    if (auditError) {
-      log.warn("health_audit_failed", { error: auditError.message });
-    }
+    // inexistentes e a degradacao nunca era auditada.
+    await supabase.from("security_events").insert({
+      event_type: "HEALTH_DEGRADED",
+      // severidade no vocabulario aceito por `SecurityEventsLog` (high/medium seriam
+      // renderizados como "info" e sem toast)
+      severity: status === "fail" ? "error" : "warning",
+      details: {
+        source: "health-monitor",
+        status,
+        latency_ms: latencyMs,
+        checks: health?.checks ?? {},
+        request_id: requestId,
+      },
+    });
 
     // Forward to Sentry if DSN configured
     const dsn = Deno.env.get("SENTRY_DSN");

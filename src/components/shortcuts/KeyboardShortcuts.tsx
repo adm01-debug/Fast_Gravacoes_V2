@@ -275,15 +275,12 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
   );
 }
 
-// Hook for registering component-specific shortcuts.
-// Sem provider o atalho so nao entra na ajuda: a tela continua funcionando
-// (o handler do proprio componente e quem executa a acao).
+// Hook for registering component-specific shortcuts
 export function useRegisterShortcut(shortcut: Shortcut) {
-  const context = React.useContext(KeyboardShortcutsContext);
+  const { registerShortcut, unregisterShortcut } = useKeyboardShortcuts();
 
   React.useEffect(() => {
-    if (!context) return;
-    context.registerShortcut(shortcut);
-    return () => context.unregisterShortcut(shortcut.keys);
-  }, [shortcut, context]);
+    registerShortcut(shortcut);
+    return () => unregisterShortcut(shortcut.keys);
+  }, [shortcut, registerShortcut, unregisterShortcut]);
 }
