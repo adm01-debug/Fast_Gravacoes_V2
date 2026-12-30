@@ -26,12 +26,11 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className={cn(
                     "text-[10px] uppercase font-bold px-1.5 py-0 h-4",
-                    studio.healthScore === null ? "text-muted-foreground border-muted-foreground/20" :
                     studio.healthScore > 90 ? "text-green-500 border-green-500/20" :
                     studio.healthScore > 70 ? "text-yellow-500 border-yellow-500/20" :
                     "text-red-500 border-red-500/20"
                   )}>
-                    {studio.healthScore === null ? 'Sem leitura de saúde' : `Saúde: ${studio.healthScore}%`}
+                    Health: {studio.healthScore}%
                   </Badge>
                   <Badge variant="outline" className="text-[10px] uppercase font-bold px-1.5 py-0 h-4">
                     OEE: {studio.oee}%
@@ -54,36 +53,18 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>Saúde das máquinas (falhas / MTBF)</span>
-                  <span>{studio.healthScore === null ? '--' : `${studio.healthScore}%`}</span>
+                  <span>General Status</span>
+                  <span>{studio.healthScore}%</span>
                 </div>
-                {studio.healthScore === null ? (
-                  <p className="text-[11px] text-muted-foreground italic">
-                    Sem métrica de saúde calculada para as máquinas deste estúdio
-                  </p>
-                ) : (
-                  <>
-                    <Progress value={studio.healthScore} className="h-1.5" />
-                    {studio.healthMetrics && (
-                      <p className="text-[10px] text-muted-foreground">
-                        {studio.healthMetrics.equipamentos} equip. · {studio.healthMetrics.falhasCorretivas} falha(s) corretiva(s)
-                        {studio.healthMetrics.mtbfHoras !== null ? ` · MTBF ${studio.healthMetrics.mtbfHoras}h` : ''}
-                        {studio.healthMetrics.mttrHoras !== null ? ` · MTTR ${studio.healthMetrics.mttrHoras}h` : ''}
-                      </p>
-                    )}
-                  </>
-                )}
+                <Progress value={studio.healthScore} className="h-1.5" />
               </div>
               
               <div className="pt-2 border-t border-primary/5">
                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Consumables / Wear</p>
-                {studio.consumables.length === 0 ? (
-                  <p className="text-[11px] text-muted-foreground italic">Sem dados de consumíveis para este estúdio</p>
-                ) : (
                 <div className="space-y-2">
                   {studio.consumables.map((item, idx) => (
                     <div key={idx} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-medium">
+                      <div className="flex justify-between text-[9px] font-medium">
                         <span>{item.name}</span>
                         <span className={cn(
                           item.level < 20 ? "text-red-500 font-bold" : 
@@ -105,12 +86,11 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
                     </div>
                   ))}
                 </div>
-                )}
               </div>
               
               {studio.maintenanceStatus !== 'optimal' && (
                 <div className="mt-2 p-2 bg-yellow-500/5 rounded border border-yellow-500/10">
-                  <p className="text-[11px] text-yellow-600 font-bold flex items-center gap-1">
+                  <p className="text-[9px] text-yellow-600 font-bold flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     Recommended maintenance in 48h
                   </p>
