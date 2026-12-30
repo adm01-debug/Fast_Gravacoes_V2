@@ -7,37 +7,37 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
+import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
-import { compressImage, mapComLimite } from '@/lib/imageCompression';
+import { DbJob } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
-import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
-import { atualizarLotesDaOS } from '@/lib/productionLotProgress';
 import {
   Camera,
   Upload,
+  X,
   CheckCircle2,
   AlertTriangle,
   Package,
   Trash2,
-  Loader2,
-  ScanEye
+  Loader2
 } from 'lucide-react';
-import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
-import { useRBAC } from '@/features/auth/hooks/useRBAC';
-import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
+const ALLOWED_OPERATOR_FIELDS = [
+  'produced_quantity',
+  'lost_pieces',
+  'actual_start_time',
+  'actual_end_time',
+  'production_photos',
+  'notes'
+] as const;
 
+type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
@@ -62,7 +62,7 @@ function sanitizeOperatorPayload(data: {
   actual_end_time?: string;
   production_photos?: string[] | null;
   notes?: string | null;
-  [key: string]: unknown;
+  [key: string]: any;
 }): SanitizedPayload {
   const sanitized: SanitizedPayload = {};
 
@@ -107,7 +107,6 @@ export function ProductionRegistrationModal({
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   // Checklist de Qualidade (Hyper-Excellence)
@@ -120,18 +119,6 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
-  const { isOnline, registerProductionOffline } = useOfflineSyncContext();
-
-  // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
-  // fechamento sem a primeira peca aprovada. A tela mostra o portao antes de o
-  // operador preencher tudo e levar um erro do banco no fim.
-  const [pecaOpen, setPecaOpen] = useState(false);
-  const { aprovada: pecaAprovada, vigente: pecaVigente, isLoading: carregandoPeca } = usePrimeiraPeca(job?.id);
-  // Enquanto o papel nao chega, o botao de registrar fica escondido (o gate nao
-  // pode liberar antes de saber quem e o usuario).
-  const { role, isLoading: carregandoPapel } = useRBAC({ enabled: true });
-  const podeRegistrarPeca =
-    carregandoPapel || !role ? false : ['operator', 'coordinator', 'manager'].includes(role);
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -157,40 +144,38 @@ export function ProductionRegistrationModal({
     setIsUploading(true);
 
     try {
-      // Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL
-      // (e o conteudo que o operador escolheu); so depois a imagem e redimensionada
-      // e recomprimida. E os envios passam a ser simultaneos com teto de 3: eram
-      // em serie, um `await` por foto, e com cinco fotos na rede da fabrica o
-      // operador esperava cinco vezes.
-      const escolhidos = Array.from(files);
-      const validados: File[] = [];
-      for (const file of escolhidos) {
+      const uploadedUrls: string[] = [];
+
+      for (const file of Array.from(files)) {
+        // Validação por Magic Bytes (Segurança 10/10)
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
           toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
           continue;
         }
-        validados.push(file);
-      }
 
-      const enviados = await mapComLimite(validados, 3, async (original) => {
-        const paraEnviar = await compressImage(original);
-        const fileExt = paraEnviar.name.split('.').pop();
+        const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        try {
-          // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
-          return upload.path;
-        } catch {
-          toast.error(`Erro ao enviar foto: ${original.name}`);
-          return null;
+
+        const { error: uploadError } = await supabase.storage
+          .from('production-photos')
+          .upload(fileName, file);
+
+        if (uploadError) {
+          toast.error(`Erro ao enviar foto: ${file.name}`);
+          continue;
         }
-      });
-      const uploadedUrls = enviados.filter((p): p is string => p !== null);
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('production-photos')
+          .getPublicUrl(fileName);
+
+        uploadedUrls.push(publicUrl);
+      }
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);
@@ -200,20 +185,8 @@ export function ProductionRegistrationModal({
     }
   };
 
-  // Tirar do array nao apagava nada: a foto continuava no balde privado
-  // (production-photos nao tinha policy de DELETE, migration 20261206121500).
-  const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
-    setRemovingPhoto(photo);
-    try {
-      await removeStoredFile(photo, 'production-photos');
-    } catch {
-      toast.error('Erro ao remover foto do servidor');
-      return;
-    } finally {
-      setRemovingPhoto(null);
-    }
-    setPhotos(prev => prev.filter(p => p !== photo));
+  const handleRemovePhoto = (index: number) => {
+    setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSave = async () => {
@@ -224,18 +197,6 @@ export function ProductionRegistrationModal({
       toast.error('Quantidades não podem ser negativas');
       return;
     }
-    if (producedQuantity > job.quantity * 3) {
-      toast.error(`Quantidade produzida muito alta (máximo ${(job.quantity * 3).toLocaleString()})`);
-      return;
-    }
-    // Build finalNotes first so the length check covers the full string
-    const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
-    const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
-
-    if (finalNotes.length > 2000) {
-      toast.error('Observações excedem o limite de 2000 caracteres');
-      return;
-    }
 
     if (!canTransition(job.status as JobStatus, 'finished')) {
       toast.error(`Job não pode ser finalizado no estado atual: "${job.status}"`);
@@ -244,47 +205,15 @@ export function ProductionRegistrationModal({
 
     setIsSaving(true);
 
-    // A1382 / A.19.51: sem rede, o registro de producao (quantidade, perda,
-    // fotos, checklist e status `finished`) entra na fila offline e e
-    // reaplicado quando a conexao volta — antes a tela dependia de uma
-    // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
-    // na oficina sem sinal.
-    if (!isOnline) {
-      // FAST[17]: quando a primeira peca ainda nao esta aprovada, a fila guarda
-      // o que foi produzido sem pedir o fechamento, e a OS continua em
-      // producao (o replay era recusado pela trava do banco).
-      const resultado = registerProductionOffline(
-        job.id,
-        producedQuantity,
-        lostPieces,
-        finalNotes,
-        photos.length > 0 ? photos : undefined,
-        { finalizar: pecaAprovada },
-      ) as unknown as { error: Error | null };
-      if (resultado.error) {
-        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
-        setIsSaving(false);
-        return;
-      }
-      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      toast.success(
-        pecaAprovada
-          ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
-          : 'Producao salva offline. A OS so fecha online, com a primeira peca aprovada.',
-      );
-      onOpenChange(false);
-      setIsSaving(false);
-      return;
-    }
-
     try {
+      // Append checklist to notes for traceability
+      const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
+      const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
 
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        // Etapa 051: status e carimbo de fim ficam com jobsService.updateStatus;
-        // a copia local recarimbava o fim sem a regra de retorno de embalagem.
+        status: 'finished',
+        actual_end_time: new Date().toISOString(),
         lost_pieces: lostPieces,
         notes: finalNotes,
         produced_quantity: producedQuantity,
@@ -294,41 +223,20 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
-      // transicao contra o status real do banco e carimba inicio/fim; os campos de
-      // producao vao num update comum, sem mexer em status.
-      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
-      // Etapa 237 (RN-03): a marca de versao lida com a OS vai na gravacao. Se
-      // outra pessoa (outra aba, o quiosque, o Kanban) concluiu esta OS antes,
-      // a gravacao e recusada em vez de sobrescrever a quantidade e a perda
-      // dela. `updateStatus` carimba a marca nova, por isso a segunda gravacao
-      // usa a marca que ele devolveu, nao a lida no inicio.
-      const comStatus = await jobsService.updateStatus(job.id, 'finished', undefined, {
-        expectedUpdatedAt: job.updated_at,
-      });
-      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
-        expectedUpdatedAt: comStatus.updated_at,
-      });
+      const { error } = await supabase
+        .from('jobs')
+        .update(sanitizedPayload)
+        .eq('id', job.id);
 
-      // A.6.28/A.6.29: o lote de rastreio da OS recebe o que foi produzido
-      // aqui; sem isso o progresso do lote ficava em zero e o encarregado
-      // digitava a quantidade uma segunda vez.
-      await atualizarLotesDaOS(job.id, producedQuantity);
+      if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
-      // Etapa 237: em conflito, recarrega as listas antes de avisar — o operador
-      // ve o numero que a outra pessoa gravou e decide com ele na tela.
-      if (error instanceof JobConflictError) {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
-      }
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro ao salvar registro de produção: ${message}`);
     } finally {
       setIsSaving(false);
     }
@@ -352,51 +260,6 @@ export function ProductionRegistrationModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <ScanEye className="h-4 w-4 text-primary" />
-              Primeira peça
-            </span>
-            {carregandoPeca ? (
-              <Badge variant="outline">Verificando…</Badge>
-            ) : pecaAprovada ? (
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                Aprovada
-              </Badge>
-            ) : pecaVigente ? (
-              <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">
-                Aguardando aprovação
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
-                Não registrada
-              </Badge>
-            )}
-          </div>
-          {!carregandoPeca && !pecaAprovada && (
-            <>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {pecaVigente
-                  ? 'A coordenação precisa aprovar a peça registrada antes de finalizar a produção.'
-                  : 'Fotografe a primeira peça e envie para aprovação — sem isso a produção não fecha.'}
-              </p>
-              {!pecaVigente && podeRegistrarPeca && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="mt-2"
-                  onClick={() => setPecaOpen(true)}
-                >
-                  <ScanEye className="h-4 w-4 mr-2" />
-                  Registrar primeira peça
-                </Button>
-              )}
-            </>
-          )}
-        </div>
-
         <ScrollArea className="max-h-[70vh] pr-4">
           <div className="space-y-6 py-4">
             {/* Job Info */}
@@ -419,7 +282,6 @@ export function ProductionRegistrationModal({
                 id="produced"
                 type="number"
                 min={0}
-                max={job.quantity * 3}
                 value={producedQuantity}
                 onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
                 className="bg-background"
@@ -509,7 +371,6 @@ export function ProductionRegistrationModal({
                 placeholder="Adicione observações sobre a produção..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                maxLength={2000}
                 className="bg-background min-h-[80px]"
               />
             </div>
@@ -554,9 +415,8 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <StoredEvidenceImage
-                        stored={photo}
-                        bucket="production-photos"
+                      <img
+                        src={photo}
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
@@ -565,15 +425,9 @@ export function ProductionRegistrationModal({
                         variant="destructive"
                         size="icon"
                         className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(photo)}
-                        disabled={removingPhoto !== null}
-                        aria-label={`Remover foto ${index + 1}`}
+                        onClick={() => handleRemovePhoto(index)}
                       >
-                        {removingPhoto === photo ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3 w-3" />
-                        )}
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   ))}
@@ -595,8 +449,7 @@ export function ProductionRegistrationModal({
           <Button
             className="flex-1 bg-green-600 hover:bg-green-700"
             onClick={handleSave}
-            disabled={isSaving || (!carregandoPeca && !pecaAprovada)}
-            title={!carregandoPeca && !pecaAprovada ? 'A primeira peça precisa estar aprovada para finalizar' : undefined}
+            disabled={isSaving}
           >
             {isSaving ? (
               <>
@@ -612,12 +465,6 @@ export function ProductionRegistrationModal({
           </Button>
         </div>
       </DialogContent>
-
-      <FirstPieceModal
-        open={pecaOpen}
-        onOpenChange={setPecaOpen}
-        job={job ? { id: job.id, order_number: job.order_number, product: job.product } : null}
-      />
     </Dialog>
   );
 }
