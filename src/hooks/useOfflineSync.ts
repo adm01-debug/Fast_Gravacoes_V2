@@ -1,7 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import type { TablesUpdate } from '@/integrations/supabase/types';
-import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 
 interface PendingAction {
@@ -13,9 +11,9 @@ interface PendingAction {
 }
 
 interface CachedData {
-  jobs: any[];
-  machines: any[];
-  techniques: any[];
+  jobs: unknown[];
+  machines: unknown[];
+  techniques: unknown[];
   lastSyncedAt: string | null;
 }
 
@@ -41,8 +39,7 @@ export function useOfflineSync() {
         setPendingActions(JSON.parse(stored));
       }
     } catch (error) {
-      logger.warn('Falha ao carregar ações offline do localStorage', error, 'useOfflineSync');
-      localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
+      if (import.meta.env.DEV) console.error('Error loading pending actions:', error);
     }
   }, []);
 
@@ -58,8 +55,7 @@ export function useOfflineSync() {
         }
       }
     } catch (error) {
-      logger.warn('Falha ao carregar dados em cache do localStorage', error, 'useOfflineSync');
-      localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
+      if (import.meta.env.DEV) console.error('Error loading cached data:', error);
     }
   }, []);
 
@@ -68,7 +64,7 @@ export function useOfflineSync() {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
-      logger.error('Falha ao salvar ações offline (quota excedida?)', error, 'useOfflineSync');
+      if (import.meta.env.DEV) console.error('Error saving pending actions:', error);
     }
   }, [pendingActions]);
 
@@ -97,14 +93,13 @@ export function useOfflineSync() {
     };
   }, []);
 
-  // Sync pending actions when coming back online (kept in a ref to avoid
-  // re-running the effect on every pendingActions/cacheData change).
-  const syncRef = useRef<(() => Promise<void>) | null>(null);
+  // Sync pending actions when coming back online
   useEffect(() => {
     if (isOnline && pendingActions.length > 0) {
-      syncRef.current?.();
+      syncPendingActions();
     }
-  }, [isOnline, pendingActions.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger on connectivity change
+  }, [isOnline]);
 
   // Cache essential data for offline use
   const cacheData = useCallback(async () => {
@@ -127,9 +122,10 @@ export function useOfflineSync() {
       setCachedData(newCachedData);
       setLastSyncedAt(new Date());
       localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
-
+      
+      if (import.meta.env.DEV) console.log('Data cached successfully for offline use');
     } catch (error) {
-      logger.error('Falha ao armazenar dados em cache offline', error, 'useOfflineSync');
+      if (import.meta.env.DEV) console.error('Error caching data:', error);
     }
   }, [isOnline]);
 
@@ -160,7 +156,7 @@ export function useOfflineSync() {
     try {
       switch (action.type) {
         case 'update_job': {
-          const { jobId, updates } = action.payload as { jobId: string; updates: TablesUpdate<'jobs'> };
+          const { jobId, updates } = action.payload as { jobId: string; updates: Record<string, unknown> };
           const { error } = await supabase
             .from('jobs')
             .update(updates)
@@ -214,12 +210,13 @@ export function useOfflineSync() {
         }
 
         default:
+          if (import.meta.env.DEV) console.warn('Unknown action type:', action.type);
           return false;
       }
 
       return true;
     } catch (error) {
-      logger.warn(`Pending action ${action.type} failed (retry ${action.retryCount})`, error, 'useOfflineSync');
+      if (import.meta.env.DEV) console.error('Error processing action:', error);
       return false;
     }
   };
@@ -235,7 +232,7 @@ export function useOfflineSync() {
 
     for (const action of pendingActions) {
       const success = await processPendingAction(action);
-
+      
       if (success) {
         successCount++;
       } else {
@@ -246,6 +243,7 @@ export function useOfflineSync() {
           });
         } else {
           failCount++;
+          if (import.meta.env.DEV) console.error('Action exceeded max retries:', action);
         }
       }
     }
@@ -263,14 +261,10 @@ export function useOfflineSync() {
     await cacheData();
   }, [isOnline, pendingActions, isSyncing, cacheData]);
 
-  useEffect(() => {
-    syncRef.current = syncPendingActions;
-  }, [syncPendingActions]);
-
   // Update job offline (for operators)
   const updateJobOffline = useCallback((
     jobId: string,
-    updates: TablesUpdate<'jobs'>
+    updates: Record<string, unknown>
   ) => {
     if (isOnline) {
       // If online, update directly
@@ -281,7 +275,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job: unknown) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -329,7 +323,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job: unknown) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {
