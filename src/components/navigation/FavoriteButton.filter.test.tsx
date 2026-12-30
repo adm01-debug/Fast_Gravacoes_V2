@@ -8,10 +8,6 @@ vi.mock('@/features/auth', () => ({
   useAuth: () => ({ user: { id: 'u1' } }),
 }));
 
-vi.mock('@/hooks/use-toast', () => ({
-  useToast: () => ({ toast: vi.fn() }),
-}));
-
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
