@@ -118,10 +118,10 @@ export function TPMNotificationLogs() {
         <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
           <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
           <div>
-            <p className="font-medium">Nenhum destinatário de manutenção configurado</p>
+            <p className="font-medium">Nenhum destinat?rio de manuten??o configurado</p>
             <p className="text-muted-foreground">
-              A rotina diária não enfileira avisos enquanto não houver destinatário. Configure a chave
-              {' '}<code className="text-xs">tpm_notification_recipients</code> em Configurações do Negócio
+              A rotina di?ria n?o enfileira avisos enquanto n?o houver destinat?rio. Configure a chave
+              {' '}<code className="text-xs">tpm_notification_recipients</code> em Configura??es do Neg?cio
               {' '}com a lista de e-mails/telefones que devem receber os avisos.
             </p>
           </div>
