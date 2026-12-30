@@ -26,7 +26,7 @@ export function FormsTextInputs() {
             <div className="space-y-2"><Label htmlFor="input-time">Hora</Label><Input id="input-time" type="time" /><p className="text-xs text-muted-foreground">type="time"</p></div>
           </div>
           <div className="space-y-4 pt-4 border-t">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <CodeBlock label="Input Padrão" code={`<Input placeholder="Digite algo..." />`} />
               <CodeBlock label="Input Desabilitado" code={`<Input placeholder="Desabilitado" disabled />`} />
@@ -48,7 +48,7 @@ export function FormsTextInputs() {
             <div className="space-y-2"><Label htmlFor="textarea-disabled">Textarea Desabilitado</Label><Textarea id="textarea-disabled" placeholder="Desabilitado" disabled /><p className="text-xs text-muted-foreground">disabled</p></div>
           </div>
           <div className="space-y-4 pt-4 border-t">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
             <CodeBlock label="Textarea" code={`<Textarea placeholder="Digite sua mensagem..." />\n\n{/* Desabilitado */}\n<Textarea placeholder="Desabilitado" disabled />\n\n{/* Com linhas definidas */}\n<Textarea placeholder="..." rows={4} />`} />
           </div>
         </CardContent>
