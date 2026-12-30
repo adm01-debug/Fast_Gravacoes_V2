@@ -55,19 +55,25 @@ export function useMLPredictions() {
   const { data: predictions = [], isLoading: loadingPredictions, refetch } = useQuery({
     queryKey: ['ml-predictions'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machine_predictions')
-        .select('*, machines(id, name, code)')
-        .eq('is_active', true)
-        .order('risk_score', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('machine_predictions')
+          .select('*, machines(id, name, code)')
+          .eq('is_active', true)
+          .order('risk_score', { ascending: false });
 
-      if (error) throw error;
-      return data.map((p: Record<string, unknown>) => ({
-        ...p,
-        machine: p.machines,
-        factors: Array.isArray(p.factors) ? p.factors : [],
-        recommendations: Array.isArray(p.recommendations) ? p.recommendations : [],
-      })) as MachinePrediction[];
+        if (error) {
+          throw error;
+        }
+        return data.map((p: Record<string, unknown>) => ({
+          ...p,
+          machine: p.machines,
+          factors: Array.isArray(p.factors) ? p.factors : [],
+          recommendations: Array.isArray(p.recommendations) ? p.recommendations : [],
+        })) as MachinePrediction[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
@@ -77,14 +83,20 @@ export function useMLPredictions() {
   const { data: predictionHistory = [], isLoading: loadingHistory } = useQuery({
     queryKey: ['ml-prediction-history'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      try {
+        const { data, error } = await supabase
         .from('prediction_history')
         .select('*')
         .order('created_at', { ascending: false })
         .limit(200);
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
       return data as PredictionHistory[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
@@ -94,13 +106,19 @@ export function useMLPredictions() {
   const { data: machines = [] } = useQuery({
     queryKey: ['machines-for-ml'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machines')
-        .select('*')
-        .eq('is_active', true)
-        .order('name');
-      if (error) throw error;
-      return data;
+      try {
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          .eq('is_active', true)
+          .order('name');
+        if (error) {
+          throw error;
+        }
+        return data;
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
@@ -122,25 +140,20 @@ export function useMLPredictions() {
       queryClient.invalidateQueries({ queryKey: ['ml-predictions'] });
       toast.success(`${data.predictions_generated} previsões geradas com sucesso`);
     },
-    onError: (error: Error, variables: string | undefined) => {
-      void (async () => {
-        try {
-          await supabase.from('error_logs').insert({
-            component_name: 'useMLPredictions:generatePredictions',
-            message: error.message,
-            metadata: { machine_id: variables, severity: 'high' }
-          });
-        } catch (logErr: unknown) {
-          console.error('Failed to write error_log', logErr);
-        }
-      })();
+    onError: (error: Error) => {
+      // Registro detalhado de erro de ML para auditoria (Tipagem corrigida)
+      supabase.from('error_logs').insert({
+        component_name: 'useMLPredictions:generatePredictions',
+        message: error.message,
+        metadata: { machine_id: generatePredictions.variables, severity: 'high' }
+      }).then();
 
       if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
       } else if (error.message.includes('Payment required')) {
         toast.error('Créditos insuficientes. Adicione créditos ao workspace.');
       } else {
-        toast.error('Erro ao gerar previsões. Tente novamente.');
+        toast.error('Erro ao gerar previsões: ' + error.message);
       }
     },
   });
@@ -148,12 +161,10 @@ export function useMLPredictions() {
   // Acknowledge prediction mutation
   const acknowledgePrediction = useMutation({
     mutationFn: async (predictionId: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('machine_predictions')
         .update({
           acknowledged_at: new Date().toISOString(),
-          acknowledged_by: user?.id ?? null,
         })
         .eq('id', predictionId);
 
@@ -162,9 +173,6 @@ export function useMLPredictions() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ml-predictions'] });
       toast.success('Previsão reconhecida');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.generate);
     },
   });
 
