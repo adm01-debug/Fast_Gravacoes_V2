@@ -1,25 +1,19 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from './useAuth';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
-import { createAppError } from '@/lib/errorHandling';
 
-interface MFAFactor {
+export interface MFAFactor {
   id: string;
+  type?: 'totp';
+  factor_type?: 'totp';
   friendly_name?: string;
-  factor_type: string;
   status: 'verified' | 'unverified';
   created_at: string;
   updated_at: string;
 }
 
-interface MFAEnrollmentData {
+export interface MFAEnrollmentData {
   id: string;
   type: 'totp';
   totp: {
@@ -27,14 +21,25 @@ interface MFAEnrollmentData {
     secret: string;
     uri: string;
   };
-  friendly_name?: string;
 }
 
-function toSafeErrorMessage(error: unknown): string {
-  return createAppError(error instanceof Error ? error : new Error(String(error))).message;
+export interface UseMFAReturn {
+  factors: MFAFactor[];
+  isLoading: boolean;
+  isEnrolling: boolean;
+  isVerifying: boolean;
+  enrollmentData: MFAEnrollmentData | null;
+  isMFAEnabled: boolean;
+  startEnrollment: (friendlyName?: string) => Promise<void>;
+  verifyEnrollment: (code: string) => Promise<boolean>;
+  cancelEnrollment: () => void;
+  unenroll: (factorId: string) => Promise<boolean>;
+  refreshFactors: () => Promise<void>;
+  createChallenge: (factorId: string) => Promise<string | null>;
+  verifyChallenge: (factorId: string, challengeId: string, code: string) => Promise<boolean>;
 }
 
-export function useMFA() {
+export function useMFA(): UseMFAReturn {
   const { user } = useAuth();
   const [factors, setFactors] = useState<MFAFactor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -43,13 +48,21 @@ export function useMFA() {
   const [enrollmentData, setEnrollmentData] = useState<MFAEnrollmentData | null>(null);
 
   const refreshFactors = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setFactors([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
+      setIsLoading(true);
       const { data, error } = await supabase.auth.mfa.listFactors();
+
       if (error) throw error;
-      setFactors((data.all as MFAFactor[]) || []);
+
+      setFactors(data.totp || []);
     } catch (error) {
-      logger.error('Falha ao listar fatores MFA', error, 'useMFA');
+      toast.error('Erro ao carregar configurações MFA');
     } finally {
       setIsLoading(false);
     }
@@ -59,93 +72,124 @@ export function useMFA() {
     refreshFactors();
   }, [refreshFactors]);
 
-  // `cancelEnrollment` so roda quando o usuario cancela de forma explicita. Se
-  // ele fechar a aba ou navegar no meio do cadastro, sobra um fator TOTP
-  // `unverified` na conta e o GoTrue passa a recusar todo novo enroll com
-  // 422 "a factor with the friendly name ... already exists", travando o MFA
-  // de vez. Limpar os pendentes antes de criar e a unica saida pela interface.
-  const removeStaleTotpFactors = async () => {
-    const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) return;
-    const stale = (data?.all ?? []).filter(f => f.factor_type === 'totp' && f.status !== 'verified');
-    for (const factor of stale) {
-      await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    }
-  };
-
-  const startEnrollment = async (friendlyNameArg?: string) => {
-    setIsEnrolling(true);
+  const startEnrollment = async (friendlyName = 'Autenticador') => {
     try {
-      await removeStaleTotpFactors();
-
+      setIsEnrolling(true);
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
-        issuer: 'Fast Gravações',
-        friendlyName: friendlyNameArg || 'Fast Gravações MFA'
+        friendlyName,
       });
+
       if (error) throw error;
-      setEnrollmentData(data as MFAEnrollmentData);
-      return data;
-    } catch (error: unknown) {
-      toast.error('Erro ao iniciar cadastro MFA', { description: toSafeErrorMessage(error) });
-    } finally {
+
+      setEnrollmentData(data);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro ao iniciar configuração MFA';
+      toast.error(message);
       setIsEnrolling(false);
     }
   };
 
-  const verifyEnrollment = async (code: string) => {
-    if (!enrollmentData) return;
-    setIsVerifying(true);
+  const verifyEnrollment = async (code: string): Promise<boolean> => {
+    if (!enrollmentData) {
+      toast.error('Nenhuma configuração MFA em andamento');
+      return false;
+    }
+
     try {
-      const { data, error } = await supabase.auth.mfa.challengeAndVerify({
+      setIsVerifying(true);
+
+      // First create a challenge
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
         factorId: enrollmentData.id,
-        code
       });
-      if (error) throw error;
-      await refreshFactors();
+
+      if (challengeError) throw challengeError;
+
+      // Then verify with the code
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: enrollmentData.id,
+        challengeId: challengeData.id,
+        code,
+      });
+
+      if (verifyError) throw verifyError;
+
+      toast.success('Autenticação de dois fatores ativada!');
       setEnrollmentData(null);
-      toast.success('MFA ativado com sucesso!');
-      return data;
-    } catch (error: unknown) {
-      toast.error('Código inválido', { description: toSafeErrorMessage(error) });
+      setIsEnrolling(false);
+      await refreshFactors();
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
+      return false;
     } finally {
       setIsVerifying(false);
     }
   };
 
-  const cancelEnrollment = useCallback(async () => {
-    if (enrollmentData) {
-      // Remove the unverified factor from Supabase so orphaned TOTP entries
-      // don't accumulate when the user repeatedly starts and cancels enrollment.
-      try {
-        await supabase.auth.mfa.unenroll({ factorId: enrollmentData.id });
-      } catch (err) {
-        logger.warn('Falha ao remover fator MFA ao cancelar', { error: err }, 'useMFA');
-      }
-    }
+  const cancelEnrollment = () => {
     setEnrollmentData(null);
-  }, [enrollmentData]);
+    setIsEnrolling(false);
+  };
 
-  const unenroll = async (factorId: string) => {
+  const unenroll = async (factorId: string): Promise<boolean> => {
     try {
-      // Desativar MFA é uma ação sensível: exige um challenge TOTP fresco
-      // (verify) antes do unenroll — evita que uma sessão roubada remova
-      // o segundo fator sem conhecimento do código.
-      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
-      if (challengeError) throw challengeError;
-      const code = window.prompt('Digite o código do seu app autenticador para confirmar a desativação do MFA:');
-      if (!code) return false;
-      const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
-      if (verifyError) throw verifyError;
+      const { error } = await supabase.auth.mfa.unenroll({
+        factorId,
+      });
 
-      const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
+
+      toast.success('Autenticação de dois fatores desativada');
       await refreshFactors();
-      toast.success('MFA desativado');
       return true;
-    } catch (error: unknown) {
-      toast.error('Erro ao desativar MFA', { description: toSafeErrorMessage(error) });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro ao desativar MFA';
+      toast.error(message);
       return false;
+    }
+  };
+
+  const createChallenge = async (factorId: string): Promise<string | null> => {
+    try {
+      const { data, error } = await supabase.auth.mfa.challenge({
+        factorId,
+      });
+
+      if (error) throw error;
+
+      return data.id;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro ao criar desafio MFA';
+      toast.error(message);
+      return null;
+    }
+  };
+
+  const verifyChallenge = async (
+    factorId: string,
+    challengeId: string,
+    code: string
+  ): Promise<boolean> => {
+    try {
+      setIsVerifying(true);
+      const { error } = await supabase.auth.mfa.verify({
+        factorId,
+        challengeId,
+        code,
+      });
+
+      if (error) throw error;
+
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
+      return false;
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -153,16 +197,17 @@ export function useMFA() {
 
   return {
     factors,
-    isMFAEnabled,
-    mfaEnabled: isMFAEnabled,
     isLoading,
     isEnrolling,
     isVerifying,
     enrollmentData,
+    isMFAEnabled,
     startEnrollment,
     verifyEnrollment,
     cancelEnrollment,
     unenroll,
-    refreshFactors
+    refreshFactors,
+    createChallenge,
+    verifyChallenge,
   };
 }
