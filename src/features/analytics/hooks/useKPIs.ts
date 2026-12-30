@@ -160,13 +160,14 @@ const DEFAULT_TARGETS: KPITargets = {
   avgDuration: 45,
 };
 
-export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITargets>): {
+export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): {
   data: KPIData | null;
-  /** OS do período corrente — as mesmas que alimentam os números, usadas na exportação. */
+  /** Etapa 193: as mesmas OS do periodo que alimentam os numeros, para a exportacao levar dado real. */
   periodJobs: DbJob[];
   isLoading: boolean;
+  error: unknown;
 } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+  const { jobs, techniques, machines, isLoading, error } = useSchedulingData();
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
   // business_config aceita qualquer valor — coage e valida para não
@@ -411,20 +412,22 @@ export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITa
     };
   }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
 
+  // Etapa 193: a exportacao do painel recebia uma lista vazia e entregava
+  // planilha sem linha. Recorta aqui o mesmo periodo usado nos indicadores.
   const periodJobs = useMemo(() => {
     if (!jobs) return [];
-    if (period === "all") return jobs.filter(isValidJob);
+    const valid = jobs.filter(isValidJob);
+    if (period === 'all') return valid;
     const now = new Date();
     const days = { day: 1, week: 7, month: 30, year: 365 }[period];
-    return jobs.filter((job) => {
-      if (!isValidJob(job)) return false;
+    return valid.filter((job) => {
       const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
       const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
       return diffDays >= 0 && diffDays <= days;
     });
   }, [jobs, period]);
 
-  return { data, periodJobs, isLoading };
+  return { data, periodJobs, isLoading, error };
 }
 
 export function calculateEstimatedTime(params: {
