@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
-import { arrayMove } from '@dnd-kit/sortable';
 import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,14 +9,6 @@ interface UseKanbanDragDropProps {
   jobs: DbJob[];
   onJobsUpdate: () => void;
 }
-
-// Priority order for sorting (higher = more priority)
-const priorityOrder: Record<string, number> = {
-  'urgent': 4,
-  'high': 3,
-  'medium': 2,
-  'low': 1,
-};
 
 export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps) {
   const [activeJob, setActiveJob] = useState<DbJob | null>(null);
@@ -31,7 +22,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     }
   }, [jobs]);
 
-  const handleDragOver = useCallback((_event: DragOverEvent) => {
+  const handleDragOver = useCallback((event: DragOverEvent) => {
     // Visual feedback is handled by DroppableColumn component
   }, []);
 
@@ -43,23 +34,16 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     if (!over) return;
     
     const activeJobId = active.id as string;
-    const overId = over.id as string;
     const overData = over.data.current;
-    
-    const draggedJob = jobs.find(job => job.id === activeJobId);
-    if (!draggedJob) return;
-    
-    // Check if dropping on a column or another job
-    const isColumn = overData?.type === 'column';
-    const isJob = overData?.type === 'job';
     
     // Determine target status
     let targetStatus: JobStatus | null = null;
     
-    if (isColumn) {
+    if (overData?.type === 'column') {
       targetStatus = overData.status as JobStatus;
-    } else if (isJob) {
-      const targetJob = jobs.find(job => job.id === overId);
+    } else if (overData?.type === 'job') {
+      // Dropped on another job - get its status
+      const targetJob = jobs.find(job => job.id === over.id);
       if (targetJob) {
         targetStatus = targetJob.status as JobStatus;
       }
@@ -67,69 +51,11 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     
     if (!targetStatus) return;
     
-    const currentStatus = draggedJob.status as JobStatus;
+    const draggedJob = jobs.find(job => job.id === activeJobId);
+    if (!draggedJob) return;
     
-    // Same status - reorder within column
-    if (currentStatus === targetStatus && isJob && activeJobId !== overId) {
-      await handleReorderWithinColumn(activeJobId, overId, targetStatus);
-      return;
-    }
-    
-    // Different status - change status
-    if (currentStatus !== targetStatus) {
-      await handleStatusChange(draggedJob, targetStatus);
-    }
-  }, [jobs, onJobsUpdate]);
-
-  const handleReorderWithinColumn = async (
-    activeJobId: string, 
-    overJobId: string, 
-    status: JobStatus
-  ) => {
-    // Reordering within a column updates the sort_order in the database
-    const columnJobs = jobs
-      .filter(j => j.status === status)
-      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-
-    const oldIndex = columnJobs.findIndex(j => j.id === activeJobId);
-    const newIndex = columnJobs.findIndex(j => j.id === overJobId);
-
-    if (oldIndex === -1 || newIndex === -1) return;
-
-    const newOrder = arrayMove(columnJobs, oldIndex, newIndex);
-
-    setIsUpdating(true);
-    try {
-      // Update sort_order for all affected jobs in the column
-      const updates = newOrder.map((job, index) => ({
-        ...job,
-        sort_order: index,
-        updated_at: new Date().toISOString(),
-      }));
-
-      const { error } = await supabase
-        .from('jobs')
-        .upsert(updates);
-
-      if (error) throw error;
-
-      toast.success('Ordem atualizada', {
-        description: 'A nova sequência foi salva com sucesso.'
-      });
-      
-      onJobsUpdate();
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error reordering jobs:', error);
-      toast.error('Erro ao reordenar', {
-        description: 'Não foi possível salvar a nova ordem.'
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const handleStatusChange = async (draggedJob: DbJob, targetStatus: JobStatus) => {
-    const currentStatus = draggedJob.status as JobStatus;
+    // If same status, no update needed
+    if (draggedJob.status === targetStatus) return;
     
     // Validate status transitions
     const validTransitions: Record<string, JobStatus[]> = {
@@ -140,11 +66,11 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       'paused': ['production', 'cancelled'],
       'delayed': ['production', 'cancelled'],
       'rework': ['production', 'finished', 'cancelled'],
-      'buffer': ['ready', 'scheduled', 'cancelled'],
       'finished': [], // Cannot transition from finished
       'cancelled': [], // Cannot transition from cancelled
     };
     
+    const currentStatus = draggedJob.status as JobStatus;
     const allowedTransitions = validTransitions[currentStatus] || [];
     
     if (!allowedTransitions.includes(targetStatus)) {
@@ -154,6 +80,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       return;
     }
     
+    // Update job status in database
     setIsUpdating(true);
     
     try {
@@ -175,7 +102,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       const { error } = await supabase
         .from('jobs')
         .update(updateData)
-        .eq('id', draggedJob.id);
+        .eq('id', activeJobId);
       
       if (error) throw error;
       
@@ -185,14 +112,14 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       
       onJobsUpdate();
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error updating job status:', error);
+      console.error('Error updating job status:', error);
       toast.error('Erro ao atualizar status', {
         description: 'Não foi possível mover o job. Tente novamente.'
       });
     } finally {
       setIsUpdating(false);
     }
-  };
+  }, [jobs, onJobsUpdate]);
 
   const handleDragCancel = useCallback(() => {
     setActiveJob(null);
@@ -219,7 +146,6 @@ function getStatusLabel(status: JobStatus): string {
     'cancelled': 'Cancelado',
     'delayed': 'Atrasado',
     'rework': 'Retrabalho',
-    'buffer': 'Buffer',
   };
   return labels[status] || status;
 }
