@@ -1,9 +1,8 @@
-import { memo, useMemo } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 
-export interface StatsCardProps {
+interface StatsCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
@@ -12,112 +11,66 @@ export interface StatsCardProps {
     value: number;
     isPositive: boolean;
   };
-  variant?: 'primary' | 'success' | 'warning' | 'info' | 'accent' | 'muted';
+  variant?: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
   className?: string;
-  compact?: boolean;
 }
 
-const variantStyles = {
-  primary: {
-    iconBg: 'bg-primary/10',
-    iconColor: 'text-primary',
-    accentColor: 'text-primary',
-  },
-  success: {
-    iconBg: 'bg-success/10',
-    iconColor: 'text-success',
-    accentColor: 'text-success',
-  },
-  warning: {
-    iconBg: 'bg-warning/10',
-    iconColor: 'text-warning',
-    accentColor: 'text-warning',
-  },
-  info: {
-    iconBg: 'bg-info/10',
-    iconColor: 'text-info',
-    accentColor: 'text-info',
-  },
-  accent: {
-    iconBg: 'bg-accent',
-    iconColor: 'text-accent-foreground',
-    accentColor: 'text-accent-foreground',
-  },
-  muted: {
-    iconBg: 'bg-muted',
-    iconColor: 'text-muted-foreground',
-    accentColor: 'text-muted-foreground',
-  },
-};
-
-function StatsCardComponent({ 
+export function StatsCard({ 
   title, 
   value, 
   subtitle, 
   icon: Icon, 
   trend, 
-  variant = 'primary',
-  className,
-  compact = false
+  variant = 'default',
+  className 
 }: StatsCardProps) {
-  const styles = useMemo(() => variantStyles[variant], [variant]);
+  const variantStyles = {
+    default: {
+      iconBg: 'bg-muted/50',
+      iconColor: 'text-muted-foreground',
+    },
+    primary: {
+      iconBg: 'bg-primary/20',
+      iconColor: 'text-primary',
+    },
+    secondary: {
+      iconBg: 'bg-accent/20',
+      iconColor: 'text-accent',
+    },
+    success: {
+      iconBg: 'bg-status-finished/20',
+      iconColor: 'text-status-finished',
+    },
+    warning: {
+      iconBg: 'bg-status-rework/20',
+      iconColor: 'text-status-rework',
+    },
+    danger: {
+      iconBg: 'bg-destructive/20',
+      iconColor: 'text-destructive',
+    },
+  };
 
-  if (compact) {
-    return (
-      <Card className={cn(
-        'p-3 transition-all duration-200 hover:shadow-md',
-        className
-      )}>
-        <div className="flex items-center gap-3">
-          <div className={cn(
-            'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
-            styles.iconBg
-          )}>
-            <Icon className={cn('w-4 h-4', styles.iconColor)} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-muted-foreground truncate">
-              {title}
-            </p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-xl font-semibold tracking-tight text-foreground">
-                {value}
-              </p>
-              {subtitle && (
-                <p className="text-xs text-muted-foreground truncate">
-                  {subtitle}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </Card>
-    );
-  }
+  const styles = variantStyles[variant];
 
   return (
     <Card className={cn(
-      'p-5 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5',
+      'p-6 glass-card card-interactive animate-fade-in',
+      'opacity-0 [animation-fill-mode:forwards]',
       className
     )}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-sm font-medium text-muted-foreground truncate">
-            {title}
-          </p>
-          <p className="text-3xl font-semibold tracking-tight text-foreground">
-            {value}
-          </p>
+      <div className="flex items-start justify-between">
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-4xl font-display font-bold tracking-tight text-foreground">{value}</p>
           {subtitle && (
-            <p className="text-sm text-muted-foreground mt-1 truncate">
-              {subtitle}
-            </p>
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
           )}
           {trend && (
             <div className="flex items-center gap-1.5 pt-1">
               <span className={cn(
-                'text-sm font-medium',
-                trend.isPositive ? 'text-success' : 'text-destructive'
+                'text-sm font-semibold',
+                trend.isPositive ? 'text-status-finished' : 'text-destructive'
               )}>
                 {trend.isPositive ? '+' : ''}{trend.value}%
               </span>
@@ -126,15 +79,12 @@ function StatsCardComponent({
           )}
         </div>
         <div className={cn(
-          'w-12 h-12 rounded-xl flex items-center justify-center shrink-0',
+          'w-14 h-14 rounded-2xl flex items-center justify-center transition-transform hover:scale-110',
           styles.iconBg
         )}>
-          <Icon className={cn('w-6 h-6', styles.iconColor)} />
+          <Icon className={cn('w-7 h-7', styles.iconColor)} />
         </div>
       </div>
     </Card>
   );
 }
-
-export const StatsCard = memo(StatsCardComponent);
-StatsCard.displayName = 'StatsCard';
