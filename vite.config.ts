@@ -56,10 +56,6 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: false,
-    // O orçamento por rota (scripts/bundle-report.mjs) soma o fechamento
-    // transitivo das importações estáticas; sem o manifesto ele não tem de
-    // onde ler o grafo e o portão mediria só o chunk de entrada da rota.
-    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -112,10 +108,7 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
-          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
-          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
-          // gzip) so desce quando o diagrama aparece.
+          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
           if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';

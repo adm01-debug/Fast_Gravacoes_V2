@@ -1,7 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { reportException } from "@/lib/crashReporting";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -15,7 +14,6 @@ interface State {
 }
 
 export class AuthErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'AuthErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -27,16 +25,7 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
 
-    reportException(error, {
-      source: 'auth-error-boundary',
-      componentStack: errorInfo.componentStack,
-    });
     this.logErrorToSupabase(error, errorInfo);
-
-    // Etapa 210 (OBS-01): a tela de login nao chegava a nenhum envio externo.
-    import('@/lib/errorMonitoring').then(({ captureException }) => {
-      captureException(error, { boundary: 'AuthErrorBoundary', componentStack: errorInfo.componentStack });
-    });
   }
 
   private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
