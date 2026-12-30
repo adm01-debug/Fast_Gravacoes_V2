@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,8 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSchedulingData } from '@/features/jobs';
+import { useAuth } from '@/features/auth';
 import {
   History,
   Play,
@@ -37,13 +41,13 @@ interface ActionEntry {
 }
 
 export default function OperatorHistoryPage() {
-  const { jobs, machines } = useSchedulingData();
+  const { jobs, machines, getOperatorById } = useSchedulingData();
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
-    const cutoff = subDays(new Date(), parseInt(periodDays));
+    const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
@@ -52,10 +56,11 @@ export default function OperatorHistoryPage() {
 
       // Job started
       if (job.actual_start_time && isAfter(new Date(job.actual_start_time), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `start-${job.id}`,
           timestamp: job.actual_start_time,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Iniciou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -67,10 +72,11 @@ export default function OperatorHistoryPage() {
 
       // Job finished
       if (job.actual_end_time && isAfter(new Date(job.actual_end_time), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `finish-${job.id}`,
           timestamp: job.actual_end_time,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Finalizou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -100,10 +106,11 @@ export default function OperatorHistoryPage() {
 
       // Job paused
       if (job.status === 'paused' && isAfter(new Date(job.updated_at), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `pause-${job.id}`,
           timestamp: job.updated_at,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Pausou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -150,7 +157,7 @@ export default function OperatorHistoryPage() {
           <div className="flex items-center gap-3">
             <History className="h-6 w-6 text-primary" />
             <div>
-              <h1 className="text-2xl font-display font-bold gradient-text">Histórico de Ações</h1>
+              <h1 className="text-2xl text-title font-bold gradient-text">Histórico de Ações</h1>
               <p className="text-muted-foreground">Timeline detalhada de todas as ações dos operadores</p>
             </div>
           </div>
@@ -225,7 +232,7 @@ export default function OperatorHistoryPage() {
                           {entry.jobOrderNumber}
                         </Badge>
                         <span className="text-xs text-muted-foreground truncate">
-                          {entry.jobProduct}
+                          {entry.jobProduct} • <span className="font-bold text-primary/80">{entry.operatorName}</span>
                         </span>
                       </div>
 
