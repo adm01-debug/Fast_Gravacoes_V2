@@ -316,7 +316,7 @@ export default function NewJobPage() {
                         name="quantity"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" className={errors.quantity ? 'border-destructive' : ''} />
+                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" max="1000000" className={errors.quantity ? 'border-destructive' : ''} />
                         )}
                       />
                       {errors.quantity && <p className="text-xs text-destructive">{errors.quantity.message}</p>}
