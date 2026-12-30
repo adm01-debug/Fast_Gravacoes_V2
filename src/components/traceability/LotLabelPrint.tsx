@@ -7,9 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Download, Printer, Tag, Copy } from 'lucide-react';
-import { ProductionLot } from '@/features/inventory';
+import { ProductionLot } from '@/hooks/useTraceability';
 import { format } from 'date-fns';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 
 interface LotLabelPrintProps {
@@ -65,11 +64,11 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
             Qtd: ${lot.quantity} un
           </div>
           <div style="font-size:${isLandscape ? '10px' : '11px'};color:#666;margin-bottom:2px;">
-            Produção: ${format(parseDateOnly(lot.production_date)!, 'dd/MM/yyyy')}
+            Produção: ${format(new Date(lot.production_date), 'dd/MM/yyyy')}
           </div>
           ${lot.expiration_date ? `
             <div style="font-size:${isLandscape ? '10px' : '11px'};color:#c00;font-weight:bold;">
-              Val: ${format(parseDateOnly(lot.expiration_date)!, 'dd/MM/yyyy')}
+              Val: ${format(new Date(lot.expiration_date), 'dd/MM/yyyy')}
             </div>
           ` : ''}
           ${lot.job ? `
@@ -101,7 +100,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
       <html>
         <head>
           <title>Etiquetas - ${lots.length} lote(s)</title>
-          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"><\/script>
           <style>
             @page { size: auto; margin: 5mm; }
             body {
@@ -119,14 +118,14 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
           <script>
             document.querySelectorAll('[id^="qr-placeholder-"]').forEach(el => {
               const value = el.dataset.value;
-              const size = parseInt(el.dataset.size, 10);
+              const size = parseInt(el.dataset.size);
               const canvas = document.createElement('canvas');
               QRCode.toCanvas(canvas, value, { width: size, margin: 1, errorCorrectionLevel: 'H' }, () => {
                 el.appendChild(canvas);
               });
             });
             setTimeout(() => { window.print(); }, 800);
-          </script>
+          <\/script>
         </body>
       </html>
     `);
@@ -187,17 +186,17 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
                 min={1}
                 max={50}
                 value={copies}
-                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Zoom Visualizador</Label>
               <div className="flex items-center gap-2 pt-1">
-                <Slider
-                  value={[zoom]}
-                  min={0.3}
-                  max={1.5}
-                  step={0.1}
+                <Slider 
+                  value={[zoom]} 
+                  min={0.3} 
+                  max={1.5} 
+                  step={0.1} 
                   onValueChange={([v]) => setZoom(v)}
                   className="w-full"
                 />
@@ -239,11 +238,11 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
                     <div style={{ fontSize: `${12 * zoom}px` }} className="text-muted-foreground truncate">{lots[0].product_name}</div>
                     <div style={{ fontSize: `${10 * zoom}px` }} className="text-muted-foreground font-medium">Qtd: {lots[0].quantity} un</div>
                     <div style={{ fontSize: `${10 * zoom}px` }} className="text-muted-foreground">
-                      {format(parseDateOnly(lots[0].production_date)!, 'dd/MM/yyyy')}
+                      {format(new Date(lots[0].production_date), 'dd/MM/yyyy')}
                     </div>
                     {lots[0].expiration_date && (
                       <div style={{ fontSize: `${10 * zoom}px` }} className="text-destructive font-bold">
-                        Val: {format(parseDateOnly(lots[0].expiration_date)!, 'dd/MM/yyyy')}
+                        Val: {format(new Date(lots[0].expiration_date), 'dd/MM/yyyy')}
                       </div>
                     )}
                   </div>
