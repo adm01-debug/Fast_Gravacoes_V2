@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import type { RealtimeMock } from '@/test/realtimeMock';
 import { assertNonNull } from '@/test/assertNonNull';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 
 const holder = vi.hoisted(() => ({
   getActiveMock: vi.fn(),
@@ -76,6 +77,28 @@ describe('useMachines — Realtime invalidation', () => {
 
     await waitFor(() =>
       expect(holder.getActiveMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+  });
+
+  it('invalida a lista completa do agendamento (machines/all) no evento realtime (A.2.3)', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+    const getAllSpy = vi.fn().mockResolvedValue([{ id: 'm1', name: 'Laser-01' }]);
+
+    // Consulta da tela de agendamento, cacheada na chave MACHINES_ALL (sem
+    // observador montado, então invalidar não refetcha: marca como stale).
+    await client.fetchQuery({ queryKey: QUERY_KEYS.MACHINES_ALL, queryFn: () => getAllSpy() });
+    expect(client.getQueryState(QUERY_KEYS.MACHINES_ALL)?.isInvalidated).toBe(false);
+
+    const { result } = renderHook(() => useMachines(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
+
+    // Invalidar só ['machines','active'] deixava 'all' intocado: o agendamento
+    // continuava sem a máquina nova até um reload manual.
+    await waitFor(() =>
+      expect(client.getQueryState(QUERY_KEYS.MACHINES_ALL)?.isInvalidated).toBe(true)
     );
   });
 });
