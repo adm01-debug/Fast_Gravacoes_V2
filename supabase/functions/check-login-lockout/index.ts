@@ -395,12 +395,10 @@ if (import.meta.main) {
             // recebe a mesma informação (país, ação, caminho e IP) por
             // security-alert, que grava com chave de serviço. Aqui o fetch é direto
             // porque o cliente Supabase desta função não tem a url do projeto.
-            // A.21.44 - o fetch nao pode segurar a resposta do login: sem prazo,
-            // security-alert travado (cold start, deploy) prende a checagem por
-            // completo e o usuario nao recebe nem o bloqueio.
+            // A.21.44: sem timeout, um security-alert pendurado segurava o
+            // bloqueio geográfico e o erro caía no catch externo (fail open).
             try {
               const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
-                signal: AbortSignal.timeout(5_000),
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -417,12 +415,13 @@ if (import.meta.main) {
                   user_agent: req.headers.get('user-agent'),
                   request_path: '/auth/v1/check-login-lockout',
                 }),
+                signal: AbortSignal.timeout(5_000),
               });
               if (!geoEventRes.ok) {
                 console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
               }
-            } catch (erroAlerta) {
-              console.error('[check-login-lockout] security-alert nao respondeu a tempo:', erroAlerta);
+            } catch (err) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', String(err));
             }
           }
           return new Response(
@@ -438,14 +437,8 @@ if (import.meta.main) {
       }
     }
 
-    // A.15.41: action=check sem e-mail e o gate pre-OAuth (Google) — IP,
-    // allowlist global e geo ja foram avaliados acima; a trava por e-mail/IP
-    // de login_lockouts segue abaixo sem identidade de e-mail. As demais acoes
-    // continuam exigindo um e-mail valido.
-    const gatePreOAuth = action === 'check' && normalizedEmail === '';
-
     // Reject malformed email addresses to prevent abuse
-    if (!gatePreOAuth && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
       return new Response(JSON.stringify({ error: 'Invalid email' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
