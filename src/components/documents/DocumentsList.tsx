@@ -38,7 +38,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
 
-  const { documents, isLoading, deleteDocument } = useDocuments(technicalSheetId);
+  const { documents, isLoading, error, refetch, deleteDocument } = useDocuments(technicalSheetId);
   const { role } = useAuth();
 
   const canManage = role === 'coordinator';
@@ -90,6 +90,14 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
 
         {isLoading ? (
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
+        ) : error ? (
+          <div className="text-center py-4 text-sm space-y-2">
+            <p className="text-destructive">Não foi possível carregar os documentos.</p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw className="h-3 w-3 mr-1" />
+              Tentar novamente
+            </Button>
+          </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground text-sm">
             Nenhum documento anexado
@@ -177,6 +185,18 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           <div className="text-center py-8 text-muted-foreground">
             <RefreshCw className="h-6 w-6 mx-auto mb-2 animate-spin" />
             Carregando documentos...
+          </div>
+        ) : error ? (
+          <div className="text-center py-8 space-y-3">
+            <FileText className="h-12 w-12 text-destructive/30 mx-auto" />
+            <p className="text-destructive">Não foi possível carregar os documentos</p>
+            <p className="text-sm text-muted-foreground">
+              A leitura falhou, então esta lista não mostra o que a ficha realmente tem anexado.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Tentar novamente
+            </Button>
           </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-8">

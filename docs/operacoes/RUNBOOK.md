@@ -1,5 +1,26 @@
 # Runbook operacional — FAST GRAVAÇÕES v2
 
+> ## Qual é a proteção de dados hoje, em duas linhas
+>
+> **O que existe:** um backup do banco por dia, feito pelo próprio repositório
+> (`.github/workflows/db-backup.yml`, todo dia às 05:17 UTC: dump de `public` +
+> `app_private`, guardado por **35 dias** como artefato do GitHub, e um segundo
+> job que restaura esse dump num Postgres descartável e confere as contagens).
+> Conferido em 02/12/2026: as duas últimas execuções agendadas terminaram em
+> `success` (02/12 05:28 e 01/12 05:29).
+>
+> **O que não existe:** recuperação a um ponto no tempo (PITR). Conferido na
+> configuração do projeto `uoujzvpecohinketylud`: `pitr_enabled: false`.
+>
+> **O que isso significa num incidente:** volta-se ao último backup diário, ou
+> seja, **perde-se até cerca de 24 horas** de trabalho da fábrica — ordens de
+> serviço, apontamentos de produção, manutenções e fotos do período. Não há como
+> voltar para "cinco minutos antes do problema".
+>
+> Para fechar isso é preciso ligar o PITR no plano do Supabase — é a **etapa 026**
+> do plano de QA, tem custo mensal e depende do dono. Quando ligar, atualize estas
+> linhas.
+
 Guia de deploy, rollback e restore. Tudo que exige acesso a painel externo
 está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 
@@ -10,7 +31,7 @@ está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 | Frontend (SPA Vite) | Vercel (`juca1/fast-gravacoes-v2`) | push na `main` → deploy automático |
 | Postgres + Auth + PostgREST | Supabase produção canônica `uoujzvpecohinketylud` (`supabase/ENVIRONMENTS.md`, confirmado pelo owner) | `supabase db push` (migrations) |
 | Edge Functions (34) | mesmo projeto Supabase `uoujzvpecohinketylud` | `supabase functions deploy` |
-| Crons | 3 versionados em migrations (`rollup-cron-p95-daily`, `auto-promote-jobs-fallback`, `purge-old-logs-daily`) + ~11 no painel **[PAINEL]** | migrations / Supabase Dashboard → Edge Functions → Cron |
+| Crons | **10 agendamentos, todos ativos** (conferido em `cron.job` em 02/12/2026): `snapshot-cron-health-15min`, `purge-old-logs-daily`, `rollup-cron-p95-daily`, `auto-reassign-packaging-30min`, `auto-promote-jobs-fallback`, `archive-finished-jobs-daily`, `refresh-machine-health-metrics`, `cron-alert-email-every-30min`, `health-monitor-every-5min`, `metrics-collector-every-5min`. A divisão "3 versionados + ~11 no painel" que este documento trazia **não corresponde mais à realidade**: 10 arquivos de migration do repositório chamam `cron.schedule`. | migrations (`cron.schedule`) |
 | DB Webhooks | painel **[PAINEL]** | Supabase Dashboard → Database → Webhooks |
 
 Os gatilhos de cada function estão em `supabase/functions/REGISTRY.md` (introduzido no PR #80).
