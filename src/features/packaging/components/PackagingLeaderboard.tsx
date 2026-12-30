@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy, Medal, Award } from 'lucide-react';
+import { Trophy, Medal } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface LeaderboardEntry {
@@ -22,6 +23,7 @@ export function PackagingLeaderboard() {
       return data as unknown as LeaderboardEntry[];
     },
     staleTime: 60_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   if (isLoading) {
