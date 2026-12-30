@@ -57,59 +57,36 @@ IMMUTABLE
 SET search_path TO ''
 AS $fn$
 DECLARE
-  -- Uma passada so, com expressao regular. Muda o NOME do cabecalho
-  -- (Authorization -> apikey) e o prefixo `Bearer ` que vinha antes da chave.
-  --
-  -- Regra das aspas, que e onde a troca errava antes:
-  --   'Authorization', 'Bearer ' || <expr>
-  --   -> o valor comeca com um literal que NAO tem aspa de fechamento
-  --      (`' || coalesce(...)`); essa aspa de abertura sai junto.
-  --   'Authorization', 'Bearer <literal>'
-  --   -> a aspa de abertura e a de fechamento do literal saem juntas, e o
-  --      valor vira `'<literal>'` de novo.
-  v_out text;
+  v_candidatos text[] := ARRAY[
+    -- formato real de producao: jsonb_build_object com aspas simples. O `|| ` que
+    -- concatenava o Bearer sai junto, senao sobra um operador solto.
+    -- FORMATO REAL (lido de cron.job em 29/12/2026, as 16 rotinas): aspa simples
+    -- NORMAL, nao dobrada. Este e o unico formato que ocorre hoje.
+    E'\'Authorization\', \'Bearer \' || ',
+    E'\'Authorization\', \'Bearer \'',
+    E'\'Authorization\', \'Bearer\' || ',
+    E'\'Authorization\', \'Bearer\'',
+    -- formato literal JSON (defensivo; nao ocorre em producao hoje)
+    '"Authorization": "Bearer "',
+    '"Authorization":"Bearer "'
+  ];
+  v_nome text;
+  v_novo text;
 BEGIN
-  IF p_command IS NULL OR position('Authorization' in p_command) = 0 THEN
+  IF p_command IS NULL THEN
     RETURN NULL;
   END IF;
 
-  -- 1) caso JSON: "Authorization": "Bearer x"  ->  "apikey": "x"
-  --    (as duas aspas do valor saem e voltam em volta do que sobrou)
-  v_out := regexp_replace(p_command,
-             '"Authorization"[[:space:]]*:[[:space:]]*"Bearer ([^"[:space:]]*)"',
-             '"apikey": "\1"',
-             'g');
+  FOREACH v_nome IN ARRAY v_candidatos LOOP
+    IF position(v_nome in p_command) > 0 THEN
+      v_novo := replace(p_command, v_nome, '''apikey'', ');
+      RETURN v_novo;
+    END IF;
+  END LOOP;
 
-  -- 2) caso SQL com concatenacao: 'Authorization', 'Bearer ' || <expr>
-  v_out := regexp_replace(v_out,
-             chr(39) || 'Authorization' || chr(39)
-             || '[[:space:]]*,[[:space:]]*'
-             || chr(39) || 'Bearer [[:space:]]*'
-             || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
-             chr(39) || 'apikey' || chr(39) || ', ',
-             'g');
-
-  -- 3) caso SQL com valor literal: 'Authorization', 'Bearer <literal>'
-  v_out := regexp_replace(v_out,
-             chr(39) || 'Authorization' || chr(39)
-             || '[[:space:]]*,[[:space:]]*'
-             || chr(39) || 'Bearer ([^' || chr(39) || ']*)' || chr(39),
-             chr(39) || 'apikey' || chr(39) || ', ' || chr(39) || '\1' || chr(39),
-             'g');
-
-  -- 4) caso sem espaco: 'Authorization','Bearer '||<expr>
-  v_out := regexp_replace(v_out,
-             chr(39) || 'Authorization' || chr(39)
-             || '[[:space:]]*,[[:space:]]*'
-             || chr(39) || 'Bearer[[:space:]]*' || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
-             chr(39) || 'apikey' || chr(39) || ', ',
-             'g');
-
-  IF v_out = p_command THEN
-    RETURN NULL;   -- achou o nome mas nao soube trocar: melhor nao mexer
-  END IF;
-
-  RETURN v_out;
+  -- Formato desconhecido: devolve NULL para que a rotina fique intacta e o nome dela
+  -- seja anunciado. NUNCA reescreve "no escuro" -- foi o defeito apontado no parecer.
+  RETURN NULL;
 END;
 $fn$;
 
@@ -168,9 +145,9 @@ BEGIN
   FOR r IN
     SELECT c.jobid, c.jobname, c.command
       FROM cron.job c
-     -- Medido em 30/12/2026: as 16 rotinas reais de producao chamam
-     -- `app_private.enfileirar_cron(` (o atalho que monta o http_post). Aceita os
-     -- dois formatos para nao perder rotina que chame `net.http_post(` direto.
+     -- As 16 rotinas reais de producao chamam `net.http_post(` direto; nenhuma
+     -- chama `enfileirar_cron(`, e essa funcao mora em app_private, nao em public.
+     -- Aceita os dois formatos para nao perder rotina que use o atalho.
      WHERE (position('net.http_post(' in c.command) > 0
             OR position('enfileirar_cron(' in c.command) > 0)
        AND position('Authorization' in c.command) > 0
@@ -225,13 +202,13 @@ DECLARE
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio - push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config - push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
