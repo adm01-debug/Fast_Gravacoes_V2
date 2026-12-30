@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -14,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useOperatorDashboardData } from '@/features/production';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { useAuth } from '@/features/auth';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
@@ -48,7 +43,7 @@ export default function OperatorView() {
 
   const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
-  const { isOnline, cacheData } = useOfflineSyncContext();
+  const { isOnline, cacheData } = useOfflineSync();
 
   useEffect(() => {
     if (selectedMachine === '_default' && assignedMachineIds && assignedMachineIds.length > 0) {
@@ -107,19 +102,19 @@ export default function OperatorView() {
 
         <div className="flex flex-col gap-4">
           <div>
-            <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold"><span className="gradient-text">Visão do Operador</span></h1>
             <p className="text-muted-foreground text-sm">Gerencie suas produções {!isOnline && '(Modo Offline)'}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Select value={effectiveMachineFilter} onValueChange={setSelectedMachine}>
-              <SelectTrigger aria-label="Selecionar máquina" className="w-full sm:w-[220px] bg-card/50 border-border/50"><User className="h-4 w-4 mr-2" /><SelectValue placeholder="Selecionar máquina" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[220px] bg-card/50 border-border/50"><User className="h-4 w-4 mr-2" /><SelectValue placeholder="Selecionar máquina" /></SelectTrigger>
               <SelectContent className="bg-card border-border"><SelectItem value="all">Todas as máquinas</SelectItem>{machines?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent>
             </Select>
-            <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" aria-label={focusMode ? 'Sair do modo foco' : 'Ativar modo foco'} onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
+            <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
             <Button variant="outline" size="sm" onClick={() => navigate('/kiosk')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30"><Maximize className="h-4 w-4" /><span className="hidden sm:inline">Modo Kiosk</span></Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
-            <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-amber-500/30"><ArrowRightLeft className="h-4 w-4 text-amber-500" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-emerald-500/30"><Gauge className="h-4 w-4 text-emerald-500" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>
         </div>
 
