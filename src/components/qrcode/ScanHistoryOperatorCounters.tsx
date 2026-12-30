@@ -8,7 +8,6 @@ const actionColorMap: Record<string, string> = {
   pause: "text-yellow-400 bg-yellow-500/20",
   resume: "text-cyan-400 bg-cyan-500/20",
   finish: "text-purple-400 bg-purple-500/20",
-  badge_checkin: "text-orange-400 bg-orange-500/20",
 };
 
 interface OperatorCount {
