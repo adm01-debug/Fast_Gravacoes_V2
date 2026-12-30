@@ -1,10 +1,11 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -79,26 +80,9 @@ export function useOperatorGoals() {
   });
 
   // Subscribe to realtime updates for operator goals
-  useEffect(() => {
-    const channel = supabase
-      .channel('operator-goals-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'operator_goals'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  useRealtimeChannel('operator-goals-changes', [{ table: 'operator_goals' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
+  });
 
   // Create goal mutation
   const createGoalMutation = useMutation({
@@ -131,14 +115,19 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
+      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
+      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select()
-        .single();
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
+      }
       return data;
     },
     onSuccess: () => {
@@ -153,12 +142,17 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // Mesmo cuidado do update: DELETE barrado pela RLS volta 204 com 0 linhas.
+      const { data, error } = await supabase
         .from('operator_goals')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
 
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Nenhuma meta foi removida. Verifique sua permissão (coordenador).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
