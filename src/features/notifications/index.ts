@@ -13,7 +13,7 @@ export * from './hooks/useGoalAlerts';
 export * from './types';
 
 // Components
-export { NotificationIntegrator } from './components/NotificationIntegrator';
+export { NotificationCenter } from './components/NotificationCenter';
 export { RealtimeNotificationsProvider } from './components/RealtimeNotificationsProvider';
 export { PushNotificationManager } from './components/PushNotificationManager';
 export { InAppNotificationWatcher } from './components/InAppNotificationWatcher';
