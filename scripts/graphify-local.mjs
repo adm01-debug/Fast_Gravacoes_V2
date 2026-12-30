@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
-import { createReadStream } from 'node:fs';
+import { createReadStream, constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   readFile,
@@ -13,9 +13,11 @@ import {
   copyFile,
   chmod,
   readdir,
+  open,
 } from 'node:fs/promises';
 import path from 'node:path';
 import { homedir, loadavg, availableParallelism } from 'node:os';
+import { StringDecoder } from 'node:string_decoder';
 import { fileURLToPath } from 'node:url';
 
 const extensions = new Set(
@@ -31,7 +33,8 @@ const ignoredParts = new Set([
   'venv',
   'node_modules',
   'graphify-out',
-  '.graphify-local',
+    'graphify-local-out',
+    '.graphify-local',
   'dist',
   'coverage',
   'test-results',
@@ -138,6 +141,8 @@ export function run(command, cwd, env, timeoutMs = 120000) {
       canceled = false,
       settled = false,
       hard;
+        const stdoutDecoder = new StringDecoder('utf8'),
+          stderrDecoder = new StringDecoder('utf8');
     const kill = (signal) => {
       if (child.pid)
         try {
@@ -179,14 +184,15 @@ export function run(command, cwd, env, timeoutMs = 120000) {
       timedOut = true;
       stop();
     }, timeoutMs);
-    const collect = (chunk) => {
-      if (Buffer.byteLength(output) + chunk.length > 4 * 1024 * 1024) {
-        overflow = true;
-        stop();
-      } else output += chunk;
-    };
-    child.stdout.on('data', collect);
-    child.stderr.on('data', collect);
+    const collect = (decoder) => (chunk) => {
+          const text = decoder.write(chunk);
+          if (Buffer.byteLength(output) + text.length > 4 * 1024 * 1024) {
+            overflow = true;
+            stop();
+          } else output += text;
+        };
+        child.stdout.on('data', collect(stdoutDecoder));
+        child.stderr.on('data', collect(stderrDecoder));
     child.once('error', () => finish(1));
     child.once('close', finish);
   });
@@ -242,30 +248,50 @@ export async function acquire(dir) {
     } catch {
       fail('Trava em recuperação por outro executor', 'busy');
     }
-    try {
-      let owner;
-      try {
-        owner = await json(path.join(dir, 'owner.json'));
-      } catch {
-        fail('Trava sem dono verificável', 'busy');
-      }
-      if (!Number.isSafeInteger(owner.pid) || owner.pid <= 1)
-        fail('Dono da trava inválido', 'busy');
-      let stale = false;
-      try {
-        process.kill(owner.pid, 0);
-      } catch (error) {
-        stale = error.code === 'ESRCH';
-      }
-      if (!stale) fail('Outra execução usa o grafo', 'busy');
-      const old = `${dir}.stale-${randomUUID()}`;
-      await rename(dir, old);
-      try {
-        await mkdir(dir, { mode: 0o700 });
-      } finally {
-        await rm(old, { recursive: true, force: true });
-      }
-    } finally {
+    const ownerFile = path.join(dir, 'owner.json');
+        try {
+          let owner;
+          let recovered = false;
+          try {
+            owner = await json(ownerFile);
+          } catch {
+            // Trava criada (mkdir) mas dono ainda não registrado — provável órfã
+            // de crash entre mkdir e a gravação atômica do owner.json. Só
+            // recupera se for antiga o bastante para descartar o executor
+            // honestamente em andamento (janela mkdir→owner é de ms).
+            const STALE_MS = 30_000;
+            const info = await lstat(dir);
+            const age = Date.now() - info.mtimeMs;
+            if (age < STALE_MS) fail('Trava sem dono verificável', 'busy');
+            const old = `${dir}.stale-${randomUUID()}`;
+            await rename(dir, old);
+            try {
+              await mkdir(dir, { mode: 0o700 });
+            } finally {
+              await rm(old, { recursive: true, force: true });
+            }
+            owner = { pid: process.pid };
+            recovered = true;
+          }
+          if (!recovered) {
+            if (!Number.isSafeInteger(owner.pid) || owner.pid <= 1)
+              fail('Dono da trava inválido', 'busy');
+            let stale = false;
+            try {
+              process.kill(owner.pid, 0);
+            } catch (error) {
+              stale = error.code === 'ESRCH';
+            }
+            if (!stale) fail('Outra execução usa o grafo', 'busy');
+            const old = `${dir}.stale-${randomUUID()}`;
+            await rename(dir, old);
+            try {
+              await mkdir(dir, { mode: 0o700 });
+            } finally {
+              await rm(old, { recursive: true, force: true });
+            }
+          }
+        } finally {
       await rm(recovery, { recursive: true, force: true });
     }
   }
@@ -500,60 +526,88 @@ async function runtime(ctx) {
     !inside(ctx.envRoot, value.module)
   )
     fail('Runtime não corresponde ao ambiente e pin locais', 'missing_runtime');
-  const version = await checked(
-    [binary, '--version'],
-    ctx.root,
-    ctx.env,
-    30000
-  );
+  const started = await run([binary, '--version'], ctx.root, ctx.env, 30000);
+  if (started.canceled) fail('Execução do graphify local foi cancelada');
+  if (started.code !== 0 || started.timedOut || started.overflow)
+    fail('Executável local não inicia; execute install', 'missing_runtime');
+  const version = started.output.trim();
   if (
     !version.split('\n').some((s) => s.trim() === `graphify ${ctx.config.pin}`)
   )
     fail('Executável local tem versão divergente', 'missing_runtime');
   return { version: value.version, python, binary, prefix: value.prefix };
 }
-export async function validateGraph(file, partial = false) {
-  const info = await lstat(file);
-  if (!info.isFile() || info.isSymbolicLink() || info.size > 512 * 1024 * 1024)
-    fail('Artefato do grafo não é arquivo regular ou excede512MB');
-  const bytes = await readFile(file),
-    graph = JSON.parse(bytes.toString('utf8'));
-  if (!Array.isArray(graph.nodes) || !graph.nodes.length)
-    fail('Grafo vazio ou inválido');
-  const ids = new Set(graph.nodes.map((n) => String(n.id)));
-  if (
-    ids.size !== graph.nodes.length ||
-    graph.nodes.some(
-      (n) =>
-        !['string', 'number'].includes(typeof n.id) ||
-        String(n.id).length === 0 ||
-        (typeof n.id === 'number' && !Number.isFinite(n.id))
-    )
-  )
-    fail('IDs do grafo inválidos ou duplicados');
-  const edges = graph.links || graph.edges;
-  if (!Array.isArray(edges)) fail('Relações do grafo inválidas');
-  let unresolvedImports = 0;
-  for (const edge of edges) {
-    if (ids.has(String(edge.source)) && ids.has(String(edge.target))) continue;
-    if (
-      partial &&
-      ids.has(String(edge.source)) &&
-      ['imports', 'imports_from', 'dynamic_import', 're_exports'].includes(
-        edge.relation
-      )
-    ) {
-      unresolvedImports++;
-      continue;
-    }
-    fail('Grafo contém relações sem origem/destino');
+// `install` e o reparo explicito: ambiente existente que nao passa no runtime
+// local (pin antigo, binario ausente, symlink para CLI compartilhada) precisa
+// ser reconstruido do lock, nao reprovado. Sem isso o install falhava em
+// missing_runtime justamente para quem rodava install, sem outro caminho.
+export async function installedRuntime(ctx) {
+  try {
+    return await runtime(ctx);
+  } catch (e) {
+    if (e instanceof GraphError && e.status === 'missing_runtime') return null;
+    throw e;
   }
-  return {
-    nodes: graph.nodes.length,
-    edges: edges.length,
-    unresolvedImports,
-    sha256: hash(bytes),
-  };
+}
+export async function validateGraph(file, partial = false) {
+  const descriptor = await open(
+    file,
+    constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+  );
+  try {
+    const info = await descriptor.stat({ bigint: true });
+    if (!info.isFile() || info.size > 512n * 1024n * 1024n)
+      fail('Artefato do grafo não é arquivo regular ou excede512MB');
+    const bytes = await descriptor.readFile(),
+      after = await descriptor.stat({ bigint: true });
+    if (
+      BigInt(bytes.length) !== info.size ||
+      after.size !== info.size ||
+      after.mtimeNs !== info.mtimeNs ||
+      after.ctimeNs !== info.ctimeNs
+    )
+      fail('Artefato do grafo mudou durante a leitura');
+    const graph = JSON.parse(bytes.toString('utf8'));
+    if (!Array.isArray(graph.nodes) || !graph.nodes.length)
+      fail('Grafo vazio ou inválido');
+    const ids = new Set(graph.nodes.map((n) => String(n.id)));
+    if (
+      ids.size !== graph.nodes.length ||
+      graph.nodes.some(
+        (n) =>
+          !['string', 'number'].includes(typeof n.id) ||
+          String(n.id).length === 0 ||
+          (typeof n.id === 'number' && !Number.isFinite(n.id))
+      )
+    )
+      fail('IDs do grafo inválidos ou duplicados');
+    const edges = graph.links || graph.edges;
+    if (!Array.isArray(edges)) fail('Relações do grafo inválidas');
+    let unresolvedImports = 0;
+    for (const edge of edges) {
+      if (ids.has(String(edge.source)) && ids.has(String(edge.target)))
+        continue;
+      if (
+        partial &&
+        ids.has(String(edge.source)) &&
+        ['imports', 'imports_from', 'dynamic_import', 're_exports'].includes(
+          edge.relation
+        )
+      ) {
+        unresolvedImports++;
+        continue;
+      }
+      fail('Grafo contém relações sem origem/destino');
+    }
+    return {
+      nodes: graph.nodes.length,
+      edges: edges.length,
+      unresolvedImports,
+      sha256: hash(bytes),
+    };
+  } finally {
+    await descriptor.close();
+  }
 }
 async function status(ctx, currentFingerprint) {
   const runtimeInfo = await runtime(ctx);
@@ -617,15 +671,32 @@ async function offline(ctx) {
     fail('Namespace offline indisponível');
   return prefix;
 }
-async function resources(ctx) {
-  const bytes = await readFile('/proc/meminfo', 'utf8'),
-    availableMb = Number(/MemAvailable:\s+(\d+)/.exec(bytes)?.[1] || 0) / 1024;
+export function assertResources(sample, minAvailableMb) {
+  const { availableMb, load, parallelism } = sample;
   if (
-    availableMb < ctx.config.minAvailableMb ||
-    loadavg()[0] > availableParallelism()
+    ![availableMb, load, parallelism].every(Number.isFinite) ||
+    availableMb < minAvailableMb ||
+    load < 0 ||
+    parallelism < 1 ||
+    load > parallelism
   )
     fail('Geração adiada por memória/carga', 'resources');
 }
+async function resourceProbe() {
+  const bytes = await readFile('/proc/meminfo', 'utf8');
+  return {
+    availableMb: Number(/MemAvailable:\s+(\d+)/.exec(bytes)?.[1] || 0) / 1024,
+    load: loadavg()[0],
+    parallelism: availableParallelism(),
+  };
+}
+async function resources(ctx) {
+  assertResources(
+    await (ctx.resourceProbe || resourceProbe)(),
+    ctx.config.minAvailableMb
+  );
+}
+
 async function generate(ctx, fp, expectedGraph) {
   await resources(ctx);
   const prefix = await offline(ctx);
@@ -929,6 +1000,8 @@ export async function main(args = process.argv.slice(2), options = {}) {
       outputRoot: await confined(root, config.output, { ignored: true }),
       interrupted: () => interrupted,
       fixtureOfflinePrefix: options.fixtureOfflinePrefix,
+    fixtureUv: options.fixtureUv,
+      resourceProbe: options.resourceProbe,
     };
     ctx.python = path.join(ctx.envRoot, 'bin/python');
     ctx.binary = path.join(ctx.envRoot, 'bin/graphify');
@@ -948,18 +1021,28 @@ export async function main(args = process.argv.slice(2), options = {}) {
       report.status = 'marked';
     } else if (parsed.action === 'install') {
       release = await acquire(path.join(ctx.state, 'running.lock'));
-      if (await exists(ctx.python)) {
-        report.runtime = await runtime(ctx);
+      const hasPython = await exists(ctx.python),
+        current = hasPython ? await installedRuntime(ctx) : null,
+        // `uv pip sync` não reinstala pacote que já está na versão do lock:
+        // reparo de binário ausente/quebrado precisa forçar a reinstalação.
+        repairFlags = hasPython && !current ? ['--reinstall'] : [];
+      if (current) {
+        report.runtime = current;
         report.status = 'installed';
       } else {
-        if (await exists(path.join(ctx.envRoot, 'pyvenv.cfg')))
+        if (
+          !hasPython &&
+          (await exists(path.join(ctx.envRoot, 'pyvenv.cfg')))
+        )
           fail(
             'Ambiente incompleto preservado; reparo precisa ser explícito',
             'missing_runtime'
           );
+        // Injeção só da API de testes; nenhuma flag/config permite isso.
+        const uv = ctx.fixtureUv ?? ['uv'];
         await checked(
           [
-            'uv',
+            ...uv,
             'venv',
             '--allow-existing',
             '--python',
@@ -975,8 +1058,9 @@ export async function main(args = process.argv.slice(2), options = {}) {
             fail('Ambiente Champions diverge do wrapper');
           await checked(
             [
-              'uv',
+              ...uv,
               'sync',
+              ...repairFlags,
               '--directory',
               path.join(root, 'tools/graphify'),
               '--locked',
@@ -992,9 +1076,10 @@ export async function main(args = process.argv.slice(2), options = {}) {
           );
           await checked(
             [
-              'uv',
+              ...uv,
               'pip',
               'install',
+              ...repairFlags,
               '--python',
               ctx.python,
               '--link-mode',
@@ -1016,9 +1101,10 @@ export async function main(args = process.argv.slice(2), options = {}) {
           if (await exists(lock))
             await checked(
               [
-                'uv',
+                ...uv,
                 'pip',
                 'sync',
+                ...repairFlags,
                 '--python',
                 ctx.python,
                 '--require-hashes',
@@ -1033,9 +1119,10 @@ export async function main(args = process.argv.slice(2), options = {}) {
           else
             await checked(
               [
-                'uv',
+                ...uv,
                 'pip',
                 'install',
+                ...repairFlags,
                 '--python',
                 ctx.python,
                 '--link-mode',
@@ -1152,6 +1239,7 @@ export async function acquireGlobal(file) {
     let ready = false,
       output = '',
       finished = false;
+        const decoder = new StringDecoder('utf8');
     const kill = () => {
       if (child.pid)
         try {
@@ -1167,7 +1255,7 @@ export async function acquireGlobal(file) {
     }, 5000);
     child.stderr.resume();
     child.stdout.on('data', (part) => {
-      output += part;
+          output += decoder.write(part);
       if (!ready && output.includes('LOCKED\n')) {
         ready = true;
         clearTimeout(timer);

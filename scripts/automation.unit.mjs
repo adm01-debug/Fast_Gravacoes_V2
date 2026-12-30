@@ -2,19 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  appendFileSync,
   chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
+  renameSync,
   rmSync,
+  statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execute, parseArgs, validateConfig } from './automation.mjs';
+import {
+  appendExclude,
+  removeExclude,
+  execute,
+  parseArgs,
+  validateConfig,
+} from './automation.mjs';
 
 const kit = dirname(fileURLToPath(import.meta.url));
 const text = (p) => readFileSync(p, 'utf8');
@@ -206,6 +217,45 @@ test('doctor não confunde comentário de workflow com execução', (t) => {
   assert.match(r.stdout, /sem run encadeado/);
 });
 
+  test('doctor aceita workflow com fim de linha CRLF (worktree Windows)', (t) => {
+    const f = fixture(t);
+    f.write(
+      '.github/workflows/ci.yml',
+      'name: fixture\r\non:\r\n  pull_request: {}\r\n  push:\r\n    branches: [main]\r\njobs:\r\n  tools:\r\n    runs-on: ubuntu-latest\r\n    steps:\r\n      - run: node scripts/automation.mjs test\r\n'
+    );
+    const r = f.cli('doctor', '--static');
+    assert.equal(r.status, 0, r.stdout);
+  });
+
+test('ciMainPolicy dispensa o pushmain só quando declarada com motivo', (t) => {
+  const f = fixture(t);
+  f.config.ci[0].events = ['PR'];
+  f.write(
+    '.github/workflows/ci.yml',
+    'name: fixture\non:\n  pull_request: {}\njobs:\n  tools:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/automation.mjs test\n'
+  );
+  f.save();
+  let result = f.cli('doctor', '--static');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /testes sem gatilho CI pushmain/);
+  f.config.ciMainPolicy = { mode: 'pr-mirror', reason: 'x'.repeat(60) };
+  f.save();
+  result = f.cli('doctor', '--static');
+  assert.equal(result.status, 0, result.stdout);
+  assert.throws(
+    () => validateConfig({ ...f.config, ciMainPolicy: { mode: 'pr-mirror' } }),
+    /ciMainPolicy/
+  );
+  assert.throws(
+    () => validateConfig({ ...f.config, ciMainPolicy: { mode: 'outro' } }),
+    /ciMainPolicy/
+  );
+  assert.throws(
+    () => validateConfig({ ...f.config, ciMainPolicy: { mode: 'pr-mirror', reason: 'x'.repeat(60), extra: 1 } }),
+    /ciMainPolicy/
+  );
+});
+
 test('CLI/config desconhecidos falham e check/heal exigem ref explícita', (t) => {
   const f = fixture(t);
   for (const args of [
@@ -300,7 +350,8 @@ test('install/uninstall idempotentes restauram hooksPath e exclusões anteriores
   assert.equal(f.cli('uninstall-hooks').status, 0);
   assert.equal(f.cli('uninstall-hooks').status, 0);
   assert.equal(f.git('config', 'core.hooksPath'), '.original-hooks');
-  assert.equal(text(exclude), before);
+  assert.ok(text(exclude).startsWith(before));
+  assert.equal(text(exclude).slice(before.length).trim(), '');
 });
 
 test('uninstall funciona se o config versionado foi removido e não apaga mudança de terceiro', (t) => {
@@ -461,6 +512,49 @@ test('ponte compartilhada usa raiz e staging da worktree que disparou o hook', (
   assert.equal(f.git('show', 'HEAD:src/source.txt'), 'base');
 });
 
+test('ponte compartilhada sobrevive à remoção da worktree e permite desinstalar do main', (t) => {
+  const f = fixture(t);
+  f.install();
+  const worktree = mkdtempSync(join(tmpdir(), 'repo-automation-linked-'));
+  t.after(() => {
+    if (existsSync(join(worktree, '.git'))) {
+      f.run('git', ['-C', f.root, 'worktree', 'remove', '--force', worktree]);
+      rmSync(worktree, { recursive: true, force: true });
+    }
+  });
+  f.run('git', ['-C', f.root, 'worktree', 'add', '--detach', worktree, 'HEAD']);
+  writeFileSync(join(worktree, 'src/source.txt'), 'via worktree\n');
+  f.run('git', ['-C', worktree, 'add', 'src/source.txt']);
+  // Hook instalado no main dispara dentro da worktree e grava na raiz dela.
+  const commit = f.run('git', ['-C', worktree, 'commit', '-m', 'worktree commit']);
+  assert.equal(commit.status, 0, commit.stderr);
+  assert.ok(existsSync(join(worktree, '.tools/graph-state/dirty.json')));
+  // Estado e ponte vivem no diretório Git comum (do main), fora da worktree.
+  const common = realpathSync(
+    join(f.root, f.git('rev-parse', '--git-common-dir'))
+  );
+  const base = join(resolve(common, '..'), '.tools/repo-automation');
+  assert.ok(existsSync(join(base, 'state.json')), 'estado fora da worktree');
+  assert.ok(existsSync(join(base, 'hooks/pre-commit')), 'hooks fora da worktree');
+  // Remover a worktree e desinstalar via main continua funcionando porque o
+  // estado foi lido do diretório Git comum, não da worktree removida.
+  const remove = f.run('git', ['-C', f.root, 'worktree', 'remove', worktree]);
+  assert.equal(remove.status, 0, remove.stderr);
+  rmSync(worktree, { recursive: true, force: true });
+  assert.equal(
+    f.cli('doctor').status,
+    0,
+    'doctor do main após remoção da worktree'
+  );
+  assert.equal(
+    f.cli('uninstall-hooks').status,
+    0,
+    'desinstalação via main após remoção da worktree'
+  );
+  assert.equal(f.git('config', 'core.hooksPath'), '.original-hooks');
+  assert.equal(f.cli('uninstall-hooks').status, 0);
+});
+
 test('snapshot aprovado atende pré-merge sem afirmar source/CI integrados', (t) => {
   const f = fixture(t);
   const home = join(f.root, 'fixture-home'),
@@ -573,4 +667,101 @@ test('registro operacional manual não é executado por hooks ou nightly', (t) =
   );
   assert.equal(hook.status, 0, hook.stderr);
   assert.equal(existsSync(join(f.root, 'fixture-legacy.log')), false);
+});
+
+test('commit com Git env absoluto preserva hook/partial staging e isola fixtures filhas', (t) => {
+  const f = fixture(t, {
+    originalHook: 'printf "%s" "$GIT_INDEX_FILE" > fixture-original-env.log\n',
+  });
+  f.install();
+  f.write(
+    'scripts/smoke.unit.mjs',
+    `import test from 'node:test';import assert from 'node:assert/strict';
+import{mkdtempSync,writeFileSync,rmSync}from'node:fs';import{tmpdir}from'node:os';import{join}from'node:path';import{execFileSync}from'node:child_process';
+test('isolamento Git',()=>{
+ for(const key of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR'])assert.equal(process.env[key],undefined,key+' deve estar ausente só no filho');
+ const nested=mkdtempSync(join(tmpdir(),'automation-nested-git-'));
+ try{execFileSync('git',['init','-q',nested]);execFileSync('git',['-C',nested,'config','core.hooksPath','/dev/null']);writeFileSync(join(nested,'fixture.txt'),'isolado');execFileSync('git',['-C',nested,'add','fixture.txt']);assert.equal(execFileSync('git',['-C',nested,'diff','--cached','--name-only'],{encoding:'utf8'}).trim(),'fixture.txt');}
+ finally{rmSync(nested,{recursive:true,force:true});}
+});\n`
+  );
+  f.write(
+    'package.json',
+    JSON.stringify({ type: 'module', scripts: f.config.aliases, fixture: true })
+  );
+  f.write('src/source.txt', 'staged\n');
+  f.git('add', 'package.json', 'src/source.txt');
+  f.write('src/source.txt', 'unstaged\n');
+  const gitDir = join(f.root, '.git'),
+    index = join(gitDir, 'index');
+  const r = f.run('git', ['commit', '-m', 'env Git isolado'], {
+    env: {
+      ...process.env,
+      HUSKY: '0',
+      GIT_DIR: gitDir,
+      GIT_WORK_TREE: f.root,
+      GIT_COMMON_DIR: gitDir,
+      GIT_INDEX_FILE: index,
+    },
+  });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.equal(text(join(f.root, 'fixture-original-env.log')), index);
+  assert.equal(f.git('show', 'HEAD:src/source.txt'), 'staged');
+  assert.equal(text(join(f.root, 'src/source.txt')), 'unstaged\n');
+  assert.equal(f.git('diff', '--cached', '--name-only'), '');
+});
+
+test('info/exclude append e reversao preservam inode e linhas concorrentes', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'automation-exclude-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'exclude');
+  writeFileSync(file, '# contexto original\n*.local\n');
+  const inode = statSync(file).ino;
+  const addition = appendExclude(file, () =>
+    appendFileSync(file, 'concurrent-before\n')
+  );
+  appendFileSync(file, 'concurrent-after\n');
+  assert.ok(text(file).includes('/.tools/repo-automation/'));
+  assert.equal(removeExclude(file, addition), true);
+  assert.equal(statSync(file).ino, inode);
+  assert.ok(
+    text(file).startsWith('# contexto original\n*.local\nconcurrent-before\n')
+  );
+  assert.ok(text(file).endsWith('concurrent-after\n'));
+  assert.equal(text(file).includes('/.tools/repo-automation/'), false);
+  assert.equal(removeExclude(file, addition), false);
+  assert.equal(removeExclude(join(dir, 'missing'), addition), false);
+});
+
+test('info/exclude recusa symlink sem modificar destino em install ou reversao', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'automation-exclude-link-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const target = join(dir, 'foreign'),
+    link = join(dir, 'exclude');
+  writeFileSync(target, 'conteudo alheio\n');
+  symlinkSync(target, link);
+  assert.throws(() => appendExclude(link), /ELOOP|symbolic|links/i);
+  assert.throws(
+    () => removeExclude(link, 'bloco proprio'),
+    /ELOOP|symbolic|links/i
+  );
+  assert.equal(text(target), 'conteudo alheio\n');
+});
+
+test('info/exclude troca de inode durante leitura aborta sem tocar novo arquivo', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'automation-exclude-inode-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'exclude'),
+    old = join(dir, 'old');
+  writeFileSync(file, 'original\n');
+  assert.throws(
+    () =>
+      appendExclude(file, () => {
+        renameSync(file, old);
+        writeFileSync(file, 'novo arquivo de terceiro\n');
+      }),
+    /mudou de identidade/
+  );
+  assert.equal(text(file), 'novo arquivo de terceiro\n');
+  assert.equal(text(old), 'original\n');
 });
