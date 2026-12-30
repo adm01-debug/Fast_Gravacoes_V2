@@ -1,4 +1,4 @@
-import type { NotificationPreferences } from '../types/preferences';
+import type { NotificationPreferences } from '../hooks/useNotificationPreferences';
 
 /**
  * Etapa 198 — leitura de preferências fora de componente React.

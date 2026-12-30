@@ -6,7 +6,6 @@ export { InventoryCard } from './components/inventory-page/InventoryCard';
 export { InventoryHistoryTable } from './components/inventory-page/InventoryHistoryTable';
 export { CurvaAbcPanel } from './components/inventory-page/CurvaAbcPanel';
 export * from './utils/curvaAbc';
-export { diasDeCobertura } from './utils/diasDeEstoque';
 export { BatchQRLabelModal } from './components/inventory-page/BatchQRLabelModal';
 export { AIPredictionValidationModal } from './components/inventory-page/AIPredictionValidationModal';
 export { InventoryItemFormModal } from './components/inventory-page/InventoryItemFormModal';
