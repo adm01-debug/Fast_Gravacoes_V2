@@ -3,17 +3,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { 
-  Plug, 
-  RefreshCw, 
-  Settings, 
-  CheckCircle2, 
-  XCircle, 
+import {
+  Plug,
+  RefreshCw,
+  Settings,
+  CheckCircle2,
+  XCircle,
   AlertTriangle,
-  ExternalLink 
+  ExternalLink
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
+import { WebhooksPanel } from "./WebhooksPanel";
 
 interface Integration {
   id: string;
@@ -79,7 +80,7 @@ export default function IntegrationHub() {
       <div className="grid gap-4 md:grid-cols-2">
         {integrations.map((integration) => {
           const status = statusConfig[integration.status];
-          
+
           return (
             <Card key={integration.id}>
               <CardHeader className="pb-2">
@@ -109,8 +110,8 @@ export default function IntegrationHub() {
                   </div>
                   <div className="flex items-center gap-2">
                     {integration.id === "bitrix24" && (
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         onClick={() => setShowBitrix24(true)}
                       >
@@ -143,20 +144,6 @@ export default function IntegrationHub() {
           <div className="flex items-center justify-between p-3 border rounded-lg">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted">
-                <ExternalLink className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Webhooks</p>
-                <p className="text-xs text-muted-foreground">
-                  Receba notificações em tempo real
-                </p>
-              </div>
-            </div>
-            <Badge variant="secondary">Em breve</Badge>
-          </div>
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
                 <RefreshCw className="h-4 w-4" />
               </div>
               <div>
@@ -170,6 +157,8 @@ export default function IntegrationHub() {
           </div>
         </CardContent>
       </Card>
+
+      <WebhooksPanel />
     </div>
   );
 }

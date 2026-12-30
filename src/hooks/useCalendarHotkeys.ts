@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addDays, subDays, addWeeks, subWeeks } from 'date-fns';
+import { useRegisterShortcut } from '@/components/shortcuts/KeyboardShortcuts';
 
 interface CalendarHotkeysOptions {
   selectedDate: Date;
@@ -28,6 +29,41 @@ export function useCalendarHotkeys({
   enabled = true,
 }: CalendarHotkeysOptions) {
   const navigate = useNavigate();
+
+  // Etapa 199: os atalhos abaixo existiam mas nao apareciam na tela de ajuda
+  // (tecla ?), porque nunca foram registrados no contexto global. Registrar
+  // aqui mantem uma unica fonte: o handler continua sendo este useEffect, o
+  // registro serve para documentar e para a ajuda mostrar as teclas.
+  useRegisterShortcut({
+    keys: ['\u2190', '\u2192'],
+    description: 'Dia anterior / proximo (Shift: semana)',
+    action: () => {},
+    category: 'navigation',
+  });
+  useRegisterShortcut({
+    keys: ['T'],
+    description: 'Ir para hoje',
+    action: () => onDateChange(new Date()),
+    category: 'navigation',
+  });
+  useRegisterShortcut({
+    keys: ['N'],
+    description: 'Nova ordem de servico',
+    action: () => (onNewJob ? onNewJob() : navigate('/new-job')),
+    category: 'actions',
+  });
+  useRegisterShortcut({
+    keys: ['F'],
+    description: 'Abrir filtros do calendario',
+    action: () => onOpenFilters?.(),
+    category: 'view',
+  });
+  useRegisterShortcut({
+    keys: ['/'],
+    description: 'Buscar no calendario',
+    action: () => onFocusSearch?.(),
+    category: 'view',
+  });
 
   useEffect(() => {
     if (!enabled) return;
