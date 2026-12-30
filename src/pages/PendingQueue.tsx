@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { TablesUpdate } from '@/integrations/supabase/types';import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
 import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
@@ -291,17 +291,17 @@ export default function PendingQueue() {
           return;
         }
 
-        const updateData: TablesUpdate<'jobs'> = {
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
-      }
-
-        await Promise.all(
-          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
+        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
+        // updated_at, valida a transicao do status real e faz o carimbo de inicio
+        // da producao do mesmo jeito que o resto do sistema.
+        const results = await Promise.allSettled(
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
         );
+        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
+        if (failed.length > 0) {
+          throw failed[0].reason;
+        }
+
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());
@@ -334,7 +334,7 @@ export default function PendingQueue() {
           <EmptyState
             variant="error"
             title="Não foi possível carregar a fila"
-            description="A leitura dos jobs falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
+            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
           />
         </div>
@@ -359,7 +359,9 @@ export default function PendingQueue() {
         />
 
                 <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
-                  <AlertDialogContent>
+                  {/* As listas de impedidas e de ocultas crescem: o limite de altura com
+                      rolagem mantem os botoes (inclusive Cancelar) ao alcance em telas baixas. */}
+                  <AlertDialogContent className="max-h-[85vh] overflow-y-auto">
                     <AlertDialogHeader>
                       <AlertDialogTitle>
                         {bulkDeleteAllowed.length === 0
