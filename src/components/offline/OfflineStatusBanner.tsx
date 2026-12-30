@@ -45,8 +45,7 @@ export function OfflineStatusBanner({
         await offlineStorage.init();
         const info = await offlineStorage.getStorageInfo();
         setStorageInfo(info);
-      } catch {
-        // Informação de armazenamento é best-effort; ignora se indisponível.
+      } catch (error) {
       }
     };
     loadStorageInfo();

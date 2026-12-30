@@ -1,8 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { endOfDay } from 'date-fns';
-import { parseDateOnly } from '@/lib/dateUtils';
-import { logger } from '@/lib/logger';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,12 +8,12 @@ import {
   ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
   LayoutGrid, BrainCircuit, History
 } from 'lucide-react';
-import { useSchedulingData } from '@/features/jobs';
-import { useSmartSequencingWithActions } from '@/features/jobs';
-import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
-import { useOEE } from '@/features/production';
-import { useMTBFMTTR } from '@/features/production';
-import { OEETrendChart } from '@/features/analytics/components/oee/OEETrendChart';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useSmartSequencingWithActions } from '@/hooks/useSmartSequencingWithActions';
+import { useLoadBalancingWithActions } from '@/hooks/useLoadBalancingWithActions';
+import { useOEE } from '@/hooks/useOEE';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { OEETrendChart } from '@/components/oee/OEETrendChart';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -38,7 +35,7 @@ export function PlanningEfficiencyDashboard() {
         await applyAllSequencing();
       }
     } catch (error) {
-      logger.error('Falha ao aplicar sugestões de planejamento', error, 'PlanningEfficiencyDashboard');
+
     }
   };
 
@@ -57,9 +54,7 @@ export function PlanningEfficiencyDashboard() {
     const finishedJobs = jobs.filter(j => j.status === 'finished');
     const withinDeadlineCount = finishedJobs.filter(j => {
       if (!j.scheduled_date || !j.actual_end_time) return true;
-      const deadline = parseDateOnly(j.scheduled_date);
-      // The deadline is the whole scheduled day, so compare against its end.
-      return !!deadline && new Date(j.actual_end_time) <= endOfDay(deadline);
+      return new Date(j.actual_end_time) <= new Date(j.scheduled_date);
     }).length;
 
     const efficiencyScore = finishedJobs.length > 0
@@ -76,7 +71,7 @@ export function PlanningEfficiencyDashboard() {
                              (balancingSuggestions?.some(s => s.currentLoad > 90));
 
     return { efficiencyScore, deadlineHealth, totalJobs, delayedCount, estimatedOEE, oeeData, hasHighBottleneck };
-  }, [jobs, oeeData, sequencingSuggestions, balancingSuggestions]);
+  }, [jobs, oeeData]);
 
   if (!stats) return null;
 
