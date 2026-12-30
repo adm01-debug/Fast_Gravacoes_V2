@@ -354,7 +354,7 @@ export function GeoBlockingSettings() {
                   </AlertDescription>
                 </Alert>
               )}
-              <Table>
+              <Table caption="Paises bloqueados">
                 <TableHeader>
                   <TableRow>
                     <TableHead>País</TableHead>
@@ -433,7 +433,7 @@ export function GeoBlockingSettings() {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[300px]">
-              <Table>
+              <Table caption="Tentativas bloqueadas por pais">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Data/Hora</TableHead>
