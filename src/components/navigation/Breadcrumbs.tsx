@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronRight, Home, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Home, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
@@ -90,7 +90,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
     ? breadcrumbs.slice(1, breadcrumbs.length - 2)
     : [];
 
-  const firstItem = breadcrumbs[0];
   const lastTwoItems = breadcrumbs.slice(-2);
 
   const truncateLabel = (label: string) =>
@@ -108,6 +107,23 @@ export function Breadcrumbs({ className }: { className?: string }) {
         )}
       >
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap px-1 scroll-smooth mask-fade-right max-w-full">
+          {/* Voltar: mesma sequencia do BackButton (dialogo > form sujo > historico) */}
+          <div className="flex items-center gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-110 active:scale-95 shadow-sm border border-transparent hover:border-primary/30 group/back"
+                  aria-label="Voltar para a tela anterior"
+                >
+                  <ArrowLeft className="h-4 w-4 transition-transform group-hover/back:-translate-x-0.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Voltar</TooltipContent>
+            </Tooltip>
+          </div>
+
           {/* Home Item */}
           <div className="flex items-center gap-1">
             <Tooltip>

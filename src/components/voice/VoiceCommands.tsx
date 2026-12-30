@@ -162,7 +162,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }>(function VoiceButton({
   onCommand,
   className,
-}, ref) {
+}, _ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const { speak } = useVoiceFeedback();
