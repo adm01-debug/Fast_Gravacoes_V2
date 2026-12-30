@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -22,6 +21,7 @@ import {
   RotateCcw,
   DollarSign,
   History,
+  ShieldCheck,
   AlertCircle,
   TrendingUp,
   Globe,
@@ -70,9 +70,7 @@ export default function LogisticsPage() {
   const { providers, shipments, updateShipment, archiveShipment } = useLogistics();
   const { role } = useAuth();
   const canManageProviders = role === 'admin' || role === 'manager';
-  // A.18.49: busca e arquivados na URL, como no InventoryPage.
-  const [searchTerm, setSearchTerm] = useUrlState('q');
-  const [showArchivedUrl, setShowArchivedUrl] = useUrlState('arquivados');
+  const [searchTerm, setSearchTerm] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
   // F-123: cancelar/devolver exige motivo. Guarda o envio em confirmacao.
@@ -80,8 +78,7 @@ export default function LogisticsPage() {
   const [cancelReason, setCancelReason] = useState('');
   // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
   // reve-los para restaurar um arquivamento feito por engano.
-  const showArchived = showArchivedUrl === 'true';
-  const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
+  const [showArchived, setShowArchived] = useState(false);
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
@@ -192,7 +189,7 @@ export default function LogisticsPage() {
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => window.open('/track', '_blank', 'noopener,noreferrer')}>
+            <Button variant="outline" onClick={() => window.open('/track', '_blank')}>
               <Globe className="h-4 w-4 mr-2" />
               Portal Público
             </Button>
@@ -316,7 +313,7 @@ export default function LogisticsPage() {
                 <Button
                   type="button"
                   variant={showArchived ? 'default' : 'outline'}
-                  onClick={() => setShowArchived(!showArchived)}
+                  onClick={() => setShowArchived(v => !v)}
                   className="shrink-0"
                 >
                   <Archive className="h-4 w-4 mr-2" />
@@ -363,7 +360,7 @@ export default function LogisticsPage() {
                             <Badge className="bg-primary/20 text-primary border-primary/30 font-black">
                               OS {shipment.job?.order_number}
                             </Badge>
-                            <h2 className="font-bold truncate">{shipment.job?.client}</h2>
+                            <h3 className="font-bold truncate">{shipment.job?.client}</h3>
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 truncate">
                             {shipment.job?.product}
@@ -389,7 +386,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>

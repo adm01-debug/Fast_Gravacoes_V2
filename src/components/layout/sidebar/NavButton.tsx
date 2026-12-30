@@ -1,12 +1,11 @@
 import React, { useCallback, memo, forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { usePrefetchRoute } from '@/hooks/useRoutePrefetch';
+import { prefetchRoute } from '@/lib/prefetch';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { rotuloDoMenu } from './sidebarNavConfig';
 
 export interface NavItem {
   icon: React.ElementType;
@@ -14,8 +13,6 @@ export interface NavItem {
   href: string;
   badge?: number;
   allowedRoles?: string[];
-  /** Feature flag (tabela feature_flags) que precisa estar ligada para o item aparecer. */
-  flag?: string;
 }
 
 interface NavButtonProps {
@@ -25,30 +22,18 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, _ref) {
+export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
   const Icon = item.icon;
   const { trigger } = useHapticFeedback();
 
-  // A.18.83: o número do badge era um "7" solto ao lado do nome do menu, sem
-  // dizer o que conta. Vira parte do nome acessível do item.
-  // A.18.93: o texto do menu vem da mesma fonte da migalha e do titulo da aba.
-  const rotulo = rotuloDoMenu(item);
-  const rotuloComBadge = item.badge ? `${rotulo} (${item.badge} pendentes)` : rotulo;
-
-  // A.18.73: o retorno tem de vir no toque, nao na troca de tela. O clique
-  // original saiu daqui: com ele, o som do "forward" virava "back" no botao
-  // Voltar. `onPointerDown` dispara antes do navegador iniciar a navegacao.
-  const handlePressStart = useCallback(() => {
+  const handleClick = useCallback(() => {
     trigger('light');
     SoundFeedback.navForward();
   }, [trigger]);
 
-  // A.18b.107: o hook existia sem consumidor; o botao da sidebar e o consumidor
-  // natural do prefetch sob demanda (hover/focus).
-  const prefetchRoute = usePrefetchRoute();
   const handlePrefetch = useCallback(() => {
     prefetchRoute(item.href);
-  }, [item.href, prefetchRoute]);
+  }, [item.href]);
 
   // Etapas 111/273 (UI-24): era <Link><Button>, que gera <a><button> no HTML —
   // estrutura invalida e rotulo anunciado duas vezes pelo leitor de tela. Com
@@ -76,21 +61,18 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
     >
       <Link
         to={item.href}
-        aria-label={rotuloComBadge}
-        // A.18.39: sem aria-current o leitor de tela nao diz em qual item do
-        // menu a pessoa esta; a barra lateral marcava o ativo apenas por cor.
-        aria-current={isActive ? 'page' : undefined}
+        aria-label={item.label}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
-        onPointerDown={handlePressStart}
+        onClick={handleClick}
       >
         <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3 group-hover/nav:text-primary', isActive && 'text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]')} />
-        {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{rotulo}</span>}
+        {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{item.label}</span>}
         {(!collapsed || isMobile) && item.badge && (
-          <span aria-hidden="true" className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>
+          <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>
         )}
         {(collapsed && !isMobile) && item.badge && (
-          <span aria-hidden="true" className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{item.badge}</span>
+          <span className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{item.badge}</span>
         )}
       </Link>
     </Button>
@@ -101,7 +83,7 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
       <Tooltip delayDuration={0}>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2 bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-          {rotulo}
+          {item.label}
           {item.badge && <span className="gradient-primary text-primary-foreground text-[11px] font-black px-1.5 py-0.5 rounded-full">{item.badge}</span>}
         </TooltipContent>
       </Tooltip>
