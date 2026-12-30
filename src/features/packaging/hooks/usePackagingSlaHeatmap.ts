@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { computeSla, type PackagingSettings } from './usePackagingSettings';
 import type { PackagingSlaOverride } from './usePackagingSlaOverrides';
 
@@ -89,6 +90,7 @@ export function usePackagingSlaHeatmap(
       return { cells, maxOverdue, totalOverdue, totalTasks: tasks.length, peakLabel };
     },
     staleTime: 60_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
 

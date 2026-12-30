@@ -6,7 +6,6 @@ import {
   ChartSkeleton,
   FormSkeleton,
   HeaderSkeleton,
-  KanbanSkeleton,
   ListSkeleton,
   PageSkeleton,
   StatsCardSkeleton,
