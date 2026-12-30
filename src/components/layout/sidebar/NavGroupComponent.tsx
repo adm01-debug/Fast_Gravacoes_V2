@@ -21,12 +21,15 @@ interface NavGroupComponentProps {
   alertCount: number;
   notificationCount: number;
   packagingOverdueCount?: number;
+  /** A.8.55: leitura do SLA de embalagem falhou — o item avisa em vez de mostrar 0 vencidas. */
+  packagingOverdueFailed?: boolean;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, notificationCount, packagingOverdueCount = 0, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, notificationCount, packagingOverdueCount = 0,
+  packagingOverdueFailed = false, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
@@ -37,6 +40,11 @@ export const NavGroupComponent = memo(function NavGroupComponent({
     if (item.href === '/alerts') badgeCount = alertCount;
     if (item.href === '/notifications') badgeCount = notificationCount;
     if (item.href === '/packaging') badgeCount = packagingOverdueCount;
+
+    // A.8.55: se a leitura do SLA falhou, o selo nao pode dizer 0.
+    if (item.href === '/packaging' && packagingOverdueFailed) {
+      return { ...item, label: `${item.label} (SLA indisponivel)`, badge: undefined };
+    }
 
     return {
       ...item,

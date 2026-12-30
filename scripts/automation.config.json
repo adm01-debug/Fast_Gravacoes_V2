@@ -6,12 +6,19 @@
     "scripts/automation.unit.mjs",
     "scripts/maintenance/maintenance.unit.mjs",
     "scripts/graphify-local.unit.mjs",
+    "scripts/audit/audit.unit.mjs",
     "scripts/autofix.test.mjs"
   ],
-  "motor": ["sh", "scripts/maintenance/run.sh"],
+  "motor": [
+    "sh",
+    "scripts/maintenance/run.sh"
+  ],
   "motorConfig": "scripts/maintenance/config.json",
   "motorSource": "scripts/maintenance/run.sh",
-  "graph": ["node", "scripts/graphify-local.mjs"],
+  "graph": [
+    "node",
+    "scripts/graphify-local.mjs"
+  ],
   "graphConfig": "graphify.local.json",
   "aliases": {
     "automation:doctor": "node scripts/automation.mjs doctor",
@@ -28,8 +35,14 @@
     {
       "id": "core",
       "kind": "tool",
-      "files": ["scripts/automation.mjs"],
-      "manual": ["node", "scripts/automation.mjs", "doctor"],
+      "files": [
+        "scripts/automation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/automation.mjs",
+        "doctor"
+      ],
       "triggers": [
         "manual",
         "precommit",
@@ -46,10 +59,21 @@
         "scripts/automation.unit.mjs",
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
+        "scripts/audit/audit.unit.mjs",
         "scripts/autofix.test.mjs"
       ],
-      "manual": ["node", "scripts/automation.mjs", "test"],
-      "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
+      "manual": [
+        "node",
+        "scripts/automation.mjs",
+        "test"
+      ],
+      "triggers": [
+        "manual",
+        "precommit",
+        "prepush",
+        "PR",
+        "pushmain"
+      ]
     },
     {
       "id": "motor-isolado",
@@ -67,13 +91,23 @@
         "--ref",
         "origin/main"
       ],
-      "triggers": ["manual", "nightly"]
+      "triggers": [
+        "manual",
+        "nightly"
+      ]
     },
     {
       "id": "graph-local",
       "kind": "graph",
-      "files": ["scripts/graphify-local.mjs"],
-      "manual": ["node", "scripts/automation.mjs", "graph", "status"],
+      "files": [
+        "scripts/graphify-local.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/automation.mjs",
+        "graph",
+        "status"
+      ],
       "triggers": [
         "manual",
         "precommit",
@@ -86,319 +120,1230 @@
     {
       "id": "helper-82ed612a0ddc",
       "kind": "helper",
-      "files": ["scripts/autofix/run.mjs"],
-      "manual": ["node", "scripts/autofix/run.mjs"],
-      "triggers": ["manual", "PR", "pushmain"],
-      "callers": ["scripts/autofix.test.mjs"]
+      "files": [
+        "scripts/autofix/run.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/autofix/run.mjs"
+      ],
+      "triggers": [
+        "manual",
+        "PR",
+        "pushmain"
+      ],
+      "callers": [
+        "scripts/autofix.test.mjs"
+      ]
     },
     {
       "id": "helper-9dc3f54f1337",
       "kind": "helper",
-      "files": ["scripts/autofix/unused.mjs"],
-      "manual": ["node", "scripts/autofix/unused.mjs"],
-      "triggers": ["manual", "PR", "pushmain"],
-      "callers": ["scripts/autofix.test.mjs"]
+      "files": [
+        "scripts/autofix/unused.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/autofix/unused.mjs"
+      ],
+      "triggers": [
+        "manual",
+        "PR",
+        "pushmain"
+      ],
+      "callers": [
+        "scripts/autofix.test.mjs"
+      ]
     },
     {
       "id": "hook-original-292bac03df29",
       "kind": "legacy",
-      "files": [".husky/commit-msg"],
-      "manual": ["sh", ".husky/commit-msg"],
-      "triggers": ["manual"],
+      "files": [
+        ".husky/commit-msg"
+      ],
+      "manual": [
+        "sh",
+        ".husky/commit-msg"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Hook original preservado; acionado pelo Git conforme hooksPath local. Registro manual limita apenas o dispatcher novo, que encadeia o original pela ponte."
     },
     {
       "id": "hook-original-d2bc4bbf14ea",
       "kind": "legacy",
-      "files": [".husky/pre-commit"],
-      "manual": ["sh", ".husky/pre-commit"],
-      "triggers": ["manual"],
+      "files": [
+        ".husky/pre-commit"
+      ],
+      "manual": [
+        "sh",
+        ".husky/pre-commit"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Hook original preservado; acionado pelo Git conforme hooksPath local. Registro manual limita apenas o dispatcher novo, que encadeia o original pela ponte."
     },
     {
       "id": "legacy-cac78e0a4578fcbb",
       "kind": "legacy",
-      "files": ["scripts/ai-context/cenarios.mjs"],
-      "manual": ["node", "scripts/ai-context/cenarios.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/ai-context/cenarios.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ai-context/cenarios.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-d7cb6b51ce58499f",
       "kind": "legacy",
-      "files": ["scripts/ai-context/gerar.mjs"],
-      "manual": ["node", "scripts/ai-context/gerar.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/ai-context/gerar.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ai-context/gerar.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-ac9e14a43aebfb27",
       "kind": "legacy",
-      "files": ["scripts/ai-context/gerar.unit.mjs"],
-      "manual": ["node", "--test", "scripts/ai-context/gerar.unit.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/ai-context/gerar.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ai-context/gerar.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-fc93b63e6504c189",
       "kind": "legacy",
-      "files": ["scripts/audit-gate.mjs"],
-      "manual": ["node", "scripts/audit-gate.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/audit-gate.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/audit-gate.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/deploy.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-8e705e833e17ab3b",
       "kind": "legacy",
-      "files": ["scripts/audit-gate.test.mjs"],
-      "manual": ["node", "--test", "scripts/audit-gate.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/audit-gate.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/audit-gate.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-725416b804e5608c",
       "kind": "legacy",
-      "files": ["scripts/audit/run.mjs"],
-      "manual": ["node", "scripts/audit/run.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/audit/run.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/audit/run.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-206ca1a0e176c049",
       "kind": "legacy",
-      "files": ["scripts/bundle-diff.mjs"],
-      "manual": ["node", "scripts/bundle-diff.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/bundle-diff.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/bundle-diff.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5db1a9e0107674a3",
       "kind": "legacy",
-      "files": ["scripts/bundle-report.mjs"],
-      "manual": ["node", "scripts/bundle-report.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/bundle-report.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/bundle-report.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5942be52d04cb683",
       "kind": "legacy",
-      "files": ["scripts/bundle.test.mjs"],
-      "manual": ["node", "--test", "scripts/bundle.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/bundle.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/bundle.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-a9ba24392b960d7b",
       "kind": "legacy",
-      "files": ["scripts/check-any-baseline.mjs"],
-      "manual": ["node", "scripts/check-any-baseline.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/check-any-baseline.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-any-baseline.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml, .husky/pre-commit. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-e371bc9c8839fd40",
       "kind": "legacy",
-      "files": ["scripts/check-any-baseline.test.mjs"],
-      "manual": ["node", "--test", "scripts/check-any-baseline.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/check-any-baseline.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-any-baseline.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-cfb6af160a6179d3",
       "kind": "legacy",
-      "files": ["scripts/ci/check-claude-md-integrity.mjs"],
-      "manual": ["node", "scripts/ci/check-claude-md-integrity.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/ci/check-claude-md-integrity.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-claude-md-integrity.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-3edf73f08c9f6b04",
       "kind": "legacy",
-      "files": ["scripts/ci/check-claude-md-integrity.test.mjs"],
+      "files": [
+        "scripts/ci/check-claude-md-integrity.test.mjs"
+      ],
       "manual": [
         "node",
         "--test",
         "scripts/ci/check-claude-md-integrity.test.mjs"
       ],
-      "triggers": ["manual"],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5b3f2211e273b7c9",
       "kind": "legacy",
-      "files": ["scripts/ci/session-start.test.mjs"],
-      "manual": ["node", "--test", "scripts/ci/session-start.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/ci/session-start.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/session-start.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-0f4bc4285ec0b6ef",
       "kind": "legacy",
-      "files": ["scripts/graphify.mjs"],
-      "manual": ["node", "scripts/graphify.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/graphify.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5bca9977a4d91d07",
       "kind": "legacy",
-      "files": ["scripts/graphify.test.mjs"],
-      "manual": ["node", "--test", "scripts/graphify.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/graphify.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-66d162fa44fc4d39",
       "kind": "legacy",
-      "files": ["scripts/graphify/corpus.py"],
-      "manual": ["python3", "scripts/graphify/corpus.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/corpus.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/corpus.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-d188059fc69c73cf",
       "kind": "legacy",
-      "files": ["scripts/graphify/enrich.py"],
-      "manual": ["python3", "scripts/graphify/enrich.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/enrich.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/enrich.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-a9f60cb516fa01ea",
       "kind": "legacy",
-      "files": ["scripts/graphify/pipeline.py"],
-      "manual": ["python3", "scripts/graphify/pipeline.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/pipeline.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/pipeline.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-e93b191181139078",
       "kind": "legacy",
-      "files": ["scripts/graphify/quality.py"],
-      "manual": ["python3", "scripts/graphify/quality.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/quality.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/quality.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5f6aa92b0b06c64b",
       "kind": "legacy",
-      "files": ["scripts/graphify/run.py"],
-      "manual": ["python3", "scripts/graphify/run.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/run.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/run.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-72b4078ad198edd3",
       "kind": "legacy",
-      "files": ["scripts/graphify/tests/test_integration.py"],
-      "manual": ["python3", "scripts/graphify/tests/test_integration.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/graphify/tests/test_integration.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_integration.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-6add96711eef222b",
       "kind": "legacy",
-      "files": ["scripts/regras_negocio/generate.py"],
-      "manual": ["python3", "scripts/regras_negocio/generate.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/regras_negocio/generate.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/regras_negocio/generate.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-cb7e8f79aa5ae356",
       "kind": "legacy",
-      "files": ["scripts/regras_negocio/indice.py"],
-      "manual": ["python3", "scripts/regras_negocio/indice.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/regras_negocio/indice.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/regras_negocio/indice.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-374636fa80eccbb2",
       "kind": "legacy",
-      "files": ["scripts/regras_negocio/publish.sh"],
-      "manual": ["sh", "scripts/regras_negocio/publish.sh"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/regras_negocio/publish.sh"
+      ],
+      "manual": [
+        "sh",
+        "scripts/regras_negocio/publish.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-f24d5fbdddb2b362",
       "kind": "legacy",
-      "files": ["scripts/regras_negocio/test_generate.py"],
-      "manual": ["python3", "scripts/regras_negocio/test_generate.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/regras_negocio/test_generate.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/regras_negocio/test_generate.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-7b43a7da20c3011f",
+      "kind": "legacy",
+      "files": [
+        "scripts/regras_negocio/test_indice.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/regras_negocio/test_indice.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-f9f2006e0e7b217f",
+      "kind": "legacy",
+      "files": [
+        "scripts/regras_negocio/test_publish.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/regras_negocio/test_publish.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-rls-regression-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/rls-regression.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/rls-regression.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/ci.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-6e8f3d028fa888b2",
       "kind": "legacy",
-      "files": ["scripts/rls-regression.mjs"],
-      "manual": ["node", "scripts/rls-regression.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/rls-regression.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/rls-regression.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-7206065f1e26100f",
       "kind": "legacy",
-      "files": ["scripts/rotina/instalar.sh"],
-      "manual": ["sh", "scripts/rotina/instalar.sh"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/rotina/instalar.sh"
+      ],
+      "manual": [
+        "sh",
+        "scripts/rotina/instalar.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-317e76ebdbfbe68b",
       "kind": "legacy",
-      "files": ["scripts/rotina/rotina.mjs"],
-      "manual": ["node", "scripts/rotina/rotina.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/rotina/rotina.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/rotina/rotina.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: scripts/autofix.test.mjs, scripts/rotina/instalar.sh. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-1879044915039c80",
       "kind": "legacy",
-      "files": ["scripts/seed-users.test.mjs"],
-      "manual": ["node", "--test", "scripts/seed-users.test.mjs"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/seed-users.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/seed-users.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-fe3157cf160e24f3",
       "kind": "legacy",
-      "files": ["scripts/supabase_snapshot/snapshot.py"],
-      "manual": ["python3", "scripts/supabase_snapshot/snapshot.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/supabase_snapshot/snapshot.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/supabase_snapshot/snapshot.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5b3736bc4f83232f",
       "kind": "legacy",
-      "files": ["scripts/supabase_snapshot/test_snapshot.py"],
-      "manual": ["python3", "scripts/supabase_snapshot/test_snapshot.py"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/supabase_snapshot/test_snapshot.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/supabase_snapshot/test_snapshot.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-dc52c771843cbf55",
       "kind": "legacy",
-      "files": ["scripts/sync/instalar.sh"],
-      "manual": ["sh", "scripts/sync/instalar.sh"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/sync/instalar.sh"
+      ],
+      "manual": [
+        "sh",
+        "scripts/sync/instalar.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5129f847dfde845b",
       "kind": "legacy",
-      "files": ["scripts/sync/sincronizar.sh"],
-      "manual": ["sh", "scripts/sync/sincronizar.sh"],
-      "triggers": ["manual"],
+      "files": [
+        "scripts/sync/sincronizar.sh"
+      ],
+      "manual": [
+        "sh",
+        "scripts/sync/sincronizar.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
       "reason": "Legado mantido no fluxo existente; referências literais: scripts/autofix.test.mjs, scripts/sync/instalar.sh. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-ci-actions-kpi",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/actions-kpi.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/actions-kpi.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-actions-kpi-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/actions-kpi.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/actions-kpi.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-branch-podaveis",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/branch-podaveis.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/branch-podaveis.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-branch-podaveis-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/branch-podaveis.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/branch-podaveis.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-settings-guard",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/github-settings-guard.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/github-settings-guard.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-settings-guard-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/github-settings-guard.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/github-settings-guard.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-render-docs",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/render-workflow-docs.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/render-workflow-docs.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-render-docs-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/render-workflow-docs.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/render-workflow-docs.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-workflow-test-support",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/workflow-test-support.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/workflow-test-support.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-banco",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-banco.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-banco.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-banco-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-banco.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-banco.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-repo",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-repo.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-repo.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-repo-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-repo.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-repo.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-rotas",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-rotas.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-rotas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-rotas-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/gerar-rotas.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/gerar-rotas.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-mudou",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/mudou-conteudo.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/mudou-conteudo.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-inventario-mudou-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/inventario/mudou-conteudo.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/inventario/mudou-conteudo.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-aguardar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por vercel.json (ignoreCommand) para so construir depois do deploy do mesmo commit; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-aguardar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do portao de espera do backend (etapa 138); mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-check-tracker",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por package.json (ci:tracker) e pelo dispatcher de CI para checar o tracker de etapas; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-check-tracker-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do checador do tracker de etapas; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por .github/workflows/deploy.yml (job verificar-backend) para conferir a saude do backend pos-deploy; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-passo-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-navigation",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-navigation.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299 (NAV-01/NAV-03): rota protegida sem menu e destino de navegacao sem rota. Chamado por package.json (quality:navigation) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-navigation-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-navigation.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de navegacao (etapa 299); executada por npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 297 (AUT-01): o redirectTo do link de recuperacao de senha precisa estar na allowlist do [auth] do config.toml. Chamado por package.json (quality:auth-reset) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-auth-reset-config-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de allowlist do reset de senha (etapa 297); executada por npm run test:scripts."
+    },
+    {
+      "id": "legacy-ci-realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 298 (EST-01): tabela assinada no codigo precisa estar publicada em supabase_realtime. Chamado por package.json (quality:realtime) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-realtime-publication-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de publicacao realtime (etapa 298); executada por npm run test:scripts."
+    },
+    {
+      "id": "legacy-ci-npm-pins",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299: imports npm: das Edge Functions precisam bater com o package.json, senao deno check --frozen quebra no runner limpo. Chamado por package.json (quality:npm-pins) e pelo job deno-tests."
+    },
+    {
+      "id": "legacy-ci-npm-pins-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de pin de imports npm (etapa 299); executada por npm run test:scripts."
+    },
+    {
+      "id": "legacy-ci-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate de comportamento dos gatilhos de public.jobs (etapas 252 e 253); roda no job rls-regression do ci.yml, pois exige o Supabase real."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
+    },
+    {
+      "id": "auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a configuracao [auth] do supabase/config.toml (etapa 297). Depende do config real do projeto; roda manualmente e no job de qualidade."
+    },
+    {
+      "id": "realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a publicacao supabase_realtime contra as assinaturas do app (etapa 298). Com SUPABASE_DB_URL compara com o banco; sem ela roda em modo static."
+    },
+    {
+      "id": "npm-pins-das-edges",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava os imports npm: das Edge Functions contra o package.json e o deno.lock (etapa 299). Em 05/12 a CI morreu no deno check --frozen porque o codigo pedia supabase-js 2.119.0 e o lockfile resolve 2.120.0; o verde local so existia por causa do cache do Deno."
     }
   ],
   "ci": [
     {
       "file": ".github/workflows/automation-local.yml",
-      "events": ["PR", "pushmain"],
+      "events": [
+        "PR"
+      ],
       "command": "node scripts/automation.mjs test"
     }
   ],
+  "ciMainPolicy": {
+    "mode": "pr-mirror",
+    "reason": "O main so recebe squash merge de PR com check verde em modo estrito: a arvore publicada e exatamente a que o run da PR validou, entao repetir a suite no push pos-merge custa ~3 min de Actions por merge sem cobrir conteudo novo. Declarado aqui, e nao removido em silencio do gatilho, para que o doctor continue reprovando quem tirar o pushmain sem assumir a politica. Decisao da PR #298."
+  },
   "nightly": {
     "command": [
       "node",

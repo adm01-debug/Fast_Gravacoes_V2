@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface ProductionLot {
   id: string;
@@ -16,6 +17,11 @@ export interface ProductionLot {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  // A.6.5 — exclusao logica: o lote sai das telas, mas movimentos, inspecoes e
+  // genealogia continuam no banco (a rastreabilidade responde por uma entrega).
+  deleted_at?: string | null;
+  deleted_by?: string | null;
+  updated_by?: string | null;
   job?: {
     order_number: string;
     client: string;
@@ -32,6 +38,7 @@ export interface LotComponent {
   quantity_used: number;
   unit: string | null;
   supplier: string | null;
+  id_origem_fornecedor: string | null;
   batch_number: string | null;
   notes: string | null;
   created_at: string;
@@ -68,6 +75,14 @@ export interface LotQualityInspection {
 }
 
 export function useProductionLots() {
+  const queryClient = useQueryClient();
+
+  // A.5.24: lote produzido em outra tela entra na lista sem recarregar.
+  useRealtimeChannel('production-lots-changes', [{ table: 'production_lots' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+    queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
+  });
+
   return useQuery({
     queryKey: ['production-lots'],
     queryFn: async () => {
@@ -77,30 +92,11 @@ export function useProductionLots() {
           *,
           job:jobs(order_number, client, product)
         `)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data as ProductionLot[];
     }
-  });
-}
-
-export function useProductionLot(lotId: string | null) {
-  return useQuery({
-    queryKey: ['production-lot', lotId],
-    queryFn: async () => {
-      if (!lotId) return null;
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select(`
-          *,
-          job:jobs(order_number, client, product)
-        `)
-        .eq('id', lotId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as ProductionLot | null;
-    },
-    enabled: !!lotId
   });
 }
 
@@ -126,6 +122,8 @@ export function useLotMovements(lotId: string | null) {
     queryKey: ['lot-movements', lotId],
     queryFn: async () => {
       if (!lotId) return [];
+      // A.6.26: o autor (performed_by/performed_by_name) e carimbado por
+      // trigger no insert; aqui so lemos o que ficou gravado.
       const { data, error } = await supabase
         .from('lot_movements')
         .select('*')
@@ -195,6 +193,12 @@ export function useLotGenealogy(lotId: string | null) {
 export function useTraceabilityMutations() {
   const queryClient = useQueryClient();
 
+  // A.5.24: movimento de lote lancado por outra pessoa atualiza a lista.
+  useRealtimeChannel('lot-movements-changes', [{ table: 'lot_movements' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['lot-movements'] });
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+  });
+
   const createLot = useMutation({
     mutationFn: async (data: {
       lot_number: string;
@@ -220,9 +224,12 @@ export function useTraceabilityMutations() {
   });
 
   const updateLot = useMutation({
-    mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
+    mutationFn: async ({ id, job, deleted_at, deleted_by, updated_by, ...data }: Partial<ProductionLot> & { id: string }) => {
       // `job` is a joined relation, not a column on `production_lots`.
       void job;
+      // A.6.5: deleted_at/deleted_by/updated_by sao carimbados pelo trigger
+      // trg_production_lots_audit — o cliente nao os escreve.
+      void deleted_at; void deleted_by; void updated_by;
       const { error } = await supabase
         .from('production_lots')
         .update(data)
@@ -238,6 +245,43 @@ export function useTraceabilityMutations() {
     }
   });
 
+  // A.6.5 — exclusao logica com trilha (deleted_at/deleted_by carimbados pelo
+  // trigger trg_production_lots_audit). Exclusao fisica apagaria a genealogia.
+  const deleteLot = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('production_lots')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id)
+        .is('deleted_at', null);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+      toast.success('Lote excluído (o histórico de rastreio foi preservado)');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao excluir lote');
+    }
+  });
+
+  const restoreLot = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('production_lots')
+        .update({ deleted_at: null, deleted_by: null })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+      toast.success('Lote restaurado');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao restaurar lote');
+    }
+  });
+
   const addComponent = useMutation({
     mutationFn: async (data: {
       lot_id: string;
@@ -247,6 +291,9 @@ export function useTraceabilityMutations() {
       component_lot_id?: string;
       material_id?: string;
       supplier?: string;
+      // A.5.17: ligacao com o fornecedor no espelho do Singu V2. Quando vem
+      // preenchido, `supplier` e apenas a copia do nome que o trigger mantem.
+      id_origem_fornecedor?: string;
       batch_number?: string;
       notes?: string;
     }) => {
@@ -318,32 +365,10 @@ export function useTraceabilityMutations() {
   return {
     createLot,
     updateLot,
+    deleteLot,
+    restoreLot,
     addComponent,
     addMovement,
     addInspection
   };
-}
-
-export function useSearchLots(searchTerm: string) {
-  const term = searchTerm.trim();
-  // Quote values with PostgREST structural chars (, ( ) ") to prevent filter injection
-  // while preserving legitimate characters (e.g. lot numbers like "LT-001/A").
-  const ilikePat = `%${term}%`;
-  const needsQuote = /[,"().:]/.test(term);
-  const quotedTerm = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-
-  return useQuery({
-    queryKey: ['search-lots', term],
-    queryFn: async () => {
-      if (!term || term.length < 2) return [];
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.${quotedTerm},product_name.ilike.${quotedTerm}`)
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-    enabled: term.length >= 2
-  });
 }
