@@ -1,14 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
-import { showErrorToast, createAppError } from '@/lib/errorHandling';
-import { useTranslation } from 'react-i18next';
-
-const OPERATORS_ERROR_CONTEXT = {
-  fetch: { entity: 'operators', operation: 'fetch' },
-  remove: { entity: 'operators', operation: 'remove' },
-  toggleActive: { entity: 'operators', operation: 'toggle_active' },
-};
+import { toast } from '@/hooks/use-toast';
 
 export interface OperatorWithProfile {
   id: string;
@@ -22,55 +14,45 @@ export interface OperatorWithProfile {
 }
 
 export function useOperators() {
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: ['operators'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('user_roles')
-          .select(`
-            id,
-            user_id,
-            role,
-            created_at,
-            is_active,
-            profiles!inner (
-              full_name,
-              avatar_url,
-              phone
-            )
-          `)
-          .eq('role', 'operator');
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select(`
+          id,
+          user_id,
+          role,
+          created_at,
+          is_active,
+          profiles!inner (
+            full_name,
+            avatar_url,
+            phone
+          )
+        `)
+        .eq('role', 'operator');
 
-        if (error) throw error;
+      if (error) throw error;
 
-        // Type-safe mapping with proper profile extraction
-        return (data || []).map(item => {
-          const profile = item.profiles as { full_name?: string | null; avatar_url?: string | null; phone?: string | null } | null;
-          return {
-            id: item.id,
-            user_id: item.user_id,
-            role: item.role as 'operator',
-            full_name: profile?.full_name ?? null,
-            avatar_url: profile?.avatar_url ?? null,
-            phone: profile?.phone ?? null,
-            created_at: item.created_at,
-            is_active: item.is_active ?? true,
-          };
-        }) as OperatorWithProfile[];
-      } catch (error) {
-        const appError = createAppError(error, OPERATORS_ERROR_CONTEXT.fetch);
-        throw error;
-      }
+      return (data || []).map(item => ({
+        id: item.id,
+        user_id: item.user_id,
+        role: item.role as 'operator',
+        full_name: (item.profiles as any)?.full_name || null,
+        avatar_url: (item.profiles as any)?.avatar_url || null,
+        phone: (item.profiles as any)?.phone || null,
+        created_at: item.created_at,
+        is_active: (item as any).is_active ?? true,
+      })) as OperatorWithProfile[];
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const removeOperatorMutation = useMutation({
-    mutationFn: async ({ operatorId, operatorName, reason }: { operatorId: string; operatorName: string | null; reason?: string }) => {
+    mutationFn: async ({ operatorId, operatorName }: { operatorId: string; operatorName: string | null }) => {
       // Get current user info for audit
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
@@ -80,7 +62,7 @@ export function useOperators() {
         .from('profiles')
         .select('full_name')
         .eq('id', user.id)
-        .maybeSingle();
+        .single();
 
       // First, remove all machine assignments for this operator
       const { error: assignmentsError } = await supabase
@@ -99,8 +81,8 @@ export function useOperators() {
 
       if (roleError) throw roleError;
 
-      // Log the action in audit table with error handling
-      const { error: auditError } = await supabase
+      // Log the action in audit table
+      await supabase
         .from('operator_status_audit')
         .insert({
           operator_id: operatorId,
@@ -108,13 +90,7 @@ export function useOperators() {
           action: 'removed',
           performed_by: user.id,
           performed_by_name: performerProfile?.full_name || null,
-          reason: reason || null,
-        });
-
-      if (auditError) {
-        // Log audit failure but don't fail the whole operation
-        const appError = createAppError(auditError, { entity: 'operator_status_audit', operation: 'insert' });
-      }
+        } as any);
 
       return operatorId;
     },
@@ -122,18 +98,23 @@ export function useOperators() {
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       queryClient.invalidateQueries({ queryKey: ['operator-machines'] });
       queryClient.invalidateQueries({ queryKey: ['operator-status-audit'] });
-      toast.success(t('operators.operatorRemoved', 'Operador removido'), {
-        description: t('operators.operatorRemovedDesc', 'O operador foi removido do sistema com sucesso.'),
+      toast({
+        title: 'Operador removido',
+        description: 'O operador foi removido do sistema com sucesso.',
       });
     },
     onError: (error) => {
-      const appError = createAppError(error, OPERATORS_ERROR_CONTEXT.remove);
-      showErrorToast(error, 'Erro ao remover operador');
+      console.error('Error removing operator:', error);
+      toast({
+        title: 'Erro ao remover operador',
+        description: 'Não foi possível remover o operador. Tente novamente.',
+        variant: 'destructive',
+      });
     },
   });
 
   const toggleActiveMutation = useMutation({
-    mutationFn: async ({ operatorId, operatorName, isActive, reason }: { operatorId: string; operatorName: string | null; isActive: boolean; reason?: string }) => {
+    mutationFn: async ({ operatorId, operatorName, isActive }: { operatorId: string; operatorName: string | null; isActive: boolean }) => {
       // Get current user info for audit
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
@@ -143,18 +124,18 @@ export function useOperators() {
         .from('profiles')
         .select('full_name')
         .eq('id', user.id)
-        .maybeSingle();
+        .single();
 
       const { error } = await supabase
         .from('user_roles')
-        .update({ is_active: isActive })
+        .update({ is_active: isActive } as any)
         .eq('user_id', operatorId)
         .eq('role', 'operator');
 
       if (error) throw error;
 
-      // Log the action in audit table with error handling
-      const { error: auditError } = await supabase
+      // Log the action in audit table
+      await supabase
         .from('operator_status_audit')
         .insert({
           operator_id: operatorId,
@@ -162,28 +143,27 @@ export function useOperators() {
           action: isActive ? 'activated' : 'deactivated',
           performed_by: user.id,
           performed_by_name: performerProfile?.full_name || null,
-          reason: reason || null,
-        });
-
-      if (auditError) {
-        // Log audit failure but don't fail the whole operation
-        const appError = createAppError(auditError, { entity: 'operator_status_audit', operation: 'insert' });
-      }
+        } as any);
 
       return { operatorId, isActive };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       queryClient.invalidateQueries({ queryKey: ['operator-status-audit'] });
-      toast.success(data.isActive ? t('operators.operatorActivated', 'Operador ativado') : t('operators.operatorDeactivated', 'Operador desativado'), {
-        description: data.isActive
-          ? t('operators.operatorActivatedDesc', 'O operador foi reativado e pode acessar o sistema.')
-          : t('operators.operatorDeactivatedDesc', 'O operador foi desativado temporariamente.'),
+      toast({
+        title: data.isActive ? 'Operador ativado' : 'Operador desativado',
+        description: data.isActive 
+          ? 'O operador foi reativado e pode acessar o sistema.'
+          : 'O operador foi desativado temporariamente.',
       });
     },
     onError: (error) => {
-      const appError = createAppError(error, OPERATORS_ERROR_CONTEXT.toggleActive);
-      showErrorToast(error, 'Erro ao alterar status do operador');
+      console.error('Error toggling operator status:', error);
+      toast({
+        title: 'Erro ao alterar status',
+        description: 'Não foi possível alterar o status do operador.',
+        variant: 'destructive',
+      });
     },
   });
 
