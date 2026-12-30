@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { categorizeError, createMutationErrorHandler } from './errorHandling';
 
 // ============================================
 // Query Configuration with Retry Mechanisms
@@ -15,7 +16,24 @@ export const STALE_TIMES = {
 // Shared Query Keys to avoid duplication
 export const QUERY_KEYS = {
   JOBS: ['jobs'],
-  MACHINES: ['machines'],
+  // FAST[17]: historico da primeira peca de cada OS e a fila de aprovacao.
+  FIRST_PIECE: ['first-piece-approvals'],
+  // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
+  // different result set (unfinished + last 30 days only) than the plain
+  // JOBS key's full history. They must never share a cache entry — whichever
+  // hook resolved/invalidated last would silently overwrite the other's data
+  // for every consumer of that key (see useJobs vs useSchedulingData).
+  JOBS_RECENT: ['jobs', 'recent'],
+  // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
+  // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
+  // O react-query identifica a consulta so pela chave, entao qual funcao rodava
+  // dependia de quem abriu a tela primeiro. Por isso existem duas chaves.
+  MACHINES: ['machines', 'active'],
+  MACHINES_ALL: ['machines', 'all'],
+  // A.2.3: invalidar so `MACHINES` ('active') NAO atinge 'all' — a tela de
+  // agendamento (MACHINES_ALL) ficava com a lista velha quando o realtime
+  // avisava de maquina nova/alterada. Invalide pelo prefixo comum.
+  MACHINES_ROOT: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
@@ -52,14 +70,43 @@ export function calculateRetryDelay(attemptIndex: number): number {
   return Math.round(delay + jitter);
 }
 
+// PostgREST error codes that must not be retried (auth/permission/client errors).
+// PGRST301 = JWT expired, PGRST302 = JWT invalid claim, PGRST303 = role claim missing,
+// PGRST304 = JWT secret empty, 42501 = RLS/privilege denied, 28000 = invalid auth spec.
+const NO_RETRY_POSTGREST_CODES = new Set([
+  'PGRST301', 'PGRST302', 'PGRST303', 'PGRST304',
+  '42501', '28000', '28P01',
+]);
+
 /**
  * Determines if an error should trigger a retry
  * @param error - The error to check
  * @returns true if the error is retryable
  */
+function isAppErrorLike(error: unknown): error is { retryable: boolean } {
+  return (
+    typeof error === 'object' && error !== null &&
+    typeof (error as { retryable?: unknown }).retryable === 'boolean'
+  );
+}
+
 export function shouldRetry(error: unknown): boolean {
+  // AppError already classified the failure once (retryable true only for network,
+  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
+  if (isAppErrorLike(error) && !error.retryable) {
+    return false;
+  }
+
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
+    // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
+    // error code. Check it before falling through to message-based detection so that
+    // RLS violations and JWT errors are never retried (they would always fail identically).
+    const code = (error as Error & { code?: string }).code;
+    if (code && NO_RETRY_POSTGREST_CODES.has(code)) {
+      return false;
+    }
+
     const message = error.message.toLowerCase();
 
     // Network errors - always retry
@@ -82,8 +129,12 @@ export function shouldRetry(error: unknown): boolean {
       return true;
     }
 
-    // Auth errors - don't retry
-    if (message.includes('401') || message.includes('403') || message.includes('unauthorized') || message.includes('forbidden')) {
+    // Auth/permission errors - don't retry
+    if (
+      message.includes('401') || message.includes('403') ||
+      message.includes('unauthorized') || message.includes('forbidden') ||
+      message.includes('permission denied') || message.includes('jwt')
+    ) {
       return false;
     }
 
@@ -102,6 +153,67 @@ export function shouldRetry(error: unknown): boolean {
   return true;
 }
 
+// ============================================
+// Preferência "Atualização Automática" (SettingsPage)
+// ============================================
+
+/**
+ * Intervalo da atualização automática global. Vale apenas para consultas que
+ * não definem `refetchInterval` próprio: as telas de operação e de admin já
+ * definem o delas (ex.: `useMonitoringData` 30s), então a preferência nunca
+ * encurta nem desliga o que elas pedem explicitamente.
+ */
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+
+function currentUserId(): string | null {
+  // O client Supabase persiste a sessão em sessionStorage
+  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
+  // auth-token velho no localStorage (setup anterior) não pode
+  // sequestrar o userId da sessão ativa.
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          const session = JSON.parse(storage.getItem(key) ?? '{}');
+          const id = session?.user?.id ?? session?.currentSession?.user?.id;
+          if (id) return id;
+        }
+      }
+    } catch {
+      // storage indisponível — tenta o próximo
+    }
+  }
+  return null;
+}
+
+/**
+ * A preferência 'Atualização Automática' era gravada e nunca lida: desligá-la
+ * não mudava nada (UI-22). Lê `autoRefresh` em `app-settings-<uid>` — a mesma
+ * chave por usuário que `SettingsPage` grava, com o mesmo fallback 'guest'.
+ * Ligado quando ausente: é o default de `usePersistedSettings`.
+ */
+export function isAutoRefreshEnabled(): boolean {
+  try {
+    const key = `app-settings-${currentUserId() ?? 'guest'}`;
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return settings.autoRefresh !== false;
+  } catch {
+    // storage indisponível — mantém a atualização ligada
+    return true;
+  }
+}
+
+/**
+ * A.17.2: intervalo de atualizacao que respeita o switch 'Atualizacao
+ * Automatica'. Hooks que querem cadencia propria passavam um numero fixo e
+ * continuavam consultando com o switch desligado — o texto da tela prometia
+ * algo que 12 consultas ignoravam. Use sempre este helper no lugar do numero.
+ */
+export function intervaloAuto(ms: number): number | false {
+  return isAutoRefreshEnabled() ? ms : false;
+}
+
 /**
  * Default query options with retry configuration
  */
@@ -111,20 +223,50 @@ export const defaultQueryOptions = {
     return shouldRetry(error);
   },
   retryDelay: calculateRetryDelay,
-  refetchOnWindowFocus: false,
+  // Função, não valor: o QueryClient é único e criado no boot
+  // (src/providers/AppProviders.tsx:46), então ler a preferência uma vez
+  // congelaria o valor até o reload da página.
+  refetchOnWindowFocus: () => isAutoRefreshEnabled(),
   refetchOnReconnect: true,
 } as const;
+
+/**
+ * Falha de leitura não avisava o usuário: a tela simplesmente ficava vazia e
+ * o operador concluía que não havia trabalho. O tratador global cobre todas as
+ * consultas de uma vez, no mesmo formato de mensagem já usado nas mutações.
+ *
+ * Sessão expirada ou rede fora derrubam dezenas de consultas juntas; sem a
+ * janela de deduplicação abaixo o usuário receberia uma avalanche de avisos.
+ */
+const QUERY_ERROR_DEDUP_WINDOW_MS = 15_000;
+const ultimoAvisoPorCodigo = new Map<string, number>();
+
+/** Usado pelos testes para isolar um caso do outro. */
+export function limparJanelaDeduplicacao(): void {
+  ultimoAvisoPorCodigo.clear();
+}
+
+export function reportQueryError(error: unknown): void {
+  const agora = Date.now();
+  const codigo = String(categorizeError(error));
+  const anterior = ultimoAvisoPorCodigo.get(codigo);
+  if (anterior !== undefined && agora - anterior < QUERY_ERROR_DEDUP_WINDOW_MS) return;
+  ultimoAvisoPorCodigo.set(codigo, agora);
+  createMutationErrorHandler(undefined, { source: 'query' })(error);
+}
 
 /**
  * Creates a configured QueryClient with global defaults
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    queryCache: new QueryCache({ onError: reportQueryError }),
     defaultOptions: {
       queries: {
         ...defaultQueryOptions,
         staleTime: STALE_TIMES.DYNAMIC,
         gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
+        refetchInterval: () => (isAutoRefreshEnabled() ? AUTO_REFRESH_INTERVAL_MS : false),
       },
       mutations: {
         retry: 1, // Mutations retry once by default
