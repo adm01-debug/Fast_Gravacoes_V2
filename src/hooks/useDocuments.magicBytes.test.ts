@@ -46,7 +46,7 @@ describe('useDocuments.uploadDocument ? magic bytes (A.1.44)', () => {
   });
 
   it('recusa arquivo cujo conteudo nao corresponde ao formato e nao sobe nada', async () => {
-    validateFileMagicBytes.mockResolvedValueOnce({ isValid: false, error: 'Tipo de arquivo invalido: application/x-msdownload.' });
+    validateFileMagicBytes.mockResolvedValueOnce({ isValid: false, error: 'Tipo de arquivo inv?lido: application/x-msdownload.' });
     const { result } = renderHook(() => useDocuments(), { wrapper: envolver });
 
     await act(async () => {
