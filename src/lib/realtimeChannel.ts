@@ -28,26 +28,16 @@ const registry = new Map<string, Entry>();
 function buildAndSubscribe(name: string, specs: PgBindSpec[], fanout: (p: RealtimeChangePayload) => void): Entry {
   let ch = supabase.channel(name);
   for (const spec of specs) {
-    const extra = {
-      schema: spec.schema ?? 'public',
-      ...(spec.table ? { table: spec.table } : {}),
-      ...(spec.filter ? { filter: spec.filter } : {}),
-    };
-    // Each .on() overload requires a literal event type in the filter, so a
-    // union event can't be passed through a single call — dispatch instead.
-    switch (spec.event ?? '*') {
-      case 'INSERT':
-        ch = ch.on('postgres_changes', { event: 'INSERT', ...extra }, fanout);
-        break;
-      case 'UPDATE':
-        ch = ch.on('postgres_changes', { event: 'UPDATE', ...extra }, fanout);
-        break;
-      case 'DELETE':
-        ch = ch.on('postgres_changes', { event: 'DELETE', ...extra }, fanout);
-        break;
-      default:
-        ch = ch.on('postgres_changes', { event: '*', ...extra }, fanout);
-    }
+    ch = ch.on(
+      'postgres_changes',
+      {
+        event: spec.event ?? '*',
+        schema: spec.schema ?? 'public',
+        ...(spec.table ? { table: spec.table } : {}),
+        ...(spec.filter ? { filter: spec.filter } : {}),
+      },
+      fanout,
+    );
   }
   const subscribed = ch.subscribe();
   const entry: Entry = { channel: subscribed, refCount: 0, listeners: new Set() };
@@ -83,13 +73,8 @@ export function useRealtimeChannel(
   specs: PgBindSpec[],
   onChange: RealtimeListener,
 ) {
-  // Etapa 043 (EST-05): o nome e resolvido no render, nao dentro do efeito. Quem
-  // passa `() => nome` (useNotifications, ScanHistory) cria uma funcao nova a
-  // cada render; com a dependencia [name] o canal era derrubado e reaberto sem
-  // parar. A string so muda quando o identificador muda (ex.: troca de usuario).
-  const resolvedName = typeof name === 'function' ? name() : name;
-
   useEffect(() => {
+    const resolvedName = typeof name === 'function' ? name() : name;
     const entry = ensure(resolvedName, specs);
     entry.refCount += 1;
     entry.listeners.add(onChange);
@@ -97,7 +82,7 @@ export function useRealtimeChannel(
       entry.listeners.delete(onChange);
       drop(resolvedName);
     };
-  }, [resolvedName]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
+  }, [typeof name === 'function' ? name : name]);
 }
 
 export function __resetRealtimeRegistryForTests() {
