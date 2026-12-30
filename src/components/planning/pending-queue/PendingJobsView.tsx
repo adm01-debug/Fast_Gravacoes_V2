@@ -136,7 +136,7 @@ export function PendingJobsView({
                 ) : (
                   <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scrollbar-thin scrollbar-thumb-primary/20">
                     <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: "100%", position: "relative" }}>
-                      <Table>
+                      <Table caption="Fila de jobs pendentes (corpo)">
                         <TableBody>
                           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                             const job = filteredJobs[virtualRow.index];
