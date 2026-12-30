@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useEffect, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
@@ -9,6 +9,7 @@ import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig'
 import { createAppError } from '@/lib/errorHandling';
 import { jobsService } from '../services/jobsService';
 import { machinesService } from '../../production/services/machinesService';
+import { useAuth } from '@/features/auth';
 
 // Retry configuration for connection failures
 const RETRY_CONFIG = {
@@ -33,6 +34,8 @@ const SCHEDULING_ERROR_CONTEXT = {
  */
 export function useSchedulingData() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isAuthenticated = Boolean(user?.id);
 
   // Using useQueries for parallel data fetching
   const results = useQueries({
@@ -44,6 +47,7 @@ export function useSchedulingData() {
           if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.profiles);
           return data;
         },
+        enabled: isAuthenticated,
         staleTime: STALE_TIMES.STATIC,
         ...RETRY_CONFIG,
       },
@@ -54,6 +58,7 @@ export function useSchedulingData() {
           if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.techniques);
           return data as DbTechnique[];
         },
+        enabled: isAuthenticated,
         staleTime: STALE_TIMES.STATIC,
         ...RETRY_CONFIG,
       },
@@ -66,11 +71,12 @@ export function useSchedulingData() {
             throw createAppError(error, SCHEDULING_ERROR_CONTEXT.machines);
           }
         },
+        enabled: isAuthenticated,
         staleTime: STALE_TIMES.STATIC,
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.JOBS,
+        queryKey: QUERY_KEYS.JOBS_RECENT,
         queryFn: async () => {
           try {
             const data = await jobsService.getAll({ recentOnly: true });
@@ -79,6 +85,7 @@ export function useSchedulingData() {
             throw createAppError(error, SCHEDULING_ERROR_CONTEXT.jobs);
           }
         },
+        enabled: isAuthenticated,
         staleTime: STALE_TIMES.DYNAMIC,
         ...RETRY_CONFIG,
       },
@@ -87,33 +94,11 @@ export function useSchedulingData() {
 
   const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
 
-  // Centralized realtime subscription for core tables
-  useEffect(() => {
-    if (!queryClient) return;
-
-    const channel = supabase
-      .channel('app-core-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'jobs' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS })
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'techniques' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES })
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'machines' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  // Note: the original "app-core-sync" channel was removed because it collided
+  // with `useJobs`/`useMachines`/`useTechniques`, which already invalidate the
+  // same query keys via their own realtime subscriptions (see
+  // src/lib/realtimeChannel.ts). Keeping both produced Supabase's
+  // "cannot add `postgres_changes` callbacks after `subscribe()`" error.
 
   // Pre-build Maps for O(1) lookups instead of O(n) .find()
   const techniquesMap = useMemo(() => {
