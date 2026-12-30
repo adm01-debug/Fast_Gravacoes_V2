@@ -29,27 +29,31 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
         // `error_logs` write would re-trigger the logger → another write →
         // self-amplifying cascade. Skip telemetry endpoints entirely.
         const isTelemetry = urlString.includes('error_logs');
-        if (!isTelemetry && (urlString.includes('postgrest') || urlString.includes('rpc'))) {
+        // Real Supabase URLs are `/rest/v1/...` — 'postgrest' never appears (etapa 030).
+        if (!isTelemetry && urlString.includes('/rest/v1/')) {
           const route = window.location.pathname;
           const method = options?.method || 'GET';
 
-          import('@/lib/logger').then(({ logger }) => {
+          import('@/lib/logger').then(({ logger, redactUrl }) => {
+            // Etapa 149: strip the query string at the source — filters carry
+            // ids, e-mails and order numbers straight into `error_logs`.
+            const safeUrl = redactUrl(urlString);
             if (!response.ok) {
               const errorData = {
                 status: response.status,
-                url: urlString,
+                url: safeUrl,
                 route,
                 timestamp: new Date().toISOString()
               };
 
               if (response.status === 401 || response.status === 403) {
-                logger.warn(`Acesso negado (${response.status}): ${urlString}`, errorData);
+                logger.warn(`Acesso negado (${response.status}): ${safeUrl}`, errorData);
               } else {
-                logger.error(`Falha na API Supabase (${response.status}): ${urlString}`, errorData);
+                logger.error(`Falha na API Supabase (${response.status}): ${safeUrl}`, errorData);
               }
             } else if (duration > 1500) {
               logger.warn(`Query lenta detectada em ${route}: ${duration.toFixed(2)}ms`, {
-                url: urlString,
+                url: safeUrl,
                 method,
                 duration,
                 route
@@ -62,10 +66,10 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
       } catch (error) {
         // Skip telemetry endpoints to avoid the logging-of-logging cascade.
         if (!url.toString().includes('error_logs')) {
-          import('@/lib/logger').then(({ logger }) => {
-            logger.critical(`Erro crítico de infraestrutura (Rede/Supabase): ${url.toString()}`, {
+          import('@/lib/logger').then(({ logger, redactUrl }) => {
+            logger.critical(`Erro crítico de infraestrutura (Rede/Supabase): ${redactUrl(url.toString())}`, {
               error: error instanceof Error ? error.message : String(error),
-              url: urlString
+              url: redactUrl(urlString)
             });
           });
         }
