@@ -18,7 +18,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 const USUARIO = { id: 'u1' };
-vi.mock('../index', () => ({ useAuth: () => ({ user: USUARIO }) }));
+vi.mock('./useAuth', () => ({ useAuth: () => ({ user: USUARIO }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { useMFA } from './useMFA';
