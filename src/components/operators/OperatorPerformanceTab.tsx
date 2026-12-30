@@ -1,4 +1,4 @@
-import { useOperatorEvolution } from '@/features/production';
+import { useOperatorEvolution } from '@/hooks/useOperatorEvolution';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -14,7 +14,7 @@ import {
   Legend,
   AreaChart,
   Area
-} from '@/lib/recharts';
+} from 'recharts';
 import { TrendingUp, Target, AlertCircle, Package } from 'lucide-react';
 
 interface OperatorPerformanceTabProps {

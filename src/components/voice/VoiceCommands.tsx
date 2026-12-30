@@ -27,48 +27,21 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  interface SpeechRecognitionResult {
-    isFinal: boolean;
-    [index: number]: { transcript: string };
-  }
-  interface SpeechRecognitionEventLike {
-    resultIndex: number;
-    results: SpeechRecognitionResult[];
-  }
-  interface SpeechRecognitionErrorEventLike {
-    error?: string;
-    message?: string;
-  }
-  interface SpeechRecognitionInstance {
-    continuous: boolean;
-    interimResults: boolean;
-    lang: string;
-    onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-    onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-    onend: (() => void) | null;
-    start: () => void;
-    stop: () => void;
-  }
-  type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
-
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionCtor;
-      webkitSpeechRecognition?: SpeechRecognitionCtor;
-    };
+    const w = window as unknown as Record<string, new () => unknown>;
     const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new SpeechRecognitionAPI();
+      recognitionRef.current = new (SpeechRecognitionAPI as new () => Record<string, unknown>)();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
+      recognitionRef.current.onresult = (event: any) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -88,7 +61,7 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (event: any) => {
         setIsListening(false);
         toast({
           title: 'Erro no reconhecimento de voz',
@@ -257,7 +230,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
-          isListening && 'motion-safe:animate-pulse'
+          isListening && 'animate-pulse'
         )}
       >
         {isListening ? (
@@ -379,7 +352,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
       className="h-8 w-8"
       title={isSpeaking ? 'Parar' : 'Ouvir'}
     >
-      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
+      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary animate-pulse')} />
     </Button>
   );
 }
