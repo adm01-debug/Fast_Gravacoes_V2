@@ -13,7 +13,6 @@ import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useSearchDebounce } from "@/hooks/useDebounce";
 import { highlightMatches } from "@/hooks/useFuseSearch";
 import { apiLimiter } from "@/lib/rateLimiter";
-import { logger } from "@/lib/logger";
 
 export interface SearchResult {
   id: string;
@@ -25,8 +24,6 @@ export interface SearchResult {
 }
 
 interface GlobalSearchProps {
-  /** Id do <input>; o atalho de teclado "Ir para busca" procura #search-input. */
-  searchInputId?: string;
   onSearch: (query: string) => Promise<SearchResult[]>;
   onSelect?: (result: SearchResult) => void;
   placeholder?: string;
@@ -69,7 +66,6 @@ function TextoDestacado({ texto, termo }: { texto: string; termo: string }) {
 }
 
 export function GlobalSearch({
-  searchInputId,
   onSearch,
   onSelect,
   placeholder = "Buscar em todo o sistema...",
@@ -111,7 +107,6 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
-        logger.warn('Busca global falhou', error, 'GlobalSearch');
         if (!mounted) return;
         setResults([]);
       } finally {
@@ -162,7 +157,7 @@ export function GlobalSearch({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             ref={inputRef}
-            id={searchInputId}
+            id="search-input"
             type="text"
             placeholder={placeholder}
             aria-label="Busca global"
@@ -177,7 +172,7 @@ export function GlobalSearch({
               variant="ghost"
               size="icon"
               aria-label="Limpar busca"
-              className="absolute right-1 top-1/2 -translate-y-1/2"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
               onClick={() => {
                 setQuery("");
                 setResults([]);
@@ -359,7 +354,7 @@ export function CompactSearch({
           size="icon"
           onClick={() => setIsExpanded(false)}
           className="md:hidden"
-         aria-label="Ação">
+        >
           <X className="h-5 w-5" />
         </Button>
       </div>

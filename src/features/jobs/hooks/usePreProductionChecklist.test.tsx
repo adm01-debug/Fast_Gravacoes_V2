@@ -51,22 +51,7 @@ function renderTab() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <JobQualityTab
-        jobId="job-1"
-        techniqueId="tec-1"
-        machineId={null}
-        job={{
-          id: 'job-1',
-          order_number: 'OS-1',
-          client: 'Cliente',
-          product: 'Produto',
-          status: 'in_progress',
-          quantity: 10,
-          produced_quantity: 0,
-          lost_pieces: 0,
-          created_at: '2026-12-05T10:00:00.000Z',
-        }}
-      />
+      <JobQualityTab jobId="job-1" techniqueId="tec-1" machineId={null} />
     </QueryClientProvider>
   );
 }
