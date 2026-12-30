@@ -5,7 +5,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
-import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
@@ -37,15 +36,27 @@ import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDia
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
+  usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
+  const operatorUserIds = useMemo(() => operators.map(op => op.user_id), [operators]);
+  // Espelho de 2FA por operador: so coordenador/gestor leem (policy), e quem
+  // nao tem linha vale como "nao ativado/desconhecido", nunca como erro.
+  const {
+    canRead: canReadMfa,
+    statusByUser: mfaStatusByUser,
+    isLoading: isLoadingMfa,
+    error: mfaError,
+  } = useMfaStatus(operatorUserIds);
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   // A.18b.16: "Adicionar Operador" na paleta existia sem acao. O endereco
@@ -143,11 +154,6 @@ export default function OperatorsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" />
-        </Helmet>
-
         {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
         <PageHeader
           showBreadcrumbs={false}
@@ -289,6 +295,11 @@ export default function OperatorsPage() {
                     assignedMachines={getAssignedMachines(operator.user_id)}
                     isOnline={isOnline(operator.user_id)}
                     lastSeen={getLastSeen(operator.user_id)}
+                    mfa={canReadMfa ? {
+                      isLoading: isLoadingMfa,
+                      unavailable: Boolean(mfaError),
+                      status: mfaStatusByUser.get(operator.user_id),
+                    } : undefined}
                     onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
                     onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
                     onOpenEdit={() => handleOpenEdit(operator)}

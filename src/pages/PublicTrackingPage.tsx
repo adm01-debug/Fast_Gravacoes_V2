@@ -25,6 +25,7 @@ import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SkipLinks } from '@/components/accessibility';
 
 interface TrackingJob {
   id: string;
@@ -149,7 +150,10 @@ export default function PublicTrackingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
-      <div className="max-w-4xl mx-auto px-4 py-8 sm:py-16">
+      {/* A.18b.53: portal aberto por QR/link de fora do app nao tinha atalho
+          nem landmark principal. */}
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o conteúdo do rastreio", target: "#main-content" }]} />
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 sm:py-16 focus:outline-none">
         {/* A.18.30: o portal abre por QR/link de fora do app; sem uma saida
             visivel o visitante ficava preso na tela de rastreio. */}
         <div className="flex justify-start mb-6">
@@ -329,7 +333,7 @@ export default function PublicTrackingPage() {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

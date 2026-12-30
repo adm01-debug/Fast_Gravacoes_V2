@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Plus, Layers } from 'lucide-react';
@@ -18,6 +18,7 @@ interface LotComponentsTabProps {
 }
 
 export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
+  const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [newComponent, setNewComponent] = useState({
     component_name: '', quantity_used: 0, unit: 'un',
@@ -132,13 +133,13 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
                 </p>
               </div>
               <div className="space-y-2">
-                <Label>Nome do Componente *</Label>
-                <Input value={newComponent.component_name} onChange={(e) => setNewComponent(p => ({ ...p, component_name: e.target.value }))} placeholder="Ex: Tinta Azul" />
+                <Label htmlFor={`${campoUid}-1`}>Nome do Componente *</Label>
+                <Input id={`${campoUid}-1`} value={newComponent.component_name} onChange={(e) => setNewComponent(p => ({ ...p, component_name: e.target.value }))} placeholder="Ex: Tinta Azul" />
               </div>
               <div className="space-y-2">
-                <Label>Lote do Componente</Label>
+                <Label htmlFor={`${campoUid}-2`}>Lote do Componente</Label>
                 <Select value={newComponent.component_lot_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewComponent(p => ({ ...p, component_lot_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                  <SelectTrigger id={`${campoUid}-2`}><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={SELECT_SEM_OPCAO}>Nenhum</SelectItem>
                     {allLots?.filter(l => l.id !== lot.id).map(l => (<SelectItem key={l.id} value={l.id}>{l.lot_number} - {l.product_name}</SelectItem>))}
@@ -147,12 +148,12 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label>Quantidade *</Label><Input type="number" value={newComponent.quantity_used} onChange={(e) => setNewComponent(p => ({ ...p, quantity_used: parseFloat(e.target.value) || 0 }))} /></div>
-              <div className="space-y-2"><Label>Unidade</Label><Input value={newComponent.unit} onChange={(e) => setNewComponent(p => ({ ...p, unit: e.target.value }))} placeholder="un, kg, L" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Quantidade *</Label><Input id={`${campoUid}-3`} type="number" value={newComponent.quantity_used} onChange={(e) => setNewComponent(p => ({ ...p, quantity_used: parseFloat(e.target.value) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Unidade</Label><Input id={`${campoUid}-4`} value={newComponent.unit} onChange={(e) => setNewComponent(p => ({ ...p, unit: e.target.value }))} placeholder="un, kg, L" /></div>
               <div className="space-y-2">
-                <Label>Fornecedor no Singu</Label>
+                <Label htmlFor={`${campoUid}-5`}>Fornecedor no Singu</Label>
                 <Select value={newComponent.id_origem_fornecedor || 'nenhum'} onValueChange={escolherFornecedor}>
-                  <SelectTrigger aria-label="Fornecedor cadastrado no Singu"><SelectValue placeholder="Escolha a empresa" /></SelectTrigger>
+                  <SelectTrigger id={`${campoUid}-5`} aria-label="Fornecedor cadastrado no Singu"><SelectValue placeholder="Escolha a empresa" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="nenhum">Não informar</SelectItem>
                     {(fornecedores.data ?? []).map((r) => (

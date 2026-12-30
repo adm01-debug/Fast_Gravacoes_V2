@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ArrowLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,15 @@ export default function PackagingKioskPage() {
   // A.18.136: marcar a tarefa grava no banco; sair no meio deixava a fila
   // desatualizada e o operador sem saber se a acao valeu.
   useOperationGuard(busyId !== null, 'Aguarde a gravação da tarefa terminar para sair.');
+
+  // A.18b.60: o rodape do quiosque mostrava `new Date()` no render. A tela
+  // quase nao re-renderiza, entao o relogio congelava no horario em que a
+  // bancada abriu. Um tique de 30s mantem data e hora corretas.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const tique = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(tique);
+  }, []);
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
@@ -79,7 +88,7 @@ export default function PackagingKioskPage() {
             <Package className="h-8 w-8 text-primary" />
             <div>
               <h1 className="text-2xl font-bold leading-tight">Manuseio e Embalagem</h1>
-              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(new Date(), "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
+              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(agora, "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">

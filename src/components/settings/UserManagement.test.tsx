@@ -58,7 +58,9 @@ vi.mock('sonner', () => ({
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'gestor-1' } }) }));
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ user: { id: 'gestor-1' }, isAdmin: true }),
+}));
 // O reauth e um portao de MFA; aqui o foco e o que a tela faz DEPOIS dele.
 vi.mock('@/contexts/ReauthContext', () => ({
   useReauth: () => ({ requireReauth: (_ctx: string, run: () => void) => run() }),
@@ -111,6 +113,43 @@ describe('UserManagement', () => {
     await user.click(screen.getByRole('button', { name: 'Desativar acesso' }));
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Este usuário já está sem acesso.'));
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('A.17.42: anonimizar exige digitar ANONIMIZAR e chama anonymize_user', async () => {
+    rpc.mockResolvedValue({ data: 1, error: null });
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByLabelText('Anonimizar dados pessoais de Ana Operadora'));
+
+    // Sem a confirmacao escrita nada acontece: a acao e irreversivel.
+    await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
+    expect(rpc).not.toHaveBeenCalledWith('anonymize_user', expect.anything());
+    expect(toastError).toHaveBeenCalledWith('Digite ANONIMIZAR para confirmar.');
+
+    await user.type(screen.getByLabelText(/Digite ANONIMIZAR/), 'ANONIMIZAR');
+    await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
+
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('anonymize_user', { p_user_id: 'u-1' }));
+    expect(deleteSpy).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('anonimizados')),
+    );
+  });
+
+  it('A.17.42: erro de MFA na anonimizacao aparece como orientacao, nao como sucesso', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'MFA_REQUIRED' } });
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByLabelText('Anonimizar dados pessoais de Ana Operadora'));
+    await user.type(screen.getByLabelText(/Digite ANONIMIZAR/), 'ANONIMIZAR');
+    await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(expect.stringContaining('verificação em duas etapas')),
+    );
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 

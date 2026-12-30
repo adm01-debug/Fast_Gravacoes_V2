@@ -13,6 +13,8 @@ interface UserPreferences {
   shortcutsEnabled: boolean;
   highContrastEnabled: boolean;
   compactMode: boolean;
+  /** A.18.95: escala do texto base do sistema inteiro. */
+  fontScale: 'padrao' | 'grande' | 'maior';
   /** A.18.108: minutos de inatividade antes de avisar/encerrar a sessão. */
   sessionTimeout: number;
 }
@@ -28,6 +30,7 @@ const defaultPreferences: UserPreferences = {
   shortcutsEnabled: true,
   highContrastEnabled: false,
   compactMode: false,
+  fontScale: 'padrao',
   sessionTimeout: 30,
 };
 
@@ -99,6 +102,12 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     if (typeof document === 'undefined') return;
     document.documentElement.dataset.density = preferences.compactMode ? 'compact' : 'comfortable';
   }, [preferences.compactMode]);
+
+  // A.18.95: escala do texto base — index.css reage a html[data-font-scale].
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.fontScale = preferences.fontScale;
+  }, [preferences.fontScale]);
 
   const resetPreferences = useCallback(() => {
     setPreferences(defaultPreferences);

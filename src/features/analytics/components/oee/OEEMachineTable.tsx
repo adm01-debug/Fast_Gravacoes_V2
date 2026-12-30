@@ -27,6 +27,7 @@ import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPan
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 interface OEEMachineTableProps {
   machines: MachineOEE[];
@@ -80,6 +81,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         return ((aVal as number) - (bVal as number)) * dir;
       });
   }, [fuseSearchedMachines, techniqueFilter, sortField, sortDirection]);
+  const maquinasVirtual = useVirtualRows(filteredMachines, 72, 8);
 
   // A.18.106: cabecalho ordenavel informa o estado por aria-sort.
   const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
@@ -180,7 +182,14 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         {/* A rolagem horizontal fica no wrapper da propria Table (tabIndex so quando
             transborda); manter overflow + tabIndex aqui criaria uma segunda parada
             de Tab para a mesma tabela. */}
-        <div className="rounded-md border-x sm:border" role="region" aria-label="Tabela de OEE por máquina">
+        {/* Etapa 154 (A.19.41): o parque tem centenas de maquinas; rolagem
+            vertical propria (o wrapper shadcn da Table nao aceita altura). */}
+        <div
+          ref={maquinasVirtual.scrollRef}
+          className="rounded-md border-x sm:border max-h-[520px] overflow-auto"
+          role="region"
+          aria-label="Tabela de OEE por máquina"
+        >
           <Table className="min-w-[800px] sm:min-w-full" caption="OEE por máquina, ordenável por coluna">
             <TableHeader>
               <TableRow>
@@ -237,7 +246,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody style={maquinasVirtual.bodyStyle}>
               {filteredMachines.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
@@ -245,8 +254,8 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredMachines.map(machine => (
-                  <TableRow key={machine.machineId} className="hover:bg-muted/50 content-visibility-auto">
+                maquinasVirtual.rows.map(({ item: machine, key, ...row }) => (
+                  <TableRow key={machine.machineId} style={maquinasVirtual.rowStyle(row)} className="hover:bg-muted/50 bg-card">
                     <TableCell>
                       <div>
                         <div className="font-medium">{machine.machineName}</div>

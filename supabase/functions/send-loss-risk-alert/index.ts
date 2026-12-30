@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmExecutionAlertWebhookSchema } from "../_shared/validation.ts";
 
@@ -80,7 +80,7 @@ serve(async (req) => {
       .eq('id', alert.execution_id)
       .maybeSingle();
 
-    let execution = maintenanceRecord as { performed_by_name?: string | null } | null;
+    const execution = maintenanceRecord as { performed_by_name?: string | null } | null;
     let machine = (maintenanceRecord as { machine?: { id: string; name: string; code: string }[] | { id: string; name: string; code: string } | null } | null)?.machine ?? null;
     if (Array.isArray(machine)) machine = machine[0] ?? null;
 

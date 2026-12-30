@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2, ArrowRightLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+// A.18.115: leitura falada de numero de OS e cliente.
+import { rotuloFaladoDoJob } from '@/lib/a11y';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
@@ -94,7 +96,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         tabIndex={0}
         // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
         data-focus-id={job.id}
-        aria-label={`Abrir job ${job.order_number} - ${job.client}`}
+        aria-label={rotuloFaladoDoJob(job)}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
@@ -171,7 +173,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       role="button"
       tabIndex={0}
       data-focus-id={job.id}
-      aria-label={`Abrir job ${job.order_number} - ${job.client}`}
+      aria-label={rotuloFaladoDoJob(job)}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,

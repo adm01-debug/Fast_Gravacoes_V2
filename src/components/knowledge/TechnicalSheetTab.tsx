@@ -184,6 +184,32 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                     </div>
                   )}
 
+                  {sheet.consumables && sheet.consumables.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+                        <Package className="h-4 w-4" />
+                        Insumos e Consumíveis
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {sheet.consumables.map((item) => (
+                          <div key={item.id} className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                            <p className="text-sm font-medium">{item.name}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              {item.quantity && (
+                                <Badge variant="outline" className="text-[11px] h-4">{item.quantity}</Badge>
+                              )}
+                              {item.alternative && (
+                                <span className="text-[11px] text-muted-foreground italic">
+                                  alternativa: {item.alternative}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {(sheet.gap_specifications || sheet.quality_requirements || sheet.challenges_notes || sheet.failure_scenarios) && (
                     <>
                       <Separator />

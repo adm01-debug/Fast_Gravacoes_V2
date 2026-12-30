@@ -32,11 +32,12 @@ import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
-import { sidebarDeveRecolher } from './sidebar/sidebarNavConfig';
+import { sidebarDeveRecolher, itemDoMenuVisivel } from './sidebar/sidebarNavConfig';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
 import { StaggeredList } from '../ui/micro-interactions';
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { useFeatureFlags } from '@/contexts/FeatureFlagsContext';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -56,6 +57,9 @@ export function AppSidebar() {
   const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
+  // Telas controladas por feature flag: desligada no painel, some do menu
+  // (e continua acessivel por URL para quem ja tem o link).
+  const { isEnabled: flagLigada } = useFeatureFlags();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -89,19 +93,19 @@ export function AppSidebar() {
       .map(group => ({
         ...group,
         items: group.items.filter(item => {
-          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+          if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
           return !isOperador || OPERADOR_TELAS.includes(item.href);
         })
       }))
       .filter(group => group.items.length > 0);
-  }, [role, isOperador]);
+  }, [role, isOperador, flagLigada]);
 
   const filteredAdminNavItems = useMemo(() => {
     return adminNavItems.filter(item => {
-      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+      if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
       return !isOperador || OPERADOR_TELAS.includes(item.href);
     });
-  }, [role, isOperador]);
+  }, [role, isOperador, flagLigada]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');

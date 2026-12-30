@@ -4,7 +4,6 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,8 +43,10 @@ import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function InventoryPage() {
+  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -214,10 +215,6 @@ export default function InventoryPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        <Helmet>
-          <title>Gestão de Materiais | Inventory Intelligence</title>
-          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
-        </Helmet>
         {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
         <PageHeader
           showBreadcrumbs={false}

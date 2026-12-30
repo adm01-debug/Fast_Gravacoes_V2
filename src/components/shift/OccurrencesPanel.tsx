@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { format, subDays } from 'date-fns';
 import { AlertTriangle, Filter, Plus, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +28,7 @@ const SEVERITY_CONFIG: Record<string, { label: string }> = {
 };
 
 export default function OccurrencesPanel() {
+  const campoUid = useId();
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
@@ -149,24 +150,24 @@ export default function OccurrencesPanel() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Tipo</Label>
+                      <Label htmlFor={`${campoUid}-1`}>Tipo</Label>
                       <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as ShiftOccurrence['occurrence_type'] }))}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(OCCURRENCE_TYPES).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Severidade</Label>
+                      <Label htmlFor={`${campoUid}-2`}>Severidade</Label>
                       <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as ShiftOccurrence['severity'] }))}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(SEVERITY_CONFIG).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Máquina (opcional)</Label>
+                    <Label htmlFor={`${campoUid}-3`}>Máquina (opcional)</Label>
                     <Select value={newOccurrence.machine_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, machine_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
-                      <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
                         {machines?.map((m) => (<SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>))}
@@ -174,12 +175,12 @@ export default function OccurrencesPanel() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Título</Label>
-                    <Input value={newOccurrence.title} onChange={(e) => setNewOccurrence(prev => ({ ...prev, title: e.target.value }))} placeholder="Breve descrição da ocorrência" />
+                    <Label htmlFor={`${campoUid}-4`}>Título</Label>
+                    <Input id={`${campoUid}-4`} value={newOccurrence.title} onChange={(e) => setNewOccurrence(prev => ({ ...prev, title: e.target.value }))} placeholder="Breve descrição da ocorrência" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Descrição detalhada</Label>
-                    <Textarea value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
+                    <Label htmlFor={`${campoUid}-5`}>Descrição detalhada</Label>
+                    <Textarea id={`${campoUid}-5`} value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setShowAddModal(false)}>Cancelar</Button>
@@ -226,8 +227,8 @@ export default function OccurrencesPanel() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Resolução</Label>
-              <Textarea value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Descreva como a ocorrência foi resolvida..." rows={4} />
+              <Label htmlFor={`${campoUid}-6`}>Resolução</Label>
+              <Textarea id={`${campoUid}-6`} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Descreva como a ocorrência foi resolvida..." rows={4} />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowResolveModal(null)}>Cancelar</Button>
