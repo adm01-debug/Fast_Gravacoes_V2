@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
@@ -639,16 +639,19 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       if (existingJob) {
         // Update existing job if status changed
         if (existingJob.status !== status) {
-          await supabase
+          const { error: updateError } = await supabase
             .from('jobs')
             .update({ status, updated_at: new Date().toISOString() })
             .eq('id', existingJob.id);
+          if (updateError) throw new Error(updateError.message || String(updateError));
         }
       } else {
         // Create new job
-        await supabase.from('jobs').insert(jobData);
+        const { error: insertError } = await supabase.from('jobs').insert(jobData);
+        if (insertError) throw new Error(insertError.message || String(insertError));
       }
 
+      // Só conta como sincronizado depois de confirmar que a gravação não deu erro.
       synced.push(orderNumber);
     } catch (error: unknown) {
       console.error(`Error syncing deal ${deal.ID}:`, error);
@@ -744,14 +747,19 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
       .maybeSingle();
 
     if (existingJob) {
-      await supabase
+      const { error: updateError } = await supabase
         .from('jobs')
         .update({ 
           status, 
           updated_at: new Date().toISOString() 
         })
         .eq('id', existingJob.id);
-      
+
+      if (updateError) {
+        console.error(`Error updating job ${orderNumber} from webhook:`, updateError);
+        return { error: `Falha ao atualizar ${orderNumber}: ${updateError.message || String(updateError)}` };
+      }
+
       return { updated: orderNumber };
     } else {
       // Use dynamic field mapping to extract values
@@ -775,7 +783,13 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
         notes: getMappedValueDynamic(deal, 'notes', mappings.fieldMapping, `Importado do Bitrix24 - Deal ID: ${dealId}`)
       };
 
-      await supabase.from('jobs').insert(jobData);
+      const { error: insertError } = await supabase.from('jobs').insert(jobData);
+
+      if (insertError) {
+        console.error(`Error creating job ${orderNumber} from webhook:`, insertError);
+        return { error: `Falha ao criar ${orderNumber}: ${insertError.message || String(insertError)}` };
+      }
+
       return { created: orderNumber };
     }
   }
