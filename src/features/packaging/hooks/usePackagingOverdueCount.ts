@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { usePackagingSettings, computeSla } from './usePackagingSettings';
-import { usePackagingSlaOverrides } from './usePackagingSlaOverrides';
 
 type LiteTask = {
   status: string;
   created_at: string;
   started_at: string | null;
   completed_at: string | null;
-  jobs?: { technique_id: string | null; client: string | null } | null;
 };
 
 type UntypedSupabase = {
@@ -25,10 +23,9 @@ type UntypedSupabase = {
  */
 export function usePackagingOverdueCount() {
   const { data: settings } = usePackagingSettings();
-  const { data: overrides } = usePackagingSlaOverrides();
 
   return useQuery<number>({
-    queryKey: ['packaging-overdue-count', overrides?.length ?? 0],
+    queryKey: ['packaging-overdue-count'],
     enabled: !!settings,
     staleTime: 60_000,
     refetchInterval: 60_000,
@@ -38,11 +35,11 @@ export function usePackagingOverdueCount() {
         const db = supabase as unknown as UntypedSupabase;
         const { data, error } = await db
           .from('packaging_tasks')
-          .select('status, created_at, started_at, completed_at, jobs:job_id(technique_id, client)')
+          .select('status, created_at, started_at, completed_at')
           .in('status', ['pending', 'in_triage', 'packaging']);
         if (error) return 0;
         const tasks = (data as LiteTask[] | null) ?? [];
-        return tasks.filter((t) => computeSla(t, settings, overrides).level === 'overdue').length;
+        return tasks.filter((t) => computeSla(t, settings).level === 'overdue').length;
       } catch {
         return 0;
       }
