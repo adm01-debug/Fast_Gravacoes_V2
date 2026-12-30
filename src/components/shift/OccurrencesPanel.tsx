@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { format, subDays } from 'date-fns';
 import { AlertTriangle, Filter, Plus, CheckCircle2, Camera, Upload, Trash2, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,12 +15,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { uploadOwnedFile } from '@/lib/storage';
 import { validateFileMagicBytes } from '@/lib/file-validation';
-import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
 import { OccurrenceItem } from './occurrences/OccurrenceItem';
-import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const OCCURRENCE_TYPES: Record<string, { label: string }> = {
   incident: { label: 'Incidente' }, maintenance: { label: 'Manutenção' },
@@ -34,7 +32,6 @@ const SEVERITY_CONFIG: Record<string, { label: string }> = {
 };
 
 export default function OccurrencesPanel() {
-  const campoUid = useId();
   const { user } = useAuth();
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
@@ -102,28 +99,22 @@ export default function OccurrencesPanel() {
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
-      // A.1.11: as fotos subiam inteiras e em serie. Agora recomprime (etapa 183)
-      // e envia com teto de 3 envios simultaneos, preservando a ordem.
-      type ResultadoFoto = { nome: string; path?: string; erro?: string };
-      const resultados = await mapComLimite(Array.from(files), 3, async (file): Promise<ResultadoFoto> => {
+      const uploadedPaths: string[] = [];
+      for (const file of Array.from(files)) {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
-          return { nome: file.name, erro: `Arquivo recusado: ${validation.error}` };
+          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
+          continue;
         }
-        const paraEnviar = await compressImage(file);
-        // Nome do objeto como nas outras telas: so a extensao. O nome cru do
-        // arquivo (acento, `/`, `#`) faz o Storage recusar a chave.
-        const ext = (paraEnviar.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
         try {
-          const upload = await uploadOwnedFile('production-photos', `occurrences/${Date.now()}-${crypto.randomUUID()}.${ext}`, paraEnviar);
-          return { nome: file.name, path: upload.path };
+          // Nome do objeto como nas outras telas: so a extensao. O nome cru do
+          // arquivo (acento, `/`, `#`) faz o Storage recusar a chave.
+          const ext = (file.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const upload = await uploadOwnedFile('production-photos', `occurrences/${Date.now()}-${crypto.randomUUID()}.${ext}`, file);
+          uploadedPaths.push(upload.path);
         } catch {
-          return { nome: file.name, erro: 'Falha no envio' };
+          toast.error(`Erro ao enviar foto: ${file.name}`);
         }
-      });
-      const uploadedPaths = resultados.flatMap((r) => (r.path ? [r.path] : []));
-      for (const r of resultados) {
-        if (!r.path) toast.error(`Erro ao enviar foto: ${r.nome}`);
       }
       if (uploadedPaths.length > 0) {
         setNewOccurrence(prev => ({ ...prev, photos: [...prev.photos, ...uploadedPaths] }));
@@ -213,37 +204,37 @@ export default function OccurrencesPanel() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`${campoUid}-1`}>Tipo</Label>
+                      <Label>Tipo</Label>
                       <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as ShiftOccurrence['occurrence_type'] }))}>
-                        <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(OCCURRENCE_TYPES).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`${campoUid}-2`}>Severidade</Label>
+                      <Label>Severidade</Label>
                       <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as ShiftOccurrence['severity'] }))}>
-                        <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(SEVERITY_CONFIG).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-3`}>Máquina (opcional)</Label>
-                    <Select value={newOccurrence.machine_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, machine_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
-                      <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
+                    <Label>Máquina (opcional)</Label>
+                    <Select value={newOccurrence.machine_id} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, machine_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
+                        <SelectItem value="">Nenhuma</SelectItem>
                         {machines?.map((m) => (<SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>))}
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-4`}>Título</Label>
-                    <Input id={`${campoUid}-4`} value={newOccurrence.title} onChange={(e) => setNewOccurrence(prev => ({ ...prev, title: e.target.value }))} placeholder="Breve descrição da ocorrência" />
+                    <Label>Título</Label>
+                    <Input value={newOccurrence.title} onChange={(e) => setNewOccurrence(prev => ({ ...prev, title: e.target.value }))} placeholder="Breve descrição da ocorrência" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-5`}>Descrição detalhada</Label>
-                    <Textarea id={`${campoUid}-5`} value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
+                    <Label>Descrição detalhada</Label>
+                    <Textarea value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
                   </div>
                   {/* Conflito aditivo resolvido: o aviso de passagem de turno vem da
                       #515 e o anexo de fotos, da #559. Os dois lados ficam, e o
@@ -325,8 +316,8 @@ export default function OccurrencesPanel() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-6`}>Resolução</Label>
-              <Textarea id={`${campoUid}-6`} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Descreva como a ocorrência foi resolvida..." rows={4} />
+              <Label>Resolução</Label>
+              <Textarea value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Descreva como a ocorrência foi resolvida..." rows={4} />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setShowResolveModal(null)}>Cancelar</Button>
