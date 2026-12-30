@@ -9,6 +9,7 @@ import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
+import { useJobInventoryCheck } from '@/hooks/useJobInventoryCheck';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -48,6 +49,8 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
+  const { isAvailable, lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
+
   const {
     attributes,
     listeners,
@@ -133,9 +136,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       }}
       className={cn(
         "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-200",
-        "bg-card/50 backdrop-blur-sm border-border/50",
-        "hover:bg-card hover:border-border hover:shadow-lg",
-        "group touch-none relative",
+        "bg-card/40 backdrop-blur-md border-border/40 shadow-sm",
+        "hover:bg-card/70 hover:border-primary/30 hover:shadow-xl hover:-translate-y-0.5",
+        "active:scale-95 transition-all duration-300",
         isDragging && "opacity-50 shadow-2xl scale-105 z-50 ring-2 ring-primary",
         isSorting && "cursor-grabbing",
         isSelected && "ring-2 ring-primary bg-primary/5"
@@ -222,13 +225,19 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         </div>
       )}
 
-      {/* Deadline warning */}
-      {deadline && (
-        <div className="mt-1.5">
-          <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-5", deadline.color)}>
-            <Clock className="h-3 w-3 mr-0.5" />
-            {deadline.label}
-          </Badge>
+      {/* Stock warning */}
+      {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {outOfStockItems.map(item => (
+            <Badge key={item} variant="destructive" className="text-[8px] px-1 py-0 h-4 font-black uppercase">
+              SEM {item}
+            </Badge>
+          ))}
+          {outOfStockItems.length === 0 && lowStockItems.map(item => (
+            <Badge key={item} variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-amber-500/10 text-amber-500 border-amber-500/30">
+              BAIXO {item}
+            </Badge>
+          ))}
         </div>
       )}
 
