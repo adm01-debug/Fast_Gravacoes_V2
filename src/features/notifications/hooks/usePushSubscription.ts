@@ -63,7 +63,6 @@ export function usePushSubscription() {
       setIsSubscribed(subscribed);
       return subscribed;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       return false;
     }
   }, []);
@@ -130,7 +129,6 @@ export function usePushSubscription() {
       toast.success('Push notifications ativadas com sucesso!');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao ativar push notifications');
       return false;
     } finally {
@@ -166,7 +164,6 @@ export function usePushSubscription() {
       toast.success('Push notifications desativadas');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao desativar push notifications');
       return false;
     } finally {
@@ -202,7 +199,6 @@ export function usePushSubscription() {
         toast.success('Notificação de teste enviada!');
       }
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao enviar notificação');
     }
   }, [user]);
