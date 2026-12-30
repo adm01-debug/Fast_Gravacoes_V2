@@ -30,6 +30,7 @@ import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
+    isError,
     createSchedule,
     updateSchedule,
     deactivateSchedule,
@@ -96,6 +98,20 @@ export default function TPMDashboard() {
       }
     });
   };
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title={"Não foi possível carregar a manutenção (TPM)"}
+            description={"A leitura das manutenções, dos ativos ou dos alertas falhou, então esta tela não mostra a agenda real. Nada foi alterado: tente novamente."}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (

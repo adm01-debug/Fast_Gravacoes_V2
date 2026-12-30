@@ -22,6 +22,8 @@ type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
 import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
+import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { EmptyState } from "@/components/ui/empty-state";
 
 
 
@@ -48,12 +50,17 @@ export default function BIDashboard() {
     return periodFilter === '7d' ? 7 : periodFilter === '90d' ? 90 : 30;
   }, [periodFilter, customRange]);
 
-  const { data: kpis, isLoading: kpisLoading } = useKPIs();
-  const { data: oeeData, isLoading: oeeLoading } = useOEE(periodDays);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { data: kpis, isLoading: kpisLoading, error: kpisError } = useKPIs();
+  const { data: oeeData, isLoading: oeeLoading, error: oeeError } = useOEE(periodDays);
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error: schedulingError } = useSchedulingData();
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
+  // Etapa 166: sem isto a falha de leitura caia no mesmo lugar de 'sem dados'.
+  const isError =
+    (Boolean(kpisError) && !isLoading) ||
+    (Boolean(oeeError) && !isLoading) ||
+    (Boolean(schedulingError) && !isLoading);
 
   const dateRange = useMemo((): DateRange => {
     if (periodFilter === 'custom') return customRange;
@@ -163,14 +170,14 @@ export default function BIDashboard() {
       totalPieces: filteredJobs.reduce((sum, j) => sum + (j.quantity || 0), 0),
       completedPieces: periodCompletedPieces,
       lostPieces: periodLostPieces,
-      avgEfficiency: '95%',
-      lossImpact: periodLostPieces * 15,
       statusDistribution, 
       dailyTrend, 
       techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
       periodJobs: filteredJobs.length, 
-      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: '95%' } as BIJob)), 
+      // Rendimento calculado do que foi registrado na OS. O '95%' fixo que
+      // ficava aqui vazava para o CSV exportado (useBIExport) como se fosse medição.
+      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: jobEfficiencyLabel(j) } as BIJob)),
       periodCompletedJobs, 
       periodCompletedPieces,
       periodLostPieces, 
@@ -210,6 +217,20 @@ export default function BIDashboard() {
   const handleExport = async (format: 'csv' | 'pdf') => {
     // Basic export implementation
   };
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="p-6">
+          <EmptyState
+            variant="error"
+            title={"Não foi possível carregar o painel de inteligência de negócio"}
+            description={"A leitura dos indicadores, do OEE ou dos jobs falhou, então os números abaixo não seriam reais. Nada foi alterado: recarregue a página para tentar de novo."}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading || !biMetrics || !kpis || !oeeData) {
     return (
