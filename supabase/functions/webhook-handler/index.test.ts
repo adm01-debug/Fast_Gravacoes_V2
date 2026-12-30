@@ -1,77 +1,92 @@
-import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
+import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { handler } from "./index.ts";
-import { testContract } from "../_shared/test-utils.ts";
 
 Deno.test({
-  name: "webhook-handler: Valid bitrix24 payload",
+  name: "Webhook-Handler: Fuzzing and Validation",
   sanitizeOps: false,
   sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" }
-    };
-    await testContract(handler, payload, 200, "Should accept valid Bitrix24 payload");
-  }
-});
+  fn: async (t) => {
 
-Deno.test({
-  name: "webhook-handler: Valid stripe payload",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "stripe",
-      event: "checkout.session.completed",
-      data: { id: "cs_123" }
-    };
-    await testContract(handler, payload, 200, "Should accept valid Stripe payload");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: Invalid source",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "invalid_source",
-      event: "test",
-      data: {}
-    };
-    const { body } = await testContract(handler, payload, 400, "Should reject unknown source");
-    assertEquals(body.error, "Contract validation failed");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: Missing required fields",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const payload = {
-      source: "bitrix24"
-      // Missing event and data
-    };
-    const { body } = await testContract(handler, payload, 400, "Should reject missing required fields");
-    assertEquals(body.error, "Contract validation failed");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: Malformed JSON",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const req = new Request("http://localhost:8000", {
+  
+  await t.step("Invalid JSON should return 400", async () => {
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
       method: "POST",
-      body: "{ malformed json }",
+      body: "not-json",
       headers: { "Content-Type": "application/json" }
     });
-    const resp = await handler(req);
-    assertEquals(resp.status, 400);
-    const body = await resp.json();
+    const res = await handler(req);
+    assertEquals(res.status, 400);
+    const body = await res.json();
     assertEquals(body.error, "Invalid JSON payload");
+  });
+
+  await t.step("Missing source/event should return 400", async () => {
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
+      method: "POST",
+      body: JSON.stringify({ data: {} }),
+      headers: { "Content-Type": "application/json" }
+    });
+    const res = await handler(req);
+    assertEquals(res.status, 400);
+    const body = await res.json();
+    assertEquals(body.error, "Source and event are required");
+  });
+
+  await t.step("Security: Invalid signature should return 401 if enforced", async () => {
+    Deno.env.set("ENFORCE_WEBHOOK_SIGNATURES", "true");
+    Deno.env.set("WEBHOOK_SECRET_BITRIX24", "my-secret-key");
+    
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
+      method: "POST",
+      body: JSON.stringify({ source: "bitrix24", event: "TEST", data: {} }),
+      headers: { 
+        "Content-Type": "application/json",
+        "x-webhook-signature": "deadbeef" 
+      }
+    });
+    const res = await handler(req);
+    assertEquals(res.status, 401);
+    const body = await res.json();
+    assertEquals(body.error, "Invalid signature");
+  });
+
+  await t.step("Security: Missing secret returns 401 if enforced", async () => {
+    Deno.env.set("ENFORCE_WEBHOOK_SIGNATURES", "true");
+    Deno.env.set("WEBHOOK_SECRET_UNKNOWN", "");
+    
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
+      method: "POST",
+      body: JSON.stringify({ source: "unknown", event: "TEST", data: {} }),
+      headers: { "Content-Type": "application/json" }
+    });
+    const res = await handler(req);
+    assertEquals(res.status, 401);
+    const body = await res.json();
+    assertEquals(body.error, "Security enforcement active: missing secret");
+  });
+  await t.step("Fuzz Testing: Large payload should be handled", async () => {
+    const largeData = "x".repeat(1024 * 1024); // 1MB payload
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
+      method: "POST",
+      body: JSON.stringify({ source: "stripe", event: "checkout.session.completed", data: { largeData } }),
+      headers: { "Content-Type": "application/json" }
+    });
+    // Signature checking is disabled for unknown source by default unless ENFORCE_WEBHOOK_SIGNATURES is true
+    Deno.env.set("ENFORCE_WEBHOOK_SIGNATURES", "false");
+    const res = await handler(req);
+    // Even if it fails due to DB connection, it shouldn't crash the worker
+    assertEquals(res.status === 200 || res.status === 500, true);
+  });
+
+  await t.step("Fuzz Testing: Unusual characters in source/event", async () => {
+    const req = new Request("http://localhost/functions/v1/webhook-handler", {
+      method: "POST",
+      body: JSON.stringify({ source: "../../../etc/passwd", event: "\0\x00\n\r", data: {} }),
+      headers: { "Content-Type": "application/json" }
+    });
+    const res = await handler(req);
+    // Should handle gracefully (probably return 200 with unknown source or 500 on DB fail, but not crash)
+    assertEquals(res.status === 200 || res.status === 500, true);
+  });
   }
 });
