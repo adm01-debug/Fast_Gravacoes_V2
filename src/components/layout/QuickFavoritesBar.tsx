@@ -6,6 +6,7 @@ import {
   Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical, Volume2, VolumeX
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
+import { getPrefetchHandler } from '@/lib/prefetch';
 import {
   DndContext,
   closestCenter,
@@ -110,19 +111,25 @@ const SortableFavorite = memo(function SortableFavorite({
       )}
       <Tooltip>
         <TooltipTrigger asChild>
-          <Link to={fav.href}>
-            <Button
-              variant="ghost"
-              size="icon"
+          {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico rotulo. */}
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'hover:scale-110 active:scale-90',
+              isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
+              !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
+            )}
+            {...attributes}
+            {...listeners}
+          >
+            <Link
+              to={fav.href}
               aria-label={fav.label}
-              className={cn(
-                'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
-                'hover:scale-110 active:scale-90',
-                isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
-                !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
-              )}
-              {...attributes}
-              {...listeners}
+              onMouseEnter={getPrefetchHandler(fav.href)}
+              onFocus={getPrefetchHandler(fav.href)}
             >
               <Icon className="h-4 w-4" />
               {showBadge && (
@@ -130,8 +137,8 @@ const SortableFavorite = memo(function SortableFavorite({
                   {alertCount > 9 ? '9+' : alertCount}
                 </span>
               )}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="text-xs flex items-center gap-2">
           <span>{fav.label}</span>
@@ -184,7 +191,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
     reorderFavorites,
     maxFavorites,
     isSyncing,
-    isLoading
+    isLoading,
+    error: favoritesError,
+    retryLoad: retryFavorites
   } = useQuickFavorites();
   const alertCount = useAlertCount();
 
@@ -336,6 +345,28 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           </TooltipContent>
         </Tooltip>
       )}
+      {favoritesError ? (
+        // A.18.147: sem leitura nao existe favorito confiavel. Mostrar a lista
+        // padrao aqui fingia que os atalhos da pessoa eram os de fabrica.
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => retryFavorites()}
+              aria-label="Recarregar atalhos"
+              className="h-8 gap-1.5 px-2 text-destructive hover:text-destructive"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" />
+              <span className="text-xs font-medium">Atalhos não carregaram</span>
+              <RefreshCw className="h-3 w-3" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="text-xs max-w-56">
+            Falha ao ler seus atalhos. Recarregue antes de editar para não sobrescrever o que está salvo.
+          </TooltipContent>
+        </Tooltip>
+      ) : (
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -365,6 +396,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           {activeDragFav ? <DragOverlayItem fav={activeDragFav} /> : null}
         </DragOverlay>
       </DndContext>
+      )}
 
       <div className="w-px h-5 bg-border/50 mx-1" />
 
