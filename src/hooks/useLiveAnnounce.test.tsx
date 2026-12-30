@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, renderHook, screen, act } from '@testing-library/react';
+import { renderHook, screen, act } from '@testing-library/react';
 import * as React from 'react';
 import { AccessibilityProvider, useLiveAnnounce } from '@/components/accessibility/AccessibilityProvider';
 import { rotuloDeAnuncio } from './useLiveAnnounce';
