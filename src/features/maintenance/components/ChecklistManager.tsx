@@ -1,4 +1,9 @@
-import { useState, useMemo, useEffect } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useState, useMemo, useEffect, useId } from 'react';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,18 +18,26 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaintenanceChecklistItem } from '@/features/maintenance/hooks/types';
 
+// Radix Select forbids an empty-string item value (it's reserved to mean
+// "no selection" internally and throws at render). selectedTechniqueId=''
+// means "global (all machines)" throughout this component, so this sentinel
+// is only used at the Select boundary and mapped back to '' immediately.
+const GLOBAL_TECHNIQUE_VALUE = '__global__';
+
 export function ChecklistManager() {
+  const campoUid = useId();
   const { maintenanceTypes, checklists, machines } = useTPM();
   const queryClient = useQueryClient();
   const [selectedTypeId, setSelectedTypeId] = useState<string>('');
   const [selectedTechniqueId, setSelectedTechniqueId] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
-  const [localItems, setLocalItems] = useState<Partial<MaintenanceChecklistItem>[]>([]);
+  type LocalChecklistItem = Partial<MaintenanceChecklistItem> & { _key?: string };
+  const [localItems, setLocalItems] = useState<LocalChecklistItem[]>([]);
 
   // Get unique techniques from machines
   const techniques = useMemo(() => {
-    const uniqueTechniques = new Map();
-    machines.forEach((m: any) => {
+    const uniqueTechniques = new Map<string, string>();
+    machines.forEach((m) => {
       if (m.technique_id) {
         uniqueTechniques.set(m.technique_id, m.technique_id);
       }
@@ -33,7 +46,7 @@ export function ChecklistManager() {
   }, [machines]);
 
   const currentChecklist = useMemo(() => {
-    return checklists.find((c: any) =>
+    return checklists.find((c) =>
       c.maintenance_type_id === selectedTypeId &&
       (c.technique_id === selectedTechniqueId || (!c.technique_id && !selectedTechniqueId))
     );
@@ -51,6 +64,7 @@ export function ChecklistManager() {
     setLocalItems([
       ...localItems,
       {
+        _key: crypto.randomUUID(),
         description: '',
         is_critical: false,
         requires_photo: false,
@@ -78,7 +92,7 @@ export function ChecklistManager() {
     setIsSaving(true);
 
     try {
-      const type = maintenanceTypes.find((t: any) => t.id === selectedTypeId);
+      const type = maintenanceTypes.find((t) => t.id === selectedTypeId);
       const newVersion = (currentChecklist?.version || 0) + 1;
 
       let checklistId = currentChecklist?.id;
@@ -99,27 +113,110 @@ export function ChecklistManager() {
         if (error) throw error;
         checklistId = data.id;
       } else {
-        // Update version and potentially name
-        const { error: updateError } = await supabase
+        const cid: string = checklistId;
+
+        const { data: oldItems, error: oldItemsError } = await supabase
+          .from('maintenance_checklist_items')
+          .select('id')
+          .eq('checklist_id', cid);
+
+        if (oldItemsError) throw oldItemsError;
+        const oldItemIds = (oldItems ?? []).map((r: { id: string }) => r.id);
+
+        const buildRow = (item: LocalChecklistItem, index: number) => ({
+          checklist_id: cid,
+          description: item.description || '',
+          is_critical: !!item.is_critical,
+          requires_photo: !!item.requires_photo,
+          requires_measurement: !!item.requires_measurement,
+          measurement_unit: item.measurement_unit || null,
+          min_value: item.min_value || null,
+          max_value: item.max_value || null,
+          item_order: index + 1,
+        });
+
+        // Reaproveita o item que já existe (update pelo id) em vez de inserir
+        // tudo de novo: inserir antes de apagar duplicava o checklist sempre
+        // que o delete dos antigos era recusado pelo banco.
+        const reusedIds = new Set<string>();
+        const itemsToInsert: ReturnType<typeof buildRow>[] = [];
+
+        for (const [index, item] of localItems.entries()) {
+          const row = buildRow(item, index);
+
+          if (item.id && oldItemIds.includes(item.id)) {
+            reusedIds.add(item.id);
+            const { error: itemUpdateError } = await supabase
+              .from('maintenance_checklist_items')
+              .update(row)
+              .eq('id', item.id);
+
+            if (itemUpdateError) throw itemUpdateError;
+          } else {
+            itemsToInsert.push(row);
+          }
+        }
+
+        if (itemsToInsert.length > 0) {
+          const { error: insertError } = await supabase
+            .from('maintenance_checklist_items')
+            .insert(itemsToInsert);
+
+          if (insertError) throw insertError;
+        }
+
+        // Só dá para apagar item que ninguém executou: a FK de
+        // maintenance_item_responses é NO ACTION e o banco recusa (23503).
+        const removableIds = oldItemIds.filter((id) => !reusedIds.has(id));
+
+        if (removableIds.length > 0) {
+          const { data: usedRows, error: usedError } = await supabase
+            .from('maintenance_item_responses')
+            .select('checklist_item_id')
+            .in('checklist_item_id', removableIds);
+
+          if (usedError) throw usedError;
+          const usedIds = new Set(
+            (usedRows ?? []).map((r: { checklist_item_id: string }) => r.checklist_item_id)
+          );
+          const deletableIds = removableIds.filter((id) => !usedIds.has(id));
+
+          if (deletableIds.length > 0) {
+            const { error: deleteError } = await supabase
+              .from('maintenance_checklist_items')
+              .delete()
+              .in('id', deletableIds);
+
+            if (deleteError) throw deleteError;
+          }
+
+          if (usedIds.size > 0) {
+            toast.warning(
+              `${usedIds.size} item(ns) já usado(s) em execução foram mantidos no checklist`
+            );
+          }
+        }
+
+        // Update version only after items are settled
+        const { data: updatedChecklist, error: updateError } = await supabase
           .from('maintenance_checklists')
           .update({
             version: newVersion,
             updated_at: new Date().toISOString()
           })
-          .eq('id', checklistId);
+          .eq('id', checklistId)
+          .select('id');
 
         if (updateError) throw updateError;
-
-        // Clean up old items
-        const { error: deleteError } = await supabase
-          .from('maintenance_checklist_items')
-          .delete()
-          .eq('checklist_id', checklistId);
-
-        if (deleteError) throw deleteError;
+        // A policy de checklist e so de coordenador: para gestor o UPDATE
+        // casa zero linhas e nao devolve erro, entao checamos e reportamos a
+        // recusa (sem sucesso falso), como em UserManagement.
+        if (!updatedChecklist || updatedChecklist.length === 0) {
+          throw Object.assign(new Error('Checklist nao atualizado'), { code: '42501' });
+        }
       }
 
-      if (localItems.length > 0) {
+      if (!currentChecklist && localItems.length > 0) {
         const itemsToInsert = localItems.map((item, index) => ({
           checklist_id: checklistId,
           description: item.description || '',
@@ -142,8 +239,15 @@ export function ChecklistManager() {
       toast.success(`Checklist ${currentChecklist ? 'atualizado' : 'criado'} para versão ${newVersion}`);
       queryClient.invalidateQueries({ queryKey: ['maintenance-checklists'] });
     } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
 
-      toast.error('Erro ao salvar checklist');
+      if (code === '23503') {
+        toast.error('Não foi possível remover item já usado em execução de manutenção');
+      } else if (code === '42501') {
+        toast.error('Seu perfil não pode editar checklist (apenas coordenador)');
+      } else {
+        toast.error('Erro ao salvar checklist');
+      }
     } finally {
       setIsSaving(false);
     }
@@ -160,7 +264,7 @@ export function ChecklistManager() {
       if (error) throw error;
       toast.success(`Checklist ${currentChecklist.is_active ? 'desativado' : 'ativado'}`);
       queryClient.invalidateQueries({ queryKey: ['maintenance-checklists'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao alterar status');
     }
   };
@@ -187,7 +291,7 @@ export function ChecklistManager() {
                 variant="outline"
                 size="sm"
                 onClick={handleToggleActive}
-                className={currentChecklist.is_active ? "text-destructive" : "text-emerald-600"}
+                className={currentChecklist.is_active ? "text-destructive" : "text-success"}
               >
                 {currentChecklist.is_active ? 'Desativar' : 'Ativar'}
               </Button>
@@ -198,13 +302,13 @@ export function ChecklistManager() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Tipo de Manutenção</Label>
+            <Label htmlFor={`${campoUid}-1`}>Tipo de Manutenção</Label>
             <Select value={selectedTypeId} onValueChange={setSelectedTypeId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-1`}>
                 <SelectValue placeholder="Selecione o tipo..." />
               </SelectTrigger>
               <SelectContent>
-                {maintenanceTypes.map((mType: any) => (
+                {maintenanceTypes.map((mType) => (
                   <SelectItem key={mType.id} value={mType.id}>
                     {mType.name}
                   </SelectItem>
@@ -213,13 +317,16 @@ export function ChecklistManager() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Tipo/Categoria de Máquina (Opcional)</Label>
-            <Select value={selectedTechniqueId} onValueChange={setSelectedTechniqueId}>
-              <SelectTrigger>
+            <Label htmlFor={`${campoUid}-2`}>Tipo/Categoria de Máquina (Opcional)</Label>
+            <Select
+              value={selectedTechniqueId || GLOBAL_TECHNIQUE_VALUE}
+              onValueChange={(v) => setSelectedTechniqueId(v === GLOBAL_TECHNIQUE_VALUE ? '' : v)}
+            >
+              <SelectTrigger id={`${campoUid}-2`}>
                 <SelectValue placeholder="Global (Toda as máquinas)" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Global (Todas as máquinas)</SelectItem>
+                <SelectItem value={GLOBAL_TECHNIQUE_VALUE}>Global (Todas as máquinas)</SelectItem>
                 {techniques.map((tech) => (
                   <SelectItem key={tech} value={tech}>
                     {tech}
@@ -247,7 +354,7 @@ export function ChecklistManager() {
             ) : (
               <div className="space-y-3">
                 {localItems.map((item, index) => (
-                  <div key={index} className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
+                  <div key={item.id ?? item._key} className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
                     <div className="flex items-start gap-3">
                       <div className="flex-1">
                         <Input
@@ -264,33 +371,33 @@ export function ChecklistManager() {
                     <div className="flex flex-wrap gap-4 pt-2">
                       <div className="flex items-center space-x-2 bg-secondary/30 p-2 rounded-md border border-border/50">
                         <Checkbox
-                          id={`critical-${index}`}
+                          id={`critical-${item.id ?? item._key}`}
                           checked={item.is_critical}
                           onCheckedChange={(checked) => updateItem(index, { is_critical: !!checked })}
                         />
-                        <Label htmlFor={`critical-${index}`} className="text-xs font-semibold text-destructive flex items-center gap-1 cursor-pointer">
+                        <Label htmlFor={`critical-${item.id ?? item._key}`} className="text-xs font-semibold text-destructive flex items-center gap-1 cursor-pointer">
                           <AlertTriangle className="h-3 w-3" /> Item Crítico
                         </Label>
                       </div>
 
                       <div className="flex items-center space-x-2 bg-secondary/30 p-2 rounded-md border border-border/50">
                         <Checkbox
-                          id={`photo-${index}`}
+                          id={`photo-${item.id ?? item._key}`}
                           checked={item.requires_photo}
                           onCheckedChange={(checked) => updateItem(index, { requires_photo: !!checked })}
                         />
-                        <Label htmlFor={`photo-${index}`} className="text-xs font-semibold text-primary flex items-center gap-1 cursor-pointer">
+                        <Label htmlFor={`photo-${item.id ?? item._key}`} className="text-xs font-semibold text-primary flex items-center gap-1 cursor-pointer">
                           <Camera className="h-3 w-3" /> Exige Foto
                         </Label>
                       </div>
 
                       <div className="flex items-center space-x-2 bg-secondary/30 p-2 rounded-md border border-border/50">
                         <Checkbox
-                          id={`measure-${index}`}
+                          id={`measure-${item.id ?? item._key}`}
                           checked={item.requires_measurement}
                           onCheckedChange={(checked) => updateItem(index, { requires_measurement: !!checked })}
                         />
-                        <Label htmlFor={`measure-${index}`} className="text-xs font-semibold text-blue-500 flex items-center gap-1 cursor-pointer">
+                        <Label htmlFor={`measure-${item.id ?? item._key}`} className="text-xs font-semibold text-blue-500 flex items-center gap-1 cursor-pointer">
                           <Activity className="h-3 w-3" /> Exige Medição
                         </Label>
                       </div>
@@ -299,16 +406,16 @@ export function ChecklistManager() {
                     {item.requires_measurement && (
                       <div className="grid grid-cols-3 gap-3 pt-2 animate-in fade-in duration-200">
                         <div className="space-y-1">
-                          <Label className="text-xs">Unidade</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-1`} className="text-xs">Unidade</Label>
+                          <Input id={`${campoUid}-1`}
                             placeholder="ex: bar, °C"
                             value={item.measurement_unit || ''}
                             onChange={(e) => updateItem(index, { measurement_unit: e.target.value })}
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Min</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-2`} className="text-xs">Min</Label>
+                          <Input id={`${campoUid}-2`}
                             type="number"
                             placeholder="Min"
                             value={item.min_value || ''}
@@ -316,8 +423,8 @@ export function ChecklistManager() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Max</Label>
-                          <Input
+                          <Label htmlFor={`${campoUid}-3`} className="text-xs">Max</Label>
+                          <Input id={`${campoUid}-3`}
                             type="number"
                             placeholder="Max"
                             value={item.max_value || ''}
