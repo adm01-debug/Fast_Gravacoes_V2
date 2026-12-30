@@ -62,13 +62,6 @@ function extrairDocs(texto) {
       saida[m[1]] = m[2];
       continue;
     }
-    // Continuação de um valor quebrado em várias linhas (indentação maior que a
-    // do `chave:`, sem virar outra chave). Ex.: `gatilho:` explicado em 4 linhas.
-    if (/^#\s{3,}\S/.test(linha)) {
-      const ultima = Object.keys(saida).pop();
-      if (ultima) saida[ultima] = (saida[ultima] + ' ' + linha.replace(/^#\s+/, '').trim()).trim();
-      continue;
-    }
     if (/^#\s*$/.test(linha) || linha.trim() === '') continue;
     break;
   }

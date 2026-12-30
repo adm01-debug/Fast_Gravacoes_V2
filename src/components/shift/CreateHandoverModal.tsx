@@ -138,12 +138,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
 
   useEffect(() => {
-    // A.18.123: o aviso de rascunho restaurado oferece "Descartar".
-    if (draft) {
-      toast.info('Rascunho restaurado — continue de onde parou.', {
-        action: { label: 'Descartar', onClick: descartar },
-      });
-    }
+    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
