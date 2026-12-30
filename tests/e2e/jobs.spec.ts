@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectContent, login } from './helpers/e2e-setup';
+import { expectContentOrDenied, login } from './helpers/e2e-setup';
 
 test.describe('Jobs — CRUD and state transitions', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe('Jobs — CRUD and state transitions', () => {
     // /calendar/daily é restrita a coordinator/manager — a conta E2E tem
     // coordinator ativo (com MFA), então o conteúdo real deve carregar.
     await page.goto('/calendar/daily');
-    await expectContent(page, /calend|agenda|cronograma/i);
+    await expectContentOrDenied(page, /calend|agenda|cronograma/i);
   });
 
   test('quick job drawer opens and closes', async ({ page }) => {

@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
@@ -13,7 +12,7 @@ import { z } from "zod";
 export const systemMetricsSnapshotSchema = z.object({
   id: z.string(),
   collected_at: z.string(),
-  metrics: z.record(z.string(), z.unknown()).default({}),
+  metrics: z.record(z.unknown()).default({}),
 });
 
 export type SystemMetricsSnapshot = z.infer<typeof systemMetricsSnapshotSchema>;
@@ -57,14 +56,9 @@ export function ultimoSnapshot(
   );
 }
 
-export function useSystemMetrics(limit = 20, refreshKey = 0) {
-  const query = useQuery<SystemMetricsSnapshot[]>({
-    // A chave NAO inclui `refreshKey`: como a chave antiga fica no cache, voltar
-    // a pagina zerava o contador e o primeiro clique em "Atualizar" caia numa
-    // entrada ja fresca, sem consultar. A chave e estavel e o botao pede
-    // `refetch()` explicito.
+export function useSystemMetrics(limit = 20) {
+  return useQuery<SystemMetricsSnapshot[]>({
     queryKey: ["system-metrics", limit],
-    staleTime: 0,
     refetchInterval: 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -79,16 +73,4 @@ export function useSystemMetrics(limit = 20, refreshKey = 0) {
     },
     retry: false,
   });
-
-  const refetch = query.refetch;
-  const primeiroRender = useRef(true);
-  useEffect(() => {
-    if (primeiroRender.current) {
-      primeiroRender.current = false;
-      return;
-    }
-    void refetch();
-  }, [refreshKey, refetch]);
-
-  return query;
 }
