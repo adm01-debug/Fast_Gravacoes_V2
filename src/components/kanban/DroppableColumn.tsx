@@ -56,6 +56,8 @@ const statusOrder: Record<JobStatus, number> = {
   'cancelled': 8,
   'buffer': 9,
   'packaging': 10,
+  'waiting_art': 11,
+  'waiting_material': 12,
 };
 
 const WIP_LIMITS = KANBAN_WIP_LIMITS;
@@ -163,7 +165,8 @@ export function DroppableColumn({
       <div className="flex items-center gap-2 mb-2 px-1">
         <Button
           variant="ghost"
-          size="icon" className="p-0 hover:bg-primary/10"
+          size="icon"
+          className="p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >

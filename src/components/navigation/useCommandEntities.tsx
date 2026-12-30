@@ -6,6 +6,7 @@ import { Package, Printer, Hash, UserCircle } from 'lucide-react';
 import { CommandItemType } from './CommandPaletteCommands';
 import { useNavigate } from 'react-router-dom';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { jobDeepLinkUrl } from '@/hooks/useJobDeepLink';
 
 export function useCommandEntities(query: string, setOpen: (open: boolean) => void) {
   const { items: inventoryItems } = useInventory();
@@ -36,7 +37,8 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
           name: machine.name,
           description: "Máquina Ativa",
           icon: <Printer className="h-4 w-4 text-blue-500" />,
-          action: () => navigateTo('/machines'),
+          // A.18.144: a maquina sugerida abre a ficha dela, nao a lista.
+          action: () => navigateTo(`/machines?focus=${encodeURIComponent(machine.id)}`),
           category: 'search',
           priority: 50
         });
@@ -54,7 +56,8 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
         name: item.name,
         description: `Material: ${item.current_stock} ${item.unit} | ${item.category}`,
         icon: <Package className="h-4 w-4 text-warning" />,
-        action: () => navigateTo('/inventory'),
+        // A.18.144: o material abre o registro dele (destaque + edicao), nao a lista.
+        action: () => navigateTo(`/inventory?focus=${encodeURIComponent(item.id)}`),
         category: 'search',
         priority: 50
       });
@@ -70,7 +73,7 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
         name: machine.name,
         description: `Máquina: ${machine.code} | ${machine.is_active ? 'Ativa' : 'Inativa'}`,
         icon: <Printer className="h-4 w-4 text-blue-500" />,
-        action: () => navigateTo('/machines'),
+        action: () => navigateTo(`/machines?focus=${encodeURIComponent(machine.id)}`),
         category: 'search',
         priority: 50
       });
@@ -104,7 +107,8 @@ export function useCommandEntities(query: string, setOpen: (open: boolean) => vo
         name: `OP ${job.order_number || job.id.slice(0, 8)}`,
         description: `Cliente: ${job.client || 'N/A'} | Status: ${job.status}`,
         icon: <Hash className="h-4 w-4 text-success" />,
-        action: () => navigateTo('/kanban'),
+        // A.18.144: a OS abre o detalhe (?modal=job&id=), nao o quadro vazio de contexto.
+        action: () => navigateTo(jobDeepLinkUrl('/kanban', job.id)),
         category: 'search',
         priority: 60
       });
