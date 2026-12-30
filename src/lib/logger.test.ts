@@ -24,9 +24,11 @@ describe('logger persistence', () => {
   });
 
   it('batches multiple events into a single insert after the debounce window', async () => {
-    logger.error('boom 1');
-    logger.warn('slow 1');
-    logger.error('boom 2');
+    // Mensagens de texto diferente: eventos iguais passam a ser agrupados pela
+    // etapa 028, entao variar so o numero final nao daria tres linhas.
+    logger.error('falha de conexao');
+    logger.warn('resposta lenta');
+    logger.error('fila cheia');
 
     // Nothing flushed synchronously (writes are deferred off the hot path).
     expect(insertMock).not.toHaveBeenCalled();
@@ -37,6 +39,49 @@ describe('logger persistence', () => {
     const rows = insertMock.mock.calls[0][0];
     expect(Array.isArray(rows)).toBe(true);
     expect(rows).toHaveLength(3);
+  });
+
+  // Etapa 028: a mesma falha repetida nao pode gerar uma linha por ocorrencia.
+  // Fica no fim do arquivo de proposito: o logger e um modulo, entao a chave que
+  // um teste deixou aberta continua valendo para o seguinte dentro da janela.
+  it('collapses repeated identical events into one row with an occurrence counter', async () => {
+    for (let i = 0; i < 10; i++) {
+      logger.warn('Acesso negado (403): https://x.supabase.co/rest/v1/jobs', { status: 403 }, 'jobsService');
+    }
+    await vi.advanceTimersByTimeAsync(2100);
+
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    const rows = insertMock.mock.calls[0][0];
+    expect(rows).toHaveLength(1);
+    expect((rows[0].metadata as Record<string, unknown>).occurrences).toBe(10);
+  });
+
+  it('keeps one row per component and level, and normalizes ids and numbers in the key', async () => {
+    logger.warn('Job validation failed for ID 11111111-1111-1111-1111-111111111111', {}, 'jobsService');
+    logger.warn('Job validation failed for ID 22222222-2222-2222-2222-222222222222', {}, 'jobsService');
+    logger.warn('Job validation failed for ID 11111111-1111-1111-1111-111111111111', {}, 'authService');
+    logger.error('Job validation failed for ID 11111111-1111-1111-1111-111111111111', {}, 'jobsService');
+    await vi.advanceTimersByTimeAsync(2100);
+
+    const rows = insertMock.mock.calls[0][0];
+    expect(rows).toHaveLength(3);
+    const sameComponent = rows.filter(
+      (r: { component_name: string; metadata?: Record<string, unknown> }) =>
+        r.component_name === 'jobsService' && r.metadata?.level === 'warn'
+    );
+    expect(sameComponent).toHaveLength(1);
+    expect(sameComponent[0].metadata?.occurrences).toBe(2);
+  });
+
+  it('opens a new row once the deduplication window has passed', async () => {
+    logger.warn('Lockout check returned error', {}, 'authService');
+    await vi.advanceTimersByTimeAsync(2100);
+    await vi.advanceTimersByTimeAsync(61_000);
+    logger.warn('Lockout check returned error', {}, 'authService');
+    await vi.advanceTimersByTimeAsync(2100);
+
+    expect(insertMock).toHaveBeenCalledTimes(2);
+    expect(insertMock.mock.calls[1][0]).toHaveLength(1);
   });
 
   it('does not recurse when the error_logs insert itself fails', async () => {
