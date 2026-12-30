@@ -538,7 +538,7 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-68daadd1e43393d0",
+      "id": "legacy-graphify-test-alias-real",
       "kind": "legacy",
       "files": [
         "scripts/graphify/tests/test_alias_real.py"
@@ -550,10 +550,10 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Teste do extrator sobre arquivos reais; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
     },
     {
-      "id": "legacy-c730c80a75da7501",
+      "id": "legacy-graphify-test-classificacao",
       "kind": "legacy",
       "files": [
         "scripts/graphify/tests/test_classificacao.py"
@@ -565,10 +565,10 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Teste da classificacao do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
     },
     {
-      "id": "legacy-c61016990e3726c6",
+      "id": "legacy-graphify-test-sql-parser",
       "kind": "legacy",
       "files": [
         "scripts/graphify/tests/test_sql_parser.py"
@@ -580,7 +580,7 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "Teste do parser de SQL do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
     },
     {
       "id": "legacy-6add96711eef222b",
