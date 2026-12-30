@@ -49,9 +49,8 @@ aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv li
 | Budgets de bundle | `bundle-budget.json` |
 | Baseline de `any` | `.any-baseline.json` (hoje 0) |
 
-Escala atual: 1723 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
+Escala atual: 1740 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
 Números contados em 2026-12-23; para o estado corrente use `docs/contexto/` (regenerado pelo `contexto.yml`).
-
 Dois esquemas de organização convivem — `src/features/<domínio>/` (barrel `index.ts`, importar de fora
 por `@/features/<dom>`; de dentro, caminho profundo, senão cria ciclo) e `src/components/<área>/`.
 Respeite o esquema do módulo que você está tocando.
@@ -66,7 +65,7 @@ Respeite o esquema do módulo que você está tocando.
 | `inventario/` | `npm run inventario:*` — gera rotas, edges e banco (`gerar-*.mjs`, com `.unit.mjs`) |
 | `maintenance/` · `autofix/` · `audit/` · `rotina/` · `sync/` | Rotinas do kit de automação (cada pasta tem `README.md`); `npm run automation:test` roda as suites |
 | `ci/` | Checks do pipeline: `github-settings-guard.mjs`, `render-workflow-docs.mjs`, `branch-podaveis.mjs`, `actions-kpi.mjs`, `check-tracker.mjs`, `check-npm-pins.mjs`, `check-realtime-publication.mjs`, `check-auth-reset-config.mjs`, `check-claude-md-integrity.mjs`, `aguardar-backend.mjs`, `verificar-backend.mjs`, `inject-sw-version.mjs` (todos com `.unit.mjs`/`.test.mjs`) |
-| `check-navigation.mjs` · `check-contrast.mjs` · `check-trail-writes.mjs` · `check-unused-baseline.mjs` · `job-triggers.mjs` | Checks de qualidade dos `quality:*`. Runners: `test:scripts` (`scripts/*.test.mjs` + `scripts/ci/*.test.mjs`), `ci:test` (`scripts/ci/*.unit.mjs`), `inventario:test` (`scripts/inventario/*.unit.mjs`) e `automation:test` (suites do `automation.config.json`) |
+| `check-navigation.mjs` · `check-contrast.mjs` · `check-trail-writes.mjs` · `check-unused-baseline.mjs` · `job-triggers.mjs` · `check-standards.mjs` · `check-sql-guards.mjs` · `check-edge-contracts.mjs` | Checks de qualidade dos `quality:*`. Runners: `test:scripts` (`scripts/*.test.mjs` + `scripts/ci/*.test.mjs`), `ci:test` (`scripts/ci/*.unit.mjs`), `inventario:test` (`scripts/inventario/*.unit.mjs`) e `automation:test` (suites do `automation.config.json`) |
 | `check-any-baseline.mjs` | Ratchet de `any` (`npm run quality:any`, hook `pre-commit`) |
 | `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (`npm run test:scripts`; não roda em CI) |
 | `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI); está listado também nos checks do `quality:*` |
