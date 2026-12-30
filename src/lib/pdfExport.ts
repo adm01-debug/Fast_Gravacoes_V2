@@ -3,6 +3,7 @@ import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { formatarMoeda } from "@/lib/format";
+import { formatarNumero } from './format';
 
 
 interface jsPDFWithAutoTable {
@@ -131,7 +132,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
 
   const qualityData = [
     ['Taxa de Qualidade', `${kpis.qualityRate.toFixed(1)}%`],
-    ['Taxa de Defeitos', `${kpis.defectRate.toFixed(2)}%`],
+    ['Taxa de Defeitos', `${formatarNumero(kpis.defectRate, 2)}%`],
   ];
 
   autoTable(doc, {

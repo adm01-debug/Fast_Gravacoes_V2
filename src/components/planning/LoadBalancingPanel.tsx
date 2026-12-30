@@ -49,7 +49,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao reequilibrar carga');
     } finally {
@@ -138,6 +138,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
                     size="sm"
                     variant="outline"
                     className="h-8 px-2 border-blue-500/20 hover:bg-blue-500/5 text-blue-400"
+                    aria-label="Ver explicação da sugestão"
                     onClick={(e) => {
                       e.stopPropagation();
                     if (onExplain) {

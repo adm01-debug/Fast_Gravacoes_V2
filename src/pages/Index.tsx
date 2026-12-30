@@ -1,6 +1,6 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { useNavFeedback } from '@/hooks/useNavFeedback';
+import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -11,6 +11,7 @@ import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
@@ -25,7 +26,6 @@ import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLo
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { QuickActions } from '@/components/dashboard/QuickActions';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -47,6 +47,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { ResumeCard } from '@/components/dashboard/ResumeCard';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
 import {
   Calendar,
   CheckCircle2,
@@ -118,16 +120,21 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 // Widgets that operators should NOT see (coordinator/manager only)
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
+// A.18.46 (onda 2): as abas validas do painel, para validar o ?tab= da URL.
+type AbasDoPainel = 'overview' | 'efficiency' | 'timeline' | 'machines' | 'intelligence' | 'team' | 'chat' | 'jobs';
+const ABAS_DO_PAINEL: readonly AbasDoPainel[] = ['overview', 'efficiency', 'timeline', 'machines', 'intelligence', 'team', 'chat', 'jobs'];
+
 const Index = () => {
+  usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
-  const { metrics } = usePerformanceMetrics('Dashboard');
+  // Hook mantido: registra telemetria de performance da tela; o valor nao e exibido aqui.
+  usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
   });
   const { stats, machines, isLoading, isOperator, isCoordinator } = useOperatorDashboardData(dateRange);
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -137,6 +144,14 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
+
+  // A.18b.16: a paleta tinha "Personalizar Dashboard" e o comando so fechava
+  // o menu. Agora o painel aceita endereco que ja abre em modo de edicao
+  // (?editar=1), usado pela paleta e por link compartilhado.
+  const modoEdicaoPorLink = useDeepLinkFlag('editar');
+  useEffect(() => {
+    if (modoEdicaoPorLink) setIsEditMode(true);
+  }, [modoEdicaoPorLink, setIsEditMode]);
 
   const handleToggleWidgetVisibility = useCallback((id: string) => {
     toggleWidgetVisibility(id);
@@ -195,19 +210,15 @@ const Index = () => {
   // antes ficava desconectada — o painel nunca saía do estado vazio.
   const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<AbasDoPainel>('overview', ABAS_DO_PAINEL);
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Dashboard | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
-        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
-        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
-        <meta property="og:type" content="website" />
-      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
 
@@ -256,7 +267,7 @@ const Index = () => {
               <Badge 
                 variant="destructive" 
                 className="cursor-pointer animate-pulse"
-                onClick={() => navigate('/settings?tab=users')}
+                onPointerDown={avancarImediato} onClick={() => navigate('/settings?tab=users')}
               >
                 <KeyRound className="h-3.5 w-3.5 mr-1" />
                 Resets Pendentes
@@ -438,9 +449,9 @@ const Index = () => {
                 {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
                 {!isOperator && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
                       {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h3>
+                    </h2>
                     <SortableWidgetSection
                       section="efficiency"
                       widgets={efficiencyWidgets}
@@ -485,7 +496,7 @@ const Index = () => {
                    <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
                       <div className="max-w-md space-y-4">
                         <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
+                        <h2 className="text-lg font-bold">Módulo de Eficiência Avançada</h2>
                         <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
                       </div>
                    </div>
@@ -531,6 +542,8 @@ const Index = () => {
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
+                <MaintenanceAlertsWidget />
+                <EnergyWidget />
               </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>

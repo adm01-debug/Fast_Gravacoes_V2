@@ -40,7 +40,7 @@ describe('MobileQuickActions — teclado (A.18.110)', () => {
   it('ao abrir, o foco vai para a primeira ação', () => {
     render(<MemoryRouter><MobileQuickActions /></MemoryRouter>);
     abrir();
-    expect(document.activeElement?.textContent).toContain('Novo Job');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Novo Job');
   });
 
   it('anuncia o menu que controla (aria-controls)', () => {

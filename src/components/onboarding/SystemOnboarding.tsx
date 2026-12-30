@@ -4,40 +4,16 @@ const Joyride = JoyrideBase as unknown as ComponentType<Record<string, unknown>>
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
 import { useLocation } from 'react-router-dom';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
-const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
+import {
+  STORAGE_KEY_PREFIX,
+  storageKey,
+  markOnboardingCompleted,
+} from './onboardingStorage';
 
-/**
- * Chave por usuário: cada pessoa tem seu próprio estado de tour concluído.
- * Usuário nulo cai na chave compartilhada (`onboarding_completed_v1`).
- */
-const storageKey = (userId?: string | null) =>
-  userId ? `${STORAGE_KEY_PREFIX}:${userId}` : STORAGE_KEY_PREFIX;
-
-/**
- * Marca o onboarding como concluído (usado para "Pular" e "Finalizar").
- */
-export const markOnboardingCompleted = (userId?: string | null) => {
-  try {
-    localStorage.setItem(storageKey(userId), 'true');
-  } catch {
-    /* ignore */
-  }
-};
-
-/**
- * Reinicia o tour de onboarding, removendo a flag e disparando um evento global.
- * Pode ser chamado em qualquer lugar (ex: botão "Refazer tour" nas configurações).
- */
-export const restartOnboarding = (userId?: string | null) => {
-  try {
-    localStorage.removeItem(storageKey(userId));
-  } catch {
-    /* ignore */
-  }
-  window.dispatchEvent(new CustomEvent('onboarding:restart'));
-};
+export { markOnboardingCompleted, restartOnboarding } from './onboardingStorage';
 
 interface ContextTip {
   title: string;
@@ -54,7 +30,7 @@ const FLOW_TIPS: Record<string, ContextTip> = {
     content:
       'Aqui as ordens andam por etapa: fila, agendada, produção e finalizada. Arraste o cartão para mover a OS.',
   },
-  '/new-job': {
+  [ROUTE_PATHS.newJob]: {
     title: 'Criar ordem de serviço',
     content:
       'Cadastre a OS em três passos: identificação, agendamento e revisão antes de confirmar.',
