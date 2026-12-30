@@ -25,6 +25,7 @@
 | 7 | `change_notes` | `text` | sim |  |  |  |
 | 8 | `uploaded_by` | `uuid` | sim |  |  |  |
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 10 | `file_path` | `text` | sim |  |  | Caminho no balde technical-documents (<uid>/...). file_url guarda o link legado. |
 
 
 ## Constraints
@@ -75,6 +76,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
