@@ -2,13 +2,12 @@ import { AlertTriangle, Clock, AlertCircle, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { AlertScheduleModal } from './AlertScheduleModal';
-import { useStuckJobsDetection } from '@/features/jobs';
-import { useOEE } from '@/features/production';
+import { useStuckJobsDetection } from '@/hooks/useStuckJobsDetection';
+import { useOEE } from '@/hooks/useOEE';
 
 interface Alert {
   id: string;
@@ -34,27 +33,12 @@ export function AlertsWidget() {
 
     // Load alerts configuration for thresholds
     const storedThresholds = localStorage.getItem('alert-thresholds');
-    const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    const thresholds = { bottleneckRiskMinutes: 480 };
-    let entityThresholds: Record<string, number> = {};
-
+    let thresholds = { bottleneckRiskMinutes: 480 };
     if (storedThresholds) {
       try {
         const parsed = JSON.parse(storedThresholds);
         if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('alert-thresholds');
-      }
-    }
-
-    if (entityThresholdsStored) {
-      try {
-        entityThresholds = JSON.parse(entityThresholdsStored);
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('entity-thresholds');
-      }
+      } catch (e) {}
     }
 
     jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -65,8 +49,8 @@ export function AlertsWidget() {
       alertList.push({ id: `delayed-${job.id}`, type: 'delayed', title: 'Job Atrasado', description: `${job.order_number} ultrapassou o prazo previsto`, time: job.updated_at ? new Date(job.updated_at) : now });
     });
 
-    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = parseDateOnly(job.scheduled_date); return !!jobDate && jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
-      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: (job.scheduled_date && parseDateOnly(job.scheduled_date)) || now });
+    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = new Date(job.scheduled_date); return jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
+      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: job.scheduled_date ? new Date(job.scheduled_date) : now });
     });
 
     jobs.filter(job => job.priority === 'high' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -80,29 +64,23 @@ export function AlertsWidget() {
     });
 
     // Bottleneck risks from Kanban columns with configurable limits
-    const columnsWithJobs: Record<string, { totalTime: number, limit: number }> = {};
+    const columnsWithJobs: Record<string, number> = {};
     jobs.forEach(job => {
       if (!['finished', 'cancelled'].includes(job.status)) {
-        if (!columnsWithJobs[job.status]) {
-          // Check for specific entity threshold if any machine/technique in this column has one
-          const entityId = job.machine_id || job.technique_id;
-          const limit = (entityId && entityThresholds[entityId]) || thresholds.bottleneckRiskMinutes;
-          columnsWithJobs[job.status] = { totalTime: 0, limit };
-        }
-        columnsWithJobs[job.status].totalTime += (job.estimated_duration || 0);
+        columnsWithJobs[job.status] = (columnsWithJobs[job.status] || 0) + (job.estimated_duration || 0);
       }
     });
 
-    Object.entries(columnsWithJobs).forEach(([status, data]) => {
-      if (data.totalTime > data.limit) {
+    Object.entries(columnsWithJobs).forEach(([status, totalTime]) => {
+      if (totalTime > thresholds.bottleneckRiskMinutes) {
         alertList.push({
           id: `bottleneck-high-${status}`,
           type: 'delayed',
           title: 'Gargalo Crítico',
-          description: `Coluna "${status}" ultrapassou ${Math.round(data.limit / 60)}h de carga estimada.`,
+          description: `Coluna "${status}" ultrapassou ${Math.round(thresholds.bottleneckRiskMinutes / 60)}h de carga estimada.`,
           time: now
         });
-      } else if (data.totalTime > data.limit * 0.7) {
+      } else if (totalTime > thresholds.bottleneckRiskMinutes * 0.7) {
         alertList.push({
           id: `bottleneck-medium-${status}`,
           type: 'warning',
@@ -112,7 +90,7 @@ export function AlertsWidget() {
         });
       }
     });
-
+    
     // Stuck Jobs Alerts
     stuckJobs.forEach(stuck => {
       alertList.push({
@@ -123,7 +101,7 @@ export function AlertsWidget() {
         time: now
       });
     });
-
+    
     // Low OEE Alerts
     if (oeeData) {
       oeeData.byMachine.filter(m => m.oee < 50 && m.totalJobs > 0).forEach(m => {
