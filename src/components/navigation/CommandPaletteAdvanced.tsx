@@ -20,6 +20,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands, filterCommandsByRole } from "./CommandPaletteCommands";
 import { useCommandEntities } from "./useCommandEntities";
+import { commandParentLabel } from "./routeHierarchy";
+import { recentKey, favoritesKey, readCommandList, writeCommandList, clearCommandStorage } from "./commandStorage";
+import { useKeyboardShortcuts } from "@/components/shortcuts/KeyboardShortcuts";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -33,6 +36,8 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 }
 
 export function CommandPaletteAdvanced() {
+  // N63: a entrada "Ver Atalhos de Teclado" agora abre o dialogo de verdade.
+  const { showHelp: showShortcutsHelp } = useKeyboardShortcuts();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [recentCommands, setRecentCommands] = React.useState<string[]>([]);
@@ -41,17 +46,14 @@ export function CommandPaletteAdvanced() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { signOut, role } = useAuth();
+  const { signOut, role, user } = useAuth();
+  const userId = user?.id ?? null;
   const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
-    try {
-      const savedRecent = localStorage.getItem("command_recent");
-      const savedFavorites = localStorage.getItem("command_favorites");
-      if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
-      if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
-    } catch { /* corrupted localStorage — start with empty state */ }
-  }, []);
+    setRecentCommands(readCommandList(recentKey(userId), "command_recent"));
+    setFavorites(readCommandList(favoritesKey(userId), "command_favorites"));
+  }, [userId]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,29 +67,55 @@ export function CommandPaletteAdvanced() {
 
   React.useEffect(() => { if (!open) { setQuery(""); setMode("default"); } }, [open]);
 
+  // A.18.141: a paleta abre por atalho de teclado, então não há "trigger" para
+  // o Radix devolver o foco. Guardamos quem tinha o foco antes de abrir.
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  const handleOpenChange = React.useCallback((next: boolean) => {
+    if (next) {
+      const ativo = typeof document !== 'undefined' ? document.activeElement : null;
+      returnFocusRef.current = ativo instanceof HTMLElement ? ativo : null;
+    }
+    setOpen(next);
+  }, []);
+  const restoreFocus = React.useCallback((event: Event) => {
+    event.preventDefault();
+    const alvo = returnFocusRef.current;
+    if (alvo && alvo.isConnected) alvo.focus();
+    returnFocusRef.current = null;
+  }, []);
+
   // Sair da página via paleta respeita o dirty-guard (formulário com
   // dados não salvos pergunta antes).
   const navigateTo = (path: string, commandId: string) => {
     addRecentCommand(commandId);
-    confirmIfDirty(() => { navigate(path); setOpen(false); });
+    // A.18.142: a tela de destino sabe de onde veio, então "Voltar" continua
+    // funcionando mesmo quando a navegação não passa pelo botão do layout.
+    const from = location.pathname + location.search;
+    confirmIfDirty(() => {
+      navigate(path, { state: { ...(location.state as Record<string, unknown> | null), from } });
+      setOpen(false);
+    });
   };
   const executeAction = (commandId: string, action: () => void) => { action(); addRecentCommand(commandId); };
   const addRecentCommand = (id: string) => {
     const updated = [id, ...recentCommands.filter(c => c !== id)].slice(0, 10);
     setRecentCommands(updated);
-    try { localStorage.setItem("command_recent", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    writeCommandList(recentKey(userId), updated);
   };
   const toggleFavorite = (id: string) => {
     const updated = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
     setFavorites(updated);
-    try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    writeCommandList(favoritesKey(userId), updated);
   };
 
   // Etapa 098: a paleta oferecia todas as telas, inclusive as que a rota barra.
   // Agora sai da mesma lista de papeis do menu lateral.
   const allCommands = React.useMemo(
     () => filterCommandsByRole(
-      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }),
+      buildAllCommands({
+        navigateTo, executeAction, confirmIfDirty, theme, setTheme, setOpen, showShortcutsHelp,
+        signOut: () => { clearCommandStorage(userId); signOut(); },
+      }),
       role,
     ),
     [theme, navigate, signOut, setTheme, confirmIfDirty, role],
@@ -136,12 +164,13 @@ export function CommandPaletteAdvanced() {
   }, [filteredCommands, recentCommands, favorites, allCommands, query]);
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={handleOpenChange} onCloseAutoFocus={restoreFocus}>
       <div className="flex items-center gap-2 px-3 border-b">
         <Command className="h-4 w-4 text-muted-foreground" />
         <CommandInput
+          aria-label="Buscar comandos, páginas e ações"
           placeholder={mode === "actions" ? "Digite uma ação..." : mode === "navigation" ? "Ir para..." : "Buscar comandos, páginas, ações..."}
-          value={query} onValueChange={setQuery} className="border-0 focus:ring-0"
+          value={query} onValueChange={setQuery} className="border-0 focus:ring-2 focus:ring-ring"
         />
         {mode !== "default" && (
           <Badge variant="secondary" className="text-xs cursor-pointer" onClick={() => setMode("default")}>
@@ -173,11 +202,18 @@ export function CommandPaletteAdvanced() {
           <React.Fragment key={heading}>
             {groupIndex > 0 && <CommandSeparator />}
             <CommandGroup heading={heading}>
-              {commands.map((cmd) => (
+              {commands.map((cmd) => {
+                const parentLabel = commandParentLabel(cmd.id);
+                return (
                 <CommandItem key={cmd.id} onSelect={cmd.action} className="group flex items-center gap-3 py-3 min-h-11">
                   <div className={cn("flex items-center justify-center w-8 h-8 rounded-lg", "bg-muted group-hover:bg-primary/10 transition-colors")}>{cmd.icon}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
+                      {query && parentLabel && (
+                        <span className="text-[11px] uppercase tracking-wide text-muted-foreground/80" aria-hidden="true">
+                          {parentLabel} ›
+                        </span>
+                      )}
                       <span className="font-medium"><HighlightMatch text={cmd.name} query={query} /></span>
                       {cmd.badge && <Badge variant={cmd.badgeVariant || "secondary"} className="text-[11px]">{cmd.badge}</Badge>}
                     </div>
@@ -195,7 +231,8 @@ export function CommandPaletteAdvanced() {
                   {cmd.shortcut && <Badge variant="outline" className="text-xs font-mono shrink-0">{cmd.shortcut}</Badge>}
                   <ChevronRight className="h-4 w-4 text-muted-foreground/50" aria-hidden="true" />
                 </CommandItem>
-              ))}
+                );
+              })}
             </CommandGroup>
           </React.Fragment>
         ))}
