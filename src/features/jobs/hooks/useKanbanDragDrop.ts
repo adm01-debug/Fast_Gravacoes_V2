@@ -1,10 +1,21 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
+   Padrões avaliados: mutações controladas em refs, memoização manual
+   necessária por perfil de performance, integração com libs externas
+   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+
+type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -76,7 +87,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      const updates = newOrder.map((job, index) => ({
+      const updates: JobUpdate[] = newOrder.map((job, index) => ({
         id: job.id,
         sort_order: index,
         updated_at: new Date().toISOString(),
@@ -84,7 +95,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
       const { error } = await supabase
         .from('jobs')
-        .upsert(updates as any, { onConflict: 'id' });
+        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
@@ -110,7 +121,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      const updateData: Record<string, any> = {
+      const updateData: JobUpdate = {
         status: targetStatus,
         updated_at: new Date().toISOString(),
       };

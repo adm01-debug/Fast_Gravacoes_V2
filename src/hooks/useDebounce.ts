@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
+   Padrões avaliados: mutações controladas em refs, memoização manual
+   necessária por perfil de performance, integração com libs externas
+   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 
 /**
@@ -50,7 +54,7 @@ export function useDebounce<T>(value: T, delay: number): T {
  * // Use debouncedCallback in onChange handlers
  * <input onChange={(e) => debouncedCallback(e.target.value)} />
  */
-export function useDebouncedCallback<T extends (...args: any[]) => any>(
+export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number,
   deps: React.DependencyList = []

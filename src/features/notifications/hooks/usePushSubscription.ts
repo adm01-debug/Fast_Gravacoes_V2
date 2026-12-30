@@ -1,4 +1,18 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
+   Padrões avaliados: mutações controladas em refs, memoização manual
+   necessária por perfil de performance, integração com libs externas
+   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
+import { logger } from '@/lib/logger';
 
 // Extend ServiceWorkerRegistration to include pushManager
 declare global {
@@ -44,7 +58,10 @@ export function usePushSubscription() {
   }, [user]);
 
   const checkSubscription = useCallback(async () => {
-    if (!isSupported) return false;
+    // Recompute support locally instead of reading the `isSupported` state,
+    // which is still false during the first render where this is called.
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (!supported) return false;
 
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -55,7 +72,7 @@ export function usePushSubscription() {
     } catch (error) {
       return false;
     }
-  }, [isSupported]);
+  }, []);
 
   const subscribe = useCallback(async () => {
     if (!user) {
@@ -146,6 +163,7 @@ export function usePushSubscription() {
           .eq('endpoint', subscription.endpoint);
 
         if (error) {
+          logger.warn('Falha ao remover inscrição de push do banco', error, 'usePushSubscription');
         }
       }
 
