@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useSchedulingData } from './useSchedulingData';
-import { useBusinessConfig } from './useBusinessConfig';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 
 // Data validation helpers
@@ -14,7 +13,7 @@ function isValidDate(dateStr: string | null | undefined): boolean {
   }
 }
 
-function sanitizeNumber(value: unknown, fallback = 0): number {
+function sanitizeNumber(value: any, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -80,26 +79,6 @@ export interface OEEData {
     quality: number;
   }[];
 
-  // Heatmap data (Machine ID vs Date)
-  heatmapData: {
-    machineId: string;
-    machineName: string;
-    data: {
-      date: string;
-      oee: number;
-    }[];
-  }[];
-
-  // Predictive maintenance alerts
-  maintenanceAlerts: {
-    machineId: string;
-    machineName: string;
-    type: 'performance' | 'quality' | 'availability';
-    severity: 'high' | 'medium' | 'low';
-    message: string;
-    trend: number;
-  }[];
-
   // World-class benchmark
   worldClassBenchmark: number;
 
@@ -142,23 +121,10 @@ function getOEEColor(oee: number): string {
   return 'hsl(var(--destructive))';
 }
 
-export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, filters?: { machineId?: string; startDate?: Date; endDate?: Date; techniqueId?: string; shift?: string }) {
+export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
   // Use at least double the period to have enough data for comparison
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
-  const { getConfig, isLoading: configLoading } = useBusinessConfig();
-  
-  const isLoading = schedulingLoading || configLoading;
-
-  const PLANNED_MINUTES_PER_DAY = useMemo(() => {
-    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
-    // Assuming start and end are in "HH:MM" format
-    const startParts = (hours.start || '07:00').split(':');
-    const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
-    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
-    return Math.max(60, endMin - startMin);
-  }, [getConfig]);
+  const { jobs, machines, techniques, isLoading } = useSchedulingData();
 
   const data = useMemo<OEEData | null>(() => {
     if (!jobs || !machines || !techniques) return null;
@@ -167,18 +133,11 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const validDaysBack = Math.max(1, Math.min(365, effectiveDaysBack));
 
     const now = new Date();
-    const startDate = filters?.startDate || startOfDay(subDays(now, validDaysBack));
-    const endDate = filters?.endDate || endOfDay(now);
+    const startDate = startOfDay(subDays(now, validDaysBack));
+    const endDate = endOfDay(now);
 
     // Filter completed jobs within the period with validation
     const periodJobs = jobs.filter(job => {
-      if (filters?.machineId && job.machine_id !== filters.machineId) return false;
-      if (filters?.techniqueId && job.technique_id !== filters.techniqueId) return false;
-      if (filters?.shift && filters.shift !== 'all') {
-        // Simple logic for shift filtering if we had a shift field in jobs
-        // For now, since jobs doesn't have a shift, we'll use a placeholder logic 
-        // or just skip if the user selected 'all'
-      }
       if (job.status !== 'finished') return false;
       if (!isValidDate(job.actual_end_time)) return false;
 
@@ -399,7 +358,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const currentPeriod = trendData.slice(Math.max(0, trendData.length - daysBack));
     const previousPeriod = trendData.slice(0, Math.max(0, trendData.length - daysBack));
 
-    const avg = (arr: OEEData['trendData'], key: keyof OEEData['trendData'][0]) => arr.length > 0 ? arr.reduce((s, x) => s + (x[key] as number), 0) / arr.length : 0;
+    const avg = (arr: any[], key: string) => arr.length > 0 ? arr.reduce((s, x) => s + x[key], 0) / arr.length : 0;
 
     const comparison = {
       currentOEE: avg(currentPeriod, 'oee'),
@@ -412,84 +371,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       previousQuality: avg(previousPeriod, 'quality'),
     };
 
-    // Generate heatmap data (Machine performance over the period)
-    const heatmapData: OEEData['heatmapData'] = byMachine.map(machine => {
-      const machineHeatmap: { date: string; oee: number }[] = [];
-      
-      for (let i = trendDays - 1; i >= 0; i--) {
-        const date = subDays(now, i);
-        const dayStart = startOfDay(date);
-        const dayEnd = endOfDay(date);
-        
-        const dayMachineJobs = periodJobs.filter(job => {
-          if (job.machine_id !== machine.machineId || !job.actual_end_time) return false;
-          try {
-            const endTime = parseISO(job.actual_end_time);
-            return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
-          } catch {
-            return false;
-          }
-        });
-        
-        if (dayMachineJobs.length === 0) {
-          machineHeatmap.push({ date: dayStart.toISOString(), oee: 0 });
-          continue;
-        }
-        
-        let dayActual = 0, dayEstimated = 0, dayProduced = 0, dayLost = 0;
-        for (const job of dayMachineJobs) {
-          if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
-            try {
-              dayActual += differenceInMinutes(parseISO(job.actual_end_time!), parseISO(job.actual_start_time!));
-            } catch {}
-          }
-          dayEstimated += sanitizeNumber(job.estimated_duration || 60);
-          dayProduced += sanitizeNumber(job.produced_quantity ?? job.quantity);
-          dayLost += sanitizeNumber(job.lost_pieces);
-        }
-        
-        const dayPlanned = Math.max(PLANNED_MINUTES_PER_DAY, dayEstimated);
-        const dayAvail = dayPlanned > 0 ? Math.min(100, (dayActual / dayPlanned) * 100) : 0;
-        const dayPerf = dayActual > 0 ? Math.min(100, (dayEstimated / dayActual) * 100) : 0;
-        const dayQual = dayProduced > 0 ? Math.min(100, ((dayProduced - dayLost) / dayProduced) * 100) : 0;
-        const dayOEE = (dayAvail / 100) * (dayPerf / 100) * (dayQual / 100) * 100;
-        
-        machineHeatmap.push({
-          date: dayStart.toISOString(),
-          oee: Math.round(dayOEE * 10) / 10
-        });
-      }
-      
-      return {
-        machineId: machine.machineId,
-        machineName: machine.machineName,
-        data: machineHeatmap
-      };
-    });
-
-    // Analyze trends for predictive maintenance alerts
-    const maintenanceAlerts: OEEData['maintenanceAlerts'] = [];
-    
-    heatmapData.forEach(machine => {
-      const recentData = machine.data.slice(-7); // Last 7 days
-      if (recentData.length < 3) return;
-      
-      const firstAvg = recentData.slice(0, 3).reduce((s, d) => s + d.oee, 0) / 3;
-      const lastAvg = recentData.slice(-3).reduce((s, d) => s + d.oee, 0) / 3;
-      const trend = lastAvg - firstAvg;
-      
-      if (trend < -10) { // Significant drop (>10%)
-        maintenanceAlerts.push({
-          machineId: machine.machineId,
-          machineName: machine.machineName,
-          type: 'performance',
-          severity: trend < -20 ? 'high' : 'medium',
-          message: `Tendência de queda acentuada (${trend.toFixed(1)}%) nos últimos 7 dias. Recomendado check-up técnico.`,
-          trend
-        });
-      }
-    });
-
     return {
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
@@ -499,8 +380,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       byMachine,
       byTechnique,
       trendData,
-      heatmapData,
-      maintenanceAlerts,
       comparison,
 
       worldClassBenchmark: WORLD_CLASS_OEE,
@@ -509,7 +388,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       performanceLosses: Math.round(performanceLosses * 10) / 10,
       qualityLosses: Math.round(qualityLosses * 10) / 10
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, filters]);
+  }, [jobs, machines, techniques, effectiveDaysBack, daysBack]);
 
   const downloadReport = async () => {
     if (!data) return;
@@ -556,17 +435,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     }
   };
 
-  const downloadReportFormat = async (formatType: 'excel' | 'pdf' | 'csv') => {
-    if (!data) return;
-    if (formatType === 'excel') {
-      await downloadReport();
-      return;
-    }
-    const { exportOEETabledData } = await import('@/lib/oeeExport');
-    exportOEETabledData(data, formatType as 'pdf' | 'csv');
-  };
-
-  return { data, isLoading, downloadReport: downloadReportFormat };
+  return { data, isLoading, downloadReport };
 }
 
 export { getOEEColor, classifyOEE, WORLD_CLASS_OEE };

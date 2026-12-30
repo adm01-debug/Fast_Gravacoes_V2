@@ -1,9 +1,7 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
-import { BIJob } from '@/types/bi';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { format, differenceInDays } from 'date-fns';
@@ -93,9 +91,7 @@ export default function TraceabilityPage() {
   const { data: jobs } = useJobs();
   const { createLot, updateLot } = useTraceabilityMutations();
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-
-  const fuseSearchedLots = useFuseSearch(lots || [], debouncedSearchTerm, {
+  const fuseSearchedLots = useFuseSearch(lots || [], searchTerm, {
     keys: ['lot_number', 'product_name'],
     threshold: 0.3,
   });
@@ -266,11 +262,11 @@ export default function TraceabilityPage() {
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
-                Hyper-Traceability Ultra
+                Hyper-Traceability 13/10
               </h1>
               <FavoriteButton path="/traceability" name="Rastreabilidade" />
             </div>
-            <p className="text-muted-foreground text-xs uppercase tracking-tighter">Genealogia Profunda, Monitoramento Blockchain e Compliance FDA/GAMP5</p>
+            <p className="text-muted-foreground">Genealogia Forward/Backward e Monitoramento Blockchain</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <VoiceButton />
@@ -354,7 +350,7 @@ export default function TraceabilityPage() {
         <AnimatePresence>
           {selectedIds.size > 0 && (
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card/80 border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 backdrop-blur-xl">
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 glass-card">
                <div className="flex items-center gap-2 pr-6 border-r border-border">
                   <CheckSquare className="h-5 w-5 text-primary" />
                   <span className="font-bold text-sm">{selectedIds.size} selecionados</span>
@@ -369,14 +365,14 @@ export default function TraceabilityPage() {
           )}
         </AnimatePresence>
 
-        <Card className="bg-card/40 backdrop-blur-xl border-border/50 overflow-hidden">
-          <CardHeader className="bg-muted/30 border-b border-border/50">
+        <Card className="glass-card border-border/50 overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b border-border/50">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
-                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes (Audit Trail Blockchain)
+                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes
                 </CardTitle>
-                <CardDescription className="font-mono text-[10px] uppercase tracking-widest">{filteredAndSortedLots.length} registros auditáveis com integridade verificada</CardDescription>
+                <CardDescription>{filteredAndSortedLots.length} registros auditáveis</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
                 <div className="relative">
@@ -459,15 +455,7 @@ export default function TraceabilityPage() {
   );
 }
 
-interface SortableHeadProps {
-  label: string;
-  field: SortField;
-  current: SortField;
-  dir: SortDir;
-  onSort: (field: SortField) => void;
-}
-
-function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, dir, onSort }: any) {
   return (
     <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>

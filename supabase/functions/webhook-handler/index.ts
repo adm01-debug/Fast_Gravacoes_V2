@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature",
 };
 
-export const handler = async (req: Request): Promise<Response> => {
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -17,30 +17,10 @@ export const handler = async (req: Request): Promise<Response> => {
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
-    let payload;
-    try {
-      payload = JSON.parse(bodyText);
-    } catch (e) {
-      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    const payload = JSON.parse(bodyText);
     const { source, event, data } = payload;
 
-    if (!source || !event) {
-      console.warn("Received webhook missing source or event:", payload);
-      return new Response(JSON.stringify({ error: "Source and event are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Input sanitization: ensure data is an object
-    const sanitizedData = typeof data === 'object' && data !== null ? data : {};
-
-    // HMAC verification for security (Always use production keys if available)
+    // HMAC verification for security
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (secret) {
       const encoder = new TextEncoder();
@@ -79,26 +59,22 @@ export const handler = async (req: Request): Promise<Response> => {
     }
 
     // Log webhook
-    const { error: logError } = await supabase.from("webhook_logs").insert({
+    await supabase.from("webhook_logs").insert({
       source,
       event,
-      payload: sanitizedData,
-      created_at: new Date().toISOString(),
+      payload: data,
+      received_at: new Date().toISOString(),
     });
-
-    if (logError) {
-      console.error("Error logging webhook:", logError);
-    }
 
     // Process based on source
     let result = { processed: true };
 
     switch (source) {
       case "bitrix24":
-        result = await processBitrix24Webhook(supabase, event, sanitizedData);
+        result = await processBitrix24Webhook(supabase, event, data);
         break;
       case "stripe":
-        result = await processStripeWebhook(supabase, event, sanitizedData);
+        result = await processStripeWebhook(supabase, event, data);
         break;
       default:
         console.log(`Unknown webhook source: ${source}`);
@@ -109,40 +85,19 @@ export const handler = async (req: Request): Promise<Response> => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error("Webhook Error:", error);
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-};
-
-if (import.meta.main) {
-  serve(handler);
-}
+});
 
 async function processBitrix24Webhook(supabase: any, event: string, data: any) {
   console.log(`Processing Bitrix24 event: ${event}`);
-  
-  // Rastreabilidade: registrar tentativa de sincronização
-  await supabase.from("bitrix24_sync_history").insert({
-    event_type: event,
-    payload: data,
-    status: 'received',
-    sync_date: new Date().toISOString()
-  });
-
-  // TODO: Implementar mapeamento dinâmico de campos Bitrix24 -> Hyper-Logistics
-  return { source: "bitrix24", event, processed: true, timestamp: new Date().toISOString() };
+  return { source: "bitrix24", event, processed: true };
 }
 
 async function processStripeWebhook(supabase: any, event: string, data: any) {
   console.log(`Processing Stripe event: ${event}`);
-  
-  if (event === 'checkout.session.completed') {
-    // Lógica para liberar créditos ou funcionalidades Pro
-    console.log("Stripe Checkout Completed - Processing billing update");
-  }
-
-  return { source: "stripe", event, processed: true, timestamp: new Date().toISOString() };
+  return { source: "stripe", event, processed: true };
 }

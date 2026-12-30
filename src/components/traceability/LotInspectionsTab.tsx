@@ -12,7 +12,6 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ProductionLot, useTraceabilityMutations } from '@/hooks/useTraceability';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { validateFileMagicBytes } from '@/lib/file-validation';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -50,13 +49,6 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
       const uploadedUrls: string[] = [];
 
       for (const file of Array.from(files)) {
-        // Validação Magic Bytes (Segurança 10/10)
-        const validation = await validateFileMagicBytes(file);
-        if (!validation.isValid) {
-          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
-          continue;
-        }
-
         const fileExt = file.name.split('.').pop();
         const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
