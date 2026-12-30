@@ -199,12 +199,14 @@ export type Database = {
           actual_end_time: string | null
           actual_start_time: string | null
           archived_at: string
+                    cancel_reason: string | null
           children: Json
           client: string
           created_at: string
           delay_reason: string | null
           end_time: string | null
           estimated_duration: number
+                    external_ref: string | null
           gravure_color: string | null
           id: string
           loss_category: string | null
@@ -234,12 +236,14 @@ export type Database = {
           actual_end_time?: string | null
           actual_start_time?: string | null
           archived_at?: string
+                    cancel_reason?: string | null
           children?: Json
           client: string
           created_at?: string
           delay_reason?: string | null
           end_time?: string | null
           estimated_duration?: number
+                    external_ref?: string | null
           gravure_color?: string | null
           id?: string
           loss_category?: string | null
@@ -269,12 +273,14 @@ export type Database = {
           actual_end_time?: string | null
           actual_start_time?: string | null
           archived_at?: string
+                  cancel_reason?: string | null
           children?: Json
           client?: string
           created_at?: string
           delay_reason?: string | null
           end_time?: string | null
           estimated_duration?: number
+                  external_ref?: string | null
           gravure_color?: string | null
           id?: string
           loss_category?: string | null
@@ -5984,6 +5990,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_job_sort_order: { Args: { p_order: Json }; Returns: number }
       apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
       approve_maintenance_record: {
         Args: {
@@ -5995,6 +6002,10 @@ export type Database = {
         Returns: undefined
       }
       archive_finished_jobs: { Args: { p_older_than: string }; Returns: Json }
+      archive_jobs: {
+        Args: { p_older_than?: string; p_job_id?: string }
+        Returns: Json
+      }
       assign_packaging_task: { Args: { p_task_id: string }; Returns: undefined }
       auto_reassign_stale_packaging_tasks: { Args: never; Returns: undefined }
       calculate_audit_hash: {
@@ -6044,6 +6055,15 @@ export type Database = {
         Returns: number
       }
       exec_sql: { Args: { query: string }; Returns: Json }
+      escalate_job_priorities: {
+        Args: never
+        Returns: {
+          job_id: string
+          order_number: string
+          novo_prioridade: string
+          de_prioridade: string
+        }[]
+      }
       get_cron_health: {
         Args: never
         Returns: {
@@ -6056,6 +6076,20 @@ export type Database = {
           last_run: string
           last_status: string
           schedule: string
+        }[]
+      }
+      get_finished_jobs_for_evolution: {
+        Args: { p_since: string; p_limit?: number; p_offset?: number }
+        Returns: {
+          id: string
+          machine_id: string | null
+          operator_id: string | null
+          quantity: number
+          produced_quantity: number | null
+          lost_pieces: number | null
+          estimated_duration: number
+          actual_start_time: string | null
+          actual_end_time: string | null
         }[]
       }
       get_packaging_leaderboard: {
@@ -6079,7 +6113,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string; p_order_number?: string }
+        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
         Returns: Json
       }
       get_system_status_summary: {
@@ -6154,6 +6188,10 @@ export type Database = {
           deleted_count: number
           table_name: string
         }[]
+      }
+      request_password_reset: {
+        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
+        Returns: Json
       }
       rate_limit_check_and_record: {
         Args: {
