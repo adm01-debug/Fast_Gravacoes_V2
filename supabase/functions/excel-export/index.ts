@@ -13,7 +13,6 @@ import {
   lerFiltros,
   TETO_DE_LINHAS,
 } from "./consulta.ts";
-import { excelExportSchema, parseOrError } from "../_shared/validation.ts";
 
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -67,17 +66,25 @@ serve(async (req) => {
       return rateLimited;
     }
 
-    // Formato do pedido: `excelExportSchema` (contrato compartilhado). Quais
-    // colunas e filtros cada tabela aceita é decidido em `consulta.ts`.
-    const corpoExport = await parseOrError(excelExportSchema, req, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: "Tabela não permitida para exportação",
-    });
-    if (corpoExport.response) return corpoExport.response;
-    const { table, filters, columns } = corpoExport.data;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: "Corpo da requisição inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    const { table, filters, columns } = body as Record<string, unknown>;
 
-    // Só colunas da lista da tabela.
+    // Validate table name against allowlist (narrow unknown -> string)
+    if (typeof table !== "string" || !Object.hasOwn(COLUNAS_PERMITIDAS, table)) {
+      return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    // Só colunas da lista da tabela. Isso também barra select de relação
+    // embutida (ex.: "*, user_roles(role)") pelo client service_role.
     if (columns !== undefined && columns !== null && !colunasValidas(table, columns)) {
       return new Response(JSON.stringify({ error: "Parâmetro 'columns' inválido" }), {
         status: 400,
