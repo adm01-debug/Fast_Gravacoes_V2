@@ -268,6 +268,11 @@ export default function PendingQueue() {
     overscan: 10,
   });
 
+  const paginaAtual = paginaServidor.options.page;
+  useEffect(() => {
+    if (tableContainerRef.current) tableContainerRef.current.scrollTop = 0;
+  }, [paginaAtual]);
+
 
   // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
   const jobNavigation = useMemo(() => {
@@ -753,7 +758,8 @@ export default function PendingQueue() {
             />
             )}
             <PaginationControls
-              totalItems={paginaServidor.totalCount ?? 0}
+              // Página que falhou não traz o total; sem ele o rodapé some e não há como voltar.
+              totalItems={paginaServidor.totalCount ?? contagens?.total ?? 0}
               page={paginaServidor.options.page}
               pageSize={paginaServidor.options.pageSize}
               onPageChange={paginaServidor.goToPage}

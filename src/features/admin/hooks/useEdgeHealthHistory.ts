@@ -57,6 +57,7 @@ export const EDGE_CHECK_LABELS: Record<string, string> = {
   "storage:list": "Armazenamento (listagem)",
   "database:read": "Banco de dados (leitura)",
   "config:secrets": "Configuração de segredos",
+  "config:email": "Envio de e-mail",
   "queue:tpm_notifications": "Fila de notificações TPM",
 };
 

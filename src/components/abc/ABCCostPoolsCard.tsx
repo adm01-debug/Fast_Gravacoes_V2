@@ -2,19 +2,10 @@ import { Ban, DollarSign, Edit2, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button, LoadingButton } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { ABCCostPool } from '@/hooks/useABCCosts';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface ABCCostPoolsCardProps {
   costPools: ABCCostPool[];
@@ -53,7 +44,15 @@ export function ABCCostPoolsCard({
 }: ABCCostPoolsCardProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
-  const [poolParaDesativar, setPoolParaDesativar] = useState<ABCCostPool | null>(null);
+  const { confirm } = useConfirmation();
+
+  const pedirDesativacao = async (pool: ABCCostPool) => {
+    const confirmado = await confirm({
+      title: 'Desativar pool de custo',
+      description: `${pool.name} sai do custeio e deixa de aparecer nas telas de taxa e de custo. O histórico já apurado continua no banco.`,
+    });
+    if (confirmado) onDeactivatePool?.(pool.id);
+  };
 
   const totalBudget = costPools.reduce((sum, p) => sum + Number(p.monthly_budget), 0);
 
@@ -129,7 +128,7 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon" variant="ghost" onClick={() => handleSave(pool.id)} aria-label="Salvar">
+                      <Button size="icon-sm" variant="ghost" onClick={() => handleSave(pool.id)} aria-label="Salvar">
                         <Save className="h-4 w-4" />
                       </Button>
                     </div>
@@ -138,7 +137,7 @@ export function ABCCostPoolsCard({
                       <span className="font-semibold text-sm">
                         {Number(pool.monthly_budget).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </span>
-                      <Button size="icon" variant="ghost" onClick={() => handleEdit(pool)} aria-label="Editar">
+                      <Button size="icon-sm" variant="ghost" onClick={() => handleEdit(pool)} aria-label="Editar">
                         <Edit2 className="h-3 w-3" />
                       </Button>
                       {onDeactivatePool && (
@@ -148,7 +147,7 @@ export function ABCCostPoolsCard({
                           className="h-7 w-7 text-destructive"
                           aria-label={`Desativar pool ${pool.name}`}
                           isLoading={isSaving}
-                          onClick={() => setPoolParaDesativar(pool)}
+                          onClick={() => void pedirDesativacao(pool)}
                         >
                           <Ban className="h-3 w-3" />
                         </LoadingButton>
@@ -168,29 +167,6 @@ export function ABCCostPoolsCard({
       </CardContent>
     </Card>
 
-    <AlertDialog open={!!poolParaDesativar} onOpenChange={(aberto) => !aberto && setPoolParaDesativar(null)}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Desativar pool de custo</AlertDialogTitle>
-          <AlertDialogDescription>
-            {poolParaDesativar?.name} sai do custeio e deixa de aparecer nas telas de taxa e de custo.
-            O histórico já apurado continua no banco.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isSaving}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={isSaving}
-            onClick={() => {
-              if (poolParaDesativar) onDeactivatePool?.(poolParaDesativar.id);
-              setPoolParaDesativar(null);
-            }}
-          >
-            {isSaving ? 'Desativando…' : 'Confirmar'}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
     </>
   );
 }
