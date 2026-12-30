@@ -1,14 +1,14 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
 import { useSchedulingData } from "@/features/jobs";
-import { useUpdateJobStatus } from "@/features/jobs";
 import { notifyStatusChange } from "@/features/notifications";
+import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
+import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -16,33 +16,54 @@ import { Badge } from "@/components/ui/badge";
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
+  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
 
-  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
+  const handleRefresh = useCallback(async () => {
+    if (isSyncing || !isOnline) return;
+    try {
+      await refetchAll();
+      await cacheData();
+    } catch (err) {
+      logger.error("KioskPage refresh failed", err, "KioskPage");
+      toast.error("Falha ao atualizar dados do kiosk");
+    }
+  }, [isSyncing, isOnline, refetchAll, cacheData]);
+
+  const handleRefreshRef = useRef(handleRefresh);
+  useEffect(() => {
+    handleRefreshRef.current = handleRefresh;
+  }, [handleRefresh]);
+
   useEffect(() => {
     const autoRefresh = setInterval(() => {
-      if (isOnline) handleRefresh();
+      if (isOnline) handleRefreshRef.current();
     }, 120000);
     cacheData();
     return () => clearInterval(autoRefresh);
   }, [isOnline, cacheData]);
 
-  const handleRefresh = async () => {
-    if (isSyncing || !isOnline) return;
-    try {
-      await refetchAll();
-      await cacheData();
-    } catch (err) {}
-  };
-
   const kioskJobs = useMemo(() => {
     if (!jobs) return [];
+    const statusMap: Record<string, "ready" | "production" | "paused" | "completed"> = {
+      ready: "ready",
+      scheduled: "ready",
+      production: "production",
+      paused: "paused",
+      finished: "completed",
+    };
+    const priorityMap: Record<string, "normal" | "high" | "urgent"> = {
+      low: "normal",
+      medium: "normal",
+      high: "high",
+      urgent: "urgent",
+    };
     return jobs
-      .filter(job => ["ready", "scheduled", "production", "paused", "finished"].includes(job.status))
+      .filter(job => statusMap[job.status] !== undefined)
       .filter(job => !selectedMachineId || job.machine_id === selectedMachineId)
       .map(job => {
         const technique = getTechniqueById(job.technique_id);
@@ -54,8 +75,9 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
-          status: job.status as any,
-          priority: job.priority as any,
+                    actualStartTime: job.actual_start_time || undefined,
+          status: statusMap[job.status],
+          priority: priorityMap[job.priority] ?? "normal",
           technique: technique?.name,
           techniqueColor: technique?.color,
           machine: machine?.name,
@@ -69,18 +91,26 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      if (updateError) throw updateError; // Etapa 283: nao avisa "iniciada" se o banco recusou
       notifyStatusChange(job.client, job.status, "production");
-    } catch (error) {}
+    } catch (error) {
+      logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a produção');
+    }
   };
 
   const handlePauseProduction = async (jobId: string) => {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      if (updateError) throw updateError;
       notifyStatusChange(job.client, job.status, "paused");
-    } catch (error) {}
+    } catch (error) {
+      logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível pausar a produção');
+    }
   };
 
   const handleCompleteProduction = (jobId: string) => {
@@ -94,6 +124,26 @@ export default function KioskPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Etapa 112: quiosque sem tela de erro mostrava "sem OS" quando a leitura
+  // falhava, e o operador nao sabia se nao havia trabalho ou se o sistema caiu.
+  if (erroLeitura) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <AlertTriangle className="h-12 w-12 text-destructive" />
+        <div>
+          <h1 className="text-xl font-bold">Não foi possível carregar as ordens de serviço</h1>
+          <p className="text-muted-foreground mt-1">
+            O quiosque perdeu a leitura do quadro. Nenhuma produção foi registrada: tente novamente.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
+          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
+        </div>
       </div>
     );
   }
