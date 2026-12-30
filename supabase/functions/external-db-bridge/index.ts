@@ -1,5 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
+import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
+
+export { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
 interface TelemetryPayload {
   operation: string;
@@ -90,139 +95,38 @@ export function validateColumns(columns: unknown): string | null {
   return trimmed;
 }
 
-/**
- * Defense-in-depth allowlist. Even admins must not use this bridge to
- * hit auth/storage internals or arbitrary security-definer functions.
- * Extend cautiously — every entry bypasses RLS.
- */
-export const ALLOWED_TABLES = new Set<string>([
-  "jobs",
-  "job_status_audit",
-  "machines",
-  "operators",
-  "profiles",
-  "user_roles",
-  "inventory_items",
-  "inventory_movements",
-  "technical_sheets",
-  "maintenance_records",
-  "maintenance_schedules",
-  "audit_log",
-  "security_events",
-  "push_subscriptions",
-  "query_telemetry",
-  "webhook_logs",
-  "bitrix24_sync_history",
-]);
-
-export const ALLOWED_RPCS = new Set<string>([
-  "get_user_role",
-  "has_role",
-  "has_any_active_role",
-  "verify_audit_chain",
-  "increment_sheet_view_count",
-  "check_and_notify_kpi_alert",
-  "refresh_operator_rankings",
-]);
-
-/** Validate incoming bridge request */
-export function validateBridgeRequest(body: any): {
-  valid: boolean;
-  error?: string;
-  data?: {
-    action: string;
-    table?: string;
-    rpc?: string;
-    params?: Record<string, unknown>;
-  };
-} {
-  if (!body || typeof body !== "object") {
-    return { valid: false, error: "Request body must be a JSON object" };
-  }
-  if (!body.action || typeof body.action !== "string") {
-    return { valid: false, error: "Missing or invalid 'action' field" };
-  }
-  const validActions = ["select", "insert", "update", "delete", "rpc", "upsert"];
-  if (!validActions.includes(body.action)) {
-    return { valid: false, error: `Invalid action: ${body.action}. Allowed: ${validActions.join(", ")}` };
-  }
-  if (body.action === "rpc") {
-    if (!body.rpc || typeof body.rpc !== "string") {
-      return { valid: false, error: "RPC action requires a 'rpc' field" };
-    }
-    if (!ALLOWED_RPCS.has(body.rpc)) {
-      return { valid: false, error: `RPC '${body.rpc}' is not in the allowlist` };
-    }
-  } else {
-    if (!body.table || typeof body.table !== "string") {
-      return { valid: false, error: "Non-RPC actions require a 'table' field" };
-    }
-    if (!ALLOWED_TABLES.has(body.table)) {
-      return { valid: false, error: `Table '${body.table}' is not in the allowlist` };
-    }
-  }
-  return {
-    valid: true,
-    data: {
-      action: body.action,
-      table: body.table,
-      rpc: body.rpc,
-      params: body.params || {},
-    },
-  };
-}
-
 Deno.serve(async (req: Request) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
-  try {
-    // Auth check
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "external-db-bridge", requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
+  try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const token = authHeader.replace("Bearer ", "");
 
-    // Verify JWT
-    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!);
-    const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(token);
-
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Invalid token" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+    // Etapas 26-27 do plano-50: middleware comum substitui a verificacao manual
+    // duplicada (Bearer -> getUser -> role lookup -> gate).
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders: cors,
+    });
+    if (!auth.ok) {
+      log.warn("auth.rejected");
+      return auth.response;
     }
 
-    // This bridge runs with the service-role key (bypassing RLS), so it must be
-    // restricted to administrators. Without this, any authenticated user could
-    // run arbitrary CRUD against any table (privilege escalation / data loss).
-    const serviceClient = createClient(supabaseUrl, serviceRoleKey);
-    const { data: roleRows, error: roleError } = await serviceClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (roleError) {
-      // A backend failure must not masquerade as an authorization denial.
-      return new Response(JSON.stringify({ error: "Failed to verify user role" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const isAdmin = (roleRows ?? []).some((r: { role: string }) => r.role === "admin");
-    if (!isAdmin) {
-      return new Response(JSON.stringify({ error: "Forbidden: admin role required" }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+    // Este bridge roda com service-role (bypass de RLS) — restrito a
+    // admin/manager. Contrato preservado; elevacao para AAL2 fica como
+    // evolucao futura do plano-mestre.
+    const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
+    if (forbidden) {
+      log.warn("guard.rejected", { roles: auth.ctx.roles });
+      return forbidden;
     }
 
     const body = await req.json();
@@ -231,11 +135,22 @@ Deno.serve(async (req: Request) => {
     if (!validation.valid) {
       return new Response(JSON.stringify({ error: validation.error }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     const { action, table, rpc, params } = validation.data!;
+
+    // Escrita por este caminho (service-role, sem RLS) fica so com admin:
+    // manager mantem a leitura que ja usava. Sem isso, um manager autenticado
+    // alterava qualquer tabela liberada sem passar por nenhuma policy.
+    if (!isWriteAllowedForRoles(action, auth.ctx.roles)) {
+      log.warn("guard.write_rejected", { action, roles: auth.ctx.roles });
+      return new Response(
+        JSON.stringify({ error: `Action '${action}' requires the 'admin' role` }),
+        { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
 
     // Defense-in-depth: never allow an unscoped (empty match) update/delete,
     // which would mutate/wipe an entire table.
@@ -245,7 +160,7 @@ Deno.serve(async (req: Request) => {
       if (!hasScope) {
         return new Response(
           JSON.stringify({ error: `Action '${action}' requires a non-empty 'match' filter` }),
-          { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+          { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
         );
       }
     }
@@ -270,7 +185,7 @@ Deno.serve(async (req: Request) => {
             if (cols === null) {
               return new Response(
                 JSON.stringify({ error: "Invalid 'columns' parameter: only simple comma-separated identifiers are allowed" }),
-                { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+                { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
               );
             }
             const q = query.select(cols);
@@ -328,7 +243,7 @@ Deno.serve(async (req: Request) => {
         queryOffset: (params?.offset as number) || null,
         countMode: (params?.count as string) || null,
         errorMessage,
-        userId: user.id,
+        userId: auth.ctx.userId,
       }
     );
 
@@ -343,7 +258,7 @@ Deno.serve(async (req: Request) => {
       console.error("[external-db-bridge] Operation error:", errorMessage);
       return new Response(
         JSON.stringify({ error: "Operation failed", telemetry: { severity: telemetry.severity, duration_ms: telemetry.duration_ms } }),
-        { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 500, headers: { ...cors, "Content-Type": "application/json" } }
       );
     }
 
@@ -356,13 +271,13 @@ Deno.serve(async (req: Request) => {
           severity: telemetry.severity,
         },
       }),
-      { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
     );
   } catch (err) {
     console.error("[external-db-bridge] Unhandled exception:", err instanceof Error ? err.message : String(err));
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 });
