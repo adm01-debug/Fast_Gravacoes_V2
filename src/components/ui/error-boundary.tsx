@@ -1,10 +1,12 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from './button';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
+  componentName?: string;
 }
 
 interface State {
@@ -23,12 +25,31 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+  async componentDidCatch(error: Error, errorInfo: ErrorInfo): Promise<void> {
     this.setState({ errorInfo });
     
-    // Log error only in development
-    if (import.meta.env.DEV) {
-      console.error('ErrorBoundary caught an error:', error, errorInfo);
+    // Always log so we can diagnose production issues
+    console.error('[ErrorBoundary] caught error in', this.props.componentName || 'Unknown', error);
+    console.error('[ErrorBoundary] componentStack:', errorInfo.componentStack);
+
+    // Automatically log error to database
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      await supabase.from('error_logs').insert({
+        message: error.message,
+        stack: error.stack,
+        component_name: this.props.componentName || 'Unknown Component',
+        url: window.location.href,
+        user_id: user?.id,
+        metadata: {
+          componentStack: errorInfo.componentStack,
+          userAgent: navigator.userAgent,
+          timestamp: new Date().toISOString()
+        }
+      });
+    } catch (logError) {
+      console.error('Failed to log error to database:', logError);
     }
   }
 
@@ -66,11 +87,21 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {import.meta.env.DEV && this.state.error && (
-              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left">
-                <p className="text-sm font-mono text-destructive break-all">
+            {this.state.error && (
+              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2 max-h-64 overflow-auto">
+                <p className="text-sm font-mono text-destructive break-all font-semibold">
                   {this.state.error.message}
                 </p>
+                {this.state.error.stack && (
+                  <pre className="text-[10px] font-mono text-muted-foreground whitespace-pre-wrap break-all">
+                    {this.state.error.stack.split('\n').slice(0, 6).join('\n')}
+                  </pre>
+                )}
+                {this.state.errorInfo?.componentStack && (
+                  <pre className="text-[10px] font-mono text-muted-foreground/70 whitespace-pre-wrap break-all">
+                    {this.state.errorInfo.componentStack.split('\n').slice(0, 6).join('\n')}
+                  </pre>
+                )}
               </div>
             )}
 
