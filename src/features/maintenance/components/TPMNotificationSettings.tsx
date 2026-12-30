@@ -1,10 +1,5 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
-import { Bell, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, Activity } from 'lucide-react';
+import { Bell, BellOff, Volume2, VolumeX, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, X, ListTodo, Activity } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -15,6 +10,8 @@ import { useTPMNotifications } from '@/features/notifications';
 import { useNotificationSettings } from '@/features/notifications';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { toast } from 'sonner';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TPMNotificationTemplates } from './TPMNotificationTemplates';
@@ -24,25 +21,15 @@ import { TPMNotificationQueue } from './TPMNotificationQueue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-interface ValidationRecipient {
-  user_id: string;
-  whatsapp_number?: string | null;
-}
-interface ValidationData {
-  machine: { code: string; name: string };
-  recipients: ValidationRecipient[];
-}
-type TestChannel = 'email' | 'whatsapp' | 'push';
-
 export function TPMNotificationSettings() {
-  const { permission, requestPermission, sendTestNotification } = useTPMNotifications();
+  const { permission, isSupported, requestPermission, sendTestNotification } = useTPMNotifications();
   const { settings, isLoading, updateSettings } = useNotificationSettings();
   const { machines } = useTPM();
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [testMachineId, setTestMachineId] = useState<string>('');
   const [testChannel, setTestChannel] = useState<'email' | 'whatsapp' | 'push'>('push');
   const [isSendingTest, setIsSendingTest] = useState(false);
-  const [validationData, setValidationData] = useState<ValidationData | null>(null);
+  const [validationData, setValidationData] = useState<any>(null);
   const [showValidation, setShowValidation] = useState(false);
 
   useEffect(() => {
@@ -79,11 +66,10 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result?.needsValidation && result.machine) {
-      setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
+    if (result && result.needsValidation) {
+      setValidationData(result);
       setShowValidation(true);
-    } else {
-      // Em falha o toast já avisou; manter o diálogo aberto só geraria novo log de erro.
+    } else if (result && result.success) {
       setShowValidation(false);
     }
 
@@ -166,7 +152,7 @@ export function TPMNotificationSettings() {
                       <MessageCircle className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="font-medium">WhatsApp</p>
-                        <p className="text-xs text-muted-foreground">Sem provedor de WhatsApp configurado: a preferência fica salva, mas nenhuma mensagem é enviada por este canal.</p>
+                        <p className="text-xs text-muted-foreground">Alertas críticos via WhatsApp Business</p>
                       </div>
                     </div>
                     <Switch
@@ -201,7 +187,7 @@ export function TPMNotificationSettings() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={testChannel} onValueChange={(v) => setTestChannel(v as TestChannel)}>
+                  <Select value={testChannel} onValueChange={(v: any) => setTestChannel(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -305,13 +291,9 @@ export function TPMNotificationSettings() {
                     ].map(type => (
                       <div
                         key={type.id}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Alternar alerta ${type.label}`}
                         onClick={() => handleToggleType(type.id)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggleType(type.id); } }}
                         className={cn(
-                          "flex items-center gap-3 p-3 rounded-lg border border-border/50 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "flex items-center gap-3 p-3 rounded-lg border border-border/50 cursor-pointer transition-all",
                           settings?.notification_types.includes(type.id) ? "bg-primary/10 border-primary/40" : "bg-card hover:bg-secondary/20"
                         )}
                       >
@@ -417,7 +399,7 @@ export function TPMNotificationSettings() {
                 Destinatários ({validationData.recipients.length})
               </h4>
               <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2">
-                {validationData.recipients.map((r, idx) => (
+                {validationData.recipients.map((r: any, idx: number) => (
                   <div key={idx} className="text-xs p-2 border rounded bg-card flex justify-between items-center">
                     <span className="truncate max-w-[150px]">{r.user_id}</span>
                     {testChannel === 'whatsapp' && r.whatsapp_number && (

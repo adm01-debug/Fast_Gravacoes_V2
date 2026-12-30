@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 
 export type BusinessConfigValue = string | number | boolean | null | BusinessConfigValue[] | { [key: string]: BusinessConfigValue };
@@ -17,8 +16,8 @@ export interface BusinessConfig {
 
 export function useBusinessConfig() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
+  const { user, isLoading: authLoading } = useAuth();
+  const isAuthenticated = Boolean(user?.id) && !authLoading;
 
   const configQuery = useQuery({
     queryKey: ['business-config'],
@@ -41,38 +40,33 @@ export function useBusinessConfig() {
   const updateConfigMutation = useMutation({
     mutationFn: async ({ key, value }: { key: string, value: BusinessConfigValue }) => {
       if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-      // Chaves que o app lê mas que nunca foram semeadas (quality_threshold_warning,
-      // speed_threshold_warning) não têm linha: `update().eq('key')` não encontra
-      // nada e a gravação se perdia. Upsert cria ou atualiza; o `select` confirma
-      // a linha, porque gravação barrada pela RLS volta sem erro e sem linha.
       const { data, error } = await supabase
         .from('business_config')
-        .upsert({ key, value, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: 'key' })
-        .select('key')
-        .maybeSingle();
-
+        .update({ value, updated_by: user.id, updated_at: new Date().toISOString() })
+        .eq('key', key)
+        .select()
+        .single();
+      
       if (error) throw error;
-      if (!data) throw new Error('Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio.');
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['business-config'] });
       toast.success('Configuração atualizada com sucesso');
     },
-    onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao atualizar configuração');
+    onError: (error: any) => {
+      toast.error('Erro ao atualizar configuração: ' + (error.message || 'Erro desconhecido'));
     }
   });
 
-  const getConfig = useCallback(<T = BusinessConfigValue>(key: string, defaultValue: T): T => {
+  const getConfig = useCallback((key: string, defaultValue: any) => {
     if (!configQuery.data) return defaultValue;
-    return (configQuery.data.map.get(key) as T | undefined) ?? defaultValue;
+    return configQuery.data.map.get(key) ?? defaultValue;
   }, [configQuery.data]);
 
   return {
     configs: configQuery.data?.raw || [],
     isLoading: configQuery.isLoading,
-    error: configQuery.error,
     getConfig,
     updateConfig: updateConfigMutation.mutateAsync,
     isUpdating: updateConfigMutation.isPending
