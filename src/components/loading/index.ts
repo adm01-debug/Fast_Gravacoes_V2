@@ -13,20 +13,6 @@ export {
   KanbanSkeleton,
   DashboardSkeleton,
   ProgressiveSkeleton,
-  PageSkeleton,
-  HeaderSkeleton,
-  TimelineSkeleton,
-  DashboardPageSkeleton,
-  FormPageSkeleton,
-  DetailPageSkeleton,
-  ChatPageSkeleton,
-  CalendarPageSkeleton,
-  KanbanPageSkeleton,
-  ListPageSkeleton,
-  TablePageSkeleton,
-  KPIPageSkeleton,
-  EfficiencyPageSkeleton,
-  AuthPageSkeleton,
 } from './SkeletonLibrary';
 
 // Spinner and loader components
