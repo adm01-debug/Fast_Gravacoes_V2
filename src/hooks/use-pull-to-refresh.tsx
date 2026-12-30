@@ -25,37 +25,56 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
   const [pulling, setPulling] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
-  
+
   const startYRef = useRef(0);
   const currentYRef = useRef(0);
 
   const progress = Math.min(pullDistance / threshold, 1);
 
+  /**
+   * O elemento que de fato rola pode nao ser o que recebe o gesto: o wrapper
+   * costuma ter `overflow-hidden` e a rolagem fica num filho. Subimos a arvore
+   * a partir do alvo do toque para achar quem tem `overflow-y: auto|scroll` e
+   * alguma coisa a rolar; sem isso o gesto disparava com a lista ja rolada.
+   */
+  const resolveScroller = useCallback((alvo: EventTarget | null): HTMLElement | null => {
+    let no = alvo instanceof HTMLElement ? alvo : null;
+    const limite = ref.current;
+    while (no) {
+      const estilo = window.getComputedStyle(no);
+      const rolavel = /auto|scroll/.test(estilo.overflowY);
+      if (rolavel && no.scrollHeight > no.clientHeight) return no;
+      if (no === limite) break;
+      no = no.parentElement;
+    }
+    return limite;
+  }, []);
+
   const handleTouchStart = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    
-    const element = ref.current;
+
+    const element = resolveScroller(e.target);
     if (!element || element.scrollTop > 0) return;
-    
+
     startYRef.current = e.touches[0].clientY;
     currentYRef.current = startYRef.current;
-  }, [disabled, refreshing]);
+  }, [disabled, refreshing, resolveScroller]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    
-    const element = ref.current;
+
+    const element = resolveScroller(e.target);
     if (!element || element.scrollTop > 0) return;
-    
+
     currentYRef.current = e.touches[0].clientY;
     const distance = Math.max(0, currentYRef.current - startYRef.current);
-    
+
     if (distance > 0) {
       setPulling(true);
       // Apply resistance
       const resistedDistance = distance * 0.5;
       setPullDistance(resistedDistance);
-      
+
       // Haptic feedback when reaching threshold
       if (hapticFeedback && resistedDistance >= threshold && pullDistance < threshold) {
         if ('vibrate' in navigator) {
@@ -63,13 +82,13 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
         }
       }
     }
-  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback]);
+  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, resolveScroller]);
 
   const handleTouchEnd = useCallback(async () => {
     if (disabled || refreshing) return;
-    
+
     setPulling(false);
-    
+
     if (pullDistance >= threshold) {
       setRefreshing(true);
       try {
@@ -78,7 +97,7 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
         setRefreshing(false);
       }
     }
-    
+
     setPullDistance(0);
   }, [disabled, refreshing, pullDistance, threshold, onRefresh]);
 
