@@ -61,6 +61,71 @@ test('arquivo com acento no nome é analisado (git sem escapar o caminho)', () =
   assert.equal(f.arquivo, 'src/ação.ts');
 });
 
+test('comentário que descreve o problema antigo NÃO é acusado como dado fabricado', () => {
+  const root = repo({
+    'src/a.ts': [
+      "// Antes: return Math.random() < AMOSTRA; removido em 2026-12 por ser dado inventado.",
+      "/* o painel usava mockDados = [1, 2, 3] */",
+      "export const AMOSTRA = 0.05;",
+      "",
+    ].join('\n'),
+  });
+  assert.equal(auditar(root).findings.filter((f) => f.check === 'dado-fabricado').length, 0);
+});
+
+test('Math.random() em código ativo continua acusado', () => {
+  const root = repo({ 'src/b.ts': 'export const valor = () => Math.random();\n' });
+  assert.ok(auditar(root).findings.some((f) => f.check === 'dado-fabricado' && /Math\.random/.test(f.titulo)));
+});
+
+test('"em breve" em comentário é ignorado; como rótulo de interface continua acusado', () => {
+  const root = repo({
+    'src/c.tsx': [
+      "// Antes este botão dizia 'Em breve'. Agora abre o relatório real.",
+      "export const A = () => <span>Em breve</span>;",
+      "",
+    ].join('\n'),
+  });
+  const marcadores = auditar(root).findings.filter((f) => f.check === 'marcador-obra');
+  assert.equal(marcadores.length, 1);
+  assert.match(marcadores[0].evidencia, /Em breve/);
+});
+
+test('frase temporal "expira em breve" não é promessa de funcionalidade', () => {
+  const root = repo({ 'src/d.tsx': "export const aviso = 'Sua sessão irá expirar em breve por inatividade';\n" });
+  assert.equal(auditar(root).findings.filter((f) => f.check === 'marcador-obra').length, 0);
+});
+
+test('RPC declarada em types.ts numa linha só não é acusada como ausente', () => {
+  const root = repo({
+    'supabase/migrations/001.sql': 'create or replace function public.apply_job_sort_order(p_order jsonb) returns integer language sql as $$ select 0 $$;\n',
+    'src/integrations/supabase/types.ts': [
+      'export type Database = {',
+      '  public: {',
+      '    Functions: {',
+      '      apply_job_sort_order: { Args: { p_order: Json }; Returns: number }',
+      '    }',
+      '  }',
+      '}',
+      '',
+    ].join('\n'),
+    'src/use.ts': "export const f = (s) => s.rpc('apply_job_sort_order', { p_order: [] });\n",
+  });
+  assert.equal(auditar(root).findings.filter((f) => f.check === 'tabela-inexistente').length, 0);
+});
+
+test('TODO em comentário continua sendo marcador de obra', () => {
+  const root = repo({ 'src/e.ts': '// TODO: ligar ao endpoint real\nexport const e = 1;\n' });
+  assert.ok(auditar(root).findings.some((f) => f.check === 'marcador-obra' && /TODO/.test(f.titulo)));
+});
+
+test('--baseline recusa congelar achado crítico', () => {
+  const root = repo({
+    'supabase/migrations/001.sql': 'create table public.t (id int);\ncreate policy p on public.t for insert to authenticated with check (true);\n',
+  });
+  assert.equal(auditar(root, ['--baseline']).status, 1);
+});
+
 test('--estrito sem baseline falha (não pode dar verde sem comparação)', () => {
   const root = repo({ 'src/x.ts': 'export const x = 1;\n' });
   assert.equal(auditar(root, ['--estrito']).status, 2);
