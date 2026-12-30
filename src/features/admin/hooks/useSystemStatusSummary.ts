@@ -55,9 +55,10 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
   return SEVERITY[edge] > SEVERITY[cron] ? edge : cron;
 }
 
-export function useSystemStatusSummary() {
+export function useSystemStatusSummary(enabled = true) {
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
+    enabled,
     refetchInterval: 120_000,
     retry: false,
     queryFn: async () => {
