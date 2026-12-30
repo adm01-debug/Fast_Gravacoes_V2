@@ -1,15 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
-import { checkRateLimit } from '../_shared/rateLimit.ts'
-import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
-
-  const requestId = getOrCreateRequestId(req);
-  const log = createLogger({ fn: 'create-operator', requestId });
-  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -37,24 +31,10 @@ Deno.serve(async (req) => {
 
     const { data: { user: requestingUser } } = await supabaseClient.auth.getUser()
     if (!requestingUser) {
-      return new Response(JSON.stringify({ error: 'Não autorizado', requestId }), {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
         status: 401,
-        headers: { ...cors, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
-    }
-
-    // Rate limit: 10 operator-creations per hour per requesting user.
-    const rateLimited = await checkRateLimit(supabaseAdmin, {
-      endpoint: 'create-operator',
-      identity: { userId: requestingUser.id, email: requestingUser.email ?? null },
-      max: 10,
-      windowSeconds: 3600,
-      corsHeaders: cors,
-      requestId,
-    })
-    if (rateLimited) {
-      log.warn('rate_limited', { userId: requestingUser.id })
-      return rateLimited
     }
 
     // Check if requesting user is coordinator/admin. Fetch all role rows: a
@@ -81,14 +61,7 @@ Deno.serve(async (req) => {
       })
     }
 
-    const rawBody = await req.json().catch(() => null)
-    if (!rawBody || typeof rawBody !== 'object') {
-      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-    const { email, password, full_name, phone } = rawBody
+    const { email, password, full_name, phone } = await req.json()
 
     if (!email || !password || !full_name) {
       return new Response(JSON.stringify({ error: 'Email, senha e nome são obrigatórios' }), {
@@ -122,8 +95,8 @@ Deno.serve(async (req) => {
     })
 
     if (createError) {
-      console.error('Error creating user:', createError.message)
-      return new Response(JSON.stringify({ error: 'Erro ao criar usuário' }), {
+      console.error('Error creating user:', createError)
+      return new Response(JSON.stringify({ error: createError.message }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })

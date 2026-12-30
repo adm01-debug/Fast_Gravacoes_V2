@@ -86,18 +86,17 @@ serve(async (req) => {
           status: 'success',
           sent_at: new Date().toISOString()
         })
-      } catch (e: unknown) {
-        console.error('Error processing TPM notification item:', item.id, e)
+      } catch (e) {
         const nextRetry = new Date()
         nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1)) // Exponential backoff
 
         await supabase
           .from('tpm_notification_queue')
-          .update({
+          .update({ 
             status: 'failed',
             retry_count: item.retry_count + 1,
             next_retry_at: nextRetry.toISOString(),
-            error_log: e instanceof Error ? e.message : String(e)
+            error_log: e.message
           })
           .eq('id', item.id)
       }
@@ -110,7 +109,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Erro no processamento TPM:', error)
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ error: error.message }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
   }

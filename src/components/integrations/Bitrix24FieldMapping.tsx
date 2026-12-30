@@ -17,7 +17,6 @@ import {
   List
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 interface FieldMappingData {
@@ -77,7 +76,8 @@ export const Bitrix24FieldMapping = () => {
         toast.error(`Erro de conexão: ${data.error}`);
       }
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Falha na conexão com Bitrix24');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Falha na conexão: ${message}`);
     } finally {
       setIsTestingConnection(false);
     }
