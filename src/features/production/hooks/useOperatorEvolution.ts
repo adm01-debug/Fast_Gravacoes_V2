@@ -53,38 +53,24 @@ export function useOperatorEvolution(days: number = 30) {
   );
 
   // Fetch finished jobs within the period
-  const { data: finishedJobs, isLoading: isLoadingJobs, error: jobsError } = useQuery({
+  const { data: finishedJobs, isLoading: isLoadingJobs } = useQuery({
     queryKey: ['finished-jobs-evolution', days],
     queryFn: async () => {
-      // OS arquivada sai de jobs: sem somar o arquivo, o indicador de
-            // produtividade cai sozinho conforme o cron arquiva o periodo. A leitura
-            // vai pela RPC (jobs + archived_jobs) porque archived_jobs.children e'
-            // restrito a manager/admin, e coordenador tambem abre esta tela.
-            // Paginado: o PostgREST corta a resposta e o grafico perderia dias.
-            const pageSize = 1000;
-            const rows: FinishedJob[] = [];
-            for (let offset = 0; ; offset += pageSize) {
-              const { data, error } = await supabase.rpc('get_finished_jobs_for_evolution', {
-                p_since: startDate.toISOString(),
-                p_limit: pageSize,
-                p_offset: offset,
-              });
+      const { data, error } = await supabase
+        .from('jobs')
+        .select('id, machine_id, operator_id, quantity, produced_quantity, lost_pieces, estimated_duration, actual_start_time, actual_end_time')
+        .eq('status', 'finished')
+        .gte('actual_end_time', startDate.toISOString());
 
-              if (error) throw error;
-
-              const page = (data || []) as FinishedJob[];
-              rows.push(...page);
-              if (page.length < pageSize) break;
-            }
-
-            return rows;
+      if (error) throw error;
+      return (data || []) as FinishedJob[];
     },
     enabled: isAuthenticated,
     staleTime: 1000 * 60 * 2,
   });
 
   // Fetch operator machine assignments
-  const { data: machineAssignments, isLoading: isLoadingAssignments, error: assignmentsError } = useQuery({
+  const { data: machineAssignments, isLoading: isLoadingAssignments } = useQuery({
     queryKey: ['operator-machines-evolution'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -99,7 +85,7 @@ export function useOperatorEvolution(days: number = 30) {
   });
 
   // Fetch operator profiles
-  const { data: operators, isLoading: isLoadingOperators, error: operatorsError } = useQuery({
+  const { data: operators, isLoading: isLoadingOperators } = useQuery({
     queryKey: ['operators-evolution'],
     queryFn: async () => {
       const { data: roles, error: rolesError } = await supabase
@@ -251,6 +237,5 @@ export function useOperatorEvolution(days: number = 30) {
     evolutionData,
     overallDailyData,
     isLoading: isLoadingJobs || isLoadingAssignments || isLoadingOperators,
-    error: jobsError || assignmentsError || operatorsError,
   };
 }
