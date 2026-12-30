@@ -24,7 +24,7 @@ npm run test           # Vitest unit tests (single run)
 npm run test:watch     # Vitest watch mode
 npm run test:coverage  # Vitest with v8 coverage
 npm run test:e2e       # Playwright e2e (auto-runs `npm run preview` as webServer)
-npm run ci             # build + e2e
+npm run ci             # quality:any && build && test:e2e (package.json:52)
 ```
 
 Run a single unit test file or test:
@@ -51,7 +51,7 @@ Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `d
 ### Composition entry chain
 `main.tsx` → `App.tsx` → `AppProviders` → `AnimatedRoutes`.
 
-- `src/main.tsx` wires global concerns *outside* React Router: i18n init, Sentry + `web-vitals` reporting, `AccessibilityProvider`, and `OfflineProvider`.
+- `src/main.tsx` wires global concerns *outside* React Router: i18n init, Sentry + `web-vitals` reporting, the global error handlers, the service worker registration and `AccessibilityProvider`. There is no `OfflineProvider`: offline-first lives in `OfflineSyncProvider` (`src/contexts/OfflineSyncContext.tsx`), mounted by `AppProviders`.
 - `src/App.tsx` mounts `GlobalErrorBoundary`, the toasters, offline/network status, routes, and the push-notification prompt.
 - `src/providers/AppProviders.tsx` is the single source of truth for the **provider tree** (~25 nested context providers). Ordering matters — e.g. `AuthProvider` must wrap `PermissionsProvider`, which wraps offline/network/websocket/notification providers. Add new global context here, in the correct position. It also mounts an `Observers` block (`NavigationListener`, notification/alert watchers) that run side effects app-wide.
 - React Query client comes from `src/lib/queryConfig.ts` (`createQueryClient`).
@@ -62,7 +62,7 @@ Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `d
 ### Feature modules vs. shared layers
 There are two parallel organizational schemes — respect the existing one when extending:
 
-- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
+- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `packaging`, `logistics`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
 - `src/components/<area>/` — large catalog of UI grouped by domain area; `src/components/ui/` is the shadcn/ui primitive layer (configured via `components.json`, alias `@/components/ui`).
 - `src/hooks/`, `src/contexts/`, `src/services/`, `src/lib/`, `src/schemas/`, `src/types/` — cross-cutting shared layers.
 
@@ -72,7 +72,7 @@ There are two parallel organizational schemes — respect the existing one when 
 - `supabase/migrations/` holds the SQL schema history.
 
 ### Cross-cutting infrastructure in `src/lib`
-Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA via `vite-plugin-pwa`, `OfflineProvider` + `OfflineSyncContext`).
+Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA with its own service worker, `public/sw.js`, versioned by `__BUILD_ID__` — the project does not use `vite-plugin-pwa`; offline data lives in `OfflineSyncProvider` / `OfflineSyncContext`).
 
 ## Conventions
 
@@ -81,7 +81,7 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 - **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) and Zustand where used.
 - **Styling:** Tailwind (`tailwind.config.ts`) + shadcn/ui; default theme is **dark** (`next-themes`, `defaultTheme="dark"`). Use `cn()` from `@/lib/utils` for class merging.
 - **i18n:** `i18next` / `react-i18next`, locales in `src/i18n/locales`. User-facing strings are Portuguese.
-- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`, `noUnusedLocals/Parameters` on). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
+- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` estão **off** em `tsconfig.app.json:18-19` e `tsconfig.node.json:17-18` — a checagem de código morto é feita pelo gate `check-unused-baseline.mjs`). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
 - **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
 
 ## Git hooks (Husky)
@@ -90,4 +90,4 @@ Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitl
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): Resend, Twilio, Sentry DSN, Google keys. (`VITE_BITRIX_WEBHOOK_URL` foi removida: 0 ocorrências em `.env.example` e em `src`.) Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
