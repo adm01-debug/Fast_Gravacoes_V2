@@ -1,9 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCw, Bell, BellOff, Calendar, AlertTriangle, TrendingUp, CheckCircle } from 'lucide-react';
-import { useDailySummaryNotifications } from '@/features/notifications/hooks/useDailySummaryNotifications';
+import { useDailySummaryNotifications } from '@/features/notifications';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function DailySummaryCard() {
@@ -44,7 +45,7 @@ export function DailySummaryCard() {
               size="icon"
               onClick={manualRefresh}
               disabled={isLoading}
-              className="h-7 w-7" aria-label={'Atualizar resumo'}
+              className="h-7 w-7"
             >
               <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
