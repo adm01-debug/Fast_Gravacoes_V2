@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -23,7 +23,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
@@ -31,12 +30,11 @@ import {
   useShiftPendingTasks,
   useShiftOccurrences,
   useShiftHandoverMutations,
+  SHIFT_TYPE_LABELS,
+  getCurrentShiftType,
   ShiftHandover
 } from '@/hooks/useShiftHandover';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CreateHandoverModal from '@/components/shift/CreateHandoverModal';
 import HandoverDetailsModal from '@/components/shift/HandoverDetailsModal';
@@ -52,11 +50,15 @@ const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secon
   cancelled: { label: 'Cancelada', variant: 'destructive' }
 };
 
+const SHIFT_LABELS: Record<string, string> = {
+  morning: 'Manhã',
+  afternoon: 'Tarde',
+  night: 'Noite'
+};
+
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  // A.8.72: o turno passou a sair da configuracao editavel em Configuracoes.
-  const { schedule, labels: SHIFT_TYPE_LABELS } = useShiftSchedule();
   const [activeTab, setActiveTab] = useState('current');
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
@@ -79,7 +81,7 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch current/recent handovers
-  const { data: handovers, isLoading: loadingHandovers, error: handoversError, refetch } = useShiftHandovers({
+  const { data: handovers, isLoading: loadingHandovers, refetch } = useShiftHandovers({
     date: activeTab === 'history' ? undefined : selectedDate,
     machineId: selectedMachine !== 'all' ? selectedMachine : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -87,29 +89,39 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch all pending tasks
-  const { data: pendingTasks } = useShiftPendingTasks(undefined, false);
+  const { data: pendingTasks, isLoading: loadingTasks } = useShiftPendingTasks(undefined, false);
 
   // Fetch recent occurrences
-  const { data: occurrences } = useShiftOccurrences(undefined, {
+  const { data: occurrences, isLoading: loadingOccurrences } = useShiftOccurrences(undefined, {
     startDate: format(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
   });
 
   const { acceptHandover } = useShiftHandoverMutations();
 
-  // Canal compartilhado (registry). O payload nao diz de qual tabela veio,
-  // entao cada invalidacao roda para os dois eventos -- e o custo e uma
-  // consulta em cache, nao um canal novo por visita a pagina.
-  useRealtimeChannel(
-    'shift-handovers-realtime',
-    [
-      { event: '*', table: 'shift_handovers' },
-      { event: '*', table: 'shift_pending_tasks' },
-    ],
-    () => {
-      queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
-      queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
-    },
-  );
+  // Real-time subscription
+  useEffect(() => {
+    const channel = supabase
+      .channel('shift-handovers-realtime')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'shift_handovers'
+      }, () => {
+        queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
+      })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'shift_pending_tasks'
+      }, () => {
+        queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   // Stats
   const stats = useMemo(() => ({
@@ -119,7 +131,7 @@ export default function ShiftHandoverPage() {
     recentOccurrences: occurrences?.filter(o => !o.resolved_at).length || 0
   }), [handovers, pendingTasks, occurrences]);
 
-  const turnoAtual = currentShift(schedule);
+  const currentShift = getCurrentShiftType();
 
   return (
     <MainLayout>
@@ -134,7 +146,7 @@ export default function ShiftHandoverPage() {
             Passagem de Turno
           </h1>
           <p className="text-muted-foreground">
-            Turno atual: {SHIFT_TYPE_LABELS[turnoAtual]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
+            Turno atual: {SHIFT_TYPE_LABELS[currentShift]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
           </p>
         </div>
         <div className="flex gap-2">
@@ -291,16 +303,7 @@ export default function ShiftHandoverPage() {
 
           {/* Handovers List */}
           <div className="grid gap-4">
-            {handoversError && !loadingHandovers ? (
-              // Sem este ramo a falha caia em "nenhum handover", indistinguivel
-              // de plantao sem passagem registrada.
-              <EmptyState
-                variant="error"
-                title="Nao foi possivel carregar as passagens de plantao"
-                description="A leitura falhou, entao a lista vazia nao significa que nada foi registrado. Nada foi alterado: tente novamente."
-                action={{ label: "Tentar novamente", onClick: () => void refetch() }}
-              />
-            ) : loadingHandovers ? (
+            {loadingHandovers ? (
               Array(3).fill(0).map((_, i) => (
                 <Card key={i}>
                   <CardContent className="pt-4">
@@ -312,18 +315,8 @@ export default function ShiftHandoverPage() {
               handovers.map((handover) => (
                 <Card
                   key={handover.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}`}
-                  className="cursor-pointer hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="cursor-pointer hover:bg-accent/50 transition-colors"
                   onClick={() => setSelectedHandover(handover)}
-                  onKeyDown={(e) => {
-                    // A.18b.49: o cartao abria no clique e nao no teclado.
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedHandover(handover);
-                    }
-                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -341,9 +334,9 @@ export default function ShiftHandoverPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="font-semibold">
-                              Turno {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
-                            </h2>
+                            <h3 className="font-semibold">
+                              Turno {SHIFT_LABELS[handover.shift_type]}
+                            </h3>
                             <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
                               {STATUS_LABELS[handover.status]?.label}
                             </Badge>
@@ -381,16 +374,7 @@ export default function ShiftHandoverPage() {
                             Aceitar Turno
                           </Button>
                         )}
-                        {/* A ação já existia na tela (HandoverDetailsModal): o botão só não a
-                            chamava e dependia do clique do Card para abrir por propagação. */}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedHandover(handover);
-                          }}
-                        >
+                        <Button variant="outline" size="sm">
                           Ver detalhes
                         </Button>
                       </div>
@@ -402,7 +386,7 @@ export default function ShiftHandoverPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <ArrowRightLeft className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h2 className="font-semibold text-lg">Nenhuma passagem encontrada</h2>
+                  <h3 className="font-semibold text-lg">Nenhuma passagem encontrada</h3>
                   <p className="text-muted-foreground">
                     Não há passagens de turno para os filtros selecionados
                   </p>
@@ -465,7 +449,7 @@ export default function ShiftHandoverPage() {
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
-                          {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
+                          {SHIFT_LABELS[handover.shift_type]}
                         </Badge>
                         <div>
                           <p className="font-medium">
