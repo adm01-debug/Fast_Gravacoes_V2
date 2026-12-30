@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,8 @@ export function KanbanFiltersBar({
   activeFiltersCount, onClearFilters,
 }: KanbanFiltersBarProps) {
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const { role } = useAuth();
   const { hasSuggestions, suggestions, totalSavings } = useSmartSequencing();
   // `/new-job` e restrita a coordenador/gestor (AppRoutes.tsx:218). O operador
@@ -161,7 +164,7 @@ export function KanbanFiltersBar({
           </Button>
 
           {podeCriarJob && (
-            <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
+            <Button className="gap-2 h-9" onPointerDown={avancarImediato} onClick={() => navigate(ROUTE_PATHS.newJob)}>
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Novo Job</span>
             </Button>
