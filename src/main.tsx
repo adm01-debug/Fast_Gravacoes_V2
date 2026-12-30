@@ -8,8 +8,8 @@ import "./index.css";
 import "./i18n";
 
 // Import global providers
-import { AccessibilityProvider } from "./components/accessibility/SkipLinks";
-import { OfflineProvider } from "./components/offline/OfflineMode";
+import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";
+import { OfflineProvider } from "./hooks/useLocalStorage";
 
 // Performance Monitoring (Web Vitals to Sentry)
 const sendToSentry = ({ name, delta, id, value }: any) => {
