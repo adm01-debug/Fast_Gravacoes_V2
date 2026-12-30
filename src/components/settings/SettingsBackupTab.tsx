@@ -2,11 +2,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, Plug, Database, Mail } from 'lucide-react';
-import { useLastBackup, useSystemHealth } from './useSystemStatus';
+import { useBitrixStatus, useLastBackup, useSystemHealth } from './useSystemStatus';
 
 interface SettingsBackupTabProps {
-  /** E153: abre o backup do servidor; a base nao e mais baixada pelo navegador. */
-  onAbrirBackupServidor: () => void;
+  onExportData: () => void;
 }
 
 const STATE_BADGE: Record<'connected' | 'disconnected' | 'unknown', { label: string; className: string }> = {
@@ -15,10 +14,11 @@ const STATE_BADGE: Record<'connected' | 'disconnected' | 'unknown', { label: str
   unknown: { label: 'Não verificável', className: '' },
 };
 
-export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabProps) {
+export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
   // #189/#214/#215: os três cartões de integração tinham status fixo
   // ("Conectado" / "Configurar") sem consultar nada.
   const health = useSystemHealth();
+  const bitrix = useBitrixStatus();
   const lastBackup = useLastBackup();
 
   const dbCheck = health.data?.checks?.['database:read'];
@@ -35,6 +35,8 @@ export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabPr
       ? 'Health-check indisponível'
       : `Banco de dados${typeof dbCheck?.observedValue === 'number' ? ` · ${dbCheck.observedValue} ms` : ''}`;
 
+  const bitrixState = bitrix.data?.state ?? 'unknown';
+
   const backupDesc = lastBackup.isLoading
     ? 'Verificando backups…'
     : lastBackup.data
@@ -43,6 +45,7 @@ export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabPr
 
   const items = [
     { icon: Database, color: 'blue-500', name: 'Banco de dados', desc: bancoDesc, state: bancoState },
+    { icon: Plug, color: 'orange-500', name: 'Bitrix24', desc: bitrix.data?.detail ?? 'CRM/ERP', state: bitrixState },
     { icon: Mail, color: 'purple-500', name: 'Email (Resend)', desc: 'Notificações por email — configuração fica no secret do servidor', state: 'unknown' as const },
     { icon: Download, color: 'green-500', name: 'Backup', desc: backupDesc, state: lastBackup.data ? 'connected' as const : 'disconnected' as const },
   ];
@@ -52,18 +55,11 @@ export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabPr
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Download className="h-5 w-5 text-primary" />Backup de Dados</CardTitle>
-          <CardDescription>Backup diário feito e testado no servidor</CardDescription>
+          <CardDescription>Exporte seus dados para backup local</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            O backup roda sozinho todo dia: copia o banco inteiro (Jobs, Operadores, Máquinas e configurações) e
-            restaura a cópia num banco descartável para provar que ela abre. Os arquivos ficam guardados no servidor.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            A base não é baixada pelo navegador: uma cópia no seu computador fica sem controle de quem viu e por quanto tempo.
-            Precisa de uma cópia para auditoria? Peça ao responsável técnico.
-          </p>
-          <Button onClick={onAbrirBackupServidor} variant="outline" className="w-full"><Download className="h-4 w-4 mr-2" />Ver o histórico de backups no servidor</Button>
+          <p className="text-sm text-muted-foreground">O backup incluirá: Jobs, Operadores, Máquinas e configurações.</p>
+          <Button onClick={onExportData} className="w-full"><Download className="h-4 w-4 mr-2" />Exportar Dados (JSON)</Button>
         </CardContent>
       </Card>
 
