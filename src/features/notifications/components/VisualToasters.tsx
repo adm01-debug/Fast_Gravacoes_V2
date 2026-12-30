@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { useAuth } from '@/features/auth';
 import { APP_SETTINGS_CHANGED_EVENT, areVisualNotificationsEnabled } from '@/lib/visualNotifications';
@@ -34,9 +33,10 @@ export function VisualToasters() {
   // emitidos depois de montar, então desmontar perderia o aviso já na fila
   // (ex.: o 'Configuração salva automaticamente' do próprio switch ao religar).
   // Os dois toasters são `position: fixed`, o invólucro não afeta o layout.
+  // A.18.54: só o sonner é montado; o toaster antigo virou ponte para ele
+  // (src/hooks/use-toast.ts), então dois avisos nunca aparecem empilhados.
   return (
     <div hidden={!enabled}>
-      <Toaster />
       <Sonner />
     </div>
   );
