@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
 import { toast } from 'sonner';
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { SMART_SEQUENCING_PANEL_ID } from '@/components/planning/SmartSequencingPanel';
 
 export type ViewMode = 'expanded' | 'compact';
 export type SwimlanesMode = 'none' | 'technique' | 'machine';
@@ -52,6 +53,11 @@ export function KanbanFiltersBar({
       toast.info("Nenhuma otimização de setup encontrada para o cenário atual.");
       return;
     }
+
+    document
+      .getElementById(SMART_SEQUENCING_PANEL_ID)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+
     toast.success(
       `IA identificou ${suggestions.length} agrupamentos que podem economizar ${totalSavings} min de setup.`
     );
