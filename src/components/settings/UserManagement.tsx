@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth';
 import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -599,11 +599,11 @@ export function UserManagement() {
                       <Trash2 className="h-4 w-4" />
                     </Button>
                     {isAdminViewer ? (
-                      <LoadingButton
+                      <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => handleResetMfa(user)}
-                        isLoading={resetMfaMutation.isPending}
+                        disabled={resetMfaMutation.isPending}
                         title="Redefinir segundo fator (usuario perdeu o celular)"
                         aria-label={`Redefinir segundo fator de ${user.full_name || user.id}`}
                       >
@@ -612,14 +612,14 @@ export function UserManagement() {
                         ) : (
                           <ShieldOff className="h-4 w-4" />
                         )}
-                      </LoadingButton>
+                      </Button>
                     ) : null}
                     {isAdminViewer ? (
-                      <LoadingButton
+                      <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
-                        isLoading={exportUserDataMutation.isPending}
+                        disabled={exportUserDataMutation.isPending}
                         title="Exportar dados do titular (LGPD)"
                         aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
                       >
@@ -628,7 +628,7 @@ export function UserManagement() {
                         ) : (
                           <FileDown className="h-4 w-4" />
                         )}
-                      </LoadingButton>
+                      </Button>
                     ) : null}
                     {isAdminViewer ? (
                       <Button
@@ -699,12 +699,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowEditModal(false)}>
               {t('common.cancel')}
             </Button>
-            <LoadingButton onClick={handleSaveEdit} isLoading={updateUserMutation.isPending}>
+            <Button onClick={handleSaveEdit} disabled={updateUserMutation.isPending}>
               {updateUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               {t('common.save')}
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -895,12 +895,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <LoadingButton onClick={handleInvite} isLoading={inviteUserMutation.isPending}>
+            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
               {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Criar acesso
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
