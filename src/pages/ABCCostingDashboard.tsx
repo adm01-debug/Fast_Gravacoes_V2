@@ -9,7 +9,6 @@ import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
 import { ABCCostBreakdownChart } from '@/components/abc/ABCCostBreakdownChart';
 import { ABCJobCostsTable } from '@/components/abc/ABCJobCostsTable';
 import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function ABCCostingDashboard() {
   const {
@@ -60,12 +59,10 @@ export default function ABCCostingDashboard() {
       </Helmet>
 
       <div className="space-y-6">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter">Custeio ABC</h1>
+            <h1 className="text-3xl font-display font-bold">Custeio ABC</h1>
             <p className="text-muted-foreground">
               Activity-Based Costing - Custos por atividade e produto
             </p>
