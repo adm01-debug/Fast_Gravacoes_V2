@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { jobsService, ArchiveRefusedError } from './jobsService';
 import { supabase } from '@/integrations/supabase/client';
+import { JobInsert } from './jobsService';
 import { logger } from '@/lib/logger';
 
 // Mock Supabase
@@ -13,7 +14,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
           order: vi.fn(() => ({
-            order() { return this; }, range: vi.fn(() => ({ data: [], error: null })),
+            limit: vi.fn(() => ({ data: [], error: null })),
             data: [],
             error: null
           })),
@@ -23,8 +24,8 @@ vi.mock('@/integrations/supabase/client', () => ({
           }))
         })),
         order: vi.fn(() => ({
-          // getAll encadeia .order().order().range()
-          order() { return this; }, range: vi.fn(() => ({ data: [], error: null })),
+          // Etapa 180: getAll encadeia .order().limit()
+          limit: vi.fn(() => ({ data: [], error: null })),
           data: [],
           error: null
         })),
@@ -69,12 +70,26 @@ describe('jobsService', () => {
     expect(supabase.from).toHaveBeenCalledWith('jobs');
   });
 
+  it('deve criar um novo job com sucesso', async () => {
+    const newJob: JobInsert = { 
+      order_number: 'OS-001', 
+      client: 'Cliente Teste',
+      product: 'Camiseta',
+      quantity: 100,
+      technique_id: 'tech-1'
+    };
+
+    const result = await jobsService.create(newJob);
+    expect(result).toEqual({ id: '123', status: 'pending' });
+    expect(supabase.from).toHaveBeenCalledWith('jobs');
+  });
+
   it('deve lidar com erros na busca de jobs', async () => {
     // Override mock for this test
     (supabase.from as unknown as { mockReturnValueOnce: (v: unknown) => void }).mockReturnValueOnce({
       select: vi.fn(() => ({
         order: vi.fn(() => ({
-          order() { return this; }, range: vi.fn(() => ({ data: null, error: new Error('Erro de conexão') })),
+          limit: vi.fn(() => ({ data: null, error: new Error('Erro de conexão') })),
           data: null,
           error: new Error('Erro de conexão')
         }))
@@ -120,7 +135,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              order() { return this; }, range: () => ({ data: [{
+              limit: () => ({ data: [{
                 id: '11111111-1111-4111-8111-111111111111',
                 order_number: 'PED-9', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: '22222222-2222-4222-8222-222222222222',
@@ -148,7 +163,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              order() { return this; }, range: () => ({ data: [{
+              limit: () => ({ data: [{
                 id: '66666666-6666-4666-8666-666666666666',
                 order_number: 'PED-11', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: 'bordado', machine_id: null,
@@ -185,7 +200,7 @@ describe('jobsService', () => {
       // cada OS, e nenhum consumidor da lista le `job.techniques`.
       it('nao pede a tecnica inteira por OS na listagem', async () => {
         const selectSpy = vi.fn(() => ({
-          order: () => ({ order() { return this; }, range: () => ({ data: [], error: null }) }),
+          order: () => ({ limit: () => ({ data: [], error: null }) }),
         }));
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({ select: selectSpy });
 
@@ -198,7 +213,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              order() { return this; }, range: () => ({ data: [{
+              limit: () => ({ data: [{
                 id: '77777777-7777-4777-8777-777777777777',
                 order_number: 'PED-12', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: '', machine_id: null,
