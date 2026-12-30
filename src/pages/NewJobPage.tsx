@@ -613,11 +613,10 @@ export default function NewJobPage() {
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="scheduled-date">Data Agendada</Label>
+                      <Label>Data Agendada</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
-                            id="scheduled-date"
                             type="button"
                             variant="outline"
                             className={cn(

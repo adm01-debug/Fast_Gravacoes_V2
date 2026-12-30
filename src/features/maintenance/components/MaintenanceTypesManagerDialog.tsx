@@ -125,7 +125,7 @@ export function MaintenanceTypesManagerDialog({
         </DialogHeader>
 
         <div className="space-y-2">
-          <span className="text-sm font-medium leading-none">Tipos cadastrados</span>
+          <Label>Tipos cadastrados</Label>
           {maintenanceTypes.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Nenhum tipo cadastrado ainda. Use o formulário abaixo para criar o primeiro.
