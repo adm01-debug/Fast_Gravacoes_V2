@@ -43,7 +43,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | nenhum — stub 501 por design | — | n/a |
+| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
@@ -99,4 +99,4 @@ Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 | external-db-bridge | Manter — ponte genérica que integrações externas podem usar. Alto risco se for lixo real (expõe SQL arbitrário com service role? revisar). |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
 | validate-login-ip | Manter — mesma situação; fail-open por design. |
-| image-optimizer | Manter — stub explícito (501), documentado. |
+| image-optimizer | Manter — reduz JPEG/PNG para JPEG (imagescript), até 12 MB; o navegador segue sendo o caminho normal. |
