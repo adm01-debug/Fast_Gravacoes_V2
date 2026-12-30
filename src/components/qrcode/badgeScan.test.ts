@@ -7,7 +7,7 @@ const ler = (p: string) => readFileSync(join(raiz, p), 'utf8');
 
 describe('A.8.60 — leitura do crachá vai para o banco', () => {
   it('migration libera job_id nulo apenas para o crachá (FK qr_scan_history_job_id_fkey)', () => {
-    const sql = ler('supabase/migrations/20261222130000_a8_60_qr_scan_cracha_sem_os.sql');
+    const sql = ler('supabase/pendentes/20261222130000_a8_60_qr_scan_cracha_sem_os.sql');
     expect(sql).toContain('ALTER TABLE public.qr_scan_history ALTER COLUMN job_id DROP NOT NULL');
     expect(sql).toContain("WHERE action = 'badge_checkin'");
     // DDL idempotente e sem perda: só solta a obrigatoriedade, não apaga coluna nem histórico
