@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { salvarLimitesDeAlerta } from '@/lib/alertThresholds';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
   Sparkles, ChevronRight, Bell, Settings,
@@ -53,24 +53,16 @@ export function KanbanAIAdvisor() {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedAdviceType, setSelectedAdviceType] = useState<'setup' | 'load' | 'bottleneck' | null>(null);
 
-  const [thresholds, setThresholds] = useState(() => {
-    const saved = localStorage.getItem('alert-thresholds');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        return {
-          bottleneckHigh: parsed.bottleneckHigh || 480,
-          bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
-        };
-      } catch {
-        // Configuração corrompida no localStorage: usa os valores padrão abaixo.
-      }
-    }
-    return {
-      bottleneckHigh: 480,
-      bottleneckMedium: 300,
-    };
+  // A.10.30: os limites vem de business_config; este estado guarda apenas os
+  // campos em edicao no dialogo e acompanha o valor salvo.
+  const { limites, salvarLimites } = useAlertLimits();
+  const [thresholds, setThresholds] = useState({
+    bottleneckHigh: limites.bottleneckHigh,
+    bottleneckMedium: limites.bottleneckRiskMinutes,
   });
+  useEffect(() => {
+    setThresholds({ bottleneckHigh: limites.bottleneckHigh, bottleneckMedium: limites.bottleneckRiskMinutes });
+  }, [limites.bottleneckHigh, limites.bottleneckRiskMinutes]);
 
   const totalInsights = sequenceSuggestions.length + balancingSuggestions.length + bottleneckAlerts.length;
 
@@ -359,14 +351,13 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              // A.3.16: mescla com os limites de Configuracoes em vez de sobrescrever.
-              salvarLimitesDeAlerta({
+              void salvarLimites({
                 bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium, // Sync with DroppableColumn key
+                bottleneckRiskMinutes: thresholds.bottleneckMedium, // mesma chave lida pelo Kanban
+              }).then(() => {
+                toast.success('Configurações de alerta salvas!');
+                setShowSettings(false);
               });
-              toast.success("Configurações de alerta salvas!");
-              setShowSettings(false);
-              window.location.reload();
             }}>Salvar Configurações</Button>
           </DialogFooter>
         </DialogContent>
