@@ -375,12 +375,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     const newList = formData.quality_checklist.filter((_, i) => i !== index);
                     setFormData({ ...formData, quality_checklist: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -463,12 +463,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
                   onClick={() => {
                     const newList = formData.consumables.filter((_, i) => i !== index);
                     setFormData({ ...formData, consumables: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
