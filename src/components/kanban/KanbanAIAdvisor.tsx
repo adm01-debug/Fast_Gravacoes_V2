@@ -1,40 +1,36 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
-  Sparkles, ChevronRight, Bell, Settings,
-  Clock, Info, LayoutList, Split, TrendingUp } from 'lucide-react';
+  CheckCircle2, Sparkles, ChevronRight, Bell, Settings,
+  Clock, Info, LayoutList, Split, TrendingUp, ShieldCheck
+} from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
-  SheetDescription, SheetFooter } from '@/components/ui/sheet';
+  SheetDescription, SheetFooter, SheetTrigger
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { useSmartSequencingWithActions } from '@/features/jobs';
-import { useLoadBalancingWithActions, useBottleneckPrediction } from '@/features/analytics';
+import { useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
+import { useLoadBalancing, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
-  const { suggestions: sequenceSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
-  const { suggestions: balancingSuggestions, applySuggestion: applyBalancingSuggestion, isApplying: isApplyingBalancing } = useLoadBalancingWithActions();
+  const { suggestions: sequenceSuggestions, totalSavings } = useSmartSequencing();
+  const { suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts: bottleneckAlerts } = useBottleneckPrediction();
-
+  
   const [healthScore, setHealthScore] = useState(100);
 
   useEffect(() => {
@@ -42,10 +38,10 @@ export function KanbanAIAdvisor() {
     let score = 100;
     if (bottleneckAlerts.some(a => a.severity === 'critical')) score -= 30;
     else if (bottleneckAlerts.some(a => a.severity === 'warning')) score -= 15;
-
+    
     if (balancingSuggestions.length > 5) score -= 10;
     if (totalSavings > 120) score -= 5; // Indica que há muito setup a otimizar
-
+    
     setHealthScore(Math.max(0, score));
   }, [bottleneckAlerts, balancingSuggestions, totalSavings]);
 
@@ -94,9 +90,9 @@ export function KanbanAIAdvisor() {
               </Badge>
             </h2>
           </div>
-
+          
           <Separator orientation="vertical" className="h-4 bg-border/50" />
-
+          
           <div className="flex items-center gap-2">
             <TrendingUp className={cn(
               "h-3.5 w-3.5",
@@ -197,7 +193,7 @@ export function KanbanAIAdvisor() {
                       </h4>
                       <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
-                    <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
+                    <Badge variant="secondary" className="bg-warning/10 text-warning border-amber-400/20 gap-1 text-[10px]">
                       <Clock className="h-3 w-3" /> -{s.estimatedSavings}min setup
                     </Badge>
                   </div>
@@ -228,7 +224,7 @@ export function KanbanAIAdvisor() {
                     </p>
                   </div>
 
-                  <Button className="w-full h-8 text-xs gap-2" variant="outline" disabled={isApplyingSequencing} onClick={() => applySequencing(s).catch(() => undefined)}>
+                  <Button className="w-full h-8 text-xs gap-2" variant="outline">
                     Aplicar Sequenciamento Inteligente
                   </Button>
                 </div>
@@ -271,7 +267,7 @@ export function KanbanAIAdvisor() {
                     </p>
                   </div>
 
-                  <Button className="w-full h-8 text-xs gap-2" variant="outline" disabled={isApplyingBalancing} onClick={() => applyBalancingSuggestion(s).catch(() => undefined)}>
+                  <Button className="w-full h-8 text-xs gap-2" variant="outline">
                     Mover OS para {s.suggestedMachineName}
                   </Button>
                 </div>
@@ -358,10 +354,10 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              localStorage.setItem('alert-thresholds', JSON.stringify({
                 bottleneckHigh: thresholds.bottleneckHigh,
                 bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
+              }));
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
@@ -383,7 +379,7 @@ function AdviceCard({
   severity,
   onClick
 }: {
-  icon: React.ComponentType<{ className?: string }>,
+  icon: any,
   title: string,
   description: string,
   actionLabel: string,

@@ -6,7 +6,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
@@ -14,11 +14,12 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
 import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock, Sparkles, Loader2, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 
+const medalColors = ['#FFD700', '#C0C0C0', '#CD7F32'];
 const achievementIcons: Record<string, React.ElementType> = {
   trophy: Trophy,
   medal: Medal,
@@ -87,7 +88,7 @@ export default function GamificationPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl text-title font-bold">
+              <h1 className="text-2xl sm:text-3xl font-display font-bold">
                 <span className="gradient-text">{t('gamification.ranking')}</span>
               </h1>
               <FavoriteButton
@@ -362,7 +363,7 @@ export default function GamificationPage() {
                       <div className="text-right hidden sm:block">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
-                          <Progress value={((r.xp_progress ?? 0) / (r.xp_target || 1)) * 100} className="h-1.5 bg-muted/50" />
+                          <Progress value={(r.xp_progress! / r.xp_target!) * 100} className="h-1.5 bg-muted/50" />
                           <p className="text-[9px] text-muted-foreground mt-1">
                             {r.xp_progress} / {r.xp_target} XP
                           </p>

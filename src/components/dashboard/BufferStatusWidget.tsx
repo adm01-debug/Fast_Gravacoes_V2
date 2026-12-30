@@ -36,7 +36,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
       className={cn(
         "p-2 rounded-lg border transition-all duration-200",
         isCritical && "bg-primary/10 border-primary/30",
-        !isCritical && !isHealthy && "bg-warning/10 border-warning/30",
+        !isCritical && !isHealthy && "bg-warning/10 border-amber-500/30",
         isHealthy && "bg-green-500/10 border-green-500/30"
       )}
     >
@@ -66,7 +66,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
         className={cn(
           "h-1.5",
           isCritical && "[&>div]:bg-primary",
-          !isCritical && !isHealthy && "[&>div]:bg-warning",
+          !isCritical && !isHealthy && "[&>div]:bg-amber-500",
           isHealthy && "[&>div]:bg-green-500"
         )}
       />
@@ -90,9 +90,8 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
           <Button
             size="sm"
             variant="ghost"
-            aria-label={`Promover fila da técnica ${technique.name} para o buffer`}
             className={cn(
-              "h-6 text-[10px] px-1.5",
+              "h-5 text-[10px] px-1.5",
               isCritical && "text-primary hover:text-primary/80 hover:bg-primary/10",
               !isCritical && "text-warning hover:text-warning hover:bg-warning/10"
             )}
@@ -148,7 +147,7 @@ function BufferStatusWidgetComponent() {
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.1s]">
       <CardHeader className="pb-2 pt-3 px-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm text-title flex items-center gap-2">
+          <CardTitle className="text-sm font-display flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-warning/20 flex items-center justify-center">
               <Package className="h-3 w-3 text-warning" />
             </div>
@@ -178,7 +177,7 @@ function BufferStatusWidgetComponent() {
               </Badge>
             )}
             {warningCount > 0 && (
-              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-amber-500 text-warning gap-0.5 text-[10px] h-5 px-1.5">
                 <AlertTriangle className="h-2.5 w-2.5" />
                 {warningCount}
               </Badge>

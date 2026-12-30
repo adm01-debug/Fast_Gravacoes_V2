@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,22 +20,14 @@ import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
-import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
   const { data: kpiData } = useKPIs('day');
-  const { hasPermission } = useRBAC();
-  const canReadEnergy = hasPermission('energy:read');
-    // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
-    // de consumo zero); por isso a consulta so roda quando a permissao existe
-    // (enabled=false tambem descarta dados de cache). hasError cobre falhas
-    // reais de query de consumo - alertas/metas/historico nao escondem o total.
-  const { stats: energyStats, hasError: energyError } = useEnergy(undefined, { enabled: canReadEnergy });
+  const { stats: energyStats } = useEnergy();
 
   const oee = kpiData?.productivityByTechnique?.[0]?.occupancyRate || 92.4;
   const machinesCount = kpiData?.totalJobs || 0;
   const totalEnergyToday = energyStats?.totalConsumption || 0;
-  const energyUnavailable = !canReadEnergy || energyError;
 
   return (
     <MainLayout>
@@ -48,14 +40,14 @@ export default function DigitalTwin() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
+            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
               Gêmeo Digital 12/10 (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
+             <Badge variant="outline" className="bg-success/10 text-success border-emerald-500/20 font-black gap-2 h-9 px-4">
                 <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
              </Badge>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
@@ -82,17 +74,9 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {energyUnavailable ? (
-                      <p className="text-3xl font-black text-muted-foreground">--</p>
-                    ) : (
-                      <p className="text-3xl font-black">
-                        {totalEnergyToday.toFixed(1)}{' '}
-                        <span className="text-sm font-bold text-muted-foreground">kW/h</span>
-                      </p>
-                    )}
+                    <p className="text-3xl font-black">{totalEnergyToday.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">kW/h</span></p>
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                      <TrendingUp className="h-3 w-3" />
-                      {energyUnavailable ? 'Indisponível (sem acesso à energia)' : 'Sincronizado com Fábrica'}
+                       <TrendingUp className="h-3 w-3" /> Sincronizado com Fábrica
                     </div>
                   </CardContent>
                </Card>

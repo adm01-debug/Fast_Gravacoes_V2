@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Truck,
+  Package,
   Search,
   Plus,
   Clock,
   CheckCircle2,
   AlertTriangle,
+  ArrowRight,
   ExternalLink,
   Filter,
   MoreVertical,
@@ -72,29 +74,14 @@ export default function LogisticsPage() {
     return shipments.data?.reduce((acc, s) => acc + (s.freight_cost || 0), 0) || 0;
   }, [shipments.data]);
 
-  // Single source for the tracking URL — URLSearchParams encodes order
-  // numbers with reserved characters (e.g. "A&B") for both copy and open.
-  const buildTrackingLink = (orderNumber?: string | null, jobId?: string | null) => {
-    const params: Record<string, string> = { q: orderNumber ?? '' };
-    if (jobId) params.j = jobId;
-    return `/track?${new URLSearchParams(params)}`;
-  };
-
-  const handleCopyLink = (orderNumber: string, jobId?: string | null) => {
-    const link = `${window.location.origin}${buildTrackingLink(orderNumber, jobId)}`;
+  const handleCopyLink = (orderNumber: string) => {
+    const link = `${window.location.origin}/track?q=${orderNumber}`;
     navigator.clipboard.writeText(link);
     toast.success(t('logistics.copyLink') + '!');
   };
 
-  const handleStatusUpdate = (id: string, status: DbShipment['status'], currentStatus?: DbShipment['status']) => {
-      // Alinhado ao EditShipmentModal: grava a data real na transição para
-      // delivered — o atalho não pode deixar o envio entregue sem data.
-      // Repetir o atalho num envio já entregue preserva a data original.
-      const isDelivering = status === 'delivered' && currentStatus !== 'delivered';
-      updateShipment.mutate({
-        id,
-        data: isDelivering ? { status, actual_delivery: new Date().toISOString() } : { status },
-      });
+  const handleStatusUpdate = (id: string, status: DbShipment['status']) => {
+    updateShipment.mutate({ id, data: { status } });
   };
 
   return (
@@ -104,7 +91,7 @@ export default function LogisticsPage() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2">
               <Truck className="h-8 w-8 text-primary" />
               <span className="gradient-text">Logística Inteligente 10/10</span>
             </h1>
@@ -297,7 +284,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
+                              onClick={() => window.open(`/track?q=${shipment.job?.order_number}`, '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -311,14 +298,12 @@ export default function LogisticsPage() {
                                 <DropdownMenuItem onClick={() => setEditingShipment(shipment)}>
                                   Editar Envio
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => shipment.job?.order_number && handleCopyLink(shipment.job.order_number, shipment.job_id ?? shipment.job?.id)}>
+                                <DropdownMenuItem onClick={() => handleCopyLink(shipment.job?.order_number)}>
                                   Copiar Link
                                 </DropdownMenuItem>
-                                {shipment.status !== 'delivered' && (
-                                                                  <DropdownMenuItem onClick={() => handleStatusUpdate(shipment.id, 'delivered', shipment.status)}>
-                                                                    Marcar como Entregue
-                                                                  </DropdownMenuItem>
-                                                                )}
+                                <DropdownMenuItem onClick={() => handleStatusUpdate(shipment.id, 'delivered')}>
+                                  Marcar como Entregue
+                                </DropdownMenuItem>
                                 <DropdownMenuItem className="text-destructive" onClick={() => handleStatusUpdate(shipment.id, 'cancelled')}>
                                   Cancelar Envio
                                 </DropdownMenuItem>
