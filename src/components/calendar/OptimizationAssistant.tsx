@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Zap, AlertTriangle, TrendingDown, Target, Loader2 } from 'lucide-react';
+import { Sparkles, Zap, AlertTriangle, TrendingDown, Target, ZapOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useLoadBalancingWithActions } from '@/features/analytics';
 
 interface OptimizationAssistantProps {
   utilizationByMachine: Record<string, number>;
@@ -14,12 +13,6 @@ interface OptimizationAssistantProps {
 
 export function OptimizationAssistant({ utilizationByMachine, machineCount }: OptimizationAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const {
-    suggestions: balancingSuggestions,
-    isLoading: isLoadingBalancing,
-    applyAllSuggestions,
-    isApplying,
-  } = useLoadBalancingWithActions();
 
   const averageUtilization = Object.values(utilizationByMachine).length > 0
     ? Object.values(utilizationByMachine).reduce((a, b) => a + b, 0) / machineCount
@@ -75,14 +68,14 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount }: Op
                   <div className="flex justify-between text-xs font-medium">
                     <span className="text-muted-foreground">Ocupação Média do Dia</span>
                     <span className={cn(
-                      averageUtilization > 0.8 ? "text-orange-400" :
+                      averageUtilization > 0.8 ? "text-orange-400" : 
                       averageUtilization > 0.5 ? "text-green-400" : "text-blue-400"
                     )}>
                       {Math.round(averageUtilization * 100)}%
                     </span>
                   </div>
                   <div className="h-2 w-full bg-muted/30 rounded-full overflow-hidden">
-                    <motion.div
+                    <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: `${averageUtilization * 100}%` }}
                       className={cn(
@@ -120,35 +113,13 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount }: Op
                     SUGESTÃO DE IA
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {lowUtilization.length > 0
+                    {lowUtilization.length > 0 
                       ? "Distribua 15% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
                       : "Sequencie jobs por cor para reduzir o tempo de setup em 25 minutos estimados hoje."}
                   </p>
-                  {/* O botao aplica de verdade: useLoadBalancingWithActions move os jobs das
-                      maquinas sobrecarregadas para as ociosas da mesma tecnica (o hook avisa o
-                      resultado por toast). Ele analisa sempre o dia de hoje, enquanto o painel
-                      acima e do dia selecionado no calendario — por isso o rotulo diz "de hoje".
-                      Sem sugestao real de redistribuicao nao ha botao, so a informacao. */}
-                  {balancingSuggestions.length > 0 ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 text-[10px] p-0 text-primary hover:bg-transparent mt-1"
-                      onClick={() => { void applyAllSuggestions().catch(() => undefined); }}
-                      disabled={isApplying}
-                    >
-                      {isApplying && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
-                      {isApplying
-                        ? 'Aplicando rebalanceamento...'
-                        : `Aplicar rebalanceamento de hoje (${balancingSuggestions.length}) →`}
-                    </Button>
-                  ) : (
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {isLoadingBalancing
-                        ? 'Analisando a carga das máquinas...'
-                        : 'Nenhuma redistribuição aplicável hoje.'}
-                    </p>
-                  )}
+                  <Button size="sm" variant="ghost" className="h-7 text-[10px] p-0 text-primary hover:bg-transparent mt-1">
+                    Ver simulação de rebalanceamento →
+                  </Button>
                 </div>
 
                 {/* OEE Projection */}
