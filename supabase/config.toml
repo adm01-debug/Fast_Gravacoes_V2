@@ -20,3 +20,18 @@ verify_jwt = true
 
 [functions.validate-login-ip]
 verify_jwt = false
+
+[functions.cleanup-security-logs]
+verify_jwt = false
+
+[functions.security-alert]
+verify_jwt = false
+
+[functions.rate-limit-check]
+verify_jwt = false
+
+[functions.new-device-alert]
+verify_jwt = false
+
+[functions.check-login-lockout]
+verify_jwt = false
