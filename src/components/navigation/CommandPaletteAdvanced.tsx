@@ -168,6 +168,7 @@ export function CommandPaletteAdvanced() {
       <div className="flex items-center gap-2 px-3 border-b">
         <Command className="h-4 w-4 text-muted-foreground" />
         <CommandInput
+          aria-label="Buscar comandos, páginas e ações"
           placeholder={mode === "actions" ? "Digite uma ação..." : mode === "navigation" ? "Ir para..." : "Buscar comandos, páginas, ações..."}
           value={query} onValueChange={setQuery} className="border-0 focus:ring-2 focus:ring-ring"
         />

@@ -111,18 +111,21 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
           {/* Etapa 081: o antigo "Sincronizar Tudo" so disparava um toast de sucesso;
               nao existe envio de parametros para a maquina. O "Copiar" ao lado e o
               que entrega o valor de verdade ao operador. */}
-          <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted">
+          <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted" aria-label="Copiar dados">
             {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-[11px] text-left border-collapse">
+          <caption className="sr-only">Artefatos tecnicos</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
+              {/* Coluna do botão "copiar linha": cabeçalho só para leitor de tela (sem th vazio/ausente). */}
+              <th className="px-4 py-2.5 w-10"><span className="sr-only">Ação</span></th>
             </tr>
           </thead>
           <tbody>
@@ -145,7 +148,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                     <Check className="h-3 w-3" />
                   </button>
                 </td>
-
               </tr>
             ))}
             {/* Etapas 110/272 (UI-23): tabela do artefato sem linha de dado
