@@ -1,5 +1,10 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
-import { Bell, BellOff, Volume2, VolumeX, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, X, ListTodo, Activity } from 'lucide-react';
+import { Bell, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, Activity } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -10,8 +15,6 @@ import { useTPMNotifications } from '@/features/notifications';
 import { useNotificationSettings } from '@/features/notifications';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { toast } from 'sonner';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TPMNotificationTemplates } from './TPMNotificationTemplates';
@@ -32,7 +35,7 @@ interface ValidationData {
 type TestChannel = 'email' | 'whatsapp' | 'push';
 
 export function TPMNotificationSettings() {
-  const { permission, isSupported, requestPermission, sendTestNotification } = useTPMNotifications();
+  const { permission, requestPermission, sendTestNotification } = useTPMNotifications();
   const { settings, isLoading, updateSettings } = useNotificationSettings();
   const { machines } = useTPM();
   const [whatsappNumber, setWhatsappNumber] = useState('');
@@ -76,8 +79,8 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result && result.needsValidation) {
-      setValidationData(result);
+    if (result && result.needsValidation && result.machine) {
+      setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
       setShowValidation(true);
     } else if (result && result.success) {
       setShowValidation(false);
@@ -301,9 +304,13 @@ export function TPMNotificationSettings() {
                     ].map(type => (
                       <div
                         key={type.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Alternar alerta ${type.label}`}
                         onClick={() => handleToggleType(type.id)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggleType(type.id); } }}
                         className={cn(
-                          "flex items-center gap-3 p-3 rounded-lg border border-border/50 cursor-pointer transition-all",
+                          "flex items-center gap-3 p-3 rounded-lg border border-border/50 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           settings?.notification_types.includes(type.id) ? "bg-primary/10 border-primary/40" : "bg-card hover:bg-secondary/20"
                         )}
                       >
