@@ -64,6 +64,17 @@ if (SENTRY_ENABLED) {
 }
 
 // Register Service Worker for PWA / push notifications.
+// Etapa 210 (OBS-01): tratador global — erros fora de componente React
+// (promise rejeitada, callback, listener) nao passam por nenhum limite.
+// `captureException` descarta a repeticao do mesmo erro dentro de 10 s, entao o
+// mesmo defeito que derruba um limite e sobe ao tratador sai uma vez so.
+const reportToMonitoring = (error: unknown) => {
+  import('@/lib/errorMonitoring').then(({ captureException }) => {
+    captureException(error, { boundary: 'window' });
+  });
+};
+window.addEventListener('unhandledrejection', (event) => reportToMonitoring(event.reason));
+window.addEventListener('error', (event) => reportToMonitoring(event.error ?? event.message));
 // The hooks in features/notifications/* aguardam `navigator.serviceWorker.ready`,
 // portanto sem registro elas ficariam esperando indefinidamente.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

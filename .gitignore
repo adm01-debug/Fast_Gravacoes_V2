@@ -70,3 +70,7 @@ docs/contexto/regras/*
 .autofix/
 .audit/
 .impeccable/
+
+# Artefatos de execução local (scripts de sessão e PDFs gerados pelo app)
+/s.sh
+conversa-tecnica-*.pdf
