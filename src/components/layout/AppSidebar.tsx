@@ -7,12 +7,12 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, LogOut, Shield, Menu } from 'lucide-react';
 
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
@@ -27,13 +27,14 @@ import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
-import { StaggeredList, useRipple } from '../ui/micro-interactions';
+import { StaggeredList } from '../ui/micro-interactions';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<string[]>(['home', 'planning']);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, isCoordinator, isAdmin, user } = useAuth();
+  const { profile, role, signOut, user } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -72,7 +73,7 @@ export function AppSidebar() {
     return navGroups
       .map(group => ({
         ...group,
-        items: group.items.filter(item => 
+        items: group.items.filter(item =>
           !item.allowedRoles || (role && item.allowedRoles.includes(role))
         )
       }))
@@ -80,7 +81,7 @@ export function AppSidebar() {
   }, [role]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item => 
+    return adminNavItems.filter(item =>
       !item.allowedRoles || (role && item.allowedRoles.includes(role))
     );
   }, [role]);
@@ -150,13 +151,21 @@ export function AppSidebar() {
                   exit={{ width: 0, opacity: 0 }}
                   className="flex-shrink-0"
                 >
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
                       trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
+                      // Sentinela de dialog primeiro (mesmo padrão de
+                      // BackButton/MainLayout/Breadcrumbs): com dialog aberto
+                      // o Voltar só o fecha — confirmar "descartar?" aqui seria
+                      // enganoso.
+                      if (hasActiveDialogSentinel()) {
+                        goBack();
+                        return;
+                      }
                       confirmIfDirty(goBack);
                     }}
                     className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
@@ -166,11 +175,11 @@ export function AppSidebar() {
                 </motion.div>
               )}
             </AnimatePresence>
-            
+
             <div className="flex-shrink-0">
-              <BrandLogo 
-                collapsed={collapsed && !isMobile} 
-                size={collapsed && !isMobile ? "sm" : "md"} 
+              <BrandLogo
+                collapsed={collapsed && !isMobile}
+                size={collapsed && !isMobile ? "sm" : "md"}
                 showSubtitle={!collapsed || isMobile}
               />
             </div>
@@ -291,7 +300,7 @@ export function AppSidebar() {
               </div>
             </div>
           )}
-          
+
           {collapsed && !isMobile ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
