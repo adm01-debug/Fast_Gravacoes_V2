@@ -28,6 +28,7 @@ const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').the
 const Breadcrumbs = lazy(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
 const BackButton = lazy(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
 const SwipeIndicator = lazy(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
+const TopProgressBar = lazy(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
 
 
 
@@ -79,6 +80,9 @@ export function MainLayout({ children }: MainLayoutProps) {
       <div className="flex h-screen w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
         <SkipLinks />
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
 
         {/* Sidebar - hidden on mobile, shown on tablet+ */}
         <AppSidebar />
@@ -87,8 +91,9 @@ export function MainLayout({ children }: MainLayoutProps) {
           ref={swipeRef as React.RefObject<HTMLDivElement>}
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
-            "h-full scrollbar-thin"
+            "h-full scrollbar-thin outline-none"
           )}
+          id="main-content-scroll"
         >
 
           <OfflineStatusBanner />
