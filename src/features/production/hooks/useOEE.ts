@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
+import { logger } from '@/lib/logger';
 
 // Data validation helpers
 function isValidDate(dateStr: string | null | undefined): boolean {
@@ -229,7 +230,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const planned = Math.max(machineDays * plannedMinPerDay, estimated);
       const avail = planned > 0 ? Math.min(100, (actual / planned) * 100) : 100;
       const perf = actual > 0 ? Math.min(100, (estimated / actual) * 100) : 100;
-      const qual = produced > 0 ? Math.min(100, ((produced - lost) / produced) * 100) : 100;
+      const qual = produced > 0 ? Math.max(0, Math.min(100, ((produced - lost) / produced) * 100)) : 100;
       const oee = (avail / 100) * (perf / 100) * (qual / 100) * 100;
       return { oee, avail, perf, qual, actual, estimated, produced, lost, planned };
     };
@@ -265,7 +266,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         idealCycleMinutes: current.estimated,
         actualCycleMinutes: current.actual,
         totalPiecesProduced: current.produced,
-        goodPieces: current.produced - current.lost,
+        goodPieces: Math.max(0, current.produced - current.lost),
         lostPieces: current.lost,
         totalJobs: machineJobs.length,
         completedJobs: machineJobs.length,
@@ -506,7 +507,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
-    console.log(`Downloading ${format} report...`);
+    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
   return { data, isLoading, downloadReport };
