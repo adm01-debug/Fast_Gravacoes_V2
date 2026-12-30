@@ -120,13 +120,16 @@ export function conferir(arquivos) {
       );
       continue;
     }
-    if (!noLock.has(alvo)) {
+    // Versao cravada exata nao aparece na secao `specifiers` (o Deno guarda o
+    // range la); o que prova que ela foi resolvida é o tarball na secao `npm`.
+    const resolvida = noLock.has(alvo) || instalaveis.has(alvo);
+    if (!resolvida) {
       const lista = [...arquivos_afetados].slice(0, 3).join(', ');
       const mais = arquivos_afetados.size > 3 ? ` (+${arquivos_afetados.size - 3})` : '';
       problemas.push(
         `"${alvo}" e importado em ${lista}${mais}, mas o deno.lock nao resolve essa versao. Num runner limpo o "deno check --frozen" falha com "Could not find a matching package". Alinhe o import com a versao do package.json/deno.lock.`,
       );
-    } else if (!instalaveis.has(alvo)) {
+    } else if (noLock.has(alvo) && !instalaveis.has(alvo)) {
       problemas.push(
         `"${alvo}" esta nos specifiers do deno.lock mas sem tarball resolvido na secao "npm": num runner limpo o --frozen nao consegue instalar. Rode "deno install" e commite o deno.lock.`,
       );
