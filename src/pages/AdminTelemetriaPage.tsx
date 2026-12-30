@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { intervaloAuto } from '@/lib/queryConfig';
 import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -20,8 +19,7 @@ import { TelemetryCharts } from "@/features/admin/components/telemetry/Telemetry
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TableScroll } from "@/components/ui/table-scroll";
-import { useVirtualRows } from "@/hooks/useVirtualRows";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface TelemetryRow {
   id: string;
@@ -162,7 +160,7 @@ export default function AdminTelemetriaPage() {
       }
       return data ?? [];
     },
-    refetchInterval: realtimeEnabled ? () => intervaloAuto(10_000) : false, // Auto-refresh every 10s if realtime is enabled
+    refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
 
   const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
@@ -205,7 +203,7 @@ export default function AdminTelemetriaPage() {
       return (data as unknown as ErrorLog[]) || [];
     },
     enabled: activeTab === "errors",
-    refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,
+    refetchInterval: realtimeEnabled ? 15000 : false,
   });
 
   const handleCleanup = async () => {
@@ -226,17 +224,6 @@ export default function AdminTelemetriaPage() {
   const slow = queryRows.filter(r => r.severity === "slow").length;
   const errorsCount = queryRows.filter(r => r.severity === "error").length;
   const perfSummary = summarizePerformanceTraces(performanceRows);
-
-  // Etapa 154 (A.19.41): as consultas trazem ate 500 linhas cada; so as visiveis
-  // viram DOM.
-  const queryVirtual = useVirtualRows(queryRows, 41);
-  const performanceVirtual = useVirtualRows(performanceRows, 96);
-  const errorVirtual = useVirtualRows(errorRows, 320);
-  // Extraido antes do JSX: o lint so reconhece o uso do ref quando a propriedade
-  // e lida fora da arvore de elementos.
-  const { scrollRef: queryScrollRef, bodyStyle: queryBodyStyle, rowStyle: queryRowStyle, rows: queryVirtuais } = queryVirtual;
-  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle } = performanceVirtual;
-  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle } = errorVirtual;
 
   return (
     <MainLayout>
@@ -294,18 +281,18 @@ export default function AdminTelemetriaPage() {
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
               size="icon" 
-              className={cn(realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
+              className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" onClick={() => {
+            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();
-            }} aria-label="Atualizar">
+            }}>
               <RefreshCw className="h-4 w-4" />
             </Button>
             
@@ -401,10 +388,8 @@ export default function AdminTelemetriaPage() {
                 </Select>
               </CardHeader>
               <CardContent>
-                <TableScroll>
-                  <div ref={queryScrollRef} className="h-[400px] overflow-auto">
+                <ScrollArea className="h-[400px]">
                   <table className="w-full text-xs">
-                    <caption className="sr-only">Operacoes registradas por hora</caption>
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
                         <th className="p-3 text-left">Hora</th>
@@ -414,9 +399,18 @@ export default function AdminTelemetriaPage() {
                         <th className="p-3 text-center">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y" style={queryBodyStyle}>
-                      {queryVirtuais.map(({ item: r, ...row }) => (
-                        <tr key={r.id} style={queryRowStyle(row)} className="hover:bg-muted/30 transition-colors">
+                    <tbody className="divide-y">
+                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
+                          so o cabecalho, sem distinguir de falha de leitura. */}
+                      {queryRows.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
+                            Nenhum registro de telemetria neste período e filtro.
+                          </td>
+                        </tr>
+                      )}
+                      {queryRows.map((r) => (
+                        <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
                           <td className="p-3 font-mono font-bold">{r.operation}</td>
                           <td className="p-3 text-muted-foreground truncate max-w-[150px]">{r.rpc_name || r.table_name || '-'}</td>
@@ -439,8 +433,7 @@ export default function AdminTelemetriaPage() {
                       ))}
                     </tbody>
                   </table>
-                  </div>
-                  </TableScroll>
+                </ScrollArea>
               </CardContent>
             </Card>
           </TabsContent>
@@ -473,15 +466,15 @@ export default function AdminTelemetriaPage() {
 
                     <div className="pt-2">
                       <p className="text-xs font-bold uppercase tracking-wider mb-4">Tempos de Renderização & Fetch (Frontend)</p>
-                      <div ref={perfScrollRef} className="h-[400px] overflow-auto">
-                        <div className="space-y-4" style={perfBodyStyle}>
+                      <ScrollArea className="h-[400px]">
+                        <div className="space-y-4">
                           {performanceRows.length > 0 ? (
-                            performanceVirtual.rows.map(({ item: p, ...row }) => (
-                              <div key={p.id} style={perfRowStyle(row)} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50 bg-background">
+                            performanceRows.map((p) => (
+                              <div key={p.id} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50">
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[11px] uppercase tracking-tighter">
+                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
@@ -514,7 +507,7 @@ export default function AdminTelemetriaPage() {
                             </div>
                           )}
                         </div>
-                      </div>
+                      </ScrollArea>
                     </div>
                   </div>
                 </CardContent>
@@ -572,11 +565,11 @@ export default function AdminTelemetriaPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div ref={errorScrollRef} className="h-[600px] overflow-auto">
-                  <div className="space-y-4" style={errorBodyStyle}>
+                <ScrollArea className="h-[600px]">
+                  <div className="space-y-4">
                     {errorRows.length > 0 ? (
-                      errorVirtual.rows.map(({ item: err, ...row }) => (
-                        <div key={err.id} style={errorRowStyle(row)} className="border rounded-xl overflow-hidden bg-card/50 bg-background">
+                      errorRows.map((err) => (
+                        <div key={err.id} className="border rounded-xl overflow-hidden bg-card/50">
                           <div className="p-4 bg-muted/30 border-b flex items-start justify-between gap-4">
                             <div className="flex items-start gap-3">
                               <div className={cn(
@@ -586,7 +579,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
+                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 
@@ -595,7 +588,7 @@ export default function AdminTelemetriaPage() {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-[11px] bg-background">
+                            <Badge variant="outline" className="text-[9px] bg-background">
                               {attrStr(err.metadata, 'level', 'error')}
                             </Badge>
                           </div>
@@ -625,7 +618,7 @@ export default function AdminTelemetriaPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </ScrollArea>
               </CardContent>
             </Card>
           </TabsContent>
