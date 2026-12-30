@@ -20,6 +20,7 @@ import {
   History,
   DollarSign,
   Activity,
+  TrendingDown,
   Pencil,
   Trash2,
   Save,
@@ -27,8 +28,11 @@ import {
   Camera,
   Archive
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { jobsService } from "@/features/jobs/services/jobsService";
+import { QUERY_KEYS } from "@/lib/queryConfig";
+import { DbJob, JobConflictError, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -38,6 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
+import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
@@ -49,20 +54,22 @@ import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
 import { toast } from "sonner";
-import { ProductionPhotos } from "@/components/production/ProductionPhotos";
+import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
-const jobEditSchema = z.object({
-  order_number: z.string().min(1, 'Número da OS é obrigatório'),
-  client: z.string().min(1, 'Cliente é obrigatório'),
-  product: z.string().min(1, 'Produto é obrigatório'),
-  quantity: z.number().min(1, 'Quantidade é obrigatória'),
-  gravure_color: z.string().optional(),
-  notes: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
+// Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
+// no detalhe cobre os mesmos limites que a criacao e a leitura.
+// A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao.
+const jobEditSchema = jobEditFieldsSchema.pick({
+  order_number: true,
+  client: true,
+  product: true,
+  gravure_color: true,
+  notes: true,
+  priority: true,
+  quantity: true,
 });
-
-type JobEditValues = z.infer<typeof jobEditSchema>;
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -99,13 +106,20 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
-  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
+  // O schema canonico traz `.optional().nullable()` em tres campos; o form
+  // trabalha com string vazia e normaliza no envio.
+  type JobEditFormValues = z.input<typeof jobEditSchema>;
+  type JobEditOutput = z.output<typeof jobEditSchema>;
+
+  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditFormValues, unknown, JobEditOutput>({
     resolver: zodResolver(jobEditSchema),
     mode: "onBlur"
   });
 
   useEffect(() => {
     if (job) {
+      // O formulario parte sempre da linha clicada; edicoes pendentes nao
+      // devem ser sobrescritas pelo refresh silencioso da leitura fresca.
       reset({
         order_number: job.order_number,
         client: job.client,
@@ -118,34 +132,64 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
     }
   }, [job, reset]);
 
-  if (!job) return null;
+  /* Lista e calendario guardam a linha lida na renderizacao: concluida,
+     reaberta ou editada por outra pessoa, o modal mostrava o estado antigo.
+     A leitura fresca usa `jobsService.getById` (com tecnica e maquina). */
+  const jobId = job?.id;
+  const { data: freshJob } = useQuery({
+    queryKey: [QUERY_KEYS.JOBS, 'byId', jobId],
+    queryFn: () => jobsService.getById(jobId as string),
+    enabled: open && Boolean(jobId),
+    staleTime: 15_000,
+  });
+  const jobView = (freshJob as unknown as DbJob | undefined) ?? job;
 
-  const technique = getTechniqueById(job.technique_id);
-  const machine = getMachineById(job.machine_id);
-  const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
-  const canArchive = job.status === 'finished' && (isManager || isAdmin);
+  if (!jobView) return null;
 
-  const handleSave = async (data: JobEditValues) => {
+  const technique = getTechniqueById(jobView.technique_id);
+  const machine = getMachineById(jobView.machine_id);
+  const canDelete = !jobView.produced_quantity && !jobView.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(jobView.status);
+  const canArchive = jobView.status === 'finished' && (isManager || isAdmin);
+
+  const handleSave = async (data: JobEditOutput) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data });
+      // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
+      // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
+      // recebe o aviso de recarregar em vez de sobrescrever em silencio.
+      await updateJobMutation.mutateAsync({
+        jobId: jobView.id,
+        expectedUpdatedAt: jobView.updated_at,
+        data: {
+          order_number: data.order_number,
+          client: data.client,
+          product: data.product,
+          quantity: data.quantity,
+          priority: data.priority,
+          gravure_color: data.gravure_color ?? null,
+          notes: data.notes ?? null,
+        },
+      });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
-      // Error handled by mutation
+      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
+        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
+      }
+      // Demais erros: tratados pelo handler da mutation.
     }
   };
 
   const handleDelete = async () => {
     const confirmed = await confirm({
       title: t('jobs.deleteJob') || 'Excluir Job',
-      description: t('jobs.deleteConfirmation', { order: job.order_number }) || `Tem certeza que deseja excluir o job ${job.order_number}? Esta ação não pode ser desfeita.`,
+      description: t('jobs.deleteConfirmation', { order: jobView.order_number }) || `Tem certeza que deseja excluir o job ${jobView.order_number}? Esta ação não pode ser desfeita.`,
       confirmLabel: t('common.delete'),
       variant: 'destructive'
     });
 
     if (confirmed) {
       try {
-        await deleteJobMutation.mutateAsync(job.id);
+        await deleteJobMutation.mutateAsync(jobView.id);
         toast.success(t('jobs.jobDeleted'));
         onOpenChange(false);
       } catch (error) {
@@ -157,13 +201,13 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const handleArchive = async () => {
     const confirmed = await confirm({
       title: 'Arquivar OS',
-      description: `A OS ${job.order_number} sairá da listagem de operação e ficará no histórico de arquivadas, com toda a produção registrada. Deseja arquivar?`,
+      description: `A OS ${jobView.order_number} sairá da listagem de operação e ficará no histórico de arquivadas, com toda a produção registrada. Deseja arquivar?`,
       confirmLabel: 'Arquivar',
     });
 
     if (confirmed) {
       try {
-        await archiveJobMutation.mutateAsync(job.id);
+        await archiveJobMutation.mutateAsync(jobView.id);
         toast.success('OS arquivada.');
         onOpenChange(false);
       } catch (error) {
@@ -188,7 +232,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
       return;
     }
     try {
-      await updateStatusMutation.mutateAsync({ jobId: job.id, status: 'cancelled', cancelReason: reason });
+      await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
       toast.success('OS cancelada.');
       setIsCancelOpen(false);
       setCancelReason("");
@@ -206,16 +250,16 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
     if (onStatusChange) {
       switch (action) {
         case 'start':
-          onStatusChange(job.id, 'production');
+          onStatusChange(jobView.id, 'production');
           break;
         case 'pause':
-          onStatusChange(job.id, 'paused');
+          onStatusChange(jobView.id, 'paused');
           break;
         case 'finish':
-          onStatusChange(job.id, 'finished');
+          onStatusChange(jobView.id, 'finished');
           break;
         case 'rework':
-          onStatusChange(job.id, 'rework');
+          onStatusChange(jobView.id, 'rework');
           break;
       }
     }
@@ -231,10 +275,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             <div className="space-y-1">
               <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Hash className="h-5 w-5 text-primary" />
-                {job.order_number}
+                {jobView.order_number}
+                <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
               </DialogTitle>
               <DialogDescription id="job-details-description" className="text-xs text-muted-foreground">
-                {t('jobs.viewDetailsAndManage')} - {job.product}
+                {t('jobs.viewDetailsAndManage')} - {jobView.product}
               </DialogDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -243,7 +288,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => duplicateJob(job)}
+                    onClick={() => duplicateJob(jobView)}
                     className="border-border/50 text-muted-foreground hover:text-foreground"
                     title="Duplicar Job"
                   >
@@ -296,26 +341,26 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
                 </div>
               )}
-              <Badge className={`${priorityColors[job.priority]} border`}>
-                {priorityLabels[job.priority]}
+              <Badge className={`${priorityColors[jobView.priority]} border`}>
+                {priorityLabels[jobView.priority]}
               </Badge>
-              <StatusBadge status={job.status} />
+              <StatusBadge status={jobView.status} />
             </div>
           </div>
           <DialogDescription className="sr-only">
-            {t('jobs.detailsFor', { order: job.order_number })}
+            {t('jobs.detailsFor', { order: jobView.order_number })}
           </DialogDescription>
         </DialogHeader>
 
-                {job.status === 'cancelled' && job.cancel_reason && (
+                {jobView.status === 'cancelled' && jobView.cancel_reason && (
                   <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
                     <p className="text-xs font-semibold uppercase text-destructive">Motivo do cancelamento</p>
-                    <p className="mt-1 text-sm text-foreground">{job.cancel_reason}</p>
+                    <p className="mt-1 text-sm text-foreground">{jobView.cancel_reason}</p>
                   </div>
                 )}
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 h-auto">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -325,9 +370,14 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               <Activity className="h-3 w-3" />
               {t('common.quality')}
             </TabsTrigger>
+            <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <TrendingDown className="h-3 w-3" />
+              Perdas
+            </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
               {t('common.photos')}
+              <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
             </TabsTrigger>
             <TabsTrigger value="costs" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <DollarSign className="h-3 w-3" />
@@ -383,7 +433,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                           {...field}
                           type="number"
                           value={value}
-                          onChange={(e) => onChange(safeParseInt(e.target.value, 0))}
+                          onChange={(e) => onChange(safeParseInt(e.target.value, 0)) as never}
                           className={errors.quantity ? 'border-destructive' : ''}
                         />
                       )}
@@ -436,14 +486,14 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{job.client}</h3>
-                      <p className="text-muted-foreground mt-1">{job.product}</p>
+                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Details Grid */}
-                <JobInfoGrid job={job} machine={machine} />
+                <JobInfoGrid job={jobView} machine={machine} />
 
                 {/* Technique & Machine */}
                 <div className="flex gap-4">
@@ -472,60 +522,64 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 {/* QR Code Section */}
                 <div className="flex justify-center">
                   <JobQRCode
-                    jobId={job.id}
-                    orderNumber={job.order_number}
-                    product={job.product}
-                    client={job.client}
+                    jobId={jobView.id}
+                    orderNumber={jobView.order_number}
+                    product={jobView.product}
+                    client={jobView.client}
                     size={120}
                   />
                 </div>
 
                 {/* Notes */}
-                {job.notes && (
+                {jobView.notes && (
                   <div className="p-4 rounded-xl bg-muted/20 border border-border/30">
                     <div className="flex items-center gap-2 mb-2">
                       <FileText className="h-4 w-4 text-muted-foreground" />
                       <p className="text-xs text-muted-foreground">Observações</p>
                     </div>
-                    <p className="text-sm text-foreground">{job.notes}</p>
+                    <p className="text-sm text-foreground">{jobView.notes}</p>
                   </div>
                 )}
 
                 <Separator className="bg-border/50" />
 
                 {/* Quick Actions */}
-                <JobQuickActions job={job} handleAction={handleAction} />
+                <JobQuickActions job={jobView} handleAction={handleAction} />
               </>
             )}
           </TabsContent>
 
           <TabsContent value="instructions">
-            <JobInstructionsTab techniqueId={job.technique_id} productCategoryId={job.product_category_id} />
+            <JobInstructionsTab techniqueId={jobView.technique_id} productCategoryId={jobView.product_category_id} />
           </TabsContent>
 
           <TabsContent value="quality">
-            <JobQualityTab jobId={job.id} techniqueId={job.technique_id} machineId={job.machine_id} />
+            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} />
+          </TabsContent>
+
+          <TabsContent value="losses">
+            <JobLossesTab jobId={jobView.id} />
           </TabsContent>
 
           <TabsContent value="photos" className="mt-4">
             <ScrollArea className="h-[450px] pr-4">
               <ProductionPhotos
-                photos={job.production_photos}
-                jobId={job.id}
+                photos={jobView.production_photos}
+                jobId={jobView.id}
               />
             </ScrollArea>
           </TabsContent>
 
           <TabsContent value="costs">
-            <JobCostsTab jobId={job.id} />
+            <JobCostsTab jobId={jobView.id} />
           </TabsContent>
 
           <TabsContent value="traceability">
-            <JobTraceabilityTab jobId={job.id} />
+            <JobTraceabilityTab jobId={jobView.id} />
           </TabsContent>
 
           <TabsContent value="history">
-            <JobHistoryTab jobId={job.id} />
+            <JobHistoryTab jobId={jobView.id} />
           </TabsContent>
         </Tabs>
       </DialogContent>
@@ -537,7 +591,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
       }}>
         <DialogContent className="max-w-md bg-card border-border/50">
           <DialogHeader>
-            <DialogTitle>Cancelar OS {job.order_number}</DialogTitle>
+            <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
               O motivo é obrigatório e fica registrado na OS.
             </DialogDescription>
