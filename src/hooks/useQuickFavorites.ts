@@ -8,8 +8,9 @@ import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -43,7 +44,7 @@ const AVAILABLE_SHORTCUTS: QuickFavorite[] = [
   { id: 'assistant', label: 'Assistente IA', href: '/assistant', icon: 'Bot' },
   { id: 'machines', label: 'Máquinas', href: '/machines', icon: 'Printer' },
   { id: 'operators', label: 'Operadores', href: '/operators', icon: 'Users' },
-  { id: 'new-job', label: 'Novo Agendamento', href: '/new-job', icon: 'Plus' },
+  { id: 'new-job', label: 'Novo Agendamento', href: ROUTE_PATHS.newJob, icon: 'Plus' },
 ];
 
 const MAX_FAVORITES = 6;
@@ -61,7 +62,7 @@ export function useQuickFavorites() {
   // por substituicao, a primeira edicao depois de uma falha SOBRESCREVIA os
   // favoritos reais da pessoa. Agora o erro sobe, a consulta fica em `isError`
   // e nenhuma gravacao parte de um estado inventado.
-  const { data: dbFavorites, isLoading, isFetched, isSuccess, error: favoritesError } = useQuery({
+  const { data: dbFavorites, isLoading, isFetched, isSuccess, isError, error: favoritesError, refetch: refetchFavorites } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
@@ -117,20 +118,13 @@ export function useQuickFavorites() {
               }], { onConflict: 'user_id' })
               .then(({ error }) => {
                 if (error) {
-                  toast({
-                    title: 'Erro na migração',
-                    description: 'Não foi possível migrar seus favoritos para a nuvem.',
-                    variant: 'destructive',
-                  });
+                  toast.error('Erro na migração', { description: 'Não foi possível migrar seus favoritos para a nuvem.' });
                 } else {
                   // Update query cache
                   queryClient.setQueryData(['user-favorites', user.id], parsed);
                   // Clean up localStorage
                   localStorage.removeItem(storageKey);
-                  toast({
-                    title: 'Favoritos sincronizados',
-                    description: 'Seus atalhos foram migrados para a nuvem e agora sincronizam entre dispositivos.',
-                  });
+                  toast('Favoritos sincronizados', { description: 'Seus atalhos foram migrados para a nuvem e agora sincronizam entre dispositivos.' });
                 }
               });
           }
@@ -157,11 +151,7 @@ export function useQuickFavorites() {
         ['user-favorites', user.id],
         linha.favorites as unknown as QuickFavorite[]
       );
-      toast({
-        title: '🔄 Favoritos atualizados',
-        description: 'Seus atalhos foram sincronizados de outro dispositivo.',
-        duration: 3000,
-      });
+      toast('🔄 Favoritos atualizados', { description: 'Seus atalhos foram sincronizados de outro dispositivo.', duration: 3000 });
     },
   );
 
@@ -210,7 +200,7 @@ export function useQuickFavorites() {
       queryClient.setQueryData(['user-favorites', user?.id], newFavorites);
     },
     onError: () => {
-      toast({ title: 'Erro ao salvar favoritos', description: 'Não foi possível salvar seus atalhos.', variant: 'destructive' });
+      toast.error('Erro ao salvar favoritos', { description: 'Não foi possível salvar seus atalhos.' });
     },
   });
 
@@ -220,11 +210,7 @@ export function useQuickFavorites() {
 
   const addFavorite = useCallback((shortcut: QuickFavorite) => {
     if (bloqueadoSemLeitura) {
-      toast({
-        title: 'Favoritos não carregados',
-        description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.',
-        variant: 'destructive',
-      });
+      toast.error('Favoritos não carregados', { description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.' });
       return;
     }
     const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
@@ -237,11 +223,7 @@ export function useQuickFavorites() {
 
   const removeFavorite = useCallback((id: string) => {
     if (bloqueadoSemLeitura) {
-      toast({
-        title: 'Favoritos não carregados',
-        description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.',
-        variant: 'destructive',
-      });
+      toast.error('Favoritos não carregados', { description: 'A leitura dos seus atalhos falhou. Recarregue antes de alterar, para não sobrescrever o que está salvo.' });
       return;
     }
     const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
@@ -266,6 +248,8 @@ export function useQuickFavorites() {
     favorites,
     /** Etapa 102: a tela precisa distinguir "sem favoritos" de "nao carregou". */
     error: favoritesError,
+    /** Etapa 102 / A.18.147: permite recarregar sem sair da tela. */
+    retryLoad: refetchFavorites,
     availableShortcuts: AVAILABLE_SHORTCUTS,
     addFavorite,
     removeFavorite,
@@ -275,5 +259,7 @@ export function useQuickFavorites() {
     maxFavorites: MAX_FAVORITES,
     isLoading,
     isSyncing: isSyncing || saveMutation.isPending,
+    /** A.18.147: verdadeiro quando a leitura falhou e nao ha base confiavel. */
+    isLoadFailed: isError || !isSuccess,
   };
 }
