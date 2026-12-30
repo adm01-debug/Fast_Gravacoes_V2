@@ -33,16 +33,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         r => r.period_start <= now && r.period_end >= now
       );
 
-      // Delete existing costs for this job. Erro aqui nao pode passar em
-      // silencio: as linhas antigas ficariam e o insert abaixo as duplicaria.
-      const { error: deleteError } = await supabase
-        .from('abc_job_costs')
-        .delete()
-        .eq('job_id', jobId);
-      if (deleteError) {
-        throw new Error(`Nao foi possivel limpar os custos anteriores: ${deleteError.message}`);
-      }
-
       // Calculate production duration in hours
       const durationHours = job.actual_start_time && job.actual_end_time
         ? (new Date(job.actual_end_time).getTime() - new Date(job.actual_start_time).getTime()) / (1000 * 60 * 60)
@@ -94,10 +84,14 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         });
       }
 
-      if (newCosts.length > 0) {
-        const { error } = await supabase.from('abc_job_costs').insert(newCosts);
-        if (error) throw error;
-      }
+      // AT.46: DELETE + INSERT em uma transacao unica no banco. Antes eram dois
+      // round-trips: se o insert falhasse, o delete ja tinha acontecido e o
+      // custo do job desaparecia.
+      const { error: replaceError } = await supabase.rpc('replace_abc_job_costs', {
+        p_job_id: jobId,
+        p_costs: newCosts,
+      });
+      if (replaceError) throw replaceError;
 
       return newCosts;
     },
