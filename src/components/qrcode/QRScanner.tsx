@@ -25,7 +25,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { parseQrPayload } from "./qrPayload";
-import { scannerJobLink } from "./scanner-links";
 
 interface ScannedJob {
   id: string;
@@ -434,12 +433,11 @@ export const QRScanner = () => {
               <p className="text-sm text-foreground font-medium">{scannedJob.product}</p>
               <p className="text-sm text-muted-foreground">{scannedJob.client}</p>
               <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50"><span>Quantidade: {scannedJob.quantity}</span><span>Produzido: {scannedJob.produced_quantity || 0}</span></div>
-              {/* A.6.6: o link levava a /kanban?os=..., que so preenchia a busca
-                  e obrigava o operador a achar o cartao de novo. O endereco
-                  canonico do detalhe (?modal=job&id=) e consumido pelo
-                  KanbanBoard via useJobDeepLink, entao o QR abre a OS direto. */}
+              {/* Deep link: abre o quadro ja filtrado pela OS lida. O leitor
+                  antigo so mostrava o cartao resumido e obrigava o operador a
+                  procurar a mesma OS de novo pelo numero. */}
               <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-                <Link to={scannerJobLink(scannedJob)}>
+                <Link to={`/kanban?os=${encodeURIComponent(scannedJob.order_number)}`}>
                   <ExternalLink className="h-3 w-3 mr-1" />
                   Abrir a OS no quadro
                 </Link>
