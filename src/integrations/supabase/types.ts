@@ -1600,11 +1600,13 @@ export type Database = {
           performed_by: string | null
           performed_by_name: string | null
           photos: string[] | null
+          quality_responses: Json | null
           schedule_id: string
           signature_url: string | null
           started_at: string
           status: string
           technical_sheet_id: string | null
+          technical_sheet_version: number | null
           total_cost: number | null
         }
         Insert: {
@@ -1626,11 +1628,13 @@ export type Database = {
           performed_by?: string | null
           performed_by_name?: string | null
           photos?: string[] | null
+          quality_responses?: Json | null
           schedule_id: string
           signature_url?: string | null
           started_at?: string
           status?: string
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           total_cost?: number | null
         }
         Update: {
@@ -1652,11 +1656,13 @@ export type Database = {
           performed_by?: string | null
           performed_by_name?: string | null
           photos?: string[] | null
+          quality_responses?: Json | null
           schedule_id?: string
           signature_url?: string | null
           started_at?: string
           status?: string
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           total_cost?: number | null
         }
         Relationships: [
@@ -3378,58 +3384,82 @@ export type Database = {
       }
       technical_sheets: {
         Row: {
+          challenges_notes: string | null
           created_at: string
           created_by: string | null
           description: string | null
           estimated_time_minutes: number | null
+          failure_scenarios: string | null
+          gap_specifications: string | null
           id: string
           ink_specifications: string | null
           is_active: boolean
           machine_settings: Json | null
           material_id: string | null
           product_category_id: string | null
+          quality_checklist: Json | null
+          quality_requirements: string | null
           recommended_machine_id: string | null
+          settings_ranges: Json | null
+          setup_instructions: string | null
           technique_id: string
           title: string
           tooling_specifications: string | null
           updated_at: string
           updated_by: string | null
+          version: number | null
         }
         Insert: {
+          challenges_notes?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_time_minutes?: number | null
+          failure_scenarios?: string | null
+          gap_specifications?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null
           product_category_id?: string | null
+          quality_checklist?: Json | null
+          quality_requirements?: string | null
           recommended_machine_id?: string | null
+          settings_ranges?: Json | null
+          setup_instructions?: string | null
           technique_id: string
           title: string
           tooling_specifications?: string | null
           updated_at?: string
           updated_by?: string | null
+          version?: number | null
         }
         Update: {
+          challenges_notes?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_time_minutes?: number | null
+          failure_scenarios?: string | null
+          gap_specifications?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null
           product_category_id?: string | null
+          quality_checklist?: Json | null
+          quality_requirements?: string | null
           recommended_machine_id?: string | null
+          settings_ranges?: Json | null
+          setup_instructions?: string | null
           technique_id?: string
           title?: string
           tooling_specifications?: string | null
           updated_at?: string
           updated_by?: string | null
+          version?: number | null
         }
         Relationships: [
           {
@@ -3622,6 +3652,7 @@ export type Database = {
           started_at: string | null
           status: string | null
           technical_sheet_id: string | null
+          technical_sheet_version: number | null
           technician_id: string | null
           updated_at: string | null
         }
@@ -3640,6 +3671,7 @@ export type Database = {
           started_at?: string | null
           status?: string | null
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           technician_id?: string | null
           updated_at?: string | null
         }
@@ -3658,6 +3690,7 @@ export type Database = {
           started_at?: string | null
           status?: string | null
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           technician_id?: string | null
           updated_at?: string | null
         }

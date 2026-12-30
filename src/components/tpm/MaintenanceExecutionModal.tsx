@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Wrench, CheckCircle2, Camera, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer } from 'lucide-react';
+import { Wrench, CheckCircle2, Camera, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer, Info, CheckSquare } from 'lucide-react';
 import { MaintenanceSchedule, MaintenanceChecklist, MaintenanceChecklistItem } from '@/hooks/tpm/types';
 import { useTPM } from '@/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
@@ -31,6 +31,8 @@ interface MaintenanceExecutionModalProps {
     checklist_version?: number;
     checklist_snapshot?: any;
     technical_sheet_id?: string;
+    technical_sheet_version?: number;
+    quality_responses?: any[];
     adjustment_parameters?: any;
   }) => void;
 }
@@ -51,6 +53,7 @@ export function MaintenanceExecutionModal({
     speed: '',
     temperature: ''
   });
+  const [qualityResponses, setQualityResponses] = useState<Record<string, boolean>>({});
   const [parameterAlerts, setParameterAlerts] = useState<string[]>([]);
   
   const [notes, setNotes] = useState('');
@@ -172,24 +175,50 @@ export function MaintenanceExecutionModal({
       }
     }
 
+    // Validação de Requisitos de Qualidade da Ficha Técnica
+    if (selectedSheetId) {
+      const sheet = technicalSheets.find(s => s.id === selectedSheetId);
+      if (sheet?.quality_checklist && sheet.quality_checklist.length > 0) {
+        const missingQuality = sheet.quality_checklist.filter(item => 
+          item.required && !qualityResponses[item.id]
+        );
+
+        if (missingQuality.length > 0) {
+          toast.error(`Existem requisitos de qualidade obrigatórios não atendidos.`);
+          return;
+        }
+      }
+    }
+
     // Validação de parâmetros de regulagem
     if (selectedSheetId) {
       const sheet = technicalSheets.find(s => s.id === selectedSheetId);
       const settings = sheet?.machine_settings as any;
+      const ranges = (sheet?.settings_ranges as any) || {};
       const alerts: string[] = [];
 
-      if (settings) {
-        if (settings.squeegee_passes && adjustmentParams.squeegee_passes !== settings.squeegee_passes) {
-          alerts.push(`Passadas de Rodo: Informado ${adjustmentParams.squeegee_passes}, Recomendado ${settings.squeegee_passes}`);
+      const validateRange = (name: string, value: string, range: { min?: string; max?: string }) => {
+        if (!range || (!range.min && !range.max)) return;
+        const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+        const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+        const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+        
+        if (!isNaN(val)) {
+          if (val < min || val > max) {
+            alerts.push(`${name}: Informado ${value}, Recomendado entre ${range.min || '-'} e ${range.max || '-'}`);
+            return true;
+          }
         }
-        if (settings.pressure && adjustmentParams.pressure !== settings.pressure) {
-          alerts.push(`Pressão: Informado ${adjustmentParams.pressure}, Recomendado ${settings.pressure}`);
-        }
-        // ... mais validações se necessário
-      }
+        return false;
+      };
+
+      validateRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+      validateRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+      validateRange('Velocidade', adjustmentParams.speed, ranges.speed);
+      validateRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
       if (alerts.length > 0) {
-        toast.warning("Atenção: Parâmetros fora do recomendado", {
+        toast.warning("Parâmetros fora do intervalo recomendado", {
           description: alerts.join('\n')
         });
       }
@@ -208,9 +237,15 @@ export function MaintenanceExecutionModal({
       checklist_version: checklist?.version,
       checklist_snapshot: checklist,
       technical_sheet_id: selectedSheetId || undefined,
+      technical_sheet_version: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.version) : undefined,
+      quality_responses: Object.entries(qualityResponses).map(([id, confirmed]) => ({
+        id,
+        confirmed
+      })),
       adjustment_parameters: {
         ...adjustmentParams,
-        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings) : null
+        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings) : null,
+        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges) : null
       }
     });
   };
@@ -353,43 +388,79 @@ export function MaintenanceExecutionModal({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-1 text-xs">
-                      <MoveHorizontal className="h-3 w-3" /> Passadas
-                    </Label>
-                    <Input 
-                      placeholder="Ex: 2"
-                      value={adjustmentParams.squeegee_passes}
-                      onChange={(e) => setAdjustmentParams(prev => ({ ...prev, squeegee_passes: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Pressão</Label>
-                    <Input 
-                      placeholder="Ex: 4 bar"
-                      value={adjustmentParams.pressure}
-                      onChange={(e) => setAdjustmentParams(prev => ({ ...prev, pressure: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs">Velocidade</Label>
-                    <Input 
-                      placeholder="Ex: 50%"
-                      value={adjustmentParams.speed}
-                      onChange={(e) => setAdjustmentParams(prev => ({ ...prev, speed: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-1 text-xs">
-                      <Thermometer className="h-3 w-3" /> Temp.
-                    </Label>
-                    <Input 
-                      placeholder="Ex: 180°C"
-                      value={adjustmentParams.temperature}
-                      onChange={(e) => setAdjustmentParams(prev => ({ ...prev, temperature: e.target.value }))}
-                    />
-                  </div>
+                  {['squeegee_passes', 'pressure', 'speed', 'temperature'].map((param) => {
+                    const labels: Record<string, string> = {
+                      squeegee_passes: 'Passadas',
+                      pressure: 'Pressão',
+                      speed: 'Velocidade',
+                      temperature: 'Temp.'
+                    };
+                    const Icons: Record<string, any> = {
+                      squeegee_passes: MoveHorizontal,
+                      pressure: PenTool,
+                      speed: Zap,
+                      temperature: Thermometer
+                    };
+                    const Icon = Icons[param];
+                    const sheet = technicalSheets.find(s => s.id === selectedSheetId);
+                    const range = (sheet?.settings_ranges as any)?.[param];
+                    const recommended = (sheet?.machine_settings as any)?.[param];
+
+                    return (
+                      <div key={param} className="space-y-2">
+                        <Label className="flex items-center gap-1 text-xs">
+                          {Icon && <Icon className="h-3 w-3" />} {labels[param]}
+                        </Label>
+                        <Input 
+                          placeholder={recommended || "Valor"}
+                          value={(adjustmentParams as any)[param]}
+                          onChange={(e) => setAdjustmentParams(prev => ({ ...prev, [param]: e.target.value }))}
+                        />
+                        {range && (range.min || range.max) && (
+                          <div className="text-[10px] text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
+                            <span>Mín: {range.min || '-'}</span>
+                            <span>Máx: {range.max || '-'}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
+
+                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions && (
+                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
+                    <Label className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
+                      <Info className="h-3 w-3" /> Setup e Preparação
+                    </Label>
+                    <p className="text-xs text-blue-800 whitespace-pre-wrap">
+                      {technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions}
+                    </p>
+                  </div>
+                )}
+
+                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
+                      <CheckSquare className="h-4 w-4 text-emerald-500" />
+                      Checklist de Qualidade
+                    </Label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
+                        <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                          <Checkbox 
+                            id={`quality-${item.id}`}
+                            checked={qualityResponses[item.id] || false}
+                            onCheckedChange={(checked) => setQualityResponses(prev => ({ ...prev, [item.id]: !!checked }))}
+                          />
+                          <Label htmlFor={`quality-${item.id}`} className="text-sm cursor-pointer flex-1">
+                            {item.description}
+                            {item.required && <span className="text-destructive ml-1">*</span>}
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
