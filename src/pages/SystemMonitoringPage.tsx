@@ -5,6 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useEffect, useMemo, useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVirtualRows } from "@/hooks/useVirtualRows";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import { TableScroll } from "@/components/ui/table-scroll";
 import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -73,7 +75,7 @@ function StatCard({
   return (
     <Card className={breached ? "border-destructive/60" : ""}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle as="h2" className="text-sm font-medium">{title}</CardTitle>
         <Icon className={`h-4 w-4 ${breached ? "text-destructive" : "text-muted-foreground"}`} />
       </CardHeader>
       <CardContent>
@@ -89,7 +91,9 @@ export default function SystemMonitoringPage() {
   const [thresholds, setThresholds] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
+  const documentVisible = useDocumentVisible();
+  // A.19.17: aba em segundo plano nao consulta o banco.
+  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey, documentVisible);
 
   // Etapa 154 (A.19.41): cada aba lista centenas de eventos da janela; so as
   // linhas visiveis viram DOM.
@@ -153,14 +157,12 @@ export default function SystemMonitoringPage() {
     <MainLayout>
       <div className="container mx-auto p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <GaugeIcon className="h-7 w-7" /> Monitoramento do Sistema
-            </h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Falhas RLS, erros de API, performance de queries e tentativas de login.
-            </p>
-          </div>
+          <PageHeader
+            showBreadcrumbs={false}
+            className="flex-1"
+            title="Monitoramento do Sistema"
+            description="Falhas RLS, erros de API, performance de queries e tentativas de login."
+          />
           <div className="flex items-center gap-2">
             <Tabs value={windowKey} onValueChange={(v) => setWindowKey(v as MonitoringWindow)}>
               <TabsList>
@@ -315,6 +317,7 @@ export default function SystemMonitoringPage() {
                 <div className="max-h-56 overflow-auto px-3 pb-3">
                   <TableScroll>
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Erros, queries lentas e falhas RLS por hora</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Hora</th>
@@ -357,6 +360,7 @@ export default function SystemMonitoringPage() {
                 <div ref={rlsScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Eventos de auditoria</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -397,6 +401,7 @@ export default function SystemMonitoringPage() {
                 <div ref={apiScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Erros de componente</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -437,6 +442,7 @@ export default function SystemMonitoringPage() {
                 <div ref={slowScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Queries lentas</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
@@ -477,6 +483,7 @@ export default function SystemMonitoringPage() {
                 <div ref={failedScrollRef} className="h-96 overflow-auto">
                   <TableScroll>
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Falhas de login</caption>
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
                         <th className="p-3">Quando</th>
