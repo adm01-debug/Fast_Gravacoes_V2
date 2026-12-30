@@ -2,8 +2,8 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-import i18n from '@/i18n';
-import { gerarCodigoDeSuporte, registrarErroNoBanco, reportarErroDeBoundary } from './boundaryTelemetry';
+import { createAppError } from '@/lib/errorHandling';
+import { reportException } from '@/lib/crashReporting';
 
 interface Props {
   children: ReactNode;
@@ -13,11 +13,9 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
-  codigoSuporte?: string;
 }
 
 export class GlobalErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'GlobalErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -28,13 +26,27 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Etapa 210 + A.18b.38 — o envio ao monitoramento externo e a gravação em
-    // `error_logs` ficam no caminho único de telemetria de todos os limites.
-    // A.18.86: codigo de suporte exibido na tela e gravado no mesmo registro.
-    const codigoSuporte = gerarCodigoDeSuporte();
-    this.setState({ codigoSuporte });
-    reportarErroDeBoundary('global-error-boundary', error, errorInfo);
-    void registrarErroNoBanco('GlobalErrorBoundary', error, errorInfo, { codigoSuporte });
+    // Etapa 210 — exceção capturada aqui ia só para o logger local; sem este
+    // envio nada chegava ao monitoramento externo.
+    reportException(error, {
+      source: 'global-error-boundary',
+      componentStack: errorInfo.componentStack,
+    });
+
+    // Log using our standard error handling
+    const appError = createAppError(error, { errorInfo });
+    import('@/lib/logger').then(({ logger }) => {
+      logger.error('Critical UI Error captured by Boundary', {
+        error: appError,
+        componentStack: errorInfo.componentStack
+      });
+    });
+    // Etapa 210 (OBS-01): a biblioteca de monitoramento estava inicializada mas
+    // nenhum ponto do app a chamava, entao nenhuma excecao saia daqui. Vai o
+    // erro e o trecho de componente — sem formulario nem identificador de pessoa.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'GlobalErrorBoundary', componentStack: errorInfo.componentStack });
+    });
   }
 
   private handleReset = () => {
@@ -54,21 +66,11 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       }
 
       const isTelemetryError = this.state.error?.message?.toLowerCase().includes('telemetry') ||
-                               this.state.error?.message?.toLowerCase().includes('postgrest');
+                               this.state.error?.message?.toLowerCase().includes('postgrest') ||
+                               this.state.error?.message?.toLowerCase().includes('inventory');
       const isRealtimeError = this.state.error?.message?.toLowerCase().includes('realtime') ||
                               this.state.error?.message?.toLowerCase().includes('websocket') ||
                               this.state.error?.message?.toLowerCase().includes('network');
-
-      const chaveTitulo = isTelemetryError
-        ? 'errors.boundary.titleInfra'
-        : isRealtimeError
-        ? 'errors.boundary.titleSync'
-        : 'errors.boundary.titleGeneric';
-      const chaveDescricao = isTelemetryError
-        ? 'errors.boundary.descInfra'
-        : isRealtimeError
-        ? 'errors.boundary.descSync'
-        : 'errors.boundary.descGeneric';
 
       return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
@@ -78,18 +80,17 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 <AlertTriangle className="h-8 w-8 text-destructive motion-safe:animate-pulse" />
               </div>
               <CardTitle className="text-2xl font-black tracking-tight uppercase">
-                {i18n.t(chaveTitulo)}
+                {isTelemetryError ? 'Falha na Infraestrutura' : isRealtimeError ? 'Falha de Sincronização' : 'Ops! Algo deu errado'}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 text-center">
               <p className="text-muted-foreground font-medium">
-                {i18n.t(chaveDescricao)}
+                {isTelemetryError
+                  ? 'Detectamos uma instabilidade nos nossos serviços de telemetria. O sistema principal continua operando, mas algumas métricas podem estar indisponíveis.'
+                  : isRealtimeError
+                  ? 'A conexão em tempo real foi interrompida. Tente recarregar a página para restabelecer o fluxo de dados.'
+                  : 'Ocorreu um erro inesperado na interface. Nossa equipe técnica já foi notificada automaticamente via telemetria.'}
               </p>
-              {this.state.codigoSuporte && (
-                <p className="text-xs font-mono text-muted-foreground" data-testid="codigo-suporte">
-                  {i18n.t('errors.boundary.supportCode', { code: this.state.codigoSuporte })}
-                </p>
-              )}
 
               <div className="bg-muted/50 p-4 rounded-xl text-left overflow-auto max-h-40 text-[10px] font-mono text-muted-foreground/80 border shadow-inner">
                 <div className="flex items-center gap-2 mb-2 text-destructive/70 font-bold uppercase tracking-widest">
@@ -113,7 +114,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   className="flex items-center gap-2 h-11 font-bold uppercase tracking-widest text-[10px] shadow-glow-primary"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Tentar novamente
+                  Recarregar
                 </Button>
               </div>
 

@@ -15,14 +15,7 @@ import * as Sentry from '@sentry/react';
 
 export interface CrashContext {
   /** Origem do reporte — vira tag `source` no monitoramento. */
-  source:
-    | 'global-error-boundary'
-    | 'auth-error-boundary'
-    | 'route-error-boundary'
-    | 'section-error-boundary'
-    | 'component-error-boundary'
-    | 'window-error'
-    | 'unhandled-rejection';
+  source: 'global-error-boundary' | 'auth-error-boundary' | 'window-error' | 'unhandled-rejection';
   componentStack?: string | null;
   /** Dados extras já sanitizados (sem PII — ver logger.ts). */
   extra?: Record<string, unknown>;
@@ -45,15 +38,6 @@ function alreadyReported(error: unknown): boolean {
   reportedFallback.push(key);
   if (reportedFallback.length > MAX_TRACKED) reportedFallback.shift();
   return false;
-}
-
-/**
- * Consulta (sem marcar) se este erro já saiu por `reportException`. Usado pelo
- * outro canal (`errorMonitoring`) para não mandar o mesmo erro duas vezes ao Sentry.
- */
-export function foiReportado(error: unknown): boolean {
-  if (error !== null && typeof error === 'object') return reported.has(error);
-  return reportedFallback.includes(String(error));
 }
 
 /**

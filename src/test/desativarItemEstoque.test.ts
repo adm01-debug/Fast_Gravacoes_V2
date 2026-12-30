@@ -14,7 +14,7 @@ const ler = (rel: string) =>
 
 describe('desativar item de estoque (etapa 281)', () => {
   it('a migration cria is_active, a trilha de desativacao e o indice parcial', () => {
-    const sql = ler('supabase/migrations/20261205126000_f281_desativar_item_de_estoque.sql');
+    const sql = ler('supabase/migrations/20261205130600_f281_desativar_item_de_estoque.sql');
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true/);
     expect(sql).toMatch(/deactivated_at timestamptz/);
     expect(sql).toMatch(/deactivated_by uuid/);
