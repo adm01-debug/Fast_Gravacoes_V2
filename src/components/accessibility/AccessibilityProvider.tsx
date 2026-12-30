@@ -47,7 +47,7 @@ export function AccessibilityProvider({ children }: AccessibilityProviderProps):
   // `useKeyboardNavigation` que detectava uso de Tab e nunca era consumido.
   // Aqui ele tem efeito real: marca o documento quando quem navega esta no
   // teclado, ligando o anel de foco nos estilos globais.
-  useUsuarioDeTeclado();
+  const usaTeclado = useUsuarioDeTeclado();
 
   return (
     <LiveRegionContext.Provider value={{ announce }}>
