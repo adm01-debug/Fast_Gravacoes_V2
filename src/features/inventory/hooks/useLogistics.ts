@@ -55,10 +55,7 @@ export function useLogistics() {
       const { data, error } = await supabase
         .from('shipments')
         .select('*, provider:shipping_providers(*), job:jobs(id, order_number, client, product)')
-        .order('created_at', { ascending: false })
-        // F-123: a tela soma custos e monta cartoes com a lista inteira. Sem
-        // teto, cada envio novo engorda a resposta ate a tela travar.
-        .limit(500);
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       return data as DbShipment[];
@@ -117,7 +114,7 @@ export function useLogistics() {
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data: input, reason }: { id: string; data: Partial<DbShipment>; reason?: string }) => {
+    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
       // Strip joined relation fields — they are not columns on `shipments`.
       const { provider, job, ...data } = input;
       void provider;
@@ -128,13 +125,10 @@ export function useLogistics() {
       // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
       // alterar nada. Retorna flag para o chamador decidir como informar.
       const blocked = false;
-      const shipment = shipments.data?.find((s) => s.id === id);
       if (data.status) {
         const { data: result, error } = await supabase.rpc('update_shipment_status', {
           p_shipment_id: id,
           p_status: data.status,
-          // F-123: cancelar/devolver exige motivo; a RPC recusa sem ele.
-          p_reason: reason ?? null,
         });
         if (error) throw error;
         if (result === 'blocked') {
@@ -142,23 +136,6 @@ export function useLogistics() {
           // metadados não podem ser persistidos "por cima" de um despacho
           // barrado (o usuário veria a edição parcialmente aplicada).
           return { blocked: true };
-        }
-        // Reabrir uma expedição cancelada esbarra na unicidade parcial
-        // `shipments_job_id_ativa_key` (etapa 106): a OS já tem outra
-        // expedição ativa. Melhor recusar com mensagem do que deixar o
-        // Postgres devolver violação de índice única ao operador.
-        if (data.status !== 'cancelled' && shipment?.status === 'cancelled' && shipment.job_id) {
-          const { data: ativas, error: erroAtivas } = await supabase
-            .from('shipments')
-            .select('id')
-            .eq('job_id', shipment.job_id)
-            .neq('status', 'cancelled');
-          if (erroAtivas) throw erroAtivas;
-          if (ativas && ativas.length > 0) {
-            throw new Error(
-              'Esta OS já tem uma expedição ativa. Cancele a outra antes de reabrir esta.',
-            );
-          }
         }
       }
 

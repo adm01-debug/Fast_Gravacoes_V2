@@ -1,12 +1,9 @@
 import { useMemo, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useJobs } from './useJobs';
-import { useTechniques } from './useTechniques';
-import type { Job as DbJob } from '../services/jobsService';
-import type { SequencingSuggestion, ColorGroup } from '../types/sequencing';
+import { useJobs, useTechniques, DbJob } from '../index';
 import { useMachines } from '@/features/production';
-import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
@@ -15,7 +12,33 @@ const SEQUENCING_ERROR_CONTEXT = {
   applyAllSequencing: { entity: 'jobs', operation: 'apply_all_sequencing' },
 };
 
-export type { SequencingSuggestion, ColorGroup };
+export interface SequencingSuggestion {
+  id: string;
+  machineId: string;
+  /** Dia (YYYY-MM-DD) do grupo — a mesma máquina pode gerar uma sugestão por data. */
+  date?: string;
+  machineName: string;
+  machineCode: string;
+  techniqueId: string;
+  techniqueName: string;
+  currentSequence: DbJob[];
+  optimizedSequence: DbJob[];
+  estimatedSavings: number; // minutes saved
+  colorGroups: ColorGroup[];
+  bottleneckRisk: 'low' | 'medium' | 'high';
+  totalMinutes: number;
+  currentChanges: number;
+  optimizedChanges: number;
+  totalQuantity: number;
+  aiPriorityScore: number;
+  setupComplexity: 'low' | 'medium' | 'high';
+}
+
+export interface ColorGroup {
+  color: string;
+  jobs: DbJob[];
+  jobCount: number;
+}
 
 export interface ApplySequencingResult {
   machineId: string;
@@ -70,7 +93,7 @@ export function useSmartSequencingWithActions() {
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
 
-  // Mutation to apply sequencing for a machine — one transactional RPC for the batch
+  // Mutation to apply sequencing for a machine — single upsert instead of N individual updates
   const applySequencingMutation = useMutation({
     mutationFn: async (suggestion: SequencingSuggestion): Promise<ApplySequencingResult> => {
       const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
@@ -200,7 +223,7 @@ export function useSmartSequencingWithActions() {
 
       // Partição por máquina+dia: slots reiniciam às 07:00 por data —
       // jobs de amanhã não podem continuar a fila de horários de hoje.
-      const groupKey = `${job.machine_id}|${formatDateOnly(jobDate)}`;
+      const groupKey = `${job.machine_id}|${jobDate.toISOString().slice(0, 10)}`;
       const existing = jobsByMachine.get(groupKey) || [];
       existing.push(job);
       jobsByMachine.set(groupKey, existing);

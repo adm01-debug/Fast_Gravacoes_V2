@@ -2,11 +2,14 @@
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
+import { type Job as DbJob, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+
+type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -78,12 +81,15 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      // Upsert vira INSERT ... ON CONFLICT e o banco avalia as colunas NOT NULL
-      // de jobs antes de resolver o conflito. A RPC atualiza so as linhas do
-      // lote, numa transacao, e recusa se alguma OS do lote saiu do alcance.
-      const { error } = await supabase.rpc('apply_job_sort_order', {
-        p_order: newOrder.map((job, index) => ({ job_id: job.id, sort_order: index })),
-      });
+      const updates: JobUpdate[] = newOrder.map((job, index) => ({
+        id: job.id,
+        sort_order: index,
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error } = await supabase
+        .from('jobs')
+        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
@@ -112,21 +118,11 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
       // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
-        expectedUpdatedAt: draggedJob.updated_at,
-      });
+      await jobsService.updateStatus(draggedJob.id, targetStatus);
       toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
       onJobsUpdate();
     } catch (error) {
-      // JobConflictError: outra pessoa salvou a OS entre o carregamento da
-      // tela e o arrasto. Mostrar o motivo real e recarregar evita que o
-      // cartao fique num estado que o banco nao tem.
-      if (error instanceof JobConflictError) {
-        toast.error('OS alterada por outra pessoa', { description: error.message });
-        onJobsUpdate();
-      } else {
-        toast.error('Erro ao atualizar status');
-      }
+      toast.error('Erro ao atualizar status');
     } finally {
       setIsUpdating(false);
     }
