@@ -1,194 +1,111 @@
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { 
-  Settings, 
-  Bell, 
-  Moon, 
-  Volume2, 
-  RefreshCw, 
-  Database,
-  Shield,
-  Palette
-} from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
+import { UserManagement } from '@/components/settings/UserManagement';
+import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
+import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
+import { IPAllowlist } from '@/components/settings/IPAllowlist';
+import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
+import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import IntegrationHub from '@/components/integrations/IntegrationHub';
+import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
+import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
+import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
+import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 
-// Settings persistence hook
 function usePersistedSettings() {
   const { user } = useAuth();
   const storageKey = `app-settings-${user?.id || 'guest'}`;
-  
   const [settings, setSettings] = useState(() => {
-    if (typeof window === 'undefined') {
-      return { notifications: true, sounds: true, autoRefresh: true };
-    }
+    if (typeof window === 'undefined') return { notifications: true, sounds: true, autoRefresh: true };
     const stored = localStorage.getItem(storageKey);
     return stored ? JSON.parse(stored) : { notifications: true, sounds: true, autoRefresh: true };
   });
-  
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(settings));
-  }, [settings, storageKey]);
-  
+  useEffect(() => { localStorage.setItem(storageKey, JSON.stringify(settings)); }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
+function useAlertThresholds() {
+  const [thresholds, setThresholds] = useState(() => {
+    const stored = localStorage.getItem('alert-thresholds');
+    return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 };
+  });
+
+  const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>(() => {
+    const stored = localStorage.getItem('entity-thresholds');
+    return stored ? JSON.parse(stored) : {};
+  });
+
+  useEffect(() => { localStorage.setItem('alert-thresholds', JSON.stringify(thresholds)); }, [thresholds]);
+  useEffect(() => { localStorage.setItem('entity-thresholds', JSON.stringify(entityThresholds)); }, [entityThresholds]);
+
+  return [thresholds, setThresholds, entityThresholds, setEntityThresholds] as const;
+}
+
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme();
   const [settings, setSettings] = usePersistedSettings();
+  const [thresholds, setThresholds, entityThresholds, setEntityThresholds] = useAlertThresholds();
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
     toast.success('Configuração salva automaticamente');
   };
 
+  const handleThresholdChange = (key: string, value: number) => {
+    setThresholds((prev: typeof thresholds) => ({ ...prev, [key]: value }));
+  };
+  const handleEntityThresholdChange = (entityId: string, value: number) => {
+    setEntityThresholds((prev: Record<string, number>) => ({ ...prev, [entityId]: value }));
+    toast.success('Limite específico aplicado!');
+  };
+  const handleExportData = async () => {
+    toast.loading('Exportando dados...', { id: 'export' });
+    try {
+      const { data: jobs } = await supabase.from('jobs').select('*');
+      const { data: operators } = await supabase.from('profiles').select('*');
+      const { data: machines } = await supabase.from('machines').select('*');
+      const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
+      toast.success('Dados exportados com sucesso!', { id: 'export' });
+    } catch { toast.error('Erro ao exportar dados', { id: 'export' }); }
+  };
+
   return (
     <MainLayout>
-      <div className="space-y-6 max-w-3xl">
+      <div className="space-y-6">
+        <Breadcrumbs />
         <div>
-          <h1 className="text-2xl font-display font-bold gradient-text">Configurações</h1>
-          <p className="text-muted-foreground">Personalize o sistema de acordo com suas preferências</p>
+          <h1 className="text-2xl font-display font-bold gradient-text">Configurações Avançadas</h1>
+          <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
-
-        {/* Appearance */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette className="h-5 w-5 text-primary" />
-              Aparência
-            </CardTitle>
-            <CardDescription>Personalize a aparência visual do sistema</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="flex items-center gap-2">
-                  <Moon className="h-4 w-4" />
-                  Tema Escuro
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Alterna entre modo claro e escuro
-                </p>
-              </div>
-              <Switch
-                checked={theme === 'dark'}
-                onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Notifications */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" />
-              Notificações
-            </CardTitle>
-            <CardDescription>Configure como você deseja receber alertas</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label>Notificações Push</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receber notificações do navegador
-                </p>
-              </div>
-              <Switch
-                checked={settings.notifications}
-                onCheckedChange={(checked) => handleSettingChange('notifications', checked)}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="flex items-center gap-2">
-                  <Volume2 className="h-4 w-4" />
-                  Sons de Alerta
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Tocar sons ao receber notificações
-                </p>
-              </div>
-              <Switch
-                checked={settings.sounds}
-                onCheckedChange={(checked) => handleSettingChange('sounds', checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* System */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5 text-primary" />
-              Sistema
-            </CardTitle>
-            <CardDescription>Configurações gerais do sistema</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="flex items-center gap-2">
-                  <RefreshCw className="h-4 w-4" />
-                  Atualização Automática
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Atualizar dados em tempo real
-                </p>
-              </div>
-              <Switch
-                checked={settings.autoRefresh}
-                onCheckedChange={(checked) => handleSettingChange('autoRefresh', checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Info Cards */}
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Database className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="font-medium">Lovable Cloud</p>
-                  <p className="text-sm text-muted-foreground">Conectado</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center">
-                  <Shield className="h-6 w-6 text-success" />
-                </div>
-                <div>
-                  <p className="font-medium">Autenticação</p>
-                  <p className="text-sm text-muted-foreground">Ativa e segura</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex justify-end">
-          <Button onClick={() => toast.success('Todas as configurações estão salvas!')} className="gradient-primary">
-            Configurações Atualizadas
-          </Button>
-        </div>
+        <Tabs defaultValue="general" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-8">
+            <TabsTrigger value="general">Geral</TabsTrigger>
+            <TabsTrigger value="techniques">Técnicas</TabsTrigger>
+            <TabsTrigger value="security">Segurança</TabsTrigger>
+            <TabsTrigger value="notifications">Notificações</TabsTrigger>
+            <TabsTrigger value="alerts">Alertas</TabsTrigger>
+            <TabsTrigger value="users">Usuários</TabsTrigger>
+            <TabsTrigger value="backup">Backup</TabsTrigger>
+            <TabsTrigger value="integrations">Integrações</TabsTrigger>
+          </TabsList>
+          <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
+          <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
+          <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 }); setEntityThresholds({}); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
+          <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
+          <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
+          <TabsContent value="integrations"><IntegrationHub /></TabsContent>
+        </Tabs>
       </div>
     </MainLayout>
   );
