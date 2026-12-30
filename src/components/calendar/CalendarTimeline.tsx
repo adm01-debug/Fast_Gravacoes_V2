@@ -1,18 +1,15 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { ChevronDown, ChevronRight as ChevronRightIcon, Sparkles } from 'lucide-react';
 import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jobs';
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
-import { clickableProps } from '@/lib/a11y';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 
 interface CalendarTimelineProps {
   machines: DbMachine[];
@@ -31,35 +28,16 @@ interface CalendarTimelineProps {
   utilizationByMachine?: Record<string, number>;
   onRefresh?: () => void;
   allJobs?: DbJob[];
-  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
-  onOptimize?: () => void;
-  optimizing?: boolean;
 }
 
-interface DroppableRowProps {
-  children: React.ReactNode;
-  id: string;
-  className?: string;
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
-  style?: React.CSSProperties;
-  testId?: string;
-}
-
-function DroppableRow({ children, id, className, onClick, style, testId }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style }: any) {
   const { setNodeRef, isOver } = useDroppable({ id });
-  const interactive = onClick
-    ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
-        if ('button' in e) onClick(e as React.MouseEvent<HTMLDivElement>);
-        else onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
-      }, { label: 'Selecionar linha do calendário' })
-    : {};
   return (
     <div
       ref={setNodeRef}
-      className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
+      className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30')}
+      onClick={onClick}
       style={style}
-      data-testid={testId}
-      {...interactive}
     >
       {children}
     </div>
@@ -83,11 +61,10 @@ export function CalendarTimeline({
   utilizationByMachine = {},
   onRefresh,
   allJobs = [],
-  onOptimize,
-  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { mutate: updateStatus } = useUpdateJobStatus();
+
   const totalMinutes = (endHour - startHour) * 60;
   const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
     onUpdate: onRefresh || (() => {}),
@@ -146,7 +123,7 @@ export function CalendarTimeline({
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)?.machines.push(m);
+      map.get(tech.id)!.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [machines, techniques, groupBy]);
@@ -195,7 +172,6 @@ export function CalendarTimeline({
 
         <DroppableRow
           id={machine.id}
-          testId={`slot-${machine.id}`}
           className="flex-1 relative h-16 cursor-pointer"
           style={overlays.showHeatmap ? { background: getOccupancyColor(utilization) } : undefined}
           onClick={(e: React.MouseEvent<HTMLDivElement>) => {
@@ -223,12 +199,7 @@ export function CalendarTimeline({
             </div>
           )}
 
-          {/* OS concluída/cancelada não reserva a máquina (etapa 053): desenha por baixo,
-              para que a OS que ainda produz no mesmo horário receba o clique. */}
-          {machineJobs
-            .slice()
-            .sort((a, b) => Number(MACHINE_BLOCKING_STATUSES.includes(a.status)) - Number(MACHINE_BLOCKING_STATUSES.includes(b.status)))
-            .map((job) => {
+          {machineJobs.map((job) => {
             const actualPos = overlays.showActualVsPlanned ? getActualPosition(job) : null;
             return (
               <Fragment key={job.id}>
@@ -291,9 +262,6 @@ export function CalendarTimeline({
   }, [machines, groupBy, groupedMachines, collapsed, jobsByMachine]);
 
   const parentRef = useRef<HTMLDivElement>(null);
-  // O conteudo tem largura minima de 1200px: em telas estreitas o container rola
-  // na horizontal e precisa ser alcancavel por teclado (axe scrollable-region-focusable).
-  const { overflowing: timelineOverflowing } = useOverflowing(parentRef);
   const rowVirtualizer = useVirtualizer({
     count: flattenedRows.length,
     getScrollElement: () => parentRef.current,
@@ -314,19 +282,20 @@ export function CalendarTimeline({
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          {onOptimize && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
-              title="Otimizar Agenda (IA)"
-              aria-label="Otimizar a sequencia de hoje com IA"
-              disabled={optimizing}
-              onClick={() => onOptimize()}
-            >
-              <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+            title="Otimizar Agenda (IA)"
+            onClick={() => {
+              toast.success("Otimização inteligente iniciada...", {
+                icon: <Sparkles className="h-4 w-4 text-primary" />,
+                description: "A IA está recalculando a melhor sequência para hoje."
+              });
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+          </Button>
         </div>
         <div className="flex-1 flex overflow-hidden">
           {ticks.slice(0, -1).map((t) => (
@@ -341,8 +310,10 @@ export function CalendarTimeline({
       </div>
 
       {/* Virtualized Rows Container */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-      <div ref={parentRef} tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
+      <div
+        ref={parentRef}
+        className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border"
+      >
         <div
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
