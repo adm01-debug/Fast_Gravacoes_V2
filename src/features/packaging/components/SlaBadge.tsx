@@ -13,7 +13,7 @@ export function SlaBadge({ sla }: { sla: SlaInfo }) {
   return (
     <Badge variant="outline" className={`gap-1 ${CLASSES[sla.level]}`}>
       <Icon className="w-3 h-3" />
-      <span className="text-[10px]">{sla.label}</span>
+      <span className="text-xs">{sla.label}</span>
     </Badge>
   );
 }

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LiveRegion } from '@/components/accessibility';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
@@ -65,7 +66,8 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData();
+  const dayKey = format(selectedDate, 'yyyy-MM-dd');
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData({ start: dayKey, end: dayKey });
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -142,7 +144,6 @@ export default function DailyCalendar() {
     endHour: END_HOUR,
   });
 
-  const dayKey = format(selectedDate, 'yyyy-MM-dd');
   const dayConflicts = useMemo(
     () => conflicts.filter((c) => format(c.date, 'yyyy-MM-dd') === dayKey),
     [conflicts, dayKey]
@@ -213,6 +214,8 @@ export default function DailyCalendar() {
 
   // A.18.137: anterior/proxima dentro do detalhe, sobre as OS do dia exibido.
   const jobNavigation = useJobNavigation(dayJobs, selectedJob, handleJobClick);
+  // A.18.138: ao fechar o detalhe, o cartao da agenda volta a receber foco e destaque.
+  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   const handleExportPdf = async () => {
     if (!printAreaRef.current) return;

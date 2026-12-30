@@ -87,21 +87,21 @@ export function OperatorLeaderboard() {
                   <div className="flex items-center gap-2">
                     <p className="font-bold truncate">{ranking.operatorName}</p>
                     {ranking.position <= 3 && (
-                      <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
+                      <Badge variant="outline" className="text-xs font-black uppercase tracking-widest bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
                         Top Player
                       </Badge>
                     )}
                   </div>
                   <div className="flex items-center gap-4 mt-1">
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase font-bold">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground uppercase font-bold">
                       <Gauge className="h-3 w-3" />
                       {ranking.efficiencyRate}% Eficiência
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase font-bold">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground uppercase font-bold">
                       <ShieldCheck className="h-3 w-3 text-success" />
                       {ranking.qualityRate}% Qualidade
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase font-bold">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground uppercase font-bold">
                       <Package className="h-3 w-3" />
                       {ranking.totalProduced} Peças
                     </div>

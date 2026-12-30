@@ -60,7 +60,7 @@ export function AdjustmentParameters({
               className={activeAlerts.some(a => a.parameter_name === labels[param]) ? "border-destructive ring-destructive/20" : ""}
             />
             {range && (range.min || range.max) && (
-              <div className="text-[10px] text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
+              <div className="text-xs text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
                 <span>Mín: {range.min || '-'}</span>
                 <span>Máx: {range.max || '-'}</span>
               </div>

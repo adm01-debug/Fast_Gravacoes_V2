@@ -16,6 +16,7 @@ import {
   Area
 } from '@/lib/recharts';
 import { TrendingUp, Target, AlertCircle, Package } from 'lucide-react';
+import { formatarNumero } from '@/lib/format';
 
 interface OperatorPerformanceTabProps {
   operatorId: string;
@@ -140,11 +141,11 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
             </ResponsiveContainer>
 {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
               <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                   Ver dados em tabela
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
-                  <table className="w-full text-[10px]">
+                  <table className="w-full text-xs">
                     <caption className="sr-only">Eficiencia diaria do operador</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
@@ -189,11 +190,11 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
             </div>
 {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
               <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                   Ver dados em tabela
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
-                  <table className="w-full text-[10px]">
+                  <table className="w-full text-xs">
                     <caption className="sr-only">Produzidas e perdas por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Produzidas</th><th scope="col" className="py-1 text-right">Perdas</th></tr>
@@ -242,11 +243,11 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
             </div>
 {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
               <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                   Ver dados em tabela
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
-                  <table className="w-full text-[10px]">
+                  <table className="w-full text-xs">
                     <caption className="sr-only">Taxa de perda por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Taxa de perda (%)</th></tr>
@@ -255,7 +256,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   {(operatorData.dailyData || []).map((d) => (
                     <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
                       <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
-                      <td className="py-1 text-right">{Number(d.lossRate).toFixed(2)}</td>
+                      <td className="py-1 text-right">{formatarNumero(Number(d.lossRate), 2)}</td>
                     </tr>
                   ))}
                     </tbody>

@@ -73,7 +73,7 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
               </CardTitle>
               <CardDescription>Visualização em tempo real de pontos de calor e ociosidade</CardDescription>
             </div>
-            <div className="flex items-center gap-4 text-[10px] font-bold uppercase tracking-tighter shrink-0">
+            <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-tighter shrink-0">
               <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-orange-500" /> Carga Alta</div>
               <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-success" /> Normal</div>
               <div className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-slate-400" /> Inativo</div>
@@ -112,15 +112,15 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
                        <p className="font-bold">{machine.code}</p>
                        <p className="text-xs">{machine.name}</p>
                        <div className="mt-2 space-y-1 pt-1 border-t border-border/50">
-                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                          <p className="text-xs uppercase font-bold flex justify-between gap-4">
                              <span>Em Produção:</span>
                              <span className="text-primary">{getMachineStats(machine).productionCount}</span>
                           </p>
-                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                          <p className="text-xs uppercase font-bold flex justify-between gap-4">
                              <span>Agendados Hoje:</span>
                              <span>{getMachineStats(machine).todayCount}</span>
                           </p>
-                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                          <p className="text-xs uppercase font-bold flex justify-between gap-4">
                              <span>Ocupação:</span>
                              <span className="text-warning">{Math.round(getMachineStats(machine).occupancy)}%</span>
                           </p>

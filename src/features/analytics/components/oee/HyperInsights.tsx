@@ -109,7 +109,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
           </div>
           <div>
             <h3 className="text-sm font-bold uppercase tracking-tight">Insights e Recomendações (IA)</h3>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
               Recomendações calculadas do período
             </p>
           </div>
@@ -128,7 +128,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
                 <Badge variant="secondary" className="text-[11px] uppercase font-bold py-0 h-4">
                   {insight.type}
                 </Badge>
-                <span className="text-[10px] font-black text-primary text-right">
+                <span className="text-xs font-black text-primary text-right">
                   {insight.impact}
                 </span>
               </div>
@@ -141,10 +141,10 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
                 {insight.description}
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
+                <span className="text-xs font-bold uppercase text-muted-foreground">Ação sugerida</span>
                 <Link
                   to={insight.to}
-                  className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:underline"
+                  className="flex items-center gap-1 text-xs font-black uppercase text-primary hover:underline"
                   aria-label={`${insight.action} — abrir painel de OEE`}
                 >
                   {insight.action}

@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePackagingQuality } from '../hooks/usePackagingQuality';
 import { PackagingSlaHeatmap } from './PackagingSlaHeatmap';
 import { PackagingDelayParetoCard } from './PackagingDelayParetoCard';
+import { formatarNumero } from '@/lib/format';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -36,7 +37,7 @@ export function PackagingQualityDashboard() {
     );
   }
 
-  const rejectionPct = (data.rejectionRate * 100).toFixed(2);
+  const rejectionPct = formatarNumero(data.rejectionRate * 100, 2);
 
   return (
     <div className="space-y-4">
@@ -84,11 +85,11 @@ export function PackagingQualityDashboard() {
             </ResponsiveContainer>
           )}
           <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
               Ver dados em tabela
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
+              <table className="w-full text-xs">
                 <caption className="sr-only">Pareto de defeitos</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Defeito</th><th scope="col" className="py-1 text-right">Ocorrências</th><th scope="col" className="py-1 text-right">Acumulado (%)</th></tr>
@@ -132,11 +133,11 @@ export function PackagingQualityDashboard() {
             </ResponsiveContainer>
           )}
           <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
               Ver dados em tabela
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
+              <table className="w-full text-xs">
                 <caption className="sr-only">Recebidas e rejeitadas por data</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Recebidas</th><th scope="col" className="py-1 text-right">Rejeitadas</th></tr>

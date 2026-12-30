@@ -1,4 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +12,20 @@ import { machineFormSchema } from '@/features/production/types/machine.schema';
 import type { Machine, MachineInput } from '@/features/production/services/machinesService';
 
 type Technique = { id: string; name: string };
+
+// As regras ficam em machineFormSchema (antes estavam duplicadas aqui); este
+// só normaliza o que foi digitado antes de aplicá-las.
+const dialogSchema = z.object({
+  name: z.string().trim().pipe(machineFormSchema.shape.name),
+  code: z
+    .string()
+    .transform((v) => v.trim().toUpperCase())
+    .pipe(machineFormSchema.shape.code),
+  technique_id: machineFormSchema.shape.technique_id,
+  is_active: z.boolean(),
+});
+
+type MachineFormValues = z.infer<typeof dialogSchema>;
 
 interface MachineFormDialogProps {
   open: boolean;
@@ -39,65 +55,25 @@ export function MachineFormDialog({
   isDeleting = false,
 }: MachineFormDialogProps) {
   const edicao = machine !== null;
-  const [name, setName] = useState(machine?.name ?? '');
-  const [code, setCode] = useState(machine?.code ?? '');
-  const [techniqueId, setTechniqueId] = useState(machine?.technique_id ?? '');
-  const [isActive, setIsActive] = useState(machine?.is_active ?? true);
-  const [erros, setErros] = useState<{ name?: string; code?: string; technique?: string }>({});
+  const inicial: MachineFormValues = {
+    name: machine?.name ?? '',
+    code: machine?.code ?? '',
+    technique_id: machine?.technique_id ?? '',
+    is_active: machine?.is_active ?? true,
+  };
+  const form = useForm<MachineFormValues>({ resolver: zodResolver(dialogSchema), defaultValues: inicial });
+  const valores = useWatch({ control: form.control }) as MachineFormValues;
+  const { errors } = form.formState;
+  const definir = <K extends keyof MachineFormValues>(campo: K, valor: MachineFormValues[K]) =>
+    form.setValue<keyof MachineFormValues>(campo, valor, { shouldDirty: true });
 
   // A.18.43: sair da tela com a ficha da maquina meio preenchida descartava o
   // que ja tinha sido digitado, sem aviso. O guard de formulario do sistema
   // passa a valer tambem neste dialogo.
-  const inicial = {
-    name: machine?.name ?? '',
-    code: machine?.code ?? '',
-    techniqueId: machine?.technique_id ?? '',
-    isActive: machine?.is_active ?? true,
-  };
-  const sujo =
-    name !== inicial.name ||
-    code !== inicial.code ||
-    techniqueId !== inicial.techniqueId ||
-    isActive !== inicial.isActive;
-  const descartar = useCallback(() => {
-    setName(inicial.name);
-    setCode(inicial.code);
-    setTechniqueId(inicial.techniqueId);
-    setIsActive(inicial.isActive);
-    setErros({});
-  }, [inicial.name, inicial.code, inicial.techniqueId, inicial.isActive]);
-  useDirtyForm(open && sujo, descartar);
+  const descartar = () => form.reset(inicial);
+  useDirtyForm(open && form.formState.isDirty, descartar);
 
-  // As regras ficam em machineFormSchema: antes estavam duplicadas aqui e lá, e
-  // o schema (que ninguém chamava) exigia uuid na técnica, que é TEXT no banco.
-  const validar = (input: MachineInput) => {
-    const resultado = machineFormSchema.safeParse(input);
-    if (resultado.success) {
-      setErros({});
-      return true;
-    }
-    const novos: typeof erros = {};
-    for (const problema of resultado.error.issues) {
-      const campo = problema.path[0];
-      if (campo === 'name') novos.name ??= problema.message;
-      if (campo === 'code') novos.code ??= problema.message;
-      if (campo === 'technique_id') novos.technique ??= problema.message;
-    }
-    setErros(novos);
-    return false;
-  };
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const input: MachineInput = {
-      name: name.trim(),
-      code: code.trim().toUpperCase(),
-      technique_id: techniqueId,
-      is_active: isActive,
-    };
-    if (!validar(input)) return;
-    onSubmit(input);
-  };
+  const gravar = (input: MachineFormValues) => onSubmit(input);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -109,37 +85,37 @@ export function MachineFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={form.handleSubmit(gravar)} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="machine-name">Nome</Label>
             <Input
               id="machine-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={valores.name}
+              onChange={(e) => definir('name', e.target.value)}
               placeholder="Ex.: Laser Fibra 3"
               maxLength={80}
-              aria-invalid={Boolean(erros.name)}
+              aria-invalid={Boolean(errors.name)}
             />
-            {erros.name && <p className="text-xs text-destructive">{erros.name}</p>}
+            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="machine-code">Código</Label>
             <Input
               id="machine-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              value={valores.code}
+              onChange={(e) => definir('code', e.target.value.toUpperCase())}
               placeholder="Ex.: LSR-03"
               maxLength={20}
-              aria-invalid={Boolean(erros.code)}
+              aria-invalid={Boolean(errors.code)}
             />
-            {erros.code && <p className="text-xs text-destructive">{erros.code}</p>}
+            {errors.code && <p className="text-xs text-destructive">{errors.code.message}</p>}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="machine-technique">Técnica</Label>
-            <Select value={techniqueId} onValueChange={setTechniqueId}>
-              <SelectTrigger id="machine-technique" aria-invalid={Boolean(erros.technique)}>
+            <Select value={valores.technique_id} onValueChange={(v) => definir('technique_id', v)}>
+              <SelectTrigger id="machine-technique" aria-invalid={Boolean(errors.technique_id)}>
                 <SelectValue placeholder="Selecione a técnica" />
               </SelectTrigger>
               <SelectContent>
@@ -148,7 +124,7 @@ export function MachineFormDialog({
                 ))}
               </SelectContent>
             </Select>
-            {erros.technique && <p className="text-xs text-destructive">{erros.technique}</p>}
+            {errors.technique_id && <p className="text-xs text-destructive">{errors.technique_id.message}</p>}
           </div>
 
           <div className="flex items-center justify-between rounded-md border p-3">
@@ -156,7 +132,7 @@ export function MachineFormDialog({
               <Label htmlFor="machine-active" className="cursor-pointer">Ativa</Label>
               <p className="text-xs text-muted-foreground">Inativa sai da fila de produção e do cálculo de capacidade.</p>
             </div>
-            <Switch id="machine-active" checked={isActive} onCheckedChange={setIsActive} />
+            <Switch id="machine-active" checked={valores.is_active} onCheckedChange={(v) => definir('is_active', v)} />
           </div>
 
           <DialogFooter className="gap-2 sm:justify-between">

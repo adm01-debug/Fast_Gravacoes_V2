@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -32,6 +32,7 @@ vi.mock('@/features/auth', () => ({
 
 import { LotComponentsTab } from './LotComponentsTab';
 import type { LotComponent, ProductionLot } from '@/features/inventory';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 const lot = {
   id: 'lot-1',
@@ -66,7 +67,9 @@ function renderTab(components: LotComponent[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
     <QueryClientProvider client={client}>
-      <LotComponentsTab lot={lot} components={components} />
+      <ConfirmationProvider>
+        <LotComponentsTab lot={lot} components={components} />
+      </ConfirmationProvider>
     </QueryClientProvider>,
   );
 }
@@ -94,14 +97,14 @@ describe('LotComponentsTab — corrigir e excluir componente', () => {
     });
   });
 
-  it('só exclui depois da confirmação', () => {
+  it('só exclui depois da confirmação', async () => {
     renderTab([componente]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir Tinta Azul' }));
     expect(deleteComponentMutate).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
-    expect(deleteComponentMutate).toHaveBeenCalledWith({ id: 'comp-1', lot_id: 'lot-1' });
+    await waitFor(() => expect(deleteComponentMutate).toHaveBeenCalledWith({ id: 'comp-1', lot_id: 'lot-1' }));
   });
 
   it('esconde as ações de quem não tem papel aceito pela policy', () => {

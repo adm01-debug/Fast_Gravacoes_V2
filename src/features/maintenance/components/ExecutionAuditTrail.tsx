@@ -91,7 +91,7 @@ export function ExecutionAuditTrail({ recordId }: ExecutionAuditTrailProps) {
                 {' → '}
                 <span className="text-foreground">{formatValue(log.field_name, log.new_value)}</span>
               </p>
-              <p className="text-[10px] text-muted-foreground/80">
+              <p className="text-xs text-muted-foreground/80">
                 {log.created_at
                   ? format(new Date(log.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })
                   : '—'}

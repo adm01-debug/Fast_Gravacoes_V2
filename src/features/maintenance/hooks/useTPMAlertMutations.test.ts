@@ -57,11 +57,14 @@ function comAgendamentos(schedules: unknown[] = []) {
   schedulesLimit.mockResolvedValue({ data: schedules, error: null });
 }
 
+// `machine_id` é uuid no banco, e o corpo é conferido antes de ir para a edge.
+const MAQUINA = '11111111-1111-4111-8111-111111111111';
+
 // Em dia: nao gera alerta por prazo, mas a maquina entra na analise por IA.
 const emDia = [
   {
     id: 'sched-2',
-    machine_id: 'maq-1',
+    machine_id: MAQUINA,
     name: 'Inspeção mensal',
     is_active: true,
     next_due_at: '2099-01-01T00:00:00Z',
@@ -71,7 +74,7 @@ const emDia = [
 const atrasado = [
   {
     id: 'sched-1',
-    machine_id: 'maq-1',
+    machine_id: MAQUINA,
     name: 'Lubrificação semanal',
     is_active: true,
     next_due_at: '2020-01-01T00:00:00Z',
@@ -145,6 +148,17 @@ describe('useTPMAlertMutations — diagnóstico preditivo', () => {
 
     expect(result.previsaoStatus).toBe('indisponivel');
     expect(warn).toHaveBeenCalledWith('ml-predictions respondeu sem predicoes (TPM)', {}, 'useTPMAlertMutations');
+  });
+
+  it('não chama a edge function com id de máquina fora do contrato', async () => {
+    comAgendamentos([{ ...emDia[0], machine_id: 'maq-1' }]);
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    const result = await hook.checkAndGenerateAlerts.mutationFn();
+
+    expect(invoke).not.toHaveBeenCalled();
+    expect(result.previsaoStatus).toBe('indisponivel');
+    expect(warn.mock.calls[0][0]).toContain('ml-predictions nao chamada (TPM)');
   });
 
   it('conta os alertas por prazo criados mesmo com a IA fora', async () => {

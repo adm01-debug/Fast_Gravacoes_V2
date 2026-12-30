@@ -122,11 +122,11 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
             <Badge variant="outline" className="hidden xl:flex text-[11px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
                <Zap className="h-2 w-2" /> Quantum Sync: Ativo
             </Badge>
-            <Badge variant="secondary" className="text-[10px] gap-1 h-5 px-1.5 glass border-green-500/20">
+            <Badge variant="secondary" className="text-xs gap-1 h-5 px-1.5 glass border-green-500/20">
               <Play className="h-2.5 w-2.5 text-green-400 fill-green-400" />
               {producing}
             </Badge>
-            <Badge variant="outline" className="text-[10px] gap-1 h-5 px-1.5 glass">
+            <Badge variant="outline" className="text-xs gap-1 h-5 px-1.5 glass">
               <Clock className="h-2.5 w-2.5 text-muted-foreground" />
               {idle}
             </Badge>
@@ -182,7 +182,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                             return (
                               <>
                                 <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
-                                <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
+                                <p className="text-xs text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
                               </>
                             );
                           })()}
@@ -241,7 +241,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                 {machine.currentJob ? (
                   <div className="mt-3 space-y-2 relative pt-2 border-t border-border/10">
                     <div className="flex flex-col">
-                      <p className="text-[10px] font-bold truncate">
+                      <p className="text-xs font-bold truncate">
                         {machine.currentJob.orderNumber} • {machine.currentJob.client}
                       </p>
                       <p className="text-[11px] text-muted-foreground truncate italic">
@@ -281,7 +281,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                   </div>
                 ) : (
                   <div className="mt-2 h-16 flex items-center justify-center border border-dashed border-border/10 rounded-lg bg-background/20">
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter opacity-30">Aguardando Carga</p>
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-tighter opacity-30">Aguardando Carga</p>
                   </div>
                 )}
               </div>

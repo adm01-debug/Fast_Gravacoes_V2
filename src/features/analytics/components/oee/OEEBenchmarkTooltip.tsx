@@ -29,7 +29,7 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                 <div className="space-y-4">
                   <div className="border-b border-white/10 pb-2">
                     <p className="text-xs font-black uppercase text-primary tracking-widest mb-1">Fórmula OEE Industrial</p>
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       O OEE é a multiplicação dos 3 fatores abaixo. Se um deles cai, o resultado global é severamente impactado.
                     </p>
                   </div>
@@ -37,7 +37,7 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                   <div className="space-y-3">
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <p className="text-[10px] font-bold text-white uppercase">Disponibilidade ({data.overallAvailability.toFixed(1)}%)</p>
+                        <p className="text-xs font-bold text-white uppercase">Disponibilidade ({data.overallAvailability.toFixed(1)}%)</p>
                         <p className="text-[11px] text-muted-foreground">Gap vs Meta (90%): <span className={cn(data.overallAvailability >= 90 ? "text-success" : "text-destructive")}>{(data.overallAvailability - 90).toFixed(1)}%</span></p>
                       </div>
                       <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallAvailability < 90 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
@@ -47,7 +47,7 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
 
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <p className="text-[10px] font-bold text-white uppercase">Performance ({data.overallPerformance.toFixed(1)}%)</p>
+                        <p className="text-xs font-bold text-white uppercase">Performance ({data.overallPerformance.toFixed(1)}%)</p>
                         <p className="text-[11px] text-muted-foreground">Gap vs Meta (95%): <span className={cn(data.overallPerformance >= 95 ? "text-success" : "text-destructive")}>{(data.overallPerformance - 95).toFixed(1)}%</span></p>
                       </div>
                       <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallPerformance < 95 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
@@ -57,7 +57,7 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
 
                     <div className="flex justify-between items-start gap-4">
                       <div>
-                        <p className="text-[10px] font-bold text-white uppercase">Qualidade ({data.overallQuality.toFixed(1)}%)</p>
+                        <p className="text-xs font-bold text-white uppercase">Qualidade ({data.overallQuality.toFixed(1)}%)</p>
                         <p className="text-[11px] text-muted-foreground">Gap vs Meta (99%): <span className={cn(data.overallQuality >= 99 ? "text-success" : "text-destructive")}>{(data.overallQuality - 99).toFixed(1)}%</span></p>
                       </div>
                       <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallQuality < 99 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>

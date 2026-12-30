@@ -2,13 +2,12 @@ import { useMemo, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { EmptyState } from '@/components/ui/empty-state';
+import { QueryState } from '@/components/ui/query-state';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
@@ -17,7 +16,7 @@ import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
 import { BIComparisonView, ComparisonKPICard } from '@/features/analytics/components/bi/BIComparisonView';
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { ClipboardList, Package, AlertTriangle, Target } from 'lucide-react';
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
@@ -28,13 +27,13 @@ interface DateRange { from: Date; to: Date; }
 
 import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
 import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { formatarNumero } from '@/lib/format';
 
 
 
 export default function BIDashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -225,7 +224,7 @@ export default function BIDashboard() {
 
   const handleExport = useCallback(async (formatType: 'csv' | 'pdf') => {
     if (!drillDownJobs.length) {
-      toast({ title: 'Nada para exportar', description: 'A seleção atual não tem ordens.', variant: 'destructive' });
+      toast.error('Nada para exportar', { description: 'A seleção atual não tem ordens.' });
       return;
     }
 
@@ -271,32 +270,25 @@ export default function BIDashboard() {
       URL.revokeObjectURL(url);
     }
 
-    toast({ title: 'Exportação concluída', description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
-  }, [drillDownJobs, drillDownTitle, toast]);
+    toast('Exportação concluída', { description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
+  }, [drillDownJobs, drillDownTitle]);
 
   // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
   // para sempre — a tela parecia estar esperando dado que nunca chegaria.
-  if (kpisError || oeeError || schedulingError) {
+  const readError = kpisError || oeeError || schedulingError;
+  if (readError || isLoading || !biMetrics || !kpis || !oeeData) {
     return (
       <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+          <QueryState
+            error={readError}
+            isLoading
             titleAs="h1"
-            title="Não foi possível carregar os indicadores"
-            description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+            errorTitle="Não foi possível carregar os indicadores"
+            errorDescription="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
+            onRetry={() => void queryClient.invalidateQueries()}
+            skeleton={<BILoadingSkeleton />}
           />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  if (isLoading || !biMetrics || !kpis || !oeeData) {
-    return (
-      <MainLayout>
-        <div className="p-6 space-y-6">
-          <BILoadingSkeleton />
         </div>
       </MainLayout>
     );
@@ -321,7 +313,6 @@ export default function BIDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8" id="bi-dashboard-content">
-        <Breadcrumbs />
         <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={navigate} />
         
         <BIPeriodFilters
@@ -354,7 +345,7 @@ export default function BIDashboard() {
                 value1={biMetrics.periodLossRate}
                 value2={biMetrics2.periodLossRate}
                 icon={Target}
-                format={(v) => `${v.toFixed(2)}%`}
+                format={(v) => `${formatarNumero(v, 2)}%`}
                 higherIsBetter={false}
               />
             </div>

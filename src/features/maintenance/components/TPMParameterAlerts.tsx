@@ -3,7 +3,7 @@ import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth';
@@ -184,10 +184,10 @@ export function TPMParameterAlerts() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-warning uppercase">{alert.parameter_name}</span>
-                    <Badge variant="outline" className={`text-[10px] ${riskBadge(alert.risk_level).className}`}>
+                    <Badge variant="outline" className={`text-xs ${riskBadge(alert.risk_level).className}`}>
                       {riskBadge(alert.risk_level).label}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {alert.created_at ? formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR }) : '—'}
                     </span>
                   </div>
@@ -200,7 +200,7 @@ export function TPMParameterAlerts() {
                 </div>
               </div>
               {!isCoordinator ? (
-                <p className="text-[10px] text-right text-muted-foreground">
+                <p className="text-xs text-right text-muted-foreground">
                   Baixa restrita à coordenação ou administração.
                 </p>
               ) : resolvingId === alert.id ? (
@@ -221,24 +221,24 @@ export function TPMParameterAlerts() {
                     onChange={(e) => setEvidenceUrl(e.target.value)}
                   />
                   <div className="flex justify-end gap-2">
-                    <Button
+                    <LoadingButton
                       size="sm"
                       variant="ghost"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={closeResolveForm}
                     >
                       Cancelar
-                    </Button>
-                    <Button
+                    </LoadingButton>
+                    <LoadingButton
                       size="sm"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={() => resolveAlert(alert.id)}
                     >
                       <CheckCircle className="h-3 w-3 mr-1" />
                       {isSaving ? 'Registrando...' : 'Confirmar baixa'}
-                    </Button>
+                    </LoadingButton>
                   </div>
                 </div>
               ) : (
