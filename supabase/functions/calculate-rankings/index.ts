@@ -1,10 +1,21 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 interface RankingResult {
   operator_id: string;
@@ -16,13 +27,38 @@ interface RankingResult {
 
 serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    const authHeader = req.headers.get("Authorization");
+    if (authHeader) {
+      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: { user } } = await userClient.auth.getUser();
+      if (!user) {
+        return new Response(JSON.stringify({ error: "Não autorizado" }), {
+          status: 401,
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        });
+      }
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+      if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
+        return new Response(JSON.stringify({ error: "Sem permissão" }), {
+          status: 403,
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        });
+      }
+    }
 
     const body = await req.json().catch(() => ({}));
     const rankingType = body.ranking_type || "weekly";
@@ -61,7 +97,7 @@ serve(async (req: Request): Promise<Response> => {
         machine_id,
         actual_end_time
       `)
-      .eq("status", "completed")
+      .eq("status", "finished")
       .gte("actual_end_time", periodStart.toISOString())
       .lt("actual_end_time", periodEnd.toISOString());
 
@@ -90,7 +126,9 @@ serve(async (req: Request): Promise<Response> => {
     const operatorStats: Record<string, RankingResult> = {};
 
     (jobs || []).forEach((job) => {
-      const operatorId = machineToOperator[job.machine_id] || job.machine_id;
+      // Only attribute production to a real operator. Falling back to the
+      // machine id would fabricate phantom "operators" in the rankings.
+      const operatorId = machineToOperator[job.machine_id];
       if (!operatorId) return;
 
       if (!operatorStats[operatorId]) {
@@ -181,7 +219,7 @@ serve(async (req: Request): Promise<Response> => {
         .eq("achievement_type", `top_${rankingType}`)
         .gte("period_start", periodStart.toISOString())
         .lt("period_end", periodEnd.toISOString())
-        .single();
+        .maybeSingle();
 
       if (!existing) {
         const achievementNames: Record<string, string> = {
@@ -212,7 +250,7 @@ serve(async (req: Request): Promise<Response> => {
             .eq("operator_id", ranking.operator_id)
             .eq("achievement_type", "quality_master")
             .gte("achieved_at", periodStart.toISOString())
-            .single();
+            .maybeSingle();
 
           if (!qualityExists) {
             achievements.push({
@@ -257,7 +295,7 @@ serve(async (req: Request): Promise<Response> => {
       }),
       {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   } catch (error: unknown) {
@@ -267,7 +305,7 @@ serve(async (req: Request): Promise<Response> => {
       JSON.stringify({ error: errorMessage }),
       {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   }
