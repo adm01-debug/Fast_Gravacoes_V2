@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
@@ -29,8 +30,8 @@ export default function EfficiencyDashboard() {
   const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
   const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
-  const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading } = useEfficiencyAlertHistory();
-  const { data: oeeData } = useOEE(30);
+  const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
+  const { data: oeeData, error: oeeError } = useOEE(30);
 
   const overallOEE = oeeData?.overallOEE || 0;
 
@@ -40,6 +41,26 @@ export default function EfficiencyDashboard() {
   const totalMachines = allMachineLoads.length;
   const criticalBottlenecks = criticalCount || 0;
   const avgOccupancy = totalMachines > 0 ? Math.round(allMachineLoads.reduce((acc, m) => acc + m.occupancyRate, 0) / totalMachines) : 0;
+
+  // Etapa 167: falha de leitura zerava ocupacao, gargalo e economia de setup sem avisar.
+  if (oeeError || historyError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a eficiência"
+            description="A leitura das ordens de serviço, das máquinas ou do histórico de alerta falhou, então ocupação, gargalos e economia de setup mostrariam zero sem representar a produção real. Nada foi alterado: tente novamente."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { if (historyError) { void refetchHistory(); } if (oeeError) { window.location.reload(); } },
+              icon: <RefreshCw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
