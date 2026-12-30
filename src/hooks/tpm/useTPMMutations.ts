@@ -88,6 +88,11 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       downtime_minutes?: number;
       checklist_version?: number;
       checklist_snapshot?: any;
+      technical_sheet_id?: string;
+      technical_sheet_version?: number;
+      adjustment_parameters?: any;
+      quality_checklist_results?: any[];
+      failure_risk_detected?: boolean;
       responses?: Array<{
         checklist_item_id: string;
         is_checked: boolean;
@@ -100,6 +105,21 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         code?: string;
         quantity: number;
         cost?: number;
+      }>;
+      supplies_used?: Array<{
+        name: string;
+        quantity: string;
+        alternative_used?: boolean;
+        original_recommended_id?: string;
+      }>;
+      execution_alerts?: Array<{
+        alert_type: string;
+        parameter_name?: string;
+        expected_range?: string;
+        actual_value?: string;
+        severity?: string;
+        description?: string;
+        evidence_urls?: string[];
       }>;
       signature?: string;
     }) => {
@@ -125,10 +145,73 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           signature_url: data.signature,
           checklist_version: data.checklist_version,
           checklist_snapshot: data.checklist_snapshot,
+          technical_sheet_id: data.technical_sheet_id,
+          technical_sheet_version: data.technical_sheet_version,
+          adjustment_parameters: data.adjustment_parameters,
+          quality_checklist_results: data.quality_checklist_results,
+          failure_risk_detected: data.failure_risk_detected || false,
         })
         .eq('id', data.record_id);
       
       if (recordError) throw recordError;
+
+      // Register specific execution alerts if provided
+      if (data.execution_alerts && data.execution_alerts.length > 0) {
+        const { error: alertsErr } = await supabase
+          .from('tpm_execution_alerts')
+          .insert(data.execution_alerts.map(alert => ({
+            ...alert,
+            execution_id: data.record_id
+          })));
+        if (alertsErr) throw alertsErr;
+      }
+
+      // Register supplies used
+      if (data.supplies_used && data.supplies_used.length > 0) {
+        const { error: suppliesErr } = await supabase
+          .from('tpm_execution_supplies')
+          .insert(data.supplies_used.map(supply => ({
+            ...supply,
+            execution_id: data.record_id
+          })));
+        if (suppliesErr) throw suppliesErr;
+      }
+
+      // Se houver parâmetros fora do recomendado, registrar alertas na tabela legada tpm_parameter_alerts também
+      // para compatibilidade com painéis existentes se necessário, mas tpm_execution_alerts é o novo padrão.
+      if (data.adjustment_parameters?.ranges) {
+        const params = data.adjustment_parameters;
+        const ranges = params.ranges;
+        const alertsToInsert: any[] = [];
+
+        const checkRange = (name: string, value: string, range: any) => {
+          if (!range || (!range.min && !range.max)) return;
+          const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+          const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+          const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+          
+          if (!isNaN(val)) {
+            if (val < min || val > max) {
+              alertsToInsert.push({
+                execution_id: data.record_id,
+                parameter_name: name,
+                recorded_value: value,
+                recommended_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
+                severity: 'warning'
+              });
+            }
+          }
+        };
+
+        checkRange('Passadas de Rodo', params.squeegee_passes, ranges.squeegee_passes);
+        checkRange('Pressão', params.pressure, ranges.pressure);
+        checkRange('Velocidade', params.speed, ranges.speed);
+        checkRange('Temperatura', params.temperature, ranges.temperature);
+
+        if (alertsToInsert.length > 0) {
+          await supabase.from('tpm_parameter_alerts').insert(alertsToInsert);
+        }
+      }
 
       // Insert checklist responses if provided
       if (data.responses && data.responses.length > 0) {
@@ -279,11 +362,11 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     },
   });
 
-  // Generate alerts for due maintenance (parallel execution)
   const checkAndGenerateAlerts = useMutation({
     mutationFn: async () => {
       const now = new Date();
 
+      // 1. Static checks (due dates)
       const alertsToCreate = schedules
         .filter(schedule => {
           const existingAlert = alerts.find(
@@ -324,6 +407,36 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         })
         .filter((alert): alert is NonNullable<typeof alert> => alert !== null);
 
+      // 2. Predictive AI Check (Edge Function)
+      try {
+        console.log('Invoking ML predictive engine...');
+        const { data: mlResult, error: mlError } = await supabase.functions.invoke('ml-predictions', {
+          body: { action: 'batch_analyze' }
+        });
+
+        if (!mlError && mlResult?.predictions) {
+          mlResult.predictions.forEach((p: any) => {
+            if (p.prediction?.risk_score > 75) {
+              // High risk detected by AI, find the primary schedule for this machine
+              const machineSchedule = schedules.find(s => s.machine_id === p.machine.id && s.is_active);
+              if (machineSchedule) {
+                const existingAlert = alerts.find(a => a.schedule_id === machineSchedule.id && a.alert_type === 'predictive' && !a.is_resolved);
+                if (!existingAlert) {
+                  alertsToCreate.push({
+                    schedule_id: machineSchedule.id,
+                    machine_id: p.machine.id,
+                    alert_type: 'predictive' as any,
+                    message: `IA PREDIZ FALHA (Risco: ${p.prediction.risk_score}%): ${p.prediction.recommendations?.[0] || 'Inspeção urgente necessária'}`,
+                  });
+                }
+              }
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('ML predictions skipped:', err);
+      }
+
       const results = await Promise.all(
         alertsToCreate.map(async (alertData) => {
           const { error } = await supabase.from('maintenance_alerts').insert(alertData);
@@ -335,8 +448,11 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     },
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      queryClient.invalidateQueries({ queryKey: ['machine-predictions'] });
       if (count > 0) {
-        toast.info(`${count} alertas de manutenção gerados`);
+        toast.info(`${count} alertas de manutenção (Estáticos + IA) gerados`);
+      } else {
+        toast.success('Diagnóstico concluído: Nenhum novo risco detectado.');
       }
     },
   });
