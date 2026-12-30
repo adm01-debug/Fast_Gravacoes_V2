@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTabParam } from "@/hooks/use-tab-param";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +29,8 @@ import {
   Save,
   X,
   Camera,
-  Archive
+  Archive,
+  ScanEye
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
@@ -47,12 +49,13 @@ import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
+import { FirstPieceApprovalTab } from "./FirstPieceApprovalTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
@@ -62,6 +65,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
+import { useAnuncioAcessivel } from "@/hooks/useLiveAnnounce";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
 // Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
@@ -76,6 +80,9 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   priority: true,
   quantity: true,
 });
+
+const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
+type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -117,16 +124,22 @@ export function JobDetailsModal({
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
   const { isManager, isAdmin } = useAuth();
+  // A.18.87: a confirmacao do salvamento tambem vai para a regiao aria-live.
+  const anunciar = useAnuncioAcessivel();
   const queryClient = useQueryClient();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
   const archiveJobMutation = useArchiveJob();
   const updateStatusMutation = useUpdateJobStatus();
+  // A.18.45: a aba do detalhe da OS vai para a URL (jobTab), para o link abrir direto
+  // em Fotos ou Perdas sem brigar com o ?tab= da pagina que abriu o modal.
+  const [abaDetalhe, setAbaDetalhe] = useTabParam<JobDetailTab>('details', JOB_DETAIL_TABS, 'jobTab');
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
   const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const tituloRef = useRef<HTMLHeadingElement>(null);
 
   // O schema canonico traz `.optional().nullable()` em tres campos; o form
   // trabalha com string vazia e normaliza no envio.
@@ -211,6 +224,7 @@ export function JobDetailsModal({
         data: payload,
       });
       toast.success(t('jobs.jobUpdated'));
+      anunciar.sucesso('OS atualizada');
       setIsEditing(false);
     } catch (error) {
       const conflito = error instanceof JobConflictError
@@ -255,6 +269,7 @@ export function JobDetailsModal({
         // sobrescrita que o usuario acabou de autorizar.
         await updateJobMutation.mutateAsync({ jobId: jobView.id, expectedUpdatedAt: null, data: payload });
         toast.success(t('jobs.jobUpdated'));
+        anunciar.sucesso('OS atualizada');
         setIsEditing(false);
       } catch {
         // Demais erros: tratados pelo handler da mutation.
@@ -316,7 +331,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
+      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -363,11 +378,24 @@ export function JobDetailsModal({
         onComplete={(id) => onStatusChange?.(id, 'production')}
       />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
-      <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
+      {/* A.18.119: o foco inicial vai para o titulo da ordem, nao para o botao de fechar.
+          O titulo nao e focavel por padrao, por isso tabIndex=-1. */}
+      <DialogContent
+        className="max-w-2xl bg-card border-border/50 backdrop-blur-sm"
+        aria-describedby="job-details-description"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          tituloRef.current?.focus({ preventScroll: true });
+        }}
+      >
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
+              <DialogTitle
+                ref={tituloRef}
+                tabIndex={-1}
+                className="text-xl font-bold text-foreground flex items-center gap-2 focus:outline-none"
+              >
                 <Hash className="h-5 w-5 text-primary" />
                 {jobView.order_number}
                 <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
@@ -495,8 +523,8 @@ export function JobDetailsModal({
                   </div>
                 )}
 
-        <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
+        <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
+          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -509,6 +537,10 @@ export function JobDetailsModal({
             <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <TrendingDown className="h-3 w-3" />
               Perdas
+            </TabsTrigger>
+            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <ScanEye className="h-3 w-3" />
+              Primeira peça
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -622,7 +654,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
@@ -707,6 +739,10 @@ export function JobDetailsModal({
             </ScrollArea>
           </TabsContent>
 
+          <TabsContent value="first-piece" className="mt-4">
+            <FirstPieceApprovalTab jobId={jobView.id} />
+          </TabsContent>
+
           <TabsContent value="costs">
             <JobCostsTab jobId={jobView.id} />
           </TabsContent>
@@ -730,7 +766,9 @@ export function JobDetailsModal({
           <DialogHeader>
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
+              O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
+              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
+              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
