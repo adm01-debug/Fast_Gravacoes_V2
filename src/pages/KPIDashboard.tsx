@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
+import { useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -8,8 +7,6 @@ import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analy
 import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
 import { useBIExport } from '@/features/admin';
-import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
-import { toast } from 'sonner';
 import {
   History as HistoryIcon,
   Cpu,
@@ -38,7 +35,6 @@ import {
 } from "@/components/ui/dialog";
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob } from '@/features/analytics/components/bi/types';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { useSchedulingData } from '@/features/jobs';
 import { KPIOverviewTab } from '@/features/analytics/components/bi/executive/KPIOverviewTab';
 import { KPIMachinesTab } from '@/features/analytics/components/bi/executive/KPIMachinesTab';
@@ -49,44 +45,10 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer} from '@/lib/recharts';
 
-const KPI_TABS = ['overview', 'machines', 'operators', 'alerts'] as const;
-type KPITab = (typeof KPI_TABS)[number];
-
 export default function KPIDashboard() {
-  // A.18.45: a aba vive na URL (?tab=), para o link abrir direto na aba certa.
-  const [activeTab, setActiveTab] = useTabParam<KPITab>('overview', KPI_TABS);
+  const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
-  // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
-  // cada reload — agora são gravadas em business_config.
-  const { getConfig, updateConfig, isUpdating: isSavingTargets } = useBusinessConfig();
-  const metasSalvas = getConfig<unknown>('kpi_targets', null);
-  // Derivado no render (sem setState em efeito): o que estiver salvo vence o padrão.
-  const metasDoBanco = useMemo<Partial<KPITargets>>(() => {
-    if (!metasSalvas || typeof metasSalvas !== 'object') return {};
-    const v = metasSalvas as Record<string, unknown>;
-    const limpo: Partial<KPITargets> = {};
-    (['completionRate', 'occupancyRate', 'lossRate'] as const).forEach((campo) => {
-      const valor = v[campo];
-      if (typeof valor === 'number' && Number.isFinite(valor)) limpo[campo] = valor;
-    });
-    return limpo;
-  }, [metasSalvas]);
-  const [metasEditadas, setMetasEditadas] = useState<Partial<KPITargets>>({});
-  const customTargets = useMemo(
-    () => ({ ...metasDoBanco, ...metasEditadas }),
-    [metasDoBanco, metasEditadas],
-  );
-
-  const salvarMetas = async (patch: Partial<KPITargets>) => {
-    const proximo = { ...customTargets, ...patch };
-    setMetasEditadas(proximo);
-    try {
-      await updateConfig({ key: 'kpi_targets', value: proximo });
-      toast.success('Meta salva');
-    } catch {
-      // updateConfig já mostra o erro
-    }
-  };
+  const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
   const { data: kpis, periodJobs, isLoading: isLoadingKPIs, error: kpisError } = useKPIs(period, customTargets);
   const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
@@ -123,16 +85,14 @@ export default function KPIDashboard() {
         if (segment === 'queue') return j.status === 'scheduled' || j.status === 'queue';
         return true;
       }).map((j) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product || 'Produto',
-          produced_quantity: j.produced_quantity ?? 0,
-          lost_pieces: j.lost_pieces ?? 0,
-          // Etapa 283 — era `produced_quantity || quantity || 1`: OS sem peca
-          // registrada aparecia como 100% de eficiencia. Usa a definicao unica
-          // que devolve '--' quando nada foi medido.
-          efficiency: jobEfficiencyLabel(j)
+          produced_quantity: j.produced_quantity || 0,
+          lost_pieces: j.lost_pieces || 0,
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
         };
       });
       setDrillDownJobs(filtered);
@@ -177,12 +137,7 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 flex items-center justify-center h-[50vh]">
-          {/* A.18.81: vazio precisa dizer o proximo passo */}
-          <EmptyState
-            title="Ainda não há dados de produção"
-            description="Conclua uma OS no Kanban e os indicadores aparecem aqui automaticamente."
-            action={{ label: "Abrir o Kanban", onClick: () => { window.location.href = '/kanban'; } }}
-          />
+          <p className="text-muted-foreground">Nenhum dado disponível</p>
         </div>
       </MainLayout>
     );
@@ -298,7 +253,6 @@ export default function KPIDashboard() {
                         size="sm"
                         className="h-6 px-2 text-[10px]"
                         onClick={() => setIsEditingTargets(!isEditingTargets)}
-                        disabled={isSavingTargets}
                       >
                         {isEditingTargets ? 'Fechar' : 'Editar'}
                       </Button>
@@ -313,7 +267,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
-                            onBlur={(e) => salvarMetas({ completionRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, completionRate: Number(e.target.value) }))}
                           />
                         </div>
                         <div className="space-y-1">
@@ -323,7 +277,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
-                            onBlur={(e) => salvarMetas({ occupancyRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, occupancyRate: Number(e.target.value) }))}
                           />
                         </div>
                         <div className="space-y-1">
@@ -333,7 +287,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
-                            onBlur={(e) => salvarMetas({ lossRate: Number(e.target.value) })}
+                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, lossRate: Number(e.target.value) }))}
                           />
                         </div>
                       </div>
@@ -360,7 +314,7 @@ export default function KPIDashboard() {
 
         <div id="kpi-dashboard-content" className="space-y-6">
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
@@ -375,7 +329,7 @@ export default function KPIDashboard() {
               completionRate={completionRate}
               statusData={statusData}
               handleDrillDown={handleDrillDown}
-              onTargetsChange={(patch) => { void salvarMetas(patch); }}
+              onTargetsChange={(patch) => setCustomTargets(prev => ({ ...prev, ...patch }))}
             />
           </TabsContent>
 
@@ -453,28 +407,6 @@ export default function KPIDashboard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
-{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Ver dados em tabela
-            </summary>
-            <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
-                <caption className="sr-only">Eficiencia por data</caption>
-                <thead>
-                  <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
-                </thead>
-                <tbody>
-            {(kpis.performanceHistory.slice(-5) || []).map((d, i) => (
-              <tr key={`tab-${i}`} className="border-t border-white/5">
-                <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
-              <td className="py-1 text-right">{Number(d.efficiency).toFixed(1)}</td>
-              </tr>
-            ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
           <div className="flex justify-end">
             <Button variant="outline" size="sm" onClick={() => setSelectedMachine(null)}>Fechar</Button>
           </div>
