@@ -15,7 +15,7 @@ import {
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
 } from '../types/packaging.schema';
-import { useState, useId } from 'react';
+import { useEffect, useMemo, useState, useId } from 'react';
 import { packagingService } from '../services/packagingService';
 import { toast } from 'sonner';
 
@@ -25,12 +25,22 @@ export interface DefectTriagePayload extends DefectTriageForm {
 
 interface Props {
   taskId: string;
+  defectReasons?: string[];
   onSubmit: (values: DefectTriagePayload) => Promise<void> | void;
   submitting?: boolean;
 }
 
-export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
+const TODOS_OS_MOTIVOS = Object.entries(DEFECT_TYPE_LABELS);
+
+export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }: Props) {
   const campoUid = useId();
+  // Motivos oferecidos vêm de packaging_settings.defect_reasons; sem a linha de
+  // configuracao (ou com lista vazia) oferece todos os tipos conhecidos.
+  const motivos = useMemo(() => {
+    if (!defectReasons?.length) return TODOS_OS_MOTIVOS;
+    const filtrados = TODOS_OS_MOTIVOS.filter(([chave]) => defectReasons.includes(chave));
+    return filtrados.length > 0 ? filtrados : TODOS_OS_MOTIVOS;
+  }, [defectReasons]);
   const [uploading, setUploading] = useState(false);
   const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
     // Resolver local: o esquema compartilhado reprova o caminho do storage
@@ -45,6 +55,15 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
       loss_reason: '',
     },
   });
+
+  // A lista do banco pode chegar depois do primeiro render: se o motivo escolhido
+  // nao estiver mais nela, volta para o primeiro da lista.
+  useEffect(() => {
+    const atual = form.getValues('defect_type');
+    if (!motivos.some(([chave]) => chave === atual)) {
+      form.setValue('defect_type', motivos[0][0] as PackagingDefectType);
+    }
+  }, [motivos, form]);
 
   const handleFile = async (file: File | null) => {
     if (!file) return;
@@ -85,7 +104,7 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           >
             <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {Object.entries(DEFECT_TYPE_LABELS).map(([k, label]) => (
+              {motivos.map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
               ))}
             </SelectContent>
