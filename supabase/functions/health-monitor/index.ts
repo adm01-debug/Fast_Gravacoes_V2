@@ -8,6 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
 import { eventoDoMonitor } from "./persistencia.ts";
 
