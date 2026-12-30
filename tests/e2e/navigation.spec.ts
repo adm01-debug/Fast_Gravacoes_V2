@@ -118,7 +118,10 @@ test.describe('Guarda de formulário sujo', () => {
 
     await page.getByRole('button', { name: 'Próximo' }).click();
     // Continua na etapa 1 — validação bloqueou
-    await expect(page.locator('text=Número da OS é obrigatório').first()).toBeVisible();
+    // A etapa 055 unificou as regras em job.schema.ts, onde a mensagem de
+    // order_number é "Número do pedido é obrigatório"; o teste ainda esperava
+    // o texto anterior à unificação e falhava na main.
+    await expect(page.locator('text=Número do pedido é obrigatório').first()).toBeVisible();
   });
 });
 
