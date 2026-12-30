@@ -154,6 +154,7 @@ export function InventoryHistoryTable() {
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
+          <caption className="sr-only">Historico de movimentacoes de estoque</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               <th className="text-left p-4 font-black uppercase tracking-tighter text-muted-foreground">Data/Hora</th>
@@ -199,9 +200,9 @@ export function InventoryHistoryTable() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
-                    >
+                     aria-label="Ação">
                       <History className="h-4 w-4" />
                     </Button>
                   )}
