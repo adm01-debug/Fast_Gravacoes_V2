@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollText, AlertTriangle } from 'lucide-react';
@@ -128,6 +128,10 @@ export function TechnicalSheetAuditSection() {
             <ScrollText className="h-4 w-4" />
             Versões Salvas
           </CardTitle>
+          <CardDescription className="text-[11px]">
+            O número conta os salvamentos da ficha. Não é o selo <strong>v</strong> do cabeçalho da ficha
+            técnica, que só muda quando muda um parâmetro vigiado.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {versions.length === 0 ? (
@@ -137,7 +141,11 @@ export function TechnicalSheetAuditSection() {
               {versions.map((version) => (
                 <li key={version.id} className="flex items-center justify-between gap-3 p-2 rounded-md bg-muted/30">
                   <span className="text-xs font-semibold">
-                    Ficha {(version.sheet_id ?? '').slice(0, 8)} · v{version.version_number}
+                    {/* `v{n}` aqui era lido como o selo do cabecalho da ficha, que e outra
+                        contagem: `version_number` conta salvamentos (trigger
+                        `on_technical_sheet_save`) e `technical_sheets.version` so sobe com
+                        campo vigiado (`tr_increment_tech_sheet_version`). */}
+                    Ficha {(version.sheet_id ?? '').slice(0, 8)} · salvamento {version.version_number}
                   </span>
                   <span className="text-[10px] text-muted-foreground">
                     {version.created_at ? format(new Date(version.created_at), 'dd/MM HH:mm', { locale: ptBR }) : '—'}
