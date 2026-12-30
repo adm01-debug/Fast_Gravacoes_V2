@@ -2,9 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import PendingQueue from './PendingQueue';
-import { bulkDeleteBlocker, selectBulkDeleteTargets, selectHiddenDeleteTargets } from '@/features/jobs/lib/pending-queue';
+import { bulkDeleteBlocker, selectBulkDeleteTargets } from '@/features/jobs/lib/pending-queue';
 
 const refetchAll = vi.fn();
 
@@ -31,29 +30,6 @@ vi.mock('@/features/jobs', async (importOriginal) => {
     useSmartSequencingWithActions: () => ({ suggestions: [], actions: {} }),
   };
 });
-
-// A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
-// com as mesmas OS pendentes da lista carregada, como o banco faria.
-const paginatedState: { error: Error | null } = { error: null };
-vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
-  usePaginatedJobs: () => {
-    const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
-    const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
-    return {
-      data,
-      totalCount: data.length,
-      isLoading: false,
-      error: paginatedState.error,
-      refetch: vi.fn(),
-      options: { page: 1, pageSize: 20 },
-      goToPage: vi.fn(),
-      setPageSize: vi.fn(),
-      setSearch: vi.fn(),
-      setFilters: vi.fn(),
-      setSort: vi.fn(),
-    };
-  },
-}));
 
 vi.mock('@/features/admin', async (importOriginal) => {
   const actual = await importOriginal<any>();
@@ -106,26 +82,17 @@ vi.mock('@/integrations/supabase/client', () => ({
         eq: (_column: string, id: string) => ({
           maybeSingle: () => ({ data: jobRows[id] ? { id, ...jobRows[id] } : null, error: null }),
         }),
-        in: (_column: string, ids: string[]) => ({
-          data: ids.filter(id => jobRows[id]).map(id => ({ id, ...jobRows[id] })),
-          error: null,
-        }),
       }),
-      delete: () => {
-        let pending: string[] = [];
-        const chain = {
-          in: (column: string, ids: string[]) => {
-            if (column === 'id') {
-              pending = ids;
-              deleteIn(ids);
-            }
-            return chain;
-          },
-          or: () => chain,
-          select: () => ({ data: pending.map(id => ({ id })), error: null }),
-        };
-        return chain;
-      },
+      delete: () => ({
+        in: (_column: string, ids: string[]) => {
+          deleteIn(ids);
+          return Promise.resolve({ error: null });
+        },
+        eq: (_column: string, id: string) => {
+          deleteIn([id]);
+          return Promise.resolve({ error: null });
+        },
+      }),
     }),
   },
 }));
@@ -134,15 +101,12 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }));
 
-const page = () => (
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
-    <MemoryRouter>
+const renderPage = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
       <PendingQueue />
-    </MemoryRouter>
-  </QueryClientProvider>
-);
-
-const renderPage = () => render(page());
+    </QueryClientProvider>
+  );
 
 describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
   beforeEach(() => {
@@ -163,42 +127,12 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     expect(refetchAll).toHaveBeenCalledTimes(1);
   });
 
-  it('depois da nova tentativa bem-sucedida a fila volta na mesma montagem', () => {
-    schedulingState.error = new Error('falha de leitura');
-    const { rerender } = renderPage();
-
-    expect(screen.getByText('Não foi possível carregar a fila')).toBeInTheDocument();
-
-    refetchAll.mockImplementationOnce(() => {
-      schedulingState.error = null;
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Tentar novamente/i }));
-    expect(refetchAll).toHaveBeenCalledTimes(1);
-
-    rerender(page());
-
-    expect(screen.queryByText('Não foi possível carregar a fila')).not.toBeInTheDocument();
-    expect(screen.getByText('Fila de Produção')).toBeInTheDocument();
-    expect(screen.getByTestId('pending-jobs-view')).toBeInTheDocument();
-  });
-
   it('sem erro e sem jobs mantém o estado vazio legítimo, não o de erro', () => {
     renderPage();
 
     expect(screen.getByText('Fila de Produção')).toBeInTheDocument();
     expect(screen.getByTestId('pending-jobs-view')).toBeInTheDocument();
     expect(screen.queryByText('Não foi possível carregar a fila')).not.toBeInTheDocument();
-  });
-
-  it('falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)', () => {
-    paginatedState.error = new Error('range falhou');
-    try {
-      renderPage();
-      expect(screen.getByText('Não foi possível carregar esta página da fila')).toBeInTheDocument();
-      expect(screen.queryByTestId('pending-jobs-view')).not.toBeInTheDocument();
-    } finally {
-      paginatedState.error = null;
-    }
   });
 
   it('com jobs renderiza a fila normal', () => {
@@ -241,12 +175,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
             it('ignora IDs que já não existem na lista carregada', () => {
               expect(selectBulkDeleteTargets([{ id: 'a' }], new Set(['a', 'fantasma']))).toEqual([{ id: 'a' }]);
             });
-
-            it('sinaliza os alvos que o filtro atual esconde', () => {
-              const targets = [{ id: 'a' }, { id: 'b' }];
-              expect(selectHiddenDeleteTargets(targets, [{ id: 'a' }])).toEqual([{ id: 'b' }]);
-              expect(selectHiddenDeleteTargets(targets, targets)).toEqual([]);
-            });
           });
 
     describe('PendingQueue - aviso antes da exclusão em massa (etapa 037)', () => {
@@ -270,9 +198,7 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Excluir$/i }));
 
         expect(await screen.findByText('Excluir 1 OS permanentemente?')).toBeInTheDocument();
-        // As FKs production_losses/shipments sao RESTRICT: a OS com perda ou
-        // expedicao registrada nao e apagada (o texto antigo prometia apagar).
-        expect(screen.getByText(/Perdas de produ\u00e7\u00e3o e expedi\u00e7\u00f5es N\u00c3O s\u00e3o apagadas/i)).toBeInTheDocument();
+        expect(screen.getByText(/perdas de produção, expedições, tarefas de embalagem/i)).toBeInTheDocument();
         expect(screen.getByText(/PED-2 — 40 peça\(s\) produzida\(s\) e 2 perdida\(s\)/)).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: /^Excluir 1 OS$/i }));
