@@ -10,6 +10,16 @@ import {
   fetchAllBitrixPages,
   resumeStartFromDetails
 } from "./pagination.ts";
+import {
+  BitrixWebhookPayloadSchema,
+  DeleteMappingBodySchema,
+  HistoryQuerySchema,
+  PullQuerySchema,
+  PushBodySchema,
+  SaveMappingBodySchema,
+  primeiroErro,
+  statusForResult
+} from "./schemas.ts";
 
 // Teto por IP da function (ver guardPublicRequest no handler). O contador em
 // memória vive no isolate e é a barreira que impede que um flood anônimo
@@ -1065,8 +1075,16 @@ serve(async (req) => {
     switch (action) {
       case 'pull': {
         // Pull deals from Bitrix24
-        const categoryId = url.searchParams.get('categoryId') || undefined;
-        result = await pullFromBitrix(supabase, categoryId);
+        const pullQuery = PullQuerySchema.safeParse({
+          categoryId: url.searchParams.get('categoryId') || undefined
+        });
+        if (!pullQuery.success) {
+          return new Response(JSON.stringify({ error: primeiroErro(pullQuery) }), {
+            status: 400,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
+        result = await pullFromBitrix(supabase, pullQuery.data.categoryId);
 
         // Log the sync. `complete` compara o que entrou com o `total`
         // informado pela API: cobre o teto de paginas, o deslocamento que nao
@@ -1109,26 +1127,17 @@ serve(async (req) => {
 
       case 'push': {
         // Push status update to Bitrix24
-        const body = await req.json().catch(() => ({}));
-        const { jobId, status: newStatus } = body as Record<string, unknown>;
-
-        const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-        const VALID_STATUSES = ['queue', 'ready', 'scheduled', 'production', 'finished', 'cancelled'];
-
-        if (typeof jobId !== 'string' || !UUID_RE.test(jobId)) {
-          return new Response(JSON.stringify({ error: 'jobId inválido' }), {
-            status: 400,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
-        }
-        if (typeof newStatus !== 'string' || !VALID_STATUSES.includes(newStatus)) {
-          return new Response(JSON.stringify({ error: 'status inválido' }), {
-            status: 400,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
+        const pushBody = PushBodySchema.safeParse(await req.json().catch(() => ({})));
+        if (!pushBody.success) {
+          const erro = primeiroErro(pushBody);
+          const campo = pushBody.error.issues[0]?.path?.[0];
+          return new Response(
+            JSON.stringify({ error: campo === 'status' ? 'status inválido' : 'jobId inválido', message: erro }),
+            { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+          );
         }
 
-        result = await pushToBitrix(jobId, newStatus, supabase);
+        result = await pushToBitrix(pushBody.data.jobId, pushBody.data.status, supabase);
 
         if (!result.skipped && result.success !== undefined) {
           await logSyncHistory(
@@ -1151,8 +1160,12 @@ serve(async (req) => {
         // verificação aqui: a porta que exigia BITRIX24_WEBHOOK_TOKEN no mesmo
         // parâmetro saiu (achado INT-02 — nenhum valor satisfazia as duas).
         // Handle incoming Bitrix24 webhook
-        const webhookPayload = await req.json();
-        result = await handleBitrixWebhook(webhookPayload, supabase);
+        const webhookParsed = BitrixWebhookPayloadSchema.safeParse(await req.json().catch(() => ({})));
+        if (!webhookParsed.success) {
+          result = { error: 'No deal ID in webhook', message: primeiroErro(webhookParsed) };
+          break;
+        }
+        result = await handleBitrixWebhook(webhookParsed.data, supabase);
 
         await logSyncHistory(
           supabase,
@@ -1176,12 +1189,20 @@ serve(async (req) => {
 
       case 'history': {
         // Get sync history
-        const limit = parseInt(url.searchParams.get('limit') || '20', 10);
+        const historyQuery = HistoryQuerySchema.safeParse({
+          limit: url.searchParams.get('limit') ?? undefined
+        });
+        if (!historyQuery.success) {
+          return new Response(JSON.stringify({ error: primeiroErro(historyQuery) }), {
+            status: 400,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
         const { data: history, error: historyError } = await supabase
           .from('bitrix24_sync_history')
           .select('*')
           .order('started_at', { ascending: false })
-          .limit(limit);
+          .limit(historyQuery.data.limit);
 
         if (historyError) throw historyError;
         result = { history };
@@ -1233,13 +1254,15 @@ serve(async (req) => {
 
       case 'save-mapping': {
         // Save or update a mapping
-        const saveBody = await req.json();
-        const { mapping_type, source_key, target_key, priority: mappingPriority = 0 } = saveBody;
-
-        if (!mapping_type || !source_key || !target_key) {
-          result = { error: 'Missing required fields: mapping_type, source_key, target_key' };
+        const saveBody = SaveMappingBodySchema.safeParse(await req.json().catch(() => ({})));
+        if (!saveBody.success) {
+          result = {
+            error: 'Missing required fields: mapping_type, source_key, target_key',
+            message: primeiroErro(saveBody)
+          };
           break;
         }
+        const { mapping_type, source_key, target_key, priority: mappingPriority } = saveBody.data;
 
         // Upsert mapping
         const { error: saveError } = await supabase
@@ -1266,21 +1289,25 @@ serve(async (req) => {
 
       case 'delete-mapping': {
         // Delete a mapping
-        const deleteBody = await req.json();
-        const { id: mappingId, mapping_type: delType, source_key: delSource, target_key: delTarget } = deleteBody;
+        const deleteBody = DeleteMappingBodySchema.safeParse(await req.json().catch(() => ({})));
+        if (!deleteBody.success) {
+          result = {
+            error: 'Missing id or (mapping_type, source_key, target_key)',
+            message: primeiroErro(deleteBody)
+          };
+          break;
+        }
+        const { id: mappingId, mapping_type: delType, source_key: delSource, target_key: delTarget } = deleteBody.data;
 
         let deleteQuery = supabase.from('bitrix24_field_mappings').delete();
 
         if (mappingId) {
           deleteQuery = deleteQuery.eq('id', mappingId);
-        } else if (delType && delSource && delTarget) {
-          deleteQuery = deleteQuery
-            .eq('mapping_type', delType)
-            .eq('source_key', delSource)
-            .eq('target_key', delTarget);
         } else {
-          result = { error: 'Missing id or (mapping_type, source_key, target_key)' };
-          break;
+          deleteQuery = deleteQuery
+            .eq('mapping_type', delType!)
+            .eq('source_key', delSource!)
+            .eq('target_key', delTarget!);
         }
 
         const { error: deleteError } = await deleteQuery;
@@ -1428,7 +1455,12 @@ serve(async (req) => {
         };
     }
 
+    // Webhook fica em 200 mesmo com erro no corpo: o Bitrix24 reenvia em
+    // qualquer status fora de 2xx e um payload que ele nao sabe montar viraria
+    // fila de retentativa infinita. As demais acoes respondem o status real.
+    const status = action === 'webhook' ? 200 : statusForResult(result);
     return new Response(JSON.stringify(result), {
+      status,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
     });
 

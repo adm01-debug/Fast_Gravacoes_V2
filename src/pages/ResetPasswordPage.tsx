@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Loader2, KeyRound, Check, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
+import { SkipLinks } from '@/components/accessibility';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -152,13 +153,16 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
+      {/* A.18.90: rota publica fora do MainLayout — sem skip link quem usa
+          teclado tabulava os enfeites de fundo antes de achar o formulario. */}
+      <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o formulário de nova senha', target: '#main-content' }]} />
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
       </div>
 
-      <Card className="w-full max-w-md relative z-10">
+      <Card id="main-content" tabIndex={-1} className="w-full max-w-md relative z-10">
         <CardHeader className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-accent mx-auto mb-2">
             <KeyRound className="h-7 w-7 text-white" />

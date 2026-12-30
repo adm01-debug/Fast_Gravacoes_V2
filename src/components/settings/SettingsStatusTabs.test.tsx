@@ -33,6 +33,14 @@ vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
 
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+// A.18.111: a aba Geral mostra o interruptor de vibração.
+vi.mock('@/contexts/UserPreferencesContext', () => ({
+  useUserPreferences: () => ({
+    preferences: { hapticEnabled: true },
+    updatePreference: vi.fn(),
+    resetPreferences: vi.fn(),
+  }),
+}));
 
 import { SettingsGeneralTab } from './SettingsGeneralTab';
 import { SettingsBackupTab } from './SettingsBackupTab';

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { HAPTIC_PREFERENCE_EVENT, isHapticEnabled, saveHapticEnabled } from "@/lib/hapticFeedback";
 
 export type HapticPattern = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error';
 
@@ -25,12 +26,33 @@ const HAPTIC_PATTERNS: Record<HapticPattern, number | number[]> = {
 };
 
 export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
-  const { enabled: initialEnabled = true } = options;
-  const [enabled, setEnabled] = React.useState(initialEnabled);
+  // A.18.111: a vibração respeita a preferência do usuário gravada em
+  // `user-preferences` (o mesmo opt-out do som). `options.enabled` continua
+  // vencendo quando o chamador quer desligar só naquele ponto.
+  const { enabled: overrideEnabled } = options;
+  const [preferenciaLigada, setPreferenciaLigada] = React.useState(() => isHapticEnabled());
+
+  React.useEffect(() => {
+    if (overrideEnabled !== undefined) return;
+    const sincronizar = () => setPreferenciaLigada(isHapticEnabled());
+    window.addEventListener(HAPTIC_PREFERENCE_EVENT, sincronizar);
+    window.addEventListener('storage', sincronizar);
+    return () => {
+      window.removeEventListener(HAPTIC_PREFERENCE_EVENT, sincronizar);
+      window.removeEventListener('storage', sincronizar);
+    };
+  }, [overrideEnabled]);
+
+  const enabled = overrideEnabled ?? preferenciaLigada;
 
   const isSupported = React.useMemo(() => {
     if (typeof window === 'undefined') return false;
     return 'vibrate' in navigator;
+  }, []);
+
+  const setEnabled = React.useCallback((next: boolean) => {
+    setPreferenciaLigada(next);
+    saveHapticEnabled(next);
   }, []);
 
   const trigger = React.useCallback((pattern: HapticPattern = 'light') => {

@@ -35,14 +35,36 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
-    await page.goto('/calendar');
-    const filterBtn = page.locator('button, [role="combobox"]').filter({ hasText: /prioridade|priority|filtrar/i }).first();
-    if (await filterBtn.isVisible()) {
-      await filterBtn.click();
-      await page.locator('[role="option"], li').filter({ hasText: /urgente|urgent/i }).first().click();
-      // Page should not crash
-      await expect(page).not.toHaveURL(/error/);
-    }
+    // A.22.21/A.22b.26: `/calendar` nao existe como rota (o 404 renderizava e
+    // o `if (isVisible())` pulava em silencio, sem validar nada). O filtro real
+    // fica em `/calendar/daily` (DailyCalendar -> CalendarFilters) e persiste em
+    // localStorage via `useCalendarFilters('daily-calendar-filters-v1')`.
+    await page.goto('/calendar/daily');
+
+    const filterBtn = page.getByRole('button', { name: /Filtros/i }).first();
+    await expect(filterBtn).toBeVisible({ timeout: 10_000 });
+    await filterBtn.click();
+    await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });
+
+    // A.22.21: o painel de filtros rola dentro de uma ScrollArea
+    // (max-h-[60vh]) — em viewport de CI o item "Urgente" fica abaixo da
+    // dobra e o clique falhava por nao estar visivel.
+    const urgente = page.getByRole('button', { name: 'Urgente', exact: true });
+    await urgente.scrollIntoViewIfNeeded();
+    await urgente.click();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = localStorage.getItem('daily-calendar-filters-v1');
+          if (!raw) return [] as string[];
+          return (JSON.parse(raw) as { priorities?: string[] }).priorities ?? [];
+        })
+      )
+      .toContain('urgent');
+
+    // Page should not crash
+    await expect(page).not.toHaveURL(/error/);
   });
 });
 
@@ -57,23 +79,27 @@ test.describe('Jobs — error states', () => {
     await expect(page).not.toHaveURL(/500|error/);
   });
 
-  test('form with missing required fields shows validation errors', async ({ page }) => {
-    await page.goto('/calendar');
+  test('form with missing required fields shows validation errors', async ({ page }, testInfo) => {
+    // No mobile o dia é renderizado como Agenda e não existe faixa horária
+    // clicável (DailyCalendar.tsx:91 força 'agenda' em isMobile); a criação
+    // rápida lá é o FAB "Novo agendamento". Este teste valida a faixa.
+    test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
+    // AT.96: a rota e o gatilho anteriores nao existiam (/calendar nao tem rota;
+    // o job rapido abre clicando numa faixa vazia da agenda, nao num botao
+    // "novo job"). O teste pulava em silencio e nunca validava nada.
+    await page.goto('/calendar/daily');
 
-    const addBtn = page.locator('button').filter({ hasText: /novo job|\+/i }).first();
-    if (!await addBtn.isVisible()) return test.skip();
+    const slot = page.locator('[data-testid^="slot-"]').first();
+    await expect(slot).toBeVisible({ timeout: 10_000 });
+    await slot.click({ position: { x: 40, y: 30 } });
 
-    await addBtn.click();
-    await page.waitForSelector('[role="dialog"], [data-testid="quick-job-drawer"]', { timeout: 5_000 });
+    const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
 
-    // Try submitting empty form
-    const submitBtn = page.locator('button[type="submit"], button').filter({ hasText: /criar|salvar|save|create/i }).first();
-    if (await submitBtn.isVisible()) {
-      await submitBtn.click();
-      // Validation errors should appear
-      const errorMsg = page.locator('[role="alert"], .text-destructive, [data-testid*="error"]').first();
-      await expect(errorMsg).toBeVisible({ timeout: 3_000 });
-    }
+    // Enviar sem preencher nada: os campos obrigatorios devem acusar erro.
+    await drawer.locator('button[type="submit"]').click();
+    await expect(drawer.locator('.border-destructive').first()).toBeVisible({ timeout: 3_000 });
+    await expect(drawer).toBeVisible();
   });
 });
 

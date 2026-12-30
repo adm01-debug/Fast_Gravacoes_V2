@@ -425,6 +425,25 @@ export interface HandlerDeps {
   createAdminClient?: () => any;
 }
 
+const ROLES_DO_CLIENTE: ReadonlySet<string> = new Set(["user", "assistant"]);
+
+/** Filtra o histórico recebido: só `user`/`assistant` com `content` string
+ * seguem para o gateway. Qualquer outro papel (system, tool, developer) ou
+ * formato inválido é descartado em silêncio. */
+export function normalizarMensagens(
+  messages: unknown[],
+): { role: "user" | "assistant"; content: string }[] {
+  const saida: { role: "user" | "assistant"; content: string }[] = [];
+  for (const bruta of messages) {
+    if (!bruta || typeof bruta !== "object") continue;
+    const { role, content } = bruta as { role?: unknown; content?: unknown };
+    if (typeof role !== "string" || !ROLES_DO_CLIENTE.has(role)) continue;
+    if (typeof content !== "string") continue;
+    saida.push({ role: role as "user" | "assistant", content });
+  }
+  return saida;
+}
+
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -503,6 +522,17 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       );
     }
 
+    // O cliente fala como user/assistant e nada mais: um `role: "system"` no
+    // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
+    // `role: "tool"` injeta resultado de ferramenta que nunca rodou.
+    const mensagensDoCliente = normalizarMensagens(messages);
+    if (!mensagensDoCliente.some((m) => m.role === "user")) {
+      return new Response(
+        JSON.stringify({ error: "'messages' must contain at least one user message" }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
@@ -510,8 +540,8 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     }
 
     // Detectar técnica na última mensagem do usuário
-    const lastUserMessage = messages.filter((m: any) => m && m.role === 'user').pop();
-    const detectedTechniques = lastUserMessage && typeof lastUserMessage.content === 'string'
+    const lastUserMessage = mensagensDoCliente.filter((m) => m.role === "user").pop();
+    const detectedTechniques = lastUserMessage
       ? detectTechnique(lastUserMessage.content)
       : [];
 
@@ -545,7 +575,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
             role: "system",
             content: systemPrompt + contextualKnowledge
           },
-          ...messages,
+          ...mensagensDoCliente,
         ],
         stream: true,
       }),

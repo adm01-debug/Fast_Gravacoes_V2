@@ -91,22 +91,22 @@ export function ShiftScheduleCard() {
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] uppercase text-muted-foreground">Início</Label>
+              <Label htmlFor={`turno-${chave}-inicio`} className="text-[10px] uppercase text-muted-foreground">Início</Label>
               <Select
                 value={String(rascunho[chave].start)}
                 onValueChange={(v) => alterar(chave, 'start', Number(v))}
               >
-                <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                <SelectTrigger id={`turno-${chave}-inicio`} className="w-28"><SelectValue /></SelectTrigger>
                 <SelectContent>{opcoesHora}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px] uppercase text-muted-foreground">Fim</Label>
+              <Label htmlFor={`turno-${chave}-fim`} className="text-[10px] uppercase text-muted-foreground">Fim</Label>
               <Select
                 value={String(rascunho[chave].end)}
                 onValueChange={(v) => alterar(chave, 'end', Number(v))}
               >
-                <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                <SelectTrigger id={`turno-${chave}-fim`} className="w-28"><SelectValue /></SelectTrigger>
                 <SelectContent>{opcoesHora}</SelectContent>
               </Select>
             </div>

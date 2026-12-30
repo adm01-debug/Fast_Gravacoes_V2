@@ -51,7 +51,7 @@ import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
@@ -233,6 +233,25 @@ export default function PendingQueue() {
     overscan: 10,
   });
 
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
+  const jobNavigation = useMemo(() => {
+    if (!activeJobDeepLinked) return {};
+    const indice = pagedJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
+    if (indice < 0) return {};
+    const irPara = (alvo: DbJob) => {
+      if (deepLinkJob) openJob(alvo.id);
+      else {
+        setSelectedJob(alvo);
+        setIsModalOpen(true);
+      }
+    };
+    return {
+      onPrevious: indice > 0 ? () => irPara(pagedJobs[indice - 1]) : undefined,
+      onNext: indice < pagedJobs.length - 1 ? () => irPara(pagedJobs[indice + 1]) : undefined,
+      positionLabel: `${indice + 1} de ${pagedJobs.length}`,
+    };
+  }, [activeJobDeepLinked, pagedJobs, deepLinkJob, openJob]);
   const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
 
   const handleDuplicateJob = (dbJob: DbJob) => {
@@ -409,6 +428,7 @@ export default function PendingQueue() {
 
         <JobDetailsModal
           job={activeJobDeepLinked}
+          {...jobNavigation}
           open={isJobModalOpen}
           onOpenChange={(open) => {
             setIsModalOpen(open);
@@ -496,25 +516,23 @@ export default function PendingQueue() {
             )}
 
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => triggerPromotion()}
-                      disabled={isPromoting}
-                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
-                    >
-                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
-                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Acionar promoção automática manual do Buffer agora</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => triggerPromotion()}
+                    disabled={isPromoting}
+                    className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                  >
+                    <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                    {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Acionar promoção automática manual do Buffer agora</p>
+                </TooltipContent>
+              </Tooltip>
 
               <Button
                 variant="outline"
@@ -583,7 +601,7 @@ export default function PendingQueue() {
               </div>
 
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por técnica" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -597,7 +615,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por status" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -611,7 +629,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por prioridade" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Prioridade" />
                 </SelectTrigger>
                 <SelectContent>

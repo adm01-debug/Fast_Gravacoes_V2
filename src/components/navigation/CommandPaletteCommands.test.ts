@@ -66,4 +66,17 @@ describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
     entrada?.action();
     expect(args.navigateTo).toHaveBeenCalledWith(expect.stringContaining('/kanban?filtros=1'), 'action-filter');
   });
+
+  // A.18b.16: as tres entradas abaixo existiam fechando a paleta e nada mais.
+  // Agora cada uma leva a uma tela que aceita o gatilho pela URL.
+  it.each([
+    ['action-customize-dashboard', '/?editar=1'],
+    ['action-add-operator', '/operators?novo=1'],
+    ['action-collapse-columns', '/kanban?editar=1'],
+  ])('"%s" leva para %s em vez de so fechar a paleta', (id, destino) => {
+    const entrada = buildAllCommands(args).find((c) => c.id === id);
+    expect(entrada).toBeDefined();
+    entrada?.action();
+    expect(args.navigateTo).toHaveBeenCalledWith(destino, id);
+  });
 });
