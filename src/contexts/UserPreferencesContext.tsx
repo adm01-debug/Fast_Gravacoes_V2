@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
-import { settingsSchema } from '@/schemas/settingsSchema';
 
 interface UserPreferences {
   language: string;
@@ -33,14 +32,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     try {
       const stored = localStorage.getItem('user-preferences');
-      if (!stored) return defaultPreferences;
-      // JSON.parse sozinho aceita qualquer forma: um valor corrompido (tipo
-      // trocado, chave estranha) entrava cru no estado e so quebrava longe
-      // daqui. O schema valida e cai no padrao quando nao reconhece.
-      const parsed = settingsSchema.safeParse(JSON.parse(stored));
-      return parsed.success
-        ? { ...defaultPreferences, ...parsed.data }
-        : defaultPreferences;
+      return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
     } catch {
       return defaultPreferences;
     }
