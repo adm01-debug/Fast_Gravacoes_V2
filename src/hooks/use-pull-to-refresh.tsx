@@ -31,39 +31,20 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
 
   const progress = Math.min(pullDistance / threshold, 1);
 
-  /**
-   * O elemento que de fato rola pode nao ser o que recebe o gesto: o wrapper
-   * costuma ter `overflow-hidden` e a rolagem fica num filho. Subimos a arvore
-   * a partir do alvo do toque para achar quem tem `overflow-y: auto|scroll` e
-   * alguma coisa a rolar; sem isso o gesto disparava com a lista ja rolada.
-   */
-  const resolveScroller = useCallback((alvo: EventTarget | null): HTMLElement | null => {
-    let no = alvo instanceof HTMLElement ? alvo : null;
-    const limite = ref.current;
-    while (no) {
-      const estilo = window.getComputedStyle(no);
-      const rolavel = /auto|scroll/.test(estilo.overflowY);
-      if (rolavel && no.scrollHeight > no.clientHeight) return no;
-      if (no === limite) break;
-      no = no.parentElement;
-    }
-    return limite;
-  }, []);
-
   const handleTouchStart = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
 
-    const element = resolveScroller(e.target);
+    const element = ref.current;
     if (!element || element.scrollTop > 0) return;
 
     startYRef.current = e.touches[0].clientY;
     currentYRef.current = startYRef.current;
-  }, [disabled, refreshing, resolveScroller]);
+  }, [disabled, refreshing]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
 
-    const element = resolveScroller(e.target);
+    const element = ref.current;
     if (!element || element.scrollTop > 0) return;
 
     currentYRef.current = e.touches[0].clientY;
@@ -82,7 +63,7 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
         }
       }
     }
-  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, resolveScroller]);
+  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback]);
 
   const handleTouchEnd = useCallback(async () => {
     if (disabled || refreshing) return;
