@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -10,11 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
-import { OperatorWithProfile } from '@/features/production';
+import { OperatorWithProfile } from '@/hooks/useOperators';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
@@ -67,7 +60,7 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (!validateForm() || !operator) {
       return;
     }
@@ -92,10 +85,14 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       }
 
       toast.success('Operador atualizado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
+      queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
     } catch (error: unknown) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar operador');
+      if (import.meta.env.DEV) {
+        console.error('Error updating operator:', error);
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Erro ao atualizar operador';
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
