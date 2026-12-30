@@ -14,15 +14,10 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { authenticate, jsonError, jsonOk, requireRole } from '../_shared/auth.ts';
 import { handleCorsPreflight, getCorsHeaders } from '../_shared/cors.ts';
 import { getOrCreateRequestId } from '../_shared/logger.ts';
+import { camposDeZod } from '../_shared/contractError.ts';
+import { tpmNotificationTestSchema } from '../_shared/validation.ts';
 
 const PAPEIS_PERMITIDOS = ['admin', 'manager', 'coordinator', 'operator'] as const;
-const CANAIS_COM_PONTE = ['email', 'whatsapp'] as const;
-
-interface CorpoTeste {
-  channel?: string;
-  machine_id?: string | null;
-  recipient_ids?: string[];
-}
 
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -46,18 +41,31 @@ serve(async (req) => {
   const forbidden = requireRole(auth.ctx, [...PAPEIS_PERMITIDOS], opts);
   if (forbidden) return forbidden;
 
-  let corpo: CorpoTeste;
+  let bruto: unknown;
   try {
-    corpo = await req.json();
+    bruto = await req.json();
   } catch {
     return jsonError('invalid_body', 'Corpo JSON inválido.', { ...opts, status: 400 });
   }
 
-  const canal = corpo.channel;
-  if (!canal || !(CANAIS_COM_PONTE as readonly string[]).includes(canal)) {
-    // Push é testado no próprio navegador e não passa por provedor externo.
-    return jsonError('invalid_channel', `Canal de teste suportado: ${CANAIS_COM_PONTE.join(', ')}.`, { ...opts, status: 400 });
+  // O envelope de erro desta function é lido pelo painel em `error.code` e
+  // `error.message` (useTpmNotificationTest.ts:91), por isso o schema valida mas
+  // a resposta continua saindo por `jsonError` com os mesmos códigos. Antes
+  // `recipient_ids` não era conferido: um valor que não fosse array quebrava o
+  // `.filter` abaixo e virava 500 em vez de 400.
+  const validado = tpmNotificationTestSchema.safeParse(bruto);
+  if (!validado.success) {
+    const campos = camposDeZod(validado.error, bruto);
+    const problemaDeCanal = campos.some((c) => c.field === 'channel');
+    return jsonError(
+      problemaDeCanal ? 'invalid_channel' : 'invalid_body',
+      // Push é testado no próprio navegador e não passa por provedor externo.
+      campos[0]?.message ?? 'Corpo da requisição inválido.',
+      { ...opts, status: 400, details: { fields: campos } },
+    );
   }
+  const corpo = validado.data;
+  const canal = corpo.channel;
 
   // Destinatário: o e-mail do próprio solicitante, salvo quando ele informa
   // destinatários que já estão na lista de inscritos do canal. Resolver no

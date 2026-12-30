@@ -28,8 +28,8 @@ verde na main, já existem também. Nenhuma ação pendente.
 ACTIVE com verify_jwt = não (`docs/contexto/supabase/edge-functions.md`, branch
 `contexto`). O handler se protege por action (webhook com
 `BITRIX24_WEBHOOK_SECRET`, oauth-* com credenciais próprias, push/sync com auth
-interna). Nenhuma ação técnica pendente; o destino da integração com o
-Bitrix24 segue como decisão do dono (etapa 017 de `docs/qa/05-PROGRESSO.md`).
+interna). A integração com o Bitrix24 foi descomissionada (#1177/#1217; etapa 017
+de `docs/qa/05-PROGRESSO.md`); resta apagar a função publicada.
 
 ## 3. Rate-limit do ghcr.io nos runners do GitHub
 

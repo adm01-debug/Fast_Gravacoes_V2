@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useMemo, useState, Fragment, useRef } from 'react';
+import { useMemo, useState, Fragment, useRef, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useOverflowing } from '@/hooks/use-overflowing';
@@ -8,7 +8,6 @@ import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jo
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
@@ -32,6 +31,9 @@ interface CalendarTimelineProps {
   utilizationByMachine?: Record<string, number>;
   onRefresh?: () => void;
   allJobs?: DbJob[];
+  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
+  onOptimize?: () => void;
+  optimizing?: boolean;
 }
 
 interface DroppableRowProps {
@@ -81,10 +83,11 @@ export function CalendarTimeline({
   utilizationByMachine = {},
   onRefresh,
   allJobs = [],
+  onOptimize,
+  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { mutate: updateStatus } = useUpdateJobStatus();
-
   const totalMinutes = (endHour - startHour) * 60;
   const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
     onUpdate: onRefresh || (() => {}),
@@ -291,6 +294,21 @@ export function CalendarTimeline({
   // O conteudo tem largura minima de 1200px: em telas estreitas o container rola
   // na horizontal e precisa ser alcancavel por teclado (axe scrollable-region-focusable).
   const { overflowing: timelineOverflowing } = useOverflowing(parentRef);
+  // A.18b.58: o cabecalho de horarios tem a mesma largura minima do corpo. Fora do
+  // container que rola, ele ficava parado quando o corpo ia para a direita.
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const corpo = parentRef.current;
+    const cabecalho = headerRef.current;
+    if (!corpo || !cabecalho) return;
+    const acompanhar = () => {
+      cabecalho.scrollLeft = corpo.scrollLeft;
+    };
+    acompanhar();
+    corpo.addEventListener('scroll', acompanhar, { passive: true });
+    return () => corpo.removeEventListener('scroll', acompanhar);
+  }, []);
+
   const rowVirtualizer = useVirtualizer({
     count: flattenedRows.length,
     getScrollElement: () => parentRef.current,
@@ -305,26 +323,30 @@ export function CalendarTimeline({
       onDragEnd={handleDragEnd}
     >
       <div className="w-full h-[calc(100vh-320px)] border rounded-md bg-card overflow-hidden flex flex-col">
-      {/* Fixed Header */}
-      <div className="flex-none min-w-[1200px] flex border-b border-border/40 bg-muted/10 sticky top-0 z-20">
+      {/* A.18b.58: rola junto com o corpo (scrollLeft espelhado); a barra fica escondida. */}
+      <div
+        ref={headerRef}
+        data-timeline-header
+        className="flex-none overflow-x-hidden border-b border-border/40 bg-muted/10"
+      >
+      <div className="min-w-[1200px] flex">
         <div className="w-28 shrink-0 p-3 border-r border-border/40 flex flex-col justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
-            title="Otimizar Agenda (IA)"
-            onClick={() => {
-              toast.success("Otimização inteligente iniciada...", {
-                icon: <Sparkles className="h-4 w-4 text-primary" />,
-                description: "A IA está recalculando a melhor sequência para hoje."
-              });
-            }}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-          </Button>
+          {onOptimize && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="mt-1 text-primary hover:bg-primary/10"
+              title="Otimizar Agenda (IA)"
+              aria-label="Otimizar a sequencia de hoje com IA"
+              disabled={optimizing}
+              onClick={() => onOptimize()}
+            >
+              <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
+            </Button>
+          )}
         </div>
         <div className="flex-1 flex overflow-hidden">
           {ticks.slice(0, -1).map((t) => (
@@ -337,10 +359,11 @@ export function CalendarTimeline({
           ))}
         </div>
       </div>
+      </div>
 
       {/* Virtualized Rows Container */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-      <div ref={parentRef} tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
+      <div ref={parentRef} data-timeline-body tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
         <div
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
