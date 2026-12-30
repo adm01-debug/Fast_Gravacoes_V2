@@ -1,16 +1,13 @@
-import { useState, useEffect, createContext, useContext, ReactNode, useCallback, useMemo } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { useState, createContext, useContext, ReactNode, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-// A.16.96: o helper de trilha de seguranca existia sem uso neste ponto e as
-// duas chamadas duplicavam o corpo da edge function security-alert.
-import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 
 type SensitiveAction =
   | 'change_password'
@@ -32,39 +29,6 @@ const ReauthContext = createContext<ReauthContextType | undefined>(undefined);
 
 const REAUTH_VALIDITY_MINUTES = 5; // Re-auth valid for 5 minutes
 
-/**
- * Confere a senha em um cliente Supabase descartável.
- *
- * Usar o cliente compartilhado (`supabase.auth.signInWithPassword`) trocaria a
- * sessão atual — que pode estar em AAL2 (2FA concluído) — por uma sessão AAL1
- * recém-criada. As políticas de escrita de papéis exigem AAL2
- * (`20260910120000_user_roles_writes_require_aal2.sql`), então a alteração
- * seguinte seria recusada pelo banco. O cliente de verificação fica só em
- * memória (`persistSession: false`) e é descartado no `finally`.
- */
-async function verifyPassword(email: string, password: string, expectedUserId: string): Promise<void> {
-  const verifier = createClient(
-    import.meta.env.VITE_SUPABASE_URL,
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
-  );
-
-  try {
-    const { data, error } = await verifier.auth.signInWithPassword({ email, password });
-    // Confere o dono: a senha precisa ser a do usuário que já está na sessão.
-    if (error || !data?.user || data.user.id !== expectedUserId) {
-      throw new Error('Senha incorreta');
-    }
-  } finally {
-    // Encerra a sessão extra criada pela verificação (só no cliente descartável).
-    await verifier.auth.signOut({ scope: 'local' }).catch(() => undefined);
-    // O SDK registra um listener de `visibilitychange` por cliente e o mantém
-    // vivo até o descarte: sem isto, cada confirmação de senha deixaria um
-    // cliente pendurado na aba, acionado a cada retorno ao foco.
-    await verifier.auth.dispose().catch(() => undefined);
-  }
-}
-
 const ACTION_LABELS: Record<SensitiveAction, string> = {
   change_password: 'Alterar Senha',
   change_email: 'Alterar Email',
@@ -83,32 +47,14 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
   const [currentAction, setCurrentAction] = useState<SensitiveAction | null>(null);
   const [onSuccessCallback, setOnSuccessCallback] = useState<(() => void) | null>(null);
   const [lastReauthAt, setLastReauthAt] = useState<Date | null>(null);
-  const [reauthOwnerId, setReauthOwnerId] = useState<string | null>(null);
-  const [sessionUserId, setSessionUserId] = useState<string | null>(null);
-
-  // A confirmação vale para o operador que a fez, não para o aparelho: em
-  // troca de conta na mesma aba (quiosque) a janela de 5 minutos não pode
-  // emprestar a verificação de quem saiu para quem entrou.
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setSessionUserId(data.user?.id ?? null));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setSessionUserId(session?.user?.id ?? null);
-      if (event === 'SIGNED_OUT') {
-        setLastReauthAt(null);
-        setReauthOwnerId(null);
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, []);
 
   const isReauthenticated = useCallback(() => {
     if (!lastReauthAt) return false;
-    if (!reauthOwnerId || reauthOwnerId !== sessionUserId) return false;
     const now = new Date();
     const diffMs = now.getTime() - lastReauthAt.getTime();
     const diffMinutes = diffMs / (1000 * 60);
     return diffMinutes < REAUTH_VALIDITY_MINUTES;
-  }, [lastReauthAt, reauthOwnerId, sessionUserId]);
+  }, [lastReauthAt]);
 
   const requireReauth = useCallback((action: SensitiveAction, onSuccess: () => void) => {
     // If recently re-authenticated, proceed directly
@@ -138,14 +84,26 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
         throw new Error('Usuário não encontrado');
       }
 
-      // Verify password without touching the shared client's session (keeps AAL2).
-            await verifyPassword(user.email, password, user.id);
+      // Verify password by attempting to sign in
+      const { error } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: password,
+      });
 
-      // Log security event (etapa 218: a trilha so aceita escrita da edge function)
-      await logSecurityEvent('reauth_success', 'info', { action: currentAction });
+      if (error) {
+        throw new Error('Senha incorreta');
+      }
+
+      // Log security event
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_success',
+        severity: 'info',
+        user_id: user.id,
+        user_email: user.email,
+        details: { action: currentAction },
+      });
 
       setLastReauthAt(new Date());
-      setReauthOwnerId(user.id);
       setShowDialog(false);
       setPassword('');
 
@@ -158,7 +116,14 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Falha na verificação');
 
       // Log failed attempt
-      await logSecurityEvent('reauth_failed', 'warning', { action: currentAction });
+      const { data: { user } } = await supabase.auth.getUser();
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_failed',
+        severity: 'warning',
+        user_id: user?.id,
+        user_email: user?.email,
+        details: { action: currentAction },
+      });
     } finally {
       setIsLoading(false);
     }
