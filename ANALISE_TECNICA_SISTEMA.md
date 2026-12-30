@@ -1,9 +1,5 @@
 # Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2
 
-> **HISTÓRICO — não use como estado atual.** Relatório de 20/05/2026. O estado real (código, banco,
-> regras) está na branch `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Pendências
-> ativas: `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
-
 **Data:** 2026-05-20  
 **Analista:** Desenvolvedor Back-End Sênior (Claude Code)  
 **Escopo:** Análise completa do sistema — arquitetura, segurança, banco de dados, performance, manutenibilidade e operacionalidade  
