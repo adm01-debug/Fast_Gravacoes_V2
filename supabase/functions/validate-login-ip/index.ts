@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
@@ -38,28 +39,22 @@ function getClientIp(req: Request): string | null {
 
 serve(async (req) => {
   // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    const apiKey = Deno.env.get('WEBHOOK_API_KEY') || Deno.env.get('CRON_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // A.21.2/QA.019: a trava compara com WEBHOOK_API_KEY/CRON_API_KEY, que
+    // nunca existiram nos secrets — a function respondia 401 sempre. O guard
+    // padrao do repo e o CRON_SECRET (x-cron-secret ou Bearer), fail-closed
+    // porque escreve em login_audit com service role.
+    const semSegredo = requireCronSecret(req, {
+      failClosed: true,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (semSegredo) return semSegredo;
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -69,8 +64,9 @@ serve(async (req) => {
     // Server-derived — never trust a client-supplied IP for an allowlist decision.
     const ip_address = getClientIp(req);
 
-    // Abuse mitigation: este endpoint é público (verify_jwt = false) e grava em
-    // login_audit. Limitamos por IP para impedir enumeração/flood de registros.
+    // Abuse mitigation: o gateway exige JWT válido (verify_jwt = true em
+    // config.toml) mas qualquer sessão pode gravar em login_audit.
+    // Limitamos por IP para impedir enumeração/flood de registros.
     const limited = await checkRateLimit(supabase, {
       endpoint: 'validate-login-ip',
       identity: { ip: ip_address },
