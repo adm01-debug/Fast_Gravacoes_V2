@@ -159,7 +159,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
-      await logSecurityEvent('reauth_failed', 'warning', { action: currentAction });
+      await logSecurityEvent('reauth_failed', 'warning', { action: currentAction, userId: user?.id });
     } finally {
       setIsLoading(false);
     }

@@ -9,7 +9,6 @@ import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
-import { logger } from '@/lib/logger';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -92,9 +91,8 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório PDF exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar PDF');
-    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -107,9 +105,8 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório Excel exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar Excel');
-    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 

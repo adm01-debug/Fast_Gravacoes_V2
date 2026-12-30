@@ -404,7 +404,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 </tr>
               </thead>
               <tbody style={utilizacaoBodyStyle}>
-                {utilizacaoRows.map(({ item: machine, index, ...row }) => (
+                {utilizacaoRows.map(({ item: machine, index, key: _key, ...row }) => (
                   <tr key={machine.machine || index} style={utilizacaoRowStyle(row)} className="border-b border-border/50 bg-card hover:bg-primary/5 transition-all duration-200 group">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">

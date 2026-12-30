@@ -33,7 +33,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => void;
+  onSend: (text?: string, documento?: DocumentoAnalisado | null) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
@@ -235,7 +235,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento, diagnosticMode); setDocumento(null); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento); setDocumento(null); }
   };
 
   const highlightText = (text: string) => {
@@ -339,7 +339,7 @@ export function ChatArea({
                     <Button
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
-                      onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
+                      onClick={() => onSend(suggestion.question)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
                         <suggestion.icon className="h-5 w-5 text-primary" />
@@ -456,7 +456,7 @@ export function ChatArea({
                   </div>
                 </div>
                 <Button
-                  onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
+                  onClick={() => { onSend(undefined, documento); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
@@ -483,6 +483,12 @@ export function ChatArea({
                     <Sparkles className="h-3 w-3 text-primary/50" />
                     <span className="text-[11px] font-bold uppercase text-primary/70">AI Optimizer On</span>
                   </div>
+                  {isDictating && (
+                    <div className="flex items-center gap-1.5" role="status" aria-live="polite">
+                      <Mic className="h-3 w-3 text-primary animate-pulse" />
+                      <span className="text-[11px] font-black uppercase tracking-widest text-primary">Transcrevendo</span>
+                    </div>
+                  )}
                   <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
                     <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
                     <span className={cn("text-[11px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
