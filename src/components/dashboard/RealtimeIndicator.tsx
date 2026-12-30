@@ -1,5 +1,5 @@
 import { Wifi, WifiOff, RefreshCw, Loader2, Database } from 'lucide-react';
-import { useRealtimeConnection } from '@/features/analytics/hooks/useRealtimeConnection';
+import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { useIsMutating } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -70,8 +70,6 @@ export function RealtimeIndicator() {
                 size="icon"
                 className="h-6 w-6"
                 onClick={reconnect}
-                aria-label="Reconectar em tempo real"
-                title="Reconectar"
               >
                 <RefreshCw className="h-3 w-3" />
               </Button>
