@@ -3,6 +3,8 @@ import { useSchedulingData } from '@/features/jobs';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import { useAuth } from '@/features/auth';
 import { formatDateOnly } from '@/lib/dateUtils';
+import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 export interface CapacityMetric {
   techniqueId: string;
@@ -23,9 +25,15 @@ export function useTechniqueCapacityAlerts() {
   const { jobs, techniques, machines } = useSchedulingData();
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
+  const { getConfig, isLoading: configLoading } = useBusinessConfig();
 
-  // Daily capacity in minutes (e.g., 8 hours = 480 minutes)
-  const DAILY_CAPACITY = 480;
+  // Capacidade diaria = jornada real de `business_config.operating_hours`.
+  // Era 480 minutos cravados no codigo (8h), o que acusava ocupacao errada
+  // sempre que a empresa trabalhava fora desse horario.
+  const dailyCapacityMinutes = useMemo(() => {
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
+  }, [getConfig]);
 
   const capacities = useMemo(() => {
     if (!jobs.length || !techniques.length) return [] as CapacityMetric[];
@@ -44,7 +52,7 @@ export function useTechniqueCapacityAlerts() {
         .reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
       
       // Capacity depends on number of machines
-      const capacity = DAILY_CAPACITY * (techniqueMachines.length || 1);
+      const capacity = dailyCapacityMinutes * (techniqueMachines.length || 1);
       const utilization = capacity > 0 ? (totalLoad / capacity) * 100 : 0;
 
       return {
@@ -57,7 +65,7 @@ export function useTechniqueCapacityAlerts() {
         status: utilization >= 105 ? 'critical' : utilization >= 90 ? 'warning' : 'normal'
       } as CapacityMetric;
     });
-  }, [jobs, techniques, machines]);
+  }, [jobs, techniques, machines, dailyCapacityMinutes]);
 
   useEffect(() => {
     if (!user || !capacities.length) return;
@@ -95,5 +103,5 @@ export function useTechniqueCapacityAlerts() {
     }
   }, [user, capacities, add]);
 
-  return { capacities };
+  return { capacities, isLoading: configLoading };
 }
