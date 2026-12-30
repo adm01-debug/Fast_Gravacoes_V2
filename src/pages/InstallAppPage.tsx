@@ -1,19 +1,14 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Download,
-  Smartphone,
-  Wifi,
-  WifiOff,
-  Zap,
-  Shield,
+import { 
+  Download, 
+  Smartphone, 
+  Wifi, 
+  WifiOff, 
+  Zap, 
+  Shield, 
   Bell,
   CheckCircle2,
   Share,
@@ -79,7 +74,7 @@ const InstallAppPage = () => {
 
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-
+    
     if (outcome === "accepted") {
       setIsInstalled(true);
     }
@@ -110,18 +105,16 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
-      {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
-          o Voltar levava para fora do app em vez da home. */}
-      <MobileHeader title="Instalar App" showBack={true} backTo="/" />
+      <MobileHeader title="Instalar App" showBack={true} />
       <MobileHeaderSpacer />
-
+      
       <div className="p-4 md:p-8">
         <Breadcrumbs className="mb-4" />
         <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
-        <motion.div
+        <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center space-y-2"
@@ -131,14 +124,14 @@ const InstallAppPage = () => {
               <Smartphone className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</h1>
-          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-            QUALIDADE + VELOCIDADE
+          <h1 className="text-3xl font-bold text-foreground">Instalar GravuraPro</h1>
+          <p className="text-muted-foreground">
+            Instale o app no seu dispositivo para acesso rápido e offline
           </p>
-
+          
           {/* Online Status */}
-          <Badge
-            variant={isOnline ? "default" : "destructive"}
+          <Badge 
+            variant={isOnline ? "default" : "destructive"} 
             className="mt-2"
           >
             {isOnline ? (
@@ -162,8 +155,8 @@ const InstallAppPage = () => {
                 {isInstalled ? "App Instalado!" : "Instalar Aplicativo"}
               </CardTitle>
               <CardDescription>
-                {isInstalled
-                  ? "O FAST GRAVAÇÕES já está instalado no seu dispositivo"
+                {isInstalled 
+                  ? "O GravuraPro já está instalado no seu dispositivo"
                   : "Adicione à sua tela inicial para acesso rápido"
                 }
               </CardDescription>
@@ -180,8 +173,8 @@ const InstallAppPage = () => {
                   </div>
                 </div>
               ) : deferredPrompt ? (
-                <Button
-                  onClick={handleInstall}
+                <Button 
+                  onClick={handleInstall} 
                   className="w-full bg-gradient-primary hover:opacity-90"
                   size="lg"
                 >
@@ -272,7 +265,7 @@ const InstallAppPage = () => {
                     <feature.icon className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h2 className="font-medium text-foreground">{feature.title}</h2>
+                    <h3 className="font-medium text-foreground">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                   </div>
                 </CardContent>
@@ -292,10 +285,10 @@ const InstallAppPage = () => {
               <div className="flex items-start gap-3">
                 <WifiOff className="w-5 h-5 text-muted-foreground mt-0.5" />
                 <div>
-                  <h2 className="font-medium text-foreground">Modo Offline</h2>
+                  <h4 className="font-medium text-foreground">Modo Offline</h4>
                   <p className="text-sm text-muted-foreground">
-                    Quando instalado, o app armazena dados localmente permitindo que
-                    operadores registrem produção mesmo sem conexão. Os dados serão
+                    Quando instalado, o app armazena dados localmente permitindo que 
+                    operadores registrem produção mesmo sem conexão. Os dados serão 
                     sincronizados automaticamente quando a conexão for restaurada.
                   </p>
                 </div>
@@ -305,7 +298,7 @@ const InstallAppPage = () => {
         </motion.div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 
