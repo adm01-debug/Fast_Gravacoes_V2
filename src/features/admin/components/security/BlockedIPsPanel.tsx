@@ -66,7 +66,7 @@ export function BlockedIPsPanel() {
 
     const expiresAt = isPermanent
       ? undefined
-      : new Date(Date.now() + parseInt(expiresHours, 10) * 60 * 60 * 1000).toISOString();
+      : new Date(Date.now() + parseInt(expiresHours) * 60 * 60 * 1000).toISOString();
 
     await blockIP.mutateAsync({
       ipAddress: newIP.trim(),
@@ -235,7 +235,7 @@ export function BlockedIPsPanel() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-warning" />
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
               Bloquear IP
             </DialogTitle>
             <DialogDescription>
