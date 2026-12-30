@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient } from "npm:@supabase/supabase-js"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
+const BUFFER_TARGET = 3
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
@@ -60,49 +61,6 @@ serve(async (req) => {
 
     console.log('Starting auto-promotion check...')
 
-        // F-009: honor an optional techniqueId from the body. A per-technique
-        // call (BufferStatusWidget -> promoteForTechnique) must only touch that
-        // technique; an absent/empty body means "rebalance all techniques"
-        // (cron / global button). A present-but-invalid techniqueId or malformed
-        // JSON is a contract violation -> 400, never a silent global rebalance.
-        let requestedTechniqueId: string | undefined
-        const rawBody = await req.json().catch(() => null)
-        if (rawBody) {
-          if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-            return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
-            return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
-        }
-
-    // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
-    // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
-    // comportamento anterior (3), senao a promocao pararia com a config incompleta.
-    const DEFAULT_BUFFER_TARGET = 3
-    let bufferTarget = DEFAULT_BUFFER_TARGET
-    const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
-      .from('business_config')
-      .select('value')
-      .eq('key', 'buffer_size')
-      .maybeSingle()
-
-    if (bufferConfigError) {
-      console.error('Error reading business_config.buffer_size:', bufferConfigError)
-    } else {
-      const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
-      if (Number.isFinite(parsed) && parsed >= 1) {
-        bufferTarget = parsed
-      }
-    }
-
     // 1. Fetch all techniques
     const { data: techniques, error: techError } = await supabaseClient
       .from('techniques')
@@ -110,20 +68,9 @@ serve(async (req) => {
 
     if (techError) throw techError
 
-        if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
-          return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-            status: 404,
-          })
-        }
-
     const results = []
 
-        const targetTechniques = (techniques || []).filter((t: { id: string }) =>
-          requestedTechniqueId ? t.id === requestedTechniqueId : true
-        )
-
-        for (const technique of targetTechniques) {
+    for (const technique of techniques || []) {
       // 2. Count current 'ready' jobs for this technique
       const { count: readyCount, error: countError } = await supabaseClient
         .from('jobs')
@@ -136,7 +83,7 @@ serve(async (req) => {
         continue
       }
 
-      const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
+      const neededCount = Math.max(0, BUFFER_TARGET - (readyCount || 0))
 
       if (neededCount > 0) {
         // 3. Fetch 'queue' jobs to promote
