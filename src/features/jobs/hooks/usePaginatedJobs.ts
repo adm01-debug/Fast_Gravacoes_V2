@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
@@ -45,13 +45,87 @@ const DEFAULT_OPTIONS: PaginationOptions = {
   filters: {},
 };
 
+interface Filtravel<Q> {
+  or(filtro: string): Q;
+  in(coluna: JobKey, valores: string[]): Q;
+  eq(coluna: JobKey, valor: string): Q;
+}
+
+/** Busca e filtros da fila: a tabela e os cartões contam o mesmo recorte. */
+function aplicarBuscaEFiltros<Q extends Filtravel<Q>>(
+  inicial: Q,
+  search: string,
+  filters: PaginationOptions['filters'],
+): Q {
+  let query = inicial;
+  // Apply search — quote values containing PostgREST structural chars (, ( ) ")
+  // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
+  const term = search.trim();
+  if (term) {
+    const ilikePat = `%${term}%`;
+    const needsQuote = /[,"().:]/.test(term);
+    const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
+    query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
+  }
+
+  // Apply filters
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value && value.length > 0) {
+      if (Array.isArray(value)) {
+        query = query.in(key as JobKey, value);
+      } else {
+        query = query.eq(key as JobKey, value);
+      }
+    }
+  });
+  return query;
+}
+
+/**
+ * Cartões de resumo da fila contados no banco (só o número, sem linhas). A lista
+ * carregada tem teto e usa outra busca, então divergia da tabela.
+ */
+export function useQueueCounts(search: string, filters: PaginationOptions['filters']) {
+  return useQuery({
+    // Prefixo 'paginated-jobs': o que invalida a tabela invalida os cartões.
+    queryKey: ['paginated-jobs', 'contagens', search, filters],
+    queryFn: async () => {
+      const base = () =>
+        aplicarBuscaEFiltros(
+          supabase.from('jobs').select('id', { count: 'exact', head: true }),
+          search,
+          filters,
+        );
+      // Mesmo corte de `isJobStuck`: pronto e sem atualização há mais de 4h.
+      const limiteParado = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
+      const [total, urgent, delayed, stuck] = await Promise.all([
+        base(),
+        base().eq('priority', 'urgent'),
+        base().eq('status', 'delayed'),
+        base().eq('status', 'ready').lt('updated_at', limiteParado),
+      ]);
+      const erro = total.error ?? urgent.error ?? delayed.error ?? stuck.error;
+      if (erro) throw erro;
+      return {
+        total: total.count ?? 0,
+        urgent: urgent.count ?? 0,
+        delayed: delayed.count ?? 0,
+        stuck: stuck.count ?? 0,
+      };
+    },
+    // Ao trocar filtro, segura a contagem anterior em vez de piscar o número local.
+    placeholderData: keepPreviousData,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
+  });
+}
+
 export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
   const [options, setOptions] = useState<PaginationOptions>({
     ...DEFAULT_OPTIONS,
     ...initialOptions,
   });
 
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['paginated-jobs', options],
     queryFn: async () => {
       const { page, pageSize, sortBy, sortOrder, search, filters } = options;
@@ -63,26 +137,7 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         .from('jobs')
         .select('*, machines(name, code)', { count: 'exact' });
 
-      // Apply search — quote values containing PostgREST structural chars (, ( ) ")
-      // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
-      const term = search.trim();
-      if (term) {
-        const ilikePat = `%${term}%`;
-        const needsQuote = /[,"().:]/.test(term);
-        const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-        query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
-      }
-
-      // Apply filters
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value && value.length > 0) {
-          if (Array.isArray(value)) {
-            query = query.in(key as JobKey, value);
-          } else {
-            query = query.eq(key as JobKey, value);
-          }
-        }
-      });
+      query = aplicarBuscaEFiltros(query, search, filters);
 
       // Apply sorting and pagination. Prioridade e' texto (urgent/high/medium/
       // low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna
@@ -98,7 +153,8 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
 
       const { data: jobs, error, count } = await query;
 
-      if (error) throw error;
+      // Offset além do total (a fila encolheu) volta 416/PGRST103: vira página vazia, desfeita logo abaixo.
+      if (error && !(page > 1 && error.code === 'PGRST103')) throw error;
 
       // Runtime validation. `priority_rank` e' coluna gerada so para ordenar:
       // sai da linha para nao voltar num insert/update (o banco recusa valor
@@ -135,6 +191,12 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
   const goToPage = useCallback((page: number) => {
     setOptions(prev => ({ ...prev, page }));
   }, []);
+
+  // Página vazia depois da primeira: a fila encolheu, volta para a última que existe.
+  // No render (não em efeito), para a tela de fila vazia nem chegar a aparecer.
+  if (!isFetching && data && data.data.length === 0 && data.currentPage > 1) {
+    goToPage(Math.max(1, Math.min(data.totalPages || data.currentPage, data.currentPage - 1)));
+  }
 
   const nextPage = useCallback(() => {
     setOptions(prev => ({ ...prev, page: prev.page + 1 }));
