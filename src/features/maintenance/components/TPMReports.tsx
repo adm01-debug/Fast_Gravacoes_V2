@@ -15,7 +15,7 @@ import { UserOptions } from 'jspdf-autotable';
 interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: UserOptions) => jsPDF;
 }
-import * as XLSX from 'xlsx';
+import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 
@@ -113,7 +113,7 @@ export function TPMReports() {
     }
   };
 
-  const generateExcel = () => {
+  const generateExcel = async () => {
     setIsGenerating(true);
     try {
       const filteredRecords = getFilteredRecords();
@@ -154,17 +154,13 @@ export function TPMReports() {
         'Notas': r.notes || ''
       }));
 
-      const workbook = XLSX.utils.book_new();
-
-      const performanceWs = XLSX.utils.json_to_sheet(performanceData);
-      XLSX.utils.book_append_sheet(workbook, performanceWs, 'Métricas de Performance');
-
-      const historyWs = XLSX.utils.json_to_sheet(historyData);
-      XLSX.utils.book_append_sheet(workbook, historyWs, 'Histórico de Atividades');
-
-      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      saveAs(blob, `relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+      await downloadWorkbook(
+        [
+          { name: 'Métricas de Performance', rows: objectsToRows(performanceData) },
+          { name: 'Histórico de Atividades', rows: objectsToRows(historyData) },
+        ],
+        `relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
+      );
 
       toast.success('Relatório Excel gerado com sucesso');
     } catch (error) {
@@ -324,7 +320,7 @@ export function TPMReports() {
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Disponibilidade</p>
-              <p className="text-lg font-bold text-emerald-400">
+              <p className="text-lg font-bold text-success">
                 {selectedMachineId === 'all'
                   ? summary.averageAvailability.toFixed(1) + '%'
                   : (metrics.find(m => m.machineId === selectedMachineId)?.availability.toFixed(1) + '%' || '100%')
