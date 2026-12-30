@@ -54,12 +54,10 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     [confirm, isOpen, options, handleResolve],
   );
 
-  // A.18.41: o provider guardava o pedido e ninguém o desenhava — todo
-  // `confirm()` ficava pendente para sempre, e as ações sensíveis (excluir OS,
-  // desligar leitura de energia, remover técnica) nunca executavam. O diálogo
-  // agora é montado aqui, uma vez, e resolve o pedido como o chamador espera.
-  const destino = options?.variant === 'destructive';
-
+  // A.18.41: o provider guardava a pergunta e nao desenhava nada. Quem chamava
+  // `confirm()` (Kanban, OS, energia, tecnicas, packaging) ficava com a
+  // Promise pendurada para sempre — a exclusao nunca acontecia. O dialogo
+  // agora e renderizado aqui, acima das telas.
   return (
     <ConfirmationContext.Provider value={value}>
       {children}
@@ -75,16 +73,19 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         >
           <AlertDialogHeader>
             <AlertDialogTitle>{options?.title}</AlertDialogTitle>
-            {options?.description ? (
+            {options?.description && (
               <AlertDialogDescription>{options.description}</AlertDialogDescription>
-            ) : null}
+            )}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => handleResolve(false)}>
               {options?.cancelLabel ?? 'Cancelar'}
             </AlertDialogCancel>
             <AlertDialogAction
-              className={cn(destino && buttonVariants({ variant: 'destructive' }))}
+              className={cn(
+                options?.variant === 'destructive' &&
+                  buttonVariants({ variant: 'destructive' }),
+              )}
               onClick={() => handleResolve(true)}
             >
               {options?.confirmLabel ?? 'Confirmar'}

@@ -3,8 +3,10 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbTechnique } from '@/features/jobs';
-import { useMachines } from '@/features/production';
+import { useJobs } from '@/features/jobs/hooks/useJobs';
+import { useTechniques } from '@/features/jobs/hooks/useTechniques';
+import type { Technique as DbTechnique } from '@/features/jobs/services/techniquesService';
+import { useMachines } from '@/features/production/hooks/useMachines';
 
 export interface OrphanedTechnique {
   technique: DbTechnique;
