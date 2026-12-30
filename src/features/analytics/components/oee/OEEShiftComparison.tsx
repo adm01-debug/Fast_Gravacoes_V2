@@ -70,36 +70,6 @@ export const OEEShiftComparison = memo(function OEEShiftComparison({ shifts }: O
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
-              Ver dados em tabela
-            </summary>
-            <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-xs">
-                <caption className="sr-only">OEE por turno</caption>
-                <thead>
-                  <tr className="text-left text-muted-foreground uppercase">
-                    <th scope="col" className="py-1">Turno</th>
-                    <th scope="col" className="py-1 text-right">OEE</th>
-                    <th scope="col" className="py-1 text-right">Disp.</th>
-                    <th scope="col" className="py-1 text-right">Perf.</th>
-                    <th scope="col" className="py-1 text-right">Qual.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shifts.map(s => (
-                    <tr key={`tab-${s.shiftId}`} className="border-t border-white/5">
-                      <th scope="row" className="py-1 text-left font-bold uppercase">{s.shiftName}</th>
-                      <td className="py-1 text-right font-black">{s.oee.toFixed(1)}%</td>
-                      <td className="py-1 text-right">{s.availability.toFixed(1)}%</td>
-                      <td className="py-1 text-right">{s.performance.toFixed(1)}%</td>
-                      <td className="py-1 text-right">{s.quality.toFixed(1)}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
         </CardContent>
       </Card>
 
@@ -108,7 +78,7 @@ export const OEEShiftComparison = memo(function OEEShiftComparison({ shifts }: O
           <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 transition-transform">
              <TrendingUp className="h-32 w-32 text-success" />
           </div>
-          <p className="text-xs font-black uppercase text-success tracking-widest mb-1">Melhor Turno</p>
+          <p className="text-[10px] font-black uppercase text-success tracking-widest mb-1">Melhor Turno</p>
           <h3 className="text-3xl font-black">{bestShift?.shiftName}</h3>
           <div className="mt-4 flex items-end gap-2">
             <p className="text-4xl font-black text-success">{bestShift?.oee}%</p>
@@ -122,7 +92,7 @@ export const OEEShiftComparison = memo(function OEEShiftComparison({ shifts }: O
         <Card className="border-indicator-warning/20 bg-indicator-warning/5 p-6 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle className="h-4 w-4 text-indicator-warning" />
-            <p className="text-xs font-black uppercase text-indicator-warning tracking-widest">Oportunidade</p>
+            <p className="text-[10px] font-black uppercase text-indicator-warning tracking-widest">Oportunidade</p>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             A diferença de <span className="font-bold text-indicator-warning">{(bestShift?.oee - Math.min(...shifts.map(s => s.oee))).toFixed(1)}%</span> entre os turnos sugere potencial de padronização de processos e treinamentos.

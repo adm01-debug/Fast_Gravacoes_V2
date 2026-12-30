@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface PredictiveHealthCardProps {
   machineId: string;
@@ -119,7 +119,7 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
               <CardDescription className="text-xs">Motor de inferência TPM 4.0</CardDescription>
             </div>
           </div>
-          <Badge variant="outline" className="text-xs gap-1 px-2 border-primary/20 bg-primary/5">
+          <Badge variant="outline" className="text-[10px] gap-1 px-2 border-primary/20 bg-primary/5">
             <ShieldCheck className="h-3 w-3" /> Confiabilidade: {Number(displayData.confidence).toFixed(0)}%
           </Badge>
         </div>
@@ -147,7 +147,7 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
 
         <div className="grid grid-cols-2 gap-3 pt-2">
           <div className="p-2 rounded-lg bg-secondary/30 border border-border/50">
-            <p className="text-xs text-muted-foreground uppercase">Falha Estimada</p>
+            <p className="text-[10px] text-muted-foreground uppercase">Falha Estimada</p>
             <p className="text-xs font-bold">
               {displayData.predicted_failure_date
                 ? format(new Date(displayData.predicted_failure_date), 'dd/MM/yyyy', { locale: ptBR })
@@ -155,31 +155,33 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
             </p>
           </div>
           <div className="p-2 rounded-lg bg-secondary/30 border border-border/50">
-            <p className="text-xs text-muted-foreground uppercase">Recomendação</p>
+            <p className="text-[10px] text-muted-foreground uppercase">Recomendação</p>
             <div className="flex items-center gap-1">
               <AlertTriangle className="h-3 w-3 text-warning" />
-              <p className="text-xs font-medium truncate" title={recommendation}>{recommendation}</p>
+              <p className="text-[10px] font-medium truncate" title={recommendation}>{recommendation}</p>
             </div>
           </div>
         </div>
 
         <div className="pt-2 border-t border-border/50">
-          <div className="flex items-center gap-2 flex-wrap">
-            {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
-              <Tooltip key={key}>
-                <TooltipTrigger asChild>
-                  <Badge variant="secondary" className="text-xs bg-secondary/50 capitalize">
-                    {key}: {String(value)}
-                  </Badge>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="text-xs flex items-center gap-1">
-                    <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            ))}
-          </div>
+          <TooltipProvider>
+            <div className="flex items-center gap-2 flex-wrap">
+              {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
+                <Tooltip key={key}>
+                  <TooltipTrigger asChild>
+                    <Badge variant="secondary" className="text-[10px] bg-secondary/50 capitalize">
+                      {key}: {String(value)}
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs flex items-center gap-1">
+                      <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              ))}
+            </div>
+          </TooltipProvider>
         </div>
       </CardContent>
     </Card>
