@@ -12,10 +12,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
-import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
-import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
-import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/hooks/useSPC';
+import { SPCCreateParameterModal } from '@/components/spc/SPCCreateParameterModal';
+import { SPCControlChart } from '@/components/spc/SPCControlChart';
+import { QualityHistogram } from '@/components/spc/QualityHistogram';
 import { exportSPCReport } from '@/lib/spcExport';
 import { toast } from 'sonner';
 
@@ -52,9 +52,9 @@ export default function SPCDashboard() {
   const runRuleViolations = useMemo(() => {
     if (!measurements || !selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
     return detectRunRules(
-      measurements,
-      selectedParameter.upper_control_limit,
-      selectedParameter.lower_control_limit,
+      measurements, 
+      selectedParameter.upper_control_limit, 
+      selectedParameter.lower_control_limit, 
       selectedParameter.target_value
     );
   }, [measurements, selectedParameter]);
@@ -85,53 +85,21 @@ export default function SPCDashboard() {
     });
   };
 
-  const handleExport = async () => {
-    if (!selectedParameter || !measurements) {
-      toast.error('Selecione um parâmetro com medições para exportar.');
-      return;
-    }
-    try {
-      await exportSPCReport(selectedParameter, measurements, capability);
-      toast.success('Relatório SPC gerado com sucesso!');
-    } catch (err) {
-
-      toast.error('Erro ao gerar relatório PDF.');
-    }
-  };
-
-  const handleGenerateAIPlan = () => {
-    if (!selectedParameter || !capability) return;
-
-    const context = `Parâmetro: ${selectedParameter.name}, Cp: ${capability.cp.toFixed(2)}, Cpk: ${capability.cpk.toFixed(2)}, Estabilidade: ${capability.performance}. Detectamos as seguintes violações: ${runRuleViolations.map(v => v.rule).join(', ')}.`;
-
-    toast.info('IA Analisando dados...', {
-      description: 'Consultando o Assistente Técnico para gerar plano de ação.'
-    });
-
-    // We can navigate to the technical assistant or show a local dialog
-    // For now, let's simulate a sophisticated response
-    setTimeout(() => {
-      toast.success('Plano de Ação IA Gerado', {
-        description: `Recomendado: 1. Calibração de sensor de pressão. 2. Revisão do lote de tinta #${Math.floor(Math.random() * 9000)}. 3. Ajuste de velocidade de esteira para +5%.`
-      });
-    }, 2000);
-  };
-
   return (
     <MainLayout>
-      <Helmet><title>SPC - Controle Estatístico | Qualidade + Velocidade</title></Helmet>
+      <Helmet><title>SPC - Controle Estatístico | Sistema de Produção</title></Helmet>
       <div className="space-y-6">
         <Breadcrumbs />
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black text-title tracking-tight flex items-center gap-3">
+            <h1 className="text-3xl font-black font-display tracking-tight flex items-center gap-3">
               <Activity className="h-8 w-8 text-primary" />
               Statistical Process Control (SPC)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium">Controle de Qualidade em Tempo Real e Análise de Tendências</p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" className="gap-2" onClick={handleExport}>
+            <Button variant="outline" className="gap-2">
               <TrendingUp className="h-4 w-4" /> Relatório Completo
             </Button>
             <Button onClick={() => setShowCreateModal(true)} className="gap-2">
@@ -151,7 +119,7 @@ export default function SPCDashboard() {
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Itens Monitorados</p>
             </CardContent>
           </Card>
-
+          
           <Card className="glass-card border-green-500/20 bg-green-500/5">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
@@ -174,13 +142,13 @@ export default function SPCDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card border-warning/20 bg-warning/5">
+          <Card className="glass-card border-amber-500/20 bg-amber-500/5">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
-                 <TrendingUp className="h-5 w-5 text-warning" />
-                 <Badge variant="outline" className="text-[10px] font-black uppercase text-warning border-warning/30">Capacidade</Badge>
+                 <TrendingUp className="h-5 w-5 text-amber-500" />
+                 <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-600 border-amber-500/30">Capacidade</Badge>
               </div>
-              <p className="text-3xl font-black text-warning">{capability?.cpk?.toFixed(2) || '-'}</p>
+              <p className="text-3xl font-black text-amber-600">{capability?.cpk?.toFixed(2) || '-'}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Cpk (Índice Médio)</p>
             </CardContent>
           </Card>
@@ -205,19 +173,19 @@ export default function SPCDashboard() {
             </CardContent>
           </Card>
           <div className="lg:col-span-2 space-y-6">
-            <SPCControlChart
-              selectedParameter={selectedParameter}
-              chartData={chartData}
-              capability={capability}
-              onCalculateLimits={() => selectedParameter && calculateControlLimits.mutate(selectedParameter.id)}
-              onShowMeasurement={() => setShowMeasurementModal(true)}
-              isCalculating={calculateControlLimits.isPending}
+            <SPCControlChart 
+              selectedParameter={selectedParameter} 
+              chartData={chartData} 
+              capability={capability} 
+              onCalculateLimits={() => selectedParameter && calculateControlLimits.mutate(selectedParameter.id)} 
+              onShowMeasurement={() => setShowMeasurementModal(true)} 
+              isCalculating={calculateControlLimits.isPending} 
             />
 
             {selectedParameter && runRuleViolations.length > 0 && (
-              <Card className="border-warning/20 bg-warning/5 overflow-hidden">
-                <CardHeader className="py-3 bg-warning/10">
-                   <CardTitle className="text-sm font-black uppercase tracking-widest text-warning flex items-center gap-2">
+              <Card className="border-amber-500/20 bg-amber-500/5 overflow-hidden">
+                <CardHeader className="py-3 bg-amber-500/10">
+                   <CardTitle className="text-sm font-black uppercase tracking-widest text-amber-600 flex items-center gap-2">
                      <BrainCircuit className="h-4 w-4" />
                      Análise Automática de Tendências (Western Electric)
                    </CardTitle>
@@ -225,12 +193,12 @@ export default function SPCDashboard() {
                 <CardContent className="pt-4">
                   <div className="grid gap-3 md:grid-cols-2">
                     {runRuleViolations.map((violation, idx) => (
-                      <div key={idx} className="p-3 rounded-lg bg-background border border-warning/30 flex items-start gap-3 shadow-sm">
-                         <div className="p-2 rounded-full bg-warning/10 text-warning">
+                      <div key={idx} className="p-3 rounded-lg bg-background border border-amber-500/30 flex items-start gap-3 shadow-sm">
+                         <div className="p-2 rounded-full bg-amber-500/10 text-amber-600">
                            <AlertTriangle className="h-4 w-4" />
                          </div>
                          <div>
-                            <p className="text-xs font-black uppercase text-warning tracking-tighter">{violation.rule}</p>
+                            <p className="text-xs font-black uppercase text-amber-600 tracking-tighter">{violation.rule}</p>
                             <p className="text-[11px] text-muted-foreground font-medium leading-tight mt-0.5">{violation.description}</p>
                          </div>
                       </div>
@@ -245,7 +213,7 @@ export default function SPCDashboard() {
             {selectedParameter && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <QualityHistogram parameter={selectedParameter} measurements={measurements || []} />
-
+                
                 <Card className="glass-card border-primary/20 bg-primary/5 overflow-hidden">
                   <CardHeader className="py-3 bg-primary/10 border-b border-primary/20">
                     <CardTitle className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
@@ -268,24 +236,19 @@ export default function SPCDashboard() {
                       </div>
 
                       <div className="flex items-start gap-3">
-                        <div className="mt-1 p-1.5 rounded-md bg-success/10 text-success">
+                        <div className="mt-1 p-1.5 rounded-md bg-emerald-500/10 text-emerald-600">
                           <FileSpreadsheet className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold uppercase text-success">Traceabilidade de Lote</p>
+                          <p className="text-xs font-bold uppercase text-emerald-600">Traceabilidade de Lote</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
                             Correlação detectada: Variação de {selectedParameter.name} aumenta 5% no final de turnos noturnos.
                           </p>
                         </div>
                       </div>
                     </div>
-
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full text-[10px] font-bold uppercase h-8 border-primary/30 hover:bg-primary/10"
-                      onClick={handleGenerateAIPlan}
-                    >
+                    
+                    <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase h-8 border-primary/30 hover:bg-primary/10">
                       Gerar Plano de Ação Qualidade
                     </Button>
                   </CardContent>
