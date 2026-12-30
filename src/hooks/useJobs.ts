@@ -36,13 +36,9 @@ export interface DbJob {
   lost_pieces: number | null;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   product_category_id: string | null;
-  operator_id: string | null;
   created_at: string;
   updated_at: string;
   sort_order: number | null;
-  production_photos: string[] | null;
-  shipment_id: string | null;
-  shipping_status: string | null;
 }
 
 export interface DbTechnique {
@@ -219,12 +215,10 @@ export function useUpdateJobStatus() {
   return useMutation({
     mutationFn: async ({ jobId, status }: { jobId: string; status: DbJob['status'] }) => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
         const updateData: Partial<DbJob> = { status };
         
         if (status === 'production') {
           updateData.actual_start_time = new Date().toISOString();
-          if (user) updateData.operator_id = user.id;
         } else if (status === 'finished') {
           updateData.actual_end_time = new Date().toISOString();
         }
