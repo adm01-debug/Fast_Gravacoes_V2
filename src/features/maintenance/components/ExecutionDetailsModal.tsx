@@ -12,7 +12,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { resolveStoredFileUrl } from '@/lib/storage';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
@@ -22,9 +21,15 @@ interface ExecutionDetailsModalProps {
   onClose: () => void;
   recordId: string | null;
 }
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
-export type { ExecutionRecord, ExecutionRow };
+// The execution record aggregates deeply-nested joins from many tables
+// (checklist items, parts, alerts, technical sheets, quality responses).
+// A precise schema would need ~40 interlocking types; here we intentionally
+// use a permissive alias so consumers can access dynamic keys safely.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRecord = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRow = Record<string, any>;
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
   const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
@@ -122,9 +127,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
-          const resolved = await resolveStoredFileUrl(resp.photo_url);
-          if (!resolved) throw new Error('referência de arquivo não resolvível');
-          const response = await fetch(resolved);
+          const response = await fetch(resp.photo_url);
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
         } catch (e) {
@@ -211,7 +214,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
         r.item?.description || 'Item',
         r.is_checked ? 'Sim' : 'Não',
         r.notes || '',
-        r.photo_url ? '(ver anexo)' : ''
+        r.photo_url || ''
       ]),
       ['', ''],
       ['PEÇAS', 'Código', 'Quantidade', 'Custo'],
