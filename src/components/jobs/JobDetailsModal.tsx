@@ -469,17 +469,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </Button>
+                    </LoadingButton>
                   )}
                   <Button
                     variant="outline"
