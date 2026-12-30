@@ -1,9 +1,7 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
-import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   FileQuestion,
   Search,
@@ -13,10 +11,12 @@ import {
   Calendar,
   AlertCircle,
   Plus,
+  Package,
   Wrench,
   BarChart3,
   Bell,
   CheckCircle2,
+  Clock,
   Settings,
   ShieldAlert,
   Zap,
@@ -336,14 +336,12 @@ export function EmptyState({
   secondaryAction,
   className,
   size = "md",
-  illustration = true,
 }: EmptyStateProps) {
   const config = variantConfig[variant];
   const sizes = sizeClasses[size];
-  const illustrationKey = config.illustration;
 
+  const displayIcon = icon || config.icon;
   const displayTitle = title || config.title;
-  const isErrorVariant = variant === "error";
   const displayDescription = description || config.description;
 
   return (
@@ -357,43 +355,22 @@ export function EmptyState({
         className
       )}
     >
-      {/* SVG Illustration or Icon */}
-      {illustration && illustrationKey && Illustrations[illustrationKey] ? (
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.1, type: "spring", damping: 15 }}
-          className={cn(
-            "mb-4",
-            size === "sm" ? "w-24 h-18" : size === "lg" ? "w-40 h-30" : "w-32 h-24"
-          )}
-        >
-          {Illustrations[illustrationKey]}
-        </motion.div>
-      ) : (
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.1, type: "spring", damping: 15 }}
-          className="mb-4 rounded-2xl bg-muted/50 border border-border/50 p-4"
-        >
-          {icon ? (
-            React.cloneElement(icon as React.ReactElement, {
-              className: cn(sizes.icon, "text-muted-foreground/60"),
-            })
-          ) : (
-            React.cloneElement(config.icon as React.ReactElement, {
-              className: cn(sizes.icon, "text-muted-foreground/60"),
-            })
-          )}
-        </motion.div>
-      )}
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: 0.1, type: "spring", damping: 15 }}
+        className="mb-4 text-muted-foreground/50"
+      >
+        {React.cloneElement(displayIcon as React.ReactElement, {
+          className: cn(sizes.icon, "text-muted-foreground/50"),
+        })}
+      </motion.div>
 
       <motion.h3
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
-        className={cn("text-title font-semibold text-foreground mb-1.5", sizes.title)}
+        className={cn("font-semibold text-foreground mb-1", sizes.title)}
       >
         {displayTitle}
       </motion.h3>
@@ -406,24 +383,6 @@ export function EmptyState({
       >
         {displayDescription}
       </motion.p>
-
-      {/* A.18.152: o estado de erro leva a uma pagina que diz se o sistema esta fora do ar. */}
-      {isErrorVariant && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-3"
-        >
-          <a
-            href="/status"
-            aria-label="Ver status do sistema"
-            className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            Ver status do sistema
-          </a>
-        </motion.div>
-      )}
 
       {(action || secondaryAction) && (
         <motion.div
@@ -451,29 +410,29 @@ export function EmptyState({
 
 // Preset empty states for common use cases
 export const EmptyStates = {
-  NoJobs: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-data"
-        title="Nenhuma ordem de produção"
-        description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate(ROUTE_PATHS.newJob) }}
-      />
-    );
-  },
+  NoJobs: () => (
+    <EmptyState
+      variant="no-data"
+      title="Nenhuma ordem de produção"
+      description="Crie sua primeira ordem de produção para começar."
+      action={{
+        label: "Nova Ordem",
+        onClick: () => (window.location.href = "/new-job"),
+      }}
+    />
+  ),
 
-  NoOperators: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-users"
-        title="Nenhum operador cadastrado"
-        description="Adicione operadores para gerenciar sua equipe."
-        action={{ label: "Adicionar Operador", onClick: () => navigate("/operators") }}
-      />
-    );
-  },
+  NoOperators: () => (
+    <EmptyState
+      variant="no-users"
+      title="Nenhum operador cadastrado"
+      description="Adicione operadores para gerenciar sua equipe."
+      action={{
+        label: "Adicionar Operador",
+        onClick: () => (window.location.href = "/operators"),
+      }}
+    />
+  ),
 
   NoSearchResults: ({ query }: { query: string }) => (
     <EmptyState
@@ -492,15 +451,15 @@ export const EmptyStates = {
     />
   ),
 
-  NoMachines: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-data"
-        title="Nenhuma máquina cadastrada"
-        description="Cadastre suas máquinas para gerenciar a produção."
-        action={{ label: "Adicionar Máquina", onClick: () => navigate("/machines") }}
-      />
-    );
-  },
+  NoMachines: () => (
+    <EmptyState
+      variant="no-data"
+      title="Nenhuma máquina cadastrada"
+      description="Cadastre suas máquinas para gerenciar a produção."
+      action={{
+        label: "Adicionar Máquina",
+        onClick: () => (window.location.href = "/machines"),
+      }}
+    />
+  ),
 };
