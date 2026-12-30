@@ -102,8 +102,7 @@ serve(async (req) => {
         });
       }
       filterEntries.forEach(([key, value]) => {
-        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
-        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value);
+        query = query.eq(key, value);
       });
     }
 
