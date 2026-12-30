@@ -61,11 +61,7 @@ jobs:
         run: npm run lint -- --max-warnings 9999
 
       - name: TypeScript type check
-        # tsconfig.json raiz é solution file ("files": []) — rodar -p em cada
-        # projeto referenciado ou o gate não checa nenhum arquivo.
-        run: |
-          npx tsc --noEmit -p tsconfig.app.json
-          npx tsc --noEmit -p tsconfig.node.json
+        run: npx tsc --noEmit
 
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
@@ -281,12 +277,6 @@ jobs:
           # silently shipping createClient(url, undefined) without this.
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_ALERT_WEBHOOK_URL: ${{ secrets.VITE_ALERT_WEBHOOK_URL }}
-          # This dist/ artifact is CI-only (consumed by the E2E job below,
-          # never deployed — Vercel's GitHub-first flow builds separately).
-          # Safe to turn on the test-only window.__E2E_ADD_PENDING_ACTION__
-          # hook (OfflineSyncContext.tsx) only here; real prod builds never
-          # set this var, so the hook is compiled out of what ships.
-          VITE_E2E_TEST_HOOKS: 'true'
         run: npm run build
 
       - name: Generate bundle report & enforce budgets
@@ -432,7 +422,7 @@ jobs:
         # no rate limit do GoTrue e o MFA falhava mesmo com código fresco
         # (3/3 tentativas). 1 worker cabe tranquilo no timeout-minutes: 60 acima.
         # mobile-chrome e paralelismo maior são cobertos por runs locais.
-        run: npm run test:e2e -- --project=chromium --workers=1 --reporter=html,list
+        run: npm run test:e2e -- --project=chromium --workers=1 --reporter=html --reporter=list
         # Removed continue-on-error: true to fail the build if E2E tests fail
 
 
@@ -526,18 +516,8 @@ jobs:
             status="${gates[$gate]}"
             if [ "$status" = "success" ]; then
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
-            elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
-              # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
+            elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ]; then
               echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-            elif [ "$gate" = "e2e" ]; then
-              # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
-              # rate limit do GoTrue + latência de rede) e está em quarentena:
-              # nunca ficou verde de forma estável. Falhas aqui reportam, mas
-              # não bloqueiam o merge — reabilitar quando a suíte for
-              # determinística (instância local de teste ou mocks de backend).
-              echo "⚠️ $gate: $status (advisory — suíte em quarentena)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
