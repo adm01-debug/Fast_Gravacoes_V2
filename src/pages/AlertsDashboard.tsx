@@ -1,29 +1,24 @@
 import { useState, useMemo } from "react";
-
 import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from '@/components/ui/empty-state';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, RefreshCw } from "lucide-react";
-import { useSchedulingData, DbJob, StuckJob, useJobNavigation } from "@/features/jobs";
+import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
+import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
+import { Job } from "@/types/scheduling";
 import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
 
 import { useEfficiencyNotifications } from "@/features/notifications";
+import { EfficiencyAlertHistoryWidget } from "@/components/dashboard/EfficiencyAlertHistoryWidget";
 import { useStuckJobsDetection } from "@/features/jobs";
 
 import { useOrphanedDataDetection } from "@/features/admin";
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
-import { useJobDeepLink } from "@/hooks/useJobDeepLink";
-import { useHighlightAfterClose } from "@/hooks/use-highlight-after-close";
-// Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
-import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
 type ViewAllModalType = 'jobs' | 'bottleneck' | 'loadBalancing' | 'stuckJobs' | null;
 
@@ -41,17 +36,7 @@ export default function AlertsDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewAllModal, setViewAllModal] = useState<ViewAllModalData | null>(null);
 
-  const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
-
-  // A.18.124/A.18.125: `?modal=job&id=` reabre o detalhe da OS depois de um
-  // recarregamento — a mesma regra vale em qualquer tela (useJobDeepLink).
-  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink(jobs);
-  const activeJob = selectedJob ?? deepLinkJob;
-  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
-  // A.18.138: ao fechar o detalhe, o cartao de alerta de origem volta a receber foco e destaque.
-  useHighlightAfterClose(isJobModalOpen, activeJob?.id);
-
-
+  const { jobs, getTechniqueById } = useSchedulingData();
 
   const alertData = useMemo(() => {
     const now = new Date();
@@ -70,14 +55,7 @@ export default function AlertsDashboard() {
     return { delayed, rework, urgent, atRisk, overdue };
   }, [jobs]);
 
-  const handleJobClick = (dbJob: DbJob) => {
-    openJob(dbJob.id);
-    setSelectedJob(dbJob);
-    setIsModalOpen(true);
-  };
-
-  // A.18.137: anterior/proximo percorrem as OS carregadas pelo painel.
-  const jobNavigation = useJobNavigation(jobs, activeJob, handleJobClick);
+  const handleJobClick = (dbJob: DbJob) => { setSelectedJob(dbJob); setIsModalOpen(true); };
 
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
@@ -98,33 +76,10 @@ export default function AlertsDashboard() {
     { title: "Aguardando Retrabalho", icon: RotateCcw, iconColor: "text-purple-400", bgColor: "bg-purple-500/20", jobs: alertData.rework, emptyMessage: "Nenhum job aguardando retrabalho" },
   ];
 
-  // Etapa 265: falha de leitura deixava o painel dizendo "nenhum alerta", o que é falso.
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os alertas"
-            description="A leitura das ordens de serviço falhou, então a lista não representa a produção real — pode haver alerta que não aparece. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
-    <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
-      <JobDetailsModal
-        job={activeJob}
-        open={isJobModalOpen}
-        onOpenChange={(open) => {
-          setIsModalOpen(open);
-          if (!open) clearDeepLink();
-        }}
-        {...jobNavigation}
-      />
+      <Breadcrumbs />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
         <DialogContent className="max-w-2xl">
@@ -151,24 +106,26 @@ export default function AlertsDashboard() {
       </Dialog>
 
       {/* Header */}
-      <PageHeader
-        showBreadcrumbs={false}
-        title="Dashboard de Alertas"
-        description="Monitoramento de jobs atrasados e produções em risco"
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={checkBottleneckAlerts} className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 text-xs sm:text-sm">
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Gargalos
-            </Button>
-            <Button variant="outline" size="sm" onClick={checkLoadBalancingAlerts} className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10 text-xs sm:text-sm">
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Balanc.
-            </Button>
-            <Badge className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm`}>
-              <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />{totalAlerts} alertas
-            </Badge>
-          </>
-        }
-      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-xl bg-red-500/20"><Bell className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-red-400" /></div>
+            Dashboard de Alertas
+          </h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">Monitoramento de jobs atrasados e produções em risco</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Button variant="outline" size="sm" onClick={checkBottleneckAlerts} className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 text-xs sm:text-sm">
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Gargalos
+          </Button>
+          <Button variant="outline" size="sm" onClick={checkLoadBalancingAlerts} className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10 text-xs sm:text-sm">
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Balanc.
+          </Button>
+          <Badge className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm`}>
+            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />{totalAlerts} alertas
+          </Badge>
+        </div>
+      </div>
 
       <AlertStatsGrid
         delayed={alertData.delayed.length} overdue={alertData.overdue.length}
@@ -192,10 +149,7 @@ export default function AlertsDashboard() {
         <BottleneckCard alerts={bottleneckAlerts} onViewAll={() => setViewAllModal({ type: 'bottleneck', title: 'Previsão de Gargalos', bottleneckAlerts })} />
         <LoadBalancingCard suggestions={loadBalancingSuggestions} onViewAll={() => setViewAllModal({ type: 'loadBalancing', title: 'Desbalanceamento de Carga', loadBalancingSuggestions })} />
         <CriticalSummaryCard totalAlerts={totalAlerts} criticalJobs={alertData.delayed.length + alertData.overdue.length} criticalBottlenecks={criticalCount ?? 0} stuckCriticalCount={stuckCritical} />
-        {/* Limites que os alertas de OEE e o buffer automatico leem de business_config. */}
-        <BusinessConfigCard />
       </div>
     </div>
-    </MainLayout>
   );
 }
