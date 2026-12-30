@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 
 interface AutoThemeConfig {
   enabled: boolean;
