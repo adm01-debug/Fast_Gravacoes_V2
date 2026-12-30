@@ -8,11 +8,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
-import { useDebounce } from "@/hooks/useDebounce";
+import { useSearchDebounce } from "@/hooks/useDebounce";
+import { highlightMatches } from "@/hooks/useFuseSearch";
+import { apiLimiter } from "@/lib/rateLimiter";
+import { logger } from "@/lib/logger";
 
-interface SearchResult {
+export interface SearchResult {
   id: string;
   title: string;
   description?: string;
@@ -30,6 +33,39 @@ interface GlobalSearchProps {
   trendingSearches?: string[];
 }
 
+/** Índices de todas as ocorrências de `termo` em `texto` (sem diferenciar maiúsculas). */
+function indicesDoTermo(texto: string, termo: string): Array<[number, number]> {
+  const alvo = termo.trim().toLowerCase();
+  const textoLower = texto.toLowerCase();
+  // toLowerCase pode mudar o comprimento em caracteres exóticos; nesse caso não destaca.
+  if (!alvo || textoLower.length !== texto.length) return [];
+
+  const indices: Array<[number, number]> = [];
+  let pos = textoLower.indexOf(alvo);
+  while (pos !== -1) {
+    indices.push([pos, pos + alvo.length - 1]);
+    pos = textoLower.indexOf(alvo, pos + alvo.length);
+  }
+  return indices;
+}
+
+function TextoDestacado({ texto, termo }: { texto: string; termo: string }) {
+  const partes = highlightMatches(texto, indicesDoTermo(texto, termo));
+  return (
+    <>
+      {partes.map((parte, i) =>
+        parte.highlighted ? (
+          <mark key={i} className="bg-primary/20 text-foreground rounded-sm px-0.5">
+            {parte.text}
+          </mark>
+        ) : (
+          <React.Fragment key={i}>{parte.text}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
+
 export function GlobalSearch({
   onSearch,
   onSelect,
@@ -44,7 +80,10 @@ export function GlobalSearch({
   const [isLoading, setIsLoading] = React.useState(false);
   const [selectedIndex, setSelectedIndex] = React.useState(-1);
 
-  const debouncedQuery = useDebounce(query, 300);
+  const { debouncedValue: debouncedQuery, isSearching } = useSearchDebounce(query, {
+    delay: 300,
+    minLength: 2,
+  });
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   // Perform search when debounced query changes
@@ -56,6 +95,12 @@ export function GlobalSearch({
 
     let mounted = true;
     const performSearch = async () => {
+      // Conveniencia de UI: o debounce ja reduz a rajada, o balde limita o
+      // que sobra quando alguem segura a tecla. A borda real e o servidor.
+      if (!apiLimiter.tryAcquire()) {
+        if (mounted) setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       try {
         const searchResults = await onSearch(debouncedQuery);
@@ -63,6 +108,7 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
+        logger.warn('Busca global falhou', error, 'GlobalSearch');
         if (!mounted) return;
         setResults([]);
       } finally {
@@ -108,11 +154,12 @@ export function GlobalSearch({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
+      <PopoverAnchor asChild>
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             ref={inputRef}
+            id="search-input"
             type="text"
             placeholder={placeholder}
             aria-label="Busca global"
@@ -137,14 +184,14 @@ export function GlobalSearch({
               <X className="h-4 w-4" />
             </Button>
           )}
-          {isLoading && (
+          {(isLoading || isSearching) && (
             <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
           )}
         </div>
-      </PopoverTrigger>
+      </PopoverAnchor>
 
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-[var(--radix-popover-anchor-width)] p-0"
         align="start"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
@@ -231,7 +278,9 @@ export function GlobalSearch({
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{result.title}</p>
+                        <p className="text-sm font-medium truncate">
+                          <TextoDestacado texto={result.title} termo={query} />
+                        </p>
                         {result.description && (
                           <p className="text-xs text-muted-foreground truncate">
                             {result.description}
@@ -244,7 +293,7 @@ export function GlobalSearch({
                     </motion.div>
                   ))}
                 </div>
-              ) : !isLoading ? (
+              ) : !isLoading && !isSearching ? (
                 <div className="py-8 text-center">
                   <Search className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-sm text-muted-foreground">
