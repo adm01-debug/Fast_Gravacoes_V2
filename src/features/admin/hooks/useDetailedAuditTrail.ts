@@ -23,13 +23,14 @@ export interface JobStatusAudit {
   };
 }
 
-interface AuditLogRow {
+/** Linha de `job_status_history` (colunas próprias, não o formato de audit_logs). */
+interface JobStatusHistoryRow {
   id: string;
-  entity_id: string;
-  actor_id: string | null;
-  old_data: Record<string, unknown> | null;
-  new_data: Record<string, unknown> | null;
-  created_at: string;
+  job_id: string;
+  changed_by: string | null;
+  previous_status: string | null;
+  new_status: string;
+  created_at: string | null;
 }
 
 export interface MachineEventAudit {
@@ -72,9 +73,9 @@ export function useDetailedAuditTrail() {
 
       if (error) throw error;
 
-      const rows = (data ?? []) as unknown as AuditLogRow[];
-      const actorIds = [...new Set(rows.map(r => r.actor_id).filter((v): v is string => !!v))];
-      const jobIds = [...new Set(rows.map(r => r.entity_id))];
+      const rows = (data ?? []) as unknown as JobStatusHistoryRow[];
+      const actorIds = [...new Set(rows.map(r => r.changed_by).filter((v): v is string => !!v))];
+      const jobIds = [...new Set(rows.map(r => r.job_id))];
 
       const [{ data: profiles }, { data: jobs }] = await Promise.all([
         actorIds.length
@@ -88,17 +89,19 @@ export function useDetailedAuditTrail() {
       const profileById = new Map((profiles ?? []).map(p => [p.id, p.full_name]));
       const jobById = new Map((jobs ?? []).map(j => [j.id, j.order_number]));
 
-      const pick = (row: Record<string, unknown> | null, key: string) => row?.[key] ?? null;
 
       return rows.map((row): JobStatusAudit => ({
         id: row.id,
-        job_id: row.entity_id,
-        previous_status: pick(row.old_data, 'status') as string | null,
-        new_status: row.new_data?.status as string ?? '',
-        changed_by: row.actor_id,
+        job_id: row.job_id,
+        // job_status_history grava o status em coluna pr\u00f3pria (n\u00e3o em old_data/
+        // new_data, formato de audit_logs): ler os campos do log deixava OS,
+        // status e autor em branco na trilha.
+        previous_status: row.previous_status,
+        new_status: row.new_status,
+        changed_by: row.changed_by,
         created_at: row.created_at ?? null,
-        profiles: row.actor_id ? { full_name: profileById.get(row.actor_id) ?? null } : undefined,
-        jobs: { order_number: jobById.get(row.entity_id) ?? null },
+        profiles: row.changed_by ? { full_name: profileById.get(row.changed_by) ?? null } : undefined,
+        jobs: { order_number: jobById.get(row.job_id) ?? null },
       }));
     },
     staleTime: 30000,

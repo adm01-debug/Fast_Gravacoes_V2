@@ -41,7 +41,7 @@ const LINHA_DE_BASE: Record<string, string> = {
     'disabled de propósito: a automação de relatório não existe ainda',
   'src/components/scheduling/StuckJobsPanel.tsx:72':
     'a div da linha abre o JobDetailsModal; o clique do botão borbulha',
-  'src/pages/GamificationPage.tsx:212':
+  'src/pages/GamificationPage.tsx:214':
     'falso positivo: o >= dentro de cn() corta a leitura das props; tem onClick',
 };
 
@@ -96,6 +96,13 @@ describe('botões sem ação (etapa 084)', () => {
       path.join(root, 'src/features/analytics/components/bi/BIAIInsights.tsx'), 'utf8');
     // O botão de ação do insight só renderiza quando há para onde ir.
     expect(insights).toContain('insight.actionHref &&');
+
+    // Etapa 303: "Aplicar Parametros" anota os parametros sugeridos na OS.
+    const chat = readFileSync(
+      path.join(root, 'src/components/technical-assistant/ChatMessage.tsx'), 'utf8');
+    expect(chat).toContain('Aplicar Parametros');
+    expect(chat).toContain('void handleApplyParameters()');
+    expect(chat).toContain('updateJob.mutateAsync({ jobId: job.id, data: { notes } })');
   });
 
   // Etapa 303: a lista abaixo e do que continua SEM destino. Quando um rotulo
@@ -114,7 +121,12 @@ describe('botões sem ação (etapa 084)', () => {
       // porque voltaram a ter destino real: disparam fast:twin-reset e
       // fast:twin-whatif, que o CostSimulationCard escuta e obedece.
       ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
+      // Etapa 303: "Aplicar Parametros" saiu desta lista porque voltou a ter
+      // destino real: `handleApplyParameters` anota os parametros sugeridos nas
+      // observacoes da OS escolhida (`updateJob.mutateAsync({ notes })`). O
+      // rotulo estava aqui com acento e o da tela nao tem, entao esta entrada
+      // nunca disparava: a guarda dele agora vive em
+      // 'os botões que foram ligados continuam com destino'.
       // Etapa 303: "Gerar JSON" saiu desta lista porque voltou a ter destino
       // real: handleExportJson baixa o diagnostico em .json (antes so copiava).
       // Etapa 303: "Gerar PDF Técnico" saiu desta lista porque voltou a ter

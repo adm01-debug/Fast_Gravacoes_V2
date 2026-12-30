@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { logger, redactUrl } from './logger';
+import { logger, redactUrl, deveEnviarAlerta, resetarLimiteDeAlertas, ALERT_THROTTLE_MS, ALERT_MAX_POR_JANELA } from './logger';
 
 describe('logger persistence', () => {
   beforeEach(() => {
@@ -183,5 +183,53 @@ describe('logger persistence', () => {
       'https://x.supabase.co/rest/v1/profiles',
     );
     expect(redactUrl('/rest/v1/orders?status=eq.pending')).toBe('/rest/v1/orders');
+  });
+});
+
+// AT.52 — o webhook de alerta não pode virar metralhadora em erro de laço.
+describe('rate limit dos alertas críticos', () => {
+  const AGORA = 1_700_000_000_000;
+
+  beforeEach(() => {
+    resetarLimiteDeAlertas();
+  });
+
+  it('envia a primeira ocorrência de uma mensagem', () => {
+    expect(deveEnviarAlerta('falha x:boom', AGORA)).toBe(true);
+  });
+
+  it('bloqueia repetição da mesma mensagem dentro da janela', () => {
+    expect(deveEnviarAlerta('falha x:boom', AGORA)).toBe(true);
+    expect(deveEnviarAlerta('falha x:boom', AGORA + 59_000)).toBe(false);
+  });
+
+  it('libera a mesma mensagem depois de ALERT_THROTTLE_MS', () => {
+    expect(deveEnviarAlerta('falha x:boom', AGORA)).toBe(true);
+    expect(deveEnviarAlerta('falha x:boom', AGORA + ALERT_THROTTLE_MS)).toBe(true);
+  });
+
+  it('mensagens diferentes passam até o teto da janela', () => {
+    for (let i = 0; i < ALERT_MAX_POR_JANELA; i++) {
+      expect(deveEnviarAlerta(`falha ${i}:boom`, AGORA + i)).toBe(true);
+    }
+    expect(deveEnviarAlerta('falha nova:boom', AGORA + ALERT_MAX_POR_JANELA)).toBe(false);
+  });
+
+  it('teto da janela se abre quando as ocorrências antigas expiram', () => {
+    for (let i = 0; i < ALERT_MAX_POR_JANELA; i++) {
+      deveEnviarAlerta(`falha ${i}:boom`, AGORA);
+    }
+    expect(deveEnviarAlerta('falha nova:boom', AGORA + 1)).toBe(false);
+    // Depois da janela, uma mensagem diferente (nunca tentada) volta a passar.
+    expect(deveEnviarAlerta('falha seguinte:boom', AGORA + ALERT_THROTTLE_MS)).toBe(true);
+  });
+
+  it('mensagem bloqueada pelo teto não é retentada a cada evento', () => {
+    for (let i = 0; i < ALERT_MAX_POR_JANELA; i++) {
+      deveEnviarAlerta(`falha ${i}:boom`, AGORA);
+    }
+    expect(deveEnviarAlerta('falha nova:boom', AGORA + 1)).toBe(false);
+    // 30s depois a janela ainda está cheia e a chave já foi marcada: segue bloqueado.
+    expect(deveEnviarAlerta('falha nova:boom', AGORA + 30_000)).toBe(false);
   });
 });
