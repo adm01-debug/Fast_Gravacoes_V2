@@ -39,11 +39,9 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
-| excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
-| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
+| external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
@@ -54,7 +52,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
+| tpm-notifications | pg_cron `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
@@ -111,14 +109,16 @@ o painel é que está divergente — a fonte passa a ser a migration.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
+**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
+foram removidas do código (etapa 019): quem as lia recusava o próprio
+chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 ## Órfãs — decisão documentada
 
 | Function | Decisão |
 |---|---|
-| excel-export | Manter — chamada por `useDataExport` quando a exportação passa de 10.000 linhas (servidor exporta até 20.000, só CSV; filtros de igualdade ou lista `in`). |
-| external-db-bridge | Manter — não expõe SQL arbitrário: só tabelas e RPCs da allowlist (`policy.ts`, coberta por `externalDbBridgePolicy.test.ts`); tabelas de trilha (`user_roles`, `audit_log`, `job_status_audit`, `security_events`) ficam fora. Consultas lentas ou com erro aparecem na tela de telemetria; as normais não são gravadas. |
+| excel-export | **Removida em `f88db1f7b`** — o navegador exporta por `src/lib/excel.ts`; não havia chamador em `src/` nem em outra function. |
+| external-db-bridge | Manter — ponte genérica que integrações externas podem usar. Alto risco se for lixo real (expõe SQL arbitrário com service role? revisar). |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
-| validate-login-ip | Manter — mesma situação; fail-open por design. |
-| image-optimizer | Manter — reduz JPEG/PNG para JPEG (imagescript), até 12 MB; o navegador segue sendo o caminho normal. |
+| validate-login-ip | **Removida em `f88db1f7b`** — `check-login-lockout` é o gate real do login. |
+| image-optimizer | **Removida em `f88db1f7b`** — stub 501 sem autenticação e sem chamador; a compressão real é client-side (`src/lib/imageCompression.ts`, cobre HEIC). |

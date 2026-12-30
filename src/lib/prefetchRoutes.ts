@@ -24,7 +24,6 @@ const routeModules: Record<string, () => Promise<unknown>> = {
   '/machines': () => import('@/pages/MachinesPage'),
   '/inventory': () => import('@/pages/InventoryPage'),
   '/tpm': () => import('@/pages/TPMDashboard'),
-  '/manutencao-autonoma': () => import('@/pages/ManutencaoAutonomaPage'),
   '/settings': () => import('@/pages/SettingsPage'),
 };
 

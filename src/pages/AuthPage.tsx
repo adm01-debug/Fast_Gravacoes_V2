@@ -165,19 +165,22 @@ export default function AuthPage() {
     }
 
     setIsSendingReset(true);
-    const { error } = await supabase.from('password_reset_requests').insert({
-      user_email: forgotEmail.trim().toLowerCase(),
-      requested_by_name: null,
-      status: 'pending',
+    const { data: resultado, error } = await supabase.rpc('request_password_reset', {
+      p_email: forgotEmail.trim().toLowerCase(),
     });
 
     if (error) {
-      // Postgres unique-violation code 23505 means a pending request already exists
-      // (enforced by the partial unique index on user_email WHERE status='pending')
-      if ((error as { code?: string }).code === '23505') {
+      toast.error('Erro ao enviar solicitação. Tente novamente.');
+      setIsSendingReset(false);
+      return;
+    }
+
+    const resposta = (resultado ?? {}) as { ok?: boolean; motivo?: string };
+    if (resposta.ok !== true) {
+      if (resposta.motivo === 'pendente') {
         toast.info('Já existe uma solicitação pendente para este e-mail. Aguarde a aprovação do gestor.');
       } else {
-        toast.error('Erro ao enviar solicitação. Tente novamente.');
+        toast.error('Informe um e-mail válido.');
       }
       setIsSendingReset(false);
       return;
@@ -296,7 +299,9 @@ export default function AuthPage() {
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
+                    {/* A.18.38: a tela de login so tinha titulo de marca
+                        (BrandLogo); sem h1 o leitor de tela nao anunciava a pagina. */}
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h1>
                     <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 

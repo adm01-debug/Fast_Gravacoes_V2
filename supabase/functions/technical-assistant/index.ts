@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
@@ -585,4 +585,4 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
 };
 
 // Lambda em volta: `serve` passa ConnInfo no 2º argumento, que não é HandlerDeps.
-serve((req) => handler(req));
+if (import.meta.main) serve((req) => handler(req));

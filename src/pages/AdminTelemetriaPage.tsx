@@ -400,15 +400,6 @@ export default function AdminTelemetriaPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
-                          so o cabecalho, sem distinguir de falha de leitura. */}
-                      {queryRows.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
-                            Nenhum registro de telemetria neste período e filtro.
-                          </td>
-                        </tr>
-                      )}
                       {queryRows.map((r) => (
                         <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
@@ -474,7 +465,7 @@ export default function AdminTelemetriaPage() {
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
+                                    <Badge variant="outline" className="text-[11px] uppercase tracking-tighter">
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
@@ -588,7 +579,7 @@ export default function AdminTelemetriaPage() {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-[9px] bg-background">
+                            <Badge variant="outline" className="text-[11px] bg-background">
                               {attrStr(err.metadata, 'level', 'error')}
                             </Badge>
                           </div>
