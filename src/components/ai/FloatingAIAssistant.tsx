@@ -250,7 +250,7 @@ export function FloatingAIAssistant() {
                           disabled={isLoading}
                           className="flex-1"
                         />
-                        <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label="Enviar mensagem">
+                        <Button type="submit" size="icon" disabled={!input.trim() || isLoading}>
                           <Send className="h-4 w-4" />
                         </Button>
                       </form>
