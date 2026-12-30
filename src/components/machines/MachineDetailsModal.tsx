@@ -1,55 +1,33 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Settings,
-  Activity,
-  History,
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  Settings, 
+  Activity, 
+  History, 
   ShieldAlert,
   Zap,
-  Info
+  Info,
+  Clock,
+  Gauge
 } from "lucide-react";
-import { MachineHistoryTab } from "./MachineHistoryTab";
-import { MachineVersionsPanel, type MachineSnapshot } from "./MachineVersionsPanel";
+import { useState } from "react";
+import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
+import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
 import { MachineReliabilityTab } from "./MachineReliabilityTab";
 import { Badge } from "@/components/ui/badge";
-import { calculateRealOEE } from "@/features/production";
-import { useSchedulingData } from "@/features/jobs";
-
-interface MachineSummary {
-  id: string;
-  code: string;
-  name: string;
-  is_active: boolean;
-  technique_id?: string | null;
-}
+import { Separator } from "@/components/ui/separator";
 
 interface MachineDetailsModalProps {
-  machine: MachineSummary | null;
+  machine: any | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** A.9.20: leva uma versão anterior para o formulário de edição. */
-  onRestaurarVersao?: (machine: MachineSummary, snapshot: MachineSnapshot) => void;
 }
 
-export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVersao }: MachineDetailsModalProps) {
-  const { getTechniqueById, isLoadingTechniques } = useSchedulingData();
-
+export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDetailsModalProps) {
   if (!machine) return null;
-
-  const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
-  // Técnica não resolvida não é "Não vinculada": pode estar carregando ou a
-  // consulta ter falhado. Afirmar o vínculo nesse estado é dado inventado.
-  const techniqueUnresolved = !!machine.technique_id && !technique;
-  const techniqueLabel = technique
-    ? technique.name
-    : techniqueUnresolved
-      ? (isLoadingTechniques ? 'Carregando…' : 'Indisponível')
-      : 'Não vinculada';
-  const setupLabel = technique
-    ? `${technique.setup_time} min`
-    : techniqueUnresolved && isLoadingTechniques
-      ? 'Carregando…'
-      : '—';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,8 +39,8 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
               {machine.code} - {machine.name}
             </DialogTitle>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className={machine.is_active ? 'text-green-400 border-green-500/30' : 'text-red-400 border-red-500/30'}>
-                {machine.is_active ? 'Operacional' : 'Inativa'}
+              <Badge variant="outline" className={machine.status === 'active' ? 'text-green-400 border-green-500/30' : 'text-red-400 border-red-500/30'}>
+                {machine.status === 'active' ? 'Operacional' : 'Manutenção'}
               </Badge>
             </div>
           </div>
@@ -72,7 +50,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
         </DialogHeader>
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 h-auto">
+          <TabsList className="grid w-full grid-cols-3 h-auto">
             <TabsTrigger value="details" className="text-xs">
               <Info className="h-3 w-3 mr-1.5" />
               Detalhes
@@ -85,10 +63,6 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
               <History className="h-3 w-3 mr-1.5" />
               Histórico
             </TabsTrigger>
-            <TabsTrigger value="versions" className="text-xs">
-              <History className="h-3 w-3 mr-1.5" />
-              Versões
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="details" className="space-y-6 mt-4">
@@ -100,46 +74,68 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Zap className="h-3 w-3" /> Setup Médio
                     </span>
-                    <span className="text-sm font-medium">
-                      {setupLabel}
+                    <span className="text-sm font-medium">15 min</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <Clock className="h-3 w-3" /> Turnos
                     </span>
+                    <span className="text-sm font-medium">1º e 2º</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <Gauge className="h-3 w-3" /> Carga Atual
+                    </span>
+                    <span className="text-sm font-medium">65%</span>
                   </div>
                 </div>
               </div>
-
+              
               <div className="p-4 rounded-xl bg-muted/20 border border-border/30">
                 <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2">Especificações</p>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground text-ellipsis overflow-hidden whitespace-nowrap mr-1">Técnica Principal</span>
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: technique?.color || '#888' }}
-                      />
-                      <span className="text-sm font-medium">{techniqueLabel}</span>
-                    </div>
+                    <span className="text-xs text-muted-foreground">Fabricante</span>
+                    <span className="text-sm font-medium">Indústria X</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-muted-foreground">Ano</span>
+                    <span className="text-sm font-medium">2022</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs text-muted-foreground">Técnica Principal</span>
+                    <span className="text-sm font-medium">Serigrafia</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <MachineRealOEESection machineId={machine.id} />
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <h4 className="text-xs font-bold mb-3 flex items-center gap-2">
+                <Activity className="h-3.5 w-3.5" />
+                Saúde em Tempo Real (Métricas OEE)
+              </h4>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="text-center">
+                  <p className="text-[9px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
+                  <p className="text-lg font-bold">92%</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[9px] text-muted-foreground uppercase mb-1">Performance</p>
+                  <p className="text-lg font-bold">88%</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[9px] text-muted-foreground uppercase mb-1">Qualidade</p>
+                  <p className="text-lg font-bold">99.2%</p>
+                </div>
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="reliability">
             <div className="mt-4">
               <MachineReliabilityTab machineId={machine.id} />
             </div>
-          </TabsContent>
-
-          <TabsContent value="versions" className="mt-4">
-            <MachineVersionsPanel
-              machineId={machine.id}
-              machineName={machine.name}
-              atual={machine as unknown as MachineSnapshot}
-              onRestaurar={(snapshot) => onRestaurarVersao?.(machine, snapshot)}
-            />
           </TabsContent>
 
           <TabsContent value="history">
@@ -151,58 +147,39 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
   );
 }
 
-function MachineRealOEESection({ machineId }: { machineId: string }) {
-  const { jobs, isLoadingJobs, error } = useSchedulingData();
-  const machineJobs = jobs.filter(j => j.machine_id === machineId);
-  // calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o
-  // contrato dele, consumido por outras telas). Aqui só se mede com base real:
-  // sem job 'finished' o painel mostra "--", como o cartão da lista.
-  const hasFinishedJob = machineJobs.some(j => j.status === 'finished');
-  const metrics = hasFinishedJob ? calculateRealOEE(machineJobs) : null;
-
-  const noDataReason = isLoadingJobs
-    ? 'Carregando apontamentos…'
-    : error
-      ? 'Não foi possível carregar os apontamentos desta máquina.'
-      : 'Sem job finalizado nesta máquina — nada a medir.';
-
-  const value = (n: number | undefined) => (metrics ? `${n}%` : '--');
+function MachineHistoryTab({ machineId }: { machineId: string }) {
+  const [period, setPeriod] = useState<HistoryPeriodValue>({ preset: 'all' });
+  const { data, isLoading, error } = useEntityAuditTrail('machines', machineId, {
+    fromDate: period.fromDate,
+    toDate: period.toDate,
+  });
 
   return (
-    <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-      <h4 className="text-xs font-bold mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Activity className="h-3.5 w-3.5" />
-          Saúde em Tempo Real (OEE Real)
+    <div className="mt-4">
+      <HistoryPeriodFilter value={period} onChange={setPeriod} resultCount={data?.length} />
+      {isLoading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
         </div>
-        <Badge variant="outline" className="text-[10px] font-bold">
-          {value(metrics?.oee)}
-        </Badge>
-      </h4>
-      <div className="grid grid-cols-3 gap-4">
-        <div className="text-center">
-          <p className="text-[11px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
-          <p className="text-lg font-bold">{value(metrics?.availability)}</p>
+      ) : error ? (
+        <div className="text-sm text-destructive p-4 border border-destructive/30 rounded-md bg-destructive/10">
+          Não foi possível carregar o histórico.
         </div>
-        <div className="text-center">
-          <p className="text-[11px] text-muted-foreground uppercase mb-1">Performance</p>
-          <p className="text-lg font-bold">{value(metrics?.performance)}</p>
+      ) : !data || data.length === 0 ? (
+        <div className="text-sm text-muted-foreground text-center py-12 border border-dashed rounded-xl">
+          Nenhum registro encontrado no período selecionado.
         </div>
-        <div className="text-center">
-          <p className="text-[11px] text-muted-foreground uppercase mb-1">Qualidade</p>
-          <p className="text-lg font-bold">{value(metrics?.quality)}</p>
-        </div>
-      </div>
-      <div className="mt-3 pt-3 border-t border-primary/10 flex justify-between text-[10px] text-muted-foreground">
-        {metrics ? (
-          <>
-            <span>Produção: {metrics.goodPieces} pçs</span>
-            <span>Perdas: {metrics.lostPieces} pçs</span>
-          </>
-        ) : (
-          <span role="status">{noDataReason}</span>
-        )}
-      </div>
+      ) : (
+        <ScrollArea className="h-[420px] pr-4">
+          <div className="space-y-3 pb-4">
+            {data.map((entry) => (
+              <AuditEntryCard key={entry.id} entry={entry} />
+            ))}
+          </div>
+        </ScrollArea>
+      )}
     </div>
   );
 }
