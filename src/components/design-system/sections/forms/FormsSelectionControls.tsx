@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,6 +10,7 @@ import { CodeBlock } from '@/components/ui/code-block';
 import { CheckCircle, ChevronDown, Circle, Power, Ruler } from 'lucide-react';
 
 export function FormsSelectionControls() {
+  const campoUid = useId();
   const [sliderValue, setSliderValue] = useState([50]);
   const [switchValue, setSwitchValue] = useState(false);
   const [checkboxValue, setCheckboxValue] = useState(false);
@@ -24,9 +25,9 @@ export function FormsSelectionControls() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2"><Label>Select Padrão</Label><Select><SelectTrigger><SelectValue placeholder="Selecione uma opção" /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem><SelectItem value="option2">Opção 2</SelectItem><SelectItem value="option3">Opção 3</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">Shadcn Select</p></div>
-            <div className="space-y-2"><Label>Select com Valor</Label><Select defaultValue="option2"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem><SelectItem value="option2">Opção 2</SelectItem><SelectItem value="option3">Opção 3</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">defaultValue</p></div>
-            <div className="space-y-2"><Label>Select Desabilitado</Label><Select disabled><SelectTrigger><SelectValue placeholder="Desabilitado" /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">disabled</p></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Select Padrão</Label><Select><SelectTrigger id={`${campoUid}-1`}><SelectValue placeholder="Selecione uma opção" /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem><SelectItem value="option2">Opção 2</SelectItem><SelectItem value="option3">Opção 3</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">Shadcn Select</p></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Select com Valor</Label><Select defaultValue="option2"><SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem><SelectItem value="option2">Opção 2</SelectItem><SelectItem value="option3">Opção 3</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">defaultValue</p></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Select Desabilitado</Label><Select disabled><SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Desabilitado" /></SelectTrigger><SelectContent><SelectItem value="option1">Opção 1</SelectItem></SelectContent></Select><p className="text-xs text-muted-foreground">disabled</p></div>
           </div>
           <div className="space-y-4 pt-4 border-t"><h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4><CodeBlock label="Select" code={`<Select>\n  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>\n  <SelectContent>\n    <SelectItem value="option1">Opção 1</SelectItem>\n  </SelectContent>\n</Select>`} /></div>
         </CardContent>
