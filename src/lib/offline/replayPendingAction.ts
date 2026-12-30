@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 import type { PendingAction, ReplayResult } from '@/lib/offline/offlineQueue';
+import { atualizarLotesDaOS } from '@/lib/productionLotProgress';
 
 export async function processPendingAction(action: PendingAction): Promise<ReplayResult> {
     try {
@@ -56,6 +57,8 @@ export async function processPendingAction(action: PendingAction): Promise<Repla
           if (baseUpdatedAt && (!data || data.length === 0)) {
             return 'conflict';
           }
+          // A.6.28/A.6.29: mesmo efeito da finalizacao online no lote da OS.
+          await atualizarLotesDaOS(jobId, producedQuantity);
           break;
         }
 
