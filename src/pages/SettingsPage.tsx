@@ -1,6 +1,7 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -101,6 +102,7 @@ const SETTINGS_TABS = [
 type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export default function SettingsPage() {
+  const navigate = useNavigate();
   const [settings, setSettings] = usePersistedSettings();
   const { thresholds, entityThresholds, gravarLimites, gravarLimiteDeEntidade, resetarLimites } = useAlertThresholds();
   const [settingsTab, setSettingsTab] = useTabParam<SettingsTab>('general', SETTINGS_TABS);
@@ -123,7 +125,7 @@ export default function SettingsPage() {
   // operadores e maquinas da base inteira para o computador de quem clicasse —
   // cada copia dessas virava um dado fora de controle, sem trilha e sem prazo.
   const handleAbrirBackupServidor = () => {
-    window.open('https://github.com/adm01-debug/Fast_Gravacoes_V2/actions/workflows/db-backup.yml', '_blank', 'noopener,noreferrer');
+    navigate('/admin/monitoring');
   };
 
   return (
