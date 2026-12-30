@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import PendingQueue from './PendingQueue';
 import { bulkDeleteBlocker, selectBulkDeleteTargets, selectHiddenDeleteTargets } from '@/features/jobs/lib/pending-queue';
 
@@ -17,6 +18,8 @@ const schedulingState: Record<string, unknown> = {
   refetchAll,
 };
 
+const paginatedState: { data: unknown[]; totalCount: number } = { data: [], totalCount: 0 };
+
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -26,6 +29,7 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   return {
     ...actual,
     useSchedulingData: () => schedulingState,
+    usePaginatedJobs: () => paginatedState,
     useAutoBufferPromotion: () => ({ triggerPromotion: vi.fn(), isPromoting: false, bufferTarget: 5 }),
     useSmartSequencingWithActions: () => ({ suggestions: [], actions: {} }),
   };
@@ -112,7 +116,9 @@ vi.mock('sonner', () => ({
 
 const page = () => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
-    <PendingQueue />
+    <MemoryRouter>
+      <PendingQueue />
+    </MemoryRouter>
   </QueryClientProvider>
 );
 
@@ -233,7 +239,9 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Excluir$/i }));
 
         expect(await screen.findByText('Excluir 1 OS permanentemente?')).toBeInTheDocument();
-        expect(screen.getByText(/perdas de produção, expedições, tarefas de embalagem/i)).toBeInTheDocument();
+        // As FKs production_losses/shipments sao RESTRICT: a OS com perda ou
+        // expedicao registrada nao e apagada (o texto antigo prometia apagar).
+        expect(screen.getByText(/Perdas de produ\u00e7\u00e3o e expedi\u00e7\u00f5es N\u00c3O s\u00e3o apagadas/i)).toBeInTheDocument();
         expect(screen.getByText(/PED-2 — 40 peça\(s\) produzida\(s\) e 2 perdida\(s\)/)).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: /^Excluir 1 OS$/i }));
@@ -241,3 +249,46 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
         await waitFor(() => expect(deleteIn).toHaveBeenCalledWith(['sem-producao']));
       });
     });
+
+describe('PendingQueue - fila lida do servidor (etapa 283)', () => {
+  beforeEach(() => {
+    schedulingState.jobs = [];
+    schedulingState.error = null;
+    paginatedState.data = [];
+    paginatedState.totalCount = 0;
+  });
+
+  it('mostra OS pendente que so existe na leitura do servidor (fora das 1000 mais recentes)', () => {
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1' }];
+    paginatedState.totalCount = 1;
+    renderPage();
+
+    expect(screen.getByText('1 jobs na fila')).toBeInTheDocument();
+    expect(screen.queryByText(/mostrando 1 de/i)).not.toBeInTheDocument();
+  });
+
+  it('avisa quando ha mais OS pendente no servidor do que o teto carregado', () => {
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1' }];
+    paginatedState.totalCount = 1500;
+    renderPage();
+
+    expect(screen.getByText('mostrando 1 de 1500')).toBeInTheDocument();
+  });
+
+  it('exclui em massa a OS pendente que so existe na leitura do servidor', async () => {
+    deleteIn.mockClear();
+    for (const key of Object.keys(jobRows)) delete jobRows[key];
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1', produced_quantity: 0, lost_pieces: 0 }];
+    paginatedState.totalCount = 1;
+    jobRows['antiga'] = { status: 'queue', produced_quantity: 0, lost_pieces: 0 };
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /selecionar todos/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Excluir$/i }));
+
+    expect(await screen.findByText('Excluir 1 OS permanentemente?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Excluir 1 OS$/i }));
+
+    await waitFor(() => expect(deleteIn).toHaveBeenCalledWith(['antiga']));
+  });
+});
