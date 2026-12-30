@@ -1,13 +1,20 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { PaginationControls } from '@/components/ui/pagination-controls';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useAuth } from '@/contexts/AuthContext';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { useSchedulingData } from '@/features/jobs';
+import { usePagination } from '@/hooks/usePagination';
 import {
   History,
   Play,
@@ -17,8 +24,7 @@ import {
   RotateCcw,
   Clock,
   Package,
-  User,
-  Filter,
+  RefreshCw,
 } from 'lucide-react';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -37,25 +43,38 @@ interface ActionEntry {
 }
 
 export default function OperatorHistoryPage() {
-  const { jobs, machines } = useSchedulingData();
+  const { jobs, machines, getOperatorById, error: schedulingError, refetchAll } = useSchedulingData();
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
+  // Operadores que aparecem na janela de jobs carregada: o filtro so lista quem
+  // tem registro, em vez de baixar a tabela inteira de operadores.
+  const operatorOptions = useMemo(() => {
+    const vistos = new Map<string, string>();
+    for (const job of jobs) {
+      if (!job.operator_id || vistos.has(job.operator_id)) continue;
+      vistos.set(job.operator_id, getOperatorById(job.operator_id)?.full_name || 'Operador');
+    }
+    return Array.from(vistos, ([id, nome]) => ({ id, nome })).sort((a, b) => a.nome.localeCompare(b.nome));
+  }, [jobs, getOperatorById]);
+
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
-    const cutoff = subDays(new Date(), parseInt(periodDays));
+    const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
+      if (selectedOperator !== 'all' && job.operator_id !== selectedOperator) continue;
       const machine = machines.find(m => m.id === job.machine_id);
       const machineName = machine ? `${machine.code} - ${machine.name}` : 'Não atribuída';
 
       // Job started
       if (job.actual_start_time && isAfter(new Date(job.actual_start_time), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `start-${job.id}`,
           timestamp: job.actual_start_time,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Iniciou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -67,10 +86,11 @@ export default function OperatorHistoryPage() {
 
       // Job finished
       if (job.actual_end_time && isAfter(new Date(job.actual_end_time), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `finish-${job.id}`,
           timestamp: job.actual_end_time,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Finalizou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -100,10 +120,11 @@ export default function OperatorHistoryPage() {
 
       // Job paused
       if (job.status === 'paused' && isAfter(new Date(job.updated_at), cutoff)) {
+        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `pause-${job.id}`,
           timestamp: job.updated_at,
-          operatorName: 'Operador',
+          operatorName: operator?.full_name || 'Operador',
           action: 'Pausou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -130,7 +151,15 @@ export default function OperatorHistoryPage() {
     }
 
     return entries.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  }, [jobs, machines, periodDays]);
+  }, [jobs, machines, periodDays, selectedOperator]);
+
+  // A timeline e montada inteira no cliente a partir dos jobs ja carregados, e
+  // antes renderizava todas as entradas de uma vez dentro do ScrollArea: 90 dias
+  // de operacao viravam milhares de nos no DOM. `resetKey` junta os dois filtros
+  // da tela, entao trocar operador ou periodo volta para a primeira pagina.
+  const paginacao = usePagination(actions, {
+    resetKey: `${selectedOperator}|${periodDays}`,
+  });
 
   // Stats
   const stats = useMemo(() => {
@@ -141,34 +170,60 @@ export default function OperatorHistoryPage() {
     return { started, finished, delayed, reworked, total: actions.length };
   }, [actions]);
 
+  // Etapa 270: falha de leitura deixava o histórico sem ação, indistinguivel de "operador sem registro".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o histórico"
+            description="A leitura das ordens de serviço ou das máquinas falhou, então o histórico exibido não representa a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
+      {/* Puxar-para-atualizar no celular: o operador atualiza a timeline sem
+          procurar botao (componente antes orfao, agora montado). */}
+      <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="space-y-6">
-        <Breadcrumbs />
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <History className="h-6 w-6 text-primary" />
-            <div>
-              <h1 className="text-2xl font-display font-bold gradient-text">Histórico de Ações</h1>
-              <p className="text-muted-foreground">Timeline detalhada de todas as ações dos operadores</p>
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <Select value={periodDays} onValueChange={setPeriodDays}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="1">Últimas 24h</SelectItem>
-                <SelectItem value="7">Últimos 7 dias</SelectItem>
-                <SelectItem value="30">Últimos 30 dias</SelectItem>
-                <SelectItem value="90">Últimos 90 dias</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        {/* A.18.37: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Histórico de Ações"
+          description="Timeline detalhada de todas as ações dos operadores"
+          actions={
+            <>
+              <Select value={selectedOperator} onValueChange={setSelectedOperator}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Operador" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os operadores</SelectItem>
+                  {operatorOptions.map(op => (
+                    <SelectItem key={op.id} value={op.id}>{op.nome}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={periodDays} onValueChange={setPeriodDays}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Últimas 24h</SelectItem>
+                  <SelectItem value="7">Últimos 7 dias</SelectItem>
+                  <SelectItem value="30">Últimos 30 dias</SelectItem>
+                  <SelectItem value="90">Últimos 90 dias</SelectItem>
+                </SelectContent>
+              </Select>
+            </>
+          }
+        />
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -204,7 +259,7 @@ export default function OperatorHistoryPage() {
               <div className="relative">
                 <div className="absolute left-5 top-0 bottom-0 w-px bg-border" />
 
-                {actions.map((entry, i) => (
+                {paginacao.pageItems.map((entry) => (
                   <div key={entry.id} className="relative flex gap-4 pb-6">
                     <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card border border-border shadow-sm`}>
                       <entry.icon className={`h-4 w-4 ${entry.color}`} />
@@ -225,7 +280,7 @@ export default function OperatorHistoryPage() {
                           {entry.jobOrderNumber}
                         </Badge>
                         <span className="text-xs text-muted-foreground truncate">
-                          {entry.jobProduct}
+                          {entry.jobProduct} • <span className="font-bold text-primary/80">{entry.operatorName}</span>
                         </span>
                       </div>
 
@@ -250,9 +305,19 @@ export default function OperatorHistoryPage() {
                 )}
               </div>
             </ScrollArea>
+            <PaginationControls
+              totalItems={paginacao.totalItems}
+              page={paginacao.page}
+              pageSize={paginacao.pageSize}
+              onPageChange={paginacao.setPage}
+              onPageSizeChange={paginacao.setPageSize}
+              itemLabel={paginacao.totalItems === 1 ? 'ação' : 'ações'}
+              className="mt-2 rounded-lg border bg-card/50"
+            />
           </CardContent>
         </Card>
       </div>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }
