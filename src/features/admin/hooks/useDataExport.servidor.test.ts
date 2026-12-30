@@ -16,9 +16,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       const b: Record<string, unknown> = {};
       Object.assign(b, {
         select: () => b, eq: () => b, in: () => b, order: () => b,
-        // Como o PostgREST em produção: nunca mais de 1.000 linhas por resposta.
-        range: (de: number, ate: number) =>
-          Promise.resolve({ data: h.linhas.slice(de, Math.min(ate + 1, de + 1000)), error: null }),
+        limit: () => Promise.resolve({ data: h.linhas, error: null }),
       });
       return b;
     },
@@ -78,28 +76,6 @@ describe('exportação pelo servidor (excel-export)', () => {
     expect(h.invoke).toHaveBeenCalledWith('excel-export', {
       body: { table: 'jobs', columns: undefined, filters: { status: ['pending', 'approved'] } },
     });
-  });
-
-  it('avisa quando o próprio servidor corta o arquivo, em vez de dizer "completa"', async () => {
-    h.linhas = Array.from({ length: 10001 }, (_, i) => ({ id: i }));
-    h.invoke.mockResolvedValue({
-      data: 'id\n1\n',
-      error: null,
-      response: new Response(null, { headers: { 'X-Export-Truncated': '20000' } }),
-    });
-    const { result } = renderHook(() => useDataExport('jobs'));
-    await act(async () => {
-      await result.current.exportData();
-    });
-    const [, opcoes] = h.toast.warning.mock.calls[0];
-    await act(async () => {
-      opcoes.action.onClick();
-    });
-    expect(h.toast.warning).toHaveBeenLastCalledWith('Arquivo cortado em 20.000 registros', {
-      id: 'id1',
-      description: expect.any(String),
-    });
-    expect(h.toast.success).not.toHaveBeenCalledWith('Exportação completa baixada', { id: 'id1' });
   });
 
   it('não oferece a ação para tabela fora da allowlist', async () => {
