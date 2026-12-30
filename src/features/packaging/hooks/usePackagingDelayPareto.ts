@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { DELAY_CATEGORIES } from '../types/packaging.schema';
 
 const LABEL_MAP: Record<string, string> = Object.fromEntries(
@@ -51,6 +50,5 @@ export function usePackagingDelayPareto(days: number) {
       });
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }

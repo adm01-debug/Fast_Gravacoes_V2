@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useOEE } from '@/features/production';
+import { useSchedulingData } from '@/features/jobs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from '@/lib/recharts';
 import { format, subDays, eachDayOfInterval } from 'date-fns';
@@ -16,6 +17,7 @@ const chartConfig = {
 
 export function OEELoadTrendWidget() {
   const { data: oeeData } = useOEE(30);
+  const { jobs } = useSchedulingData();
 
   const trendData = useMemo(() => {
     if (!oeeData) return [];

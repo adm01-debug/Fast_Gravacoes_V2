@@ -63,16 +63,10 @@ ALTER POLICY "Authenticated users can insert measurements"
   WITH CHECK ((select auth.uid()) IS NOT NULL);
 
 -- spc_alerts
--- A policy "Authenticated users can manage SPC alerts" pertence ao ambiente
--- legado; em banco limpo ela nao existe e o ALTER abortaria o db push.
-DO $$
-BEGIN
-  ALTER POLICY "Authenticated users can manage SPC alerts"
-    ON public.spc_alerts
-    USING ((select auth.uid()) IS NOT NULL)
-    WITH CHECK ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
-END $$;
+ALTER POLICY "Authenticated users can manage SPC alerts"
+  ON public.spc_alerts
+  USING ((select auth.uid()) IS NOT NULL)
+  WITH CHECK ((select auth.uid()) IS NOT NULL);
 
 DO $$
 BEGIN
@@ -80,7 +74,7 @@ BEGIN
     ON public.spc_alerts
     USING (public.has_role((select auth.uid()), 'coordinator'))
     WITH CHECK (public.has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- production_losses
@@ -174,7 +168,7 @@ BEGIN
   ALTER POLICY "Versions can be inserted by coordinators"
     ON public.technical_sheet_versions
     WITH CHECK (public.has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -182,7 +176,7 @@ BEGIN
   ALTER POLICY "Versions are viewable by all authenticated users"
     ON public.technical_sheet_versions
     USING ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- technical_sheet_audit
@@ -191,7 +185,7 @@ BEGIN
   ALTER POLICY "Technical sheet audit visible to authenticated users"
     ON public.technical_sheet_audit
     USING ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- technical_sheet_favorites
@@ -200,7 +194,7 @@ BEGIN
   ALTER POLICY "Users can manage their own favorites"
     ON public.technical_sheet_favorites
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- product_categories
@@ -270,7 +264,7 @@ BEGIN
     ON public.shipment_costs
     USING (has_role((select auth.uid()), 'coordinator'::app_role) OR has_role((select auth.uid()), 'manager'::app_role))
     WITH CHECK (has_role((select auth.uid()), 'coordinator'::app_role) OR has_role((select auth.uid()), 'manager'::app_role));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- -----------------------------------------------------------------------
@@ -333,7 +327,7 @@ BEGIN
   ALTER POLICY "Users can update own profile"
     ON public.profiles
     USING ((select auth.uid()) = id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -341,7 +335,7 @@ BEGIN
   ALTER POLICY "Users can update their own profile"
     ON public.profiles
     USING ((select auth.uid()) = id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -349,7 +343,7 @@ BEGIN
   ALTER POLICY "Users can insert own profile"
     ON public.profiles
     WITH CHECK ((select auth.uid()) = id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -357,7 +351,7 @@ BEGIN
   ALTER POLICY "Users can view own profile"
     ON public.profiles
     USING ((select auth.uid()) = id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- user_roles
@@ -366,7 +360,7 @@ BEGIN
   ALTER POLICY "Users can view their own roles"
     ON public.user_roles
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -374,7 +368,7 @@ BEGIN
   ALTER POLICY "Coordinators can view all roles"
     ON public.user_roles
     USING (public.has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -382,7 +376,7 @@ BEGIN
   ALTER POLICY "Coordinators can manage roles"
     ON public.user_roles
     USING (public.has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -391,7 +385,7 @@ BEGIN
     ON public.user_roles
     USING (has_role((select auth.uid()), 'manager'::app_role))
     WITH CHECK (has_role((select auth.uid()), 'manager'::app_role));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- user_mfa_settings
@@ -409,7 +403,7 @@ BEGIN
   ALTER POLICY "Coordinators can view all MFA settings"
     ON public.user_mfa_settings
     USING (has_role((select auth.uid()), 'coordinator') OR has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- webauthn_credentials
@@ -427,7 +421,7 @@ BEGIN
   ALTER POLICY "Users can update own credentials"
     ON public.webauthn_credentials
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- webauthn_challenges
@@ -437,7 +431,7 @@ BEGIN
     ON public.webauthn_challenges
     USING ((select auth.uid()) = user_id)
     WITH CHECK ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- login_audit
@@ -446,7 +440,7 @@ BEGIN
   ALTER POLICY "Users can view own login audit"
     ON public.login_audit
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- ip_allowlist
@@ -459,7 +453,7 @@ BEGIN
     ON public.ip_allowlist
     USING (has_role((select auth.uid()), 'coordinator'))
     WITH CHECK (has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- password_reset_requests
@@ -471,7 +465,7 @@ BEGIN
   ALTER POLICY "Coordinators and managers can update requests"
     ON public.password_reset_requests
     USING (has_role((select auth.uid()), 'coordinator') OR has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -480,7 +474,7 @@ BEGIN
     ON public.password_reset_requests
     USING (public.has_role((select auth.uid()), 'coordinator'))
     WITH CHECK (public.has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- audit_log
@@ -489,7 +483,7 @@ BEGIN
   ALTER POLICY "Managers and Coordinators can view audit logs"
     ON public.audit_log
     USING (has_role((select auth.uid()), 'manager'::app_role) OR has_role((select auth.uid()), 'coordinator'::app_role));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- erp_api_keys
@@ -499,7 +493,7 @@ BEGIN
     ON public.erp_api_keys
     USING (public.has_role((select auth.uid()), 'manager'::public.app_role))
     WITH CHECK (public.has_role((select auth.uid()), 'manager'::public.app_role));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- -----------------------------------------------------------------------
@@ -559,7 +553,7 @@ BEGIN
   ALTER POLICY "Users can update own favorites"
     ON public.user_favorites
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- dashboard_layouts
@@ -574,7 +568,7 @@ BEGIN
   ALTER POLICY "Users can update their own dashboard layout"
     ON public.dashboard_layouts
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -582,7 +576,7 @@ BEGIN
   ALTER POLICY "Users can view their own layouts"
     ON public.dashboard_layouts
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- dashboard_presets
@@ -600,7 +594,7 @@ BEGIN
   ALTER POLICY "Users can delete their own presets"
     ON public.dashboard_presets
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- user_notification_settings
@@ -615,7 +609,7 @@ BEGIN
   ALTER POLICY "Users can insert their own settings"
     ON public.user_notification_settings
     WITH CHECK ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- push_notifications
@@ -628,7 +622,7 @@ BEGIN
   ALTER POLICY "Users can delete their own notifications"
     ON public.push_notifications
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- realtime notifications (20251220151304)
@@ -641,7 +635,7 @@ BEGIN
   ALTER POLICY "Users can view their own notifications"
     ON public.notification_subscriptions
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- user_devices
@@ -653,7 +647,7 @@ BEGIN
   ALTER POLICY "Users can delete their own devices"
     ON public.user_devices
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- new_device_alerts
@@ -662,7 +656,7 @@ BEGIN
   ALTER POLICY "Users can view their own alerts"
     ON public.new_device_alerts
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- report_templates
@@ -680,7 +674,7 @@ BEGIN
   ALTER POLICY "Users can delete their own templates"
     ON public.report_templates
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- email_verification_tokens
@@ -689,7 +683,7 @@ BEGIN
   ALTER POLICY "Users can view own verification tokens"
     ON public.email_verification_tokens
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- error_logs
@@ -701,7 +695,7 @@ BEGIN
   ALTER POLICY "Users can insert error logs"
     ON public.error_logs
     WITH CHECK ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- -----------------------------------------------------------------------
@@ -714,7 +708,7 @@ BEGIN
   ALTER POLICY "Coordinators and managers can view rate limit logs"
     ON public.rate_limit_logs
     USING (has_role((select auth.uid()), 'coordinator') OR has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- blocked_ips
@@ -727,7 +721,7 @@ BEGIN
   ALTER POLICY "Managers can view blocked IPs"
     ON public.blocked_ips
     USING (has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- rate_limit_settings
@@ -740,7 +734,7 @@ BEGIN
   ALTER POLICY "Managers can view rate limit settings"
     ON public.rate_limit_settings
     USING (has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- security_events
@@ -749,7 +743,7 @@ BEGIN
   ALTER POLICY "Coordinators and managers can view security events"
     ON public.security_events
     USING (has_role((select auth.uid()), 'coordinator') OR has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- business_config
@@ -759,7 +753,7 @@ BEGIN
     ON public.business_config
     USING (public.has_role((select auth.uid()), 'manager'))
     WITH CHECK (public.has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- feature_flags
@@ -769,7 +763,7 @@ BEGIN
     ON public.feature_flags
     USING (public.has_role((select auth.uid()), 'manager'))
     WITH CHECK (public.has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- telemetry_traces
@@ -781,7 +775,7 @@ BEGIN
   ALTER POLICY "Apenas administradores veem traces"
     ON public.telemetry_traces
     USING (public.has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- webhook_logs
@@ -790,7 +784,7 @@ BEGIN
   ALTER POLICY "Managers can view webhook logs"
     ON public.webhook_logs
     USING (public.has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- gamification / reward_redemptions
@@ -802,7 +796,7 @@ BEGIN
   ALTER POLICY "Users can create redemptions"
     ON public.reward_redemptions
     WITH CHECK ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- operator_skills (INSERT, from original migration)
@@ -811,7 +805,7 @@ BEGIN
   ALTER POLICY "Authenticated users can insert operator_skills"
     ON public.operator_skills
     WITH CHECK ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- machine_predictions
@@ -820,7 +814,7 @@ BEGIN
   ALTER POLICY "Authenticated users can insert machine_predictions"
     ON public.machine_predictions
     WITH CHECK ((select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- kpi_alerts (nota: usa 'admin' que pode não existir no enum, mas preservamos semântica)
@@ -829,7 +823,7 @@ BEGIN
   ALTER POLICY "Admins can view all alerts"
     ON public.kpi_alerts
     USING (public.has_role((select auth.uid()), 'admin') OR public.has_role((select auth.uid()), 'manager'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- storage.objects (technical-documents)
@@ -838,7 +832,7 @@ BEGIN
   ALTER POLICY "Coordinators can delete technical documents"
     ON storage.objects
     USING (bucket_id = 'technical-documents' AND has_role((select auth.uid()), 'coordinator'));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -846,7 +840,7 @@ BEGIN
   ALTER POLICY "Authenticated users can upload technical documents"
     ON storage.objects
     WITH CHECK (bucket_id = 'technical-documents' AND (select auth.uid()) IS NOT NULL);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 DO $$
@@ -854,7 +848,7 @@ BEGIN
   ALTER POLICY "Coordinators can update technical documents"
     ON storage.objects
     USING (bucket_id = 'technical-documents' AND (public.has_role((select auth.uid()), 'coordinator') OR public.has_role((select auth.uid()), 'manager')));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- documents / document_versions (20251220150808)
@@ -871,7 +865,7 @@ BEGIN
     ON public.document_versions
     USING (has_role((select auth.uid()), 'coordinator'::app_role))
     WITH CHECK (has_role((select auth.uid()), 'coordinator'::app_role));
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- ai_conversations (20251213121106)
@@ -889,7 +883,7 @@ BEGIN
   ALTER POLICY "Users can delete their own conversations"
     ON public.ai_conversations
     USING ((select auth.uid()) = user_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 
 -- qr_code_scans (20251213123245)
@@ -898,6 +892,6 @@ BEGIN
   ALTER POLICY "Users can insert their own scans"
     ON public.qr_code_scans
     WITH CHECK ((select auth.uid()) = operator_id);
-EXCEPTION WHEN undefined_object OR undefined_table THEN NULL;
+EXCEPTION WHEN undefined_object THEN NULL;
 END $$;
 

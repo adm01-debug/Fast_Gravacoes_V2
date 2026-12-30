@@ -1,12 +1,12 @@
 /* eslint-disable react-hooks/set-state-in-effect --
    Sincroniza com o estado de sessão/MFA do Supabase Auth (sistema externo),
    incluindo a reação a onAuthStateChange — não é estado derivado de props. */
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { useAuth } from './useAuth';
 
-export interface AALState {
+interface AALState {
   /** true once the initial AAL check for the current session has resolved */
   checked: boolean;
   /** true when the account has a verified MFA factor that the current session has not stepped up to (aal2) */
@@ -18,19 +18,6 @@ export interface AALState {
    * login não basta porque não existe fator para desafiar.
    */
   hasNoVerifiedFactor: boolean;
-  /**
-   * Etapa 032 / AUT-04: id do fator TOTP verificado — o único tipo que a tela de
-   * login sabe desafiar. `null` com `needsMfaChallenge` verdadeiro significa
-   * "não há como desafiar". Login (bloqueio explícito) e guarda de rota
-   * (redirecionamento) leem ESTA mesma decisão; antes cada um consultava o
-   * Supabase por conta própria e as duas conclusões divergiam, produzindo o
-   * laço /auth ⇄ / descrito no achado AUT-04.
-   */
-  challengeableFactorId: string | null;
-  /** true quando `listFactors` falhou: estado indefinido, não "conta sem fator". */
-  factorsUnavailable: boolean;
-  /** Reconsulta AAL + fatores (botão "Tentar novamente" da tela de login). */
-  refresh: () => void;
 }
 
 /**
@@ -41,40 +28,23 @@ export interface AALState {
  * aal2 — otherwise MFA is enforced only by client UI and is bypassable by
  * navigating directly to a protected route right after password sign-in.
  */
-type AALValue = Omit<AALState, 'refresh'>;
-
-const CLEARED: AALValue = {
-  checked: false,
-  needsMfaChallenge: false,
-  hasNoVerifiedFactor: false,
-  challengeableFactorId: null,
-  factorsUnavailable: false,
-};
-
-/** Decisao ja resolvida + a sessao a que ela pertence. */
-interface ResolvedValue {
-  forUserId: string | null;
-  value: AALValue;
-}
-
 export function useAuthenticatorAssuranceLevel(): AALState {
   const { user } = useAuth();
-  const userId = user?.id ?? null;
-  const [refreshToken, setRefreshToken] = useState(0);
-  const [resolved, setResolved] = useState<ResolvedValue>({
-    forUserId: null,
-    value: { ...CLEARED, checked: true },
+  const userId = user?.id;
+  const [state, setState] = useState<AALState>({
+    checked: false,
+    needsMfaChallenge: false,
+    hasNoVerifiedFactor: false,
   });
-  const refresh = useCallback(() => setRefreshToken((n) => n + 1), []);
 
   useEffect(() => {
     if (!userId) {
-      setResolved({ forUserId: null, value: { ...CLEARED, checked: true } });
+      setState({ checked: true, needsMfaChallenge: false, hasNoVerifiedFactor: false });
       return;
     }
 
     let cancelled = false;
-    setResolved({ forUserId: userId, value: CLEARED });
+    setState({ checked: false, needsMfaChallenge: false, hasNoVerifiedFactor: false });
 
     const evaluate = async () => {
       try {
@@ -98,21 +68,11 @@ export function useAuthenticatorAssuranceLevel(): AALState {
         const hasVerifiedFactor = !factorsRes.error && (factorsRes.data?.all ?? []).some(
           (f) => f.status === 'verified',
         );
-        // A tela de login só sabe desafiar TOTP: expor o fator desafiavel aqui
-        // é o que permite as duas telas tomarem a mesma decisão.
-        const challengeableFactor = factorsRes.error
-          ? undefined
-          : (factorsRes.data?.totp ?? []).find((f) => f.status === 'verified');
         if (!cancelled) {
-          setResolved({
-            forUserId: userId,
-            value: {
-              checked: true,
-              needsMfaChallenge,
-              hasNoVerifiedFactor: !factorsRes.error && !hasVerifiedFactor,
-              challengeableFactorId: challengeableFactor?.id ?? null,
-              factorsUnavailable: !!factorsRes.error,
-            },
+          setState({
+            checked: true,
+            needsMfaChallenge,
+            hasNoVerifiedFactor: !factorsRes.error && !hasVerifiedFactor,
           });
         }
       } catch {
@@ -121,7 +81,7 @@ export function useAuthenticatorAssuranceLevel(): AALState {
         // the only gate, so fail open here rather than locking everyone out
         // on a transient Supabase error.
         if (!cancelled) {
-          setResolved({ forUserId: userId, value: { ...CLEARED, checked: true } });
+          setState({ checked: true, needsMfaChallenge: false, hasNoVerifiedFactor: false });
         }
       }
     };
@@ -138,16 +98,7 @@ export function useAuthenticatorAssuranceLevel(): AALState {
       cancelled = true;
       subscription.unsubscribe();
     };
-  }, [userId, refreshToken]);
+  }, [userId]);
 
-  // Nunca devolver a decisao de OUTRA sessao: logo apos o login por senha o
-  // valor resolvido ainda e o da sessao anonima ("liberado"), e usa-lo fazia a
-  // tela de login navegar para "/" antes de saber que a nova sessao exige 2FA
-  // — o guarda de rota entao devolvia para o login. Sessao diferente da
-  // resolvida (inclusive login recem-criado) reporta "ainda checando".
-  const decision = resolved.forUserId === userId
-    ? resolved.value
-    : { ...CLEARED, checked: !userId };
-
-  return { ...decision, refresh };
+  return state;
 }

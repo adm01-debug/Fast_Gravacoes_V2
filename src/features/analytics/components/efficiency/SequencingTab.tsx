@@ -1,16 +1,20 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, ArrowRight, Palette, Package, Loader2 } from 'lucide-react';
-import type { SequencingSuggestion } from '@/features/jobs';
+import { CheckCircle2, ArrowRight, Palette, Package } from 'lucide-react';
+
+interface SequencingSuggestion {
+  machineName: string;
+  techniqueName: string;
+  estimatedSavings: number;
+  colorGroups: Array<{ color: string; jobCount: number }>;
+}
 
 interface SequencingTabProps {
   suggestions: SequencingSuggestion[];
-  onApply?: (suggestion: SequencingSuggestion) => void;
-  isApplying?: boolean;
 }
 
-export function SequencingTab({ suggestions, onApply, isApplying }: SequencingTabProps) {
+export function SequencingTab({ suggestions }: SequencingTabProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {suggestions.map((suggestion, index) => (
@@ -23,12 +27,7 @@ export function SequencingTab({ suggestions, onApply, isApplying }: SequencingTa
                 </div>
                 <div>
                   <CardTitle className="text-base">{suggestion.machineName}</CardTitle>
-                  <CardDescription>
-                    {suggestion.techniqueName}
-                    {suggestion.date
-                      ? ` · ${new Date(`${suggestion.date}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`
-                      : ''}
-                  </CardDescription>
+                  <CardDescription>{suggestion.techniqueName}</CardDescription>
                 </div>
               </div>
               <Badge variant="outline" className="bg-success/10 text-success border-success/30">
@@ -52,15 +51,8 @@ export function SequencingTab({ suggestions, onApply, isApplying }: SequencingTa
                 <p className="text-xs text-muted-foreground text-center">+{suggestion.colorGroups.length - 3} grupos adicionais</p>
               )}
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full gap-2"
-              disabled={isApplying}
-              onClick={() => onApply?.(suggestion)}
-            >
-              {isApplying ? <Loader2 className="h-3 w-3 animate-spin" /> : <ArrowRight className="h-3 w-3" />}
-              Aplicar Sequenciamento
+            <Button variant="outline" size="sm" className="w-full gap-2">
+              Aplicar Sequenciamento <ArrowRight className="h-3 w-3" />
             </Button>
           </CardContent>
         </Card>
