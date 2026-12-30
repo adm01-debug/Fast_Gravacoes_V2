@@ -49,7 +49,6 @@ export default function TPMDashboard() {
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
-    cancelExecution,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
@@ -418,18 +417,6 @@ export default function TPMDashboard() {
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
           isSubmitting={completeMaintenance.isPending}
-          isCancelling={cancelExecution.isPending}
-          onCancelExecution={(reason) => {
-            if (!currentRecordId) return;
-            // F-6: execucao iniciada por engano era presa no modal.
-            cancelExecution.mutate({ record_id: currentRecordId, reason }, {
-              onSuccess: () => {
-                setExecutionModalOpen(false);
-                setSelectedSchedule(null);
-                setCurrentRecordId(null);
-              },
-            });
-          }}
         />
       </div>
     </MainLayout>
