@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { CodeBlock } from '@/components/ui/code-block';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { TrendingUp, DollarSign, Package, Activity, Users, Target, Gauge, Coins, Trophy, Sparkles } from 'lucide-react';
+import { TrendingUp, DollarSign, Package, Users, Target, Gauge, Coins, Trophy, Sparkles } from 'lucide-react';
 
 export function CardDashboardExample() {
   return (
@@ -57,7 +57,7 @@ export function CardDashboardExample() {
           </Card>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h4>
           <CodeBlock code={`<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
   <Card variant="stat" className="hover-lift-sm">
     <CardContent className="p-4">
