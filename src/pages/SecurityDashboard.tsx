@@ -45,12 +45,9 @@ import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useTabDefault } from '@/hooks/use-tab-default';
 
 
 export default function SecurityDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'devices', 'mfa', 'password', 'alerts', 'events']);
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
@@ -183,57 +180,57 @@ export default function SecurityDashboard() {
       </div>
 
       {/* Main Content */}
-      <Tabs {...propriedadesAbas} className="space-y-4">
+      <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="flex flex-wrap h-auto w-full gap-1">
-          <TabsTrigger value="overview" className="gap-2" aria-label="Visão Geral">
+          <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
           </TabsTrigger>
-          <TabsTrigger value="devices" className="gap-2" aria-label="Sessões">
+          <TabsTrigger value="devices" className="gap-2">
             <Smartphone className="h-4 w-4" />
             <span className="hidden md:inline">Sessões</span>
           </TabsTrigger>
-          <TabsTrigger value="mfa" className="gap-2" aria-label="MFA">
+          <TabsTrigger value="mfa" className="gap-2">
             <Key className="h-4 w-4" />
             <span className="hidden md:inline">MFA</span>
           </TabsTrigger>
-          <TabsTrigger value="password" className="gap-2" aria-label="Senha">
+          <TabsTrigger value="password" className="gap-2">
             <KeyRound className="h-4 w-4" />
             <span className="hidden md:inline">Senha</span>
           </TabsTrigger>
-          <TabsTrigger value="alerts" className="gap-2" aria-label="Alertas">
+          <TabsTrigger value="alerts" className="gap-2">
             <Bell className="h-4 w-4" />
             <span className="hidden md:inline">Alertas</span>
           </TabsTrigger>
-          <TabsTrigger value="events" className="gap-2" aria-label="Eventos">
+          <TabsTrigger value="events" className="gap-2">
             <Activity className="h-4 w-4" />
             <span className="hidden md:inline">Eventos</span>
           </TabsTrigger>
-          <TabsTrigger value="blocked" className="gap-2" aria-label="IPs">
+          <TabsTrigger value="blocked" className="gap-2">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">IPs</span>
           </TabsTrigger>
-          <TabsTrigger value="geo" className="gap-2" aria-label="Geo">
+          <TabsTrigger value="geo" className="gap-2">
             <Globe className="h-4 w-4" />
             <span className="hidden md:inline">Geo</span>
           </TabsTrigger>
-          <TabsTrigger value="ratelimit" className="gap-2" aria-label="Rate Limit">
+          <TabsTrigger value="ratelimit" className="gap-2">
             <Settings className="h-4 w-4" />
             <span className="hidden md:inline">Rate Limit</span>
           </TabsTrigger>
-          <TabsTrigger value="permissions" className="gap-2" aria-label="Permissões">
+          <TabsTrigger value="permissions" className="gap-2">
             <Users className="h-4 w-4" />
             <span className="hidden md:inline">Permissões</span>
           </TabsTrigger>
-          <TabsTrigger value="audit" className="gap-2" aria-label="Auditoria">
+          <TabsTrigger value="audit" className="gap-2">
             <Lock className="h-4 w-4" />
             <span className="hidden md:inline">Auditoria</span>
           </TabsTrigger>
-          <TabsTrigger value="csp" className="gap-2" aria-label="CSP">
+          <TabsTrigger value="csp" className="gap-2">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">CSP</span>
           </TabsTrigger>
-          <TabsTrigger value="rls" className="gap-2" aria-label="RLS">
+          <TabsTrigger value="rls" className="gap-2">
             <Database className="h-4 w-4" />
             <span className="hidden md:inline">RLS</span>
           </TabsTrigger>
