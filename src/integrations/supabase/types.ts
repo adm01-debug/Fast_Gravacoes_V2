@@ -136,6 +136,27 @@ export type Database = {
         }
         Relationships: []
       }
+      abc_settings: {
+        Row: {
+          id: string
+          labor_hours_factor: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       abc_job_costs: {
         Row: {
           activity_id: string
@@ -3947,7 +3968,7 @@ export type Database = {
           action: string
           device_info: string | null
           id: string
-          job_id: string
+          job_id: string | null
           notes: string | null
           operator_id: string
           scanned_at: string
@@ -3956,7 +3977,7 @@ export type Database = {
           action: string
           device_info?: string | null
           id?: string
-          job_id: string
+          job_id?: string | null
           notes?: string | null
           operator_id: string
           scanned_at?: string
@@ -3965,7 +3986,7 @@ export type Database = {
           action?: string
           device_info?: string | null
           id?: string
-          job_id?: string
+          job_id?: string | null
           notes?: string | null
           operator_id?: string
           scanned_at?: string
