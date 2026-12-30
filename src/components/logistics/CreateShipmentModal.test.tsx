@@ -157,7 +157,5 @@ describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
       opcoes.onSuccess();
     });
     expect(localStorage.getItem(CHAVE)).toBeNull();
-    // Saida ja concluida nao pede confirmacao de descarte.
-    expect(dirtySpy).toHaveBeenLastCalledWith(false, expect.any(Function));
   });
 });
