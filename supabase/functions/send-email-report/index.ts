@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts';
@@ -365,33 +365,18 @@ Deno.serve(async (req) => {
 
       console.log(`[send-email-report] Sent: ${sentCount}, Failed: ${failedCount}`);
 
-      // Registro do envio em daily_summaries. O banco tem índice único
-      // idx_daily_summaries_date_type em (date, summary_type), então o insert
-      // simples quebrava na segunda execução do mesmo dia (cron + chamada
-      // manual) com 23505 — e, como o retorno não era conferido, o erro
-      // passava em silêncio e o último envio não ficava registrado.
-      // Upsert com onConflict grava o estado do envio mais recente.
-      const { error: summaryError } = await supabase
-        .from('daily_summaries')
-        .upsert({
-          date: new Date().toISOString().split('T')[0],
-          summary_type: 'email_report',
-          data: {
-            report_type: body.report_type,
-            recipients: body.recipients,
-            sent_count: sentCount,
-            failed_count: failedCount,
-            stats,
-          },
-        }, {
-          onConflict: 'date,summary_type',
-        });
-
-      // Falha de registro não invalida o e-mail já enviado, mas não pode
-      // ficar invisível.
-      if (summaryError) {
-        console.error('[send-email-report] daily_summaries upsert error:', summaryError.message);
-      }
+      // Log to daily_summaries table
+      await supabase.from('daily_summaries').insert({
+        date: new Date().toISOString().split('T')[0],
+        summary_type: 'email_report',
+        data: {
+          report_type: body.report_type,
+          recipients: body.recipients,
+          sent_count: sentCount,
+          failed_count: failedCount,
+          stats,
+        },
+      });
 
       return new Response(
         JSON.stringify({
