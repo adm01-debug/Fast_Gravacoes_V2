@@ -1,6 +1,7 @@
 import { useAuth } from '@/features/auth';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,9 @@ import { MainLayout } from '@/components/layout/MainLayout';
 
 
 export default function SecurityDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('overview', ['alerts', 'audit', 'blocked', 'csp', 'devices', 'events', 'geo', 'mfa', 'overview', 'password', 'permissions', 'ratelimit', 'rls']);
+
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
@@ -180,7 +184,7 @@ export default function SecurityDashboard() {
       </div>
 
       {/* Main Content */}
-      <Tabs defaultValue="overview" className="space-y-4">
+      <Tabs {...propriedadesAbas} className="space-y-4">
         <TabsList className="flex flex-wrap h-auto w-full gap-1">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />

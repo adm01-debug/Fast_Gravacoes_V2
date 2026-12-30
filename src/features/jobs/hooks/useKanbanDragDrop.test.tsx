@@ -30,15 +30,23 @@ vi.mock('@/features/jobs/services/jobStateMachine', () => ({
 
 import { useKanbanDragDrop } from './useKanbanDragDrop';
 
+const MARCA_DO_CARTAO = '2026-12-05T10:00:00.000Z';
+// A.18.75: o banco devolve a marca nova na gravacao; e ela (nao a do cartao)
+// que o Desfazer precisa enviar como expectedUpdatedAt.
+const MARCA_APOS_MOVER = '2026-12-05T10:00:03.000Z';
+
 const draggedJob = {
   id: 'job-1',
   status: 'pending',
-  updated_at: '2026-12-05T10:00:00.000Z',
+  updated_at: MARCA_DO_CARTAO,
+  actual_start_time: null,
+  actual_end_time: null,
+  operator_id: null,
 } as never;
 
 describe('useKanbanDragDrop', () => {
   beforeEach(() => {
-    updateStatus.mockReset().mockResolvedValue({});
+    updateStatus.mockReset().mockResolvedValue({ updated_at: MARCA_APOS_MOVER });
     undo.mockReset();
     success.mockReset();
   });
@@ -60,7 +68,7 @@ describe('useKanbanDragDrop', () => {
     });
 
     expect(updateStatus).toHaveBeenNthCalledWith(1, 'job-1', 'in_progress', undefined, {
-      expectedUpdatedAt: '2026-12-05T10:00:00.000Z',
+      expectedUpdatedAt: MARCA_DO_CARTAO,
     });
     expect(undo).toHaveBeenCalledTimes(1);
 
@@ -71,9 +79,11 @@ describe('useKanbanDragDrop', () => {
       onUndo();
     });
 
-    // O desfazer volta pelo mesmo servico, nao por update cru
+    // O desfazer volta pelo mesmo servico, nao por update cru, e usa a marca
+    // que o banco devolveu na ida (A.18.75) — sem ela o filtro nunca casava.
     expect(updateStatus).toHaveBeenNthCalledWith(2, 'job-1', 'pending', undefined, {
-      expectedUpdatedAt: null,
+      expectedUpdatedAt: MARCA_APOS_MOVER,
+      restore: { actual_start_time: null, actual_end_time: null, operator_id: null },
     });
   });
 });
