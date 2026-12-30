@@ -16,7 +16,7 @@ Impl: coluna `cancel_reason` + trigger `trg_validate_job_cancel_reason` em `jobs
 
 **R1.3 — finished só avança para packaging**
 Transição `finished → cancelled` não existe na state machine; job no estado `finished` só avança para `packaging`.
-Impl: já enforçado em `src/features/jobs/utils/stateMachine.ts` — sem alteração de código.
+Impl: já enforçado em `src/features/jobs/services/jobStateMachine.ts` — sem alteração de código.
 
 **R1.4 — Cancelar job muda packaging para on_hold**
 Ao cancelar um job, qualquer `packaging_task` associada (exceto `ready_to_ship`) deve ter status atualizado para `on_hold`.
