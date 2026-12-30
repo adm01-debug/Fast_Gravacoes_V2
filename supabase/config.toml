@@ -32,10 +32,15 @@ project_id = "uoujzvpecohinketylud"
 # tela. Travado por scripts/ci/check-auth-reset-config.mjs (etapa 297).
 # ─────────────────────────────────────────────────────────────────────────
 [auth]
+# Estado de produção (ajustado pela API de gestão em 2026-12, auditoria U5):
+# cadastro público desligado e senha mínima de 8 caracteres. Registrado aqui
+# para a `main` descrever o que o projeto canônico já faz.
+enable_signup = false
+minimum_password_length = 8
 site_url = "https://fast-gravacoes-v2.vercel.app"
 additional_redirect_urls = [
   "https://fast-gravacoes-v2.vercel.app/reset-password",
-  "https://fast-gravacoes-v2-juca1.vercel.app/reset-password",
+  "https://*-promo-brindes-2027.vercel.app/reset-password",
   "http://localhost:8080/reset-password",
   "http://localhost:5173/reset-password",
   "https://*-adm01-debug.vercel.app/reset-password",
