@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
-import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
-import { notifyStatusChange } from '@/hooks/useNotifications';
+import { useOperatorDashboardData } from '@/features/production';
+import { useUpdateJobStatus, DbJob } from '@/features/jobs';
+import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
@@ -102,7 +102,7 @@ export default function OperatorView() {
 
         <div className="flex flex-col gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold"><span className="gradient-text">Visão do Operador</span></h1>
+            <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
             <p className="text-muted-foreground text-sm">Gerencie suas produções {!isOnline && '(Modo Offline)'}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
