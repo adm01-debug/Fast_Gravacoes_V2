@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import {
-  Shield,
-  ShieldCheck,
   ShieldAlert,
   Activity,
   Users,
@@ -21,26 +19,26 @@ import {
   Command
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
-import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
-import { RateLimitSettings } from '@/components/security/RateLimitSettings';
-import { SecurityEventsLog } from '@/components/security/SecurityEventsLog';
-import { PermissionMatrix } from '@/components/security/PermissionMatrix';
-import { PermissionManager } from '@/components/security/PermissionManager';
-import { MFASettings } from '@/components/security/MFASettings';
-import { GeoBlockingSettings } from '@/components/security/GeoBlockingSettings';
+import { BlockedIPsPanel } from '@/features/admin/components/security/BlockedIPsPanel';
+import { LoginLockoutsPanel } from '@/features/admin/components/security/LoginLockoutsPanel';
+import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
+import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
+import { CspViolationsPanel } from '@/features/admin/components/security/CspViolationsPanel';
+import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
+import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
+import { MFASettings } from '@/features/admin/components/security/MFASettings';
+import { GeoBlockingSettings } from '@/features/admin/components/security/GeoBlockingSettings';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
-import { SecurityOverviewCard } from '@/components/security/SecurityOverviewCard';
-import { ActiveDevicesPanel } from '@/components/security/ActiveDevicesPanel';
-import { SecurityAlertsPanel } from '@/components/security/SecurityAlertsPanel';
-import { PushNotificationSettings } from '@/components/security/PushNotificationSettings';
+import { SecurityOverviewCard } from '@/features/admin/components/security/SecurityOverviewCard';
+import { ActiveDevicesPanel } from '@/features/admin/components/security/ActiveDevicesPanel';
+import { SecurityAlertsPanel } from '@/features/admin/components/security/SecurityAlertsPanel';
+import { PushNotificationSettings } from '@/features/admin/components/security/PushNotificationSettings';
 
 import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/components/security/CyberResilienceScore';
-import { AICyberAdvisor } from '@/components/security/AICyberAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 
 
@@ -74,7 +72,7 @@ export default function SecurityDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
+              <h1 className="text-3xl text-title font-black tracking-tighter">
                 <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
               </h1>
               <FavoriteButton
@@ -111,7 +109,7 @@ export default function SecurityDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Rate Limits</CardTitle>
-            <Activity className="h-4 w-4 text-amber-500" />
+            <Activity className="h-4 w-4 text-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{recentRateLimits}</div>
@@ -159,7 +157,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-10 w-full">
+        <TabsList className="grid grid-cols-11 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -200,21 +198,17 @@ export default function SecurityDashboard() {
             <Lock className="h-4 w-4" />
             <span className="hidden md:inline">Auditoria</span>
           </TabsTrigger>
+          <TabsTrigger value="csp" className="gap-2">
+            <ShieldAlert className="h-4 w-4" />
+            <span className="hidden md:inline">CSP</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-3">
-              <div className="grid gap-6 md:grid-cols-2">
-                <CyberResilienceScore />
-                <SecurityOverviewCard />
-                <div className="md:col-span-2">
-                  <SecurityAlertsPanel />
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-1">
-              <AICyberAdvisor />
+          <div className="grid gap-6 md:grid-cols-2">
+            <SecurityOverviewCard />
+            <div className="md:col-span-2">
+              <SecurityAlertsPanel />
             </div>
           </div>
         </TabsContent>
@@ -246,6 +240,9 @@ export default function SecurityDashboard() {
             <BlockedIPsPanel />
             <IPAllowlist />
           </div>
+          <div className="mt-6">
+            <LoginLockoutsPanel />
+          </div>
         </TabsContent>
 
         <TabsContent value="geo">
@@ -265,6 +262,10 @@ export default function SecurityDashboard() {
 
         <TabsContent value="audit">
           <LoginAuditLog />
+        </TabsContent>
+
+        <TabsContent value="csp">
+          <CspViolationsPanel />
         </TabsContent>
       </Tabs>
       </div>
