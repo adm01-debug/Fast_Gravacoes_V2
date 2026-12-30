@@ -24,11 +24,11 @@ export function StaggerAnimations({ animationKey }: { animationKey: number }) {
           Classes: <code className="text-primary">.stagger-1</code> até <code className="text-primary">.stagger-6</code>
         </p>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <CodeBlock code={'{items.map((item, index) => (\n  <div \n    key={item.id}\n    className={`animate-fade-in stagger-${index + 1}`}\n  >\n    {item.content}\n  </div>\n))}'} label="Lista com Stagger" />
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <CodeBlock code={'<div className="hover-lift">\n  Eleva no hover\n</div>'} label="Hover Lift" />
             <CodeBlock code={'<div className="hover-scale">\n  Escala no hover\n</div>'} label="Hover Scale" />
