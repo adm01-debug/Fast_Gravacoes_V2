@@ -18,6 +18,9 @@ function sanitizeNumber(value: unknown, fallback = 0): number {
   return Math.max(0, value);
 }
 
+function clampPercentage(value: number): number {
+  return Math.min(100, Math.max(0, value));
+}
 
 export interface MachineOEE {
   machineId: string;
@@ -180,25 +183,23 @@ export function useOEE(daysBack: number = 30) {
       const daysWithJobs = new Set(
         machineJobs.map(j => j.actual_end_time ? startOfDay(parseISO(j.actual_end_time)).toISOString() : null)
           .filter(Boolean)
-      ).size || 1; // Default to 1 to avoid division by zero
+      ).size;
       
       const plannedMinutes = Math.max(daysWithJobs * PLANNED_MINUTES_PER_DAY, totalEstimatedMinutes);
       
-      // REAL OEE CALCULATION based on flow metrics:
-      
-      // AVAILABILITY = Actual Operating Time / Planned Production Time
-      // Availability = (Total Time - Downtime) / Total Time
+      // AVAILABILITY = Operating Time / Planned Production Time
+      // If no planned time, consider 100% available
       const availability = plannedMinutes > 0 
         ? Math.min(100, (totalActualMinutes / plannedMinutes) * 100)
         : 100;
       
-      // PERFORMANCE = (Total Produced Pieces * Ideal Cycle Time per Piece) / Operating Time
-      // Or simply: Ideal Cycle Time for Total Production / Actual Operating Time
+      // PERFORMANCE = Ideal Cycle Time / Actual Cycle Time
+      // = Estimated Duration / Actual Duration
       const performance = totalActualMinutes > 0
         ? Math.min(100, (totalEstimatedMinutes / totalActualMinutes) * 100)
         : 100;
       
-      // QUALITY = Good Pieces / Total Pieces Produced
+      // QUALITY = Good Pieces / Total Pieces
       const goodPieces = totalProducedPieces - totalLostPieces;
       const quality = totalProducedPieces > 0
         ? Math.min(100, (goodPieces / totalProducedPieces) * 100)
@@ -283,23 +284,17 @@ export function useOEE(daysBack: number = 30) {
     const performanceLosses = (overallAvailability / 100) * (100 - overallPerformance);
     const qualityLosses = (overallAvailability / 100) * (overallPerformance / 100) * (100 - overallQuality);
     
-    // Generate trend data (last 30 days for better historical view)
+    // Generate trend data (last 14 days)
     const trendData: OEEData['trendData'] = [];
-    const trendDays = 30;
-    
-    for (let i = trendDays - 1; i >= 0; i--) {
+    for (let i = 13; i >= 0; i--) {
       const date = subDays(now, i);
       const dayStart = startOfDay(date);
       const dayEnd = endOfDay(date);
       
       const dayJobs = periodJobs.filter(job => {
         if (!job.actual_end_time) return false;
-        try {
-          const endTime = parseISO(job.actual_end_time);
-          return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
-        } catch {
-          return false;
-        }
+        const endTime = parseISO(job.actual_end_time);
+        return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
       });
       
       if (dayJobs.length === 0) {
@@ -317,14 +312,12 @@ export function useOEE(daysBack: number = 30) {
       let dayActual = 0, dayEstimated = 0, dayProduced = 0, dayLost = 0;
       
       for (const job of dayJobs) {
-        if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
-          try {
-            dayActual += differenceInMinutes(parseISO(job.actual_end_time!), parseISO(job.actual_start_time!));
-          } catch {}
+        if (job.actual_start_time && job.actual_end_time) {
+          dayActual += differenceInMinutes(parseISO(job.actual_end_time), parseISO(job.actual_start_time));
         }
-        dayEstimated += sanitizeNumber(job.estimated_duration, 60);
-        dayProduced += sanitizeNumber(job.produced_quantity ?? job.quantity);
-        dayLost += sanitizeNumber(job.lost_pieces);
+        dayEstimated += job.estimated_duration ?? 60;
+        dayProduced += job.produced_quantity ?? job.quantity ?? 0;
+        dayLost += job.lost_pieces ?? 0;
       }
       
       const dayPlanned = Math.max(PLANNED_MINUTES_PER_DAY, dayEstimated);
