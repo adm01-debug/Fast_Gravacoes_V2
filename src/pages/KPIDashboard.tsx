@@ -1,9 +1,5 @@
-import { useState, useMemo } from 'react';
-import { BIJob } from '@/features/analytics/types';
+import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analytics/hooks/useKPIs';
@@ -11,35 +7,16 @@ import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
 import { useBIExport } from '@/features/admin';
 import {
-  TrendingUp,
-  TrendingDown,
-  Package,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
   History as HistoryIcon,
-  Percent,
-  Factory,
-  Target,
-  Users,
   Cpu,
   Settings2,
   Calendar,
-  Search,
-  ArrowUpRight,
-  Download,
-  Filter,
-  BrainCircuit,
-  Sparkles,
-  Zap
-} from 'lucide-react';
+  Download} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,19 +33,19 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
+import { BIJob } from '@/features/analytics/components/bi/types';
 import { useSchedulingData } from '@/features/jobs';
 import { KPIOverviewTab } from '@/features/analytics/components/bi/executive/KPIOverviewTab';
 import { KPIMachinesTab } from '@/features/analytics/components/bi/executive/KPIMachinesTab';
 import { KPIOperatorsTab } from '@/features/analytics/components/bi/executive/KPIOperatorsTab';
 import { KPIAlertsTab } from '@/features/analytics/components/bi/executive/KPIAlertsTab';
 import {
-  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  AreaChart, Area, 
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
-  ResponsiveContainer, Legend
-} from 'recharts';
+  ResponsiveContainer} from '@/lib/recharts';
 
 export default function KPIDashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
   const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
@@ -111,11 +88,11 @@ export default function KPIDashboard() {
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
-          product: (j as any).product_name || 'Produto',
+          product: j.product || 'Produto',
           produced_quantity: j.produced_quantity || 0,
           lost_pieces: j.lost_pieces || 0,
           efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
-        } as BIJob;
+        };
       });
       setDrillDownJobs(filtered);
       setDrillDownOpen(true);
@@ -169,7 +146,7 @@ export default function KPIDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+            <h1 className="text-display">
               <span className="gradient-text">Dashboard de KPIs</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -217,7 +194,7 @@ export default function KPIDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="glass-button h-9 w-9">
+                <Button variant="outline" size="icon" className="glass-button h-9 w-9" aria-label="Personalizar dashboard">
                   <Settings2 className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -268,8 +245,9 @@ export default function KPIDashboard() {
                     {isEditingTargets ? (
                       <div className="space-y-3 pt-2">
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Conclusão (%)</label>
+                          <label htmlFor="kpi-target-completion" className="text-[10px]">Meta de Conclusão (%)</label>
                           <Input
+                            id="kpi-target-completion"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
@@ -277,8 +255,9 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Ocupação (%)</label>
+                          <label htmlFor="kpi-target-occupancy" className="text-[10px]">Meta de Ocupação (%)</label>
                           <Input
+                            id="kpi-target-occupancy"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
@@ -286,8 +265,9 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Perda Máx (%)</label>
+                          <label htmlFor="kpi-target-loss" className="text-[10px]">Meta de Perda Máx (%)</label>
                           <Input
+                            id="kpi-target-loss"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
@@ -421,7 +401,7 @@ export default function KPIDashboard() {
       open={drillDownOpen}
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
-      jobs={drillDownJobs}
+      jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
       onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
     />
     </MainLayout>
