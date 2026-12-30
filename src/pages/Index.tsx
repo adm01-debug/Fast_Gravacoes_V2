@@ -1,15 +1,30 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useMemo, ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
+import { useAuth } from '@/contexts/AuthContext';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
+import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
+import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
+import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
+import { Badge } from '@/components/ui/badge';
 import { 
   Calendar, 
   CheckCircle2, 
   AlertTriangle, 
-  Printer
+  Printer,
+  User
 } from 'lucide-react';
+
+// Type definitions for widget components
+interface WidgetComponentConfig {
+  component: React.LazyExoticComponent<ComponentType<Record<string, never>>>;
+  skeletonHeight: string;
+}
 
 // Lazy load heavy dashboard widgets
 const OccupancyChart = lazy(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
@@ -36,21 +51,112 @@ function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
   );
 }
 
+// Widget component mapping with strict typing
+const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
+  occupancy: { component: OccupancyChart, skeletonHeight: 'h-[320px]' },
+  buffer: { component: BufferStatusWidget, skeletonHeight: 'h-32' },
+  conflicts: { component: ConflictAlertsWidget, skeletonHeight: 'h-32' },
+  alerts: { component: AlertsWidget, skeletonHeight: 'h-48' },
+  sequencing: { component: SmartSequencingWidget, skeletonHeight: 'h-48' },
+  loadbalancing: { component: LoadBalancingWidget, skeletonHeight: 'h-48' },
+  bottleneck: { component: BottleneckWidget, skeletonHeight: 'h-48' },
+  timeline: { component: CompactTimeline, skeletonHeight: 'h-40' },
+  jobs: { component: RecentJobsTable, skeletonHeight: 'h-64' },
+};
+
+// Widgets that operators should NOT see (coordinator/manager only)
+const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
+
 const Index = () => {
-  const { stats, machines, isLoading } = useSchedulingData();
+  const { t } = useTranslation();
+  const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
+  const { profile } = useAuth();
+  const {
+    widgets,
+    isEditMode,
+    setIsEditMode,
+    reorderWidgets,
+    toggleWidgetVisibility,
+    resetLayout,
+    getWidgetsBySection,
+  } = useDashboardLayout();
+
+  // Centralized filter for role-based widget visibility
+  const filterWidgetsForRole = useMemo(() => {
+    return (widgetsList: WidgetConfig[]) => {
+      if (!isOperator) return widgetsList;
+      return widgetsList.filter(w => !COORDINATOR_ONLY_WIDGETS.includes(w.id));
+    };
+  }, [isOperator]);
+
+  // Filtered widgets for DashboardEditControls (centralized, avoiding repetition)
+  const filteredWidgetsForControls = useMemo(() => {
+    return filterWidgetsForRole(widgets);
+  }, [widgets, filterWidgetsForRole]);
+
+  const mainWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('main')), [getWidgetsBySection, filterWidgetsForRole]);
+  const sidebarWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('sidebar')), [getWidgetsBySection, filterWidgetsForRole]);
+  const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, filterWidgetsForRole]);
+  const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, filterWidgetsForRole]);
+
+  const renderWidget = (widgetId: string) => {
+    const config = WIDGET_COMPONENTS[widgetId];
+    if (!config) return null;
+
+    const Component = config.component;
+    return (
+      <DraggableWidget
+        key={widgetId}
+        id={widgetId}
+        isEditMode={isEditMode}
+        onToggleVisibility={() => toggleWidgetVisibility(widgetId)}
+      >
+        <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
+          <Component />
+        </Suspense>
+      </DraggableWidget>
+    );
+  };
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-2 animate-fade-in">
-          <h1 className="text-3xl font-display font-bold">
-            <span className="gradient-text">Dashboard</span>
-          </h1>
-          <p className="text-muted-foreground">
-            Visão geral do departamento de gravação
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
+          <div>
+            <h1 className="text-3xl font-display font-bold">
+              <span className="gradient-text">{t('dashboard.title')}</span>
+            </h1>
+            <div className="flex items-center gap-2">
+              <p className="text-muted-foreground">
+                {isOperator 
+                  ? `${t('operators.assignedMachines')} (${machines.length})`
+                  : t('dashboard.weeklyOverview')
+                }
+              </p>
+              {isOperator && (
+                <Badge variant="secondary" className="gap-1">
+                  <User className="h-3 w-3" />
+                  {profile?.full_name || t('operators.title')}
+                </Badge>
+              )}
+            </div>
+          </div>
+          <DashboardEditControls
+            isEditMode={isEditMode}
+            widgets={filteredWidgetsForControls}
+            onToggleEditMode={() => setIsEditMode(!isEditMode)}
+            onResetLayout={resetLayout}
+            onToggleWidget={toggleWidgetVisibility}
+          />
         </div>
+
+        {/* Edit Mode Indicator */}
+        {isEditMode && (
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 text-center text-sm text-primary animate-fade-in">
+            {t('common.edit')} - {t('kanban.dragHint')}
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
@@ -63,35 +169,35 @@ const Index = () => {
           ) : (
             <>
               <StatsCard
-                title="Agendados Hoje"
+                title={t('dashboard.jobsQueue')}
                 value={stats.todayScheduled.toString()}
-                subtitle={`${stats.scheduled} total agendados`}
+                subtitle={`${stats.scheduled} ${t('jobs.statuses.scheduled')}`}
                 icon={Calendar}
                 variant="blue"
                 className="stagger-1"
               />
               <StatsCard
-                title="Em Produção"
+                title={t('dashboard.jobsInProduction')}
                 value={stats.inProgress.toString()}
-                subtitle={`de ${machines.length} máquinas`}
+                subtitle={`${machines.length} ${t('machines.title')}`}
                 icon={Printer}
                 variant="cyan"
                 className="stagger-2"
               />
               <StatsCard
-                title="Finalizados Hoje"
+                title={t('dashboard.jobsFinished')}
                 value={stats.todayCompleted.toString()}
-                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} peças total`}
+                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} ${t('jobs.producedQuantity')}`}
                 icon={CheckCircle2}
                 variant="green"
                 className="stagger-3"
               />
               <StatsCard
-                title="Atrasados"
+                title={t('alerts.types.warning')}
                 value={stats.delayed.toString()}
-                subtitle={stats.delayed > 0 ? "Atenção necessária" : "Tudo em dia"}
+                subtitle={stats.delayed > 0 ? t('alerts.types.warning') : t('common.success')}
                 icon={AlertTriangle}
-                variant="purple"
+                variant="orange"
                 className="stagger-4"
               />
             </>
@@ -100,54 +206,61 @@ const Index = () => {
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
-          {/* Left - Occupancy Chart */}
+          {/* Left - Main widgets */}
           <div className="xl:col-span-3">
-            <Suspense fallback={<WidgetSkeleton className="h-[320px]" />}>
-              <OccupancyChart />
-            </Suspense>
+            <SortableWidgetSection
+              widgets={mainWidgets}
+              section="main"
+              onReorder={reorderWidgets}
+              className="space-y-6"
+            >
+              {mainWidgets.map(widget => renderWidget(widget.id))}
+            </SortableWidgetSection>
           </div>
 
-          {/* Right - Buffer + Alerts + Conflicts */}
+          {/* Right - Sidebar widgets */}
           <div className="xl:col-span-2 space-y-6">
-            <Suspense fallback={<WidgetSkeleton className="h-32" />}>
-              <BufferStatusWidget />
-            </Suspense>
-            <Suspense fallback={<WidgetSkeleton className="h-32" />}>
-              <ConflictAlertsWidget />
-            </Suspense>
-            <Suspense fallback={<WidgetSkeleton className="h-48" />}>
-              <AlertsWidget />
-            </Suspense>
+            {/* Daily Summary Card - visible to all */}
+            <DailySummaryCard />
+            
+            <SortableWidgetSection
+              widgets={sidebarWidgets}
+              section="sidebar"
+              onReorder={reorderWidgets}
+              className="space-y-6"
+            >
+              {sidebarWidgets.map(widget => renderWidget(widget.id))}
+            </SortableWidgetSection>
           </div>
         </div>
 
-        {/* Operational Efficiency Section */}
-        <div className="space-y-4">
-          <h2 className="text-xl font-display font-semibold text-foreground">
-            Eficiência Operacional
-          </h2>
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <Suspense fallback={<WidgetSkeleton className="h-48" />}>
-              <SmartSequencingWidget />
-            </Suspense>
-            <Suspense fallback={<WidgetSkeleton className="h-48" />}>
-              <LoadBalancingWidget />
-            </Suspense>
-            <Suspense fallback={<WidgetSkeleton className="h-48" />}>
-              <BottleneckWidget />
-            </Suspense>
+        {/* Operational Efficiency Section - Coordinators and Managers only */}
+        {!isOperator && efficiencyWidgets.length > 0 && (
+          <div className="space-y-4">
+            <h2 className="text-xl font-display font-semibold text-foreground">
+              {t('dashboard.efficiency')}
+            </h2>
+            <SortableWidgetSection
+              widgets={efficiencyWidgets}
+              section="efficiency"
+              direction="horizontal"
+              onReorder={reorderWidgets}
+              className="grid grid-cols-1 xl:grid-cols-3 gap-6"
+            >
+              {efficiencyWidgets.map(widget => renderWidget(widget.id))}
+            </SortableWidgetSection>
           </div>
-        </div>
+        )}
 
-        {/* Timeline */}
-        <Suspense fallback={<WidgetSkeleton className="h-40" />}>
-          <CompactTimeline />
-        </Suspense>
-
-        {/* Jobs Table - Full Width */}
-        <Suspense fallback={<WidgetSkeleton className="h-64" />}>
-          <RecentJobsTable />
-        </Suspense>
+        {/* Bottom Section */}
+        <SortableWidgetSection
+          widgets={bottomWidgets}
+          section="bottom"
+          onReorder={reorderWidgets}
+          className="space-y-6"
+        >
+          {bottomWidgets.map(widget => renderWidget(widget.id))}
+        </SortableWidgetSection>
       </div>
     </MainLayout>
   );
