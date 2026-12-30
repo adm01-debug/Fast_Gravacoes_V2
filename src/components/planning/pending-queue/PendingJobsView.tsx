@@ -79,24 +79,13 @@ export function PendingJobsView({
       : <ChevronDown className="h-4 w-4" />;
   };
 
-  // As linhas fora da janela viram dois espaçadores; a tabela segue no fluxo normal.
-  const virtualRows = rowVirtualizer.getVirtualItems();
-  const spaceAbove = virtualRows[0]?.start ?? 0;
-  const spaceBelow = rowVirtualizer.getTotalSize() - (virtualRows[virtualRows.length - 1]?.end ?? 0);
-  const spacerRow = (height: number) => (
-    <tr aria-hidden="true" className="!bg-transparent">
-      <td colSpan={12} style={{ height, padding: 0 }} />
-    </tr>
-  );
-
   return (
     <>
       {viewMode === 'table' ? (
-              // Uma só <table>: cabeçalho e linhas dividem as colunas. `[&>div]` tira a
-              // rolagem do invólucro do Table para o cabeçalho grudar no topo deste bloco.
-              <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scroll-pt-12 [&>div]:overflow-visible scrollbar-thin scrollbar-thumb-primary/20">
+              <div className="overflow-x-auto">
+                {/* Fixed Header */}
                 <Table caption="Fila de jobs pendentes, ordenável por coluna">
-                  <TableHeader className="sticky top-0 z-10 bg-card">
+                  <TableHeader>
                     <TableRow className="border-border/50 hover:bg-transparent">
                       <TableHead className="w-[40px]">
                         <input
@@ -136,12 +125,20 @@ export function PendingJobsView({
                       <TableHead className="hidden lg:table-cell">Insight IA</TableHead>
                     </TableRow>
                   </TableHeader>
-                  {filteredJobs.length > 0 && (
+                </Table>
+
+                {/* Virtualized Body */}
+                {filteredJobs.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground flex flex-col items-center gap-2">
+                    <Package className="h-10 w-10 opacity-20" />
+                    <p>Nenhum job pendente encontrado.</p>
+                  </div>
+                ) : (
+                  <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scrollbar-thin scrollbar-thumb-primary/20">
+                    <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: "100%", position: "relative" }}>
+                      <Table caption="Fila de jobs pendentes (corpo)">
                         <TableBody>
-                          {spacerRow(spaceAbove)}
-                          {/* Listrado (nth-child) preso ao índice da linha, não à posição na janela. */}
-                          {(virtualRows[0]?.index ?? 0) % 2 === 1 && <tr hidden />}
-                          {virtualRows.map((virtualRow) => {
+                          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                             const job = filteredJobs[virtualRow.index];
                             const technique = getTechniqueById(job.technique_id);
                             const machine = job.machine_id ? getMachineById(job.machine_id) : null;
@@ -154,15 +151,14 @@ export function PendingJobsView({
                                 ref={rowVirtualizer.measureElement}
                                 className={`border-border/50 hover:bg-muted/30 transition-colors cursor-pointer ${isStuck ? 'bg-warning/5' : ''}`}
                                 onClick={() => onJobClick(job)}
+                                style={{ position: "absolute", top: 0, left: 0, width: "100%", height: `${virtualRow.size}px`, transform: `translateY(${virtualRow.start}px)` }}
                               >
                                 <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
                                   <input type="checkbox" checked={selectedJobs.has(job.id)} onChange={() => onSelectJob(job.id)} aria-label={`Selecionar job ${job.order_number}`} className="rounded border-border accent-primary" />
                                 </TableCell>
-                                <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
-                                  <div className="flex items-center gap-1.5">
-                                    {job.order_number}
-                                    {isStuck && <AlertTriangle className="h-3 w-3 text-warning animate-pulse" />}
-                                  </div>
+                                <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px] flex items-center gap-1.5">
+                                  {job.order_number}
+                                  {isStuck && <AlertTriangle className="h-3 w-3 text-warning animate-pulse" />}
                                 </TableCell>
                                 <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">{job.client}</TableCell>
                                 <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">{job.product}</TableCell>
@@ -193,14 +189,9 @@ export function PendingJobsView({
                               </TableRow>
                             );
                           })}
-                          {spaceBelow > 0 && spacerRow(spaceBelow)}
                         </TableBody>
-                  )}
-                </Table>
-                {filteredJobs.length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground flex flex-col items-center gap-2">
-                    <Package className="h-10 w-10 opacity-20" />
-                    <p>Nenhum job pendente encontrado.</p>
+                      </Table>
+                    </div>
                   </div>
                 )}
               </div>
