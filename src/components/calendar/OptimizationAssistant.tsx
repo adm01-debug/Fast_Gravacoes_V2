@@ -10,9 +10,11 @@ import { useLoadBalancingWithActions } from '@/features/analytics';
 interface OptimizationAssistantProps {
   utilizationByMachine: Record<string, number>;
   machineCount: number;
+  /** Tempo de troca (min) por tecnica. Sem entrada, o card de setup nao aparece. */
+  setupTimeByTechnique?: Record<string, number>;
 }
 
-export function OptimizationAssistant({ utilizationByMachine, machineCount }: OptimizationAssistantProps) {
+export function OptimizationAssistant({ utilizationByMachine, machineCount, setupTimeByTechnique }: OptimizationAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
   const {
     suggestions: balancingSuggestions,
@@ -32,6 +34,13 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount }: Op
   const lowUtilization = Object.entries(utilizationByMachine)
     .filter(([_, util]) => util < 0.3)
     .map(([id]) => id);
+
+  // Etapa 283 — era o literal "142 min". Agora e a media dos tempos de troca
+  // cadastrados nas tecnologias do dia; sem cadastro, o card nao e exibido.
+  const setupTimes = Object.values(setupTimeByTechnique ?? {});
+  const setupEstimadoMin = setupTimes.length > 0
+    ? Math.round(setupTimes.reduce((a, b) => a + b, 0) / setupTimes.length)
+    : null;
 
   if (machineCount === 0) return null;
 
@@ -151,14 +160,15 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount }: Op
                   )}
                 </div>
 
-                {/* OEE Projection */}
-                <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                  <div className="flex items-center gap-1.5">
-                    <TrendingDown className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
+                {setupEstimadoMin !== null && (
+                  <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                    <div className="flex items-center gap-1.5">
+                      <TrendingDown className="h-3 w-3 text-muted-foreground" />
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
+                    </div>
+                    <span className="text-xs font-bold">{setupEstimadoMin} min</span>
                   </div>
-                  <span className="text-xs font-bold">142 min</span>
-                </div>
+                )}
               </CardContent>
             </Card>
           </motion.div>

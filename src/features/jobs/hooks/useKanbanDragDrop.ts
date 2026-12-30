@@ -2,11 +2,12 @@
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { type Job as DbJob, jobsService } from '@/features/jobs/services/jobsService';
+import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -112,11 +113,40 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
       // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus);
-      toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
+      await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
+        expectedUpdatedAt: draggedJob.updated_at,
+      });
+      // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
+      // features/notifications/components/ToastWithUndo) sem nenhum emissor.
+      // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
+      // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
+      // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
+      // tempo e resincroniza o Bitrix24 - nao e um update cru.
+      undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
+        jobsService
+          .updateStatus(draggedJob.id, currentStatus, undefined, {
+            expectedUpdatedAt: null,
+          })
+          .then(() => {
+            toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
+            onJobsUpdate();
+          })
+          .catch(() => {
+            toast.error('Nao foi possivel desfazer a mudanca de status');
+            onJobsUpdate();
+          });
+      });
       onJobsUpdate();
     } catch (error) {
-      toast.error('Erro ao atualizar status');
+      // JobConflictError: outra pessoa salvou a OS entre o carregamento da
+      // tela e o arrasto. Mostrar o motivo real e recarregar evita que o
+      // cartao fique num estado que o banco nao tem.
+      if (error instanceof JobConflictError) {
+        toast.error('OS alterada por outra pessoa', { description: error.message });
+        onJobsUpdate();
+      } else {
+        toast.error('Erro ao atualizar status');
+      }
     } finally {
       setIsUpdating(false);
     }

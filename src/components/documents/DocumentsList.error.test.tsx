@@ -18,7 +18,10 @@ vi.mock('@/hooks/useDocuments', () => ({
     deleteDocument: { mutate: vi.fn(), isPending: false },
   }),
 }));
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'coordinator', user: { id: 'u1' } }) }));
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ role: 'coordinator', user: { id: 'u1' } }),
+  RoleGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 vi.mock('@/components/documents/DocumentUploadModal', () => ({ DocumentUploadModal: () => null }));
 vi.mock('@/components/documents/DocumentViewer', () => ({ DocumentViewer: () => null }));
 

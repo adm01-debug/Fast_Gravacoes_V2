@@ -65,15 +65,17 @@ test.describe('Regressão Visual', () => {
       animations: 'disabled',
     });
 
-    // Colapsar
+    // Colapsar. O botão tem de existir: um `if (isVisible())` aqui deixava o
+    // teste passar sem colapsar nada quando o botão sumia do layout.
     const toggle = page.locator('button[aria-label="Recolher menu"]');
-    if (await toggle.isVisible()) {
-      await toggle.click();
-      await page.waitForTimeout(500);
-      await expect(sidebar).toHaveScreenshot('sidebar-collapsed.png', {
-        animations: 'disabled',
-      });
-    }
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    // A classe é trocada de forma síncrona no clique; esperar por ela em vez
+    // de dormir um tempo fixo elimina a dependência da velocidade do runner.
+    await expect(sidebar).toHaveClass(/w-16/, { timeout: 10_000 });
+    await expect(sidebar).toHaveScreenshot('sidebar-collapsed.png', {
+      animations: 'disabled',
+    });
   });
 
   test('snapshot responsivo mobile', async ({ page }) => {
