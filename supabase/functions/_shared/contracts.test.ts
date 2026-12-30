@@ -1,9 +1,9 @@
-import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { 
   WebhookPayloadSchema, 
   ERPJobRequestSchema, 
   validateContract 
-} from "./_shared/contracts.ts";
+} from "./contracts.ts";
 
 Deno.test("Webhook Contract - Valid Payload", async () => {
   const payload = {
