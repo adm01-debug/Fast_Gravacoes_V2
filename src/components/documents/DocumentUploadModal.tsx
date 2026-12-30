@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,19 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
+import { formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
 
-// Espelha storage.buckets.allowed_mime_types/file_size_limit do balde
-// technical-documents (migration 20261130091000, linhas 14-18).
-const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
-const DOCUMENT_EXTENSOES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic', '.heif'];
-
-function formatFileSize(bytes: number) {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
 
 interface DocumentUploadModalProps {
   open: boolean;
@@ -29,6 +19,7 @@ interface DocumentUploadModalProps {
 }
 
 export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: DocumentUploadModalProps) {
+  const campoUid = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedSheetId, setSelectedSheetId] = useState(technicalSheetId || '');
@@ -53,14 +44,9 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
   // Regra unica para clique e arrasto: mesma regra do balde
   // (technical-documents) - 20 MB, imagem + PDF.
   const aceitarArquivo = (arquivo: File): boolean => {
-    if (arquivo.size > DOCUMENT_MAX_BYTES) {
-      setErroDeArquivo(
-        `O arquivo tem ${formatFileSize(arquivo.size)}. O limite para documento tecnico e ${formatFileSize(DOCUMENT_MAX_BYTES)}.`
-      );
-      return false;
-    }
-    if (!DOCUMENT_EXTENSOES.some(ext => arquivo.name.toLowerCase().endsWith(ext))) {
-      setErroDeArquivo('Formato nao aceito. Envie PDF ou imagem (PNG, JPG, WEBP, HEIC).');
+    const recusa = recusaDeArquivoTecnico(arquivo);
+    if (recusa) {
+      setErroDeArquivo(recusa);
       return false;
     }
     setErroDeArquivo(null);
@@ -109,7 +95,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
         <DialogHeader>
           <DialogTitle>Enviar Documento</DialogTitle>
           <DialogDescription>
-            Faça upload de PDFs, imagens ou documentos Word
+            Faça upload de PDFs ou imagens (PNG, JPG, WEBP, HEIC)
           </DialogDescription>
         </DialogHeader>
 
@@ -129,10 +115,10 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
           >
-            {/* N1: o balde technical-documents aceita imagem + PDF
-                (20261130091000_limites_dos_baldes_de_arquivo.sql:16-18).
-                A lista antiga oferecia .doc/.docx, que o storage recusa
-                depois do upload, e escondia webp/heic/heif, que ele aceita. */}
+            {/* N1: a tela oferece imagem + PDF (DOCUMENT_EXTENSOES). O balde
+                technical-documents tambem aceita Word desde a etapa 023
+                (20261205144000_etapa023_word_no_balde_de_documentos.sql), mas
+                a tela nao o oferece: abrir .doc/.docx na tela e decisao de produto. */}
             <input
               ref={fileInputRef}
               type="file"
@@ -150,15 +136,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                   <p className="font-medium text-sm">{file.name}</p>
                   <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setFile(null);
-                  }}
-                >
+                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setFile(null); }} aria-label="Ação">
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -201,13 +179,16 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
           {/* Technical Sheet Association */}
           {!technicalSheetId && (
             <div className="space-y-2">
-              <Label>Vincular a Ficha Técnica</Label>
-              <Select value={selectedSheetId} onValueChange={setSelectedSheetId}>
-                <SelectTrigger>
+              <Label htmlFor={`${campoUid}-1`}>Vincular a Ficha Técnica</Label>
+              <Select
+                value={selectedSheetId || SELECT_SEM_OPCAO}
+                onValueChange={(v) => setSelectedSheetId(v === SELECT_SEM_OPCAO ? '' : v)}
+              >
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue placeholder="Selecione uma ficha (opcional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhuma</SelectItem>
+                  <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
                   {sheets.map((sheet) => (
                     <SelectItem key={sheet.id} value={sheet.id}>
                       {sheet.title}

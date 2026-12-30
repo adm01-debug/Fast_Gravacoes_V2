@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -6,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analytics/hooks/useKPIs';
 import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
-import { useBIExport } from '@/features/admin';
+import { useBIExport, periodDateRange } from '@/features/admin';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 import {
@@ -48,8 +49,12 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer} from '@/lib/recharts';
 
+const KPI_TABS = ['overview', 'machines', 'operators', 'alerts'] as const;
+type KPITab = (typeof KPI_TABS)[number];
+
 export default function KPIDashboard() {
-  const [, setActiveTab] = useState('overview');
+  // A.18.45: a aba vive na URL (?tab=), para o link abrir direto na aba certa.
+  const [activeTab, setActiveTab] = useTabParam<KPITab>('overview', KPI_TABS);
   const [period, setPeriod] = useState<KPIPeriod>('all');
   // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
   // cada reload — agora são gravadas em business_config.
@@ -172,7 +177,12 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 flex items-center justify-center h-[50vh]">
-          <p className="text-muted-foreground">Nenhum dado disponível</p>
+          {/* A.18.81: vazio precisa dizer o proximo passo */}
+          <EmptyState
+            title="Ainda não há dados de produção"
+            description="Conclua uma OS no Kanban e os indicadores aparecem aqui automaticamente."
+            action={{ label: "Abrir o Kanban", onClick: () => { window.location.href = '/kanban'; } }}
+          />
         </div>
       </MainLayout>
     );
@@ -245,7 +255,7 @@ export default function KPIDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="glass-button h-9 w-9" aria-label="Personalizar dashboard">
+                <Button variant="outline" size="icon" className="glass-button" aria-label="Personalizar dashboard">
                   <Settings2 className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -350,7 +360,7 @@ export default function KPIDashboard() {
 
         <div id="kpi-dashboard-content" className="space-y-6">
 
-        <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
@@ -428,10 +438,10 @@ export default function KPIDashboard() {
         </div>
 
         <div className="space-y-4">
-          <h4 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="text-sm font-bold flex items-center gap-2">
             <HistoryIcon className="h-4 w-4" />
             Performance Recente
-          </h4>
+          </h2>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={kpis.performanceHistory.slice(-5)}>
@@ -450,6 +460,7 @@ export default function KPIDashboard() {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Eficiencia por data</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
                 </thead>
@@ -476,7 +487,14 @@ export default function KPIDashboard() {
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
       jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
-      onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
+      onExport={(format) => {
+        // QA.193: o botão do drill-down exportava o período inteiro e o PDF se dizia "Últimos 30 dias".
+        const recorte = periodDateRange(period);
+        return handleExport(format, drillDownTitle.replace(/\s+/g, '_'), {
+          drillDownJobs,
+          ...(recorte ? { periodStart: recorte.start, periodEnd: recorte.end, periodLabel: recorte.label } : {}),
+        });
+      }}
     />
     </MainLayout>
   );

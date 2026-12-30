@@ -1,21 +1,17 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
+// Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
+import { ipMatchesCidr } from "../_shared/ipCidr.ts";
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
-const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
-
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  return realIp ? realIp.trim() : null;
-}
 
 interface LockoutRecord {
   id: string;
@@ -28,30 +24,35 @@ interface LockoutRecord {
 }
 
 // Calculate lockout duration with exponential backoff
-function calculateLockoutMinutes(lockoutCount: number): number {
-  // 1, 2, 4, 8, 16, 32... minutes (max 24 hours)
-  const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount);
-  return Math.min(minutes, 24 * 60); // Max 24 hours
-}
 
 // IPv4-only general-prefix CIDR match (any /0-/32) — mesma semântica da
 // allowlist original em validate-login-ip, agora enforçada no gate real.
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split('.').map(Number);
-  if (parts.length !== 4 || parts.some(p => Number.isNaN(p) || p < 0 || p > 255)) return null;
-  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
-}
-
-function ipMatchesCidr(ip: string, cidr: string): boolean {
-  if (!cidr.includes('/')) return ip === cidr;
-  const [network, bitsStr] = cidr.split('/');
-  const bits = parseInt(bitsStr, 10);
-  const ipInt = ipv4ToInt(ip);
-  const networkInt = ipv4ToInt(network);
-  if (ipInt === null || networkInt === null || Number.isNaN(bits) || bits < 0 || bits > 32) return false;
-  if (bits === 0) return true;
-  const mask = (0xffffffff << (32 - bits)) >>> 0;
-  return (ipInt & mask) === (networkInt & mask);
+/**
+ * A.16.7: a trilha de auditoria de login (`login_audit`) tinha leitor e nenhum
+ * escritor — o painel mostrava tabela sempre vazia. Este gate roda em todo
+ * login (check, record_success e record_server_failure), então é o lugar certo
+ * para registrar o desfecho.
+ */
+async function registrarAuditoriaLogin(
+  supabase: SupabaseClient,
+  dados: {
+    email: string;
+    status: 'success' | 'failed' | 'blocked_ip';
+    motivo?: string | null;
+    ip?: string | null;
+    userAgent?: string | null;
+  },
+) {
+  const { error } = await supabase.from('login_audit').insert({
+    user_email: dados.email,
+    login_status: dados.status,
+    failure_reason: dados.motivo ?? null,
+    ip_address: dados.ip ?? null,
+    user_agent: dados.userAgent ?? null,
+  });
+  if (error) {
+    console.error('[check-login-lockout] falha ao gravar login_audit:', error);
+  }
 }
 
 /** Resposta dos provedores de geo (ipwho.is e ipapi.co). Ausente = null. */
@@ -64,6 +65,58 @@ interface GeoIpResponse {
 // F-006: resolve o país do IP em runtime. ipwho.is como primário (sem chave);
 // ipapi.co como fallback. Fail-open: qualquer erro de infra retorna null e o
 // gate decide pelo block_unknown_countries (ou libera por padrão).
+/** Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */
+export interface GeoRule {
+  is_blocked: boolean;
+  block_type: string | null;
+  reason: string | null;
+}
+
+export interface EntradaGeobloqueio {
+  /** `mode` do painel: 'allowlist' abre so o que esta cadastrado; 'blocklist' fecha so o marcado. */
+  modoListaBranca: boolean;
+  bloquearPaisDesconhecido: boolean;
+  pais: { country_code: string } | null;
+  regra: GeoRule | null;
+  falhouLeituraDaRegra: boolean;
+}
+
+export interface DecisaoGeobloqueio {
+  bloqueado: boolean;
+  motivo: string | null;
+}
+
+/**
+ * Decide se o login cai por geobloqueio.
+ *
+ * Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo,
+ * entao a lista negra se comportava como lista branca e derrubava o login de
+ * todo pais nao cadastrado.
+ */
+export function decidirGeobloqueio(entrada: EntradaGeobloqueio): DecisaoGeobloqueio {
+  const { modoListaBranca, bloquearPaisDesconhecido, pais, regra, falhouLeituraDaRegra } = entrada;
+
+  // Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de
+  // pais desconhecido do painel, nos dois modos.
+  if (!pais || falhouLeituraDaRegra) {
+    return bloquearPaisDesconhecido
+      ? { bloqueado: true, motivo: 'Pais desconhecido nao permitido' }
+      : { bloqueado: false, motivo: null };
+  }
+
+  if (!regra) {
+    return modoListaBranca
+      ? { bloqueado: true, motivo: 'Pais nao esta na lista de paises permitidos' }
+      : { bloqueado: false, motivo: null };
+  }
+
+  if (regra.is_blocked) {
+    return { bloqueado: true, motivo: regra.reason || `Acesso bloqueado para ${pais.country_code}` };
+  }
+
+  return { bloqueado: false, motivo: null };
+}
+
 async function resolveCountry(ip: string): Promise<{ country_code: string; country_name: string } | null> {
   // Teto total entre os dois providers: um provedor fora do ar não pode
   // estender a espera além do teto (antes, 15s x 2 = até 30s de latência por
@@ -109,10 +162,13 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
   return null;
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+// `import.meta.main` evita abrir o listener quando o modulo e importado por
+// teste: decidirGeobloqueio.test.ts importa este arquivo e, sem a guarda, o
+// `serve` do topo abria a porta 8000 e o teste morria em NotCapable.
+if (import.meta.main) {
+  serve(async (req) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -148,6 +204,13 @@ serve(async (req) => {
           || (blockedIP.expires_at && new Date(blockedIP.expires_at) > new Date());
         if (ipIsBlocked) {
           console.log(`IP ${ip_address} blocked (${blockedIP.reason || 'sem motivo'})`);
+          await registrarAuditoriaLogin(supabase, {
+            email: normalizedEmail,
+            status: 'blocked_ip',
+            motivo: blockedIP.reason || 'IP bloqueado',
+            ip: ip_address,
+            userAgent: req.headers.get('user-agent'),
+          });
           // Resposta dedicada: AuthService/AuthProvider distinguem este estado
           // do lockout por tentativas (mensagem propria na UI).
           return new Response(
@@ -227,6 +290,13 @@ serve(async (req) => {
 
             if (!isAllowed) {
               console.log(`IP ${ip_address} not in active allowlist`);
+              await registrarAuditoriaLogin(supabase, {
+                email: normalizedEmail,
+                status: 'blocked_ip',
+                motivo: 'IP fora da lista de permitidos',
+                ip: ip_address,
+                userAgent: req.headers.get('user-agent'),
+              });
               return new Response(
                 JSON.stringify({
                   blocked_by_ip: true,
@@ -260,38 +330,41 @@ serve(async (req) => {
         console.error('Error fetching geo settings:', geoSettingsError);
       } else if (geoSettings?.is_enabled) {
         const geo = ip_address ? await resolveCountry(ip_address) : null;
-        let geoBlocked = false;
-        let geoReason: string | null = null;
 
-        if (!geo) {
-          // Sem resolução de país OU sem IP disponível: aplica a política de
-          // país desconhecido do painel.
-          geoBlocked = geoSettings.block_unknown_countries === true;
-          geoReason = geoBlocked ? 'País desconhecido não permitido' : null;
-        } else {
-          const { data: rule, error: ruleError } = await supabase
+        let rule: GeoRule | null = null;
+        let ruleError: unknown = null;
+        if (geo) {
+          const resposta = await supabase
             .from('geo_blocking_rules')
             .select('is_blocked, block_type, reason')
             .eq('country_code', geo.country_code)
             .maybeSingle();
-
+          rule = resposta.data;
+          ruleError = resposta.error;
           if (ruleError) {
             console.error('Error fetching geo rule:', ruleError);
-            geoBlocked = geoSettings.block_unknown_countries === true;
-            geoReason = geoBlocked ? 'País desconhecido não permitido' : null;
-          } else if (!rule) {
-            geoBlocked = true;
-            geoReason = 'País não está na lista de países permitidos';
-          } else if (rule.is_blocked) {
-            geoBlocked = true;
-            geoReason = rule.reason || `Acesso bloqueado para ${geo.country_name}`;
-          } else {
-            geoBlocked = false;
           }
         }
 
+        const decisao = decidirGeobloqueio({
+          modoListaBranca: geoSettings.mode === 'allowlist',
+          bloquearPaisDesconhecido: geoSettings.block_unknown_countries === true,
+          pais: geo,
+          regra: rule,
+          falhouLeituraDaRegra: ruleError !== null,
+        });
+        const geoBlocked = decisao.bloqueado;
+        const geoReason = decisao.motivo;
+
         if (geoBlocked) {
           console.log(`IP ${ip_address ?? '(none)'} geo-blocked (${geo?.country_code || 'unknown'})`);
+          await registrarAuditoriaLogin(supabase, {
+            email: normalizedEmail,
+            status: 'blocked_ip',
+            motivo: geoReason,
+            ip: ip_address,
+            userAgent: req.headers.get('user-agent'),
+          });
           if (geoSettings.log_blocked_attempts) {
             // geo_blocking_logs.ip_address é inet NOT NULL — sem IP (proxy sem
             // x-forwarded-for/x-real-ip) usamos o endereço de loopback como
@@ -300,26 +373,33 @@ serve(async (req) => {
             // recebe a mesma informação (país, ação, caminho e IP) por
             // security-alert, que grava com chave de serviço. Aqui o fetch é direto
             // porque o cliente Supabase desta função não tem a url do projeto.
-            const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${supabaseServiceKey}`,
-                'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
-              },
-              body: JSON.stringify({
-                event_type: 'geo_blocked',
-                severity: 'medium',
-                ip_address: ip_address ?? '0.0.0.0',
-                country_code: geo?.country_code ?? 'UN',
-                country_name: geo?.country_name ?? null,
-                action: 'blocked',
-                user_agent: req.headers.get('user-agent'),
-                request_path: '/auth/v1/check-login-lockout',
-              }),
-            });
-            if (!geoEventRes.ok) {
-              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+            // A.21.44: sem timeout, um security-alert pendurado segurava o
+            // bloqueio geográfico e o erro caía no catch externo (fail open).
+            try {
+              const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${supabaseServiceKey}`,
+                  'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+                },
+                body: JSON.stringify({
+                  event_type: 'geo_blocked',
+                  severity: 'medium',
+                  ip_address: ip_address ?? '0.0.0.0',
+                  country_code: geo?.country_code ?? 'UN',
+                  country_name: geo?.country_name ?? null,
+                  action: 'blocked',
+                  user_agent: req.headers.get('user-agent'),
+                  request_path: '/auth/v1/check-login-lockout',
+                }),
+                signal: AbortSignal.timeout(5_000),
+              });
+              if (!geoEventRes.ok) {
+                console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+              }
+            } catch (erroAlerta) {
+              console.error('[check-login-lockout] security-alert nao respondeu a tempo:', String(erroAlerta));
             }
           }
           return new Response(
@@ -335,8 +415,14 @@ serve(async (req) => {
       }
     }
 
+    // A.15.41: action=check sem e-mail e o gate pre-OAuth (Google) — IP,
+    // allowlist global e geo ja foram avaliados acima; a trava por e-mail/IP
+    // de login_lockouts segue abaixo sem identidade de e-mail. As demais acoes
+    // continuam exigindo um e-mail valido.
+    const gatePreOAuth = action === 'check' && normalizedEmail === '';
+
     // Reject malformed email addresses to prevent abuse
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+    if (!gatePreOAuth && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254)) {
       return new Response(JSON.stringify({ error: 'Invalid email' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -348,13 +434,15 @@ serve(async (req) => {
     // email to reset their own (or a stranger's) failed-attempt counter and
     // brute-force indefinitely without ever having valid credentials.
     if (action === 'record_success') {
-      const authHeader = req.headers.get('Authorization');
-      const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-      const userClient = authHeader
-        ? createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: authHeader } } })
-        : null;
-      const { data: { user } } = userClient ? await userClient.auth.getUser() : { data: { user: null } };
-      if (!user || user.email?.toLowerCase().trim() !== normalizedEmail) {
+      // A0164: identidade lida pelo authenticate() comum (envelope padrao).
+      const auth = await authenticate(req, {
+        supabaseUrl,
+        supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        requestId: getOrCreateRequestId(req),
+        corsHeaders: getCorsHeaders(req),
+      });
+      const emailDaSessao = auth.ok ? (auth.ctx.email ?? '').toLowerCase().trim() : '';
+      if (!auth.ok || emailDaSessao !== normalizedEmail) {
         return new Response(
           JSON.stringify({ error: 'Não autorizado' }),
           { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
@@ -408,6 +496,13 @@ serve(async (req) => {
           const remainingMinutes = Math.ceil(remainingSeconds / 60);
 
           console.log(`Account locked until ${lockedUntil.toISOString()}`);
+          await registrarAuditoriaLogin(supabase, {
+            email: normalizedEmail,
+            status: 'failed',
+            motivo: 'Conta bloqueada por tentativas falhas',
+            ip: ip_address,
+            userAgent: req.headers.get('user-agent'),
+          });
 
           return new Response(
             JSON.stringify({
@@ -431,6 +526,13 @@ serve(async (req) => {
           const remainingMinutes = Math.ceil(remainingSeconds / 60);
 
           console.log(`IP ${ip_address} is locked until ${lockedUntil.toISOString()}`);
+          await registrarAuditoriaLogin(supabase, {
+            email: normalizedEmail,
+            status: 'failed',
+            motivo: 'IP bloqueado por tentativas falhas',
+            ip: ip_address,
+            userAgent: req.headers.get('user-agent'),
+          });
 
           return new Response(
             JSON.stringify({
@@ -551,6 +653,14 @@ serve(async (req) => {
         });
       }
 
+      await registrarAuditoriaLogin(supabase, {
+        email: normalizedEmail,
+        status: 'failed',
+        motivo: travada ? 'Conta bloqueada após tentativas falhas' : 'Senha inválida',
+        ip: ip_address,
+        userAgent: req.headers.get('user-agent'),
+      });
+
       return new Response(
         JSON.stringify({
           recorded: true,
@@ -596,6 +706,12 @@ serve(async (req) => {
       }
 
       console.log('Reset lockout after successful login');
+      await registrarAuditoriaLogin(supabase, {
+        email: normalizedEmail,
+        status: 'success',
+        ip: ip_address,
+        userAgent: req.headers.get('user-agent'),
+      });
 
       return new Response(
         JSON.stringify({ reset: true }),
@@ -617,5 +733,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
-});
+  });
+}
 
