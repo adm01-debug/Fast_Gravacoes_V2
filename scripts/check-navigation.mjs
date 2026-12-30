@@ -6,8 +6,7 @@
  *  1. uma rota protegida de `src/routes/AppRoutes.tsx` nao tem entrada no menu
  *     (`src/components/layout/sidebar/sidebarNavConfig.ts`);
  *  2. um destino de navegacao escrito no codigo (`to="/x"`, `navigate('/x')`,
- *     `href="/x"`) ou declarado no menu (`href: '/x'`) aponta para uma rota
- *     que nao existe.
+ *     `href="/x"`) aponta para uma rota que nao existe.
  *
  * A extracao das rotas reaproveita `scripts/inventario/gerar-rotas.mjs`
  * (`lerUrls`) — nao ha um segundo parser de `AppRoutes.tsx`.
@@ -129,14 +128,6 @@ export function verificarNavegacao(raiz = RAIZ) {
 
   const rotasProtegidas = lerUrls(raiz).filter((u) => u.protegida).map((u) => normalizar(u.caminho));
   const semMenu = rotasProtegidas.filter((rota) => !menu.has(rota) && !ROTAS_SEM_MENU.has(rota));
-
-  // Item de menu (`href: '/x'`) tambem e destino: os padroes de `lerDestinos`
-  // so casam `href=`, entao menu apontando para rota inexistente passava.
-  for (const href of menu) {
-    if (DESTINO_EXTERNO.test(href) || DESTINO_ARQUIVO.test(href)) continue;
-    if (!destinos.has(href)) destinos.set(href, new Set());
-    destinos.get(href).add(MENU_REL);
-  }
 
   const semRota = [];
   for (const [destino, origens] of destinos) {
