@@ -2,13 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { User, Play, Eye, Pause, RotateCcw, CheckCircle2, CalendarIcon, X } from "lucide-react";
+import { User, Play, Eye, Pause, RotateCcw, CheckCircle2, CalendarIcon, X, ScanFace } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
 
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {
+  badge_checkin: { label: "Crachá lido", icon: ScanFace },
   view: { label: "Visualizou", icon: Eye },
   start: { label: "Iniciou", icon: Play },
   pause: { label: "Pausou", icon: Pause },
