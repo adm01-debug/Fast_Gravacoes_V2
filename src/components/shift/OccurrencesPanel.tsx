@@ -14,7 +14,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
 import { OccurrenceItem } from './occurrences/OccurrenceItem';
-import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const OCCURRENCE_TYPES: Record<string, { label: string }> = {
   incident: { label: 'Incidente' }, maintenance: { label: 'Manutenção' },
@@ -165,10 +164,10 @@ export default function OccurrencesPanel() {
                   </div>
                   <div className="space-y-2">
                     <Label>Máquina (opcional)</Label>
-                    <Select value={newOccurrence.machine_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, machine_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
+                    <Select value={newOccurrence.machine_id} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, machine_id: v }))}>
                       <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
+                        <SelectItem value="">Nenhuma</SelectItem>
                         {machines?.map((m) => (<SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>))}
                       </SelectContent>
                     </Select>
