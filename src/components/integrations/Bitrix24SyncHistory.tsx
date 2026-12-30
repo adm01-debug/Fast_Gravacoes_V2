@@ -37,12 +37,21 @@ export const Bitrix24SyncHistory = () => {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  const { data: history, isLoading } = useQuery({
+  const { data: history, isLoading, isError, error } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
       const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
-      const data = await response.json();
-      return data.history as SyncHistoryItem[];
+      const payload = (await response.json().catch(() => null)) as
+        | { history?: SyncHistoryItem[]; error?: string }
+        | null;
+
+      // Sem esta checagem, 401/403/500/503 cairiam no estado vazio e a falha de
+      // integração apareceria como "Nenhuma sincronização registrada ainda".
+      if (!response.ok) {
+        throw new Error(payload?.error || `Falha ao carregar o histórico (HTTP ${response.status})`);
+      }
+
+      return payload?.history ?? [];
     },
     refetchInterval: 30000
   });
@@ -302,13 +311,29 @@ export const Bitrix24SyncHistory = () => {
           </div>
         )}
 
+        {/* Banner, e nao ramo exclusivo: uma falha no refetch de 30s mantem os
+            registros ja carregados, que continuam valendo mais que uma tela em branco. */}
+        {isError && (
+          <div className="py-4 px-3 rounded-lg bg-red-500/10 border border-red-500/30 text-center">
+            <AlertCircle className="h-4 w-4 text-red-400 mx-auto mb-2" />
+            <p className="text-sm font-medium text-red-400">
+              Não foi possível carregar o histórico de sincronização.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {error instanceof Error ? error.message : 'Erro desconhecido na integração Bitrix24.'}
+            </p>
+          </div>
+        )}
+
         {isLoading ? (
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
         ) : !filteredHistory || filteredHistory.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
             {history && history.length > 0
               ? 'Nenhum registro encontrado com os filtros selecionados.'
-              : 'Nenhuma sincronização registrada ainda.'
+              : isError
+                ? 'Sem histórico para exibir enquanto a integração não responder.'
+                : 'Nenhuma sincronização registrada ainda.'
             }
           </div>
         ) : (

@@ -5,11 +5,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Trophy, Medal, Package, Gauge, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
 
 export function OperatorLeaderboard() {
   const [rankingType, setRankingType] = useState('weekly');
-  const { rankings, isLoading } = useOperatorRankings(rankingType);
+  const { rankings, isLoading, isError, periodStart, periodEnd } = useOperatorRankings(rankingType);
 
   if (isLoading) {
     return (
@@ -42,6 +44,10 @@ export function OperatorLeaderboard() {
             <CardDescription>
               Ranking baseado em eficiência, qualidade e volume de produção
             </CardDescription>
+            <p className="text-xs text-muted-foreground mt-1">
+              Período em exibição: {format(periodStart, 'dd/MM/yyyy', { locale: ptBR })} a{' '}
+              {format(periodEnd, 'dd/MM/yyyy', { locale: ptBR })}
+            </p>
           </div>
           <Tabs value={rankingType} onValueChange={setRankingType} className="w-fit">
             <TabsList className="bg-muted/50 p-1">
@@ -53,7 +59,11 @@ export function OperatorLeaderboard() {
         </div>
       </CardHeader>
       <CardContent>
-        {rankings.length === 0 ? (
+        {isError ? (
+          <div className="text-center py-12 text-muted-foreground border border-dashed rounded-xl">
+            Não foi possível carregar o ranking deste período. Tente novamente.
+          </div>
+        ) : rankings.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground border border-dashed rounded-xl">
             Dados insuficientes para gerar o ranking deste período.
           </div>

@@ -3,12 +3,13 @@ import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
+import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, History, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
+import { useTPMExecutionAuditLogs } from '@/features/maintenance/hooks/useTPMExecutionAuditLogs';
 import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
 interface ExecutionRecordViewProps {
@@ -22,9 +23,35 @@ const Label = ({ children, className }: { children: React.ReactNode, className?:
   <label className={`block font-medium ${className}`}>{children}</label>
 );
 
+const ROTULOS_DE_CAMPO: Record<string, string> = {
+  status: 'Status',
+  notes: 'Observações',
+};
+
+const ROTULOS_DE_STATUS: Record<string, string> = {
+  in_progress: 'Em Andamento',
+  completed: 'Revisar',
+  approved: 'Aprovado',
+  cancelled: 'Cancelado',
+  pending_parts: 'Aguardando Peças',
+  correction_requested: 'Correção Solicitada',
+};
+
+const rotuloDeCampo = (campo: string) => ROTULOS_DE_CAMPO[campo] || campo;
+
+const rotuloDeValor = (campo: string, valor: string | null) => {
+  if (valor === null || valor === '') return '—';
+  return campo === 'status' ? ROTULOS_DE_STATUS[valor] || valor : valor;
+};
+
 export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection }: ExecutionRecordViewProps) {
   const [isRequestingCorrection, setIsRequestingCorrection] = useState(false);
   const [correctionNotes, setCorrectionNotes] = useState('');
+  const {
+    data: auditLogs = [],
+    isLoading: loadingAuditLogs,
+    isError: auditLogsError,
+  } = useTPMExecutionAuditLogs(record.id);
 
   const handleSendCorrection = async () => {
     try {
@@ -383,6 +410,54 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                   </div>
                 </div>
               )}
+
+              {/* Histórico de alterações: trilha gravada pelo trigger trigger_audit_tpm_execution */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <History className="h-5 w-5 text-primary" />
+                  Histórico de Alterações
+                </h3>
+                {loadingAuditLogs ? (
+                  <div className="p-4 rounded-lg bg-secondary/10 border border-dashed border-border/50 text-center text-sm text-muted-foreground">
+                    Carregando histórico de alterações...
+                  </div>
+                ) : auditLogsError ? (
+                  <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-center text-sm text-destructive">
+                    Não foi possível carregar o histórico de alterações desta execução.
+                  </div>
+                ) : auditLogs.length === 0 ? (
+                  <div className="p-4 rounded-lg bg-secondary/10 border border-dashed border-border/50 text-center text-sm text-muted-foreground">
+                    Nenhuma alteração de status ou observação registrada.
+                  </div>
+                ) : (
+                  <div className="border border-border/50 rounded-lg overflow-hidden">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-muted/50 border-b border-border/50">
+                          <th className="px-4 py-2 text-left font-medium">Quando</th>
+                          <th className="px-4 py-2 text-left font-medium">Quem</th>
+                          <th className="px-4 py-2 text-left font-medium">Campo</th>
+                          <th className="px-4 py-2 text-left font-medium">Valor anterior</th>
+                          <th className="px-4 py-2 text-left font-medium">Valor novo</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/50">
+                        {auditLogs.map((log) => (
+                          <tr key={log.id} className="hover:bg-muted/30">
+                            <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                              {log.created_at ? format(new Date(log.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : '—'}
+                            </td>
+                            <td className="px-4 py-3 font-medium">{log.changed_by_name || 'Usuário não identificado'}</td>
+                            <td className="px-4 py-3">{rotuloDeCampo(log.field_name)}</td>
+                            <td className="px-4 py-3 text-muted-foreground">{rotuloDeValor(log.field_name, log.old_value)}</td>
+                            <td className="px-4 py-3">{rotuloDeValor(log.field_name, log.new_value)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
 
               {/* Signature */}
               <div className="space-y-4 border-t border-border/50 pt-6">
