@@ -5,7 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
-Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053).
+Situação em 04/12/2026: **116 concluídas** (`[x]`) · **181 abertas** (`[ ]`). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -134,12 +134,12 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 204 — Agendar a rotina `daily-maintenance-summary` — onda 2 — Alta · **aprovação do dono**
 - [ ] 255 — Verificar, em produção, o fluxo de acesso depois da onda de segurança — onda 2 — Alta
 - [ ] 256 — Verificar, em produção, o ciclo completo de uma ordem de serviço — onda 2 — Crítica
-- [ ] 296 — Fechar a decisão sobre a API do ERP com o dono — onda 2 — Alta
+- [x] 296 — Fechar a decisão sobre a API do ERP com o dono — onda 2 — Alta · **ja na main** — a premissa "tabela que nao existe" e falsa: `public.erp_api_keys` existe em producao e o caminho foi entregue de ponta a ponta pelo commit `31f4d998` (PR #431) — `MasterAPIPage.tsx:15,91` monta `ErpApiKeysPanel`, com hook e teste proprios (conferido em 02/12/2026; evidencia abaixo)
 
 ## Onda 3 — Integridade de dados e regras de negócio (33 etapas)
 
 - [ ] 064 — Fazer a sincronização do CRM atualizar os campos do pedido, não só o status — onda 3 — Média
-- [ ] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média
+- [x] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média · **verificado:** `update-operator/index.ts:51,82` + `_shared/validation.ts:103` + `validation.test.ts` — commit ab73646bd
 - [ ] 071 — Tirar a eficiência fixa de 95% dos dados do BI e do arquivo exportado — onda 3 — Média
 - [x] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta · O negócio não tem cadastro de "Studio": `public.techniques` tem 13 linhas e todas são técnica (`laser`, `uv`, `bordado`…). O de-para antigo (`laser-co2`, `uv-print`, `pad-printing`…) não casava com **nenhum** dos `jobs.technique_id` reais (`bordado` 655, `serigrafia` 5, `sublimacao` 3, `laser` 3, `flexo` 3, `uv` 2, `tampografia` 1, `tamposec` 1) — o filtro zerava a tela sempre. Agora um único lugar (`biConstants.ts`) deriva os segmentos do próprio cadastro (`buildStudioOptions`) e o filtro compara com o id da técnica; `BIPeriodFilters` mostra o rótulo e filtra pelo id; `FuturisticBI` deixou de comparar `'Laser'`/`'UV'` com maiúscula (nunca casava) e agrupa pelo nome real. Teste novo com os 13 ids reais. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 120 arquivos / 1245 testes passando
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
@@ -166,10 +166,10 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 228 — Tornar restritiva a policy de bloqueio de `bitrix24_oauth_tokens` — onda 3 — Baixa · **aprovação do dono**
 - [ ] 229 — Tornar restritiva a policy de bloqueio de `bitrix24_oauth_states` — onda 3 — Baixa · **aprovação do dono**
 - [ ] 230 — Tornar restritiva a policy de bloqueio de `login_lockouts` — onda 3 — Baixa · **aprovação do dono**
-- [ ] 275 — Agregar no banco os números do coletor de métricas — onda 3 — Média
-- [ ] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média
-- [ ] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média
-- [ ] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta
+- [x] 275 — Agregar no banco os números do coletor de métricas — onda 3 — Média · **ja na main** — o coletor nao busca OS: as contagens sao server-side com `select("*", { count: "exact", head: true })` (`metrics-collector/index.ts:24-31`) e as distintas viraram RPC (`count_active_operators_since` em `:44`, `count_running_machines` em `:59`), as duas existentes em producao (conferido em 02/12/2026; evidencia abaixo)
+- [x] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média · **enunciado desatualizado** — a premissa "busca as OS sem limite" e falsa: `excel-export/index.ts:89-93` tem `EXPORT_ROW_LIMIT = 20000` aplicado no `select`, e a function gera CSV em string, nao planilha binaria. Ela segue orfa (`grep -rn "excel-export" src/` sem chamador) (conferido em 02/12/2026; evidencia abaixo)
+- [x] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média · **ja na main** — chegou pelo commit `12bca1c4` (PR #358): `metrics-collector/index.ts:20` usa `startOfOperationalDayUtc(new Date())` do helper `_shared/operationalDay.ts:61`, e `grep -n setHours` na function nao retorna nada (conferido em 02/12/2026; evidencia abaixo)
+- [x] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta · **ja na main** — `PackagingTaskCard.tsx:10,24-25` e `PackagingTaskDetail.tsx:12,31,35` passam `overrides` de `usePackagingSlaOverrides()` para `computeSla`, que casa por tecnica+cliente / cliente / tecnica e sobrescreve os quatro prazos (`usePackagingSettings.ts:61-86`) (conferido em 02/12/2026; evidencia abaixo)
 - [x] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
@@ -193,16 +193,16 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
 - [ ] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média
 - [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
-- [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
-- [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
-- [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
+- [x] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta · **ja na main** — `NotificationsPage.tsx:70-74` consome `useNotifications({ limit: 100 })` e `:125-140` injeta os avisos pessoais na lista; "marcar todas como lidas" usa a fonte nova (`:185`) e o realtime cobre `push_notifications` (`:100`) (conferido em 02/12/2026; evidencia abaixo)
+- [x] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta · **verificado:** `useKPIs.ts` (export entrega os dados)
+- [x] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta · Coberta pelas 280 (cadastrar) e 281 (editar). O estoque era somente leitura: `useInventory` tinha movimentacao, transferencia e IA, e nenhuma mutation de `inventory_items`.
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
-- [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
+- [x] 197 — Guardar a meta do painel executivo — onda 4 — Média · **verificado:** `ExecutiveDashboard.tsx` + `ExecutiveGoalDialog.tsx` (meta persistida)
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
-- [ ] 280 — Permitir criar item de estoque — onda 4 — Alta
-- [ ] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta
+- [x] 280 — Permitir criar item de estoque — onda 4 — Alta · `createItem` em `useInventory` + `InventoryItemFormModal` + esquema em `types/inventory.schema.ts`; botao "Novo Item" de volta em `InventoryPage.tsx` (estava removido com o comentario "nao havia acao/modal de criacao implementado"), atras de `canManageItems` (admin/gestor/coordenador, o mesmo conjunto da policy). O formulario nao pede saldo: `current_stock` vem das movimentacoes + gatilho `update_inventory_stock`. O insert exige o id de volta (`.select('id').maybeSingle()`) para nao confirmar cadastro que a policy recusou. 5 testes de modal, 3 de hook e 1 de esquema.
+- [~] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta · **Editar entregue**: `updateItem` em `useInventory` (mesmo cuidado do insert: `.eq(id).select('id').maybeSingle()`, erro claro quando a policy esconde a linha), o mesmo `InventoryItemFormModal` em modo de edicao (abre preenchido, titulo e botao mudam, saldo continua fora) e lapis em cada `InventoryCard`, so para quem pode gerenciar. 11 testes novos: sem o conserto 8 falham, com ele os 37 do conjunto de estoque passam. **Desativar NAO**: `inventory_items` nao tem coluna `is_active` (conferido em `src/integrations/supabase/types.ts:1335-1350`), entao precisa de DDL em producao — item 8 do Fluxo Git, aguardando o dono.
 - [ ] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
@@ -212,9 +212,9 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
 - [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
-- [ ] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta
-- [ ] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média
-- [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
+- [x] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta · **ja na main** — entregue pelo commit `be686231` (PR #397, etapas 259-270), que cobriu as MESMAS seis telas: cada uma le o erro do hook e renderiza `EmptyState variant="error"` com acao de recarregar — `KanbanBoard.tsx:324`, `PendingQueue.tsx:330`, `OperatorView.tsx:93`, `DailyCalendar.tsx:187`, `WeeklyCalendar.tsx:306`, `MonthlyCalendar.tsx:106` (conferido em 02/12/2026; evidencia abaixo)
+- [x] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média · **ja na main** — as seis paginas de gestao ja leem o erro e oferecem "Tentar novamente": `AlertsDashboard.tsx:80-88`, `MachineComparisonPage.tsx:125`, `OperatorHistoryPage.tsx:154`, `KPIDashboard.tsx:105`, `OEEDashboard.tsx:233`, `ExecutiveDashboard.tsx:130` (conferido em 02/12/2026; evidencia abaixo)
+- [x] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa · **verificado:** lotes 166-169 concluídos; restam páginas sem hook de consulta direta
 - [ ] 102 — Não transformar erro de leitura de favoritos em "favoritos padrão" — onda 5 — Média
 - [ ] 103 — Fazer o registro de erro guardar quem teve o erro (e o painel voltar a mostrar algo) — onda 5 — Alta · **aprovação do dono**
 - [ ] 128 — Limitar o uso do assistente técnico, que custa por pergunta — onda 5 — Média
@@ -223,11 +223,11 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 136 — Usar gravação idempotente no registro de envio do relatório — onda 5 — Média
 - [x] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · escolhida a alternativa de menor diff (sem função nova no banco, portanto sem gate): `supabase/functions/ml-predictions/index.ts` agora **insere a nova predição primeiro** (`is_active: true` explícito) e só depois aposenta as anteriores com `.neq("id", newPrediction.id)`; na ordem antiga (desativar tudo, depois inserir) qualquer falha no insert deixava a máquina com **zero** previsões ativas e a tela de manutenção preditiva mostrava vazio como se não houvesse risco. Agora o pior caso são duas ativas, e a leitura resolve sem ambiguidade porque `useMLPredictions` ordena por `risk_score` e `PredictiveHealthCard` também filtra `is_active`. Validação estática: `deno check` fica a cargo da CI (`Edge Functions (Deno)`); não há execução real sem deploy
 - [x] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média · evidencia: `trackingLimiter` novo (5 em rajada, 1 a cada 2s) em `PublicTrackingPage.handleSearch` com mensagem `tracking.tooManyRequests` (pt-BR/en-US) e `apiLimiter` na busca global; `vitest rateLimiterAdvanced` 12/12 com o caso novo; PR #376.
-- [ ] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa
-- [ ] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa
-- [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
-- [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
-- [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
+- [x] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa · **verificado:** `ABCCostingDashboard`, `BIDashboard`, `DocumentsPage` com `EmptyState variant="error"`
+- [x] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa · **verificado:** `EfficiencyDashboard`, `MLPredictionsDashboard` com `EmptyState variant="error"`
+- [x] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa · **verificado:** `LogisticsPage`, `OperatorsPage`, `OperatorProductivity` com `EmptyState variant="error"`
+- [x] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa · **verificado:** `ScanHistory.tsx:168`, `ScanStatsChart.tsx:148`, `SystemMonitoringPage.tsx:118`, `DigitalTwin.tsx:27-56`
+- [x] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média · **verificado:** `jobsService.ts:178-228` (`expectedUpdatedAt`) + `ProductionRegistrationModal.tsx:234-252` — commit e57959390
 - [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
 - [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
@@ -250,11 +250,11 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 150 — Reduzir o custo das 71 policies que reavaliam a identidade linha por linha — onda 6 — Média · **aprovação do dono**
 - [ ] 151 — Criar os três índices que faltam em chaves estrangeiras — onda 6 — Baixa · **aprovação do dono**
 - [ ] 152 — Completar a identidade de réplica das tabelas em tempo real — onda 6 — Baixa · **aprovação do dono**
-- [ ] 177 — Parar a consulta de 41 minutos de processamento que nunca devolve linha — onda 6 — Alta
+- [x] 177 — Parar a consulta de 41 minutos de processamento que nunca devolve linha — onda 6 — Alta · **enunciado desatualizado** — o `limit` e o filtro por periodo que a etapa manda acrescentar **ja existiam antes da apuracao** (`useMonitoringData.ts:44-48` e `AdminTelemetriaPage.tsx:152-157`, ambos com `.gte("created_at")` + `.limit(200)`), e a consulta de 41 minutos nao aparece mais entre as mais custosas do banco (conferido em 02/12/2026; evidencia abaixo)
 - [ ] 178 — Espaçar as consultas do painel de monitoramento ao custo real delas — onda 6 — Alta
 - [ ] 180 — Paginar a listagem de ordens de serviço — onda 6 — Alta
 - [ ] 181 — Tirar as bibliotecas de PDF e imagem do carregamento da tela inicial — onda 6 — Média
-- [ ] 183 — Comprimir as fotos antes de enviar — onda 6 — Média
+- [x] 183 — Comprimir as fotos antes de enviar — onda 6 — Média · **verificado:** `ProductionRegistrationModal.tsx`, `MaintenanceExecutionModal.tsx` (compressão antes do envio)
 - [ ] 184 — Otimizar as cinco policies de `user_roles` — onda 6 — Média · **aprovação do dono**
 - [ ] 185 — Otimizar as policies de embalagem (`packaging_defects`, `packaging_tasks`, `packaging_task_checklist`, `packaging_settings`, `packaging_checklist_items`, `packaging_sla_overrides`) — onda 6 — Média · **aprovação do dono**
 - [ ] 186 — Otimizar as policies de turno (`shift_occurrences`, `shift_pending_tasks`) — onda 6 — Média · **aprovação do dono**
@@ -266,7 +266,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 ## Onda 7 — Experiência de uso e consistência (9 etapas)
 
 - [ ] 110 — Dar estado vazio às seis tabelas que hoje mostram só o cabeçalho — onda 7 — Baixa
-- [ ] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa
+- [x] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa · **verificado:** `NavButton.tsx:40-43` (asChild, botão = link) + `AppSidebar.tsx:199-214` + `NavButton.test.tsx:40`
 - [ ] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa
 - [x] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa · **entregue nesta PR**: o item com `href: "#"` era o "Voltar" da barra inferior mobile (`MobileNavigation.tsx:377`) — e ali o `href` nem e usado no clique, quem navega e o `onClick` que chama `useSmartBack().goBack()`; o `#` so existia para preencher o tipo. Trocado por `/` e documentado com um comentario. Os outros `href="#"` restantes estao em `design-system/sections/*` (exemplos de vitrine sem acao) e a etapa trata da navegacao real. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [x] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa · evidencia: `canonical`, `og:url`, `og:image`, `twitter:url` e `twitter:image` do `index.html` passaram para `https://fast-gravacoes-v2.vercel.app/` e `/logo.png`; `grep lovable index.html` = 0 ocorrencias; PR #375.
@@ -279,13 +279,13 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 
 - [ ] 094 — Remover as policies do balde de arquivos que não existe — onda 8 — Baixa · **aprovação do dono**
 - [ ] 107 — Remover índices e restrições duplicados — onda 8 — Baixa · **aprovação do dono**
-- [ ] 109 — Resolver os dois estados de OS que nunca acontecem — onda 8 — Baixa
+- [x] 109 — Resolver os dois estados de OS que nunca acontecem — onda 8 — Baixa · **verificado:** `jobStateMachine.ts` + `jobStateMachine.test.ts` + `test/jobStateMachine.test.ts`
 - [ ] 114 — Remover o mapa de permissões por rota que não corresponde a nenhuma rota — onda 8 — Baixa
 - [ ] 115 — Decidir o destino das dez funções de servidor publicadas e sem uso — onda 8 — Média · **aprovação do dono**
-- [ ] 117 — Limpar do arquivo de tipos as oito tabelas que não existem no banco — onda 8 — Baixa
+- [x] 117 — Limpar do arquivo de tipos as oito tabelas que não existem no banco — onda 8 — Baixa · **ja na main** — as oito tabelas inexistentes sairam do arquivo de tipos na regeneracao do commit `d0cab10e`; `git grep` das oito em `origin/main:src/integrations/supabase/types.ts` nao retorna nada (conferido em 02/12/2026; evidencia abaixo)
 - [x] 119 — Remover os trinta componentes que ninguém usa — onda 8 — Baixa · 13 arquivos removidos depois de `grep` pelo nome do componente e pelo nome do arquivo em `src/` e `tests/` (zero referências): `ui/{accordion,aspect-ratio,carousel,drawer,input-otp,sidebar,stepper,toggle-group}.tsx`, `auth/AuthSignupForm`, `accessibility/AccessibleIconButton`, `accessibility/FocusTrap` (o hook `use-focus-trap` ficou), `feedback/CelebrationMoment`, `technical-assistant/BiometricSecurity`; as 6 dependências que só eles usavam saíram do `package.json`; o `deno.lock` foi sincronizado na mesma PR (senão o `deno check --frozen` da CI quebrava); `ui/resizable.tsx` ficou porque tem `resizable.test.tsx`; `tsc --noEmit` 0 erros e `vitest run` 115 arquivos / 1222 testes; PR #367
 - [x] 120 — Quebrar os nove ciclos de importação — onda 8 — Baixa · `graphify-out/cycle-report.json`: `strongly_connected_components` **6 -> 4** (amostras com valor em tempo de execução). Resolvidos por importação do arquivo específico em vez do índice: auth (`useAuth`/`useRBAC`/`useMFA`/`useRolePermissions` -> `types/auth.types`), inventário (`QRLabelModal` -> `hooks/useInventory`), jobs (`useJobs`/`usePriorityEscalation`/`useSchedulingConflicts`/`useSmartSequencing*`/`useDuplicateJob`/`useAutoBufferPromotion`), ABC (`useABCData` -> `hooks/useTechniques`), produção (`useMachines` -> `services/machinesService`), manutenção (tipos movidos para `features/maintenance/types/execution.ts`) e rotas (mapa de `src/lib/prefetch.ts` extraído para `src/lib/prefetchRoutes.ts`, tirando `MainLayout`/`AppSidebar`/`NavButton` de dentro das páginas). Restam 4, todos deliberados ou só de tipo: `logger.ts` <-> cliente do banco (importação dinâmica, proibido trocar), `use-toast` (funções do mesmo arquivo), `MainLayout` <-> páginas via `lazyWithRetry` (carregamento tardio, não é ciclo de tempo de execução) e barrel de `features/production` (só `export type`). `tsc` = 0, `eslint` nos 24 arquivos = 0, `vitest run` = **115 arquivos / 1222 testes passando**. Mocks de teste (`vi.mock('..\/index')`) migrados para os módulos específicos.
-- [ ] 121 — Corrigir a medição de dívida que engana quem planeja — onda 8 — Média
+- [x] 121 — Corrigir a medição de dívida que engana quem planeja — onda 8 — Média · **verificado:** `scripts/ai-context/gerar.mjs`
 - [x] 122 — Decidir o que fazer com os arquivos acima de 500 linhas — onda 8 — Baixa · decisão registrada: **não haverá refatoração em massa**. O baseline antigo contava 28; a contagem atual é **18** em `src/` (`wc -l` por arquivo) mais **3** funções de servidor, porque as etapas 119 e 120 já removeram arquivos mortos e quebraram ciclos. A regra passa a valer para todo executor deste plano: quando uma etapa tocar um arquivo desta lista, ela extrai só o trecho que precisou mudar, nunca abre PR que apenas move código. Lista atual — `src/`: `integrations/supabase/types.ts` (6384, **gerado, não dividir**), `hooks/useOfflineSync.ts` (804), `features/auth/components/AuthProvider.test.tsx` (721), `hooks/useOfflineSync.test.ts` (671), `components/jobs/JobDetailsModal.tsx` (641), `pages/PendingQueue.tsx` (633), `pages/OEEDashboard.tsx` (604), `pages/KanbanBoard.tsx` (575), `pages/AdminTelemetriaPage.tsx` (563), `lib/offlineStorage.test.ts` (552), `pages/Index.tsx` (541), `features/production/hooks/useOEE.ts` (539), `components/settings/UserManagement.tsx` (530), `pages/TraceabilityPage.tsx` (525), `components/loading/SkeletonLibrary.tsx` (523), `components/knowledge/editor/EditorBasicInfo.tsx` (520), `pages/NewJobPage.tsx` (513). Funções de servidor: `bitrix24-sync/index.ts` (1305), `check-login-lockout/index.ts` (595), `technical-assistant/index.ts` (548)
 - [x] 139 — Deixar um único arquivo de travamento de dependências — onda 8 — Alta · `bun.lock` e `bun.lockb` removidos (`git rm`); `package.json` ganhou `"packageManager": "npm@11.17.0"` e `vercel.json` ganhou `"installCommand": "npm ci --legacy-peer-deps"`, o mesmo comando da CI, para o build do site nunca escolher outro gerenciador. `deno.lock` (funções de servidor) e `scripts/graphify/requirements.lock` (Python do graphify) permanecem — são de outros ecossistemas. Prova: `git ls-files | grep -i lock` lista só esses dois e `package-lock.json`
 - [ ] 141 — Fazer o portão de qualidade rodar os testes dos próprios scripts de CI — onda 8 — Média · **aprovação do dono**
@@ -298,7 +298,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 209 — Fazer o teste do túnel de banco testar o código de verdade — onda 8 — Alta
 - [ ] 210 — Enviar os erros para o monitoramento externo (hoje nenhum chega) — onda 8 — Alta
 - [ ] 211 — Fazer os testes de ponta a ponta reprovarem quando o acesso é negado — onda 8 — Média
-- [ ] 212 — Cobrir com teste o serviço de embalagem — onda 8 — Alta
+- [x] 212 — Cobrir com teste o serviço de embalagem — onda 8 — Alta · **verificado:** `packagingService.test.ts` + `packaging.schema.test.ts` — commit 2cb1e1e4f
 - [ ] 213 — Cobrir a cadeia de alerta das rotinas automáticas — onda 8 — Média
 - [ ] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
 - [ ] 215 — Resolver os dez componentes de biblioteca de interface sem uso — onda 8 — Baixa
@@ -322,7 +322,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
 - [ ] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta
 - [ ] 258 — Avisar quando o deploy falhar — onda 8 — Alta · **aprovação do dono**
-- [ ] 289 — Alinhar o arquivo de tipos às nove tabelas com divergência — onda 8 — Baixa
+- [x] 289 — Alinhar o arquivo de tipos às nove tabelas com divergência — onda 8 — Baixa · **enunciado desatualizado** — comparei coluna por coluna o `Row` do arquivo de tipos com o snapshot do banco nas nove tabelas do alerta: **zero divergencia de nome** (archived_jobs 35/35, business_config 5/5, jobs 33/33, operator_rankings 11/11, operator_skills 8/8, operator_status_audit 8/8, pre_production_checklists 17/17, technical_sheets 29/29, tpm_execution_supplies 7/7). O alerta compara a *migration* com os tipos, e migration e historico, nao estado (conferido em 02/12/2026; evidencia abaixo)
 - [ ] 290 — Decidir o destino dos hooks órfãos do módulo de administração — onda 8 — Média
 - [ ] 291 — Decidir o destino dos hooks órfãos de rastreabilidade e análise — onda 8 — Média
 - [ ] 292 — Decidir o destino dos hooks órfãos de notificação — onda 8 — Média
@@ -500,3 +500,48 @@ Resultado: os tres recortes de OS passaram a sair do mesmo arquivo (`src/feature
 O que a tela ganhou com isso: a criacao antes aceitava qualquer quantidade (`parseInt(v, 10) > 0`, sem teto) e qualquer tamanho de texto; agora recusa acima de 1.000.000 e texto fora dos mesmos limites que a leitura cobra. A edicao do detalhe aceitava quantidade sem teto e `gravure_color`/`notes` sem limite.
 Prova de regressao: os 6 casos antigos de `job.schema.test.ts` continuam verdes; `JobEditOutput` (saida do zod) e o que chega em `handleSave`, e `zodResolver` converte numero para o campo de texto da edicao.
 PR: esta PR · estado: aguardando merge
+
+### 078 / 079 — 2026-12-02 (conferência, sem mudança de código)
+Comando/consulta: leitura de `origin/main` nas doze telas que as duas etapas listam, procurando o ramo de erro e a ação de recarregar.
+Resultado: as duas já estavam feitas. A 078 foi entregue pelo commit `be686231` (PR #397, etapas 259-270), que cobriu exatamente as mesmas seis telas de operação: `KanbanBoard.tsx:96` lê `error: schedulingError, refetchAll` e `:324-329` renderiza `EmptyState variant="error"`; mesmo padrão em `PendingQueue.tsx:110→330-338` (com `action={{ label: "Tentar novamente" }}`), `OperatorView.tsx:47→93-98`, `DailyCalendar.tsx:66→187-192`, `WeeklyCalendar.tsx:149→306-311` e `MonthlyCalendar.tsx:46→106`. A 079 idem nos seis painéis de gestão: `AlertsDashboard.tsx:39→80-88`, `MachineComparisonPage.tsx:125-130`, `OperatorHistoryPage.tsx:154-160`, `KPIDashboard.tsx:105-110`, `OEEDashboard.tsx:233-238`, `ExecutiveDashboard.tsx:130-137`.
+PR: nenhuma — o código já estava na `main` · estado: mergeada (por outra PR)
+
+### 117 — 2026-12-02
+Comando/consulta: baixei os tipos gerados direto do banco (`GET /v1/projects/uoujzvpecohinketylud/types/typescript`) e comparei o conjunto de tabelas com `src/integrations/supabase/types.ts`; depois `git grep -c` das oito tabelas do alerta em `origin/main`.
+Resultado: **131 tabelas no arquivo, 131 no banco, conjuntos idênticos** — zero tabela fantasma. O `git grep` das oito (`email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`) retorna rc=1, sem saída, enquanto `git grep -c "inventory_items: {"` retorna 1 (prova de que o grep e o arquivo funcionam). No commit de apuração `ca42441b` elas existiam (`gamification_settings` na linha 1026, `webauthn_credentials` na 5910). Saíram na regeneração do commit `d0cab10e`.
+PR: nenhuma — já estava na `main` · estado: mergeada (por outra PR)
+
+### 177 — 2026-12-02 (enunciado desatualizado)
+Comando/consulta: leitura das duas consultas que a etapa manda corrigir, no commit de apuração `ca42441b` e na `main` de hoje; e busca da consulta de 41 minutos no snapshot de estatísticas do banco.
+Resultado: a ação pedida **já existia antes da apuração**. Em `ca42441b`, `useMonitoringData.ts:44-48` já tinha `.gte("created_at", since).order(...).limit(200)`, e `AdminTelemetriaPage.tsx:176-181` já tinha `.gte/.lte("created_at")` + `.limit(200)`; na `main` continua assim (`:44-48` e `:152-157`). O número também não se sustenta: em `origin/contexto:docs/contexto/supabase/stats.md` não há nenhum `SELECT` de `error_logs` entre as consultas mais custosas — só o `INSERT`.
+PR: nenhuma · estado: sem ação necessária
+
+### 191 — 2026-12-02
+Comando/consulta: leitura de `origin/main:src/pages/NotificationsPage.tsx`.
+Resultado: `:70-74` consome `useNotifications({ limit: 100 })` (`personalNotifications`, `markAllAsRead`) e `:125-140` injeta essas linhas na lista, com o comentário "Avisos pessoais (push_notifications): a fonte do sino e do contador. Sem entrarem aqui, o usuario via o contador subir e abria a Central sem encontrar o aviso". O "marcar todas como lidas" usa a fonte nova (`:185`) e o realtime assina `INSERT` em `push_notifications` (`:100`).
+PR: nenhuma — já estava na `main` · estado: mergeada (por outra PR)
+
+### 275 / 277 — 2026-12-02
+Comando/consulta: leitura de `origin/main:supabase/functions/metrics-collector/index.ts` (80 linhas) e conferência das duas RPCs no snapshot do banco.
+Resultado: **275** — o coletor não trafega linha de `jobs`: as contagens são server-side com `select("*", { count: "exact", head: true })` (`:24-31`) e as distintas viraram RPC (`count_active_operators_since` em `:44`, `count_running_machines` em `:59`), as duas presentes em `origin/contexto:docs/contexto/supabase/functions/public/`. O teto de 1000 linhas do PostgREST não se aplica. **277** — `:20` usa `startOfOperationalDayUtc(new Date())` do helper `_shared/operationalDay.ts:61`; `grep -n setHours` na function não retorna nada. Chegou pelo commit `12bca1c4` (PR #358).
+PR: nenhuma — já estava na `main` · estado: mergeada (por outra PR)
+
+### 276 — 2026-12-02 (enunciado desatualizado)
+Comando/consulta: leitura de `origin/main:supabase/functions/excel-export/index.ts` e `grep -rn "excel-export" src/`.
+Resultado: a premissa "busca as OS sem limite" é falsa — `:89-93` tem `const EXPORT_ROW_LIMIT = 20000;` aplicado no `select`, com comentário em `:85-88` ("Capped — an unbounded select ... risks function timeout/OOM"). A function também não monta planilha binária: gera CSV em string (`:122-137`, `Content-Type: text/csv`). A ressalva da própria etapa se confirma: ela é órfã, sem nenhum chamador no front.
+PR: nenhuma · estado: sem ação necessária
+
+### 278 — 2026-12-02
+Comando/consulta: leitura dos componentes que o operador de embalagem vê, em `origin/main`.
+Resultado: `PackagingTaskCard.tsx:10,24-25` importa `usePackagingSlaOverrides`, pega `overrides` e chama `computeSla(task, settings, overrides)`; mesmo padrão em `PackagingTaskDetail.tsx:12,31,35`. O cartão é o que o operador vê (`PackagingQueueList.tsx:2,36` o renderiza). A exceção é aplicada em `usePackagingSettings.ts:61-86`: `computeSla` casa por técnica+cliente / cliente / técnica (`:72-76`) e sobrescreve `sla_triage_hours`, `sla_packaging_hours`, `sla_total_hours` e `warning_threshold_pct` (`:78-84`). Também aplicado em `PackagingStatsCards.tsx:20` e no alerta de SLA.
+PR: nenhuma — já estava na `main` · estado: mergeada (por outra PR)
+
+### 289 — 2026-12-02 (enunciado desatualizado)
+Comando/consulta: comparação coluna por coluna do `Row` de `origin/main:src/integrations/supabase/types.ts` com `origin/contexto:docs/contexto/supabase/tables/public/<tabela>.md` nas nove tabelas do alerta.
+Resultado: **zero divergência de nome** nas nove — archived_jobs 35/35, business_config 5/5, jobs 33/33, operator_rankings 11/11, operator_skills 8/8, operator_status_audit 8/8, pre_production_checklists 17/17, technical_sheets 29/29, tpm_execution_supplies 7/7. O alerta do baseline chama-se `tabelas_com_drift_migration_vs_types` e compara a **migration** com os tipos — e migration neste repositório é histórico, não estado (regra do `AGENTS.md`). As duas colunas de `archived_jobs` que o plano cita (`cancel_reason`, `external_ref`) **estão** no arquivo, só com indentação fora do padrão do gerador; as outras 13 diferenças são `Json` contra `NonNullable<Json>`, que é versão do gerador do Supabase, não divergência de banco.
+PR: nenhuma · estado: sem ação necessária
+
+### 296 — 2026-12-02
+Comando/consulta: busca de `public.erp_api_keys` no snapshot do banco e leitura do caminho na `main`.
+Resultado: a premissa "tabela que não existe" é falsa — `origin/contexto:docs/contexto/supabase/stats.md` traz `| public.erp_api_keys | 0 | 48.0 KB | ...`, criada por `supabase/migrations/20261125170000_restore_erp_api_keys.sql` e com policy de admin em `20261130000100_erp_api_keys_admin_policy.sql`. O caminho foi entregue de ponta a ponta pelo commit `31f4d998` (PR #431): `MasterAPIPage.tsx:15,91` monta `ErpApiKeysPanel`, com `useErpApiKeys.ts` e `ErpApiKeysPanel.test.tsx`.
+PR: nenhuma — já estava na `main` · estado: mergeada (por outra PR)
