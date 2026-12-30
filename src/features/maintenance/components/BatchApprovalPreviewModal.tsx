@@ -170,6 +170,7 @@ export function BatchApprovalPreviewModal({
                       size="sm"
                       onClick={() => handleViewDetails(v.id)}
                       className="h-8 w-8 p-0"
+                      aria-label="Ver detalhes"
                     >
                       <Eye className="h-4 w-4" />
                     </Button>

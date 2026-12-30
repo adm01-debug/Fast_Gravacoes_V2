@@ -2,14 +2,19 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { assertMethod } from "../_shared/http.ts";
 import { computeStockCoverage } from "../_shared/inventoryIntelligence.ts";
 
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  const naoPermitido = assertMethod(req, ['POST'], getCorsHeaders(req));
+  if (naoPermitido) return naoPermitido;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const unauthorized = await requireUserOrCronSecret(req, {
@@ -43,6 +48,18 @@ serve(async (req) => {
       if (auth.ok) {
         const forbidden = requireRole(auth.ctx, ['admin'], { requestId, corsHeaders: cors });
         if (forbidden) return forbidden;
+
+        // Recalcula o estoque inteiro a cada chamada: teto por usuário. O cron
+        // não resolve sessão e, por isso, não entra na conta.
+        const rateLimited = await checkRateLimit(supabase, {
+          endpoint: 'calculate-inventory-intelligence',
+          identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+          max: 20,
+          windowSeconds: 3600,
+          corsHeaders: cors,
+          requestId,
+        });
+        if (rateLimited) return rateLimited;
       } else if (auth.response.status !== 401) {
         return auth.response;
       }
