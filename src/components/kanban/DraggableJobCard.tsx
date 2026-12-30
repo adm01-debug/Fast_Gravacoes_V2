@@ -334,8 +334,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.status === 'scheduled' && (
             <Button
               size="icon" variant="ghost"
+              className="h-6 w-6"
               title="Iniciar produção"
-              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }} aria-label={"Iniciar produção"}
             >
               <Play className="h-3 w-3 text-green-400" />
             </Button>
@@ -344,15 +345,17 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             <>
               <Button
                 size="icon" variant="ghost"
+                className="h-6 w-6"
                 title="Pausar"
-                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }} aria-label={"Pausar"}
               >
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
               <Button
                 size="icon" variant="ghost"
+                className="h-6 w-6"
                 title="Finalizar"
-                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
+                onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }} aria-label={"Finalizar"}
               >
                 <CheckCircle2 className="h-3 w-3 text-green-400" />
               </Button>
@@ -361,8 +364,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.status === 'paused' && (
             <Button
               size="icon" variant="ghost"
+              className="h-6 w-6"
               title="Retomar"
-              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
+              onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }} aria-label={"Retomar"}
             >
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
@@ -372,6 +376,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               <DropdownMenuTrigger asChild>
                 <Button
                   size="icon" variant="ghost"
+                  className="h-6 w-6"
                   title="Mover para…"
                   aria-label="Mover a OS para outra etapa"
                   onClick={(e) => e.stopPropagation()}

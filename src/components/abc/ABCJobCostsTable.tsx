@@ -86,7 +86,8 @@ export function ABCJobCostsTable({
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => onRecalculate(summary.job_id)}
+                        className="h-8 w-8"
+                        onClick={() => onRecalculate(summary.job_id)} aria-label={'Recalcular custo da OS'}
                       >
                         <RefreshCw className="h-4 w-4" />
                       </Button>

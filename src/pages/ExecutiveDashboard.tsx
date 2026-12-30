@@ -316,14 +316,14 @@ export default function ExecutiveDashboard() {
               </div>
 
               <div className="flex gap-1">
-                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF">
+                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF" aria-label={"Exportar PDF"}>
                   <FileDown className="h-4 w-4" />
                 </Button>
-                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel">
+                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel" aria-label={"Exportar Excel"}>
                   <FileSpreadsheet className="h-4 w-4" />
                 </Button>
                 {isManager && (
-                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
+                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas" aria-label={"Configurar Metas"}>
                     <Settings2 className="h-4 w-4" />
                   </Button>
                 )}
