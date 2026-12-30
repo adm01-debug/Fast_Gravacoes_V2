@@ -2803,6 +2803,7 @@ export type Database = {
           photo_url: string | null
           quantity: number
           reported_by: string | null
+          request_id: string | null
           severity: string
           updated_at: string
         }
@@ -2814,8 +2815,9 @@ export type Database = {
           notes?: string | null
           packaging_task_id: string
           photo_url?: string | null
-          quantity: number
+          quantity?: number
           reported_by?: string | null
+          request_id?: string | null
           severity?: string
           updated_at?: string
         }
@@ -2829,6 +2831,7 @@ export type Database = {
           photo_url?: string | null
           quantity?: number
           reported_by?: string | null
+          request_id?: string | null
           severity?: string
           updated_at?: string
         }
@@ -2841,6 +2844,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      packaging_equipment: {
+        Row: {
+          created_at: string | null
+          id: string
+          last_maintenance_at: string | null
+          name: string
+          next_maintenance_at: string | null
+          status: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          last_maintenance_at?: string | null
+          name: string
+          next_maintenance_at?: string | null
+          status?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          last_maintenance_at?: string | null
+          name?: string
+          next_maintenance_at?: string | null
+          status?: string | null
+          type?: string
+        }
+        Relationships: []
       }
       packaging_settings: {
         Row: {
@@ -3052,6 +3085,41 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: true
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packaging_waste: {
+        Row: {
+          created_at: string | null
+          id: string
+          material_type: string
+          operator_id: string | null
+          task_id: string | null
+          weight_kg: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          material_type: string
+          operator_id?: string | null
+          task_id?: string | null
+          weight_kg: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          material_type?: string
+          operator_id?: string | null
+          task_id?: string | null
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_waste_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_tasks"
             referencedColumns: ["id"]
           },
         ]
@@ -5913,6 +5981,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_reassign_stale_packaging_tasks: { Args: never; Returns: undefined }
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
@@ -5959,6 +6028,26 @@ export type Database = {
           schedule: string
         }[]
       }
+      get_packaging_leaderboard: {
+        Args: never
+        Returns: {
+          avg_time_minutes: number
+          operator_name: string
+          quality_rate: number
+          tasks_completed: number
+        }[]
+      }
+      get_packaging_manifest: {
+        Args: { p_task_ids: string[] }
+        Returns: {
+          client_name: string
+          order_number: string
+          package_type: string
+          packages_count: number
+          shipping_address: string
+          total_weight: number
+        }[]
+      }
       get_system_status_summary: {
         Args: never
         Returns: {
@@ -5970,6 +6059,10 @@ export type Database = {
           stale_jobs: number
           total_jobs: number
         }[]
+      }
+      get_public_tracking: {
+        Args: { p_job_id: string | null; p_order_number: string | null }
+        Returns: Json
       }
       get_user_role: {
         Args: { _user_id: string }
@@ -5985,6 +6078,33 @@ export type Database = {
       }
       increment_sheet_view_count: {
         Args: { sheet_id: string }
+        Returns: undefined
+      }
+      assign_packaging_task: {
+        Args: {
+          p_task_id: string
+        }
+        Returns: undefined
+      }
+      update_shipment_status: {
+        Args: {
+          p_shipment_id: string
+          p_status: string
+        }
+        Returns: string
+      }
+      record_packaging_defect: {
+        Args: {
+          p_task_id: string
+          p_quantity: number
+          p_defect_type: string
+          p_severity?: string
+          p_decision?: string
+          p_photo_url?: string | null
+          p_notes?: string | null
+          p_loss_reason?: string | null
+          p_request_id?: string | null
+        }
         Returns: undefined
       }
       packaging_task_sla_status: {
