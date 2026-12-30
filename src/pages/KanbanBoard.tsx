@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
@@ -93,6 +93,7 @@ export default function KanbanBoard() {
   const {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
+    error: schedulingError, refetchAll,
     getTechniqueById, getMachineById
   } = useSchedulingData();
 
@@ -157,11 +158,6 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
-    const updateData: TablesUpdate<'jobs'> = {
-      status: mapping.status,
-      updated_at: new Date().toISOString(),
-    };
-
     const job = jobs.find(j => j.id === jobId);
     if (!job) return;
 
@@ -174,15 +170,12 @@ export default function KanbanBoard() {
       return;
     }
 
-    if (mapping.status === 'production' && !job.actual_start_time) {
-      updateData.actual_start_time = new Date().toISOString();
-    }
-    if (mapping.status === 'finished' && !job.actual_end_time) {
-      updateData.actual_end_time = new Date().toISOString();
-    }
+    // Etapa 051: inicio, fim, operador e validacao de transicao sao
+    // carimbados por jobsService.updateStatus - as copias locais nao
+    // respeitavam a retomada nem atribuiam o operador.
 
     try {
-      await jobsService.update(jobId, updateData);
+      await jobsService.updateStatus(jobId, mapping.status);
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -218,14 +211,9 @@ export default function KanbanBoard() {
         return;
       }
 
-      const updateData: TablesUpdate<'jobs'> = {
-        status: targetStatus,
-        updated_at: new Date().toISOString()
-      };
-      if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
-      if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
+      // Etapa 051: uma unica implementacao de carimbo (updateStatus).
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, updateData)));
+      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus as JobStatus)));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -327,6 +315,22 @@ export default function KanbanBoard() {
           <div className="flex gap-4">
             {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-[400px] w-[280px]" />)}
           </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 259: falha de leitura deixava o quadro vazio, indistinguivel de "nenhuma OS".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o quadro"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o quadro não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );
