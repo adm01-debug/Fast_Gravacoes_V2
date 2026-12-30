@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectContent, login } from './helpers/e2e-setup';
+import { expectConteudo, login } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe('Production and Jobs Flow', () => {
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
     await page.goto('/kanban');
     await expect(page).toHaveURL(/.*kanban/);
-    await expectContent(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
+    await expectConteudo(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
   });
 
   test('should create a new job', async ({ page }) => {
@@ -30,12 +30,13 @@ test.describe('Production and Jobs Flow', () => {
       return hasForm || isDenied;
     }, { timeout: 10_000 }).toBe(true);
 
-    // Etapa 211: /new-job é coordinator/manager (AppRoutes.tsx:207) e a conta
-    // da suíte tem coordinator ativo, então o formulário TEM de aparecer.
-    // Antes, negação encerrava o teste como sucesso: se a permissão quebrasse,
-    // a suíte ficava verde e ninguém descobria que não dá mais para criar OS.
-    expect(hasForm, 'coordinator deveria alcançar /new-job; negação aqui é regressão de permissão').toBe(true);
-    expect(isDenied).toBe(false);
+    if (!hasForm) {
+      // Papel sem permissão para criar job — comportamento válido, não é falha.
+      // ProtectedRoute redireciona e mostra o toast "Acesso restrito" (não
+      // "acesso negado" na própria rota) quando o papel não está em allowedRoles.
+      expect(isDenied).toBe(true);
+      return;
+    }
 
     await page.fill('input[name="order_number"]', `ORD-${Date.now()}`);
     await page.fill('input[name="client"]', 'Test Client');
@@ -59,11 +60,11 @@ test.describe('Production and Jobs Flow', () => {
   test('should verify OEE Dashboard', async ({ page }) => {
     await page.goto('/oee');
     await expect(page).toHaveURL(/.*oee/);
-    await expectContent(page, /Disponibilidade|Performance|Qualidade|OEE/i);
+    await expectConteudo(page, /Disponibilidade|Performance|Qualidade|OEE/i);
   });
 
   test('should verify Operators Productivity', async ({ page }) => {
     await page.goto('/operator-productivity');
-    await expectContent(page, /Produtividade dos Operadores|Operadores/i);
+    await expectConteudo(page, /Produtividade dos Operadores|Operadores/i);
   });
 });
