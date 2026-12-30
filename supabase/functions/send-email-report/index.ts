@@ -1,5 +1,8 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
+import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
+import { authenticate, requireRole } from '../_shared/auth.ts';
+import { requireCronSecret } from '../_shared/cronAuth.ts';
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 
 interface ReportRequest {
@@ -17,6 +20,10 @@ Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: 'send-email-report', requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -24,47 +31,39 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    // Cron do painel chama no padrão dual-header (Bearer service_role +
+    // x-cron-secret) e não carrega JWT de usuário — avaliar o segredo ANTES
+    // do authenticate, senão a chamada do agendador vira 401 e o segredo
+    // nunca é consultado. failClosed: e-mail de relatório expõe dados de
+    // produção, então sem CRON_SECRET configurado ninguém passa por aqui.
+    const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders: cors });
+    if (!isCron) {
+      // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
+      // duplicada. Contrato preservado: coordinator/admin (sem AAL2).
+      const auth = await authenticate(req, {
+        supabaseUrl,
+        supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+        requestId,
+        corsHeaders: cors,
       });
-    }
-    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user } } = await userClient.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    // Restrict to coordinator/admin role — report emails expose production data.
-    const { data: roleRows, error: roleCheckError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (roleCheckError) {
-      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
-      return new Response(JSON.stringify({ error: "Sem permissão" }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+      if (!auth.ok) {
+        log.warn("auth.rejected");
+        return auth.response;
+      }
+
+      // Restrict to coordinator/admin role — report emails expose production data.
+      const forbidden = requireRole(auth.ctx, ["coordinator", "admin"], { requestId, corsHeaders: cors });
+      if (forbidden) {
+        log.warn("guard.rejected", { roles: auth.ctx.roles });
+        return forbidden;
+      }
     }
 
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
       return new Response(JSON.stringify({ error: 'Invalid request body' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
@@ -78,43 +77,43 @@ Deno.serve(async (req) => {
     if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
       return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
       return new Response(JSON.stringify({ error: 'recipients must be a non-empty array of valid email addresses' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (typeof start_date !== 'string' || !ISO_DATE_RE.test(start_date)) {
       return new Response(JSON.stringify({ error: 'start_date must be a valid ISO date string' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (typeof end_date !== 'string' || !ISO_DATE_RE.test(end_date)) {
       return new Response(JSON.stringify({ error: 'end_date must be a valid ISO date string' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (new Date(start_date) > new Date(end_date)) {
       return new Response(JSON.stringify({ error: 'start_date must not be after end_date' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (technique_ids !== undefined && !(Array.isArray(technique_ids) && technique_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
       return new Response(JSON.stringify({ error: 'technique_ids must be an array of UUIDs' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
     if (machine_ids !== undefined && !(Array.isArray(machine_ids) && machine_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
       return new Response(JSON.stringify({ error: 'machine_ids must be an array of UUIDs' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
@@ -131,61 +130,76 @@ Deno.serve(async (req) => {
 
     console.log('[send-email-report] Request:', { report_type: body.report_type, recipients_count: body.recipients.length, start_date, end_date });
 
-    // Fetch report data
-    let query = supabase
-      .from('jobs')
-      .select(`
-        *,
-        machine:machines(name, code),
-        technique:techniques(name, short_name)
-      `)
-      .gte('created_at', body.start_date)
-      .lte('created_at', body.end_date);
+    // Etapa 134 (EDG-11): os totais sao somados no banco. Ler `jobs` pelo
+    // PostgREST e somar aqui truncava no `max_rows` do projeto (1000 linhas),
+    // entao o relatorio saia calculado sobre uma fatia e era enviado como total.
+    const techniqueIds = body.technique_ids?.length ? body.technique_ids : null;
+    const machineIds = body.machine_ids?.length ? body.machine_ids : null;
 
-    if (body.technique_ids?.length) {
-      query = query.in('technique_id', body.technique_ids);
-    }
-    if (body.machine_ids?.length) {
-      query = query.in('machine_id', body.machine_ids);
-    }
+    const { data: reportData, error: jobsError } = await supabase
+      .rpc('jobs_production_report', {
+        p_start: body.start_date,
+        p_end: body.end_date,
+        p_technique_ids: techniqueIds,
+        p_machine_ids: machineIds,
+      });
 
-    const { data: jobs, error: jobsError } = await query;
-    
     if (jobsError) {
       console.error('[send-email-report] Jobs fetch error:', jobsError);
       throw jobsError;
     }
 
-    // Calculate statistics
-    const stats = {
-      total_jobs: jobs?.length || 0,
-      completed: jobs?.filter(j => j.status === 'finished').length || 0,
-      in_progress: jobs?.filter(j => j.status === 'production').length || 0,
-      delayed: jobs?.filter(j => j.status === 'delayed').length || 0,
-      total_produced: jobs?.reduce((sum, j) => sum + (j.produced_quantity || 0), 0) || 0,
-      total_planned: jobs?.reduce((sum, j) => sum + (j.quantity || 0), 0) || 0,
-      total_lost: jobs?.reduce((sum, j) => sum + (j.lost_pieces || 0), 0) || 0,
+    const report = (reportData || {}) as {
+      stats?: Record<string, number>;
+      by_technique?: Array<{ technique: string; jobs: number; produced: number; lost: number }>;
     };
 
-    const efficiency = stats.total_planned > 0 
-      ? Math.round((stats.total_produced / stats.total_planned) * 100) 
+    const stats = {
+      total_jobs: Number(report.stats?.total_jobs ?? 0),
+      completed: Number(report.stats?.completed ?? 0),
+      in_progress: Number(report.stats?.in_progress ?? 0),
+      delayed: Number(report.stats?.delayed ?? 0),
+      total_produced: Number(report.stats?.total_produced ?? 0),
+      total_planned: Number(report.stats?.total_planned ?? 0),
+      total_lost: Number(report.stats?.total_lost ?? 0),
+    };
+
+    const efficiency = stats.total_planned > 0
+      ? Math.round((stats.total_produced / stats.total_planned) * 100)
       : 0;
 
     const quality = stats.total_produced > 0
       ? Math.round(((stats.total_produced - stats.total_lost) / stats.total_produced) * 100)
       : 100;
 
-    // Group by technique
-    const byTechnique: Record<string, any> = {};
-    jobs?.forEach(job => {
-      const techName = job.technique?.short_name || job.technique?.name || 'Sem técnica';
-      if (!byTechnique[techName]) {
-        byTechnique[techName] = { jobs: 0, produced: 0, lost: 0 };
-      }
-      byTechnique[techName].jobs++;
-      byTechnique[techName].produced += job.produced_quantity || 0;
-      byTechnique[techName].lost += job.lost_pieces || 0;
-    });
+    // Por tecnica: ja agrupado pelo banco
+    const byTechnique: Record<string, { jobs: number; produced: number; lost: number }> = {};
+    for (const linha of report.by_technique || []) {
+      byTechnique[linha.technique] = {
+        jobs: Number(linha.jobs ?? 0),
+        produced: Number(linha.produced ?? 0),
+        lost: Number(linha.lost ?? 0),
+      };
+    }
+
+    // Detalhes sao as primeiras OS do periodo - fatia proposital e limitada.
+    let jobs: Array<{ order_number: string; client: string; status: string; quantity: number }> | null = null;
+    if (body.include_details) {
+      let detailsQuery = supabase
+        .from('jobs')
+        .select('order_number, client, status, quantity')
+        .gte('created_at', body.start_date)
+        .lte('created_at', body.end_date)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (techniqueIds) detailsQuery = detailsQuery.in('technique_id', techniqueIds);
+      if (machineIds) detailsQuery = detailsQuery.in('machine_id', machineIds);
+
+      const { data: detalhes, error: detailsError } = await detailsQuery;
+      if (detailsError) throw detailsError;
+      jobs = detalhes;
+    }
 
     // Build HTML email
     const reportTitle = body.report_type === 'daily' ? 'Diário' :
@@ -319,7 +333,7 @@ Deno.serve(async (req) => {
             `).join('')}
           </tbody>
         </table>
-        ${jobs.length > 10 ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${jobs.length - 10} jobs</p>` : ''}
+        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${stats.total_jobs - jobs.length} jobs no período</p>` : ''}
       </div>
       ` : ''}
     </div>
@@ -366,18 +380,33 @@ Deno.serve(async (req) => {
 
       console.log(`[send-email-report] Sent: ${sentCount}, Failed: ${failedCount}`);
 
-      // Log to daily_summaries table
-      await supabase.from('daily_summaries').insert({
-        date: new Date().toISOString().split('T')[0],
-        summary_type: 'email_report',
-        data: {
-          report_type: body.report_type,
-          recipients: body.recipients,
-          sent_count: sentCount,
-          failed_count: failedCount,
-          stats,
-        },
-      });
+      // Registro do envio em daily_summaries. O banco tem índice único
+      // idx_daily_summaries_date_type em (date, summary_type), então o insert
+      // simples quebrava na segunda execução do mesmo dia (cron + chamada
+      // manual) com 23505 — e, como o retorno não era conferido, o erro
+      // passava em silêncio e o último envio não ficava registrado.
+      // Upsert com onConflict grava o estado do envio mais recente.
+      const { error: summaryError } = await supabase
+        .from('daily_summaries')
+        .upsert({
+          date: new Date().toISOString().split('T')[0],
+          summary_type: 'email_report',
+          data: {
+            report_type: body.report_type,
+            recipients: body.recipients,
+            sent_count: sentCount,
+            failed_count: failedCount,
+            stats,
+          },
+        }, {
+          onConflict: 'date,summary_type',
+        });
+
+      // Falha de registro não invalida o e-mail já enviado, mas não pode
+      // ficar invisível.
+      if (summaryError) {
+        console.error('[send-email-report] daily_summaries upsert error:', summaryError.message);
+      }
 
       return new Response(
         JSON.stringify({
@@ -386,7 +415,7 @@ Deno.serve(async (req) => {
           failed: failedCount,
           stats,
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     } else {
       // No Resend API key - return report data for preview
@@ -395,19 +424,20 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: true,
+          sent: false,
           preview: true,
           message: 'Email não enviado - RESEND_API_KEY não configurada',
           html: htmlContent,
           stats,
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...cors, 'Content-Type': 'application/json' } }
       );
     }
   } catch (error: unknown) {
     console.error('[send-email-report] Error:', error instanceof Error ? error.message : String(error));
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }
     );
   }
 });
