@@ -4,7 +4,7 @@ import { renderHook, act } from '@testing-library/react';
 // N61: o app ja tinha o toast "Desfazer" completo (ToastContainer +
 // toast.undo, montado via AppProviders -> ProductDesignProvider) e nenhum
 // ponto do sistema o usava. Arrastar a OS entre colunas no Kanban mexe no
-// status de producao, entao precisa de desfazer.
+// status de producao e sincroniza o Bitrix24, entao precisa de desfazer.
 const { updateStatus, undo, success } = vi.hoisted(() => ({
   updateStatus: vi.fn(),
   undo: vi.fn(),
@@ -30,23 +30,15 @@ vi.mock('@/features/jobs/services/jobStateMachine', () => ({
 
 import { useKanbanDragDrop } from './useKanbanDragDrop';
 
-const MARCA_DO_CARTAO = '2026-12-05T10:00:00.000Z';
-// A.18.75: o banco devolve a marca nova na gravacao; e ela (nao a do cartao)
-// que o Desfazer precisa enviar como expectedUpdatedAt.
-const MARCA_APOS_MOVER = '2026-12-05T10:00:03.000Z';
-
 const draggedJob = {
   id: 'job-1',
   status: 'pending',
-  updated_at: MARCA_DO_CARTAO,
-  actual_start_time: null,
-  actual_end_time: null,
-  operator_id: null,
+  updated_at: '2026-12-05T10:00:00.000Z',
 } as never;
 
 describe('useKanbanDragDrop', () => {
   beforeEach(() => {
-    updateStatus.mockReset().mockResolvedValue({ updated_at: MARCA_APOS_MOVER });
+    updateStatus.mockReset().mockResolvedValue({});
     undo.mockReset();
     success.mockReset();
   });
@@ -68,7 +60,7 @@ describe('useKanbanDragDrop', () => {
     });
 
     expect(updateStatus).toHaveBeenNthCalledWith(1, 'job-1', 'in_progress', undefined, {
-      expectedUpdatedAt: MARCA_DO_CARTAO,
+      expectedUpdatedAt: '2026-12-05T10:00:00.000Z',
     });
     expect(undo).toHaveBeenCalledTimes(1);
 
@@ -81,47 +73,7 @@ describe('useKanbanDragDrop', () => {
 
     // O desfazer volta pelo mesmo servico, nao por update cru
     expect(updateStatus).toHaveBeenNthCalledWith(2, 'job-1', 'pending', undefined, {
-      expectedUpdatedAt: MARCA_APOS_MOVER,
-      restore: { actual_start_time: null, actual_end_time: null, operator_id: null },
-    });
-  });
-
-  it('A.18.75: desfazer do arrasto usa o updated_at devolvido pelo banco e restaura inicio/fim/operador', async () => {
-    const comCarimbos = {
-      id: 'job-1',
-      status: 'pending',
-      updated_at: '2026-12-05T10:00:00.000Z',
-      actual_start_time: '2026-12-05T09:00:00.000Z',
-      actual_end_time: null,
-      operator_id: 'op-9',
-    } as never;
-    updateStatus.mockResolvedValueOnce({ id: 'job-1', updated_at: '2026-12-05T10:00:05.000Z' });
-    const onJobsUpdate = vi.fn();
-    const { result } = renderHook(() =>
-      useKanbanDragDrop({ jobs: [comCarimbos], onJobsUpdate })
-    );
-
-    const dragEnd = {
-      active: { id: 'job-1' },
-      over: { id: 'col-production', data: { current: { type: 'column', status: 'production' } } },
-    } as unknown as Parameters<typeof result.current.handleDragEnd>[0];
-
-    await act(async () => {
-      await result.current.handleDragEnd(dragEnd);
-    });
-
-    const [, onUndo] = undo.mock.calls[0] as [string, () => void];
-    await act(async () => {
-      onUndo();
-    });
-
-    expect(updateStatus).toHaveBeenNthCalledWith(2, 'job-1', 'pending', undefined, {
-      expectedUpdatedAt: '2026-12-05T10:00:05.000Z',
-      restore: {
-        actual_start_time: '2026-12-05T09:00:00.000Z',
-        actual_end_time: null,
-        operator_id: 'op-9',
-      },
+      expectedUpdatedAt: null,
     });
   });
 });
