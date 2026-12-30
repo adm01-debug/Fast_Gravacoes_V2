@@ -52,7 +52,8 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon"
+              className="h-8 w-8"
               onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -62,7 +63,8 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
             </span>
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon"
+              className="h-8 w-8"
               onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
             >
               <ChevronRight className="h-4 w-4" />

@@ -3,59 +3,23 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
-import { getCurrentShiftType, SHIFT_TYPE_LABELS } from './shiftHandoverTypes';
-
-/**
- * A.10.57 (A0573): a passagem de turno acontecia em silencio ? o turno que sai
- * iniciava, o que entra nao era avisado e a passagem ficava aberta ate alguem
- * abrir a tela por acaso. O aviso vai pela porta oficial de mensagem
- * (send-push-notification: push do navegador + Zapp Web V2 para os
- * colaboradores), nunca por e-mail ou canal paralelo.
- *
- * Falha de aviso nunca desfaz a passagem: a gravacao ja aconteceu e o erro so
- * fica no console.
- */
-async function avisarTurno(
-  titulo: string,
-  corpo: string,
-  dados: Record<string, unknown>,
-) {
-  try {
-    const { error } = await supabase.functions.invoke('send-push-notification', {
-      body: { broadcast: true, title: titulo, body: corpo, data: dados },
-    });
-    if (error) logger.warn('Nao foi possivel avisar o turno', { error: String(error) }, 'useShiftHandoverMutations');
-  } catch (err) {
-    logger.warn('Nao foi possivel avisar o turno', { error: String(err) }, 'useShiftHandoverMutations');
-  }
-}
-
-function nomeDoTurno(tipo: string | null | undefined): string {
-  const rotulo = tipo ? (SHIFT_TYPE_LABELS as Record<string, string>)[tipo] : undefined;
-  return rotulo ?? 'turno';
-}
+import { getCurrentShiftType } from './shiftHandoverTypes';
 
 export function useShiftHandoverMutations() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
   const createHandover = useMutation({
-    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[]; context_links?: string[] }) => {
+    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[] }) => {
       if (!user) throw new Error('Usuário não autenticado');
-      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null, context_links: data.context_links ?? [] }).select().single();
+      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null }).select().single();
       if (error) throw error;
       if (data.checklist_items && data.checklist_items.length > 0) {
         const items = data.checklist_items.map((item, index) => ({ handover_id: handover.id, item_description: item, item_order: index }));
         const { error: checklistError } = await supabase.from('shift_handover_checklist').insert(items);
         if (checklistError) throw checklistError;
       }
-      await avisarTurno(
-        `Passagem de ${nomeDoTurno(handover.shift_type)} iniciada`,
-        'Uma passagem de turno foi aberta. Confira o checklist e as pendencias na tela de passagem de turno.',
-        { type: 'shift_handover_open', handover_id: handover.id, url: '/shift-handover' },
-      );
       return handover;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); toast.success('Passagem de turno iniciada'); },
@@ -75,18 +39,8 @@ export function useShiftHandoverMutations() {
 
   const completeHandover = useMutation({
     mutationFn: async (id: string) => {
-      const { data: handover, error } = await supabase
-        .from('shift_handovers')
-        .update({ status: 'pending_acceptance', completed_at: new Date().toISOString() })
-        .eq('id', id)
-        .select('id, shift_type')
-        .maybeSingle();
+      const { error } = await supabase.from('shift_handovers').update({ status: 'pending_acceptance', completed_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
-      await avisarTurno(
-        `Passagem de ${nomeDoTurno(handover?.shift_type)} aguardando aceite`,
-        'O turno que sai finalizou a passagem. Aceite na tela de passagem de turno para assumir a maquina.',
-        { type: 'shift_handover_pending', handover_id: id, url: '/shift-handover' },
-      );
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem finalizada, aguardando aceite'); },
     onError: (error) => { showErrorToast(error, 'Erro ao finalizar'); }
@@ -122,11 +76,6 @@ export function useShiftHandoverMutations() {
         // `incoming_operator_id` ainda é NULL neste ponto.
         throw new Error('Sem permissão para aceitar esta passagem de turno. Apenas um coordenador ativo pode aceitar a passagem de outro operador.');
       }
-      await avisarTurno(
-        'Passagem de turno aceita',
-        'A passagem de turno foi aceita e a maquina tem responsavel. O checklist e as pendencias seguem disponiveis na tela de passagem de turno.',
-        { type: 'shift_handover_accepted', handover_id: id, url: '/shift-handover' },
-      );
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem de turno aceita'); },
     onError: (error) => { showErrorToast(error, 'Erro ao aceitar'); }
