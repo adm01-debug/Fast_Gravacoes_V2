@@ -8,6 +8,8 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +31,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, Palette, PackageSearch} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 // Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
 // Kanban escondia OS excedentes como se fossem todas.
@@ -41,6 +43,7 @@ import { toast } from 'sonner';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -54,6 +57,9 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
   { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
+  // Esperas: a OS não pode começar; sai daqui de volta para a fila.
+  { status: 'waiting_art', label: 'Aguardando arte', icon: Palette, color: 'text-indicator-warning' },
+  { status: 'waiting_material', label: 'Aguardando material', icon: PackageSearch, color: 'text-indicator-warning' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -164,6 +170,8 @@ export default function KanbanBoard() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+  // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
+  useHighlightAfterClose(isJobModalOpen, activeJobDeepLinked?.id);
 
   const handleJobsUpdate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -274,8 +282,12 @@ export default function KanbanBoard() {
     // carimbados por jobsService.updateStatus - as copias locais nao
     // respeitavam a retomada nem atribuiam o operador.
 
+    // A.18.75: a linha devolvida traz o updated_at que o banco gravou. Usar o
+    // updated_at antigo do array aqui faria o Desfazer falhar sempre em
+    // JobConflictError, porque a marca ja teria mudado.
+    let movido: DbJob | null = null;
     try {
-      await jobsService.updateStatus(jobId, mapping.status, undefined, {
+      movido = await jobsService.updateStatus(jobId, mapping.status, undefined, {
         expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
       });
     } catch {
@@ -289,7 +301,7 @@ export default function KanbanBoard() {
           if (!job) return;
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+              expectedUpdatedAt: movido?.updated_at ?? null,
               // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
               // voltava para "Agendado" com o cronometro rodando.
               restore: {
@@ -491,37 +503,34 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
+          <FlowOnboarding flow="kanban" />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
-          {/* Header */}
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
-              (a direita), em vez de espalhada pelo corpo da pagina. */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl text-title font-bold">
-                  <span className="gradient-text">Kanban</span>
-                </h1>
+              (a direita), em vez de espalhada pelo corpo da pagina.
+              A.18.36: titulo e acoes no PageHeader. A barra de acoes em massa
+              (selecao de cards) continua sendo barra contextual abaixo. */}
+          <PageHeader
+            showBreadcrumbs={false}
+            title="Kanban"
+            description={`Arraste cards para alterar status${isUpdating ? ' • Atualizando...' : ''}`}
+            actions={
+              <>
                 <FavoriteButton path="/kanban" name="Kanban" />
-              </div>
-              <p className="text-muted-foreground text-sm">
-                Arraste cards para alterar status {isUpdating && '• Atualizando...'}
-                {/* A.18.82: operador precisa saber se esta vendo dado velho */}
-                {jobsUpdatedAt ? (
-                  <span className="ml-2 text-xs text-muted-foreground/80">
-                    • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                    {isFetchingJobs ? ' (atualizando...)' : ''}
-                  </span>
-                ) : null}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-                <Command className="h-3 w-3" /><span className="text-xs">⌘K</span>
-              </Badge>
-            </div>
-          </div>
+                <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+                <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+                  <Command className="h-3 w-3" /><span className="text-xs">⌘K</span>
+                </Badge>
+              </>
+            }
+          />
+          {/* A.18.82: operador precisa saber se esta vendo dado velho */}
+          {jobsUpdatedAt ? (
+            <p className="-mt-2 text-xs text-muted-foreground/80">
+              • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              {isFetchingJobs ? ' (atualizando...)' : ''}
+            </p>
+          ) : null}
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 
