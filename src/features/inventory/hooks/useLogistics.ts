@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -10,8 +9,6 @@ export interface DbShippingProvider {
   contact_info: string | null;
   is_active: boolean;
   created_at: string;
-  /** Ligação com a empresa no Singu V2 (espelho `cadastros_espelho`). */
-  id_origem?: string | null;
 }
 
 export interface DbShipment {
@@ -40,25 +37,13 @@ export interface DbShipment {
 export function useLogistics() {
   const queryClient = useQueryClient();
 
-  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
-  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
-  // `supabase_realtime` pela migration 20261208040000_a298.
-  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['shipments'] });
-    queryClient.invalidateQueries({ queryKey: ['jobs'] });
-  });
-  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
-  });
-
   const providers = useQuery({
     queryKey: ['shipping-providers'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shipping_providers')
-        // F-169: a lista completa alimenta a aba de gestao; o seletor de
-        // envio filtra por is_active na UI.
         .select('*')
+        .eq('is_active', true)
         .order('name');
 
       if (error) throw error;
@@ -242,29 +227,11 @@ export function useLogistics() {
     }
   });
 
-  // F-169: cadastro de transportadoras era somente leitura na UI.
-  const saveProvider = useMutation({
-    mutationFn: async ({ id, name, contact_info, is_active, id_origem }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean; id_origem?: string | null }) => {
-      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }), ...(id_origem === undefined ? {} : { id_origem }) };
-      const query = id
-        ? supabase.from('shipping_providers').update(payload).eq('id', id)
-        : supabase.from('shipping_providers').insert(payload);
-      const { error } = await query;
-      if (error) throw error;
-    },
-    onSuccess: (_d, v) => {
-      queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
-      toast.success(v.id ? 'Transportadora atualizada' : 'Transportadora cadastrada');
-    },
-    onError: (e: Error) => showErrorToast(e, 'Erro ao salvar transportadora'),
-  });
-
   return {
     providers,
     shipments,
     createShipment,
     updateShipment,
-    archiveShipment,
-    saveProvider
+    archiveShipment
   };
 }
