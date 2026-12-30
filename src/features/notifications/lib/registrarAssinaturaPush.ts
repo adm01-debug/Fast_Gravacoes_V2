@@ -1,9 +1,12 @@
 import { supabase } from '@/integrations/supabase/client';
 
-// Mesma chave usada por usePushSubscription/useWebPushNotifications: o
-// endpoint criado aqui e o que o send-push-notification cifra depois, entao a
-// chave precisa ser a mesma dos outros caminhos de inscricao.
+// A.10.94: fonte unica da chave publica VAPID do front. O endpoint criado aqui
+// e o que o send-push-notification cifra depois; useWebPushNotifications (tela
+// de admin) e usePushSubscription importam desta constante em vez de manter
+// copias. O fallback continua enquanto VITE_VAPID_PUBLIC_KEY nao estiver no
+// Vercel (A.10.89..A.10.95).
 export const VAPID_PUBLIC_KEY =
+  import.meta.env.VITE_VAPID_PUBLIC_KEY ||
   'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
 
 function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
