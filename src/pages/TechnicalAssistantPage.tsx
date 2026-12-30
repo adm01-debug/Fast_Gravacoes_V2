@@ -1,15 +1,7 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Zap, Printer, Sun, Flame, Sparkles, Scissors, LayoutPanelLeft } from "lucide-react";
+import { Zap, Printer, Sun, Flame, Sparkles, Scissors, BookOpen, Settings } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useTechnicalConversations, useTechnicalMessages, TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -18,7 +10,8 @@ import { ChatArea } from "@/components/technical-assistant/ChatArea";
 import { TechnicalTelemetryPanel } from "@/components/technical-assistant/TechnicalTelemetryPanel";
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/technical-assistant`;
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -40,7 +33,6 @@ const TechnicalAssistantPage = () => {
   const [localMessages, setLocalMessages] = useState<TechnicalMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [showTelemetry, setShowTelemetry] = useState(true);
 
   const filteredConversations = useMemo(() => {
     return conversations.filter(conv => {
@@ -83,8 +75,9 @@ const TechnicalAssistantPage = () => {
   };
 
   const streamChat = async (userMessages: { role: string; content: string }[]) => {
-    const resp = await edgeFunctionFetch("technical-assistant", {
+    const resp = await fetch(CHAT_URL, {
       method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
       body: JSON.stringify({ messages: userMessages }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
@@ -113,7 +106,7 @@ const TechnicalAssistantPage = () => {
                 if (last?.role === "assistant" && last.id.startsWith('temp-')) {
                   return [...prev.slice(0, -1), { ...last, content: assistantContent }];
                 }
-                return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, created_at: new Date().toISOString() }];
+                return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId!, role: "assistant", content: assistantContent, created_at: new Date().toISOString() }];
               });
             }
           } catch (e) { /* Ignore partial JSON */ }
@@ -158,40 +151,7 @@ const TechnicalAssistantPage = () => {
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px] font-black uppercase tracking-widest text-primary border-primary/30 bg-primary/10">Status: Online</Badge>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">Sincronizado com SPC</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="h-8 text-[10px] font-black uppercase tracking-widest gap-2 bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-primary/5 group"
-              onClick={() => {
-                toast.info("Relatório SPC gerado com sucesso", {
-                  description: "Download iniciado: REL_SPC_" + new Date().toISOString().split('T')[0] + ".pdf",
-                });
-              }}
-            >
-              <Printer className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-              Exportar SPC
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className={cn("h-8 text-[10px] font-black uppercase tracking-widest gap-2", showTelemetry && "text-primary bg-primary/5")}
-              onClick={() => setShowTelemetry(!showTelemetry)}
-            >
-              <LayoutPanelLeft className="h-3.5 w-3.5" />
-              {showTelemetry ? "Ocultar Telemetria" : "Mostrar Telemetria"}
-            </Button>
-          </div>
-        </div>
-        <div className="flex flex-1 gap-0 min-h-0 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-2xl">
+        <div className="flex flex-1 gap-4 min-h-0">
           <ConversationSidebar
             conversations={filteredConversations}
             selectedId={selectedConversationId}
@@ -211,8 +171,7 @@ const TechnicalAssistantPage = () => {
             onCancelEdit={() => setEditingId(null)}
             onEditTitleChange={setEditTitle}
           />
-          <div className="flex-1 flex flex-col min-w-0">
-            <ChatArea
+          <ChatArea
             selectedConversationId={selectedConversationId}
             messages={localMessages}
             isStreaming={isStreaming}
@@ -223,8 +182,7 @@ const TechnicalAssistantPage = () => {
             onNewConversation={handleNewConversation}
             isCreating={createConversation.isPending}
             suggestions={techniqueSuggestions}
-            />
-          </div>
+          />
 
           <AnimatePresence>
             {showTelemetry && (
