@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, ArrowRight } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HyperInsight {
@@ -84,11 +84,8 @@ export function HyperInsights() {
                 {insight.description}
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Action Needed</span>
-                <button className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:gap-2 transition-all">
-                  {insight.action}
-                  <ArrowRight className="h-3 w-3" />
-                </button>
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
+                <span className="text-[10px] font-black uppercase text-primary">{insight.action}</span>
               </div>
             </CardContent>
           </Card>
