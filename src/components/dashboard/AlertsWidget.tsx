@@ -1,9 +1,8 @@
-import { clickableProps } from '@/lib/a11y';
 import { AlertTriangle, Clock, AlertCircle, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
+import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { useSchedulingData } from '@/features/jobs';
 import { AlertScheduleModal } from './AlertScheduleModal';
@@ -35,7 +34,7 @@ export function AlertsWidget() {
     // Load alerts configuration for thresholds
     const storedThresholds = localStorage.getItem('alert-thresholds');
     const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    const thresholds = { bottleneckRiskMinutes: 480 };
+    let thresholds = { bottleneckRiskMinutes: 480 };
     let entityThresholds: Record<string, number> = {};
 
     if (storedThresholds) {
@@ -43,7 +42,6 @@ export function AlertsWidget() {
         const parsed = JSON.parse(storedThresholds);
         if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
       } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
         localStorage.removeItem('alert-thresholds');
       }
     }
@@ -52,7 +50,6 @@ export function AlertsWidget() {
       try {
         entityThresholds = JSON.parse(entityThresholdsStored);
       } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
         localStorage.removeItem('entity-thresholds');
       }
     }
@@ -65,8 +62,8 @@ export function AlertsWidget() {
       alertList.push({ id: `delayed-${job.id}`, type: 'delayed', title: 'Job Atrasado', description: `${job.order_number} ultrapassou o prazo previsto`, time: job.updated_at ? new Date(job.updated_at) : now });
     });
 
-    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = parseDateOnly(job.scheduled_date); return !!jobDate && jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
-      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: (job.scheduled_date && parseDateOnly(job.scheduled_date)) || now });
+    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = new Date(job.scheduled_date); return jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
+      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: job.scheduled_date ? new Date(job.scheduled_date) : now });
     });
 
     jobs.filter(job => job.priority === 'high' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -153,7 +150,7 @@ export function AlertsWidget() {
     <>
       <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
         <CardHeader className="pb-2 pt-3 px-3">
-          <CardTitle className="text-sm text-title flex items-center gap-2">
+          <CardTitle className="text-sm font-display flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-status-delayed/20 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-status-delayed" /></div>
             <span className="gradient-text">Alertas</span>
             {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-[10px] h-5">{alerts.length}</Badge>}
@@ -166,7 +163,7 @@ export function AlertsWidget() {
             alerts.slice(0, 5).map((alert) => {
               const Icon = alertIcons[alert.type];
               return (
-                <div key={alert.id} {...clickableProps(() => handleAlertClick(alert), { label: `Abrir alerta ${alert.title}` })} className={cn("flex items-center gap-2 p-2 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", "hover:-translate-x-0.5 hover:border-primary/30", alert.canSchedule && "group")}>
+                <div key={alert.id} onClick={() => handleAlertClick(alert)} className={cn("flex items-center gap-2 p-2 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20", "hover:-translate-x-0.5 hover:border-primary/30", alert.canSchedule && "group")}>
                   <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', alertColors[alert.type])}><Icon className="w-3 h-3" /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{alert.title}</p>
