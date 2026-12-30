@@ -29,7 +29,7 @@ export function InventoryCard({
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void,
   canAdjustStock: boolean,
-  /** Ausente quando o usuario nao pode gerenciar materiais: o botao nao aparece. */
+  /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
