@@ -31,8 +31,8 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
   const [selectedEntity, setSelectedEntity] = useState<string>('');
   const [entityValue, setEntityValue] = useState<number>(480);
   const fields: Array<{ key: keyof AlertThresholds; label: string; desc: string }> = [
-    { key: 'lowBuffer', label: 'Buffer Baixo (min)', desc: 'Horas em produção antes de avisar que o buffer está curto' },
-    { key: 'criticalBuffer', label: 'Buffer Crítico (min)', desc: 'Tempo em produção para tratá-lo como atrasado' },
+    { key: 'lowBuffer', label: 'Buffer Baixo (%)', desc: 'Alerta quando buffer ficar abaixo deste %' },
+    { key: 'criticalBuffer', label: 'Buffer Crítico (%)', desc: 'Alerta crítico quando buffer muito baixo' },
     { key: 'delayedJobMinutes', label: 'Job Atrasado (minutos)', desc: 'Tempo para considerar um job atrasado' },
     { key: 'oeeWarning', label: 'OEE Warning (%)', desc: 'OEE abaixo deste valor gera warning' },
     { key: 'oeeCritical', label: 'OEE Crítico (%)', desc: 'OEE abaixo deste valor é crítico' },
@@ -52,7 +52,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
           {fields.map(f => (
             <div key={f.key} className="space-y-2">
               <Label>{f.label}</Label>
-              <Input type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value, 10))} />
+              <Input type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value))} />
               <p className="text-xs text-muted-foreground">{f.desc}</p>
             </div>
           ))}
@@ -95,7 +95,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
               <Input
                 type="number"
                 value={entityValue}
-                onChange={(e) => setEntityValue(parseInt(e.target.value, 10))}
+                onChange={(e) => setEntityValue(parseInt(e.target.value))}
                 disabled={!selectedEntity}
               />
             </div>
