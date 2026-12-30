@@ -437,14 +437,8 @@ if (import.meta.main) {
       }
     }
 
-    // A.15.41: action=check sem e-mail e o gate pre-OAuth (Google) — IP,
-    // allowlist global e geo ja foram avaliados acima; a trava por e-mail/IP
-    // de login_lockouts segue abaixo sem identidade de e-mail. As demais acoes
-    // continuam exigindo um e-mail valido.
-    const gatePreOAuth = action === 'check' && normalizedEmail === '';
-
     // Reject malformed email addresses to prevent abuse
-    if (!gatePreOAuth && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
       return new Response(JSON.stringify({ error: 'Invalid email' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
