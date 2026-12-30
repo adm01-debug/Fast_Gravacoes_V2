@@ -9,6 +9,8 @@ const productionState: Record<string, unknown> = {};
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
+  // A.18.124: o painel passou a ler ?modal= da URL (useJobDeepLink).
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
   // O botao do modo kiosk navega por <Link to="/kiosk">.
   Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode }) => (
     <a href={to} {...rest}>{children}</a>
