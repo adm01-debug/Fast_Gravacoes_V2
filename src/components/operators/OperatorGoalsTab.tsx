@@ -167,21 +167,14 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                   )}
                   {canManage && (
                     <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
-                        onClick={() => setGoalToEdit(goal)}
-                      >
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`} onClick={() => setGoalToEdit(goal)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        className="text-destructive hover:text-destructive"
                         aria-label={`Remover meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
                         onClick={() => setGoalToDelete(goal)}
                       >
