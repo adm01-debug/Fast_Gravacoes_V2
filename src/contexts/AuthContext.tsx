@@ -1,66 +1,6 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { useDeviceDetection } from '@/hooks/useDeviceDetection';
-import { toast } from 'sonner';
-
-// Lockout check helper
-async function checkLockout(email: string, ipAddress?: string): Promise<{
-  locked: boolean;
-  remaining_minutes?: number;
-  message?: string;
-  attempts_remaining?: number;
-}> {
-  try {
-    const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-      body: { email, ip_address: ipAddress, action: 'check' }
-    });
-
-    if (error) {
-      return { locked: false };
-    }
-
-    return data;
-  } catch (err) {
-    return { locked: false };
-  }
-}
-
-async function recordLoginAttempt(email: string, success: boolean, ipAddress?: string): Promise<{
-  locked?: boolean;
-  lockout_minutes?: number;
-  attempts_remaining?: number;
-  message?: string;
-}> {
-  try {
-    const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-      body: {
-        email,
-        ip_address: ipAddress,
-        action: success ? 'record_success' : 'record_failure'
-      }
-    });
-
-    if (error) {
-      return {};
-    }
-
-    return data;
-  } catch (err) {
-    return {};
-  }
-}
-
-// Get client IP (best effort)
-async function getClientIP(): Promise<string | undefined> {
-  try {
-    const response = await fetch('https://api.ipify.org?format=json');
-    const data = await response.json();
-    return data.ip;
-  } catch {
-    return undefined;
-  }
-}
 
 export type AppRole = 'coordinator' | 'operator' | 'manager';
 
@@ -93,53 +33,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const { checkDevice } = useDeviceDetection();
 
   const fetchUserData = async (userId: string) => {
-
     try {
       // Fetch profile
-
-      const { data: profileData, error: profileError } = await supabase
+      const { data: profileData } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', userId)
         .maybeSingle();
 
       if (profileData) {
-
         setProfile(profileData as Profile);
-      } else {
-
       }
 
       // Fetch role using RPC
-
-      const { data: roleData, error: roleError } = await supabase
+      const { data: roleData } = await supabase
         .rpc('get_user_role', { _user_id: userId });
 
-      if (roleError) {
-
-      }
-
       if (roleData) {
-
         setRole(roleData as AppRole);
-      } else {
-
       }
     } catch (error) {
-
+      console.error('Error fetching user data:', error);
     }
   };
 
   useEffect(() => {
-
-
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -152,111 +75,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null);
           setRole(null);
         }
-
+        
         setIsLoading(false);
       }
     );
 
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-
+    supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
 
       if (session?.user) {
         fetchUserData(session.user.id);
       }
-
+      
       setIsLoading(false);
     });
 
-    return () => {
-
-      subscription.unsubscribe();
-    };
+    return () => subscription.unsubscribe();
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    // Get client IP for lockout tracking
-    const ipAddress = await getClientIP();
-
-    // Check if account is locked
-    const lockoutStatus = await checkLockout(email, ipAddress);
-    if (lockoutStatus.locked) {
-      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as Error & {
-        isLockout: boolean;
-        remainingMinutes: number;
-      };
-      lockoutError.isLockout = true;
-      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
-      return { error: lockoutError };
-    }
-
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-
-    // Record login attempt result
-    if (error) {
-      const result = await recordLoginAttempt(email, false, ipAddress);
-
-      // If account is now locked, return specific error
-      if (result.locked) {
-        const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as Error & {
-          isLockout: boolean;
-          lockoutMinutes: number;
-        };
-        lockoutError.isLockout = true;
-        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
-        return { error: lockoutError };
-      }
-
-      // Show remaining attempts warning
-      if (result.attempts_remaining !== undefined && result.attempts_remaining <= 2) {
-        toast.warning(`Atenção: ${result.attempts_remaining} tentativa(s) restante(s)`, {
-          description: 'Após 5 tentativas falhas, sua conta será bloqueada temporariamente.',
-          duration: 5000,
-        });
-      }
-
-      return { error };
-    }
-
-    // Login successful - reset lockout
-    await recordLoginAttempt(email, true, ipAddress);
-
-    // Se login bem-sucedido, verificar dispositivo
-    if (data.user) {
-      try {
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-        const result = await checkDevice(
-          data.user.id,
-          data.user.email || email,
-          profileData?.full_name || undefined
-        );
-
-        if (result.isNewDevice) {
-          toast.info('Novo dispositivo detectado', {
-            description: 'Um email de alerta foi enviado para sua caixa de entrada.',
-            duration: 5000,
-          });
-        }
-      } catch (deviceError) {
-      }
-    }
-
-    return { error: null };
+    return { error };
   };
 
   const signUp = async (email: string, password: string, fullName: string) => {
     const redirectUrl = `${window.location.origin}/`;
-
+    
     const { error } = await supabase.auth.signUp({
       email,
       password,
