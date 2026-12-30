@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -90,8 +91,13 @@ export default function AuthPage() {
     e.preventDefault(); if (!forgotEmail.trim()) { toast.error(t('validation.required')); return; }
     try { z.string().email().parse(forgotEmail); } catch { toast.error(t('auth.invalidEmail')); return; }
     setIsSendingReset(true);
-    const { error } = await supabase.from('password_reset_requests').insert({ user_email: forgotEmail.trim().toLowerCase(), requested_by_name: null });
-    if (error) { if (import.meta.env.DEV)  return; }
+    const { error } = await supabase.from('password_reset_requests').insert({ user_email: forgotEmail.trim().toLowerCase(), requested_by_name: null, status: 'pending' });
+    if (error) { 
+      console.error('Error creating reset request:', error);
+      toast.error('Erro ao enviar solicitação. Tente novamente.');
+      setIsSendingReset(false);
+      return; 
+    }
     toast.success(t('auth.resetRequestSent', 'Solicitação enviada! Aguarde aprovação do gestor.')); setShowForgotPassword(false); setForgotEmail(''); setIsSendingReset(false);
   };
 
@@ -105,6 +111,10 @@ export default function AuthPage() {
 
   return (
     <AuthErrorBoundary>
+      <Helmet>
+        <title>{t('auth.login')} | Fast Gravações</title>
+        <meta name="description" content="Acesse o sistema Fast Gravações para gerenciar sua produção industrial." />
+      </Helmet>
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" /><div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/10 rounded-full blur-3xl" /></div>
         <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
@@ -120,15 +130,42 @@ export default function AuthPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.35 }}>
             <Card variant="elevated" className="border-border/60 shadow-xl dark:shadow-glow-primary/20 backdrop-blur-xl">
               <CardContent className="pt-6">
-                <Tabs defaultValue="login" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 mb-6"><TabsTrigger value="login">{t('auth.login')}</TabsTrigger><TabsTrigger value="signup">{t('auth.register')}</TabsTrigger></TabsList>
-                  <TabsContent value="login">
-                    <AuthLoginForm loginEmail={loginEmail} loginPassword={loginPassword} rememberMe={rememberMe} isLoading={isLoading} socialLoading={socialLoading} errors={errors} onEmailChange={setLoginEmail} onPasswordChange={setLoginPassword} onRememberMeChange={setRememberMe} onSubmit={handleLogin} onGoogleLogin={handleGoogleLogin} onForgotPassword={() => setShowForgotPassword(true)} onPasskeySuccess={() => navigate('/')} />
-                  </TabsContent>
-                  <TabsContent value="signup">
-                    <AuthSignupForm signupName={signupName} signupEmail={signupEmail} signupPassword={signupPassword} signupConfirmPassword={signupConfirmPassword} isLoading={isLoading} errors={errors} onNameChange={setSignupName} onEmailChange={setSignupEmail} onPasswordChange={setSignupPassword} onConfirmPasswordChange={setSignupConfirmPassword} onSubmit={handleSignup} />
-                  </TabsContent>
-                </Tabs>
+                <AnimatePresence mode="wait">
+                  {mfaFactorId ? (
+                    <motion.div
+                      key="mfa"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                    >
+                      <MFALoginVerification
+                        factorId={mfaFactorId}
+                        onSuccess={() => navigate('/')}
+                        onCancel={() => setMfaFactorId(null)}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="tabs"
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                    >
+                      <Tabs defaultValue="login" className="w-full">
+                        <TabsList className="grid w-full grid-cols-2 mb-6">
+                          <TabsTrigger value="login">{t('auth.login')}</TabsTrigger>
+                          <TabsTrigger value="signup">{t('auth.register')}</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="login">
+                          <AuthLoginForm loginEmail={loginEmail} loginPassword={loginPassword} rememberMe={rememberMe} isLoading={isLoading} socialLoading={socialLoading} errors={errors} onEmailChange={setLoginEmail} onPasswordChange={setLoginPassword} onRememberMeChange={setRememberMe} onSubmit={handleLogin} onGoogleLogin={handleGoogleLogin} onForgotPassword={() => setShowForgotPassword(true)} onPasskeySuccess={() => navigate('/')} />
+                        </TabsContent>
+                        <TabsContent value="signup">
+                          <AuthSignupForm signupName={signupName} signupEmail={signupEmail} signupPassword={signupPassword} signupConfirmPassword={signupConfirmPassword} isLoading={isLoading} errors={errors} onNameChange={setSignupName} onEmailChange={setSignupEmail} onPasswordChange={setSignupPassword} onConfirmPasswordChange={setSignupConfirmPassword} onSubmit={handleSignup} />
+                        </TabsContent>
+                      </Tabs>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </CardContent>
             </Card>
           </motion.div>
