@@ -24,7 +24,7 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-success/20 group cursor-pointer hover:bg-success/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success"
           >
             {goldStandardUrl ? (
-              <img src={goldStandardUrl} alt="Padrão Ouro" className="w-full h-full object-cover" />
+              <img src={goldStandardUrl} alt="Padrão Ouro" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <>
                 <Maximize2 className="h-6 w-6 text-success/40 group-hover:scale-110 transition-transform" />
@@ -49,7 +49,7 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-rose-500/20 group cursor-pointer hover:bg-rose-500/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             {failureStandardUrl ? (
-              <img src={failureStandardUrl} alt="Padrão Falha" className="w-full h-full object-cover" />
+              <img src={failureStandardUrl} alt="Padrão Falha" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <>
                 <AlertTriangle className="h-6 w-6 text-rose-500/40 group-hover:shake transition-transform" />
