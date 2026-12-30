@@ -1,7 +1,6 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,17 +18,17 @@ import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/features/jobs';
-import { useUpdateJobStatus } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useUpdateJobStatus } from '@/hooks/useJobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/features/jobs';
-import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
+import { DbJob, DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } from '@dnd-kit/core';
-import { useWeeklyDragDrop } from '@/features/jobs';
+import { useWeeklyDragDrop } from '@/hooks/useWeeklyDragDrop';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
@@ -92,9 +91,9 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               </div>
             )}
             <div className="pt-2 border-t border-border/40 mt-2 flex justify-end">
-              <JobQuickActions
-                jobId={job.id}
-                currentStatus={job.status as JobStatus}
+              <JobQuickActions 
+                jobId={job.id} 
+                currentStatus={job.status as JobStatus} 
                 onStatusChange={(id, status) => updateStatus({ jobId: id, status })}
               />
             </div>
@@ -137,7 +136,7 @@ export default function WeeklyCalendar() {
   const { mutate: updateStatus } = useUpdateJobStatus();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay } = useCalendarPreferences('weekly');
-
+  
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
     filters,
@@ -159,8 +158,9 @@ export default function WeeklyCalendar() {
   const weekJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
+      return jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
 
@@ -187,10 +187,9 @@ export default function WeeklyCalendar() {
   const jobsByMachineAndDay = useMemo(() => {
     const grouped: Record<string, Record<string, DbJob[]>> = {};
     weekJobs.forEach((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      if (!job.machine_id || !jobDate) return;
+      if (!job.machine_id || !job.scheduled_date) return;
       if (!grouped[job.machine_id]) grouped[job.machine_id] = {};
-      const dayKey = format(jobDate, 'yyyy-MM-dd');
+      const dayKey = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
       if (!grouped[job.machine_id][dayKey]) grouped[job.machine_id][dayKey] = [];
       grouped[job.machine_id][dayKey].push(job);
     });
