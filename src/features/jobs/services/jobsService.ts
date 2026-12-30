@@ -1,10 +1,8 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
-import { logger } from '@/lib/logger';
-import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
-import { assertTransition } from './jobStateMachine';
 
-export type { JobStatus, JobPriority };
+export type JobStatus = 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
+export type JobPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 // Base Job type from DB, but with strictly typed status and priority
 export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], 'status' | 'priority'> {
@@ -33,20 +31,9 @@ export const jobsService = {
     }
     
     const { data, error } = await query.order('created_at', { ascending: false });
-    // Propagate the error instead of silently returning an empty list. Swallowing
-    // it here made connectivity/RLS failures indistinguishable from "no jobs" in
-    // the UI; callers (React Query) already handle thrown errors and surface them.
     if (error) throw error;
-
-    // Runtime validation with Schema fallback
-    return (data || []).map(row => {
-      const result = jobSchema.safeParse(row);
-      if (!result.success) {
-        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
-        return row as unknown as JobWithRelations;
-      }
-      return result.data as unknown as JobWithRelations;
-    });
+    
+    return (data || []) as unknown as JobWithRelations[];
   },
 
   async getById(id: string): Promise<JobWithRelations> {
@@ -68,17 +55,10 @@ export const jobsService = {
   },
 
   async updateStatus(id: string, status: JobStatus): Promise<Job> {
-    const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
-      supabase.auth.getUser(),
-      supabase.from('jobs').select('status').eq('id', id).single(),
-    ]);
-    if (fetchErr) throw fetchErr;
-
-    assertTransition(current.status as JobStatus, status);
-
-    const updateData: JobUpdate = {
-      status,
-      updated_at: new Date().toISOString()
+    const { data: { user } } = await supabase.auth.getUser();
+    const updateData: JobUpdate = { 
+      status, 
+      updated_at: new Date().toISOString() 
     };
 
     if (status === 'production') {
@@ -98,9 +78,9 @@ export const jobsService = {
 
   async syncToBitrix24(jobId: string, status: JobStatus) {
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      if (supabaseUrl) {
-        fetch(`${supabaseUrl}/functions/v1/bitrix24-sync?action=push`, {
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      if (projectId) {
+        fetch(`https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=push`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

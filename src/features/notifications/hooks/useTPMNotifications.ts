@@ -2,7 +2,7 @@ import { useEffect, useCallback, useRef, useState } from 'react';
 import { usePushNotifications } from '@/features/notifications';
 import { useNotificationSounds } from '@/features/notifications';
 import { supabase } from '@/integrations/supabase/client';
-import { MaintenanceAlert } from '@/features/maintenance/hooks/types';
+import { MaintenanceAlert } from '@/hooks/tpm/types';
 import { toast } from 'sonner';
 
 export interface TPMNotificationPreferences {
@@ -162,7 +162,7 @@ export const useTPMNotifications = () => {
   }, [sendNotification]);
 
   // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string } }> => {
+  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<any> => {
     try {
       const { data: settings } = await supabase
         .from('user_notification_settings')
@@ -223,7 +223,7 @@ export const useTPMNotifications = () => {
 
       toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
       return { success: true, recipients };
-    } catch {
+    } catch (error: any) {
 
       toast.error('Erro ao processar notificação de teste');
       return { success: false, recipients: [] };

@@ -122,20 +122,20 @@ export default function OperatorsPage() {
     <MainLayout>
       <div className="space-y-6">
         <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
+          <title>Workforce Excellence | Gestão de Operadores</title>
+          <meta name="description" content="Gestão de competências, produtividade e ranking global de operadores da fábrica." />
         </Helmet>
         <Breadcrumbs />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Workforce Excellence 10/10</span>
               </h1>
               <FavoriteButton path="/operators" name="Operadores" />
             </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
+            <p className="text-muted-foreground">Orquestração de capital humano e competências técnicas</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -323,7 +323,7 @@ export default function OperatorsPage() {
                           Desde {format(new Date(operator.created_at), "MMM yyyy", { locale: ptBR })}
                         </span>
                         {!isOnline(operator.user_id) && getLastSeen(operator.user_id) && (
-                          <span className="flex items-center gap-1 text-muted-foreground">
+                          <span className="flex items-center gap-1 text-muted-foreground/70">
                             <Clock className="h-3 w-3" />
                             Visto {formatLastSeen(getLastSeen(operator.user_id))}
                           </span>
@@ -508,7 +508,7 @@ export default function OperatorsPage() {
         <Dialog open={!!operatorForQR} onOpenChange={() => setOperatorForQR(null)}>
           <DialogContent className="sm:max-w-xs text-center p-6">
             <DialogHeader>
-              <DialogTitle className="text-center text-title font-black uppercase tracking-tighter">Crachá Digital</DialogTitle>
+              <DialogTitle className="text-center font-display font-black uppercase tracking-tighter">Crachá Digital</DialogTitle>
               <DialogDescription className="text-center">FAST GRAVAÇÕES - Identificação Industrial</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col items-center gap-6 py-6 bg-gradient-to-b from-primary/5 to-transparent rounded-2xl border border-primary/10">
@@ -635,7 +635,7 @@ export default function OperatorsPage() {
                       className="w-full mt-2"
                       onClick={() => {
                         setDetailsModalOpen(false);
-                        if (operatorToShowDetails) handleOpenAssignment(operatorToShowDetails);
+                        handleOpenAssignment(operatorToShowDetails!);
                       }}
                     >
                       Gerenciar Atribuições
