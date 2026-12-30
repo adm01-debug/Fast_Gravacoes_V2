@@ -1,9 +1,6 @@
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { reportBodySchema } from "./schemas.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -60,27 +57,6 @@ Deno.serve(async (req) => {
       return forbidden;
     }
 
-    // A.16.50/A.16.59: relatorio percorre o periodo inteiro e nao tinha teto
-    // nenhum. Mesmo helper e mesma tabela (`rate_limit_settings`) das outras
-    // funcoes, por usuario que pede o arquivo.
-    const rateClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const rateLimited = await checkRateLimit(rateClient, {
-      endpoint: "pdf-generator",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 30,
-      windowSeconds: 3600,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
-    }
-
     const body = await req.json().catch(() => null);
     if (!body) {
       return new Response(JSON.stringify({ error: "Invalid request body" }), {
@@ -88,33 +64,20 @@ Deno.serve(async (req) => {
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
-    // A.14.19: `data` era `unknown` e ia direto para o gerador — payload torto
-    // virava campo vazio no arquivo entregue, sem aviso. Agora o corpo é
-    // validado por tipo antes de montar qualquer texto.
-    const parsed = reportBodySchema.safeParse(body);
-    if (!parsed.success) {
-      const primeiro = parsed.error.issues[0];
-      // Mesma mensagem e status de antes para tipo desconhecido (contrato dos
-      // chamadores); o detalhe do campo errado vai junto quando o tipo é válido.
-      const tipoInvalido = primeiro?.code === "invalid_union";
-      log.warn("validation.rejected", { issue: primeiro?.code, path: primeiro?.path?.join(".") });
-      return new Response(
-        JSON.stringify(
-          tipoInvalido
-            ? { error: "Tipo de relatório inválido" }
-            : {
-                error: `Dados do relatório inválidos: ${primeiro?.path?.join(".") || "data"} — ${primeiro?.message}`,
-              },
-        ),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } },
-      );
-    }
+    const { type, data, options } = body;
 
-    const { type, data, options } = parsed.data;
+    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
+    type AllowedType = typeof ALLOWED_TYPES[number];
+    if (!ALLOWED_TYPES.includes(type)) {
+      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
 
     let textContent: Uint8Array;
 
-    switch (type) {
+    switch (type as AllowedType) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -126,7 +89,7 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent.buffer as ArrayBuffer, {
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
         ...cors,
         // Honesto: o corpo é texto UTF-8, não um PDF binário.
