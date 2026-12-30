@@ -99,15 +99,9 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
           <Badge variant="outline" className="text-[8px] h-4 border-primary/20 text-primary">SPC READY</Badge>
         </div>
         <div className="flex items-center gap-2">
-          <button 
-            onClick={() => {
-              toast.success("Todos os parâmetros enviados para a máquina");
-            }}
-            className="text-[9px] font-black uppercase tracking-tighter text-primary hover:underline"
-          >
-            Sincronizar Tudo
-          </button>
-          <div className="w-px h-3 bg-border/50 mx-1" />
+          {/* Etapa 081: o antigo "Sincronizar Tudo" so disparava um toast de sucesso;
+              nao existe envio de parametros para a maquina. O "Copiar" ao lado e o
+              que entrega o valor de verdade ao operador. */}
           <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted">
             {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
@@ -120,7 +114,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
-              <th className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground w-10">Ação</th>
             </tr>
           </thead>
           <tbody>
@@ -129,11 +122,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                 {row.map((cell, j) => (
                   <td key={j} className="px-4 py-2 font-medium">{cell.trim()}</td>
                 ))}
-                <td className="px-4 py-2">
-                  <button className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 hover:text-primary transition-all">
-                    <Check className="h-3 w-3" />
-                  </button>
-                </td>
               </tr>
             ))}
           </tbody>
