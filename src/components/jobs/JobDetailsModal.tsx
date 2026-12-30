@@ -12,20 +12,10 @@ import { Button, LoadingButton } from "@/components/ui/button";
 import { safeParseInt } from "@/lib/utils";
 
 import {
-  Calendar,
-  Clock,
-  User,
   Package,
-  Palette,
-  Play,
-  Pause,
-  CheckCircle,
-  AlertTriangle,
-  RotateCcw,
   FileText,
   Hash,
   Building,
-  QrCode,
   Copy,
   History,
   DollarSign,
@@ -38,7 +28,6 @@ import {
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
 import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
-import { JobPriority, JobStatus } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -68,7 +57,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.string(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -129,7 +118,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -472,7 +461,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
+  const { exportAuditTrail } = useDataExport('jobs');
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
