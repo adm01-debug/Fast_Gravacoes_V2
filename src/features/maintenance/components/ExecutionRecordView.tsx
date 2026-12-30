@@ -3,6 +3,8 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { AlertTriangle, Calendar, Camera, CheckCircle, CheckCircle2, CheckSquare, ClipboardList, Clock, Eye, FileText, Package, PenTool, User, Wrench, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import type { ReactNode } from 'react';
+import { useStoredFileUrl } from '@/hooks/useStoredFileUrl';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
@@ -294,9 +296,9 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                           </td>
                           <td className="px-4 py-3 text-center">
                             {r.photo_url ? (
-                              <a href={r.photo_url} target="_blank" rel="noreferrer" className="text-primary hover:underline flex items-center justify-center gap-1">
+                              <StoredPhotoLink value={r.photo_url} className="text-primary hover:underline flex items-center justify-center gap-1">
                                 <Camera className="h-4 w-4" /> Ver
-                              </a>
+                              </StoredPhotoLink>
                             ) : '-'}
                           </td>
                         </tr>
@@ -437,5 +439,24 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
               </div>
             </div>
+  );
+}
+
+/** Link "Ver" que resolve a referência da foto antes de abrir (etapa 021). */
+function StoredPhotoLink({
+  value,
+  className,
+  children,
+}: {
+  value: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const url = useStoredFileUrl(value);
+  if (!url) return <>-</>;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className={className}>
+      {children}
+    </a>
   );
 }
