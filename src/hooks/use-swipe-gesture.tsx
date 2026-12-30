@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 export interface SwipeGestureOptions {
   onSwipeLeft?: () => void;
@@ -11,12 +10,6 @@ export interface SwipeGestureOptions {
   velocityThreshold?: number; // Minimum velocity to trigger swipe
   preventScroll?: boolean;
   disabled?: boolean;
-  /**
-   * A.18.153: largura (px) da faixa na borda esquerda que pode iniciar o
-   * gesto de voltar. 0 (padrao) desliga a exigencia. Sem isso, arrastar um
-   * cartao no meio da tela disparava "Voltar".
-   */
-  edgeWidth?: number;
 }
 
 export type SwipeDirection = 'left' | 'right' | 'up' | 'down';
@@ -26,21 +19,7 @@ export interface SwipeState {
   direction: SwipeDirection | null;
   distance: number;
   velocity: number;
-  /**
-   * A.18.61: o dedo nasceu dentro da faixa de `edgeWidth`. O toque que comeca
-   * no meio da tela continua medindo o arrasto, mas nao deve acender o
-   * indicador de "Voltar" — o gesto ali nem vai voltar.
-   */
-  origemNaBorda: boolean;
 }
-
-const SEM_GESTO: SwipeState = {
-  swiping: false,
-  direction: null,
-  distance: 0,
-  velocity: 0,
-  origemNaBorda: false,
-};
 
 export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
   options: SwipeGestureOptions = {}
@@ -55,25 +34,29 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
     velocityThreshold = 0.3,
     preventScroll = false,
     disabled = false,
-    edgeWidth = 0,
   } = options;
 
-  // A.18b.7: o gesto de "Voltar" desliza o conteudo - e justamente o
-  // movimento que quem pediu "reduzir animacoes" nao quer sentir ao navegar.
-  const reduzirMovimento = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const gestoDesligado = disabled || reduzirMovimento;
-
   const ref = React.useRef<T>(null);
-  const [state, setState] = React.useState<SwipeState>(SEM_GESTO);
+  const [state, setState] = React.useState<SwipeState>({
+    swiping: false,
+    direction: null,
+    distance: 0,
+    velocity: 0,
+  });
 
   const touchStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   // Live mirror of the swipe state so touchend reads the latest values without
   // forcing `state` into the effect deps (which re-binds listeners every move).
-  const swipeRef = React.useRef<SwipeState>(SEM_GESTO);
+  const swipeRef = React.useRef<SwipeState>({
+    swiping: false,
+    direction: null,
+    distance: 0,
+    velocity: 0,
+  });
 
   React.useEffect(() => {
     const element = ref.current;
-    if (!element || gestoDesligado) return;
+    if (!element || disabled) return;
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
@@ -87,7 +70,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
         direction: null,
         distance: 0,
         velocity: 0,
-        origemNaBorda: edgeWidth > 0 && touch.clientX <= edgeWidth,
       };
       swipeRef.current = next;
       setState(next);
@@ -103,8 +85,8 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       const absY = Math.abs(deltaY);
 
       // Determine swipe direction based on dominant axis
-      let direction: SwipeDirection | null;
-      let distance: number;
+      let direction: SwipeDirection | null = null;
+      let distance = 0;
 
       if (absX > absY) {
         direction = deltaX > 0 ? 'right' : 'left';
@@ -125,7 +107,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
         direction,
         distance,
         velocity,
-        origemNaBorda: swipeRef.current.origemNaBorda,
       };
       swipeRef.current = next;
       setState(next);
@@ -135,17 +116,9 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       if (!touchStart.current) return;
 
       const { direction, distance, velocity } = swipeRef.current;
-      // A.18.153: "voltar" so vale se o dedo nasceu na borda esquerda.
-      const nasceuNaBorda = touchStart.current.x <= edgeWidth;
 
       // Check if swipe meets thresholds
       if (direction && (distance >= threshold || velocity >= velocityThreshold)) {
-        if (direction === 'right' && edgeWidth > 0 && !nasceuNaBorda) {
-          touchStart.current = null;
-          swipeRef.current = SEM_GESTO;
-          setState(SEM_GESTO);
-          return;
-        }
         switch (direction) {
           case 'left':
             onSwipeLeft?.();
@@ -164,14 +137,16 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       }
 
       touchStart.current = null;
-      swipeRef.current = SEM_GESTO;
-      setState(SEM_GESTO);
+      const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+      swipeRef.current = reset;
+      setState(reset);
     };
 
     const handleTouchCancel = () => {
       touchStart.current = null;
-      swipeRef.current = SEM_GESTO;
-      setState(SEM_GESTO);
+      const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
+      swipeRef.current = reset;
+      setState(reset);
     };
 
     element.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -185,7 +160,7 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       element.removeEventListener('touchend', handleTouchEnd);
       element.removeEventListener('touchcancel', handleTouchCancel);
     };
-  }, [gestoDesligado, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold, edgeWidth]);
+  }, [disabled, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold]);
 
   return { ref, ...state };
 }
