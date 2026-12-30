@@ -1,10 +1,11 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -66,45 +67,22 @@ export function useOperatorGoals() {
   const { data: goals, isLoading } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('operator_goals')
-          .select('*')
-          .order('period_start', { ascending: false });
+      const { data, error } = await supabase
+        .from('operator_goals')
+        .select('*')
+        .order('period_start', { ascending: false });
 
-        if (error) {
-          throw error;
-        }
-        return (data || []) as OperatorGoal[];
-      } catch (err) {
-        throw err;
-      }
+      if (error) throw error;
+      return (data || []) as OperatorGoal[];
     },
     staleTime: STALE_TIMES.USER,
     ...defaultQueryOptions,
   });
 
   // Subscribe to realtime updates for operator goals
-  useEffect(() => {
-    const channel = supabase
-      .channel('operator-goals-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'operator_goals'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  useRealtimeChannel('operator-goals-changes', [{ table: 'operator_goals' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
+  });
 
   // Create goal mutation
   const createGoalMutation = useMutation({
