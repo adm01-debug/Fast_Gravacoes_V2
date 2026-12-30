@@ -8,9 +8,9 @@ import type {
   PackagingRegisterForm,
 } from '../types/packaging.schema';
 
-/** Teto de tamanho da foto de defeito (mesmo limite do balde, etapa 023). */
-export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
-
+// Fotos de defeito de embalagem: mesma lista do accept do formulario, sem
+// HEIC porque o navegador nao entrega o tipo real dele em file-type.
+const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -189,14 +189,12 @@ export const packagingService = {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
 
-    // Etapa 146: valida o conteúdo real antes de enviar (defesa no serviço,
-    // porque a restrição do balde sozinha não barra um .exe renomeado).
-    const validation = await validateFileMagicBytes(file);
+    // Validacao no cliente e conveniencia: quem manda e a restricao do balde.
+    // O envio ia direito para o storage, entao um .exe renomeado para .jpg
+    // passava (SEG-06).
+    const validation = await validateFileMagicBytes(file, DEFECT_PHOTO_TYPES);
     if (!validation.isValid) {
-      throw new Error(validation.error ?? 'Arquivo inválido');
-    }
-    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
-      throw new Error('Foto muito grande (máximo 10 MB)');
+      throw new Error(validation.error ?? 'Arquivo inválido.');
     }
 
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
@@ -207,9 +205,7 @@ export const packagingService = {
     if (error) throw error;
     const { data } = await supabase.storage
       .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 5);
-    // Etapa 021: o registro guarda o caminho; a URL curta serve só para a
-    // pré-visualização imediata.
-    return data?.signedUrl || path;
+      .createSignedUrl(path, 60 * 60 * 24 * 30);
+    return data?.signedUrl ?? '';
   },
 };
