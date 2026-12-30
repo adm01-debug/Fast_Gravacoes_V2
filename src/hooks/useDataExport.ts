@@ -1,8 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
 
 type TableName = keyof Database['public']['Tables'];
@@ -110,50 +108,8 @@ export function useDataExport(tableName: TableName) {
     }
   }, [tableName]);
 
-  const exportAuditTrail = useCallback(async (filters: any, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
-    setIsExporting(true);
-    try {
-      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
-      
-      if (filters.entityType) query = query.eq('entity_type', filters.entityType);
-      if (filters.entityId) query = query.eq('entity_id', filters.entityId);
-      if (filters.fromDate) query = query.gte('created_at', filters.fromDate);
-      if (filters.toDate) query = query.lte('created_at', filters.toDate);
-
-      const { data, error } = await query;
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        toast.info('Nenhum dado para exportar');
-        return;
-      }
-
-      const formattedFileName = fileName ?? `audit_export_${format(new Date(), 'yyyy-MM-dd')}`;
-      
-      if (formatType === 'pdf') {
-        // Simple PDF simulation since we don't have a library like jspdf easily available without adding it
-        // and we want to avoid complex dependencies if possible.
-        // For a real production app, we would use a PDF library or an Edge Function.
-        toast.info('Geração de PDF iniciada...');
-        // In a real scenario, we'd call a PDF generation service or library.
-        // For now, let's keep CSV as primary and mention PDF in UI is coming or simulated.
-        const csv = convertToCSV(data as Record<string, unknown>[]);
-        downloadFile(csv, `${formattedFileName}.csv`, 'text/csv');
-      } else {
-        const csv = convertToCSV(data as Record<string, unknown>[]);
-        downloadFile(csv, `${formattedFileName}.csv`, 'text/csv');
-      }
-      
-      toast.success(`${data.length} registros de auditoria exportados`);
-    } catch (error) {
-      toast.error('Erro na exportação de auditoria');
-    } finally {
-      setIsExporting(false);
-    }
-  }, []);
-
   return {
     exportData,
-    exportAuditTrail,
     isExporting,
   };
 }
