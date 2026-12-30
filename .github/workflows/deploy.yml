@@ -1,7 +1,21 @@
 name: Deploy
 
 on:
-  push:
+  # Encadeado na CI: o deploy só parte de uma execução concluída do
+  # "CI — Quality Gates" na main. Com `push: [main]` ele corria em paralelo ao
+  # Quality Gate — foi assim que o commit 78f3148 aplicou migration em produção
+  # com a CI vermelha. Os checkouts usam `workflow_run.head_sha` (vazio no
+  # dispatch → cai no ref padrão).
+  #
+  # Todo job exige `workflow_run.event == 'push'` ALÉM de
+  # `conclusion == 'success'`. Sem isso o filtro `branches: [main]` não basta:
+  # a CI também roda em `pull_request`, e ali `head_branch` é a branch de
+  # origem — um PR vindo de fork cuja branch se chame `main` passaria o filtro
+  # e este workflow, que tem os segredos de produção, faria checkout do código
+  # do fork. Com `event == 'push'`, o head_sha é sempre um commit já na main.
+  workflow_run:
+    workflows: ['CI — Quality Gates']
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,12 +30,14 @@ concurrency:
 jobs:
   security-scan:
     name: Security Scan
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -40,7 +56,7 @@ jobs:
 
       - name: Check for secrets in code
         # Pinned to v3 tag for supply-chain safety.
-        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           path: ./
           # Fallback to HEAD~1 for workflow_dispatch (github.event.before is empty)
@@ -50,10 +66,16 @@ jobs:
 
   test:
     name: Unit Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    # O gate completo (lint, tipos, baselines, testes) roda aqui: antes este job
+    # rodava apenas `npm run test`, e um erro de lint ou de tipo chegava em
+    # producao porque `vite build` nao checa tipos.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -64,16 +86,32 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
 
+      - name: Lint & type check
+        run: npm run lint && npm run typecheck
+
+      - name: Baselines de qualidade (any e codigo morto)
+        run: npm run quality:any && npm run quality:unused
+
+      - name: Portoes de codigo (rota sem menu, pins de npm, link de reset)
+        # Mesmos portoes que o job `lint` do ci.yml roda. Nenhum depende do banco.
+        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset && npm run quality:edge-contract
+
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
+
       - name: Run tests
         run: npm run test -- --run
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
     timeout-minutes: 20
     needs: [security-scan, test]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -104,11 +142,14 @@ jobs:
   # On main it also gates the real migration job below.
   validate-supabase:
     name: Validate Supabase Target (dry-run)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
     timeout-minutes: 10
     needs: [security-scan, test]
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
@@ -150,12 +191,14 @@ jobs:
   # with no ordering between them.
   apply-migrations:
     name: Apply DB Migrations
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
     timeout-minutes: 10
     needs: [security-scan, test, validate-supabase]
-    if: github.ref == 'refs/heads/main'
+    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
@@ -175,12 +218,14 @@ jobs:
 
   deploy-edge-functions:
     name: Deploy Edge Functions
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
     timeout-minutes: 30
     needs: [security-scan, test, apply-migrations]
-    if: github.ref == 'refs/heads/main'
+    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
@@ -237,3 +282,66 @@ jobs:
             attempt=$((attempt + 1))
             sleep 60
           done
+
+  notify-failure:
+    name: Avisar falha (issue)
+    needs: [security-scan, test, build, validate-supabase, apply-migrations, deploy-edge-functions]
+    # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
+    if: failure()
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ROTULO_WORKFLOW: falha-ci:deploy
+        with:
+          script: |
+            // Uma issue por workflow: enquanto a do rótulo estiver aberta, cada
+            // falha nova vira comentário — não uma issue nova por dia.
+            const rotulos = ['falha-ci', process.env.ROTULO_WORKFLOW];
+            const marcador = `<!-- ${process.env.ROTULO_WORKFLOW} -->`;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const corpo = [
+              marcador,
+              `\`${context.workflow}\` falhou em ${new Date().toISOString()}.`,
+              '',
+              `- run: ${run}`,
+              `- commit: \`${context.sha.slice(0, 7)}\``,
+              `- evento: \`${context.eventName}\``,
+            ].join('\n');
+            for (const name of rotulos) {
+              await github.rest.issues.createLabel({ ...context.repo, name, color: 'e11d48' }).catch(() => {});
+            }
+            const { data: abertas } = await github.rest.issues.listForRepo({
+              ...context.repo,
+              state: 'open',
+              labels: rotulos.join(','),
+              per_page: 1,
+            });
+            if (abertas.length > 0) {
+              // Janela de 6 h: o contexto.yml roda a cada 30 min e inundaria a
+              // issue com um comentário por execução enquanto a falha durasse.
+              const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+              const { data: recentes } = await github.rest.issues.listComments({
+                ...context.repo,
+                issue_number: abertas[0].number,
+                since: desde,
+                per_page: 100,
+              });
+              if (recentes.some((c) => (c.body ?? '').includes(marcador))) {
+                core.notice(`Falha já registrada na issue #${abertas[0].number} nas últimas 6 h.`);
+                return;
+              }
+              await github.rest.issues.createComment({ ...context.repo, issue_number: abertas[0].number, body: corpo });
+              core.notice(`Falha registrada na issue #${abertas[0].number}.`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo,
+                title: `[falha-ci] ${context.workflow}`,
+                body: corpo,
+                labels: rotulos,
+              });
+              core.notice(`Issue #${issue.number} aberta para a falha.`);
+            }
