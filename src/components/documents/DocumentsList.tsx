@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { StoredFileDownloadLink } from '@/components/ui/StoredImage';
 import {
   FileText,
   Image,
@@ -228,9 +227,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <StoredFileDownloadLink value={doc.file_url} fileName={doc.file_name}>
+                      <a href={doc.file_url} download={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </StoredFileDownloadLink>
+                      </a>
                     </Button>
                     {canManage && (
                       <Button
