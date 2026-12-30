@@ -258,10 +258,10 @@ export default function OccurrencesPanel() {
                     </p>
                   ) : null}
                   <div className="space-y-3">
-                    <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="occurrence-photos" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       <Camera className="h-3.5 w-3.5" /> Fotos da ocorrência
                     </Label>
-                    <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} />
+                    <input ref={fileInputRef} id="occurrence-photos" type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} />
                     <Button type="button" variant="outline" size="sm" className="w-full border-dashed" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                       {isUploading ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Enviando...</>) : (<><Upload className="h-4 w-4 mr-2" />Anexar fotos</>)}
                     </Button>

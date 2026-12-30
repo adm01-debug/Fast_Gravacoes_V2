@@ -61,7 +61,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
               <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</Label>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs"><span>Tamanho: {size}px</span></div>
-                <Slider value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
+                <Slider aria-label="Tamanho da etiqueta" value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
               </div>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`${campoUid}-1`} className="text-xs">Exibir Nome/ID</Label>

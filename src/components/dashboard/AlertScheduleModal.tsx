@@ -220,10 +220,10 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Data</Label><Input id={`${campoUid}-1`} type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Horário de Início</Label><Input id={`${campoUid}-2`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
                 <div className="space-y-2">
-                  <Label>Máquina</Label>
+                  <Label htmlFor="alert-machine">Máquina</Label>
                   <div className="flex gap-2">
                     <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-                      <SelectTrigger className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
+                      <SelectTrigger id="alert-machine" className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
                       <SelectContent>
                         {availableMachines.length === 0 ? (<div className="p-2 text-sm text-muted-foreground text-center">Nenhuma máquina disponível</div>) : (
                           availableMachines.map(machine => {

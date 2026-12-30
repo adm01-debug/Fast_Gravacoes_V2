@@ -194,6 +194,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
               <Label className="text-xs">Zoom Visualizador</Label>
               <div className="flex items-center gap-2 pt-1">
                 <Slider
+                  aria-label="Zoom Visualizador"
                   value={[zoom]}
                   min={0.3}
                   max={1.5}
