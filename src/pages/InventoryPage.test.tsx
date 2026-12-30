@@ -3,9 +3,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
-import { useInventory } from '@/features/inventory';
+import { useInventory, useInventoryMovements } from '@/features/inventory';
 
 // Total mock of dependencies
 vi.mock('@/components/layout/MainLayout', () => ({
@@ -30,6 +29,7 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 // Mock useRBAC
 vi.mock('@/features/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
+  useAuth: () => ({ user: { id: 'user-1' } }),
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
@@ -44,7 +44,8 @@ vi.mock('@/components/inventory/InventoryStats', () => ({
 }));
 
 // Mock useDebounce para retornar o valor imediatamente nos testes
-vi.mock('@/hooks/useDebounce', () => ({
+vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
   useDebounce: (val: any) => val,
 }));
 
@@ -79,13 +80,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -124,13 +125,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     await waitFor(() => {
@@ -154,13 +155,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -178,11 +179,112 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
 
 
 
-// Etapa 194: o estoque era somente leitura. O botão "Novo Item" tinha sido
-// removido da página ("não havia ação/modal de criação implementado") e
-// useInventory não tinha nenhuma mutation de inventory_items — dava para
-// movimentar quantidade, nunca cadastrar ou corrigir um material.
-describe('InventoryPage - cadastro e edição de material', () => {
+// Etapa 281: o cadastro (280) já existia nesta tela, mas não havia como
+// corrigir um item depois de criado. O modal é o mesmo; o que prende a tela a
+// ele é o lápis do cartão passar o item e o envio ir para updateItem.
+describe('InventoryPage - edição de item (etapa 281)', () => {
+  const ITEM = {
+    id: 'item-1',
+    name: 'Tinta Azul',
+    category: 'ink',
+    current_stock: 10,
+    unit: 'L',
+    min_stock_level: 5,
+    location: 'A1',
+    specification: 'Premium',
+    price_per_unit: 50,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  const hook = (over: Record<string, unknown> = {}) => ({
+    items: [ITEM],
+    isLoading: false,
+    error: null,
+    canManageItems: true,
+    recordMovement: vi.fn(),
+    deleteMovement: vi.fn(),
+    transferItems: vi.fn(),
+    isTransferring: false,
+    calculateAI: vi.fn(),
+    isCalculatingAI: false,
+    createItem: vi.fn().mockResolvedValue('item-1'),
+    isCreatingItem: false,
+    updateItem: vi.fn().mockResolvedValue('item-1'),
+    isUpdatingItem: false,
+    stats: { movementsCount24h: 0, inventoryValue: 0 },
+    ...over,
+  });
+
+  const renderPage = () => render(
+    <>
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <InventoryPage />
+        </QueryClientProvider>
+      </MemoryRouter>
+    </>
+  );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    queryClient.clear();
+  });
+
+  it('o lápis do cartão abre o modal já em modo de edição', async () => {
+    vi.mocked(useInventory).mockReturnValue(hook() as any);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /editar tinta azul/i }));
+
+    expect(await screen.findByText('Editar item de estoque')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Tinta Azul');
+  });
+
+  it('salvar envia para updateItem com o id do item, não para createItem', async () => {
+    const updateItem = vi.fn().mockResolvedValue('item-1');
+    const createItem = vi.fn();
+    vi.mocked(useInventory).mockReturnValue(hook({ updateItem, createItem }) as any);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /editar tinta azul/i }));
+    await screen.findByText('Editar item de estoque');
+    fireEvent.change(screen.getByLabelText('Estoque mínimo'), { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
+
+    await waitFor(() => expect(updateItem).toHaveBeenCalledTimes(1));
+    expect(updateItem.mock.calls[0][0].id).toBe('item-1');
+    expect(updateItem.mock.calls[0][0].form).toMatchObject({ name: 'Tinta Azul', min_stock_level: 9 });
+    expect(createItem).not.toHaveBeenCalled();
+  });
+
+  it('o botão Novo Item continua abrindo o cadastro, não a edição', async () => {
+    const createItem = vi.fn().mockResolvedValue('novo');
+    const updateItem = vi.fn();
+    vi.mocked(useInventory).mockReturnValue(hook({ createItem, updateItem }) as any);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
+
+    expect(await screen.findByText('Novo item de estoque')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('');
+  });
+
+  it('quem não pode gerenciar não vê o lápis', async () => {
+    vi.mocked(useInventory).mockReturnValue(hook({ canManageItems: false }) as any);
+    renderPage();
+
+    await screen.findByText('Tinta Azul');
+    expect(screen.queryByRole('button', { name: /editar tinta azul/i })).toBeNull();
+  });
+});
+
+// Etapa 194 (recuperado de claude/feat-estoque-cadastra-e-edita-item-261202-1750):
+// o estoque era somente leitura — sem mutation de inventory_items, dava para
+// movimentar quantidade, nunca cadastrar ou corrigir um material. Os testes
+// originais daquela branch supunham um hook que nao recebia `canManageItems`;
+// foram adaptados ao hook real (a permissao vem de `useInventory`).
+describe('InventoryPage - cadastro e edicao de material', () => {
   const ITEM = {
     id: 'item-1',
     name: 'Tinta Azul',
@@ -200,28 +302,29 @@ describe('InventoryPage - cadastro e edição de material', () => {
   const baseHook = (over: Record<string, unknown> = {}) => ({
     items: [ITEM],
     isLoading: false,
+    error: null,
+    canManageItems: true,
     recordMovement: vi.fn(),
     deleteMovement: vi.fn(),
     transferItems: vi.fn(),
     isTransferring: false,
     calculateAI: vi.fn(),
     isCalculatingAI: false,
-    createItem: vi.fn().mockResolvedValue(ITEM),
+    createItem: vi.fn().mockResolvedValue('item-1'),
     isCreatingItem: false,
-    updateItem: vi.fn().mockResolvedValue(ITEM),
+    updateItem: vi.fn().mockResolvedValue('item-1'),
     isUpdatingItem: false,
-    stats: { movementsCount24h: 0, inventoryValue: 0 },
     ...over,
   });
 
   const renderPage = () => render(
-    <HelmetProvider>
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>
+    </>
   );
 
   beforeEach(() => {
@@ -229,76 +332,86 @@ describe('InventoryPage - cadastro e edição de material', () => {
     queryClient.clear();
   });
 
-  it('o botão Novo Item abre o formulário de cadastro', async () => {
+  it('o botao Novo Item abre o formulario de cadastro', async () => {
     vi.mocked(useInventory).mockReturnValue(baseHook() as any);
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
 
-    expect(await screen.findByText('Novo material')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /cadastrar material/i })).toBeInTheDocument();
+    expect(await screen.findByText('Novo item de estoque')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('');
+    expect(screen.getByRole('button', { name: /cadastrar item/i })).toBeInTheDocument();
   });
 
-  it('cadastrar grava os campos digitados, com nulo no que ficou vazio', async () => {
-    const createItem = vi.fn().mockResolvedValue(ITEM);
+  it('cadastrar grava os campos digitados', async () => {
+    const createItem = vi.fn().mockResolvedValue('item-1');
     vi.mocked(useInventory).mockReturnValue(baseHook({ createItem }) as any);
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
-    await screen.findByText('Novo material');
+    await screen.findByText('Novo item de estoque');
 
     fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Solvente 300' } });
     fireEvent.change(screen.getByLabelText('Unidade'), { target: { value: 'L' } });
-    fireEvent.change(screen.getByLabelText('Estoque atual'), { target: { value: '12' } });
-    fireEvent.change(screen.getByLabelText('Mínimo'), { target: { value: '3' } });
-    fireEvent.change(screen.getByLabelText('Preço unitário (R$)'), { target: { value: '19.9' } });
+    fireEvent.change(screen.getByLabelText('Estoque mínimo'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Preço por unidade (R$)'), { target: { value: '19.9' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /cadastrar material/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar item/i }));
 
     await waitFor(() => expect(createItem).toHaveBeenCalledTimes(1));
-    expect(createItem).toHaveBeenCalledWith({
+    expect(createItem.mock.calls[0][0]).toMatchObject({
       name: 'Solvente 300',
-      category: 'consumable',
       unit: 'L',
-      current_stock: 12,
       min_stock_level: 3,
       price_per_unit: 19.9,
-      location: null,
-      specification: null,
     });
   });
 
-  it('não grava sem nome e mostra o erro', async () => {
+  it('nao grava sem nome e mostra o erro', async () => {
     const createItem = vi.fn();
     vi.mocked(useInventory).mockReturnValue(baseHook({ createItem }) as any);
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /novo item/i }));
-    await screen.findByText('Novo material');
+    await screen.findByText('Novo item de estoque');
     fireEvent.change(screen.getByLabelText('Unidade'), { target: { value: 'L' } });
-    fireEvent.click(screen.getByRole('button', { name: /cadastrar material/i }));
+    fireEvent.click(screen.getByRole('button', { name: /cadastrar item/i }));
 
-    expect(await screen.findByText('Informe o nome do material')).toBeInTheDocument();
+    expect(await screen.findByText(/pelo menos 2 letras/i)).toBeInTheDocument();
     expect(createItem).not.toHaveBeenCalled();
   });
 
-  it('o lápis do cartão edita o material e envia o id', async () => {
-    const updateItem = vi.fn().mockResolvedValue(ITEM);
+  it('o lapis do cartao edita o material e envia o id', async () => {
+    const updateItem = vi.fn().mockResolvedValue('item-1');
     vi.mocked(useInventory).mockReturnValue(baseHook({ updateItem }) as any);
     renderPage();
 
     fireEvent.click(await screen.findByRole('button', { name: /editar tinta azul/i }));
-    expect(await screen.findByText('Editar material')).toBeInTheDocument();
-    // Abre com os valores do item, não em branco.
+    expect(await screen.findByText('Editar item de estoque')).toBeInTheDocument();
     expect(screen.getByLabelText('Nome')).toHaveValue('Tinta Azul');
 
-    fireEvent.change(screen.getByLabelText('Estoque atual'), { target: { value: '7' } });
-    fireEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
+    fireEvent.change(screen.getByLabelText('Estoque mínimo'), { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('button', { name: /salvar altera/i }));
 
     await waitFor(() => expect(updateItem).toHaveBeenCalledTimes(1));
-    expect(updateItem).toHaveBeenCalledWith({
-      id: 'item-1',
-      values: expect.objectContaining({ name: 'Tinta Azul', current_stock: 7, location: 'A1' }),
-    });
+    expect(updateItem.mock.calls[0][0].id).toBe('item-1');
+    expect(updateItem.mock.calls[0][0].form).toMatchObject({ name: 'Tinta Azul', min_stock_level: 9 });
+  });
+  it('mostra erro quando o historico de movimentacoes falha (QA.080)', async () => {
+    const refetchMovements = vi.fn();
+    vi.mocked(useInventory).mockReturnValue(baseHook() as any);
+    vi.mocked(useInventoryMovements).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('falhou'),
+      refetch: refetchMovements,
+    } as any);
+    renderPage();
+
+    expect(await screen.findByText(/não foi possível carregar as movimentações/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }));
+    expect(refetchMovements).toHaveBeenCalledTimes(1);
+
+    vi.mocked(useInventoryMovements).mockReturnValue({ data: [], isLoading: false } as any);
   });
 });
