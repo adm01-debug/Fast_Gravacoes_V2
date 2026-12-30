@@ -211,10 +211,15 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
         : 1;
 
       // Calculate efficiency score (0-100)
-      // Based on: loss rate (lower is better), time efficiency (closer to estimate is better)
+      // Based on: loss rate (lower is better), time efficiency (asymmetric: reward speed, penalize slowness)
       const lossScore = Math.max(0, 100 - lossRate * 5); // -5 points per 1% loss
-      const timeScore = estimatedVsActualRatio > 0 
-        ? Math.max(0, Math.min(100, 100 - Math.abs(1 - estimatedVsActualRatio) * 50))
+      // Asymmetric time score: faster than estimated gets bonus, slower gets full penalty
+      const timeDeviation = 1 - estimatedVsActualRatio; // positive = faster, negative = slower
+      const timeScore = estimatedVsActualRatio > 0
+        ? Math.max(0, Math.min(100, timeDeviation > 0
+            ? 100 - timeDeviation * 25  // Gentle penalty for being faster (only -25 per 100% faster)
+            : 100 + timeDeviation * 50   // Full penalty for being slower (-50 per 100% slower)
+          ))
         : 100;
       const efficiencyScore = (lossScore * 0.6 + timeScore * 0.4); // 60% weight on quality, 40% on time
 
@@ -232,7 +237,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
       return {
         operatorId,
         operatorName: profile?.full_name || 'Sem nome',
-        avatarUrl: profile?.avatar_url,
+        avatarUrl: profile?.avatar_url ?? null,
         isActive: true,
         
         totalJobsCompleted: operatorJobs.length,
