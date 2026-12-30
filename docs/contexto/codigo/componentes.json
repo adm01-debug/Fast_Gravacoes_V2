@@ -322,9 +322,7 @@
    "dominio": "components/assistant",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [
-    "technical-assistant"
-   ],
+   "edges": [],
    "usado_por": 1,
    "orfao": false
   },
@@ -2375,9 +2373,7 @@
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "usado_por": 1,
    "orfao": false
   },
@@ -9003,9 +8999,7 @@
     "useToast"
    ],
    "tabelas": [],
-   "edges": [
-    "bitrix24-sync"
-   ],
+   "edges": [],
    "usado_por": 2,
    "orfao": false
   },
@@ -9815,9 +9809,7 @@
     "useTechnicalMessages"
    ],
    "tabelas": [],
-   "edges": [
-    "technical-assistant"
-   ],
+   "edges": [],
    "usado_por": 2,
    "orfao": false
   },

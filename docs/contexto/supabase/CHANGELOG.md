@@ -2,34 +2,6 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
-## 2026-11-12 12:49 UTC
-
-- Snapshot inicial.
-
-
-## 2026-11-12 10:13 UTC
-
-- **config: auth_config** alterado (1): `auth_config`
-
-## 2026-11-11 23:19 UTC
-
-- **edge functions** alterado (33): `approve-password-reset`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `rate-limit-check`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-handler`
-
-## 2026-11-11 20:16 UTC
-
-- **functions** alterado (5): `public.auto_reassign_stale_packaging_tasks()`, `public.get_cron_health()`, `public.get_packaging_leaderboard()`, `public.get_packaging_manifest(p_task_ids uuid[])`, `public.get_system_status_summary()`
-- **lints** removido (5): `rpc_anon_executable:public.auto_reassign_stale_packaging_tasks()`, `rpc_anon_executable:public.get_cron_health()`, `rpc_anon_executable:public.get_packaging_leaderboard()`, `rpc_anon_executable:public.get_packaging_manifest(p_task_ids uuid[])`, `rpc_anon_executable:public.get_system_status_summary()`
-- **migrations** adicionado (1): `20261109000001_fix_r3_3_revoke_public`
-
-## 2026-11-11 10:39 UTC
-
-- **config: auth_config** alterado (1): `auth_config`
-- **realtime** removido (8): `supabase_realtime_messages_publication:realtime.messages_2026_11_07`, `supabase_realtime_messages_publication:realtime.messages_2026_11_08`, `supabase_realtime_messages_publication:realtime.messages_2026_11_09`, `supabase_realtime_messages_publication:realtime.messages_2026_11_10`, `supabase_realtime_messages_publication:realtime.messages_2026_11_11`, `supabase_realtime_messages_publication:realtime.messages_2026_11_12`, `supabase_realtime_messages_publication:realtime.messages_2026_11_13`, `supabase_realtime_messages_publication:realtime.messages_2026_11_14`
-
-## 2026-11-11 06:54 UTC
-
-- **realtime** adicionado (1): `supabase_realtime_messages_publication:realtime.messages_2026_11_14`
-
 ## 2026-11-10 19:45 UTC
 
 - **edge functions** alterado (1): `new-device-alert`

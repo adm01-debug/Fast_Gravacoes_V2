@@ -2,86 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "df3c54d3f41410d22f9d33db11d2392baad159fa",
+  "commit": "7a712fb390b0cef4490fbd12111ef2d31e14ac05",
   "branch": "main",
-  "data_commit": "2026-11-12T09:18:11-03:00",
+  "data_commit": "2026-11-10T16:34:29-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
-   {
-    "sha": "df3c54d",
-    "data": "2026-11-12",
-    "assunto": "chore: porta automações de estado real do Zapp_Web_V2 + redige command do cron secret (#165)"
-   },
-   {
-    "sha": "047e75b",
-    "data": "2026-11-12",
-    "assunto": "fix(ci): regras/ usa snapshot real de supabase/ e banco/ publica .gitattributes (#164)"
-   },
-   {
-    "sha": "3fae94c",
-    "data": "2026-11-12",
-    "assunto": "fix(ci): pinar runner ubuntu-24.04 (ubuntu-latest virou 26.04 e quebra Playwright) (#170)"
-   },
-   {
-    "sha": "854fc23",
-    "data": "2026-11-11",
-    "assunto": "fix(ci): autenticar ghcr.io para evitar rate-limit no deploy de 34 edge functions (#171)"
-   },
-   {
-    "sha": "2f1c7bf",
-    "data": "2026-11-11",
-    "assunto": "fix(ci): bundle-diff.mjs mostra \"undefined KB\" com totals antigo (#168)"
-   },
-   {
-    "sha": "78b8006",
-    "data": "2026-11-11",
-    "assunto": "fix(migrations): R3.3 — revogar EXECUTE de PUBLIC, não só de anon (#146)"
-   },
-   {
-    "sha": "a19a8bb",
-    "data": "2026-11-11",
-    "assunto": "fix(ci): serializa o job E2E entre PRs (concurrency global) (#156)"
-   },
-   {
-    "sha": "c9c9f66",
-    "data": "2026-11-11",
-    "assunto": "fix(snapshot): retry da API, erro 400 opcional, carry-over e redação mais fiel (#158)"
-   },
-   {
-    "sha": "f03fff8",
-    "data": "2026-11-11",
-    "assunto": "fix(regras): fórmula de coluna gerada e snapshot degradado como erro (#160)"
-   },
-   {
-    "sha": "6907bc4",
-    "data": "2026-11-11",
-    "assunto": "fix(ci): rls-regression.mjs reaplica login com retry e não dispara ao importar (#167)"
-   },
-   {
-    "sha": "86e59b4",
-    "data": "2026-11-10",
-    "assunto": "fix(snapshot): teste de índice alinhado ao contrato documentado de 'não verificável' (#166)"
-   },
-   {
-    "sha": "a220f13",
-    "data": "2026-11-10",
-    "assunto": "fix(ai-context): fecho de rota/módulo resolve barrel pelos nomes importados (#162)"
-   },
-   {
-    "sha": "346947d",
-    "data": "2026-11-10",
-    "assunto": "fix(regras): parser SQL fiel a comentários, literais e DDL de migrations; publish.sh com HEAD destacado (#161)"
-   },
-   {
-    "sha": "dfdb331",
-    "data": "2026-11-10",
-    "assunto": "fix(ai-context): proteção de rotas-objeto, package.json atípico e pastas env/build/out em src (#159)"
-   },
-   {
-    "sha": "d39d646",
-    "data": "2026-11-10",
-    "assunto": "fix(ai-context): rotas públicas, edges em uso, tabelas e testes fiéis ao repo (#153)"
-   },
    {
     "sha": "7a712fb",
     "data": "2026-11-10",
@@ -131,14 +56,92 @@
     "sha": "94c39a5",
     "data": "2026-11-08",
     "assunto": "chore(agentes): padrão enxuto de instruções com referência por tema (#141)"
+   },
+   {
+    "sha": "a376146",
+    "data": "2026-11-08",
+    "assunto": "feat(migrations): regras de negócio DDL — R1.2, R1.4, R2.3, R3.3, R5.1–R5.4"
+   },
+   {
+    "sha": "5db90ba",
+    "data": "2026-11-08",
+    "assunto": "feat: regras de negócio Nov 2026 (R1.1, R1.5, R2.4, R3.2, R4.2–R4.4)"
+   },
+   {
+    "sha": "3720de3",
+    "data": "2026-11-08",
+    "assunto": "fix(contexto): grants por coluna pelo catálogo, sem estourar o timeout (#138)"
+   },
+   {
+    "sha": "c9814e8",
+    "data": "2026-11-08",
+    "assunto": "fix(contexto): guard de segredos por ocorrência (#137)"
+   },
+   {
+    "sha": "bce2374",
+    "data": "2026-11-08",
+    "assunto": "feat(contexto): contexto autônomo para agentes de IA (#136)"
+   },
+   {
+    "sha": "92a5fee",
+    "data": "2026-11-07",
+    "assunto": "fix: reordena verify RLS reforcada para depois do drop da policy permissiva (#135)"
+   },
+   {
+    "sha": "d149e29",
+    "data": "2026-11-07",
+    "assunto": "fix: renomeia migration fix_permissive_insert_policies para timestamp posterior ao remoto (#134)"
+   },
+   {
+    "sha": "c98b362",
+    "data": "2026-11-07",
+    "assunto": "chore: instruções enxutas para agentes (#130)"
+   },
+   {
+    "sha": "5e0a121",
+    "data": "2026-11-07",
+    "assunto": "chore: aprimora scripts de bundle, graphify e RLS regression (#132)"
+   },
+   {
+    "sha": "249d814",
+    "data": "2026-11-07",
+    "assunto": "fix: remove policy INSERT permissiva e reforca verify RLS (#133)"
+   },
+   {
+    "sha": "87e85e6",
+    "data": "2026-11-07",
+    "assunto": "fix: redige sufixo de chave Stripe dos docs de estado (#131)"
+   },
+   {
+    "sha": "28215b3",
+    "data": "2026-11-06",
+    "assunto": "infra: migra imports esm.sh para npm nas edge functions (#129)"
+   },
+   {
+    "sha": "d6c9c11",
+    "data": "2026-11-05",
+    "assunto": "fix: atualiza hash tslib@2.8.1 no deno.lock (esm.sh CDN update)"
+   },
+   {
+    "sha": "ef2da88",
+    "data": "2026-11-05",
+    "assunto": "fix: adicionar --yes ao supabase db push (CI não-interativo)"
+   },
+   {
+    "sha": "6da824c",
+    "data": "2026-11-05",
+    "assunto": "fix: verificação RLS USING(true) em políticas de escrita via migration"
    }
   ],
-  "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 398,
+  "arquivos_mudados_7d": 370,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 38
+   },
+   {
+    "pasta": "src/components/navigation",
+    "mudancas": 20
    },
    {
     "pasta": "src/features/maintenance",
@@ -161,12 +164,12 @@
     "mudancas": 13
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 10
+    "pasta": "src/components/layout",
+    "mudancas": 11
    },
    {
-    "pasta": "src/components/navigation",
-    "mudancas": 9
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 10
    },
    {
     "pasta": "src/components/design-system",
@@ -185,10 +188,6 @@
     "mudancas": 7
    },
    {
-    "pasta": "src/components/layout",
-    "mudancas": 7
-   },
-   {
     "pasta": "src/components/technical-assistant",
     "mudancas": 7
    },
@@ -200,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 18
+    "mudancas": 16
    },
    {
     "arquivo": "AGENTS.md",
@@ -215,10 +214,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 8
-   },
-   {
     "arquivo": ".github/workflows/db-admin.yml",
     "mudancas": 7
    },
@@ -227,8 +222,8 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
+    "arquivo": "package.json",
+    "mudancas": 7
    },
    {
     "arquivo": "CLAUDE.md",
@@ -243,15 +238,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/rls-regression.mjs",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/supabase_snapshot/test_snapshot.py",
+    "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 5
    },
    {
@@ -271,10 +258,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
-   },
-   {
     "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 4
    },
@@ -287,48 +270,64 @@
     "mudancas": 4
    },
    {
-    "arquivo": "scripts/ai-context/gerar.mjs",
+    "arquivo": "scripts/rls-regression.mjs",
     "mudancas": 4
    },
    {
-    "arquivo": "scripts/ai-context/gerar.unit.mjs",
+    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "scripts/regras_negocio/generate.py",
+    "arquivo": "src/hooks/useOfflineSync.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/InventoryPage.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/PublicTrackingPage.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/providers/AppProviders.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 47
+    "commits": 32
    },
    {
     "autor": "devin-ai-integration[bot]",
-    "commits": 13
+    "commits": 14
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 1498,
-  "arquivos_codigo": 1101,
-  "linhas_codigo": 179009,
+  "arquivos_total": 1470,
+  "arquivos_codigo": 1083,
+  "linhas_codigo": 173134,
   "rotas": 58,
-  "rotas_http_backend": 0,
+  "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 69,
+  "itens_menu": 83,
   "modulos": 74,
   "componentes": 621,
-  "hooks": 196,
+  "hooks": 197,
   "edge_functions": 34,
-  "tabelas": 133,
-  "migrations": 245,
+  "tabelas": 142,
+  "migrations": 244,
   "cron_jobs": 4,
-  "testes": 114,
-  "workflows": 10,
-  "scripts": 28,
-  "docs_md": 70
+  "testes": 111,
+  "workflows": 7,
+  "scripts": 18,
+  "docs_md": 68
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -353,7 +352,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 2141
+   "linhas": 1458
   },
   "scripts/audit-gate.mjs": {
    "arquivos": 1,
@@ -373,7 +372,7 @@
   },
   "scripts/bundle.test.mjs": {
    "arquivos": 1,
-   "linhas": 337
+   "linhas": 329
   },
   "scripts/check-any-baseline.mjs": {
    "arquivos": 1,
@@ -384,8 +383,8 @@
    "linhas": 185
   },
   "scripts/ci": {
-   "arquivos": 12,
-   "linhas": 2371
+   "arquivos": 3,
+   "linhas": 362
   },
   "scripts/graphify": {
    "arquivos": 6,
@@ -399,21 +398,13 @@
    "arquivos": 1,
    "linhas": 76
   },
-  "scripts/inventario": {
-   "arquivos": 8,
-   "linhas": 1513
-  },
   "scripts/regras_negocio": {
    "arquivos": 5,
-   "linhas": 4418
+   "linhas": 3924
   },
   "scripts/rls-regression.mjs": {
    "arquivos": 1,
-   "linhas": 193
-  },
-  "scripts/rls-regression.test.mjs": {
-   "arquivos": 1,
-   "linhas": 150
+   "linhas": 140
   },
   "scripts/seed-users.test.mjs": {
    "arquivos": 1,
@@ -421,7 +412,7 @@
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
-   "linhas": 3776
+   "linhas": 2811
   },
   "src/App.tsx": {
    "arquivos": 1,
@@ -519,11 +510,11 @@
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
-   "linhas": 2802
+   "linhas": 2571
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 2011
+   "linhas": 1825
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
@@ -531,7 +522,7 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 1132
+   "linhas": 924
   },
   {
    "arquivo": "src/hooks/useOfflineSync.ts",
@@ -540,10 +531,6 @@
   {
    "arquivo": "src/components/ui/sidebar.tsx",
    "linhas": 639
-  },
-  {
-   "arquivo": "scripts/ci/github-settings-guard.mjs",
-   "linhas": 623
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
@@ -612,26 +599,30 @@
   {
    "arquivo": "src/pages/TraceabilityPage.tsx",
    "linhas": 478
+  },
+  {
+   "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+   "linhas": 473
   }
  ],
  "qualidade": {
-  "any": 116,
-  "console_log": 142,
+  "any": 114,
+  "console_log": 113,
   "ts_ignore": 0,
-  "eslint_disable": 2,
-  "todos": 8,
-  "arquivos_acima_500_linhas": 21
+  "eslint_disable": 1,
+  "todos": 7,
+  "arquivos_acima_500_linhas": 20
  },
  "todos": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 223,
+   "linha": 188,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 283,
+   "linha": 222,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
   },
@@ -648,12 +639,6 @@
    "texto": "any follow-up',"
   },
   {
-   "arquivo": "scripts/inventario/gerar-rotas.mjs",
-   "linha": 120,
-   "tipo": "TODO",
-   "texto": "salto, inclusive hooks: neste repo src/hooks, src/lib e src/features"
-  },
-  {
    "arquivo": "src/components/design-system/sections/modals/SheetExamples.tsx",
    "linha": 93,
    "tipo": "XXX",
@@ -667,16 +652,45 @@
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
-   "linha": 697,
+   "linha": 636,
    "tipo": "TODO",
    "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
   }
  ],
  "alertas": {
   "rotas_sem_arquivo": [],
-  "rotas_nao_interpretadas": [],
   "componentes_ambiguos": [],
   "menu_sem_destino": [
+   "Abrir Filtros -> action-filter",
+   "Adicionar Coluna -> ctx-add-column",
+   "Adicionar Operador -> ctx-add-operator",
+   "Business Intelligence -> nav-bi",
+   "Calendário Diário -> nav-calendar-daily",
+   "Calendário Semanal -> nav-calendar-weekly",
+   "Central de Ajuda -> settings-help",
+   "Central de Notificações -> nav-notifications",
+   "Configurações -> nav-settings",
+   "Criar Nova Ordem -> action-new-job",
+   "Dashboard -> nav-dashboard",
+   "Documentos Técnicos -> nav-documents",
+   "Eficiência Operacional -> nav-efficiency",
+   "Exportar Dados -> action-export",
+   "Fila de Espera -> nav-queue",
+   "Gamificação -> nav-gamification",
+   "Gestão de Máquinas -> nav-machines",
+   "Gestão de Operadores -> nav-operators",
+   "Kanban Board -> nav-kanban",
+   "KPIs Dashboard -> nav-kpis",
+   "OEE Dashboard -> nav-oee",
+   "Passagem de Turno -> nav-shift",
+   "Personalizar Dashboard -> ctx-customize-dashboard",
+   "Rastreabilidade -> nav-traceability",
+   "Recolher Todas Colunas -> ctx-collapse-all",
+   "Scanner QR Code -> nav-scanner",
+   "Segurança -> nav-security",
+   "SPC Dashboard -> nav-spc",
+   "TPM Dashboard -> nav-tpm",
+   "Ver Atalhos de Teclado -> settings-shortcuts",
    "Voltar -> #"
   ],
   "edges_orfas": [
@@ -693,6 +707,7 @@
    "rate-limit-check",
    "security-alert",
    "send-email-report",
+   "technical-assistant",
    "tpm-notifications",
    "validate-login-ip"
   ],
@@ -700,16 +715,6 @@
   "tabelas_sem_rls": [],
   "tabelas_usadas_sem_definicao": [
    "backups"
-  ],
-  "tabelas_so_no_types": [
-   "email_verification_tokens",
-   "gamification_settings",
-   "packaging_equipment",
-   "packaging_waste",
-   "shipment_costs",
-   "tpm_execution_checklist",
-   "webauthn_challenges",
-   "webauthn_credentials"
   ],
   "tabelas_com_drift_migration_vs_types": [
    "business_config",
@@ -763,7 +768,12 @@
    "StaggeredList",
    "Toaster"
   ],
-  "scripts_orfaos": [],
+  "scripts_orfaos": [
+   "scripts/graphify/corpus.py",
+   "scripts/graphify/enrich.py",
+   "scripts/graphify/pipeline.py",
+   "scripts/graphify/quality.py"
+  ],
   "env_usadas_nao_declaradas": [
    "DEV",
    "NODE_ENV",
@@ -774,8 +784,9 @@
    "VITE_VAPID_PUBLIC_KEY"
   ],
   "ciclos_de_import": 9,
-  "possiveis_segredos_no_codigo": []
+  "possiveis_segredos_no_codigo": [
+   "scripts/ai-context/cenarios.mjs:102"
+  ]
  },
- "erros_do_gerador": [],
- "avisos_do_gerador": []
+ "erros_do_gerador": []
 }

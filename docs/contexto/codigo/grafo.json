@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 981,
- "arestas": 4534,
+ "nos": 972,
+ "arestas": 4529,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -37,11 +37,11 @@
    "importado_por": 94
   },
   {
-   "arquivo": "src/features/auth/index.ts",
-   "importado_por": 83
+   "arquivo": "src/components/ui/select.tsx",
+   "importado_por": 82
   },
   {
-   "arquivo": "src/components/ui/select.tsx",
+   "arquivo": "src/features/auth/index.ts",
    "importado_por": 82
   },
   {
@@ -259,6 +259,7 @@
   ]
  },
  "orfaos": [
+  "public/sw.js",
   "src/components/accessibility/AccessibleIconButton.tsx",
   "src/components/accessibility/FocusTrap.tsx",
   "src/components/accessibility/hooks.ts",

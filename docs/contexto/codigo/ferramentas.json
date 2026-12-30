@@ -4,12 +4,12 @@
  "stack": {
   "linguagens": [
    "TypeScript (1051)",
-   "SQL (253)",
-   "Markdown (70)",
-   "JavaScript (40)",
-   "JSON (23)",
+   "SQL (251)",
+   "Markdown (68)",
+   "JavaScript (22)",
+   "JSON (20)",
    "Python (13)",
-   "YAML (12)",
+   "YAML (9)",
    "CSS (2)"
   ],
   "linguagem_principal": "TypeScript",
@@ -30,7 +30,7 @@
    "react-query",
    "zustand"
   ],
-  "gerenciador_pacotes": "npm",
+  "gerenciador_pacotes": "bun",
   "node": null,
   "python": null,
   "deploy": [
@@ -52,9 +52,6 @@
    "bundle:diff": "node scripts/bundle-diff.mjs",
    "bundle:report": "node scripts/bundle-report.mjs",
    "ci": "npm run quality:any && npm run build && npm run test:e2e",
-   "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
-   "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
-   "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
    "dev": "vite",
    "graph:affected": "node scripts/graphify.mjs affected",
    "graph:audit": "node scripts/graphify.mjs audit",
@@ -71,17 +68,12 @@
    "graph:query": "node scripts/graphify.mjs query",
    "graph:ratchet": "node scripts/graphify.mjs ratchet",
    "graph:test": "node scripts/graphify.mjs test",
-   "inventario:banco": "node scripts/inventario/gerar-banco.mjs",
-   "inventario:edges": "node scripts/inventario/gerar-repo.mjs",
-   "inventario:rotas": "node scripts/inventario/gerar-rotas.mjs",
-   "inventario:test": "node --test 'scripts/inventario/*.unit.mjs'",
    "lint": "eslint .",
    "prepare": "husky",
    "preview": "vite preview",
    "quality:any": "node scripts/check-any-baseline.mjs",
    "quality:any:update": "node scripts/check-any-baseline.mjs --update",
    "quality:gate": "npm run lint && npm run quality:any && npm run test && npm run test:scripts",
-   "settings:guard": "node scripts/ci/github-settings-guard.mjs",
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
@@ -148,34 +140,6 @@
   "vitest.config.ts"
  ],
  "workflows": [
-  {
-   "arquivo": ".github/workflows/branch-hygiene-audit.yml",
-   "nome": "Branch Hygiene Audit",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "56 7 * * 1"
-   ],
-   "branches": [],
-   "jobs": [
-    "audit"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/ci/actions-kpi.mjs",
-    "scripts/ci/branch-podaveis.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node"
-   ]
-  },
   {
    "arquivo": ".github/workflows/ci.yml",
    "nome": "CI — Quality Gates",
@@ -334,8 +298,7 @@
     "deploy-edge-functions"
    ],
    "permissoes": [
-    "contents: read",
-    "packages: read"
+    "contents: read"
    ],
    "scripts_usados": [
     "scripts/audit-gate.mjs"
@@ -397,41 +360,6 @@
    ]
   },
   {
-   "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-   "nome": "Inventário do estado real (semanal)",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "27 10 * * 1"
-   ],
-   "branches": [],
-   "jobs": [
-    "gerar"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/inventario/gerar-banco.mjs",
-    "scripts/inventario/gerar-repo.mjs",
-    "scripts/inventario/gerar-rotas.mjs",
-    "scripts/inventario/mudou-conteudo.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [
-    "SUPABASE_ACCESS_TOKEN"
-   ],
-   "actions": [
-    "actions/checkout",
-    "actions/github-script",
-    "actions/setup-node",
-    "actions/upload-artifact",
-    "peter-evans/create-pull-request"
-   ]
-  },
-  {
    "arquivo": ".github/workflows/migration-repair.yml",
    "nome": "Migration repair",
    "gatilhos": [
@@ -456,37 +384,6 @@
     "actions/checkout",
     "actions/upload-artifact",
     "supabase/setup-cli"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/settings-guard.yml",
-   "nome": "Settings Guard",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "15 7 * * *"
-   ],
-   "branches": [],
-   "jobs": [
-    "guard"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/ci/github-settings-guard.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [
-    "GITHUB_TOKEN",
-    "SETTINGS_GUARD_TOKEN"
-   ],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node",
-    "actions/upload-artifact"
    ]
   },
   {
@@ -655,10 +552,6 @@
    "arquivos_md": 2
   },
   {
-   "pasta": "docs/ci",
-   "arquivos_md": 1
-  },
-  {
    "pasta": "docs/post-mortems",
    "arquivos_md": 1
   }
@@ -757,8 +650,6 @@
    "E2E_OPERATOR_PASSWORD",
    "E2E_PASSWORD",
    "E2E_TOTP_SECRET",
-   "GITHUB_TOKEN",
-   "SETTINGS_GUARD_TOKEN",
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_DB_PASSWORD",
    "SUPABASE_DB_URL",
@@ -826,14 +717,22 @@
   "hosts_externos": [
    {
     "host": "api.resend.com",
-    "arquivos": 5
+    "arquivos": 6
+   },
+   {
+    "host": "fastgravacoes.com.br",
+    "arquivos": 3
    },
    {
     "host": "ai.gateway.lovable.dev",
     "arquivos": 2
    },
    {
-    "host": "fastgravacoes.com.br",
+    "host": "example.test",
+    "arquivos": 2
+   },
+   {
+    "host": "x.supabase.co",
     "arquivos": 2
    },
    {
@@ -853,7 +752,39 @@
     "arquivos": 1
    },
    {
+    "host": "api.x.com",
+    "arquivos": 1
+   },
+   {
+    "host": "app.fastgravacoes.com.br",
+    "arquivos": 1
+   },
+   {
+    "host": "app.test",
+    "arquivos": 1
+   },
+   {
+    "host": "evil.com",
+    "arquivos": 1
+   },
+   {
+    "host": "evil.example",
+    "arquivos": 1
+   },
+   {
     "host": "exemplo.com",
+    "arquivos": 1
+   },
+   {
+    "host": "fn.test",
+    "arquivos": 1
+   },
+   {
+    "host": "proj.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "staging.fastgravacoes.com.br",
     "arquivos": 1
    },
    {
@@ -898,19 +829,31 @@
  "permissoes": {
   "papeis_no_codigo": [
    {
-    "papel": "coordinator",
-    "ocorrencias": 8
+    "papel": "button",
+    "ocorrencias": 21
+   },
+   {
+    "papel": "admin",
+    "ocorrencias": 9
    },
    {
     "papel": "operator",
-    "ocorrencias": 7
+    "ocorrencias": 9
+   },
+   {
+    "papel": "coordinator",
+    "ocorrencias": 8
    },
    {
     "papel": "user",
     "ocorrencias": 7
    },
    {
-    "papel": "admin",
+    "papel": "region",
+    "ocorrencias": 5
+   },
+   {
+    "papel": "alert",
     "ocorrencias": 4
    },
    {
@@ -922,8 +865,92 @@
     "ocorrencias": 4
    },
    {
+    "papel": "status",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "tab",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "combobox",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "dialog",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "navigation",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "presentation",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "alertdialog",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "superuser",
+    "ocorrencias": 2
+   },
+   {
     "papel": "system",
     "ocorrencias": 2
+   },
+   {
+    "papel": "toolbar",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "agent",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "group",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "link",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "list",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "main",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "none",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "option",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "progressbar",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "separator",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "sup",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "tablist",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "tabpanel",
+    "ocorrencias": 1
    }
   ],
   "enums_de_papel": [
@@ -942,13 +969,10 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 50,
+  "rotas_protegidas": 53,
   "rotas_publicas": [
-   "/*",
-   "/auth",
    "/design-system",
    "/install",
-   "/reset-password",
    "/track"
   ],
   "menu_com_papeis": [
@@ -1009,6 +1033,15 @@
     ]
    },
    {
+    "rotulo": "Gamificação",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
     "rotulo": "Histórico de Ações",
     "papeis": [
      "admin",
@@ -1022,6 +1055,15 @@
      "admin",
      "coordinator",
      "manager"
+    ]
+   },
+   {
+    "rotulo": "Passagem de Turno",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
     ]
    },
    {
@@ -1116,7 +1158,31 @@
     ]
    },
    {
+    "rotulo": "Rastreabilidade",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Calendário Diário",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Calendário Mensal",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Calendário Semanal",
     "papeis": [
      "admin",
      "coordinator",
@@ -1191,10 +1257,24 @@
   "tabelas_sem_rls": []
  },
  "feature_flags": {
-  "total": 0,
-  "flags": [],
+  "total": 3,
+  "flags": [
+   {
+    "flag": "FEATURE_X",
+    "arquivos": 1
+   },
+   {
+    "flag": "nova-tela",
+    "arquivos": 1
+   },
+   {
+    "flag": "novo-inbox",
+    "arquivos": 1
+   }
+  ],
   "tabelas_de_flag": [
    "feature_flags",
+   "gamification_settings",
    "geo_blocking_settings",
    "packaging_settings",
    "rate_limit_settings",

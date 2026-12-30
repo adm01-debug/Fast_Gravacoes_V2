@@ -30,12 +30,12 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | extensões | 7 |
 | cron jobs | 7 |
 | filas pgmq | 0 |
-| migrations | 245 |
+| migrations | 244 |
 | buckets | 0 |
 | edge functions | 34 |
 | webhooks | 0 |
 | lints ALTA | 5 |
-| lints total | 86 |
+| lints total | 91 |
 
 ## Estado das fontes do mapa de referências
 
@@ -57,9 +57,9 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 |---|---|
 | Postgres | 17.6 |
 | database | postgres |
-| timezone | UTC |
+| timezone |  |
 | max_connections | 60 |
-| statement_timeout (global) | 120000 |
+| statement_timeout (global) | 90000 |
 | projeto | Fast_Gravacoes_V2 |
 | região | ca-central-1 |
 | URL | https://uoujzvpecohinketylud.supabase.co |
@@ -88,3 +88,9 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 | `manifest.json` | data UTC da coleta concluída, erros e seções reaproveitadas; usado pelo índice de contexto |
 | `CHANGELOG.md` | diff semântico a cada mudança |
 | `errors.md` | seções que falharam na última coleta |
+
+## ⚠️ Problemas na última coleta
+
+| seção | erro |
+|---|---|
+| api.custom_hostname | HTTP 400 em /projects/uoujzvpecohinketylud/custom-hostname |

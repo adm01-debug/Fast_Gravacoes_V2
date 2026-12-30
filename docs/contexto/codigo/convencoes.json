@@ -21,16 +21,16 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (82)",
-   "tests/ (18)",
-   "outro (14)"
+   "co-localizado (*.test) (81)",
+   "tests/ (21)",
+   "outro (9)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
    "scripts/graphify (5)",
-   "scripts/inventario (5)"
+   "scripts/regras_negocio (3)",
+   "scripts/ai-context (2)"
   ],
   "docs": [
    "(raiz) (10)",
@@ -43,7 +43,7 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
-  "tabelas": "snake_case (95%)"
+  "tabelas": "snake_case (94%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore: porta automações de estado real do Zapp_Web_V2 + redige command do cron secret (#165)",
-   "fix(ci): regras/ usa snapshot real de supabase/ e banco/ publica .gitattributes (#164)",
-   "fix(ci): pinar runner ubuntu-24.04 (ubuntu-latest virou 26.04 e quebra Playwright) (#170)",
-   "fix(ci): autenticar ghcr.io para evitar rate-limit no deploy de 34 edge functions (#171)",
-   "fix(ci): bundle-diff.mjs mostra \"undefined KB\" com totals antigo (#168)"
+   "fix(regras): usa o snapshot do banco como fonte (#154)",
+   "fix(snapshot): redige segredo em par 'nome','valor' e no snapshot anterior (#151)",
+   "fix(scripts): fecha falhas silenciosas nos gates de audit, any, bundle, guard e seed (#150)",
+   "fix(graphify): lock por flock, dead-code sem falso positivo e gates que reprovam (#152)",
+   "chore(src): remove imports e declarações não usados (#149)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
