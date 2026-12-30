@@ -107,11 +107,17 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       return;
     }
 
-    await requestCorrection.mutateAsync({
-      record_id: recordId,
-      notes
-    });
-    loadDetails();
+    try {
+      await requestCorrection.mutateAsync({
+        record_id: recordId,
+        notes
+      });
+      loadDetails();
+    } catch (error) {
+      // Erro já exibido pela mutation; propaga para o formulário não fechar
+      // e perder o texto digitado.
+      throw error;
+    }
   };
 
   const handleExportZIP = async () => {
