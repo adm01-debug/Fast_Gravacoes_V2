@@ -209,9 +209,9 @@ export function TPMNotificationQueue() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-primary"
+                        className="h-8 w-8 text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
-                        title="Tentar novamente" aria-label={"Tentar novamente"}
+                        title="Tentar novamente"
                       >
                         <PlayCircle className="h-4 w-4" />
                       </Button>
