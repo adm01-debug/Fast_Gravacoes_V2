@@ -1,8 +1,11 @@
+import { useId } from "react";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Camera, CheckCircle2 } from 'lucide-react';
+import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
 
 export interface ChecklistItemData {
   id: string;
@@ -30,9 +33,16 @@ interface ChecklistItemProps {
   onUpdate: (updates: ChecklistItemUpdate) => void;
   onFileUpload: (file: File) => void;
   isUploading: boolean;
+  /** URL de exibicao ja resolvida; quando ausente, o proprio item resolve. */
+  photoPreviewUrl?: string;
+  /** Balde onde a foto foi gravada (etapa 021 guarda o caminho, nao o link). */
+  photoBucket?: string;
 }
 
-export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading }: ChecklistItemProps) {
+export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading, photoPreviewUrl, photoBucket = 'tpm-evidences' }: ChecklistItemProps) {
+  const campoUid = useId();
+  const storedPhotoUrl = useStoredFileUrl(response?.photo_url, photoBucket);
+  const photoUrl = photoPreviewUrl ?? storedPhotoUrl;
   return (
     <div className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
       <div className="flex items-start gap-3">
@@ -56,8 +66,8 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
       <div className="flex flex-wrap gap-4 pl-8">
         {item.requires_measurement && (
           <div className="flex items-center gap-2">
-            <Label className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
-            <Input
+            <Label htmlFor={`${campoUid}-1`} className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
+            <Input id={`${campoUid}-1`}
               type="number"
               size={1}
               className="h-8 w-24"
@@ -75,9 +85,17 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
         {item.requires_photo && (
           <div className="flex items-center gap-2">
             {response?.photo_url ? (
-              <Badge variant="outline" className="text-success gap-1 h-8">
-                <CheckCircle2 className="h-3 w-3" /> Foto OK
-              </Badge>
+              photoUrl ? (
+                <Button asChild variant="outline" size="sm" className="h-8 gap-1">
+                  <a href={photoUrl} target="_blank" rel="noreferrer">
+                    <Camera className="h-3 w-3" /> Ver foto
+                  </a>
+                </Button>
+              ) : (
+                <Badge variant="outline" className="text-success gap-1 h-8">
+                  <CheckCircle2 className="h-3 w-3" /> Foto OK
+                </Badge>
+              )
             ) : (
               <div className="relative">
                 <Input
