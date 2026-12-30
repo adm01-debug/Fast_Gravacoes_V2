@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Stepper } from '@/components/ui/stepper';
 import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
@@ -647,26 +647,26 @@ export function MaintenanceExecutionModal({
               Cancelar execução
             </Button>
           )}
-          <LoadingButton
+          <Button
             type="button"
             variant="ghost"
             onClick={salvarRascunho}
-            isLoading={isSubmitting}
+            disabled={isSubmitting}
             className="gap-2"
           >
             <Save className="h-4 w-4" />
             Salvar e sair depois
-          </LoadingButton>
-          <LoadingButton variant="outline" onClick={onClose} isLoading={isSubmitting}>Cancelar</LoadingButton>
+          </Button>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
           {step > 1 && (
-            <LoadingButton type="button" variant="outline" onClick={() => setStep((s) => s - 1)} isLoading={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
               Voltar
-            </LoadingButton>
+            </Button>
           )}
           {step < PASSOS_EXECUCAO.length ? (
-            <LoadingButton type="button" onClick={() => setStep((s) => s + 1)} isLoading={isSubmitting} className="gap-2">
+            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
               Próxima etapa
-            </LoadingButton>
+            </Button>
           ) : (
             <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
