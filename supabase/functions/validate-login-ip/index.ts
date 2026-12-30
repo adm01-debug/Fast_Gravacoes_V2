@@ -6,6 +6,8 @@ import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
+// Endereco do visitante, nao do intermediario (tarefa 173).
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 function ipv4ToInt(ip: string): number | null {
@@ -26,15 +28,8 @@ function ipMatchesCidr(ip: string, cidr: string): boolean {
   return (ipInt & mask) === (networkInt & mask);
 }
 
-// The client cannot be trusted to report its own IP — that defeats the whole
+// The client cannot be trusted to report its own IP â€” that defeats the whole
 // point of an allowlist. Derive it from the platform-set forwarding header.
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return null;
-}
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -46,7 +41,7 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
     // A.21.2/QA.019: a trava compara com WEBHOOK_API_KEY/CRON_API_KEY, que
-    // nunca existiram nos secrets — a function respondia 401 sempre. O guard
+    // nunca existiram nos secrets â€” a function respondia 401 sempre. O guard
     // padrao do repo e o CRON_SECRET (x-cron-secret ou Bearer), fail-closed
     // porque escreve em login_audit com service role.
     const semSegredo = requireCronSecret(req, {
@@ -60,12 +55,12 @@ serve(async (req) => {
     const parsed = await parseOrError(validateIPRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
     if (parsed.response) return parsed.response;
     const { user_id, user_email, user_agent, action, failure_reason } = parsed.data;
-    // Server-derived — never trust a client-supplied IP for an allowlist decision.
+    // Server-derived â€” never trust a client-supplied IP for an allowlist decision.
     const ip_address = getClientIp(req);
 
-    // Abuse mitigation: o gateway exige JWT válido (verify_jwt = true em
-    // config.toml) mas qualquer sessão pode gravar em login_audit.
-    // Limitamos por IP para impedir enumeração/flood de registros.
+    // Abuse mitigation: o gateway exige JWT vÃ¡lido (verify_jwt = true em
+    // config.toml) mas qualquer sessÃ£o pode gravar em login_audit.
+    // Limitamos por IP para impedir enumeraÃ§Ã£o/flood de registros.
     const limited = await checkRateLimit(supabase, {
       endpoint: 'validate-login-ip',
       identity: { ip: ip_address },
@@ -108,7 +103,7 @@ serve(async (req) => {
 
         if (!isAllowed) {
           ipBlocked = true;
-          blockReason = `IP ${ip_address} não está na lista de IPs permitidos`;
+          blockReason = `IP ${ip_address} nÃ£o estÃ¡ na lista de IPs permitidos`;
           console.log(`[validate-login-ip] IP blocked: ${ip_address}`);
         }
       }
