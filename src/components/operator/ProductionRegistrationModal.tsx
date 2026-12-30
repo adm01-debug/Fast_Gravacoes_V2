@@ -7,11 +7,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob } from '@/features/jobs';
+import { DbJob, jobsService } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
@@ -150,8 +149,9 @@ export function ProductionRegistrationModal({
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
         try {
-          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(signedUrl);
+          // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(upload.path);
         } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
@@ -206,8 +206,8 @@ export function ProductionRegistrationModal({
 
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        status: 'finished',
-        actual_end_time: new Date().toISOString(),
+        // Etapa 051: status e carimbo de fim ficam com jobsService.updateStatus;
+        // a copia local recarimbava o fim sem a regra de retorno de embalagem.
         lost_pieces: lostPieces,
         notes: finalNotes,
         produced_quantity: producedQuantity,
@@ -217,12 +217,12 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      const { error } = await supabase
-        .from('jobs')
-        .update(sanitizedPayload)
-        .eq('id', job.id);
-
-      if (error) throw error;
+      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco e carimba inicio/fim; os campos de
+      // producao vao num update comum, sem mexer em status.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
+      await jobsService.updateStatus(job.id, 'finished');
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });

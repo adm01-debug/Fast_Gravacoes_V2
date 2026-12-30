@@ -123,7 +123,7 @@ Checklist de conclusão:
 Onda 1 / Severidade Crítica / Camada: configuração de autenticação
 Achados resolvidos: AUT-01
 Problema hoje: `site_url` = `https://fast-gravacoes-v2-juca1.vercel.app/` e `uri_allow_list` só aceita esse host (`origin/contexto:docs/contexto/supabase/auth.md`). Esse host responde com a página "Login – Vercel" (proteção de deployment), enquanto o app funciona em `https://fast-gravacoes-v2.vercel.app` — host que **não** está na lista. Verificado ao vivo em 2026-11-22.
-Causa raiz: o endereço do app mudou e a configuração do backend ficou no host antigo e protegido.
+Causa raiz: o endereço do app mudou e a configuração do backend ficou no host antigo e protegido. Verificado ao vivo em 23/11: o host configurado é o domínio do *time* na Vercel, coberto pela proteção de acesso de deployment (o endereço de pré-visualização de uma PR responde igual), enquanto `fast-gravacoes-v2.vercel.app` está liberado — **não desligue a proteção da Vercel para "resolver"**: ela está certa; o que está errado é o endereço escolhido no backend.
 Caminho recomendado: esta é uma decisão de negócio antes de ser técnica — **pergunte ao dono qual é o endereço oficial** (domínio próprio `fastgravacoes.com.br`, que hoje não responde, ou o endereço da Vercel) e só então altere, pelo painel do Supabase ou pela Management API: `site_url` para o endereço oficial e `uri_allow_list` para esse endereço, seus curingas (`/**`) e, se o dono quiser previews, o padrão de preview. Deixe o host antigo na lista durante a transição para não derrubar links já enviados. Registre no PR qual endereço foi escolhido. O atalho tentador é só adicionar o host novo à allowlist e deixar o `site_url` como está: o `site_url` é o que entra nos e-mails quando o código não passa `redirectTo` (é o caso de `authService.ts:31`), então o problema continuaria.
 Arquivos e objetos a tocar: configuração do projeto Supabase (Auth → URL Configuration). Nenhum arquivo do repositório — registre a mudança em `docs/qa/05-PROGRESSO.md` e em `docs/agentes/banco.md` se o endereço oficial mudar.
 Não tocar / armadilhas: não mexa em `supabase/config.toml` (não controla `site_url`); não remova o host antigo no mesmo passo.
@@ -5900,6 +5900,31 @@ Depende de: as etapas citadas no caminho · Libera: —
 Risco e como reverter: baixo. Reverter = desfazer a mudança listada.
 Precisa de aprovação humana antes do merge: não
 Como verificar: exercite o resultado e registre a evidência em `05-PROGRESSO.md`; para etapas de verificação automática, mostre o script falhando no cenário defeituoso e passando no corrigido.
+Checklist de conclusão:
+[ ] mudança aplicada só nos arquivos listados
+[ ] typecheck, lint e testes dos arquivos tocados passam
+[ ] verificação acima executada, com a evidência registrada
+[ ] deploy confirmado, quando se aplica
+[ ] etapa marcada no arquivo de progresso
+
+---
+
+## Backlog (além das 300)
+
+Achados que surgiram **depois** do fechamento das 300 etapas, com correção já definida. Não entraram na numeração para não renumerar o plano; execute-os na onda indicada, com o mesmo rigor das etapas numeradas.
+
+### Etapa B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código
+Onda 2 / Severidade Alta / Camada: testes
+Achados resolvidos: TST-07
+Problema hoje: três testes de `src/features/jobs/hooks/useSchedulingData.test.tsx` falham quando o CI roda entre 21h e meia-noite de Brasília — observado na execução real 45093592507 (01:18 UTC = 22:18 BRT): `Tests 3 failed | 955 passed`. O ambiente de teste tem o fuso fixado em São Paulo (`vitest.config.ts:21`), o código usa data local (`useSchedulingData.ts:157,223,266` via `formatDateOnly`) e o teste monta a data esperada em UTC (`useSchedulingData.test.tsx:133,173-176,199`).
+Causa raiz: a correção de fuso do commit `ca42441b` trocou o código para data local e deixou os testes em UTC.
+Caminho recomendado: no arquivo de teste, troque as três montagens de data por `formatDateOnly` de `src/lib/dateUtils.ts` — a mesma função que o código usa. É a correção de três linhas e elimina a dependência de horário. **Não** mude o fuso fixado no `vitest.config.ts` (ele existe de propósito, para expor exatamente esse tipo de defeito) e **não** fixe a hora do teste com relógio falso para "estabilizar": isso esconderia o problema em vez de corrigi-lo. Depois da correção, prove o resultado rodando o arquivo duas vezes com horários diferentes: `TZ=America/Sao_Paulo npx vitest run src/features/jobs/hooks/useSchedulingData.test.tsx` e o mesmo comando com a máquina ajustada para 22h de Brasília (ou com a variável de ambiente de data que o repositório usar).
+Arquivos e objetos a tocar: `src/features/jobs/hooks/useSchedulingData.test.tsx`.
+Não tocar / armadilhas: não altere o hook (ele está correto desde `ca42441b`); procure outros testes com o mesmo padrão antes de fechar (`grep -rn "toISOString().split('T')\[0\]" src/ --include=*.test.*`) e trate no mesmo PR se encontrar — é a mesma causa raiz.
+Depende de: — · Libera: desbloqueia merges na faixa noturna
+Risco e como reverter: baixo. Reverter = voltar o arquivo de teste.
+Precisa de aprovação humana antes do merge: não
+Como verificar: o arquivo passa nos dois horários testados, e a execução do conjunto completo (`npm run test`) fica verde dentro da janela das 21h à meia-noite. Cole as duas execuções.
 Checklist de conclusão:
 [ ] mudança aplicada só nos arquivos listados
 [ ] typecheck, lint e testes dos arquivos tocados passam
