@@ -10,8 +10,8 @@ import { toast } from 'sonner';
 import { Loader2, KeyRound, Check, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
-import { SkipLinks } from '@/components/accessibility';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
+import { SkipLinks } from '@/components/accessibility';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -204,14 +204,16 @@ export default function ResetPasswordPage() {
                   )}
                 </Button>
               </div>
-              {/* A.15.43: quem define a senha ve a forca enquanto digita, nao so o erro depois de enviar. */}
-              {password && <PasswordStrengthIndicator password={password} />}
               {errors.password && (
                 <p className="text-xs text-destructive animate-fade-in">{errors.password}</p>
               )}
               <p className="text-xs text-muted-foreground">
                 {t('auth.passwordRequirements', 'Mínimo 8 caracteres, 1 minúscula, 1 maiúscula e 1 número')}
               </p>
+              {/* A.15.43: mesma tela de criar operador mostra a forca da senha;
+                  aqui, onde a senha e definida sem ninguem ao lado, ficava so
+                  uma regra em texto. */}
+              <PasswordStrengthIndicator password={password} />
             </div>
 
             <div className="space-y-2">
