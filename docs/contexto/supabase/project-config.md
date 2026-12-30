@@ -20,18 +20,18 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-admin-policies-escrita-261217-1858",
-      "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
+      "git_branch": "copilot/feat-backup-incompleto-261217-1248",
+      "id": "4a614cef-7091-46d9-aa8a-0ea46a7d99f9",
       "is_default": false,
-      "name": "copilot/fix-admin-policies-escrita-261217-1858",
+      "name": "copilot/feat-backup-incompleto-261217-1248",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
     {
-      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
-      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
+      "git_branch": "copilot/fix-bitrix24-sem-config-261217-1248",
+      "id": "fc76213e-f26d-4c65-bac9-a5f309441a87",
       "is_default": false,
-      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "name": "copilot/fix-bitrix24-sem-config-261217-1248",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
@@ -41,7 +41,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
+      "status": "CREATING_PROJECT"
     }
   ],
   "custom_hostname": null,

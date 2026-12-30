@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 452,
+ "migrations": 450,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -133,7 +133,6 @@
   "release_login_lockout",
   "remove_operator",
   "remover_agendamento_sync",
-  "replace_abc_job_costs",
   "request_password_reset",
   "resgatar_recompensa",
   "resolve_kpi_alert",
@@ -1451,7 +1450,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -2145,16 +2144,17 @@
     "backup_id": "string",
     "created_at": "string",
     "id": "string",
-    "row_counts": "Json | null",
-    "storage_path": "string | null",
-    "tables_backed_up": "Json",
-    "truncated_tables": "string[] | null"
+    "tables_backed_up": "Json"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "storage_path",
+     "row_counts",
+     "truncated_tables"
+    ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "backup-scheduler"
    ],
@@ -20424,11 +20424,6 @@
   },
   {
    "nome": "remover_agendamento_sync",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "replace_abc_job_costs",
    "definida": true,
    "usada_em": 1
   },

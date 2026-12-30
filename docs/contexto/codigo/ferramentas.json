@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1855)",
-   "SQL (459)",
+   "TypeScript (1832)",
+   "SQL (457)",
    "Markdown (137)",
    "JavaScript (77)",
    "JSON (50)",
@@ -284,7 +284,6 @@
     "E2E_OPERATOR_PASSWORD",
     "E2E_PASSWORD",
     "E2E_TOTP_SECRET",
-    "SUPABASE_SERVICE_ROLE_KEY",
     "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"

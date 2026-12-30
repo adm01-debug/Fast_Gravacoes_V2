@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
+  "sha": "c0bd9122478e73d852ec8c301bd2f51ea76b0f26",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-18 08:45 UTC",
-  "files_total": 2659,
-  "code_files": 2404,
-  "code_lines": 332633
+  "generated_at": "2026-12-17 16:50 UTC",
+  "files_total": 2634,
+  "code_files": 2379,
+  "code_lines": 328757
  },
  "version": "1.3.2",
- "facts_hash": "e6e826baa5dbfbef",
+ "facts_hash": "9c93ff996351adfc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1030,
-   ".ts": 825,
-   ".sql": 459,
+   ".tsx": 1019,
+   ".ts": 813,
+   ".sql": 457,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -19113,24 +19113,6 @@
      "v_integracao"
     ]
    },
-   "replace_abc_job_costs": {
-    "args": "p_job_id uuid, p_costs jsonb",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_inserted integer; BEGIN IF p_job_id IS NULL THEN RAISE EXCEPTION 'p_job_id e obrigatorio' USING ERRCODE = '22023'; END IF; IF p_costs IS NULL OR jsonb_typeof(p_costs) <> 'array' THEN RAISE EXCEPTION 'p_costs deve ser um array JSON' USING ERRCODE = '22023'; END IF; -- Mesmo recorte das policies de escrita de abc_job_costs: quem esta na -- operacao nao recalcula custo; coordenacao, gerencia e admin sim. IF NOT ( has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) ) THEN RAISE EXCEPTION 'Sem permissao para recalcular o custo deste job' USING ERRCODE = '42501'; END IF; DELETE FROM public.abc_j …",
-    "raises": [
-     "p_job_id e obrigatorio",
-     "p_costs deve ser um array JSON",
-     "Sem permissao para recalcular o custo deste job"
-    ],
-    "tables": [
-     "abc_job_costs",
-     "jsonb_populate_recordset"
-    ]
-   },
    "request_password_reset": {
     "args": "p_email text, p_requested_by_name text, p_expires_days integer",
     "returns": "jsonb",
@@ -23604,10 +23586,8 @@
    "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
-   "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
    "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
-   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -26510,54 +26490,6 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "agendar_sync",
-    "objkind": "function",
-    "roles": "public, anon",
-    "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "agendar_sync",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
    }
   ],
   "raises": [
@@ -26930,21 +26862,6 @@
     "function": "remover_agendamento_sync",
     "msg": "Sem permissao para remover agendamento.",
     "src": "docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql"
-   },
-   {
-    "function": "replace_abc_job_costs",
-    "msg": "p_job_id e obrigatorio",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
-   },
-   {
-    "function": "replace_abc_job_costs",
-    "msg": "p_costs deve ser um array JSON",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
-   },
-   {
-    "function": "replace_abc_job_costs",
-    "msg": "Sem permissao para recalcular o custo deste job",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
    },
    {
     "function": "resgatar_recompensa",
@@ -27503,10 +27420,8 @@
      "send-push-notification",
      "tpm-notification-test"
     ],
-    "rpc_transitive": [
-     "replace_abc_job_costs"
-    ],
-    "deps_count": 147
+    "rpc_transitive": [],
+    "deps_count": 146
    },
    {
     "path": "",
@@ -27546,10 +27461,8 @@
      "send-push-notification",
      "tpm-notification-test"
     ],
-    "rpc_transitive": [
-     "replace_abc_job_costs"
-    ],
-    "deps_count": 184
+    "rpc_transitive": [],
+    "deps_count": 183
    },
    {
     "path": "",
@@ -27579,7 +27492,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 123
+    "deps_count": 122
    },
    {
     "path": "",
@@ -27615,7 +27528,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 160
+    "deps_count": 159
    },
    {
     "path": "",
@@ -27725,7 +27638,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 391
+    "deps_count": 390
    },
    {
     "path": "",
@@ -27772,7 +27685,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 169
+    "deps_count": 167
    },
    {
     "path": "",
@@ -27845,7 +27758,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 239
+    "deps_count": 237
    },
    {
     "path": "",
@@ -27896,7 +27809,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 175
    },
    {
     "path": "",
@@ -27947,7 +27860,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 175
    },
    {
     "path": "",
@@ -27998,7 +27911,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 176
+    "deps_count": 175
    },
    {
     "path": "",
@@ -28081,7 +27994,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 258
+    "deps_count": 257
    },
    {
     "path": "",
@@ -28197,7 +28110,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 244
    },
    {
     "path": "",
@@ -28284,12 +28197,11 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
-     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 293
+    "deps_count": 292
    },
    {
     "path": "",
@@ -28344,7 +28256,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 186
+    "deps_count": 185
    },
    {
     "path": "",
@@ -28432,7 +28344,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 342
+    "deps_count": 341
    },
    {
     "path": "",
@@ -28541,7 +28453,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 401
+    "deps_count": 400
    },
    {
     "path": "",
@@ -28578,7 +28490,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 250
+    "deps_count": 249
    },
    {
     "path": "",
@@ -28659,10 +28571,9 @@
      "archive_jobs",
      "complete_maintenance_record",
      "escalate_job_priorities",
-     "replace_abc_job_costs",
      "verify_audit_chain"
     ],
-    "deps_count": 240
+    "deps_count": 238
    },
    {
     "path": "",
@@ -28736,7 +28647,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 191
+    "deps_count": 189
    },
    {
     "path": "",
@@ -28783,7 +28694,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 181
+    "deps_count": 180
    },
    {
     "path": "",
@@ -28876,7 +28787,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 279
    },
    {
     "path": "",
@@ -28916,7 +28827,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 171
+    "deps_count": 170
    },
    {
     "path": "",
@@ -28977,7 +28888,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 205
+    "deps_count": 204
    },
    {
     "path": "",
@@ -29066,7 +28977,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 269
    },
    {
     "path": "",
@@ -29105,7 +29016,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 132
+    "deps_count": 131
    },
    {
     "path": "",
@@ -29155,7 +29066,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 165
+    "deps_count": 164
    },
    {
     "path": "",
@@ -29212,7 +29123,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 191
    },
    {
     "path": "",
@@ -29280,7 +29191,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 204
+    "deps_count": 201
    },
    {
     "path": "",
@@ -29359,7 +29270,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 253
+    "deps_count": 250
    },
    {
     "path": "",
@@ -29437,7 +29348,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 244
    },
    {
     "path": "",
@@ -29525,12 +29436,11 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
-     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 282
+    "deps_count": 281
    },
    {
     "path": "",
@@ -29618,7 +29528,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 335
+    "deps_count": 334
    },
    {
     "path": "",
@@ -29727,7 +29637,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 398
+    "deps_count": 397
    },
    {
     "path": "",
@@ -29873,7 +29783,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 187
    },
    {
     "path": "",
@@ -29929,7 +29839,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 187
    },
    {
     "path": "",
@@ -29999,7 +29909,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 228
+    "deps_count": 226
    },
    {
     "path": "",
@@ -30030,7 +29940,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 157
    },
    {
     "path": "",
@@ -30061,7 +29971,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 157
    },
    {
     "path": "",
@@ -30139,7 +30049,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 239
+    "deps_count": 238
    },
    {
     "path": "",
@@ -30227,7 +30137,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 253
+    "deps_count": 252
    },
    {
     "path": "",
@@ -30316,7 +30226,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 279
    },
    {
     "path": "",
@@ -30422,40 +30332,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 324
-   },
-   {
-    "path": "",
-    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
-    "component": "ManutencaoAutonomaPage.test",
-    "tables_transitive": [
-     "autonomous_checklist_templates",
-     "autonomous_maintenance_checks",
-     "error_logs",
-     "feature_flags",
-     "machine_predictions",
-     "machines",
-     "maintenance_alerts",
-     "packaging_tasks",
-     "profiles",
-     "push_notifications",
-     "push_subscriptions",
-     "role_permissions",
-     "user_notification_settings",
-     "user_roles"
-    ],
-    "invokes_transitive": [
-     "check-login-lockout",
-     "daily-maintenance-summary",
-     "new-device-alert",
-     "security-alert",
-     "send-push-notification",
-     "tpm-notification-test"
-    ],
-    "rpc_transitive": [
-     "listar_abnormalidades_autonomas"
-    ],
-    "deps_count": 141
+    "deps_count": 322
    },
    {
     "path": "",
@@ -30500,7 +30377,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 172
+    "deps_count": 169
    },
    {
     "path": "",
@@ -30539,7 +30416,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 164
+    "deps_count": 163
    },
    {
     "path": "",
@@ -30577,7 +30454,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 157
    },
    {
     "path": "",
@@ -30652,7 +30529,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 240
+    "deps_count": 239
    },
    {
     "path": "",
@@ -30727,7 +30604,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 223
    },
    {
     "path": "",
@@ -30802,7 +30679,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 223
    },
    {
     "path": "",
@@ -30888,12 +30765,11 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
-     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 273
+    "deps_count": 272
    },
    {
     "path": "",
@@ -30934,7 +30810,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 145
+    "deps_count": 144
    },
    {
     "path": "",
@@ -31009,7 +30885,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 229
+    "deps_count": 228
    },
    {
     "path": "",
@@ -31105,7 +30981,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 333
+    "deps_count": 332
    },
    {
     "path": "",
@@ -31152,7 +31028,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 168
+    "deps_count": 167
    },
    {
     "path": "",
@@ -31227,7 +31103,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 237
+    "deps_count": 236
    },
    {
     "path": "",
@@ -31275,7 +31151,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 183
+    "deps_count": 182
    },
    {
     "path": "",
@@ -31353,7 +31229,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 247
    },
    {
     "path": "",
@@ -31440,7 +31316,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 301
+    "deps_count": 300
    },
    {
     "path": "",
@@ -31546,7 +31422,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 333
+    "deps_count": 332
    },
    {
     "path": "",
@@ -31612,7 +31488,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 237
+    "deps_count": 236
    },
    {
     "path": "",
@@ -31703,7 +31579,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 288
+    "deps_count": 287
    },
    {
     "path": "",
@@ -31761,7 +31637,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 228
+    "deps_count": 227
    },
    {
     "path": "",
@@ -31903,7 +31779,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 345
+    "deps_count": 344
    },
    {
     "path": "",
@@ -32013,7 +31889,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 395
+    "deps_count": 394
    },
    {
     "path": "",
@@ -32055,7 +31931,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 148
+    "deps_count": 147
    },
    {
     "path": "",
@@ -32094,7 +31970,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 182
+    "deps_count": 181
    },
    {
     "path": "",
@@ -32128,7 +32004,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 135
+    "deps_count": 134
    },
    {
     "path": "",
@@ -32172,7 +32048,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 168
    },
    {
     "path": "",
@@ -32222,7 +32098,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 134
+    "deps_count": 133
    },
    {
     "path": "",
@@ -32263,7 +32139,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 168
    },
    {
     "path": "",
@@ -32349,7 +32225,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 268
+    "deps_count": 267
    },
    {
     "path": "",
@@ -32414,7 +32290,6 @@
      "webhook_endpoints"
     ],
     "invokes_transitive": [
-     "admin-reset-mfa",
      "approve-password-reset",
      "auto-promote-jobs",
      "check-login-lockout",
@@ -32445,7 +32320,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 288
+    "deps_count": 287
    },
    {
     "path": "",
@@ -32493,7 +32368,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 188
+    "deps_count": 187
    },
    {
     "path": "",
@@ -32555,7 +32430,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 227
+    "deps_count": 226
    },
    {
     "path": "",
@@ -32593,7 +32468,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 154
    },
    {
     "path": "",
@@ -32601,7 +32476,6 @@
     "component": "SystemMonitoringPage.test",
     "tables_transitive": [
      "audit_log",
-     "backup_logs",
      "cron_health_history",
      "cron_p95_daily",
      "edge_health_history",
@@ -32633,7 +32507,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 141
+    "deps_count": 140
    },
    {
     "path": "",
@@ -32641,7 +32515,6 @@
     "component": "SystemMonitoringPage",
     "tables_transitive": [
      "audit_log",
-     "backup_logs",
      "cron_health_history",
      "cron_p95_daily",
      "edge_health_history",
@@ -32681,7 +32554,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 178
+    "deps_count": 177
    },
    {
     "path": "",
@@ -32718,7 +32591,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 153
+    "deps_count": 152
    },
    {
     "path": "",
@@ -32824,7 +32697,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 313
+    "deps_count": 310
    },
    {
     "path": "",
@@ -32892,7 +32765,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 225
+    "deps_count": 224
    },
    {
     "path": "",
@@ -32970,7 +32843,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 243
+    "deps_count": 242
    },
    {
     "path": "",
@@ -33056,7 +32929,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 291
+    "deps_count": 289
    },
    {
     "path": "",
@@ -33129,7 +33002,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 255
+    "deps_count": 253
    },
    {
     "path": "",
@@ -33210,7 +33083,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 281
+    "deps_count": 279
    },
    {
     "path": "",
@@ -33316,7 +33189,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 316
+    "deps_count": 315
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -33400,35 +33273,10 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 255
+    "deps_count": 254
    }
   ],
   "edge_functions": [
-   {
-    "name": "admin-reset-mfa",
-    "file": "supabase/functions/admin-reset-mfa/index.ts",
-    "methods": [
-     "POST?"
-    ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
-    "tables": [
-     "rate_limit_logs",
-     "rate_limit_settings",
-     "user_roles"
-    ],
-    "env": [
-     "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
    {
     "name": "approve-password-reset",
     "file": "supabase/functions/approve-password-reset/index.ts",
@@ -35066,7 +34914,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 881,
+  "components_count": 871,
   "hooks": [
    {
     "name": "useContacts",
@@ -36313,10 +36161,6 @@
     "file": "src/hooks/useLiveAnnounce.ts"
    },
    {
-    "name": "useAnuncioDeCarga",
-    "file": "src/hooks/useLiveAnnounce.ts"
-   },
-   {
     "name": "useLocalStorage",
     "file": "src/hooks/useLocalStorage.ts"
    },
@@ -36333,10 +36177,6 @@
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
    {
-    "name": "useItensDoTemplateAutonomo",
-    "file": "src/hooks/useManutencaoAutonoma.ts"
-   },
-   {
     "name": "useRegistrosAutonomos",
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
@@ -36346,14 +36186,6 @@
    },
    {
     "name": "useAbnormalidadesAutonomas",
-    "file": "src/hooks/useManutencaoAutonoma.ts"
-   },
-   {
-    "name": "useCorrigirRegistroAutonomo",
-    "file": "src/hooks/useManutencaoAutonoma.ts"
-   },
-   {
-    "name": "useEncerrarAbnormalidadeAutonoma",
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
    {
@@ -36584,7 +36416,7 @@
   {
    "module": "scripts",
    "files": 86,
-   "lines": 29588,
+   "lines": 29532,
    "tables": [
     "a",
     "c1",
@@ -36606,7 +36438,6 @@
     "orders",
     "payments",
     "real_missing",
-    "rls_test_results",
     "runtime_table",
     "so_no_teste",
     "so_teste",
@@ -36838,8 +36669,8 @@
   },
   {
    "module": "src/components",
-   "files": 627,
-   "lines": 88006,
+   "files": 624,
+   "lines": 87445,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37138,8 +36969,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 116,
-   "lines": 15734,
+   "files": 115,
+   "lines": 15635,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -37279,7 +37110,6 @@
     "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
     "src/features/admin/components/integrations/WebhookLogsPanel.test.tsx",
     "src/features/admin/components/integrations/WebhookLogsPanel.tsx",
-    "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
     "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
     "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
     "src/features/admin/components/monitoring/CronHealthCard.tsx",
@@ -37334,15 +37164,15 @@
     "src/features/admin/hooks/useDataExport.servidor.test.ts",
     "src/features/admin/hooks/useDataExport.ts",
     "src/features/admin/hooks/useDataImport.test.ts",
-    "src/features/admin/hooks/useDataImport.ts"
+    "src/features/admin/hooks/useDataImport.ts",
+    "src/features/admin/hooks/useDetailedAuditTrail.ts"
    ]
   },
   {
    "module": "src/features/analytics",
-   "files": 107,
-   "lines": 16493,
+   "files": 106,
+   "lines": 16343,
    "tables": [
-    "backup_logs",
     "efficiency_alert_history",
     "energy_alerts",
     "energy_consumption",
@@ -37509,11 +37339,11 @@
     "src/features/analytics/components/spc/SPCCreateParameterModal.tsx",
     "src/features/analytics/components/spc/SPCParameterEditModal.tsx",
     "src/features/analytics/constants/oee.ts",
-    "src/features/analytics/hooks/useBackupFreshness.test.ts",
     "src/features/analytics/hooks/useBackupFreshness.ts",
     "src/features/analytics/hooks/useBottleneckPrediction.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
-    "src/features/analytics/hooks/useEnergy.targets.test.ts"
+    "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "src/features/analytics/hooks/useEnergy.test.ts"
    ]
   },
   {
@@ -37591,8 +37421,8 @@
   },
   {
    "module": "src/features/inventory",
-   "files": 25,
-   "lines": 4956,
+   "files": 23,
+   "lines": 4769,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -37616,12 +37446,10 @@
     "useTraceability.ts: ProductionLot, LotComponent, LotMovement, LotQualityInspection, useProductionLots, useLotComponents",
     "traceabilityService.ts: TraceabilityService",
     "inventory.schema.ts: INVENTORY_CATEGORIES, inventoryCategorySchema, inventoryItemFormSchema, InventoryItemFormInput, InventoryItemFormData, toInventoryItemRow",
-    "curvaAbc.ts: MovimentoParaAbc, ClasseAbc, CurvaAbcLinha, CurvaAbcResumo, CURVA_ABC_LIMITE_A, CURVA_ABC_LIMITE_B",
-    "diasDeEstoque.ts: DIAS_SEM_CONSUMO, diasDeCobertura"
+    "curvaAbc.ts: MovimentoParaAbc, ClasseAbc, CurvaAbcLinha, CurvaAbcResumo, CURVA_ABC_LIMITE_A, CURVA_ABC_LIMITE_B"
    ],
    "docs": [
-    "useInventory.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
-    "diasDeEstoque.ts: Leitura do sentinela de `inventory_items.days_of_supply`. O gatilho `tr_calculate_days_of_supply` roda em todo INSERT/UPDATE de `inventory_items` e, quando não há consumo medido (`daily_usage_avg = 0`), grava 999 por cima do null que a edge function acabou de calcular. Então 999 é sentinela de \"sem …"
+    "useInventory.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
    ],
    "deps": [
     "@hookform/resolvers",
@@ -37651,7 +37479,6 @@
     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
     "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx",
     "src/features/inventory/components/inventory-page/InventoryCard.movimento.test.tsx",
-    "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
@@ -37669,8 +37496,7 @@
     "src/features/inventory/services/traceabilityService.ts",
     "src/features/inventory/types/inventory.schema.test.ts",
     "src/features/inventory/types/inventory.schema.ts",
-    "src/features/inventory/utils/curvaAbc.ts",
-    "src/features/inventory/utils/diasDeEstoque.ts"
+    "src/features/inventory/utils/curvaAbc.ts"
    ]
   },
   {
@@ -37862,8 +37688,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 88,
-   "lines": 15198,
+   "files": 81,
+   "lines": 14081,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -37899,9 +37725,7 @@
     "AutonomousMaintenancePanel.tsx: AutonomousMaintenancePanel",
     "BatchApprovalPreviewModal.tsx: BatchApprovalPreviewModal",
     "ChecklistManager.tsx: ChecklistManager",
-    "CorrigirRegistroAutonomoDialog.tsx: CorrigirRegistroAutonomoDialog",
     "CreateScheduleModal.tsx: CreateScheduleModal",
-    "EncerrarAbnormalidadeDialog.tsx: EncerrarAbnormalidadeDialog",
     "ExecutionAdjustmentParameters.tsx: AdjustmentParameters",
     "ExecutionAuditTrail.tsx: ExecutionAuditTrail",
     "ExecutionDetailsModal.tsx: ExecutionDetailsModal",
@@ -37932,7 +37756,9 @@
     "ChecklistItem.tsx: ChecklistItemData, ChecklistItemResponse, ChecklistItemUpdate, ChecklistItem",
     "ChecklistSection.tsx: ChecklistSection",
     "GeneralInfoSection.tsx: GeneralInfoSection",
-    "RegulagemSection.tsx: RegulagemSection"
+    "RegulagemSection.tsx: RegulagemSection",
+    "ReplacementParts.tsx: ReplacementParts",
+    "SupplyList.tsx: SupplyItem, SupplyList"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -37976,11 +37802,7 @@
     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "src/features/maintenance/components/ChecklistManager.test.tsx",
     "src/features/maintenance/components/ChecklistManager.tsx",
-    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
     "src/features/maintenance/components/CreateScheduleModal.tsx",
-    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
     "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
     "src/features/maintenance/components/ExecutionAuditTrail.test.tsx",
     "src/features/maintenance/components/ExecutionAuditTrail.tsx",
@@ -38015,7 +37837,6 @@
     "src/features/maintenance/components/TPMReports.tsx",
     "src/features/maintenance/components/TPMScheduleList.test.tsx",
     "src/features/maintenance/components/TPMScheduleList.tsx",
-    "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
     "src/features/maintenance/components/VirtualSensorPanel.test.tsx",
     "src/features/maintenance/components/VirtualSensorPanel.tsx",
@@ -38045,7 +37866,12 @@
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
     "src/features/maintenance/hooks/useTPMStats.ts",
-    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts"
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+    "src/features/maintenance/lib/executionDraft.test.ts",
+    "src/features/maintenance/lib/executionDraft.ts",
+    "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
+    "src/features/maintenance/lib/monitoramentoAtivo.ts"
    ]
   },
   {
@@ -38169,8 +37995,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 60,
-   "lines": 7114,
+   "files": 59,
+   "lines": 6931,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -38297,7 +38123,6 @@
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
     "src/features/packaging/hooks/usePackagingSlaServer.ts",
-    "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
     "src/features/packaging/hooks/usePackagingTask.test.ts",
     "src/features/packaging/hooks/usePackagingTask.ts",
     "src/features/packaging/hooks/usePackagingThroughput.ts",
@@ -38446,7 +38271,7 @@
   {
    "module": "src/hooks",
    "files": 142,
-   "lines": 15759,
+   "lines": 15522,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38675,7 +38500,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7123,
+   "lines": 7110,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -38700,7 +38525,7 @@
   {
    "module": "src/lib",
    "files": 116,
-   "lines": 12081,
+   "lines": 11904,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38724,7 +38549,7 @@
     "dateUtils.ts: parseDateOnly, formatDateOnly",
     "documentFileLimits.ts: DOCUMENT_MAX_BYTES, DOCUMENT_EXTENSOES, DOCUMENT_MIME_TIPOS, formatFileSize, recusaDeArquivoTecnico",
     "edgeFunctionFetch.ts: edgeFunctionFetch",
-    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, motivoDeRegraDoBanco",
+    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, traduzirErroParaUsuario",
     "errorMonitoring.ts: ErrorContext, CaptureException, errorFingerprint, __setErrorForwarderForTests, __resetErrorMonitoringForTests, captureException",
     "excel.ts: Cell, SheetSpec, objectsToRows, downloadWorkbook",
     "excelExport.ts: ExportData, exportExecutiveDashboardExcel",
@@ -38879,8 +38704,8 @@
   },
   {
    "module": "src/pages",
-   "files": 97,
-   "lines": 26653,
+   "files": 96,
+   "lines": 26491,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -39035,7 +38860,6 @@
     "src/pages/MachineComparisonPage.tsx",
     "src/pages/MachinesPage.details.test.tsx",
     "src/pages/MachinesPage.tsx",
-    "src/pages/ManutencaoAutonomaPage.test.tsx",
     "src/pages/ManutencaoAutonomaPage.tsx",
     "src/pages/MasterAPIPage.tsx",
     "src/pages/MfaEnrollmentPage.tsx",
@@ -39067,7 +38891,8 @@
     "src/pages/ReportBuilderPage.compartilhar.test.tsx",
     "src/pages/ReportBuilderPage.tsx",
     "src/pages/ResetPasswordPage.strength.test.tsx",
-    "src/pages/ResetPasswordPage.tsx"
+    "src/pages/ResetPasswordPage.tsx",
+    "src/pages/SPCDashboard.capability.test.tsx"
    ]
   },
   {
@@ -39162,8 +38987,8 @@
   },
   {
    "module": "src/test",
-   "files": 123,
-   "lines": 12330,
+   "files": 121,
+   "lines": 12146,
    "tables": [
     "jobs",
     "login_audit",
@@ -39176,10 +39001,10 @@
    "docs": [
     "assertNonNull.ts: Asserts that a value is neither null nor undefined and returns it, eliminating the need for non-null assertions (`!`) inside test files. Fails the current test with a clear message when the value is missing.",
     "bitrix24Pagination.test.ts: Paginacao da importacao de negocios do Bitrix24 (etapa 126). Usa o modulo REAL da Edge Function — se a paginacao voltar a ler so a primeira pagina, estes testes quebram.",
-    "bitrix24ProviderConfigurado.test.ts: @vitest-environment node",
     "bitrix24SyncWriteErrors.test.ts: @vitest-environment node (o jsdom troca o TextEncoder global e o esbuild usado abaixo recusa rodar nele)",
     "deno-modules.d.ts: Permite que tsc typecheque os schemas de supabase/functions/_shared/ quando importados por testes — em Deno o specifier é a URL; em Node/vitest o alias de vitest.config.ts redireciona para o pacote npm equivalente.",
-    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints."
+    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints.",
+    "exportRegression.test.ts: Regressão automatizada dos fluxos de exportação. Foco: correção do CSV gerado, escapamento, cabeçalhos, integração com DOM e validação de tipos (sem uso de `any`)."
    ],
    "deps": [
     "@\\/components\\",
@@ -39224,7 +39049,6 @@
    ],
    "file_list": [
     "src/test/adminFilaResetSenha.test.ts",
-    "src/test/agendarSyncCadastrosMigration.test.ts",
     "src/test/anuncioLeitorDeTela.test.tsx",
     "src/test/apoioCelular.test.tsx",
     "src/test/assertNonNull.ts",
@@ -39239,7 +39063,6 @@
     "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24Pagination.test.ts",
-    "src/test/bitrix24ProviderConfigurado.test.ts",
     "src/test/bitrix24SyncHistoryErro.test.tsx",
     "src/test/bitrix24SyncWriteErrors.test.ts",
     "src/test/botoesSemAcao.test.ts",
@@ -39302,7 +39125,9 @@
     "src/test/leituraFalada.test.ts",
     "src/test/loadStress.test.ts",
     "src/test/loginAuditWriter.test.ts",
-    "src/test/manifestPwa.test.ts"
+    "src/test/manifestPwa.test.ts",
+    "src/test/migrationsSemConcurrently.test.ts",
+    "src/test/navMetrics.test.ts"
    ]
   },
   {
@@ -39353,8 +39178,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 110,
-   "lines": 20478,
+   "files": 105,
+   "lines": 19930,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39432,13 +39257,10 @@
     "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
     "zapp-send.ts: LIMITE_TEXTO_WHATSAPP, PROJETO_NO_ZAPP, ZappDestino, ZappEnvioOpcoes, ZappEnvioResultado, telefoneWhatsApp",
-    "index.ts: MotivoBloqueio, decidirReset",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
-    "linhaDeLog.ts: DadosDaExecucao, LinhaDeLog, montarLinhaDeLog",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
     "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
     "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
-    "index.ts: classificarErroDoAuth",
     "index.ts: runCronAlertEmail",
     "rotinas.ts: FAILURE_THRESHOLD, HealthRow, latestPerJob, isProblem",
     "index.ts: emitTelemetry",
@@ -39449,20 +39271,21 @@
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
     "index.ts: requestIdDoAlerta",
-    "index.ts: HandlerDeps, normalizarMensagens, handler"
+    "index.ts: HandlerDeps, normalizarMensagens, handler",
+    "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
+    "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
+    "queueProcessor.ts: ItemProcessavel, ResultadoItem, entregarItem, processarItemDaFila"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
+    "auth.ts: Etapa 6 do plano-mestre 10/10 — middleware comum de segurança Edge. Composição recomendada em toda function: const preflight = handleCorsPreflight(req); if (preflight) return preflight; const requestId = getOrCreateRequestId(req); const cors = withRequestId(getCorsHeaders(req), requestId); const aut …",
     "authHookSignature.ts: Verificação da assinatura dos Auth Hooks do Supabase (formato Standard Webhooks). O Supabase assina cada chamada de hook com HMAC-SHA256 sobre `${webhook-id}.${webhook-timestamp}.${corpo-bruto}` usando o segredo do hook. O segredo chega em `v1,whsec_<base64>`; a parte útil é o base64 depois de `whse …",
     "checkStatus.ts: Vocabulario de status aceito pelo banco. `public.edge_health_history.status` tem CHECK ('pass','warn','fail'), mas o `health-check` responde 'healthy' | 'degraded' | 'unhealthy'. Quem grava precisa converter: sem isso o insert e rejeitado pelo CHECK e o valor nunca chega a `get_system_status_summary …",
     "cors.ts: Shared CORS helper — single source of truth for allowed origins and headers across all edge functions. Prefer this over per-function duplication. Usage: import { getCorsHeaders, handleCorsPreflight } from \"../_shared/cors.ts\"; const preflight = handleCorsPreflight(req); if (preflight) return preflig …",
-    "dateBrt.ts: Datas de negócio no fuso da Promo. O runtime das Edge Functions roda em UTC: `new Date().toISOString()` vira \"amanhã\" entre 21h e 24h em São Paulo (UTC-3). Resumo do dia, KPIs e rankings passavam a consultar o dia errado nessa faixa — zerando números que já existiam. Use sempre estes helpers para \"h …",
-    "emailDelivery.ts: Decisão de \"o e-mail realmente saiu?\" separada do envio. Existe porque `resend.emails.send()` não lança em erro de API: devolve `{ data: null, error }`. Código que só aguardava a promise gravava `email_sent: true` mesmo com 403/422/429 do provedor, então o histórico afirmava um contato que nunca aco …"
+    "dateBrt.ts: Datas de negócio no fuso da Promo. O runtime das Edge Functions roda em UTC: `new Date().toISOString()` vira \"amanhã\" entre 21h e 24h em São Paulo (UTC-3). Resumo do dia, KPIs e rankings passavam a consultar o dia errado nessa faixa — zerando números que já existiam. Use sempre estes helpers para \"h …"
    ],
    "deps": [
     "https:",
-    "jsr:@std",
-    "node:assert",
     "npm:@supabase",
     "npm:resend@2.1.0",
     "npm:zod@4.6.7"
@@ -39508,15 +39331,11 @@
     "supabase/functions/_shared/webpushEncrypt.ts",
     "supabase/functions/_shared/zapp-send.test.ts",
     "supabase/functions/_shared/zapp-send.ts",
-    "supabase/functions/admin-reset-mfa/index.test.ts",
-    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.test.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
-    "supabase/functions/backup-scheduler/index.test.ts",
     "supabase/functions/backup-scheduler/index.ts",
-    "supabase/functions/backup-scheduler/linhaDeLog.ts",
     "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/bitrix24-sync/pagination.ts",
     "supabase/functions/bitrix24-sync/schemas.test.ts",
@@ -39526,7 +39345,6 @@
     "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
     "supabase/functions/check-login-lockout/index.ts",
     "supabase/functions/cleanup-security-logs/index.ts",
-    "supabase/functions/create-operator/index.test.ts",
     "supabase/functions/create-operator/index.ts",
     "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
     "supabase/functions/cron-alert-email/index.test.ts",
@@ -39548,13 +39366,18 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.test.ts",
-    "supabase/functions/health-monitor/index.ts"
+    "supabase/functions/health-monitor/index.ts",
+    "supabase/functions/health-monitor/persistencia.test.ts",
+    "supabase/functions/health-monitor/persistencia.ts",
+    "supabase/functions/image-optimizer/index.ts",
+    "supabase/functions/metrics-collector/index.ts",
+    "supabase/functions/ml-predictions/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 452,
-   "lines": 31228,
+   "files": 450,
+   "lines": 31032,
    "tables": [
     "jobs",
     "profiles"
@@ -39649,7 +39472,7 @@
   {
    "module": "tests",
    "files": 25,
-   "lines": 2116,
+   "lines": 2110,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -39743,6 +39566,12 @@
     "select": [
      "src/features/admin/services/reportsService.ts",
      "src/hooks/abc/useABCData.ts"
+    ],
+    "delete": [
+     "src/hooks/abc/useABCMutations.ts"
+    ],
+    "insert": [
+     "src/hooks/abc/useABCMutations.ts"
     ]
    },
    "archived_jobs": {
@@ -39785,17 +39614,13 @@
     "insert": [
      "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
      "src/hooks/useManutencaoAutonoma.ts"
-    ],
-    "update": [
-     "src/hooks/useManutencaoAutonoma.ts"
     ]
    },
    "backup_logs": {
     "select": [
-     "src/components/settings/useSystemStatus.ts",
-     "src/features/analytics/hooks/useBackupFreshness.ts"
+     "src/components/settings/useSystemStatus.ts"
     ],
-    "ref": [
+    "insert": [
      "supabase/functions/backup-scheduler/index.ts"
     ]
    },
@@ -41016,9 +40841,6 @@
     ]
    },
    "rls_test_results": {
-    "insert": [
-     "scripts/rls-regression.mjs"
-    ],
     "select": [
      "src/features/admin/components/security/RlsTestResultsPanel.tsx"
     ]
@@ -41656,6 +41478,9 @@
     "id",
     "is_active"
    ],
+   "abc_job_costs": [
+    "job_id"
+   ],
    "archived_jobs": [
     "external_ref",
     "id"
@@ -41698,8 +41523,7 @@
    "backup_logs": [
     "backup_id",
     "created_at",
-    "tables_backed_up",
-    "truncated_tables"
+    "tables_backed_up"
    ],
    "bitrix24_field_mappings": [
     "is_active"
@@ -42757,7 +42581,6 @@
    ],
    "SUPABASE_ANON_KEY": [
     "scripts/ci/verificar-backend.mjs",
-    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/bitrix24-sync/index.ts",
@@ -42805,8 +42628,6 @@
     "supabase/seed-users.mjs"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
-    "scripts/rls-regression.mjs",
-    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -42853,7 +42674,6 @@
     "scripts/ai-context/cenarios.mjs",
     "scripts/ci/verificar-backend.mjs",
     "scripts/inventario/gerar-repo.unit.mjs",
-    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -43132,9 +42952,6 @@
    "remover_agendamento_sync": [
     "src/components/integrations/SyncSchedulePanel.tsx"
    ],
-   "replace_abc_job_costs": [
-    "src/hooks/abc/useABCMutations.ts"
-   ],
    "request_password_reset": [
     "src/pages/AuthPage.tsx"
    ],
@@ -43159,9 +42976,6 @@
    ]
   },
   "invokes": {
-   "admin-reset-mfa": [
-    "src/components/settings/UserManagement.tsx"
-   ],
    "approve-password-reset": [
     "src/components/settings/PasswordResetRequests.tsx"
    ],
@@ -45020,11 +44834,6 @@
     "values": "ok | atencao | alerta | sem-dados"
    },
    {
-    "file": "src/features/maintenance/lib/severidadeTpm.ts",
-    "name": "SEVERIDADES_TPM",
-    "values": "'upcoming', 'due', 'overdue', 'critical'"
-   },
-   {
     "file": "src/features/notifications/hooks/useTpmNotificationTest.ts",
     "name": "CANAIS_TESTE_TPM",
     "values": "'email', 'whatsapp'"
@@ -45837,10 +45646,6 @@
    },
    {
     "file": "src/components/integrations/SyncSchedulePanel.tsx",
-    "msg": "Não foi possível disparar a sincronização."
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.tsx",
     "msg": "Não foi possível remover o agendamento."
    },
    {
@@ -46065,15 +45870,7 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
-    "msg": "Digite REDEFINIR para confirmar."
-   },
-   {
-    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Erro ao atualizar usuário"
-   },
-   {
-    "file": "src/components/settings/UserManagement.tsx",
-    "msg": "Erro ao redefinir MFA: ${error.message}"
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
@@ -46781,7 +46578,7 @@
    },
    {
     "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-    "msg": ";\nimport { Button } from "
+    "msg": ";\nimport { useAbnormalidadesAutonomas } from "
    },
    {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
@@ -46826,14 +46623,6 @@
    {
     "file": "src/features/maintenance/components/ChecklistManager.tsx",
     "msg": "Seu perfil não pode editar checklist (apenas coordenador)"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "msg": ";\nimport {\n  useCorrigirRegistroAutonomo,\n  useItensDoTemplateAutonomo,\n  type RegistroAutonomo,\n} from "
-   },
-   {
-    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-    "msg": ";\nimport { useEncerrarAbnormalidadeAutonoma, type AbnormalidadeAutonoma } from "
    },
    {
     "file": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
@@ -47421,14 +47210,6 @@
    },
    {
     "file": "src/hooks/useManutencaoAutonoma.ts",
-    "msg": "Não foi possível corrigir o registro"
-   },
-   {
-    "file": "src/hooks/useManutencaoAutonoma.ts",
-    "msg": "Não foi possível encerrar a abnormalidade"
-   },
-   {
-    "file": "src/hooks/useManutencaoAutonoma.ts",
     "msg": "Não foi possível mudar o modelo"
    },
    {
@@ -47502,6 +47283,10 @@
    {
     "file": "src/hooks/abc/useABCMutations.ts",
     "msg": "Job não encontrado"
+   },
+   {
+    "file": "src/hooks/abc/useABCMutations.ts",
+    "msg": "Nao foi possivel limpar os custos anteriores: ${deleteError.message}"
    },
    {
     "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
@@ -49144,10 +48929,6 @@
     "text": "deve pedir confirmação de descarte do formulário atrás dele."
    },
    {
-    "file": "src/components/layout/MainLayout.tsx",
-    "text": "Mobile navigation spacer - mesma regra da barra (celular e tablet) */}"
-   },
-   {
     "file": "src/components/layout/QuickFavoritesBar.tsx",
     "text": "Hooks must be called before any conditional returns"
    },
@@ -49388,10 +49169,6 @@
     "text": "When asChild, Slot must receive exactly ONE React element child."
    },
    {
-    "file": "src/components/ui/button.tsx",
-    "text": "\"ocupado\", nao \"travado\". Sem isso o leitor de tela anuncia apenas"
-   },
-   {
     "file": "src/components/ui/error-boundary.tsx",
     "text": "best-effort; nunca deve mascarar o erro original."
    },
@@ -49554,10 +49331,6 @@
    {
     "file": "src/features/analytics/components/energy/EnergyAlertsPanel.tsx",
     "text": "O onError do hook ja mostra o motivo (sessao expirada, permissao, 0 linhas);"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.ts",
-    "text": "`null` = nenhuma linha de `backup_logs` foi lida, então o frescor não pode"
    },
    {
     "file": "src/features/analytics/hooks/useBottleneckPrediction.ts",
@@ -49760,14 +49533,6 @@
     "text": "Validação de segurança: estoque insuficiente"
    },
    {
-    "file": "src/features/inventory/hooks/useInventory.ts",
-    "text": "saldo); o rótulo genérico só entra quando não há motivo de negócio."
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.ts",
-    "text": "saldo); o rótulo genérico só entra quando não há motivo de negócio."
-   },
-   {
     "file": "src/features/inventory/hooks/useLogistics.ts",
     "text": "F-169: cadastro de transportadoras era somente leitura na UI."
    },
@@ -49908,10 +49673,6 @@
     "text": "Sem permissao (operador) devolve lista vazia sem quebrar a UI."
    },
    {
-    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-    "text": "vê o painel mas não pode salvar."
-   },
-   {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
     "text": "deve ter de escolher nada: o valor é derivado, não um setState em efeito."
    },
@@ -49922,10 +49683,6 @@
    {
     "file": "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "text": "so \"foto obrigatória ausente\" (the same rule approveBatch enforces"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "text": "Só os itens que este registro respondeu: modelo alterado depois não pode"
    },
    {
     "file": "src/features/maintenance/components/ExecutionRecordView.tsx",
@@ -50216,14 +49973,6 @@
     "text": "conquista nova, a tela vibra com confete + toast. A primeira carga apenas"
    },
    {
-    "file": "src/hooks/useLiveAnnounce.ts",
-    "text": "(filtro trocado sem mudar o total nao deve repetir a mesma frase)."
-   },
-   {
-    "file": "src/hooks/useManutencaoAutonoma.ts",
-    "text": "abnormalidade — é o modelo que define o limite, não a tela."
-   },
-   {
     "file": "src/hooks/useManutencaoAutonoma.ts",
     "text": "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
    },
@@ -50266,6 +50015,10 @@
    {
     "file": "src/hooks/abc/useABCCatalogMutations.ts",
     "text": "escrita apenas para o papel coordinator — a autorizacao real continua sendo"
+   },
+   {
+    "file": "src/hooks/abc/useABCMutations.ts",
+    "text": "Delete existing costs for this job. Erro aqui nao pode passar em"
    },
    {
     "file": "src/hooks/technical-sheets/useChecklistProgress.ts",
@@ -50322,10 +50075,6 @@
    {
     "file": "src/lib/errorHandling.ts",
     "text": "permissao, dado duplicado ou campo obrigatorio."
-   },
-   {
-    "file": "src/lib/errorHandling.ts",
-    "text": "por regra de negócio. Devolve null em qualquer outro caso — inclusive erro"
    },
    {
     "file": "src/lib/errorHandling.ts",
@@ -50414,14 +50163,6 @@
    {
     "file": "src/lib/manutencaoAutonoma.ts",
     "text": "número — o modelo é que define o limite, não a tela."
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
-    "text": "apenas da parte do operador — o que a gestão escreveu ao encerrar continua no"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
-    "text": "correção nele não pode ressuscitar a ocorrência já tratada. Só item não-ok"
    },
    {
     "file": "src/lib/manutencaoAutonoma.ts",
@@ -57407,11 +57148,6 @@
     "value": "95"
    },
    {
-    "file": "src/features/inventory/utils/diasDeEstoque.ts",
-    "name": "DIAS_SEM_CONSUMO",
-    "value": "999"
-   },
-   {
     "file": "src/features/jobs/hooks/useArchivedJobs.ts",
     "name": "LIMITE",
     "value": "200"
@@ -57490,11 +57226,6 @@
     "file": "src/features/maintenance/lib/monitoramentoAtivo.ts",
     "name": "OEE_MINIMO",
     "value": "60"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.ts",
-    "name": "ROTULO_SEVERIDADE_DESCONHECIDA",
-    "value": "'Desconhecida'"
    },
    {
     "file": "src/features/notifications/hooks/useDailySummaryNotifications.ts",
@@ -57910,11 +57641,6 @@
     "file": "supabase/functions/_shared/zapp-send.ts",
     "name": "PROJETO_NO_ZAPP",
     "value": "\"fast_gravacoes\""
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.ts",
-    "name": "POR_PAGINA",
-    "value": "200"
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
@@ -61539,12 +61265,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-    "field": "status",
-    "value": "em_dia",
-    "kind": "compara"
-   },
-   {
     "file": "src/features/admin/components/security/MFASettings.tsx",
     "field": "status",
     "value": "verified",
@@ -62604,54 +62324,6 @@
     "file": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
     "field": "tipo",
     "value": "medida",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "status",
-    "value": "ok",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "status",
-    "value": "nao_ok",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "status",
-    "value": "na",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "tipo",
-    "value": "medida",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "tipo",
-    "value": "medida",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "tipo",
-    "value": "medida",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "status",
-    "value": "nao_ok",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-    "field": "status",
-    "value": "ok",
     "kind": "compara"
    },
    {
@@ -63909,12 +63581,6 @@
     "kind": "filtra"
    },
    {
-    "file": "src/hooks/useManutencaoAutonoma.ts",
-    "field": "status",
-    "value": "concluido",
-    "kind": "escreve"
-   },
-   {
     "file": "src/hooks/useOfflineSync.ts",
     "field": "status",
     "value": "finished",
@@ -64246,12 +63912,6 @@
    },
    {
     "file": "src/lib/manutencaoAutonoma.ts",
-    "field": "status",
-    "value": "concluido",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
     "field": "tipo",
     "value": "medida",
     "kind": "compara"
@@ -64302,24 +63962,6 @@
     "file": "src/lib/manutencaoAutonoma.ts",
     "field": "tipo",
     "value": "medida",
-    "kind": "compara"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
-    "field": "status",
-    "value": "nao_ok",
-    "kind": "compara"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
-    "field": "status",
-    "value": "nao_ok",
-    "kind": "compara"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.ts",
-    "field": "status",
-    "value": "nao_ok",
     "kind": "compara"
    },
    {
@@ -66404,7 +66046,7 @@
     "file": "src/features/packaging/hooks/usePackagingTask.ts",
     "name": "invalidate",
     "params": "",
-    "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });"
+    "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });"
    },
    {
     "file": "src/features/production/hooks/useMTBFMTTR.ts",
@@ -66453,12 +66095,6 @@
     "name": "calculateLevelInfo",
     "params": "points: number",
     "body": "const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };"
-   },
-   {
-    "file": "src/hooks/useManutencaoAutonoma.ts",
-    "name": "invalidarRegistrosAutonomos",
-    "params": "queryClient: QueryClient",
-    "body": "queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] }); queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] }); queryClient.invalidateQueries({ queryKey: ['autonomous-maintenance-checks'] });"
    },
    {
     "file": "src/hooks/useManutencaoAutonoma.ts",
@@ -66597,12 +66233,6 @@
     "name": "aplicarRealocacao",
     "params": "item: InventoryItem, destino: string",
     "body": "setAplicandoRealocacao(item.id); try { await updateItem({ id: item.id, form: { name: item.name, category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'], unit: item.unit, min_stock_level: item.min_stock_level, price_per_unit: item.price_per_unit, specification: item.specification ?? undefined, location: destino, }, }); toast.success(`${item.name} movido para ${destino}`); } catch { } finally { setAplicandoRealocacao(null); }"
-   },
-   {
-    "file": "src/pages/ManutencaoAutonomaPage.tsx",
-    "name": "podeCorrigir",
-    "params": "registro: RegistroAutonomo",
-    "body": ""
    },
    {
     "file": "src/pages/OEEDashboard.tsx",
@@ -69200,18 +68830,6 @@
    },
    {
     "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
-    "name": "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque"
-   },
-   {
-    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
-    "name": "mostra cobertura menor que um dia em vez de "
-   },
-   {
-    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
-    "name": "mantém "
-   },
-   {
-    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
     "name": "mostra estado vazio quando não há item cadastrado"
    },
    {
@@ -69455,38 +69073,6 @@
     "name": "mantém os registros já carregados quando o refetch falha"
    },
    {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "Bitrix24SyncPanel sem configuração"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "mostra "
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "desabilita testar, importar e reautorizar"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "não anuncia sincronização automática em nenhum estado"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "Bitrix24SyncPanel com configuração"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "mantém os botões quando a integração está configurada"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "não acusa falta de configuração quando a function responde sem o campo"
-   },
-   {
-    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    "name": "desabilita "
-   },
-   {
     "file": "src/components/integrations/IntegrationHub.test.tsx",
     "name": "IntegrationHub — a tela nao promete o que nao entrega"
    },
@@ -69505,38 +69091,6 @@
    {
     "file": "src/components/integrations/IntegrationHub.test.tsx",
     "name": "o card ERP API reflete as chaves: sem chave ativa, aparece como desconectado"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "SyncSchedulePanel — sistemas que dao para agendar"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "oferece o espelho de cadastros"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "nao oferece mais o nome legado "
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "agenda o espelho com a integracao que a funcao do banco aceita"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "SyncSchedulePanel — agendamento legado ja gravado"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "continua listado, com nome que diz o que ele faz"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "SyncSchedulePanel — falha ao rodar agora"
-   },
-   {
-    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
-    "name": "avisa em PT-BR e guarda a mensagem tecnica no detalhe"
    },
    {
     "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
@@ -71831,26 +71385,6 @@
     "name": "a variante icon do Button tem pelo menos 44x44px"
    },
    {
-    "file": "src/components/ui/button.ocupado.test.tsx",
-    "name": "Button ? estado ocupado (A.18.72/A.18.74)"
-   },
-   {
-    "file": "src/components/ui/button.ocupado.test.tsx",
-    "name": "desabilitado durante acao assincrona expoe aria-busy"
-   },
-   {
-    "file": "src/components/ui/button.ocupado.test.tsx",
-    "name": "habilitado nao anuncia ocupado"
-   },
-   {
-    "file": "src/components/ui/button.ocupado.test.tsx",
-    "name": "aria-busy explicito vence o padrao"
-   },
-   {
-    "file": "src/components/ui/button.ocupado.test.tsx",
-    "name": "LoadingButton segue anunciando ocupado e continua clicavel quando nao carrega"
-   },
-   {
     "file": "src/components/ui/celebration.test.tsx",
     "name": "ProgressMilestone"
    },
@@ -72277,26 +71811,6 @@
    {
     "file": "src/features/admin/components/integrations/WebhookLogsPanel.test.tsx",
     "name": "mostra carregando e erro da leitura"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    "name": "BackupFreshnessCard"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    "name": "confirma a cópia completa quando nenhuma tabela ficou de fora"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    "name": "não apresenta como "
-   },
-   {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    "name": "avisa quando não deu para verificar se a cópia saiu completa"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    "name": "não fala de completude quando a rotina nunca rodou"
    },
    {
     "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
@@ -73403,30 +72917,6 @@
     "name": "sem handlers não renderiza botões inertes"
    },
    {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "useBackupFreshness"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "entrega as tabelas que ficaram de fora na última execução"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "lê a execução mais recente, e só ela"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "trata execução sem truncamento como cópia completa"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "não afirma completude quando a leitura de backup_logs volta sem linha (RLS devolve 200 com lista vazia)"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    "name": "mantém o frescor e marca a completude como desconhecida quando a leitura de backup_logs falha"
-   },
-   {
     "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
     "name": "useEnergy: metas editaveis (A.9.10)"
    },
@@ -74031,18 +73521,6 @@
     "name": "grava saída válida com a quantidade em número"
    },
    {
-    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-    "name": "InventoryCard — previsão de esgotamento"
-   },
-   {
-    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-    "name": "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque"
-   },
-   {
-    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-    "name": "continua mostrando a cobertura quando há consumo medido"
-   },
-   {
     "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     "name": "InventoryItemFormModal (etapa 280)"
    },
@@ -74229,26 +73707,6 @@
    {
     "file": "src/features/inventory/hooks/useInventory.test.ts",
     "name": "papel sem escrita no estoque marca canManageItems = false"
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.test.ts",
-    "name": "motivo da recusa do banco"
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.test.ts",
-    "name": "mostra ao operador a mensagem exata do gatilho de estoque insuficiente"
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.test.ts",
-    "name": "ao desfazer, mostra o motivo do gatilho no lugar de "
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.test.ts",
-    "name": "não vaza mensagem técnica em inglês quando o erro não tem código do banco"
-   },
-   {
-    "file": "src/features/inventory/hooks/useInventory.test.ts",
-    "name": "erro tecnico sem motivo de negocio continua com o rotulo da tela"
    },
    {
     "file": "src/features/inventory/hooks/useLogistics.test.ts",
@@ -75371,14 +74829,6 @@
     "name": "falha de leitura é declarada, não silenciada"
    },
    {
-    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-    "name": "gestor encerra a abnormalidade pela própria tela onde ela aparece"
-   },
-   {
-    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-    "name": "quem não é gestão não vê a ação de encerrar"
-   },
-   {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
     "name": "AutonomousChecklistForm"
    },
@@ -75479,62 +74929,6 @@
     "name": "perfil sem permissão (42501) recebe mensagem de perfil, não "
    },
    {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "CorrigirRegistroAutonomoDialog"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "corrigir o item marcado errado grava as respostas e encerra a abnormalidade do registro"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "marcar um item como não OK devolve o registro para abnormalidade"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "medida corrigida para fora da faixa do modelo vira abnormalidade, não "
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "corrige a medida para dentro da faixa, mantendo a unidade do registro"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "não grava checklist obrigatório sem resposta como concluído"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "medida sem unidade e sem valor ainda tem campo para preencher"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "a correção não apaga a nota de quem encerrou a abnormalidade"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "salvar sem mudar nada não reabre abnormalidade já encerrada pela gestão"
-   },
-   {
-    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-    "name": "observação apagada vira nulo, não string vazia"
-   },
-   {
-    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    "name": "EncerrarAbnormalidadeDialog"
-   },
-   {
-    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    "name": "encerra o registro e soma a nota da gestão à observação do operador"
-   },
-   {
-    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    "name": "sem dizer o que foi feito, não encerra nada"
-   },
-   {
-    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    "name": "mostra a observação do operador antes de encerrar"
-   },
-   {
     "file": "src/features/maintenance/components/ExecutionAuditTrail.test.tsx",
     "name": "ExecutionAuditTrail"
    },
@@ -75633,18 +75027,6 @@
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     "name": "distingue canal sem provedor de falha de entrega"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-    "name": "mostra a severidade em portugues e nunca o valor cru"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-    "name": "filtra pela severidade em portugues que o usuario ve na tela"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-    "name": "exporta o CSV com a severidade em portugues"
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
@@ -75765,22 +75147,6 @@
    {
     "file": "src/features/maintenance/components/TPMScheduleList.test.tsx",
     "name": "cancelar a confirmacao nao desativa"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-    "name": "TPMSeverityConfigs"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-    "name": "mostra a severidade salva em portugues, nao o valor cru do banco"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-    "name": "nao imprime texto cru para severidade fora do mapa"
-   },
-   {
-    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-    "name": "oferece as quatro severidades do CHECK no seletor de nova regra"
    },
    {
     "file": "src/features/maintenance/components/VirtualSensorPanel.test.tsx",
@@ -75997,30 +75363,6 @@
    {
     "file": "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
     "name": "MTBF curto rebaixa o monitor energetico de ok para atencao"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "rotuloSeveridade"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "traduz as quatro severidades configuraveis para PT-BR"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "traduz as severidades que so aparecem no historico de envios"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "traduz as severidades enfileiradas pelos gatilhos do banco"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "nao devolve texto cru para severidade desconhecida ou vazia"
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
-    "name": "mantem um unico mapa com as chaves do CHECK do banco"
    },
    {
     "file": "src/features/notifications/components/InAppNotificationBell.test.tsx",
@@ -76561,30 +75903,6 @@
    {
     "file": "src/features/packaging/hooks/usePackagingSettings.test.ts",
     "name": "segue a mesma regra da RPC packaging_task_sla_status"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "usePackagingTask — defeitos em tempo real"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "assina packaging_defects filtrando pela tarefa aberta"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "defeito registrado por outra pessoa entra na lista sem recarregar a tela"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "sem tarefa selecionada nao assina nenhuma tabela"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "defeito critico de outra pessoa atualiza o cabecalho e o status da tarefa"
-   },
-   {
-    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    "name": "invalida tambem a fila e a timeline do historico da mesma tarefa"
    },
    {
     "file": "src/features/packaging/hooks/usePackagingTask.test.ts",
@@ -77527,26 +76845,6 @@
     "name": "um aviso novo substitui o anterior em vez de empilhar"
    },
    {
-    "file": "src/hooks/useLiveAnnounce.test.tsx",
-    "name": "anuncio de carga de lista"
-   },
-   {
-    "file": "src/hooks/useLiveAnnounce.test.tsx",
-    "name": "fala a contagem quando a carga termina"
-   },
-   {
-    "file": "src/hooks/useLiveAnnounce.test.tsx",
-    "name": "nao anuncia nada enquanto ainda esta carregando"
-   },
-   {
-    "file": "src/hooks/useLiveAnnounce.test.tsx",
-    "name": "usa singular e avisa lista vazia"
-   },
-   {
-    "file": "src/hooks/useLiveAnnounce.test.tsx",
-    "name": "leva a falha para a regiao assertive"
-   },
-   {
     "file": "src/hooks/useMediaQuery.test.tsx",
     "name": "useMediaQuery"
    },
@@ -77853,10 +77151,6 @@
    {
     "file": "src/hooks/abc/useABCMutations.test.ts",
     "name": "job sem tecnica conhecida recebe apenas a atividade generica"
-   },
-   {
-    "file": "src/hooks/abc/useABCMutations.test.ts",
-    "name": "grava por RPC transacional: nada de delete/insert solto (AT.46)"
    },
    {
     "file": "src/hooks/shift-handover/shiftSchedule.test.ts",
@@ -78861,50 +78155,6 @@
    {
     "file": "src/lib/manutencaoAutonoma.test.ts",
     "name": "conta por status para o resumo da tela"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "notaDeEncerramento"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "soma o encerramento da gestão abaixo da observação do operador"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "registro sem observação fica só com a nota do encerramento"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "separarNotas e notasDaCorrecao"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "separa a observação do operador da linha do encerramento"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "a correção reescreve só a parte do operador e preserva o encerramento"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "apagar a observação não apaga o encerramento, e sem nenhum dos dois vira nulo"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "estadoDaCorrecao"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "registro ainda aberto segue o recálculo das respostas"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "ocorrência encerrada pela gestão não volta por uma correção que não mudou nada"
-   },
-   {
-    "file": "src/lib/manutencaoAutonoma.test.ts",
-    "name": "item não-ok novo depois do encerramento reabre a ocorrência"
    },
    {
     "file": "src/lib/manutencaoAutonoma.test.ts",
@@ -80119,22 +79369,6 @@
     "name": "abre a lista filtrada quando chega ?maquina= do chat"
    },
    {
-    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
-    "name": "ManutencaoAutonomaPage — entrada da correção"
-   },
-   {
-    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
-    "name": "o autor do registro corrige, e o botão abre o diálogo daquele registro"
-   },
-   {
-    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
-    "name": "gestor e admin corrigem registro de outro operador"
-   },
-   {
-    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
-    "name": "coordenador e demais operadores não veem a ação, porque a policy não os deixa salvar"
-   },
-   {
     "file": "src/pages/NewJobPage.review.test.tsx",
     "name": "NewJobPage — etapa Revisar e confirmar (A.18.133)"
    },
@@ -80569,30 +79803,6 @@
    {
     "file": "src/test/adminFilaResetSenha.test.ts",
     "name": "não abre INSERT nem DELETE para ninguém"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "agendar_sync aceita o espelho de cadastros"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "mapeia cadastros e o nome legado para o snapshot real"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "nao deixa nenhum caminho apontando para a raiz da erp-api"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "mantem os horarios da tela e recusa expressao cron arbitraria"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "preserva o gate de papel e os grants que a funcao ja tinha"
-   },
-   {
-    "file": "src/test/agendarSyncCadastrosMigration.test.ts",
-    "name": "nao escreve segredo no texto do job do cron"
    },
    {
     "file": "src/test/anuncioLeitorDeTela.test.tsx",
@@ -81125,54 +80335,6 @@
    {
     "file": "src/test/bitrix24Pagination.test.ts",
     "name": "uma pagina unica nao pausa"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "getAuthorizationUrl"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "devolve string vazia sem BITRIX24_DOMAIN"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "devolve string vazia sem BITRIX24_CLIENT_ID"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "nunca devolve URL com "
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "monta a URL do portal quando portal e client_id existem"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "providerConfigured no oauth-status"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false quando nenhum segredo existe"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true so com BITRIX24_WEBHOOK_URL"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true com o trio OAuth completo"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false com OAuth pela metade e sem webhook"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e true com dominio e tokens de ambiente, sem client credentials"
-   },
-   {
-    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
-    "name": "e false com tokens de ambiente e sem dominio"
    },
    {
     "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
@@ -85707,54 +84869,6 @@
     "name": "aviso a colaboradores: falha de envio é contabilizada, não lançada"
    },
    {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "admin em aal2 reseta o MFA de outro usuario"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "coordinator e manager tambem resetam"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "operator nao reseta (403 PAPEL_INSUFICIENTE)"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "sem papel nenhum nao reseta"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "admin em aal1 nao reseta (403 AAL2_NECESSARIO)"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "aal ausente no token conta como aal1"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "ninguem reseta os proprios fatores, mesmo admin em aal2"
-   },
-   {
-    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
-    "name": "a ordem das recusas e papel > aal2 > auto-reset"
-   },
-   {
-    "file": "supabase/functions/backup-scheduler/index.test.ts",
-    "name": "montarLinhaDeLog: tabela que falhou no upload vai para truncated_tables"
-   },
-   {
-    "file": "supabase/functions/backup-scheduler/index.test.ts",
-    "name": "montarLinhaDeLog: execução em que nada subiu não grava null em truncated_tables"
-   },
-   {
-    "file": "supabase/functions/backup-scheduler/index.test.ts",
-    "name": "montarLinhaDeLog: truncadas e falhas na mesma lista, sem repetir a tabela que truncou e falhou"
-   },
-   {
-    "file": "supabase/functions/backup-scheduler/index.test.ts",
-    "name": "montarLinhaDeLog: execução completa grava null (nenhuma tabela de fora)"
-   },
-   {
     "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
     "name": "push exige uuid e status da lista"
    },
@@ -85809,34 +84923,6 @@
    {
     "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
     "name": "falha ao ler a regra nao bloqueia por conta propria"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "e-mail ja cadastrado: codigo email_exists vira 409"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "e-mail ja cadastrado: status 422 basta, mesmo sem codigo"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "e-mail ja cadastrado: mensagem em ingles basta"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "Auth fora do ar (5xx) vira 502, nao "
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "falha de rede do Auth vira 502"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "senha fraca continua 400 (dado recusado)"
-   },
-   {
-    "file": "supabase/functions/create-operator/index.test.ts",
-    "name": "erro desconhecido nao mascara como e-mail duplicado"
    },
    {
     "file": "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
@@ -86989,10 +86075,6 @@
    {
     "file": "src/features/maintenance/hooks/useTPMAlertMutations.ts",
     "call": "invoke("
-   },
-   {
-    "file": "src/features/maintenance/lib/severidadeTpm.ts",
-    "call": "notify_tpm_email"
    },
    {
     "file": "src/features/notifications/components/NotificationIntegrator.tsx",
@@ -94328,24 +93410,6 @@
      "v_integracao"
     ]
    },
-   "replace_abc_job_costs": {
-    "args": "p_job_id uuid, p_costs jsonb",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_inserted integer; BEGIN IF p_job_id IS NULL THEN RAISE EXCEPTION 'p_job_id e obrigatorio' USING ERRCODE = '22023'; END IF; IF p_costs IS NULL OR jsonb_typeof(p_costs) <> 'array' THEN RAISE EXCEPTION 'p_costs deve ser um array JSON' USING ERRCODE = '22023'; END IF; -- Mesmo recorte das policies de escrita de abc_job_costs: quem esta na -- operacao nao recalcula custo; coordenacao, gerencia e admin sim. IF NOT ( has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) ) THEN RAISE EXCEPTION 'Sem permissao para recalcular o custo deste job' USING ERRCODE = '42501'; END IF; DELETE FROM public.abc_j …",
-    "raises": [
-     "p_job_id e obrigatorio",
-     "p_costs deve ser um array JSON",
-     "Sem permissao para recalcular o custo deste job"
-    ],
-    "tables": [
-     "abc_job_costs",
-     "jsonb_populate_recordset"
-    ]
-   },
    "request_password_reset": {
     "args": "p_email text, p_requested_by_name text, p_expires_days integer",
     "returns": "jsonb",
@@ -95209,21 +94273,6 @@
     "src": "docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql"
    },
    {
-    "function": "replace_abc_job_costs",
-    "msg": "p_job_id e obrigatorio",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
-   },
-   {
-    "function": "replace_abc_job_costs",
-    "msg": "p_costs deve ser um array JSON",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
-   },
-   {
-    "function": "replace_abc_job_costs",
-    "msg": "Sem permissao para recalcular o custo deste job",
-    "src": "docs/contexto/supabase/functions/public/replace_abc_job_costs__b2a195bdb7fecf7d.sql"
-   },
-   {
     "function": "resgatar_recompensa",
     "msg": "Precisa estar logado para resgatar.",
     "src": "docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql"
@@ -95462,10 +94511,6 @@
    {
     "file": "src/features/admin/services/integrationsService.ts",
     "limit": "50"
-   },
-   {
-    "file": "src/features/analytics/hooks/useBackupFreshness.ts",
-    "limit": "1"
    },
    {
     "file": "src/features/analytics/hooks/useEnergy.ts",
@@ -96738,7 +95783,6 @@
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
       "compara:src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
       "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
-      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/lib/manutencaoAutonoma.ts"
      ],
      "ok_nao_ok": [
@@ -97246,26 +96290,21 @@
      ],
      "ok": [
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
-      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/lib/manutencaoAutonoma.ts",
       "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
-      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "escreve:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
       "escreve:supabase/migrations/20261207170000_g18_manutencao_autonoma.sql"
      ],
      "nao_ok": [
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
       "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
-      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
       "compara:src/lib/manutencaoAutonoma.ts",
-      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
-      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx"
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
      ],
      "na": [
       "compara:src/lib/manutencaoAutonoma.ts",
-      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
-      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx"
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
      ],
      "Status": [
       "escreve:src/features/maintenance/components/ExecutionAuditTrail.tsx",
@@ -97341,10 +96380,6 @@
       "compara:src/features/packaging/components/PackagingTaskDetail.tsx",
       "compara:src/features/packaging/hooks/usePackagingSettings.ts",
       "compara:src/pages/PackagingDashboard.tsx"
-     ],
-     "concluido": [
-      "escreve:src/hooks/useManutencaoAutonoma.ts",
-      "escreve:src/lib/manutencaoAutonoma.ts"
      ],
      "normal": [
       "escreve:src/hooks/useTechniqueCapacityAlerts.ts"
@@ -99673,18 +98708,15 @@
    "scripts/graphify/enrich.py",
    "scripts/inventario/gerar-banco.mjs",
    "scripts/regras_negocio/generate.py",
-   "scripts/rls-regression.mjs",
    "scripts/supabase_snapshot/snapshot.py",
    "src/components/settings/UserManagement.tsx",
    "src/features/admin/hooks/useLoginLockouts.ts",
    "src/lib/queryTelemetry.ts",
    "src/pages/MasterAPIPage.tsx",
-   "src/test/agendarSyncCadastrosMigration.test.ts",
    "src/test/dispatchPushPendente.test.ts",
    "src/test/edgeFunctionsConfig.test.ts",
    "supabase/functions/_shared/cronAuth.test.ts",
    "supabase/functions/_shared/cronAuth.ts",
-   "supabase/functions/admin-reset-mfa/index.ts",
    "supabase/functions/approve-password-reset/index.ts",
    "supabase/functions/auth-hooks-password-verification/index.ts",
    "supabase/functions/auto-promote-jobs/index.ts",
@@ -99846,9 +98878,7 @@
    "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
-   "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
-   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
-   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -102723,54 +101753,6 @@
     "objkind": "function",
     "roles": "public, anon, authenticated",
     "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "agendar_sync",
-    "objkind": "function",
-    "roles": "public, anon",
-    "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "agendar_sync",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "replace_abc_job_costs",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
    }
   ],
   "guards": [
@@ -103608,6 +102590,14 @@
     "msg": "valor `producing` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/dashboard/LiveMachineStatusPanel.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx",
+     "escreve:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx"
     ]
    },
    {
@@ -104744,16 +103734,12 @@
   },
   "scripts/rls-regression.mjs": {
    "path": "scripts/rls-regression.mjs",
-   "lines": 344,
+   "lines": 288,
    "exports": [
     "function classifyAuditTriggerProbe",
     "function signInWithRetry"
    ],
    "tables": [
-    {
-     "table": "rls_test_results",
-     "op": "insert"
-    },
     {
      "table": "technical_conversations",
      "op": "insert"
@@ -104767,8 +103753,7 @@
     "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",
-    "RLS_LOGIN_RETRY_DELAY_MS",
-    "SUPABASE_SERVICE_ROLE_KEY"
+    "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "params": [
     {
@@ -104788,8 +103773,7 @@
      "params": "value",
      "body": "const trimmed = value.trim(); if (!UUID_RE.test(trimmed)) { console.error(`\\n# RLS regression: RLS_FOREIGN_USER_ID (ou default) não é um UUID válido: \"${value}\"`); console.error('# A regressão só é detectável se o user_id estrangeiro for real — UUID inválido quebraria o gate.'); process.exit(1); } return trimmed.toLowerCase();"
     }
-   ],
-   "uses_service_role": true
+   ]
   },
   "scripts/rls-regression.test.mjs": {
    "path": "scripts/rls-regression.test.mjs",
@@ -110141,22 +109125,19 @@
   },
   "src/components/digital-twin/SupplyChainPanel.test.tsx": {
    "path": "src/components/digital-twin/SupplyChainPanel.test.tsx",
-   "lines": 170,
+   "lines": 121,
    "is_test": true,
    "tests": [
     "SupplyChainPanel — estoque crítico",
     "avisa quando a leitura do estoque falha, sem fingir cadeia saudável",
     "ordena pelo déficit contra o mínimo, não pelo estoque absoluto",
     "não exibe fornecedor, ETA nem percentual inventados",
-    "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque",
-    "mostra cobertura menor que um dia em vez de ",
-    "mantém ",
     "mostra estado vazio quando não há item cadastrado"
    ]
   },
   "src/components/digital-twin/SupplyChainPanel.tsx": {
    "path": "src/components/digital-twin/SupplyChainPanel.tsx",
-   "lines": 158,
+   "lines": 147,
    "exports": [
     "function SupplyChainPanel"
    ],
@@ -110771,24 +109752,9 @@
     "const date = startOfDay(subDays(new Date(), 13 - i));"
    ]
   },
-  "src/components/integrations/Bitrix24SyncPanel.test.tsx": {
-   "path": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-   "lines": 122,
-   "is_test": true,
-   "tests": [
-    "Bitrix24SyncPanel sem configuração",
-    "mostra ",
-    "desabilita testar, importar e reautorizar",
-    "não anuncia sincronização automática em nenhum estado",
-    "Bitrix24SyncPanel com configuração",
-    "mantém os botões quando a integração está configurada",
-    "não acusa falta de configuração quando a function responde sem o campo",
-    "desabilita "
-   ]
-  },
   "src/components/integrations/Bitrix24SyncPanel.tsx": {
    "path": "src/components/integrations/Bitrix24SyncPanel.tsx",
-   "lines": 246,
+   "lines": 235,
    "exports": [
     "const Bitrix24SyncPanel"
    ],
@@ -110854,24 +109820,9 @@
     }
    ]
   },
-  "src/components/integrations/SyncSchedulePanel.test.tsx": {
-   "path": "src/components/integrations/SyncSchedulePanel.test.tsx",
-   "lines": 172,
-   "is_test": true,
-   "tests": [
-    "SyncSchedulePanel — sistemas que dao para agendar",
-    "oferece o espelho de cadastros",
-    "nao oferece mais o nome legado ",
-    "agenda o espelho com a integracao que a funcao do banco aceita",
-    "SyncSchedulePanel — agendamento legado ja gravado",
-    "continua listado, com nome que diz o que ele faz",
-    "SyncSchedulePanel — falha ao rodar agora",
-    "avisa em PT-BR e guarda a mensagem tecnica no detalhe"
-   ]
-  },
   "src/components/integrations/SyncSchedulePanel.tsx": {
    "path": "src/components/integrations/SyncSchedulePanel.tsx",
-   "lines": 230,
+   "lines": 212,
    "exports": [
     "function SyncSchedulePanel"
    ],
@@ -110896,7 +109847,6 @@
     "remover_agendamento_sync"
    ],
    "errors": [
-    "Não foi possível disparar a sincronização.",
     "Não foi possível remover o agendamento."
    ],
    "side_effects": [
@@ -112316,7 +111266,7 @@
   },
   "src/components/layout/MainLayout.globalSearch.test.tsx": {
    "path": "src/components/layout/MainLayout.globalSearch.test.tsx",
-   "lines": 94,
+   "lines": 91,
    "is_test": true,
    "tests": [
     "MainLayout — busca global no cabeçalho",
@@ -112325,13 +111275,12 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 371,
+   "lines": 355,
    "exports": [
     "function MainLayout"
    ],
    "rule_comments": [
-    "deve pedir confirmação de descarte do formulário atrás dele.",
-    "Mobile navigation spacer - mesma regra da barra (celular e tablet) */}"
+    "deve pedir confirmação de descarte do formulário atrás dele."
    ]
   },
   "src/components/layout/OperatorMachinesIndicator.tsx": {
@@ -113238,7 +112187,7 @@
   },
   "src/components/navigation/GlobalSearchBar.tsx": {
    "path": "src/components/navigation/GlobalSearchBar.tsx",
-   "lines": 231,
+   "lines": 223,
    "exports": [
     "function GlobalSearchBar"
    ],
@@ -113975,7 +112924,7 @@
   },
   "src/components/operators/CreateOperatorModal.tsx": {
    "path": "src/components/operators/CreateOperatorModal.tsx",
-   "lines": 243,
+   "lines": 237,
    "exports": [
     "function CreateOperatorModal"
    ],
@@ -115971,7 +114920,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 910,
+   "lines": 798,
    "exports": [
     "function UserManagement"
    ],
@@ -116021,16 +114970,13 @@
     "export_user_data"
    ],
    "invokes": [
-    "admin-reset-mfa",
     "create-operator"
    ],
    "errors": [
     "A senha precisa de 8 caracteres, com minúscula, maiúscula e número",
     "Aguarde o carregamento dos vínculos antes de salvar.",
     "Digite ANONIMIZAR para confirmar.",
-    "Digite REDEFINIR para confirmar.",
     "Erro ao atualizar usuário",
-    "Erro ao redefinir MFA: ${error.message}",
     "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados.",
     "Não foi possível criar o acesso: ${error.message}",
     "Papel recusado: sem permissao para atribuir este papel.",
@@ -117360,21 +116306,9 @@
    "path": "src/components/ui/breadcrumb.tsx",
    "lines": 91
   },
-  "src/components/ui/button.ocupado.test.tsx": {
-   "path": "src/components/ui/button.ocupado.test.tsx",
-   "lines": 29,
-   "is_test": true,
-   "tests": [
-    "Button ? estado ocupado (A.18.72/A.18.74)",
-    "desabilitado durante acao assincrona expoe aria-busy",
-    "habilitado nao anuncia ocupado",
-    "aria-busy explicito vence o padrao",
-    "LoadingButton segue anunciando ocupado e continua clicavel quando nao carrega"
-   ]
-  },
   "src/components/ui/button.tsx": {
    "path": "src/components/ui/button.tsx",
-   "lines": 365,
+   "lines": 361,
    "exports": [
     "interface ButtonProps"
    ],
@@ -117387,8 +116321,7 @@
    ],
    "rule_comments": [
     "A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet",
-    "When asChild, Slot must receive exactly ONE React element child.",
-    "\"ocupado\", nao \"travado\". Sem isso o leitor de tela anuncia apenas"
+    "When asChild, Slot must receive exactly ONE React element child."
    ]
   },
   "src/components/ui/calendar.tsx": {
@@ -118749,30 +117682,13 @@
     }
    ]
   },
-  "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx": {
-   "path": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-   "lines": 66,
-   "is_test": true,
-   "tests": [
-    "BackupFreshnessCard",
-    "confirma a cópia completa quando nenhuma tabela ficou de fora",
-    "não apresenta como ",
-    "avisa quando não deu para verificar se a cópia saiu completa",
-    "não fala de completude quando a rotina nunca rodou"
-   ]
-  },
   "src/features/admin/components/monitoring/BackupFreshnessCard.tsx": {
    "path": "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-   "lines": 79,
+   "lines": 50,
    "exports": [
     "function BackupFreshnessCard"
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "em_dia",
-     "kind": "compara"
-    },
     {
      "field": "status",
      "value": "em_dia",
@@ -119438,7 +118354,7 @@
   },
   "src/features/admin/hooks/useBitrix24Sync.ts": {
    "path": "src/features/admin/hooks/useBitrix24Sync.ts",
-   "lines": 217,
+   "lines": 213,
    "exports": [
     "const useBitrix24Sync"
    ],
@@ -122080,41 +120996,14 @@
     "const INDUSTRY_BENCHMARKS"
    ]
   },
-  "src/features/analytics/hooks/useBackupFreshness.test.ts": {
-   "path": "src/features/analytics/hooks/useBackupFreshness.test.ts",
-   "lines": 118,
-   "is_test": true,
-   "rule_comments": [
-    "O builder precisa registrar os argumentos: com `order`/`limit` ignorando o"
-   ],
-   "tests": [
-    "useBackupFreshness",
-    "entrega as tabelas que ficaram de fora na última execução",
-    "lê a execução mais recente, e só ela",
-    "trata execução sem truncamento como cópia completa",
-    "não afirma completude quando a leitura de backup_logs volta sem linha (RLS devolve 200 com lista vazia)",
-    "mantém o frescor e marca a completude como desconhecida quando a leitura de backup_logs falha"
-   ]
-  },
   "src/features/analytics/hooks/useBackupFreshness.ts": {
    "path": "src/features/analytics/hooks/useBackupFreshness.ts",
-   "lines": 63,
+   "lines": 31,
    "exports": [
     "type BackupFreshnessStatus",
     "interface BackupFreshness",
     "function useBackupFreshness"
    ],
-   "tables": [
-    {
-     "table": "backup_logs",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "backup_logs": [
-     "truncated_tables"
-    ]
-   },
    "rpc": [
     "check_backup_freshness"
    ],
@@ -122124,17 +121013,11 @@
      "values": "em_dia | atrasado | sem_execucao"
     }
    ],
-   "rule_comments": [
-    "`null` = nenhuma linha de `backup_logs` foi lida, então o frescor não pode"
-   ],
    "hooks": [
     "useBackupFreshness"
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
-   ],
-   "pagination": [
-    "1"
    ]
   },
   "src/features/analytics/hooks/useBottleneckPrediction.ts": {
@@ -123821,19 +122704,9 @@
     "grava saída válida com a quantidade em número"
    ]
   },
-  "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx": {
-   "path": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-   "lines": 57,
-   "is_test": true,
-   "tests": [
-    "InventoryCard — previsão de esgotamento",
-    "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque",
-    "continua mostrando a cobertura quando há consumo medido"
-   ]
-  },
   "src/features/inventory/components/inventory-page/InventoryCard.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-   "lines": 316,
+   "lines": 308,
    "exports": [
     "function InventoryCard"
    ],
@@ -123954,7 +122827,7 @@
   },
   "src/features/inventory/hooks/useInventory.test.ts": {
    "path": "src/features/inventory/hooks/useInventory.test.ts",
-   "lines": 676,
+   "lines": 575,
    "is_test": true,
    "errors": [
     "tabela inesperada: ${table}"
@@ -123994,17 +122867,12 @@
     "falha quando o PostgREST volta sem erro e sem linha (policy escondeu)",
     "updateItem grava os campos de catalogo no item apontado",
     "updateItem falha quando o PostgREST volta sem erro e sem linha (policy escondeu)",
-    "papel sem escrita no estoque marca canManageItems = false",
-    "motivo da recusa do banco",
-    "mostra ao operador a mensagem exata do gatilho de estoque insuficiente",
-    "ao desfazer, mostra o motivo do gatilho no lugar de ",
-    "não vaza mensagem técnica em inglês quando o erro não tem código do banco",
-    "erro tecnico sem motivo de negocio continua com o rotulo da tela"
+    "papel sem escrita no estoque marca canManageItems = false"
    ]
   },
   "src/features/inventory/hooks/useInventory.ts": {
    "path": "src/features/inventory/hooks/useInventory.ts",
-   "lines": 349,
+   "lines": 345,
    "exports": [
     "type InventoryCategory",
     "interface InventoryItem",
@@ -124091,9 +122959,7 @@
     "nao pode produziria erro de RLS no envio.",
     "O cargo libera o formulario; a permissao `inventory:delete` (que na pratica",
     "Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o",
-    "Validação de segurança: estoque insuficiente",
-    "saldo); o rótulo genérico só entra quando não há motivo de negócio.",
-    "saldo); o rótulo genérico só entra quando não há motivo de negócio."
+    "Validação de segurança: estoque insuficiente"
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
    "hooks": [
@@ -124577,21 +123443,6 @@
    "percents": [
     "* Cortes clássicos de Pareto: A até 80% do valor acumulado, B até 95%, C o"
    ]
-  },
-  "src/features/inventory/utils/diasDeEstoque.ts": {
-   "path": "src/features/inventory/utils/diasDeEstoque.ts",
-   "lines": 17,
-   "exports": [
-    "const DIAS_SEM_CONSUMO",
-    "function diasDeCobertura"
-   ],
-   "params": [
-    {
-     "name": "DIAS_SEM_CONSUMO",
-     "value": "999"
-    }
-   ],
-   "doc": "Leitura do sentinela de `inventory_items.days_of_supply`. O gatilho `tr_calculate_days_of_supply` roda em todo INSERT/UPDATE de `inventory_items` e, quando não há consumo medido (`daily_usage_avg = 0`), grava 999 por cima do null que a edge function acabou de calcular. Então 999 é sentinela de \"sem …"
   },
   "src/features/jobs/index.ts": {
    "path": "src/features/jobs/index.ts",
@@ -126343,32 +125194,24 @@
   },
   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx": {
    "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-   "lines": 116,
+   "lines": 72,
    "is_test": true,
-   "rule_comments": [
-    "admin (o coordenador vê o painel mas não pode salvar)."
-   ],
    "tests": [
     "AutonomousAbnormalitiesPanel",
     "lista as ocorrências com máquina, data e observação do operador",
     "ocorrência sem observação não mostra célula vazia",
     "janela sem abnormalidade diz isso, em vez de tabela vazia",
-    "falha de leitura é declarada, não silenciada",
-    "gestor encerra a abnormalidade pela própria tela onde ela aparece",
-    "quem não é gestão não vê a ação de encerrar"
+    "falha de leitura é declarada, não silenciada"
    ]
   },
   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx": {
    "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-   "lines": 153,
+   "lines": 127,
    "exports": [
     "function AutonomousAbnormalitiesPanel"
    ],
    "errors": [
-    ";\nimport { Button } from "
-   ],
-   "rule_comments": [
-    "vê o painel mas não pode salvar."
+    ";\nimport { useAbnormalidadesAutonomas } from "
    ]
   },
   "src/features/maintenance/components/AutonomousChecklistForm.test.tsx": {
@@ -126626,82 +125469,6 @@
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
-  "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx": {
-   "path": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-   "lines": 261,
-   "is_test": true,
-   "rule_comments": [
-    "O caso de negócio da branch: o operador digitou 5 onde a máquina marcava",
-    "90 bar. Corrigir o valor não pode fazer a abnormalidade real sumir — o"
-   ],
-   "tests": [
-    "CorrigirRegistroAutonomoDialog",
-    "corrigir o item marcado errado grava as respostas e encerra a abnormalidade do registro",
-    "marcar um item como não OK devolve o registro para abnormalidade",
-    "medida corrigida para fora da faixa do modelo vira abnormalidade, não ",
-    "corrige a medida para dentro da faixa, mantendo a unidade do registro",
-    "não grava checklist obrigatório sem resposta como concluído",
-    "medida sem unidade e sem valor ainda tem campo para preencher",
-    "a correção não apaga a nota de quem encerrou a abnormalidade",
-    "salvar sem mudar nada não reabre abnormalidade já encerrada pela gestão",
-    "observação apagada vira nulo, não string vazia"
-   ]
-  },
-  "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx": {
-   "path": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-   "lines": 313,
-   "exports": [
-    "function CorrigirRegistroAutonomoDialog"
-   ],
-   "errors": [
-    ";\nimport {\n  useCorrigirRegistroAutonomo,\n  useItensDoTemplateAutonomo,\n  type RegistroAutonomo,\n} from "
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "nao_ok",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "na",
-     "kind": "escreve"
-    },
-    {
-     "field": "tipo",
-     "value": "medida",
-     "kind": "compara"
-    },
-    {
-     "field": "tipo",
-     "value": "medida",
-     "kind": "compara"
-    },
-    {
-     "field": "tipo",
-     "value": "medida",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "nao_ok",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "ok",
-     "kind": "compara"
-    }
-   ],
-   "rule_comments": [
-    "Só os itens que este registro respondeu: modelo alterado depois não pode"
-   ]
-  },
   "src/features/maintenance/components/CreateScheduleModal.tsx": {
    "path": "src/features/maintenance/components/CreateScheduleModal.tsx",
    "lines": 250,
@@ -126709,27 +125476,6 @@
     "function CreateScheduleModal"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
-  },
-  "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx": {
-   "path": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-   "lines": 101,
-   "is_test": true,
-   "tests": [
-    "EncerrarAbnormalidadeDialog",
-    "encerra o registro e soma a nota da gestão à observação do operador",
-    "sem dizer o que foi feito, não encerra nada",
-    "mostra a observação do operador antes de encerrar"
-   ]
-  },
-  "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx": {
-   "path": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-   "lines": 113,
-   "exports": [
-    "function EncerrarAbnormalidadeDialog"
-   ],
-   "errors": [
-    ";\nimport { useEncerrarAbnormalidadeAutonoma, type AbnormalidadeAutonoma } from "
-   ]
   },
   "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx": {
    "path": "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
@@ -127190,7 +125936,7 @@
   },
   "src/features/maintenance/components/TPMNotificationLogs.test.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-   "lines": 135,
+   "lines": 81,
    "is_test": true,
    "rule_comments": [
     "Etapa 016: canal sem provedor nao pode aparecer igual a falha de entrega."
@@ -127198,15 +125944,12 @@
    "tests": [
     "TPMNotificationLogs",
     "distingue canal sem provedor de falha de entrega",
-    "mostra a severidade em portugues e nunca o valor cru",
-    "filtra pela severidade em portugues que o usuario ve na tela",
-    "exporta o CSV com a severidade em portugues",
     "fecha o historico quando a ultima pagina vem incompleta"
    ]
   },
   "src/features/maintenance/components/TPMNotificationLogs.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationLogs.tsx",
-   "lines": 227,
+   "lines": 222,
    "exports": [
     "function TPMNotificationLogs"
    ],
@@ -127331,7 +126074,7 @@
   },
   "src/features/maintenance/components/TPMNotificationSettings.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationSettings.tsx",
-   "lines": 448,
+   "lines": 447,
    "exports": [
     "function TPMNotificationSettings"
    ],
@@ -127355,7 +126098,7 @@
   },
   "src/features/maintenance/components/TPMNotificationTemplates.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-   "lines": 213,
+   "lines": 212,
    "exports": [
     "function TPMNotificationTemplates"
    ],
@@ -127593,20 +126336,6 @@
    "lines": 205,
    "exports": [
     "function TPMScheduleList"
-   ]
-  },
-  "src/features/maintenance/components/TPMSeverityConfigs.test.tsx": {
-   "path": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-   "lines": 114,
-   "is_test": true,
-   "rule_comments": [
-    "Severidade fora do mapa (ex.: valor novo no banco) nao pode virar texto cru."
-   ],
-   "tests": [
-    "TPMSeverityConfigs",
-    "mostra a severidade salva em portugues, nao o valor cru do banco",
-    "nao imprime texto cru para severidade fora do mapa",
-    "oferece as quatro severidades do CHECK no seletor de nova regra"
    ]
   },
   "src/features/maintenance/components/TPMSeverityConfigs.tsx": {
@@ -128635,48 +127364,6 @@
     }
    ],
    "doc": "Estado do cartao \"Monitoramento Ativo\" do painel preditivo. O cartao mostrava \"OK / OK / Nominal\" literais: dizia que os tres monitores estavam funcionando mesmo sem nenhuma previsao ou metrica no banco. Aqui cada linha vem de um dado real e, sem dado, a linha diz \"Sem dados\" em vez de fingir saude."
-  },
-  "src/features/maintenance/lib/severidadeTpm.test.ts": {
-   "path": "src/features/maintenance/lib/severidadeTpm.test.ts",
-   "lines": 46,
-   "is_test": true,
-   "tests": [
-    "rotuloSeveridade",
-    "traduz as quatro severidades configuraveis para PT-BR",
-    "traduz as severidades que so aparecem no historico de envios",
-    "traduz as severidades enfileiradas pelos gatilhos do banco",
-    "nao devolve texto cru para severidade desconhecida ou vazia",
-    "mantem um unico mapa com as chaves do CHECK do banco"
-   ],
-   "side_effects": [
-    "notify_tpm_email"
-   ]
-  },
-  "src/features/maintenance/lib/severidadeTpm.ts": {
-   "path": "src/features/maintenance/lib/severidadeTpm.ts",
-   "lines": 38,
-   "exports": [
-    "const ROTULOS_SEVERIDADE_TPM",
-    "const SEVERIDADES_TPM",
-    "type SeveridadeTpm",
-    "const ROTULO_SEVERIDADE_DESCONHECIDA",
-    "function rotuloSeveridade"
-   ],
-   "enums": [
-    {
-     "name": "SEVERIDADES_TPM",
-     "values": "'upcoming', 'due', 'overdue', 'critical'"
-    }
-   ],
-   "params": [
-    {
-     "name": "ROTULO_SEVERIDADE_DESCONHECIDA",
-     "value": "'Desconhecida'"
-    }
-   ],
-   "side_effects": [
-    "notify_tpm_email"
-   ]
   },
   "src/features/maintenance/types/execution.ts": {
    "path": "src/features/maintenance/types/execution.ts",
@@ -130969,22 +129656,9 @@
     "usePackagingSlaServer"
    ]
   },
-  "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts": {
-   "path": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-   "lines": 160,
-   "is_test": true,
-   "tests": [
-    "usePackagingTask — defeitos em tempo real",
-    "assina packaging_defects filtrando pela tarefa aberta",
-    "defeito registrado por outra pessoa entra na lista sem recarregar a tela",
-    "sem tarefa selecionada nao assina nenhuma tabela",
-    "defeito critico de outra pessoa atualiza o cabecalho e o status da tarefa",
-    "invalida tambem a fila e a timeline do historico da mesma tarefa"
-   ]
-  },
   "src/features/packaging/hooks/usePackagingTask.test.ts": {
    "path": "src/features/packaging/hooks/usePackagingTask.test.ts",
-   "lines": 99,
+   "lines": 95,
    "is_test": true,
    "tests": [
     "usePackagingTask — releaseHold",
@@ -130995,7 +129669,7 @@
   },
   "src/features/packaging/hooks/usePackagingTask.ts": {
    "path": "src/features/packaging/hooks/usePackagingTask.ts",
-   "lines": 139,
+   "lines": 120,
    "exports": [
     "function usePackagingTask"
    ],
@@ -131021,7 +129695,7 @@
     {
      "name": "invalidate",
      "params": "",
-     "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });"
+     "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });"
     }
    ]
   },
@@ -133972,7 +132646,7 @@
   },
   "src/hooks/useLiveAnnounce.test.tsx": {
    "path": "src/hooks/useLiveAnnounce.test.tsx",
-   "lines": 94,
+   "lines": 55,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -133985,28 +132659,18 @@
     "anuncio de resultado assincrono",
     "avisa na regiao polite o que aconteceu",
     "pede prioridade assertiva para erro",
-    "um aviso novo substitui o anterior em vez de empilhar",
-    "anuncio de carga de lista",
-    "fala a contagem quando a carga termina",
-    "nao anuncia nada enquanto ainda esta carregando",
-    "usa singular e avisa lista vazia",
-    "leva a falha para a regiao assertive"
+    "um aviso novo substitui o anterior em vez de empilhar"
    ]
   },
   "src/hooks/useLiveAnnounce.ts": {
    "path": "src/hooks/useLiveAnnounce.ts",
-   "lines": 70,
+   "lines": 36,
    "exports": [
     "function rotuloDeAnuncio",
-    "function useAnuncioAcessivel",
-    "function useAnuncioDeCarga"
-   ],
-   "rule_comments": [
-    "(filtro trocado sem mudar o total nao deve repetir a mesma frase)."
+    "function useAnuncioAcessivel"
    ],
    "hooks": [
-    "useAnuncioAcessivel",
-    "useAnuncioDeCarga"
+    "useAnuncioAcessivel"
    ]
   },
   "src/hooks/useLocalStorage.ts": {
@@ -134031,7 +132695,7 @@
   },
   "src/hooks/useManutencaoAutonoma.ts": {
    "path": "src/hooks/useManutencaoAutonoma.ts",
-   "lines": 505,
+   "lines": 347,
    "exports": [
     "interface MaquinaAtiva",
     "interface TemplateChecklist",
@@ -134039,15 +132703,10 @@
     "interface AbnormalidadeAutonoma",
     "const useMaquinasAtivas",
     "const useChecklistsAutonomos",
-    "const useItensDoTemplateAutonomo",
     "const useRegistrosAutonomos",
     "interface NovoRegistroAutonomo",
     "const useRegistrarManutencaoAutonoma",
     "const useAbnormalidadesAutonomas",
-    "interface CorrecaoRegistroAutonomo",
-    "const useCorrigirRegistroAutonomo",
-    "interface EncerramentoAbnormalidade",
-    "const useEncerrarAbnormalidadeAutonoma",
     "interface ModeloChecklistGestao",
     "const useModelosChecklistGestao",
     "interface ModeloChecklistSalvar",
@@ -134064,24 +132723,12 @@
      "op": "select"
     },
     {
-     "table": "autonomous_checklist_templates",
-     "op": "select"
-    },
-    {
      "table": "autonomous_maintenance_checks",
      "op": "select"
     },
     {
      "table": "autonomous_maintenance_checks",
      "op": "insert,select"
-    },
-    {
-     "table": "autonomous_maintenance_checks",
-     "op": "select,update"
-    },
-    {
-     "table": "autonomous_maintenance_checks",
-     "op": "select,update"
     },
     {
      "table": "autonomous_checklist_templates",
@@ -134121,7 +132768,6 @@
      "id",
      "machine_id",
      "notes",
-     "operator_id",
      "responses",
      "shift",
      "status",
@@ -134132,8 +132778,6 @@
     "listar_abnormalidades_autonomas"
    ],
    "errors": [
-    "Não foi possível corrigir o registro",
-    "Não foi possível encerrar a abnormalidade",
     "Não foi possível mudar o modelo",
     "Não foi possível registrar a rotina",
     "Não foi possível salvar o modelo",
@@ -134145,36 +132789,20 @@
      "value": "50"
     }
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "concluido",
-     "kind": "escreve"
-    }
-   ],
    "rule_comments": [
-    "abnormalidade — é o modelo que define o limite, não a tela.",
     "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
    ],
    "hooks": [
     "useMaquinasAtivas",
     "useChecklistsAutonomos",
-    "useItensDoTemplateAutonomo",
     "useRegistrosAutonomos",
     "useRegistrarManutencaoAutonoma",
     "useAbnormalidadesAutonomas",
-    "useCorrigirRegistroAutonomo",
-    "useEncerrarAbnormalidadeAutonoma",
     "useModelosChecklistGestao",
     "useSalvarModeloChecklist",
     "useAlternarModeloChecklist"
    ],
    "calc_fns": [
-    {
-     "name": "invalidarRegistrosAutonomos",
-     "params": "queryClient: QueryClient",
-     "body": "queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] }); queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] }); queryClient.invalidateQueries({ queryKey: ['autonomous-maintenance-checks'] });"
-    },
     {
      "name": "invalidarModelos",
      "params": "queryClient: ReturnType<typeof useQueryClient>",
@@ -135152,7 +133780,7 @@
   },
   "src/hooks/abc/useABCMutations.test.ts": {
    "path": "src/hooks/abc/useABCMutations.test.ts",
-   "lines": 122,
+   "lines": 110,
    "is_test": true,
    "calc_fns": [
     {
@@ -135169,17 +133797,24 @@
    "tests": [
     "useABCMutations — custo ABC por tecnica",
     "atividade de tecnica especifica so entra no job daquela tecnica",
-    "job sem tecnica conhecida recebe apenas a atividade generica",
-    "grava por RPC transacional: nada de delete/insert solto (AT.46)"
+    "job sem tecnica conhecida recebe apenas a atividade generica"
    ]
   },
   "src/hooks/abc/useABCMutations.ts": {
    "path": "src/hooks/abc/useABCMutations.ts",
-   "lines": 190,
+   "lines": 196,
    "exports": [
     "function useABCMutations"
    ],
    "tables": [
+    {
+     "table": "abc_job_costs",
+     "op": "delete"
+    },
+    {
+     "table": "abc_job_costs",
+     "op": "insert"
+    },
     {
      "table": "abc_activity_rates",
      "op": "upsert"
@@ -135190,15 +133825,16 @@
     }
    ],
    "table_cols": {
+    "abc_job_costs": [
+     "job_id"
+    ],
     "abc_cost_pools": [
      "id"
     ]
    },
-   "rpc": [
-    "replace_abc_job_costs"
-   ],
    "errors": [
-    "Job não encontrado"
+    "Job não encontrado",
+    "Nao foi possivel limpar os custos anteriores: ${deleteError.message}"
    ],
    "params": [
     {
@@ -135217,6 +133853,9 @@
      "value": "rejected",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Delete existing costs for this job. Erro aqui nao pode passar em"
    ],
    "hooks": [
     "useABCMutations"
@@ -136252,7 +134891,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6989,
+   "lines": 6976,
    "exports": [
     "type Json",
     "type Database",
@@ -136723,14 +135362,13 @@
   },
   "src/lib/errorHandling.ts": {
    "path": "src/lib/errorHandling.ts",
-   "lines": 407,
+   "lines": 365,
    "exports": [
     "type ErrorSeverity",
     "interface AppError",
     "const ErrorCodes",
     "type ErrorCode",
     "function categorizeError",
-    "function motivoDeRegraDoBanco",
     "function traduzirErroParaUsuario",
     "function createAppError",
     "function showErrorToast",
@@ -136749,7 +135387,6 @@
    ],
    "rule_comments": [
     "permissao, dado duplicado ou campo obrigatorio.",
-    "por regra de negócio. Devolve null em qualquer outro caso — inclusive erro",
     "Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir"
    ]
   },
@@ -137272,7 +135909,7 @@
   },
   "src/lib/manutencaoAutonoma.test.ts": {
    "path": "src/lib/manutencaoAutonoma.test.ts",
-   "lines": 292,
+   "lines": 231,
    "is_test": true,
    "tests": [
     "lerItensDoTemplate",
@@ -137300,17 +135937,6 @@
     "medida com texto não numérico não vira 0: fica sem valor",
     "resumoRespostas",
     "conta por status para o resumo da tela",
-    "notaDeEncerramento",
-    "soma o encerramento da gestão abaixo da observação do operador",
-    "registro sem observação fica só com a nota do encerramento",
-    "separarNotas e notasDaCorrecao",
-    "separa a observação do operador da linha do encerramento",
-    "a correção reescreve só a parte do operador e preserva o encerramento",
-    "apagar a observação não apaga o encerramento, e sem nenhum dos dois vira nulo",
-    "estadoDaCorrecao",
-    "registro ainda aberto segue o recálculo das respostas",
-    "ocorrência encerrada pela gestão não volta por uma correção que não mudou nada",
-    "item não-ok novo depois do encerramento reabre a ocorrência",
     "montarItensDoModelo",
     "item novo ganha identificador derivado do rótulo",
     "item que já existia conserva o id mesmo com o rótulo reescrito, para não soltar o histórico",
@@ -137325,7 +135951,7 @@
   },
   "src/lib/manutencaoAutonoma.ts": {
    "path": "src/lib/manutencaoAutonoma.ts",
-   "lines": 359,
+   "lines": 285,
    "exports": [
     "type StatusItem",
     "type StatusRegistro",
@@ -137338,10 +135964,6 @@
     "function resumoRespostas",
     "function validarRespostas",
     "function montarRespostas",
-    "function notaDeEncerramento",
-    "function separarNotas",
-    "function notasDaCorrecao",
-    "function estadoDaCorrecao",
     "interface RascunhoItem",
     "function rascunhoDoItem",
     "function montarItensDoModelo",
@@ -137362,11 +135984,6 @@
     }
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "concluido",
-     "kind": "escreve"
-    },
     {
      "field": "tipo",
      "value": "medida",
@@ -137413,21 +136030,6 @@
      "kind": "compara"
     },
     {
-     "field": "status",
-     "value": "nao_ok",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "nao_ok",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "nao_ok",
-     "kind": "compara"
-    },
-    {
      "field": "tipo",
      "value": "medida",
      "kind": "compara"
@@ -137441,8 +136043,6 @@
    "rule_comments": [
     "teste usem exatamente a mesma regra:",
     "número — o modelo é que define o limite, não a tela.",
-    "apenas da parte do operador — o que a gestão escreveu ao encerrar continua no",
-    "correção nele não pode ressuscitar a ocorrência já tratada. Só item não-ok",
     "já existia conserva o seu: renomear o rótulo não pode desconectar o"
    ],
    "calc_fns": [
@@ -139042,7 +137642,7 @@
   },
   "src/pages/ArchivedJobsPage.tsx": {
    "path": "src/pages/ArchivedJobsPage.tsx",
-   "lines": 214,
+   "lines": 212,
    "exports": [
     "function ArchivedJobsPage"
    ],
@@ -139266,7 +137866,7 @@
   },
   "src/pages/Bitrix24ConfigPage.tsx": {
    "path": "src/pages/Bitrix24ConfigPage.tsx",
-   "lines": 219,
+   "lines": 204,
    "exports": [
     "default Bitrix24ConfigPage"
    ],
@@ -139571,7 +138171,7 @@
   },
   "src/pages/InventoryPage.tsx": {
    "path": "src/pages/InventoryPage.tsx",
-   "lines": 488,
+   "lines": 481,
    "exports": [
     "function InventoryPage"
    ],
@@ -140031,29 +138631,11 @@
     "papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS."
    ]
   },
-  "src/pages/ManutencaoAutonomaPage.test.tsx": {
-   "path": "src/pages/ManutencaoAutonomaPage.test.tsx",
-   "lines": 115,
-   "is_test": true,
-   "tests": [
-    "ManutencaoAutonomaPage — entrada da correção",
-    "o autor do registro corrige, e o botão abre o diálogo daquele registro",
-    "gestor e admin corrigem registro de outro operador",
-    "coordenador e demais operadores não veem a ação, porque a policy não os deixa salvar"
-   ]
-  },
   "src/pages/ManutencaoAutonomaPage.tsx": {
    "path": "src/pages/ManutencaoAutonomaPage.tsx",
-   "lines": 146,
+   "lines": 123,
    "exports": [
     "function ManutencaoAutonomaPage"
-   ],
-   "calc_fns": [
-    {
-     "name": "podeCorrigir",
-     "params": "registro: RegistroAutonomo",
-     "body": ""
-    }
    ]
   },
   "src/pages/MasterAPIPage.tsx": {
@@ -141441,20 +140023,6 @@
     "não abre INSERT nem DELETE para ninguém"
    ]
   },
-  "src/test/agendarSyncCadastrosMigration.test.ts": {
-   "path": "src/test/agendarSyncCadastrosMigration.test.ts",
-   "lines": 53,
-   "is_test": true,
-   "tests": [
-    "agendar_sync aceita o espelho de cadastros",
-    "mapeia cadastros e o nome legado para o snapshot real",
-    "nao deixa nenhum caminho apontando para a raiz da erp-api",
-    "mantem os horarios da tela e recusa expressao cron arbitraria",
-    "preserva o gate de papel e os grants que a funcao ja tinha",
-    "nao escreve segredo no texto do job do cron"
-   ],
-   "uses_service_role": true
-  },
   "src/test/anuncioLeitorDeTela.test.tsx": {
    "path": "src/test/anuncioLeitorDeTela.test.tsx",
    "lines": 66,
@@ -141744,31 +140312,6 @@
     "pausa entre paginas contra o limite do Bitrix24 (furo 4)",
     "pausa entre as paginas, sem pausar depois da ultima",
     "uma pagina unica nao pausa"
-   ]
-  },
-  "src/test/bitrix24ProviderConfigurado.test.ts": {
-   "path": "src/test/bitrix24ProviderConfigurado.test.ts",
-   "lines": 129,
-   "is_test": true,
-   "errors": [
-    "fim da funcao ${name} nao encontrado",
-    "funcao ${name} nao encontrada em bitrix24-sync/index.ts",
-    "providerConfigured nao encontrado no resultado de oauth-status"
-   ],
-   "doc": "@vitest-environment node",
-   "tests": [
-    "getAuthorizationUrl",
-    "devolve string vazia sem BITRIX24_DOMAIN",
-    "devolve string vazia sem BITRIX24_CLIENT_ID",
-    "nunca devolve URL com ",
-    "monta a URL do portal quando portal e client_id existem",
-    "providerConfigured no oauth-status",
-    "e false quando nenhum segredo existe",
-    "e true so com BITRIX24_WEBHOOK_URL",
-    "e true com o trio OAuth completo",
-    "e false com OAuth pela metade e sem webhook",
-    "e true com dominio e tokens de ambiente, sem client credentials",
-    "e false com tokens de ambiente e sem dominio"
    ]
   },
   "src/test/bitrix24SyncHistoryErro.test.tsx": {
@@ -143027,7 +141570,7 @@
   },
   "src/test/ordemDomCabecalho.test.ts": {
    "path": "src/test/ordemDomCabecalho.test.ts",
-   "lines": 24,
+   "lines": 22,
    "is_test": true,
    "tests": [
     "A.18.88 ? ordem de DOM do cabe?alho global",
@@ -143968,7 +142511,7 @@
   },
   "supabase/functions/_shared/auth.ts": {
    "path": "supabase/functions/_shared/auth.ts",
-   "lines": 302,
+   "lines": 305,
    "exports": [
     "type AppRole",
     "const ELEVATED_ROLES",
@@ -144020,7 +142563,8 @@
     "reportada como negação de permissão).",
     "Falha de infraestrutura ≠ negação de permissão.",
     "// Premissa do plano: webhooks aceitam SOMENTE assinatura HMAC verificada sobre"
-   ]
+   ],
+   "doc": "Etapa 6 do plano-mestre 10/10 — middleware comum de segurança Edge. Composição recomendada em toda function: const preflight = handleCorsPreflight(req); if (preflight) return preflight; const requestId = getOrCreateRequestId(req); const cors = withRequestId(getCorsHeaders(req), requestId); const aut …"
   },
   "supabase/functions/_shared/authHookSignature.test.ts": {
    "path": "supabase/functions/_shared/authHookSignature.test.ts",
@@ -144089,7 +142633,7 @@
   },
   "supabase/functions/_shared/bitrixWebhookAuth.ts": {
    "path": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-   "lines": 58,
+   "lines": 68,
    "exports": [
     "interface BitrixWebhookAuthResult",
     "const BITRIX_WEBHOOK_SECRET_HEADER",
@@ -145098,42 +143642,6 @@
     "resultado, porque o aviso ao colaborador não pode derrubar o despacho do push."
    ]
   },
-  "supabase/functions/admin-reset-mfa/index.test.ts": {
-   "path": "supabase/functions/admin-reset-mfa/index.test.ts",
-   "lines": 72,
-   "is_test": true,
-   "doc": "A.15.27 / A.15.29 - as quatro portas de recusa do break-glass. Se qualquer uma abrir por acidente, o MFA vira decorativo: um usuario sem segundo fator poderia se passar por admin ou se auto-limpar.",
-   "tests": [
-    "admin em aal2 reseta o MFA de outro usuario",
-    "coordinator e manager tambem resetam",
-    "operator nao reseta (403 PAPEL_INSUFICIENTE)",
-    "sem papel nenhum nao reseta",
-    "admin em aal1 nao reseta (403 AAL2_NECESSARIO)",
-    "aal ausente no token conta como aal1",
-    "ninguem reseta os proprios fatores, mesmo admin em aal2",
-    "a ordem das recusas e papel > aal2 > auto-reset"
-   ]
-  },
-  "supabase/functions/admin-reset-mfa/index.ts": {
-   "path": "supabase/functions/admin-reset-mfa/index.ts",
-   "lines": 264,
-   "exports": [
-    "type MotivoBloqueio",
-    "function decidirReset"
-   ],
-   "env": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "params": [
-    {
-     "name": "POR_PAGINA",
-     "value": "200"
-    }
-   ],
-   "uses_service_role": true
-  },
   "supabase/functions/approve-password-reset/index.ts": {
    "path": "supabase/functions/approve-password-reset/index.ts",
    "lines": 183,
@@ -145374,21 +143882,9 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/backup-scheduler/index.test.ts": {
-   "path": "supabase/functions/backup-scheduler/index.test.ts",
-   "lines": 62,
-   "is_test": true,
-   "doc": "Nome `index.test.ts` porque o CI roda `supabase/functions/*/index.test.ts` (ci.yml, passo \"Run Edge Function contract tests\"); o alvo é o montador da linha de `backup_logs`, em módulo separado porque importar `index.ts` sobe o `serve()`. `node:assert` em vez do std remoto: não acrescenta dependência …",
-   "tests": [
-    "montarLinhaDeLog: tabela que falhou no upload vai para truncated_tables",
-    "montarLinhaDeLog: execução em que nada subiu não grava null em truncated_tables",
-    "montarLinhaDeLog: truncadas e falhas na mesma lista, sem repetir a tabela que truncou e falhou",
-    "montarLinhaDeLog: execução completa grava null (nenhuma tabela de fora)"
-   ]
-  },
   "supabase/functions/backup-scheduler/index.ts": {
    "path": "supabase/functions/backup-scheduler/index.ts",
-   "lines": 130,
+   "lines": 128,
    "tables": [
     {
      "table": "backups",
@@ -145396,7 +143892,7 @@
     },
     {
      "table": "backup_logs",
-     "op": "ref"
+     "op": "insert"
     }
    ],
    "dyn_from": 1,
@@ -145419,19 +143915,9 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/backup-scheduler/linhaDeLog.ts": {
-   "path": "supabase/functions/backup-scheduler/linhaDeLog.ts",
-   "lines": 48,
-   "exports": [
-    "interface DadosDaExecucao",
-    "interface LinhaDeLog",
-    "function montarLinhaDeLog"
-   ],
-   "doc": "Etapa 116 (revisão): a linha de `backup_logs` é a única memória do que a execução realmente copiou — o painel de monitoramento lê dali para dizer se a cópia saiu completa. `truncated_tables` nasceu para o teto de páginas, mas uma tabela que falhou (exceção na leitura ou erro de upload) também ficou …"
-  },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1516,
+   "lines": 1497,
    "tables": [
     {
      "table": "bitrix24_oauth_tokens",
@@ -146111,26 +144597,9 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/create-operator/index.test.ts": {
-   "path": "supabase/functions/create-operator/index.test.ts",
-   "lines": 40,
-   "is_test": true,
-   "tests": [
-    "e-mail ja cadastrado: codigo email_exists vira 409",
-    "e-mail ja cadastrado: status 422 basta, mesmo sem codigo",
-    "e-mail ja cadastrado: mensagem em ingles basta",
-    "Auth fora do ar (5xx) vira 502, nao ",
-    "falha de rede do Auth vira 502",
-    "senha fraca continua 400 (dado recusado)",
-    "erro desconhecido nao mascara como e-mail duplicado"
-   ]
-  },
   "supabase/functions/create-operator/index.ts": {
    "path": "supabase/functions/create-operator/index.ts",
-   "lines": 175,
-   "exports": [
-    "function classificarErroDoAuth"
-   ],
+   "lines": 121,
    "tables": [
     {
      "table": "profiles",
@@ -150632,11 +149101,6 @@
    "lines": 384,
    "uses_service_role": true
   },
-  "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql": {
-   "path": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
-   "lines": 128,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql": {
    "path": "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
    "lines": 46
@@ -150646,14 +149110,9 @@
    "lines": 66,
    "uses_service_role": true
   },
-  "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql": {
-   "path": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
-   "lines": 68,
-   "uses_service_role": true
-  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
-   "lines": 238,
+   "lines": 232,
    "is_test": true,
    "rule_comments": [
     "escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel",
@@ -151176,268 +149635,10 @@
   }
  },
  "git": {
-  "sha": "cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc",
+  "sha": "c0bd9122478e73d852ec8c301bd2f51ea76b0f26",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
-   {
-    "sha": "cf2ba81",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "src/components/layout/MainLayout.tsx"
-    ]
-   },
-   {
-    "sha": "5896c1e",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "src/components/layout/MainLayout.tsx",
-     "src/test/ordemDomCabecalho.test.ts"
-    ]
-   },
-   {
-    "sha": "4ba363e",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "tests/e2e/accessibility.spec.ts"
-    ]
-   },
-   {
-    "sha": "b74acb7",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "src/components/ui/button.ocupado.test.tsx",
-     "src/components/ui/button.tsx"
-    ]
-   },
-   {
-    "sha": "fc7b3bb",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv"
-    ]
-   },
-   {
-    "sha": "d9b2752",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "src/hooks/useLiveAnnounce.test.tsx",
-     "src/hooks/useLiveAnnounce.ts",
-     "src/pages/ArchivedJobsPage.tsx",
-     "src/pages/InventoryPage.tsx"
-    ]
-   },
-   {
-    "sha": "02f8746",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(rls): gate grava o veredito em rls_test_results (#946)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "scripts/rls-regression.mjs"
-    ]
-   },
-   {
-    "sha": "4f7f0a1",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)",
-    "files": [
-     "src/hooks/abc/useABCMutations.test.ts",
-     "src/hooks/abc/useABCMutations.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
-    ]
-   },
-   {
-    "sha": "96caf24",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)",
-    "files": [
-     "supabase/functions/approve-password-reset/index.ts",
-     "supabase/functions/external-db-bridge/index.ts"
-    ]
-   },
-   {
-    "sha": "9a621a0",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)",
-    "files": [
-     "src/components/operators/CreateOperatorModal.tsx",
-     "supabase/functions/create-operator/index.test.ts",
-     "supabase/functions/create-operator/index.ts"
-    ]
-   },
-   {
-    "sha": "3056d79",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)",
-    "files": [
-     "docs/operacoes/RUNBOOK.md"
-    ]
-   },
-   {
-    "sha": "ddf87e9",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)",
-    "files": [
-     "supabase/functions/_shared/auth.ts",
-     "supabase/functions/_shared/bitrixWebhookAuth.ts"
-    ]
-   },
-   {
-    "sha": "e9070cb",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)",
-    "files": [
-     "deno.lock",
-     "docs/adr/0002-csp-report-publico.md",
-     "docs/operacoes/RUNBOOK.md",
-     "src/components/settings/UserManagement.tsx",
-     "supabase/config.toml",
-     "supabase/functions/admin-reset-mfa/index.test.ts",
-     "supabase/functions/admin-reset-mfa/index.ts"
-    ]
-   },
-   {
-    "sha": "f017af0",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)",
-    "files": [
-     "src/components/integrations/SyncSchedulePanel.test.tsx",
-     "src/components/integrations/SyncSchedulePanel.tsx",
-     "src/test/agendarSyncCadastrosMigration.test.ts",
-     "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
-    ]
-   },
-   {
-    "sha": "138994c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(busca): busca global no celular reaproveita CompactSearch (#944)",
-    "files": [
-     "src/components/layout/MainLayout.globalSearch.test.tsx",
-     "src/components/layout/MainLayout.tsx",
-     "src/components/navigation/GlobalSearchBar.tsx"
-    ]
-   },
-   {
-    "sha": "206754f",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
-    "files": [
-     "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-     "src/features/packaging/hooks/usePackagingTask.test.ts",
-     "src/features/packaging/hooks/usePackagingTask.ts"
-    ]
-   },
-   {
-    "sha": "bd2ffc8",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)",
-    "files": [
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
-     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-     "src/hooks/useManutencaoAutonoma.ts",
-     "src/lib/manutencaoAutonoma.test.ts",
-     "src/lib/manutencaoAutonoma.ts",
-     "src/pages/ManutencaoAutonomaPage.test.tsx",
-     "src/pages/ManutencaoAutonomaPage.tsx"
-    ]
-   },
-   {
-    "sha": "b80be41",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)",
-    "files": [
-     "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-     "src/components/integrations/Bitrix24SyncPanel.tsx",
-     "src/components/integrations/SyncSchedulePanel.test.tsx",
-     "src/components/integrations/SyncSchedulePanel.tsx",
-     "src/features/admin/hooks/useBitrix24Sync.ts",
-     "src/pages/Bitrix24ConfigPage.tsx",
-     "src/test/bitrix24ProviderConfigurado.test.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
-   },
-   {
-    "sha": "7f8c276",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)",
-    "files": [
-     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-     "src/features/maintenance/components/TPMNotificationLogs.tsx",
-     "src/features/maintenance/components/TPMNotificationSettings.tsx",
-     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-     "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
-     "src/features/maintenance/lib/severidadeTpm.test.ts",
-     "src/features/maintenance/lib/severidadeTpm.ts"
-    ]
-   },
-   {
-    "sha": "b241c64",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)",
-    "files": [
-     "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-     "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-     "src/features/analytics/hooks/useBackupFreshness.test.ts",
-     "src/features/analytics/hooks/useBackupFreshness.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/backup-scheduler/index.test.ts",
-     "supabase/functions/backup-scheduler/index.ts",
-     "supabase/functions/backup-scheduler/linhaDeLog.ts"
-    ]
-   },
-   {
-    "sha": "a5316b5",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)",
-    "files": [
-     "src/components/digital-twin/SupplyChainPanel.test.tsx",
-     "src/components/digital-twin/SupplyChainPanel.tsx",
-     "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-     "src/features/inventory/hooks/useInventory.test.ts",
-     "src/features/inventory/hooks/useInventory.ts",
-     "src/features/inventory/utils/diasDeEstoque.ts",
-     "src/lib/errorHandling.ts"
-    ]
-   },
    {
     "sha": "c0bd912",
     "date": "2026-12-17",
@@ -151551,31 +149752,269 @@
      "src/integrations/supabase/types.ts",
      "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
     ]
+   },
+   {
+    "sha": "e529300",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)",
+    "files": [
+     "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
+     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
+     "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
+    ]
+   },
+   {
+    "sha": "426628b",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)",
+    "files": [
+     "src/components/accessibility/AccessibleIconButton.tsx",
+     "src/components/accessibility/hooks.ts",
+     "src/components/alerts/AlertSummaryStats.tsx",
+     "src/components/auth/AuthSignupForm.tsx",
+     "src/components/operators/OperatorCardDetailed.tsx",
+     "src/components/operators/OperatorStatCard.tsx",
+     "src/components/settings/SettingsNotificationPreferences.tsx",
+     "src/components/technical-assistant/BiometricSecurity.tsx",
+     "src/components/ui/toaster.tsx",
+     "src/contexts/PermissionsContext.tsx",
+     "src/features/admin/services/integrationsService.ts",
+     "src/features/admin/types/audit.ts",
+     "src/features/admin/types/index.ts",
+     "src/features/admin/types/security.ts",
+     "src/features/jobs/types/lot.schema.ts",
+     "src/features/maintenance/hooks/index.ts",
+     "src/features/notifications/components/NotificationCard.tsx",
+     "src/features/production/services/maintenanceService.ts",
+     "src/features/production/services/operatorsService.ts",
+     "src/hooks/useClickOutside.test.tsx",
+     "src/hooks/useClickOutside.ts",
+     "src/hooks/utils/index.ts",
+     "src/lib/index.ts"
+    ]
+   },
+   {
+    "sha": "9486d15",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)",
+    "files": []
+   },
+   {
+    "sha": "b5d37f9",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)",
+    "files": [
+     "src/components/knowledge/TechnicalSheetViewer.tsx",
+     "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+     "src/hooks/technical-sheets/useChecklistProgress.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/REGISTRY.md",
+     "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+     "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+     "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql"
+    ]
+   },
+   {
+    "sha": "e967f07",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "infra(ci): suite E2E roda so na main (#930)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
+   {
+    "sha": "705e8f3",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)",
+    "files": [
+     "src/features/admin/components/security/GeoBlockingSettings.test.tsx",
+     "src/features/admin/components/security/GeoBlockingSettings.tsx",
+     "src/features/admin/hooks/useGeoBlocking.test.tsx",
+     "src/features/admin/hooks/useGeoBlocking.ts"
+    ]
+   },
+   {
+    "sha": "be44e45",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
+    "files": [
+     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+     "src/components/jobs/JobInfoGrid.perda.test.tsx",
+     "src/components/jobs/JobInfoGrid.tsx"
+    ]
+   },
+   {
+    "sha": "ac1a961",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(embalagem): coordenação edita a regra geral pela tela (#915)",
+    "files": [
+     "src/features/packaging/components/DefectTriageForm.test.tsx",
+     "src/features/packaging/components/DefectTriageForm.tsx",
+     "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+     "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+     "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+     "src/features/packaging/components/PackagingRegisterForm.tsx",
+     "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+     "src/features/packaging/components/PackagingTaskDetail.tsx",
+     "src/features/packaging/hooks/usePackagingSettings.ts",
+     "src/pages/PackagingDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "c06c94b",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)",
+    "files": [
+     "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+     "src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx",
+     "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
+     "src/hooks/useManutencaoAutonoma.ts",
+     "src/lib/manutencaoAutonoma.test.ts",
+     "src/lib/manutencaoAutonoma.ts",
+     "src/pages/ManutencaoAutonomaPage.tsx"
+    ]
+   },
+   {
+    "sha": "4022dce",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)",
+    "files": [
+     "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+     "src/components/operators/OperatorAuditHistory.tsx",
+     "src/components/settings/UserManagement.test.tsx",
+     "src/components/settings/UserManagement.tsx"
+    ]
+   },
+   {
+    "sha": "8e356a5",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)",
+    "files": [
+     "src/components/reports/ReportSourcePanel.test.tsx",
+     "src/components/reports/ReportSourcePanel.tsx"
+    ]
+   },
+   {
+    "sha": "800e4d4",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)",
+    "files": [
+     "src/features/analytics/hooks/useMLPredictions.test.ts",
+     "src/features/analytics/hooks/useMLPredictions.ts"
+    ]
+   },
+   {
+    "sha": "db29510",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(tpm): publicar template volta a ser uma operacao so (#909)",
+    "files": [
+     "src/features/maintenance/components/TPMNotificationTemplates.test.tsx",
+     "src/features/maintenance/components/TPMNotificationTemplates.tsx"
+    ]
+   },
+   {
+    "sha": "5424ab5",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)",
+    "files": [
+     "src/components/integrations/SyncSchedulePanel.tsx",
+     "src/components/integrations/syncEndpoints.ts",
+     "src/test/syncCadastrosExecucao.test.ts",
+     "supabase/functions/erp-api/index.ts"
+    ]
+   },
+   {
+    "sha": "d2a7d04",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)",
+    "files": [
+     "docs/auditorias/2026-12-17-orfaos-em-src.md"
+    ]
+   },
+   {
+    "sha": "1e25f8c",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(historico): timeline de acoes passa a paginar no cliente (#904)",
+    "files": [
+     "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+     "src/pages/OperatorHistoryPage.tsx"
+    ]
+   },
+   {
+    "sha": "c617489",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(telemetria): painel do assistente passa a ler a frota real (#903)",
+    "files": [
+     "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
+    ]
+   },
+   {
+    "sha": "9c5026e",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)",
+    "files": [
+     "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md"
+    ]
+   },
+   {
+    "sha": "ac56ce4",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "test: recupera cobertura de metas de energia e carregar mais (#899)",
+    "files": [
+     "src/features/analytics/hooks/useEnergy.targets.test.ts",
+     "src/test/auditoriaCarregarMais.test.tsx"
+    ]
+   },
+   {
+    "sha": "c575ad5",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "721b509",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
    }
   ],
   "hot_files": [
    [
-    "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    6
-   ],
-   [
     "src/integrations/supabase/types.ts",
-    4
-   ],
-   [
-    "src/components/layout/MainLayout.tsx",
     3
    ],
    [
-    "docs/operacoes/RUNBOOK.md",
-    2
-   ],
-   [
-    "src/components/integrations/SyncSchedulePanel.test.tsx",
-    2
-   ],
-   [
-    "src/components/integrations/SyncSchedulePanel.tsx",
+    "docs/auditorias/2026-12-17-orfaos-em-src.md",
     2
    ],
    [
@@ -151583,55 +150022,71 @@
     2
    ],
    [
-    "src/test/ordemDomCabecalho.test.ts",
+    "src/features/packaging/components/PackagingTaskDetail.tsx",
+    2
+   ],
+   [
+    "src/components/reports/ReportSourcePanel.test.tsx",
+    2
+   ],
+   [
+    "src/components/reports/ReportSourcePanel.tsx",
+    2
+   ],
+   [
+    "deno.lock",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
     1
    ],
    [
-    "tests/e2e/accessibility.spec.ts",
+    "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
     1
    ],
    [
-    "src/components/ui/button.ocupado.test.tsx",
+    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
     1
    ],
    [
-    "src/components/ui/button.tsx",
+    "src/features/admin/components/audit/TechnicalSheetAuditSection.test.tsx",
     1
    ],
    [
-    "src/hooks/useLiveAnnounce.test.tsx",
+    "src/features/admin/components/audit/TechnicalSheetAuditSection.tsx",
     1
    ],
    [
-    "src/hooks/useLiveAnnounce.ts",
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
     1
    ],
    [
-    "src/pages/ArchivedJobsPage.tsx",
+    "src/test/vigiaAcessoNegadoAuditLogMigration.test.ts",
     1
    ],
    [
-    "src/pages/InventoryPage.tsx",
+    "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
     1
    ],
    [
-    ".github/workflows/ci.yml",
+    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     1
    ],
    [
-    "scripts/rls-regression.mjs",
+    "src/features/packaging/components/PackagingTaskDetail.test.tsx",
     1
    ],
    [
-    "src/hooks/abc/useABCMutations.test.ts",
-    1
-   ],
-   [
-    "src/hooks/abc/useABCMutations.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
+    "src/features/packaging/services/packagingService.selectDoJob.test.ts",
     1
    ]
   ]

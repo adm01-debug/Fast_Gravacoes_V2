@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 697,
+ "total": 695,
  "orfaos": 9,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -2345,7 +2345,7 @@
     "SupplyChainPanel"
    ],
    "export_default": null,
-   "linhas": 158,
+   "linhas": 147,
    "dominio": "components/digital-twin",
    "hooks_locais": [
     "useAuth"
@@ -2585,7 +2585,7 @@
     "Bitrix24SyncPanel"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 235,
    "dominio": "components/integrations",
    "hooks_locais": [
     "useBitrix24Sync"
@@ -2632,7 +2632,7 @@
     "SyncSchedulePanel"
    ],
    "export_default": null,
-   "linhas": 230,
+   "linhas": 212,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [
@@ -3521,7 +3521,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 371,
+   "linhas": 355,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -4251,7 +4251,7 @@
     "GlobalSearchBar"
    ],
    "export_default": null,
-   "linhas": 231,
+   "linhas": 223,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",
@@ -4622,7 +4622,7 @@
     "CreateOperatorModal"
    ],
    "export_default": null,
-   "linhas": 243,
+   "linhas": 237,
    "dominio": "components/operators",
    "hooks_locais": [
     "useDirtyForm"
@@ -5779,7 +5779,7 @@
     "UserManagement"
    ],
    "export_default": null,
-   "linhas": 910,
+   "linhas": 798,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth",
@@ -5790,7 +5790,6 @@
     "user_roles"
    ],
    "edges": [
-    "admin-reset-mfa",
     "create-operator"
    ],
    "usado_por": 1,
@@ -6356,7 +6355,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 24,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -6387,7 +6386,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 312,
+   "usado_por": 311,
    "orfao": false
   },
   {
@@ -6435,14 +6434,14 @@
     "PulseButton"
    ],
    "export_default": null,
-   "linhas": 365,
+   "linhas": 361,
    "dominio": "components/ui",
    "hooks_locais": [
     "useRipple"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 391,
+   "usado_por": 387,
    "orfao": false
   },
   {
@@ -6636,7 +6635,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 98,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -6745,7 +6744,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 148,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -6774,7 +6773,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 141,
+   "usado_por": 139,
    "orfao": false
   },
   {
@@ -7172,7 +7171,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 53,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -7665,7 +7664,7 @@
     "BackupFreshnessCard"
    ],
    "export_default": null,
-   "linhas": 79,
+   "linhas": 50,
    "dominio": "features/admin",
    "hooks_locais": [
     "useBackupFreshness"
@@ -9018,7 +9017,7 @@
     "InventoryCard"
    ],
    "export_default": null,
-   "linhas": 316,
+   "linhas": 308,
    "dominio": "features/inventory",
    "hooks_locais": [],
    "tabelas": [],
@@ -9084,11 +9083,10 @@
     "AutonomousAbnormalitiesPanel"
    ],
    "export_default": null,
-   "linhas": 153,
+   "linhas": 127,
    "dominio": "features/maintenance",
    "hooks_locais": [
-    "useAbnormalidadesAutonomas",
-    "useRBAC"
+    "useAbnormalidadesAutonomas"
    ],
    "tabelas": [],
    "edges": [],
@@ -9190,23 +9188,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
-   "exports": [
-    "CorrigirRegistroAutonomoDialog"
-   ],
-   "export_default": null,
-   "linhas": 313,
-   "dominio": "features/maintenance",
-   "hooks_locais": [
-    "useCorrigirRegistroAutonomo",
-    "useItensDoTemplateAutonomo"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/features/maintenance/components/CreateScheduleModal.tsx",
    "exports": [
     "CreateScheduleModal"
@@ -9218,22 +9199,6 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 3,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-   "exports": [
-    "EncerrarAbnormalidadeDialog"
-   ],
-   "export_default": null,
-   "linhas": 113,
-   "dominio": "features/maintenance",
-   "hooks_locais": [
-    "useEncerrarAbnormalidadeAutonoma"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
    "orfao": false
   },
   {
@@ -9618,7 +9583,7 @@
     "TPMNotificationLogs"
    ],
    "export_default": null,
-   "linhas": 227,
+   "linhas": 222,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [
@@ -9650,7 +9615,7 @@
     "TPMNotificationSettings"
    ],
    "export_default": null,
-   "linhas": 448,
+   "linhas": 447,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useNotificationSettings",
@@ -9668,7 +9633,7 @@
     "TPMNotificationTemplates"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 212,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [
@@ -10319,10 +10284,9 @@
     "ArchivedJobsPage"
    ],
    "export_default": "ArchivedJobsPage",
-   "linhas": 214,
+   "linhas": 212,
    "dominio": "pages",
    "hooks_locais": [
-    "useAnuncioDeCarga",
     "useArchivedJobs",
     "useDebounce",
     "useJobs",
@@ -10401,7 +10365,7 @@
     "Bitrix24ConfigPage"
    ],
    "export_default": "Bitrix24ConfigPage",
-   "linhas": 219,
+   "linhas": 204,
    "dominio": "pages",
    "hooks_locais": [
     "useToast"
@@ -10604,10 +10568,9 @@
     "InventoryPage"
    ],
    "export_default": "InventoryPage",
-   "linhas": 488,
+   "linhas": 481,
    "dominio": "pages",
    "hooks_locais": [
-    "useAnuncioDeCarga",
     "useDebounce",
     "useInventory",
     "useInventoryMovements",
@@ -10750,10 +10713,9 @@
     "ManutencaoAutonomaPage"
    ],
    "export_default": "ManutencaoAutonomaPage",
-   "linhas": 146,
+   "linhas": 123,
    "dominio": "pages",
    "hooks_locais": [
-    "useAuth",
     "useRBAC",
     "useRegistrosAutonomos"
    ],

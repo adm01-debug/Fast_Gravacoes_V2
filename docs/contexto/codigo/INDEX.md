@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf2ba81e9744c7cb8307a41a77d2586d3ceaa9cc` (2026-12-18T08:25:06Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c0bd9122478e73d852ec8c301bd2f51ea76b0f26` (2026-12-17T13:50:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1855), SQL (459), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1832), SQL (457), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2659 |
-| arquivos_codigo | 1941 |
-| linhas_codigo | 300773 |
+| arquivos_total | 2634 |
+| arquivos_codigo | 1918 |
+| linhas_codigo | 297093 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 76 |
 | modulos | 80 |
-| componentes | 697 |
+| componentes | 695 |
 | hooks | 258 |
-| edge_functions | 38 |
+| edge_functions | 37 |
 | tabelas | 146 |
-| migrations | 452 |
+| migrations | 450 |
 | cron_jobs | 15 |
-| testes | 686 |
+| testes | 669 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
-- componentes: src/components (446), src/features (177), src/pages (57)
+- componentes: src/components (446), src/features (175), src/pages (57)
 - hooks: src/features (142), src/hooks (88), src/components (14)
 - servicos_logica: src/lib (75), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (639), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (622), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -74,13 +74,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/alerts | 0 | 0 | 5 | 12 | 1 | 6 |
 | components/auth | 0 | 0 | 6 | 8 | 0 | 3 |
 | components/calendar | 0 | 0 | 18 | 26 | 1 | 10 |
-| components/dashboard | 0 | 0 | 33 | 103 | 8 | 70 |
+| components/dashboard | 0 | 0 | 33 | 102 | 8 | 70 |
 | components/design-system | 0 | 0 | 71 | 38 | 2 | 17 |
 | components/digital-twin | 0 | 0 | 5 | 24 | 2 | 26 |
 | components/documents | 0 | 0 | 6 | 12 | 0 | 12 |
 | components/error | 0 | 0 | 5 | 1 | 0 | 1 |
 | components/integrations | 0 | 0 | 7 | 6 | 2 | 6 |
-| components/jobs | 0 | 0 | 13 | 61 | 3 | 38 |
+| components/jobs | 0 | 0 | 13 | 60 | 3 | 38 |
 | components/kanban | 0 | 0 | 6 | 25 | 2 | 16 |
 | components/knowledge | 0 | 0 | 24 | 25 | 1 | 20 |
 | components/layout | 0 | 0 | 12 | 69 | 3 | 28 |
@@ -92,27 +92,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/operators | 0 | 0 | 29 | 24 | 3 | 20 |
 | components/planning | 0 | 0 | 7 | 23 | 1 | 14 |
 | components/qrcode | 0 | 0 | 12 | 13 | 0 | 9 |
-| components/settings | 0 | 0 | 24 | 56 | 8 | 25 |
+| components/settings | 0 | 0 | 24 | 56 | 7 | 25 |
 | components/shift | 0 | 0 | 10 | 27 | 3 | 18 |
 | components/technical-assistant | 0 | 0 | 12 | 20 | 1 | 23 |
 | components/traceability | 0 | 0 | 13 | 25 | 3 | 12 |
 | components/ui | 0 | 0 | 53 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 12 | 34 | 1 | 12 |
-| features/admin | 0 | 0 | 75 | 75 | 4 | 51 |
-| features/analytics | 0 | 0 | 79 | 64 | 3 | 43 |
+| features/admin | 0 | 0 | 75 | 75 | 4 | 50 |
+| features/analytics | 0 | 0 | 79 | 64 | 3 | 42 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
-| features/inventory | 0 | 0 | 14 | 22 | 1 | 10 |
+| features/inventory | 0 | 0 | 13 | 22 | 1 | 10 |
 | features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
-| features/maintenance | 0 | 0 | 62 | 41 | 5 | 37 |
+| features/maintenance | 0 | 0 | 59 | 38 | 5 | 37 |
 | features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
 | features/production | 0 | 0 | 30 | 34 | 1 | 26 |
-| hooks | 0 | 0 | 70 | 91 | 4 | 46 |
+| hooks | 0 | 0 | 70 | 90 | 4 | 46 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 11 | 4 | 0 | 12 |
 | lib | 0 | 0 | 71 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 317 | 23 | 132 |
+| pages | 72 | 56 | 57 | 313 | 22 | 132 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -181,7 +181,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - (nenhum)
 
 ## Edge functions
-- `admin-reset-mfa` — tabelas: -; chamada por 1 arquivo(s) do front
 - `approve-password-reset` — tabelas: password_reset_requests, profiles; chamada por 1 arquivo(s) do front
 - `auth-hooks-password-verification` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `auto-promote-jobs` — tabelas: business_config, jobs, push_notifications, techniques, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
@@ -259,7 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_sem_rls: 1 — ex.: first_piece_approvals
 - tabelas_usadas_sem_definicao: 1 — ex.: backups
 - tabelas_so_no_types: 0
-- tabelas_com_drift_migration_vs_types: 13 — ex.: archived_jobs, business_config, document_versions
+- tabelas_com_drift_migration_vs_types: 14 — ex.: archived_jobs, backup_logs, business_config
 - rpcs_sem_definicao: 1 — ex.: verify_audit_chain
 - componentes_orfaos: 9 — ex.: src/components/accessibility/AccessibleIconButton.tsx, src/components/alerts/AlertSummaryStats.tsx, src/components/auth/AuthSignupForm.tsx
 - componentes_com_nome_duplicado: 5 — ex.: AdjustmentParameters, DashboardSkeleton, FocusTrap
@@ -269,27 +268,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12933 nós · 46359 arestas · 643 comunidades · grafo do commit `cf2ba81e`
-- comunidades maiores: Card (491), Button (400), vitest (331), @tanstack/react-query (202), useAuth (199), ScrollArea (164), public (159), ref_node_fs (133), ref_node_url (128), production/index.ts (127), test_snapshot.py (125), snapshot.py (120)
+- 12817 nós · 45960 arestas · 663 comunidades · grafo do commit `c0bd9122`
+- comunidades maiores: Card (272), vitest (234), Button (211), cn (202), @tanstack/react-query (199), Input (199), analytics/index.ts (191), Badge (168), ScrollArea (164), public (153), LotDetailsModal.tsx (145), ref_path (130)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
+- deno.lock (15)
+- package.json (15)
 - src/components/jobs/JobDetailsModal.tsx (13)
-- deno.lock (12)
-- package.json (11)
-- src/components/layout/MainLayout.tsx (10)
-- src/integrations/supabase/types.ts (10)
+- package-lock.json (12)
 - supabase/functions/send-push-notification/index.ts (10)
-- package-lock.json (9)
+- .github/workflows/ci.yml (9)
 - src/pages/NewJobPage.tsx (9)
-- supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
 - docs/qa/05-PROGRESSO.md (8)
-- src/components/settings/UserManagement.tsx (8)
 - src/components/technical-assistant/ChatArea.tsx (8)
+- src/integrations/supabase/types.ts (8)
+- supabase/config.toml (8)
 - tests/e2e/jobs.spec.ts (8)
+- src/components/layout/MainLayout.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -402,21 +401,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
-- 2026-12-18 `cf2ba81` fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)
-- 2026-12-18 `5896c1e` feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)
-- 2026-12-18 `4ba363e` test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)
-- 2026-12-18 `b74acb7` feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)
-- 2026-12-18 `fc7b3bb` chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)
-- 2026-12-18 `d9b2752` feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)
-- 2026-12-18 `02f8746` feat(rls): gate grava o veredito em rls_test_results (#946)
-- 2026-12-17 `4f7f0a1` fix(abc): custo do job trocado em transacao unica (AT.46) (#954)
-- 2026-12-17 `96caf24` fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)
-- 2026-12-17 `9a621a0` fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)
-- 2026-12-17 `3056d79` docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)
-- 2026-12-17 `ddf87e9` fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)
-- 2026-12-17 `e9070cb` feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)
-- 2026-12-17 `f017af0` feat(integracoes): espelho de cadastros ganha agenda automatica (#907)
-- 2026-12-17 `138994c` feat(busca): busca global no celular reaproveita CompactSearch (#944)
+- 2026-12-17 `c0bd912` fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)
+- 2026-12-17 `3dce62d` docs(auditorias): corrige a causa do painel de telemetria vazio (#936)
+- 2026-12-17 `f886b2e` fix(seguranca): vigia de acesso negado sai de audit_log (#910)
+- 2026-12-17 `e668cf7` fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)
+- 2026-12-17 `4eac68c` feat(relatorios): template pode ser compartilhado com a equipe (#916)
+- 2026-12-17 `4b3a73d` fix(db): desfaz colisao de versao entre duas migrations (#932)
+- 2026-12-17 `c480ee6` feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)
+- 2026-12-17 `7ca9873` fix(db): tira a chave em texto dos 3 crons que sobraram (#931)
+- 2026-12-17 `0d13642` feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)
+- 2026-12-17 `e529300` feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)
+- 2026-12-17 `426628b` feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)
+- 2026-12-17 `9486d15` fix(db): crons diarios de limpeza sem chave em texto no comando (#872)
+- 2026-12-17 `b5d37f9` chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)
+- 2026-12-17 `e967f07` infra(ci): suite E2E roda so na main (#930)
+- 2026-12-17 `705e8f3` feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
