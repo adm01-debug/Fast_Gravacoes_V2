@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { intervaloAuto } from '@/lib/queryConfig';
 import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -161,7 +162,7 @@ export default function AdminTelemetriaPage() {
       }
       return data ?? [];
     },
-    refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(10_000) : false, // Auto-refresh every 10s if realtime is enabled
   });
 
   const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
@@ -204,7 +205,7 @@ export default function AdminTelemetriaPage() {
       return (data as unknown as ErrorLog[]) || [];
     },
     enabled: activeTab === "errors",
-    refetchInterval: realtimeEnabled ? 15000 : false,
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,
   });
 
   const handleCleanup = async () => {
@@ -293,18 +294,18 @@ export default function AdminTelemetriaPage() {
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
               size="icon" 
-              className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
+              className={cn(realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
+            <Button variant="outline" size="icon" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();
-            }}>
+            }} aria-label="Atualizar">
               <RefreshCw className="h-4 w-4" />
             </Button>
             
