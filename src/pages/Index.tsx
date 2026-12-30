@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +47,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { ResumeCard } from '@/components/dashboard/ResumeCard';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
 import {
   Calendar,
   CheckCircle2,
@@ -118,6 +118,10 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 
 // Widgets that operators should NOT see (coordinator/manager only)
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
+
+// A.18.46 (onda 2): as abas validas do painel, para validar o ?tab= da URL.
+type AbasDoPainel = 'overview' | 'efficiency' | 'timeline' | 'machines' | 'intelligence' | 'team' | 'chat' | 'jobs';
+const ABAS_DO_PAINEL: readonly AbasDoPainel[] = ['overview', 'efficiency', 'timeline', 'machines', 'intelligence', 'team', 'chat', 'jobs'];
 
 const Index = () => {
   usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
@@ -205,11 +209,10 @@ const Index = () => {
   // antes ficava desconectada — o painel nunca saía do estado vazio.
   const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<AbasDoPainel>('overview', ABAS_DO_PAINEL);
 
   return (
     <MainLayout>
@@ -261,7 +264,7 @@ const Index = () => {
               <Badge 
                 variant="destructive" 
                 className="cursor-pointer animate-pulse"
-                onPointerDown={avancarImediato} onClick={() => navigate('/settings?tab=users')}
+                onClick={() => navigate('/settings?tab=users')}
               >
                 <KeyRound className="h-3.5 w-3.5 mr-1" />
                 Resets Pendentes
