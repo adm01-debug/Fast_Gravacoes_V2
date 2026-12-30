@@ -1,17 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import {
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  subMonths,
-  format,
-  differenceInMinutes,
-  subDays,
-  differenceInDays,
-  isSameDay
-} from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, subMonths, format, differenceInMinutes } from 'date-fns';
 import type { Database } from '@/integrations/supabase/types';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
@@ -25,31 +14,24 @@ export interface ExecutiveKPIs {
   totalPiecesLost: number;
   productionEfficiency: number;
   averageCycleTime: number;
-
+  
   // Machine KPIs
   totalMachines: number;
   activeMachines: number;
   machineUtilization: number;
-
+  
   // Maintenance KPIs
   maintenanceCompleted: number;
   maintenancePending: number;
   averageDowntime: number;
-
+  
   // Quality KPIs
   qualityRate: number;
   defectRate: number;
-
-  // Trends & Comparisons
-  trends: {
-    production: number; // % change
-    efficiency: number; // % change
-    quality: number;    // % change
-    utilization: number; // % change
-  };
-
-  productionTrend: { date: string; produced: number; target: number; prevProduced?: number }[];
-  efficiencyTrend: { date: string; efficiency: number; prevEfficiency?: number }[];
+  
+  // Trends
+  productionTrend: { date: string; produced: number; target: number }[];
+  efficiencyTrend: { date: string; efficiency: number }[];
   techniqueDistribution: { technique: string; count: number; color: string }[];
   topOperators: { name: string; produced: number; efficiency: number }[];
   machinePerformance: { machine: string; utilization: number; oee: number }[];
@@ -61,83 +43,107 @@ export interface DateRange {
   label: string;
 }
 
-export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineId?: string; techniqueId?: string }) {
+export function useExecutiveDashboard(dateRange: DateRange) {
   return useQuery({
-    queryKey: ['executive-dashboard', dateRange.start.toISOString(), dateRange.end.toISOString(), filters],
+    queryKey: ['executive-dashboard', dateRange.start.toISOString(), dateRange.end.toISOString()],
     queryFn: async (): Promise<ExecutiveKPIs> => {
       const startDate = dateRange.start.toISOString();
       const endDate = dateRange.end.toISOString();
 
-      // Calculate previous period for comparison
-      const duration = differenceInDays(dateRange.end, dateRange.start) + 1;
-      const prevStartDate = subDays(dateRange.start, duration).toISOString();
-      const prevEndDate = subDays(dateRange.end, duration).toISOString();
+      // Fetch all required data in parallel
+      const [
+        jobsRes,
+        machinesRes,
+        techniquesRes,
+        maintenanceRes,
+        healthMetricsRes,
+        profilesRes
+      ] = await Promise.all([
+        supabase
+          .from('jobs')
+          .select('*')
+          .gte('created_at', startDate)
+          .lte('created_at', endDate),
+        supabase.from('machines').select('*'),
+        supabase.from('techniques').select('*'),
+        supabase
+          .from('maintenance_records')
+          .select('*')
+          .gte('created_at', startDate)
+          .lte('created_at', endDate),
+        supabase
+          .from('machine_health_metrics')
+          .select('*')
+          .gte('period_start', format(dateRange.start, 'yyyy-MM-dd'))
+          .lte('period_end', format(dateRange.end, 'yyyy-MM-dd')),
+        supabase.from('profiles').select('*'),
+      ]);
 
-      // Fetch current period data
-      const currentData = await fetchPeriodData(startDate, endDate, filters);
-      // Fetch previous period data for comparison
-      const prevData = await fetchPeriodData(prevStartDate, prevEndDate, filters);
+      const jobs = jobsRes.data || [];
+      const machines = machinesRes.data || [];
+      const techniques = techniquesRes.data || [];
+      const maintenance = maintenanceRes.data || [];
+      const healthMetrics = healthMetricsRes.data || [];
+      const profiles = profilesRes.data || [];
 
-      const { jobs, machines, techniques, maintenance, healthMetrics, profiles } = currentData;
-      const prevJobs = prevData.jobs;
-
-      // Calculate Current KPIs
+      // Calculate Production KPIs
       const completedJobs = jobs.filter(j => j.status === 'finished');
       const inProgressJobs = jobs.filter(j => ['production', 'paused'].includes(j.status));
       const totalPiecesProduced = jobs.reduce((sum, j) => sum + (j.produced_quantity || 0), 0);
       const totalPiecesLost = jobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
       const totalQuantityTarget = jobs.reduce((sum, j) => sum + (j.quantity || 0), 0);
-
-      const productionEfficiency = totalQuantityTarget > 0
-        ? (totalPiecesProduced / totalQuantityTarget) * 100
+      
+      const productionEfficiency = totalQuantityTarget > 0 
+        ? (totalPiecesProduced / totalQuantityTarget) * 100 
         : 0;
 
+      // Calculate average cycle time
+      const jobsWithTime = completedJobs.filter(j => j.actual_start_time && j.actual_end_time);
+      const averageCycleTime = jobsWithTime.length > 0
+        ? jobsWithTime.reduce((sum, j) => {
+            const start = new Date(j.actual_start_time!);
+            const end = new Date(j.actual_end_time!);
+            return sum + differenceInMinutes(end, start);
+          }, 0) / jobsWithTime.length
+        : 0;
+
+      // Machine KPIs
+      const activeMachines = machines.filter(m => m.is_active).length;
+      const machinesWithJobs = new Set(jobs.filter(j => j.machine_id).map(j => j.machine_id)).size;
+      const machineUtilization = activeMachines > 0 
+        ? (machinesWithJobs / activeMachines) * 100 
+        : 0;
+
+      // Maintenance KPIs
+      const completedMaintenance = maintenance.filter(m => m.status === 'completed').length;
+      const pendingMaintenance = maintenance.filter(m => m.status !== 'completed').length;
+      const averageDowntime = maintenance.length > 0
+        ? maintenance.reduce((sum, m) => sum + (m.downtime_minutes || 0), 0) / maintenance.length
+        : 0;
+
+      // Quality KPIs
       const qualityRate = (totalPiecesProduced + totalPiecesLost) > 0
         ? (totalPiecesProduced / (totalPiecesProduced + totalPiecesLost)) * 100
         : 100;
+      const defectRate = 100 - qualityRate;
 
-      const activeMachines = machines.filter(m => m.is_active).length;
-      const machinesWithJobs = new Set(jobs.filter(j => j.machine_id).map(j => j.machine_id)).size;
-      const machineUtilization = activeMachines > 0
-        ? (machinesWithJobs / activeMachines) * 100
-        : 0;
+      // Production Trend (daily)
+      const productionTrend = calculateDailyTrend(jobs, dateRange);
+      
+      // Efficiency Trend
+      const efficiencyTrend = calculateEfficiencyTrend(jobs, dateRange);
 
-      // Calculate Trends (Comparisons)
-      const calculateChange = (current: number, previous: number) => {
-        if (previous === 0) return current > 0 ? 100 : 0;
-        return ((current - previous) / previous) * 100;
-      };
-
-      const prevTotalPiecesProduced = prevJobs.reduce((sum, j) => sum + (j.produced_quantity || 0), 0);
-      const prevTotalQuantityTarget = prevJobs.reduce((sum, j) => sum + (j.quantity || 0), 0);
-      const prevProductionEfficiency = prevTotalQuantityTarget > 0 ? (prevTotalPiecesProduced / prevTotalQuantityTarget) * 100 : 0;
-
-      const prevTotalPiecesLost = prevJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
-      const prevQualityRate = (prevTotalPiecesProduced + prevTotalPiecesLost) > 0
-        ? (prevTotalPiecesProduced / (prevTotalPiecesProduced + prevTotalPiecesLost)) * 100
-        : 100;
-
-      const prevMachinesWithJobs = new Set(prevJobs.filter(j => j.machine_id).map(j => j.machine_id)).size;
-      const prevMachineUtilization = activeMachines > 0 ? (prevMachinesWithJobs / activeMachines) * 100 : 0;
-
-      // Trends
-      const trends = {
-        production: calculateChange(totalPiecesProduced, prevTotalPiecesProduced),
-        efficiency: productionEfficiency - prevProductionEfficiency, // Use absolute change for percentages usually
-        quality: qualityRate - prevQualityRate,
-        utilization: machineUtilization - prevMachineUtilization,
-      };
-
-      // Charts and other data
-      const productionTrend = calculateDailyTrend(jobs, prevJobs, dateRange);
-      const efficiencyTrend = calculateEfficiencyTrend(jobs, prevJobs, dateRange);
+      // Technique Distribution
       const techniqueDistribution = techniques.map(t => ({
         technique: t.short_name || t.name,
         count: jobs.filter(j => j.technique_id === t.id).length,
         color: t.color || '#8884d8',
       })).filter(t => t.count > 0);
 
+      // Top Operators (simulated from jobs with notes mentioning operators)
       const topOperators = calculateTopOperators(completedJobs, profiles);
+
+      // Machine Performance
       const machinePerformance = machines
         .filter(m => m.is_active)
         .slice(0, 10)
@@ -157,16 +163,15 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         totalPiecesProduced,
         totalPiecesLost,
         productionEfficiency,
-        averageCycleTime: 0, // Placeholder
+        averageCycleTime,
         totalMachines: machines.length,
         activeMachines,
         machineUtilization,
-        maintenanceCompleted: 0, // Placeholder
-        maintenancePending: 0, // Placeholder
-        averageDowntime: 0, // Placeholder
+        maintenanceCompleted: completedMaintenance,
+        maintenancePending: pendingMaintenance,
+        averageDowntime,
         qualityRate,
-        defectRate: 100 - qualityRate,
-        trends,
+        defectRate,
         productionTrend,
         efficiencyTrend,
         techniqueDistribution,
@@ -174,115 +179,60 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         machinePerformance,
       };
     },
-    staleTime: 60000,
+    staleTime: 60000, // 1 minute
   });
 }
 
-async function fetchPeriodData(startDate: string, endDate: string, filters?: { machineId?: string; techniqueId?: string }) {
-  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate);
-  if (filters?.machineId) jobsQuery = jobsQuery.eq('machine_id', filters.machineId);
-  if (filters?.techniqueId) jobsQuery = jobsQuery.eq('technique_id', filters.techniqueId);
-
-  const [
-    jobsRes,
-    machinesRes,
-    techniquesRes,
-    maintenanceRes,
-    healthMetricsRes,
-    profilesRes
-  ] = await Promise.all([
-    jobsQuery,
-    supabase.from('machines').select('*'),
-    supabase.from('techniques').select('*'),
-    supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate),
-    supabase.from('machine_health_metrics').select('*'),
-    supabase.from('profiles').select('*'),
-  ]);
-
-  return {
-    jobs: jobsRes.data || [],
-    machines: machinesRes.data || [],
-    techniques: techniquesRes.data || [],
-    maintenance: maintenanceRes.data || [],
-    healthMetrics: healthMetricsRes.data || [],
-    profiles: profilesRes.data || [],
-  };
-}
-
-function calculateDailyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateRange) {
-  const days: Record<string, { produced: number; target: number; prevProduced: number }> = {};
-
-  // Calculate previous period offset in days
-  const duration = differenceInDays(dateRange.end, dateRange.start) + 1;
-
-  // Initialize all days in range
-  let current = new Date(dateRange.start);
-  while (current <= dateRange.end) {
-    const dateStr = format(current, 'dd/MM');
-    days[dateStr] = { produced: 0, target: 0, prevProduced: 0 };
-    current = subDays(current, -1);
-  }
-
+function calculateDailyTrend(jobs: Job[], dateRange: DateRange) {
+  const days: Record<string, { produced: number; target: number }> = {};
+  
   jobs.forEach(job => {
     const date = format(new Date(job.created_at), 'dd/MM');
-    if (days[date]) {
-      days[date].produced += job.produced_quantity || 0;
-      days[date].target += job.quantity || 0;
+    if (!days[date]) {
+      days[date] = { produced: 0, target: 0 };
     }
+    days[date].produced += job.produced_quantity || 0;
+    days[date].target += job.quantity || 0;
   });
 
-  prevJobs.forEach(job => {
-    // Map previous period date to corresponding current period date string
-    const prevDate = new Date(job.created_at);
-    const mappedDate = format(subDays(prevDate, -duration), 'dd/MM');
-    if (days[mappedDate]) {
-      days[mappedDate].prevProduced += job.produced_quantity || 0;
-    }
-  });
-
-  return Object.entries(days).map(([date, data]) => ({ date, ...data }));
+  return Object.entries(days)
+    .slice(-14) // Last 14 days
+    .map(([date, data]) => ({
+      date,
+      produced: data.produced,
+      target: data.target,
+    }));
 }
 
-function calculateEfficiencyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateRange) {
-  const days: Record<string, { produced: number; target: number; prevProduced: number; prevTarget: number }> = {};
-  const duration = differenceInDays(dateRange.end, dateRange.start) + 1;
-
-  let current = new Date(dateRange.start);
-  while (current <= dateRange.end) {
-    const dateStr = format(current, 'dd/MM');
-    days[dateStr] = { produced: 0, target: 0, prevProduced: 0, prevTarget: 0 };
-    current = subDays(current, -1);
-  }
-
+function calculateEfficiencyTrend(jobs: Job[], dateRange: DateRange) {
+  const days: Record<string, { produced: number; target: number }> = {};
+  
   jobs.forEach(job => {
     const date = format(new Date(job.created_at), 'dd/MM');
-    if (days[date]) {
-      days[date].produced += job.produced_quantity || 0;
-      days[date].target += job.quantity || 0;
+    if (!days[date]) {
+      days[date] = { produced: 0, target: 0 };
     }
+    days[date].produced += job.produced_quantity || 0;
+    days[date].target += job.quantity || 0;
   });
 
-  prevJobs.forEach(job => {
-    const prevDate = new Date(job.created_at);
-    const mappedDate = format(subDays(prevDate, -duration), 'dd/MM');
-    if (days[mappedDate]) {
-      days[mappedDate].prevProduced += job.produced_quantity || 0;
-      days[mappedDate].prevTarget += job.quantity || 0;
-    }
-  });
-
-  return Object.entries(days).map(([date, data]) => ({
-    date,
-    efficiency: data.target > 0 ? (data.produced / data.target) * 100 : 0,
-    prevEfficiency: data.prevTarget > 0 ? (data.prevProduced / data.prevTarget) * 100 : 0,
-  }));
+  return Object.entries(days)
+    .slice(-14)
+    .map(([date, data]) => ({
+      date,
+      efficiency: data.target > 0 ? (data.produced / data.target) * 100 : 0,
+    }));
 }
 
 function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
+  // Group by machine_id as proxy for operator (in real scenario, would have operator_id)
   const operatorStats: Record<string, { produced: number; jobs: number }> = {};
+  
   completedJobs.forEach(job => {
     const key = job.machine_id || 'unknown';
-    if (!operatorStats[key]) operatorStats[key] = { produced: 0, jobs: 0 };
+    if (!operatorStats[key]) {
+      operatorStats[key] = { produced: 0, jobs: 0 };
+    }
     operatorStats[key].produced += job.produced_quantity || 0;
     operatorStats[key].jobs += 1;
   });
@@ -292,10 +242,11 @@ function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
     .slice(0, 5)
     .map(([id, stats], index) => {
       const profile = profiles.find(p => p.id === id) || profiles[index % Math.max(1, profiles.length)];
+      const efficiency = stats.jobs > 0 ? Math.min(100, (stats.produced / (stats.jobs * 100)) * 100) : 0;
       return {
         name: profile?.full_name || `Operador ${index + 1}`,
         produced: stats.produced,
-        efficiency: stats.jobs > 0 ? Math.min(100, (stats.produced / (stats.jobs * 100)) * 100) : 0,
+        efficiency,
       };
     });
 }
@@ -303,9 +254,25 @@ function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
 export function getDateRangePresets(): DateRange[] {
   const now = new Date();
   return [
-    { label: 'Hoje', start: subDays(now, 0), end: now },
-    { label: 'Esta Semana', start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) },
-    { label: 'Este Mês', start: startOfMonth(now), end: endOfMonth(now) },
-    { label: 'Mês Passado', start: startOfMonth(subMonths(now, 1)), end: endOfMonth(subMonths(now, 1)) },
+    {
+      label: 'Esta Semana',
+      start: startOfWeek(now, { weekStartsOn: 1 }),
+      end: endOfWeek(now, { weekStartsOn: 1 }),
+    },
+    {
+      label: 'Este Mês',
+      start: startOfMonth(now),
+      end: endOfMonth(now),
+    },
+    {
+      label: 'Mês Passado',
+      start: startOfMonth(subMonths(now, 1)),
+      end: endOfMonth(subMonths(now, 1)),
+    },
+    {
+      label: 'Últimos 3 Meses',
+      start: startOfMonth(subMonths(now, 2)),
+      end: endOfMonth(now),
+    },
   ];
 }
