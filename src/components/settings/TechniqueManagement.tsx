@@ -256,13 +256,13 @@ export function TechniqueManagement() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" disabled={!canManage} title={!canManage ? semPermissao : undefined} aria-label={`Editar a técnica ${tech.name}`} onClick={() => {
+                    <Button variant="ghost" size="icon" disabled={!canManage} title={!canManage ? semPermissao : undefined} onClick={() => {
                       setEditingTechnique(tech);
                       setIsDialogOpen(true);
                     }}>
                       <Edit2 className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-destructive" disabled={!canManage || deleteMutation.isPending} title={!canManage ? semPermissao : undefined} aria-label={`Excluir a técnica ${tech.name}`} onClick={() => {
+                    <Button variant="ghost" size="icon" className="text-destructive" disabled={!canManage || deleteMutation.isPending} title={!canManage ? semPermissao : undefined} onClick={() => {
                       const machineCount = getMachinesByTechnique(tech.id).length;
                       const jobCount = getJobsByTechnique(tech.id).length;
                       const vinculados = machineCount > 0 || jobCount > 0;
