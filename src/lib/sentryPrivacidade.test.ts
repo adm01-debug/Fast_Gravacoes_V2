@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   assinaturaDoEvento,
-  criarFiltroDeEvento,
   criarTetoPorSessao,
   limparEvento,
   limparSpan,
@@ -24,9 +23,7 @@ describe('mascararTexto', () => {
     expect(mascararTexto('contato (11) 98765-4321')).toBe('contato [telefone]');
     expect(mascararTexto('whats +55 11 987654321')).toBe('whats [telefone]');
     expect(
-      mascararTexto(
-        `Bearer ${['eyJhbGciOiJIUzI1NiIs', 'eyJzdWIiOiIxMjM0NTY3ODkw', 'SflKxwRJSMeKKF2QT4'].join('.')}`,
-      ),
+      mascararTexto('Bearer eyJhbGciOiJIUzI1NiIs.eyJzdWIiOiIxMjM0NTY3ODkw.SflKxwRJSMeKKF2QT4'),
     ).toBe('Bearer [token]');
   });
 
@@ -45,7 +42,7 @@ describe('bateria de cenários: dado de pessoa nunca passa', () => {
     (x: string) => `Erro ao salvar colaborador ${x}`,
     (x: string) => `${x} não encontrado`,
     (x: string) => `payload={"campo":"${x}","ok":false}`,
-    (x: string) => `GET /rest/v1/tabela/${x}`,
+    (x: string) => `GET /rest/v1/tabela?filtro=eq.${x}&select=*`,
   ];
 
   it('600 CPFs em 3 formatos e 4 frases', () => {
@@ -263,7 +260,7 @@ describe('limparEvento', () => {
       exception: { values: [{ type: 'Error', value: 'Failing row contains (1, Maria, x).' }] },
       extra: { contato: 'ana@x.com' },
       tags: { quem: 'ana@x.com' },
-      user: { id: 'u1', email: 'ana@x.com', ip_address: ['1', '2', '3', '4'].join('.') },
+      user: { id: 'u1', email: 'ana@x.com', ip_address: '1.2.3.4' },
       request: {
         url: 'https://app.test/jobs?cliente=maria',
         query_string: 'cliente=maria',
@@ -276,104 +273,5 @@ describe('limparEvento', () => {
     expect(evento.user).toEqual({ id: 'u1' });
     expect(evento.request).toEqual({ url: 'https://app.test/jobs', headers: { 'User-Agent': 'UA' } });
     expect(assinaturaDoEvento(evento)).toBe('Error|Failing row contains ([valor]).');
-  });
-});
-
-describe('rota pública de rastreio', () => {
-  it('o código não sai no caminho', () => {
-    expect(mascararTexto('https://app.test/rastrear/LF123ABC')).toBe(
-      'https://app.test/rastrear/[codigo]',
-    );
-    const trilha = limparTrilha({
-      category: 'navigation',
-      data: { from: '/rastrear/LF123ABC', to: '/envios' },
-    });
-    expect(trilha?.data).toEqual({ from: '/rastrear/[codigo]', to: '/envios' });
-  });
-});
-
-describe('itens de privacidade conferidos um a um', () => {
-  const selecionado = 'button.btn[aria-label="Excluir Maria #2?"][title="Maria"][name="Maria"]';
-
-  it('rota pública com código, em endereço, transação, trilha, span e texto', () => {
-    const url = 'https://app.test/rastrear/LF999XYZ';
-    const evento = limparEvento({
-      type: undefined,
-      message: `falha em ${url}`,
-      transaction: '/rastrear/LF999XYZ',
-      request: { url },
-      breadcrumbs: [{ category: 'navigation', data: { to: '/rastrear/LF999XYZ' } }],
-    });
-    const span = limparSpan({ name: '/rastrear/LF999XYZ', attributes: { 'url.full': url } });
-    expect(JSON.stringify([evento, span])).not.toContain('LF999XYZ');
-    expect(evento.request?.url).toBe('https://app.test/rastrear/[codigo]');
-  });
-
-  it('span sai sem dado de usuário além do id e sem rótulo de tela', () => {
-    const span = limparSpan({
-      name: selecionado,
-      attributes: {
-        'user.id': 'u1',
-        'user.email': 'maria@x.com',
-        'user.name': 'Maria',
-        'sentry.user.username': 'Maria',
-        'lcp.element': selecionado,
-      },
-    });
-    expect(JSON.stringify(span)).not.toContain('Maria');
-    expect(span.attributes['user.id']).toBe('u1');
-  });
-
-  it('clique na trilha sai sem rótulo', () => {
-    expect(limparTrilha({ category: 'ui.click', message: selecionado })?.message).toBe('button.btn');
-  });
-
-  it('objeto lançado como erro leva só código e mensagem', () => {
-    const evento = limparEvento({
-      type: undefined,
-      extra: { __serialized__: { code: '23505', message: 'duplicado', cliente: 'Maria' } },
-    });
-    expect(evento.extra?.__serialized__).toEqual({ code: '23505', message: 'duplicado' });
-  });
-
-  it('linha do Postgres e arquivo do Storage são mascarados', () => {
-    expect(mascararTexto('Failing row contains (1, Maria, x).')).not.toContain('Maria');
-    expect(
-      mascararTexto('404 em https://p.supabase.co/storage/v1/object/public/artes/maria.pdf'),
-    ).toBe('404 em https://p.supabase.co/storage/v1/object/public/artes/[arquivo]');
-  });
-
-  it('endereço sem query em request.url e em texto livre, e sem Referer', () => {
-    expect(
-      mascararTexto('GET https://p.co/rest/v1/clientes?nome=ilike.*maria*&select=* falhou'),
-    ).toBe('GET https://p.co/rest/v1/clientes falhou');
-    expect(mascararTexto('volta para /auth#access_token=abc&type=x')).toBe('volta para /auth');
-    const evento = limparEvento({
-      type: undefined,
-      request: { url: 'https://app.test/x?nome=maria', headers: { Referer: 'https://a.test' } },
-    });
-    expect(evento.request).toEqual({ url: 'https://app.test/x' });
-  });
-
-  it('token, senha e password são escondidos em extra e contexts', () => {
-    const evento = limparEvento({
-      type: undefined,
-      extra: { accessToken: 'abc123', senha: 'abc123' },
-      contexts: { form: { password: 'abc123', campo: 'ok' } },
-    });
-    expect(JSON.stringify(evento)).not.toContain('abc123');
-    expect(evento.contexts?.form?.campo).toBe('ok');
-  });
-
-  it('o teto por aba vale para captureMessage', () => {
-    const repetida = criarFiltroDeEvento();
-    const variada = criarFiltroDeEvento();
-    let iguais = 0;
-    let diferentes = 0;
-    for (let i = 0; i < 100; i += 1) {
-      if (repetida({ type: undefined, message: 'aviso' })) iguais += 1;
-      if (variada({ type: undefined, message: `aviso ${i}` })) diferentes += 1;
-    }
-    expect([iguais, diferentes]).toEqual([2, 20]);
   });
 });

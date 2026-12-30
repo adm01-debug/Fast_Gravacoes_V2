@@ -10,7 +10,9 @@ import App from "./App.tsx";
 import "./index.css";
 import { logger } from "./lib/logger";
 import {
-  criarFiltroDeEvento,
+  assinaturaDoEvento,
+  criarTetoPorSessao,
+  limparEvento,
   limparSpan,
   limparTrilha,
   mascararValor,
@@ -33,6 +35,7 @@ const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 const SENTRY_ENABLED = Boolean(SENTRY_DSN) && import.meta.env.PROD;
 
 if (SENTRY_ENABLED) {
+  const cabeNoTeto = criarTetoPorSessao();
   Sentry.init({
     dsn: SENTRY_DSN,
     environment: (import.meta.env.VITE_APP_ENV as string) || "production",
@@ -62,7 +65,11 @@ if (SENTRY_ENABLED) {
       stackFrameVariables: false,
     },
     beforeBreadcrumb: limparTrilha,
-    beforeSend: criarFiltroDeEvento(),
+    beforeSend(event) {
+      const limpo = limparEvento(event);
+      // Teto por aba: a cota de erros do plano é de todos os sistemas somados.
+      return cabeNoTeto(assinaturaDoEvento(limpo)) ? limpo : null;
+    },
     beforeSendSpan: limparSpan,
     beforeSendMetric(metric) {
       metric.attributes = mascararValor(metric.attributes) as typeof metric.attributes;
@@ -97,9 +104,6 @@ onINP(sendToSentry);
 // console do navegador: ela é correlacionada à release no Sentry.
 if (SENTRY_ENABLED) {
   window.addEventListener('securitypolicyviolation', (event) => {
-    // A biblioteca de validação testa se `eval` existe em toda abertura de página; a
-    // CSP bloqueia, como deve. Sem este filtro, cada visita gastaria a cota do Sentry.
-    if (event.blockedURI === 'eval') return;
     Sentry.captureMessage('CSP violation', {
       level: 'warning',
       tags: { directive: event.violatedDirective, disposition: event.disposition },
