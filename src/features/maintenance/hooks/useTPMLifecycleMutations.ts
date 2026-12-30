@@ -357,11 +357,80 @@ export function useTPMLifecycleMutations({ schedules, alerts }: UseTPMMutationsP
   });
 
   // Approve maintenance mutation
+  /**
+   * F-6: execucao iniciada por engano nao tinha saida — so dava para
+   * concluir e "inventar" uma manutencao. Cancela com motivo obrigatorio
+   * (guardado em justification, coluna ja existente) e libera o agendamento
+   * para nova tentativa. O historico fica com status 'cancelled'.
+   */
+  const cancelExecution = useMutation({
+    mutationFn: async (data: { record_id: string; reason: string }) => {
+      const reason = data.reason?.trim();
+      if (!reason) throw new Error('Informe o motivo do cancelamento.');
+
+      const { data: updatedRows, error } = await supabase
+        .from('maintenance_records')
+        .update({
+          status: 'cancelled',
+          justification: reason,
+          completed_at: new Date().toISOString(),
+        } as never)
+        .eq('id', data.record_id)
+        .eq('status', 'in_progress')
+        .select('id');
+      if (error) throw error;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Execução não está em andamento — talvez já tenha sido concluída ou cancelada.');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Execução cancelada. O agendamento segue disponível.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao cancelar execução', TPM_ERROR_CONTEXT.records);
+    },
+  });
+
+  /**
+   * A.4.93/A.4.94: um registro com `correction_requested` exibia o motivo mas
+   * ficava preso — o tecnico nao tinha como reabrir e reenviar a execucao.
+   * Reabre para 'in_progress': a RPC de conclusao aceita esse status e o
+   * modal de execucao passa a ser reaproveitado (com o checklist e os
+   * parametros do registro carregados).
+   */
+  const reopenExecution = useMutation({
+    mutationFn: async (recordId: string) => {
+      const { data: updatedRows, error } = await supabase
+        .from('maintenance_records')
+        .update({ status: 'in_progress' } as never)
+        .eq('id', recordId)
+        .eq('status', 'correction_requested')
+        .select('id');
+      if (error) throw error;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Registro não está aguardando correção — talvez já tenha sido reenviado.');
+      }
+      return recordId;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+      toast.success('Execução reaberta. Ajuste o que foi apontado e conclua novamente.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao reabrir execução', TPM_ERROR_CONTEXT.records);
+    },
+  });
+
   return {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
     startMaintenance,
-    completeMaintenance
+    completeMaintenance,
+    cancelExecution,
+    reopenExecution
   };
 }

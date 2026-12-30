@@ -349,6 +349,28 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 )}
               </AreaChart>
             </ResponsiveContainer>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Produzido</th><th scope="col" className="py-1 text-right">Perdido</th></tr>
+                  </thead>
+                  <tbody>
+                    {(biMetrics.dailyTrend || []).map((d) => (
+                      <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+                        <td className="py-1 text-right">{d.produced}</td>
+                        <td className="py-1 text-right">{d.lost}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
 
@@ -369,6 +391,27 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 <Legend layout="vertical" align="right" verticalAlign="middle" />
               </RechartsPieChart>
             </ResponsiveContainer>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Status</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
+                  </thead>
+                  <tbody>
+                    {(biMetrics.statusDistribution || []).map((d) => (
+                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                        <td className="py-1 text-right">{d.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
       </div>
@@ -415,6 +458,33 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 <RechartsTooltip content={<BITooltip />} />
               </RadarChart>
             </ResponsiveContainer>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">%</th></tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { subject: 'OEE', A: oeeData.overallOEE },
+                      { subject: 'Disponibilidade', A: oeeData.overallAvailability },
+                      { subject: 'Performance', A: oeeData.overallPerformance },
+                      { subject: 'Qualidade', A: oeeData.overallQuality },
+                      { subject: 'Meta', A: 90 },
+                    ].map((d) => (
+                      <tr key={`tab-${d.subject}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.subject}</th>
+                        <td className="py-1 text-right">{Number(d.A).toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
       </div>

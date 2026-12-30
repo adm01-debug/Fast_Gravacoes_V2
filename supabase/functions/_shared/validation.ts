@@ -1,5 +1,11 @@
 import { z } from "npm:zod@4.6.7";
 
+/**
+ * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
+ * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
+ * `webhook-handler`). Mantido só para não perder o histórico de quem importe
+ * daqui; use o de `contracts.ts`.
+ */
 export const webhookPayloadSchema = z.object({
   source: z.string().min(1, "Source is required"),
   event: z.string().min(1, "Event is required"),
@@ -19,9 +25,41 @@ export const stripeDataSchema = z.object({
   object: z.string().optional(),
 });
 
+/**
+ * A.13.66 — `bitrix24DataSchema` e `stripeDataSchema` existiam aqui sem
+ * consumidor: `webhook-handler` aceitava qualquer `data` e só registrava. Agora
+ * o handler valida o conteúdo conforme a `source` antes de processar.
+ */
+export type WebhookDataValidation =
+  | { success: true }
+  | { success: false; error: string; details: string[] };
+
+type ZodIssueLike = { issues: Array<{ path: PropertyKey[]; message: string }> };
+
+function falhaNoDados(erro: ZodIssueLike): WebhookDataValidation {
+  return {
+    success: false,
+    error: "Invalid data payload for source",
+    details: erro.issues.map((i) => `${i.path.map(String).join(".") || "data"}: ${i.message}`),
+  };
+}
+
+export function validateWebhookData(source: string, data: unknown): WebhookDataValidation {
+  if (source === "bitrix24") {
+    const parsed = bitrix24DataSchema.safeParse(data);
+    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
+  }
+  if (source === "stripe") {
+    const parsed = stripeDataSchema.safeParse(data);
+    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
+  }
+  return { success: true };
+}
+
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
   machine_id: z.string().uuid().optional(),
+  machine_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 export type MLPredictionPayload = z.infer<typeof mlPredictionPayloadSchema>;
@@ -37,7 +75,14 @@ export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSch
 
 export const lockoutRequestSchema = z.object({
   email: z.string().email("E-mail inválido"),
-  action: z.enum(["check", "record_failure", "record_success"]),
+  // `record_failure` saiu na etapa 058: era o navegador contando a falha de
+  // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
+  // Quem conta agora e o gancho de autenticacao do Supabase
+  // (`record_server_failure`), que so roda no servidor.
+  action: z.enum(["check", "record_success", "record_server_failure"]),
+  // A senha so e exigida em `record_server_failure`, onde a funcao confere no
+  // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
+  password: z.string().max(1024).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
@@ -113,3 +158,23 @@ export const updateOperatorSchema = z.object({
 });
 
 export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
+
+/**
+ * A.10.56 — corpo aceito por `send-push-notification`. A funcao desestruturava
+ * o JSON confiando no tipo TypeScript, que nao existe em runtime: titulo sem
+ * teto entrava em `push_notifications.title` e `data` podia levar qualquer
+ * tamanho para dentro do payload cifrado de cada inscricao. Os limites seguem
+ * o que a notificacao nativa exibe; campos desconhecidos sao descartados.
+ */
+export const pushNotificationPayloadSchema = z.object({
+  user_id: z.string().uuid('user_id inválido').optional(),
+  title: z.string().trim().min(1, 'Título é obrigatório').max(120, 'Título muito longo'),
+  body: z.string().trim().min(1, 'Mensagem é obrigatória').max(500, 'Mensagem muito longa'),
+  icon: z.string().trim().max(500, 'Ícone muito longo').optional(),
+  data: z.record(z.string(), z.unknown())
+    .refine((d) => JSON.stringify(d).length <= 2048, 'data muito grande (máx. 2 KB)')
+    .optional(),
+  broadcast: z.boolean().optional(),
+});
+
+export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSchema>;

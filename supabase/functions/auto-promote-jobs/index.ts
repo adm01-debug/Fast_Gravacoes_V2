@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "npm:@supabase/supabase-js@2.119.0"
+import { createClient } from "npm:@supabase/supabase-js@2.120.0"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
@@ -26,243 +26,247 @@ export function pickJobsToPromote<T extends { priority: string; created_at: stri
   return sorted.slice(0, neededCount)
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: getCorsHeaders(req) })
-  }
-
-  try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
-
-    // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
-    // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
-    // missing Authorization header no longer implies "trusted cron" — that
-    // was bypassable by simply omitting the header.
-    // The cron check runs BEFORE the user-JWT branch: a cron bearer would
-    // fail auth.getUser() and 401 before requireCronSecret was reached.
-    const authHeader = req.headers.get('Authorization')
-    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
-    const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
-    const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
-    if (isCronAttempt) {
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
-    } else if (authHeader) {
-      const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
-        global: { headers: { Authorization: authHeader } },
-      })
-      const { data: { user } } = await userClient.auth.getUser()
-      if (!user) {
-        return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        })
-      }
-      const { data: roleRows } = await supabaseClient
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-      const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-      if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
-        return new Response(JSON.stringify({ error: 'Sem permissão' }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        })
-      }
-    } else {
-      // failClosed: this function mutates job statuses across the board;
-      // must not run unauthenticated on an unconfigured deployment.
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
+// Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
+// do módulo não pode abrir socket (etapa 208), por isso o guarda.
+if (import.meta.main) {
+  serve(async (req) => {
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
     }
 
-    console.log('Starting auto-promotion check...')
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+      const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
-        // F-009: honor an optional techniqueId from the body. A per-technique
-        // call (BufferStatusWidget -> promoteForTechnique) must only touch that
-        // technique; an absent/empty body means "rebalance all techniques"
-        // (cron / global button). A present-but-invalid techniqueId or malformed
-        // JSON is a contract violation -> 400, never a silent global rebalance.
-        let requestedTechniqueId: string | undefined
-        const rawBody = await req.json().catch(() => null)
-        if (rawBody) {
-          if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-            return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
-            return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
-        }
-
-    // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
-    // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
-    // comportamento anterior (3), senao a promocao pararia com a config incompleta.
-    const DEFAULT_BUFFER_TARGET = 3
-    let bufferTarget = DEFAULT_BUFFER_TARGET
-    const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
-      .from('business_config')
-      .select('value')
-      .eq('key', 'buffer_size')
-      .maybeSingle()
-
-    if (bufferConfigError) {
-      console.error('Error reading business_config.buffer_size:', bufferConfigError)
-    } else {
-      const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
-      if (Number.isFinite(parsed) && parsed >= 1) {
-        bufferTarget = parsed
-      }
-    }
-
-    // 1. Fetch all techniques
-    const { data: techniques, error: techError } = await supabaseClient
-      .from('techniques')
-      .select('id, name')
-
-    if (techError) throw techError
-
-        if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
-          return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
+      // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
+      // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
+      // missing Authorization header no longer implies "trusted cron" — that
+      // was bypassable by simply omitting the header.
+      // The cron check runs BEFORE the user-JWT branch: a cron bearer would
+      // fail auth.getUser() and 401 before requireCronSecret was reached.
+      const authHeader = req.headers.get('Authorization')
+      const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
+      const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
+      const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
+      if (isCronAttempt) {
+        const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+        if (unauthorized) return unauthorized
+      } else if (authHeader) {
+        const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+          global: { headers: { Authorization: authHeader } },
+        })
+        const { data: { user } } = await userClient.auth.getUser()
+        if (!user) {
+          return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+            status: 401,
             headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-            status: 404,
           })
         }
-
-    const results = []
-
-        const targetTechniques = (techniques || []).filter((t: { id: string }) =>
-          requestedTechniqueId ? t.id === requestedTechniqueId : true
-        )
-
-        for (const technique of targetTechniques) {
-      // 2. Count current 'ready' jobs for this technique
-      const { count: readyCount, error: countError } = await supabaseClient
-        .from('jobs')
-        .select('*', { count: 'exact', head: true })
-        .eq('technique_id', technique.id)
-        .eq('status', 'ready')
-
-      if (countError) {
-        console.error(`Error counting ready jobs for ${technique.name}:`, countError)
-        continue
+        const { data: roleRows } = await supabaseClient
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+        const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
+        if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+          return new Response(JSON.stringify({ error: 'Sem permissão' }), {
+            status: 403,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          })
+        }
+      } else {
+        // failClosed: this function mutates job statuses across the board;
+        // must not run unauthenticated on an unconfigured deployment.
+        const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+        if (unauthorized) return unauthorized
       }
 
-      const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
+      console.log('Starting auto-promotion check...')
 
-      if (neededCount > 0) {
-        // 3. Fetch 'queue' jobs to promote
-        // Ordenar por created_at (FIFO) e nao por `priority`: essa coluna e
-        // texto, e ORDER BY alfabetico poria "high" antes de "urgent". O
-        // limite fica bem acima do tamanho real de fila por tecnica para que
-        // toda OS pendente entre no lote que pickJobsToPromote prioriza.
-        const { data: queueJobs, error: queueError } = await supabaseClient
+          // F-009: honor an optional techniqueId from the body. A per-technique
+          // call (BufferStatusWidget -> promoteForTechnique) must only touch that
+          // technique; an absent/empty body means "rebalance all techniques"
+          // (cron / global button). A present-but-invalid techniqueId or malformed
+          // JSON is a contract violation -> 400, never a silent global rebalance.
+          let requestedTechniqueId: string | undefined
+          const rawBody = await req.json().catch(() => null)
+          if (rawBody) {
+            if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+              return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
+              return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
+          }
+
+      // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
+      // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
+      // comportamento anterior (3), senao a promocao pararia com a config incompleta.
+      const DEFAULT_BUFFER_TARGET = 3
+      let bufferTarget = DEFAULT_BUFFER_TARGET
+      const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
+        .from('business_config')
+        .select('value')
+        .eq('key', 'buffer_size')
+        .maybeSingle()
+
+      if (bufferConfigError) {
+        console.error('Error reading business_config.buffer_size:', bufferConfigError)
+      } else {
+        const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
+        if (Number.isFinite(parsed) && parsed >= 1) {
+          bufferTarget = parsed
+        }
+      }
+
+      // 1. Fetch all techniques
+      const { data: techniques, error: techError } = await supabaseClient
+        .from('techniques')
+        .select('id, name')
+
+      if (techError) throw techError
+
+          if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
+            return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+              status: 404,
+            })
+          }
+
+      const results = []
+
+          const targetTechniques = (techniques || []).filter((t: { id: string }) =>
+            requestedTechniqueId ? t.id === requestedTechniqueId : true
+          )
+
+          for (const technique of targetTechniques) {
+        // 2. Count current 'ready' jobs for this technique
+        const { count: readyCount, error: countError } = await supabaseClient
           .from('jobs')
-          .select('id, priority, created_at, order_number')
+          .select('*', { count: 'exact', head: true })
           .eq('technique_id', technique.id)
-          .eq('status', 'queue')
-          .order('created_at', { ascending: true })
-          .limit(500)
+          .eq('status', 'ready')
 
-        if (queueError) {
-          console.error(`Error fetching queue jobs for ${technique.name}:`, queueError)
+        if (countError) {
+          console.error(`Error counting ready jobs for ${technique.name}:`, countError)
           continue
         }
 
-        if (queueJobs && queueJobs.length > 0) {
-          const jobsToPromote = pickJobsToPromote(queueJobs, neededCount)
-          const jobIds = jobsToPromote.map(j => j.id)
+        const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
 
-          if (jobIds.length > 0) {
-            const { error: updateError } = await supabaseClient
-              .from('jobs')
-              .update({
-                status: 'ready',
-                updated_at: new Date().toISOString()
-              })
-              .in('id', jobIds)
-              // Guard: only promote jobs still in 'queue' — without this, a job
-              // that moved to 'production' between the fetch and this update would
-              // be silently regressed back to 'ready'.
-              .eq('status', 'queue')
+        if (neededCount > 0) {
+          // 3. Fetch 'queue' jobs to promote
+          // Ordenar por created_at (FIFO) e nao por `priority`: essa coluna e
+          // texto, e ORDER BY alfabetico poria "high" antes de "urgent". O
+          // limite fica bem acima do tamanho real de fila por tecnica para que
+          // toda OS pendente entre no lote que pickJobsToPromote prioriza.
+          const { data: queueJobs, error: queueError } = await supabaseClient
+            .from('jobs')
+            .select('id, priority, created_at, order_number')
+            .eq('technique_id', technique.id)
+            .eq('status', 'queue')
+            .order('created_at', { ascending: true })
+            .limit(500)
 
-            if (updateError) {
-              // O gatilho de transicao do banco pode recusar o lote inteiro por
-              // causa de uma OS; nesse caso cada OS e tentada separadamente.
-              const promoted: string[] = []
-              for (const job of jobsToPromote) {
-                const { error: oneError } = await supabaseClient
-                  .from('jobs')
-                  .update({ status: 'ready', updated_at: new Date().toISOString() })
-                  .eq('id', job.id)
-                  .eq('status', 'queue')
-                if (oneError) {
-                  console.error(`Error promoting job ${job.order_number}:`, oneError)
-                } else {
-                  promoted.push(job.order_number)
+          if (queueError) {
+            console.error(`Error fetching queue jobs for ${technique.name}:`, queueError)
+            continue
+          }
+
+          if (queueJobs && queueJobs.length > 0) {
+            const jobsToPromote = pickJobsToPromote(queueJobs, neededCount)
+            const jobIds = jobsToPromote.map(j => j.id)
+
+            if (jobIds.length > 0) {
+              const { error: updateError } = await supabaseClient
+                .from('jobs')
+                .update({
+                  status: 'ready',
+                  updated_at: new Date().toISOString()
+                })
+                .in('id', jobIds)
+                // Guard: only promote jobs still in 'queue' — without this, a job
+                // that moved to 'production' between the fetch and this update would
+                // be silently regressed back to 'ready'.
+                .eq('status', 'queue')
+
+              if (updateError) {
+                // O gatilho de transicao do banco pode recusar o lote inteiro por
+                // causa de uma OS; nesse caso cada OS e tentada separadamente.
+                const promoted: string[] = []
+                for (const job of jobsToPromote) {
+                  const { error: oneError } = await supabaseClient
+                    .from('jobs')
+                    .update({ status: 'ready', updated_at: new Date().toISOString() })
+                    .eq('id', job.id)
+                    .eq('status', 'queue')
+                  if (oneError) {
+                    console.error(`Error promoting job ${job.order_number}:`, oneError)
+                  } else {
+                    promoted.push(job.order_number)
+                  }
                 }
-              }
-              if (promoted.length > 0) {
-                console.log(`Promoted ${promoted.length} jobs for ${technique.name} (one by one)`)
+                if (promoted.length > 0) {
+                  console.log(`Promoted ${promoted.length} jobs for ${technique.name} (one by one)`)
+                  results.push({
+                    technique: technique.name,
+                    count: promoted.length,
+                    jobs: promoted,
+                  })
+                }
+              } else {
+                console.log(`Promoted ${jobIds.length} jobs for ${technique.name}`)
                 results.push({
                   technique: technique.name,
-                  count: promoted.length,
-                  jobs: promoted,
+                  count: jobIds.length,
+                  jobs: jobsToPromote.map(j => j.order_number)
                 })
               }
-            } else {
-              console.log(`Promoted ${jobIds.length} jobs for ${technique.name}`)
-              results.push({
-                technique: technique.name,
-                count: jobIds.length,
-                jobs: jobsToPromote.map(j => j.order_number)
-              })
             }
           }
         }
       }
+
+      // 4. Stuck Jobs Detection (Bonus Excellence)
+      // Find jobs in 'ready' status for more than 4 hours that haven't moved
+      const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+      const { data: stuckJobs, error: stuckError } = await supabaseClient
+        .from('jobs')
+        .select('id, order_number, status, updated_at')
+        .eq('status', 'ready')
+        .lt('updated_at', fourHoursAgo)
+
+      if (stuckError) {
+        console.error('Error checking for stuck jobs:', stuckError)
+      } else if (stuckJobs && stuckJobs.length > 0) {
+        console.warn(`Detected ${stuckJobs.length} stuck jobs in buffer:`, stuckJobs.map(j => j.order_number))
+        // In a real scenario, we might want to alert someone or tag them
+        // For now, we'll just log it as excellence in monitoring
+      }
+
+      return new Response(JSON.stringify({ 
+        success: true, 
+        promoted: results,
+        stuckDetected: stuckJobs?.length || 0
+      }), {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 200,
+      })
+
+    } catch (error: unknown) {
+      console.error('Unexpected error:', error instanceof Error ? error.message : String(error))
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 500,
+      })
     }
-
-    // 4. Stuck Jobs Detection (Bonus Excellence)
-    // Find jobs in 'ready' status for more than 4 hours that haven't moved
-    const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
-    const { data: stuckJobs, error: stuckError } = await supabaseClient
-      .from('jobs')
-      .select('id, order_number, status, updated_at')
-      .eq('status', 'ready')
-      .lt('updated_at', fourHoursAgo)
-
-    if (stuckError) {
-      console.error('Error checking for stuck jobs:', stuckError)
-    } else if (stuckJobs && stuckJobs.length > 0) {
-      console.warn(`Detected ${stuckJobs.length} stuck jobs in buffer:`, stuckJobs.map(j => j.order_number))
-      // In a real scenario, we might want to alert someone or tag them
-      // For now, we'll just log it as excellence in monitoring
-    }
-
-    return new Response(JSON.stringify({ 
-      success: true, 
-      promoted: results,
-      stuckDetected: stuckJobs?.length || 0
-    }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      status: 200,
-    })
-
-  } catch (error: unknown) {
-    console.error('Unexpected error:', error instanceof Error ? error.message : String(error))
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      status: 500,
-    })
-  }
-})
+  })
+}
