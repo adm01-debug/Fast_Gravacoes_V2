@@ -1,15 +1,24 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
+import { startOfOperationalDayUtc } from "../_shared/operationalDay.ts";
 
 serve(async (req) => {
+  const unauthorized = requireCronSecret(req, { failClosed: true });
+  if (unauthorized) return unauthorized;
+
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const now = new Date();
-    const metrics: Record<string, any> = {};
+    // Limites do dia no fuso operacional (America/Sao_Paulo) convertidos para
+    // UTC. O runtime da edge function roda em UTC: meia-noite calculada com
+    // setHours() viraria as 21h de Brasilia e a coleta descartaria a producao
+    // da noite.
+    const todayStartISO = startOfOperationalDayUtc(new Date()).toISOString();
+    const metrics: Record<string, unknown> = {};
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
@@ -18,19 +27,40 @@ serve(async (req) => {
       .from("jobs")
       .select("*", { count: "exact", head: true })
       .eq("status", "finished")
-      .gte("actual_end_time", new Date(now.setHours(0, 0, 0, 0)).toISOString());
+      .gte("actual_end_time", todayStartISO);
 
     metrics.jobs = { total: totalJobs, active: activeJobs, completedToday };
 
-    // Operators metrics
-    const { count: totalOperators } = await supabase.from("profiles").select("*", { count: "exact", head: true });
-    const { count: activeOperators } = await supabase.from("profiles").select("*", { count: "exact", head: true }).eq("status", "active");
+    // Operators metrics. The profiles table has no "status" column, so an
+    // operator is considered "active" when they scanned a job today. Distinct
+    // count is done in SQL (RPC) to avoid the PostgREST row cap undercounting.
+    // O total sai de `user_roles` (role = operator), nao de `profiles`: remover
+    // um operador apaga a linha de papel mas mantem o perfil, entao contar
+    // perfis incluiria operadores removidos (14 perfis x 11 operadores reais).
+    const { count: totalOperators } = await supabase
+      .from("user_roles")
+      .select("*", { count: "exact", head: true })
+      .eq("role", "operator");
+    const { data: activeOperatorsRpc, error: activeOperatorsError } = await supabase.rpc("count_active_operators_since", { p_since: todayStartISO });
+    if (activeOperatorsError) {
+      console.error("metrics-collector: count_active_operators_since failed:", activeOperatorsError.message);
+    }
+    // null (unknown) on failure — never persist a fake 0 that looks like real data.
+    const activeOperators = activeOperatorsError ? null : Number(activeOperatorsRpc ?? 0);
 
     metrics.operators = { total: totalOperators, active: activeOperators };
 
-    // Machines metrics
-    const { count: totalMachines } = await supabase.from("machines").select("*", { count: "exact", head: true });
-    const { count: runningMachines } = await supabase.from("machines").select("*", { count: "exact", head: true }).eq("status", "running");
+    // Machines metrics. The machines table has no "status" column, so a machine
+    // is considered "running" when it currently has a job in production.
+    const { count: totalMachines } = await supabase
+      .from("machines")
+      .select("*", { count: "exact", head: true })
+      .eq("is_active", true);
+    const { data: runningMachinesRpc, error: runningMachinesError } = await supabase.rpc("count_running_machines");
+    if (runningMachinesError) {
+      console.error("metrics-collector: count_running_machines failed:", runningMachinesError.message);
+    }
+    const runningMachines = runningMachinesError ? null : Number(runningMachinesRpc ?? 0);
 
     metrics.machines = { total: totalMachines, running: runningMachines };
 
@@ -44,7 +74,7 @@ serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), { status: 500 });
+    console.error('Metrics collector error:', error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });
   }
 });
