@@ -73,7 +73,7 @@ function StatCard({
   return (
     <Card className={breached ? "border-destructive/60" : ""}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle as="h2" className="text-sm font-medium">{title}</CardTitle>
         <Icon className={`h-4 w-4 ${breached ? "text-destructive" : "text-muted-foreground"}`} />
       </CardHeader>
       <CardContent>
