@@ -15,8 +15,10 @@ describe('lotFormSchema', () => {
   });
 
   it('recusa quantidade fracionada, que a checagem manual da tela deixava passar', () => {
-    const r = lotFormSchema.safeParse({ ...loteValido, quantity: 2.5 });
-    expect(r.success).toBe(false);
+    for (const quantity of [2.5, NaN]) {
+      const r = lotFormSchema.safeParse({ ...loteValido, quantity });
+      expect(r.error?.issues[0].message).toBe('Quantidade deve ser um número inteiro');
+    }
   });
 
   it('recusa quantidade acima do teto de 1.000.000', () => {
