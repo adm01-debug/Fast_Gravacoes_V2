@@ -6,17 +6,37 @@ import { useOperatorDashboardData } from '@/features/production';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
+interface MachineLike {
+  id: string;
+  name: string;
+  code: string;
+}
+
+interface JobLike {
+  machine_id?: string | null;
+  status?: string | null;
+  estimated_duration?: number | string | null;
+}
+
+interface OccupancyRow {
+  id: string;
+  name: string;
+  code: string;
+  occupancy: number;
+  jobs: number;
+}
+
 function OccupancyChartComponent() {
   const { t } = useTranslation();
-  const { jobs, machines } = useOperatorDashboardData();
+  const { jobs, machines } = useOperatorDashboardData() as { jobs: JobLike[]; machines: MachineLike[] };
 
-  const occupancyData = useMemo(() => {
+  const occupancyData = useMemo<OccupancyRow[]>(() => {
     if (!machines || !jobs || machines.length === 0) return [];
 
     const activeStatuses = ['production', 'paused', 'scheduled', 'ready', 'queue'];
-    
-    return machines.map(machine => {
-      const machineJobs = jobs.filter(j => j.machine_id === machine.id && activeStatuses.includes(j.status));
+
+    return machines.map((machine) => {
+      const machineJobs = jobs.filter((j) => j.machine_id === machine.id && activeStatuses.includes(j.status ?? ''));
       const totalCapacityHours = 8;
       const usedHours = machineJobs.reduce((sum, j) => sum + (Number(j.estimated_duration) || 0) / 60, 0);
       const occupancy = totalCapacityHours > 0 ? Math.min(100, (usedHours / totalCapacityHours) * 100) : 0;
@@ -47,12 +67,13 @@ function OccupancyChartComponent() {
       <CardContent>
         <div className="space-y-3">
           {occupancyData.slice(0, 10).map((machine) => (
+
             <div key={machine.id} className="space-y-1">
               <div className="flex justify-between text-xs">
                 <span className="font-medium truncate max-w-[60%]">{machine.name} ({machine.code})</span>
                 <span className="text-muted-foreground">{machine.occupancy}%</span>
               </div>
-              <div 
+              <div
                 className="h-2 rounded-full bg-muted overflow-hidden"
                 role="progressbar"
                 aria-valuenow={machine.occupancy}
