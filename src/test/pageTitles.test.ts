@@ -12,10 +12,8 @@ const root = path.resolve(__dirname, '../..');
 
 function h1Text(file: string): string {
   const src = readFileSync(path.join(root, 'src/pages', file), 'utf8');
-  // A.18.35/37: as paginas migradas usam <PageHeader title="..."> e nao tem
-  // mais <h1> literal; o titulo visivel passa a vir da prop `title`.
-  const match = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) ?? src.match(/<PageHeader[\s\S]*?\btitle=\{?"([^"]+)"/);
-  if (!match) throw new Error(`<h1>/<PageHeader title> ausente em ${file}`);
+  const match = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  if (!match) throw new Error(`<h1> ausente em ${file}`);
   return match[1]
     .replace(/<[^>]*>/g, ' ') // icones e <span> de estilo nao fazem parte do texto
     .replace(/\s+/g, ' ')
