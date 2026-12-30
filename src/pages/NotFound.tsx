@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
-import { useSmartBack } from "@/hooks/use-smart-back";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -58,10 +57,12 @@ const NotFound = () => {
     document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
   }, [location.pathname]);
 
-  const { goBack } = useSmartBack();
-
   const handleBack = () => {
-    goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -113,7 +114,7 @@ const NotFound = () => {
               Página não encontrada
             </h1>
             <p className="text-muted-foreground">
-              A página <span className="font-mono text-sm text-foreground bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
+              A página <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
             </p>
           </div>
 
