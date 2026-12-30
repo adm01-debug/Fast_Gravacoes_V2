@@ -1,12 +1,17 @@
 import { test, expect } from '@playwright/test';
-import { expectContentOrDenied, login } from './helpers/e2e-setup';
+import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { expectContentOrDenied } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
     // Login — todas as rotas deste spec (/kanban, /new-job, /oee,
     // /operator-productivity) são protegidas; sem isso, toda navegação
     // cai em /auth antes de qualquer asserção rodar.
-    await login(page);
+    await page.goto('/auth');
+    await page.fill('#login-email', E2E_EMAIL);
+    await page.fill('#login-password', E2E_PASSWORD);
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL('/', { timeout: 15000 });
   });
 
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
@@ -18,23 +23,12 @@ test.describe('Production and Jobs Flow', () => {
   test('should create a new job', async ({ page }) => {
     await page.goto('/new-job');
 
-    // isVisible({timeout}) não faz polling de verdade — /new-job é lazy
-    // (Suspense), então checar hasForm no instante errado dava falso negativo
-    // mesmo para papel autorizado. expect.poll refaz os dois lados até um
-    // aparecer (form pronto OU negação de acesso).
-    let hasForm = false;
-    let isDenied = false;
-    await expect.poll(async () => {
-      hasForm = await page.locator('input[name="order_number"]').isVisible();
-      isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
-      return hasForm || isDenied;
-    }, { timeout: 10_000 }).toBe(true);
-
+    const hasForm = await page.locator('input[name="order_number"]').isVisible({ timeout: 10_000 }).catch(() => false);
     if (!hasForm) {
       // Papel sem permissão para criar job — comportamento válido, não é falha.
       // ProtectedRoute redireciona e mostra o toast "Acesso restrito" (não
       // "acesso negado" na própria rota) quando o papel não está em allowedRoles.
-      expect(isDenied).toBe(true);
+      await expect(page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first()).toBeVisible();
       return;
     }
 
@@ -45,10 +39,6 @@ test.describe('Production and Jobs Flow', () => {
 
     await page.click('button[role="combobox"]:has-text("Selecione a técnica")');
     await page.click('role=option >> nth=0');
-
-    // Avança para a etapa 2 (agendamento) — o submit só existe lá desde que o
-    // form virou wizard.
-    await page.getByRole('button', { name: /^Próximo$/ }).click();
 
     // Não submete de verdade: o CI roda contra a mesma instância Supabase usada
     // em produção (VITE_SUPABASE_URL), e um submit real insere um job de teste
