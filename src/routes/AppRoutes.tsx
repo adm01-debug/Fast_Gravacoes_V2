@@ -206,8 +206,8 @@ export function AnimatedRoutes() {
 
   // Registra a profundidade de histórico interno (usado pelo useSmartBack)
   useEffect(() => {
-    recordLocation(navType, location.key, location.pathname);
-  }, [navType, location.key, location.pathname]);
+    recordLocation(navType, location.key);
+  }, [navType, location.key]);
 
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
@@ -304,7 +304,7 @@ export function AnimatedRoutes() {
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<NotificationsPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
         {/* CRM */}
-        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']}><CrmPipelinePage /></ProtectedPage>} />
+        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="crm:read"><CrmPipelinePage /></ProtectedPage>} />
 
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
