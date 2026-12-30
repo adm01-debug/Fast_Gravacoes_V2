@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useRegisterSheetView } from './useRegisterSheetView';
+import { supabase } from '@/integrations/supabase/client';
 
 const rpc = vi.fn();
 
