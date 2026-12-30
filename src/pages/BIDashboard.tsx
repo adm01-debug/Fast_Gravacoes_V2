@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,10 +9,16 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useKPIs } from '@/hooks/useKPIs';
 import { useOEE } from '@/hooks/useOEE';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { 
+import { toast } from 'sonner';
+import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import {
   TrendingUp, 
   TrendingDown, 
   Activity, 
@@ -31,7 +38,13 @@ import {
   CalendarIcon,
   Filter,
   GitCompare,
-  ArrowRight
+  ArrowRight,
+  Download,
+  FileText,
+  ChevronRight,
+  X,
+  Eye,
+  Command
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -161,12 +174,26 @@ function LoadingSkeleton() {
 }
 
 export default function BIDashboard() {
+  const navigate = useNavigate();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({
     from: subDays(new Date(), 30),
     to: new Date()
   });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  
+  // Advanced filters
+  const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
+  const [machineFilter, setMachineFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  
+  // Drill-down state
+  const [drillDownData, setDrillDownData] = useState<{
+    type: 'technique' | 'machine' | 'status' | null;
+    id: string;
+    name: string;
+    jobs: any[];
+  } | null>(null);
   
   // Comparison mode state
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -469,20 +496,34 @@ export default function BIDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8 animate-fade-in">
+        <Breadcrumbs />
+        
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="animate-slide-up">
-            <h1 className="text-3xl font-bold font-display flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-primary/10 shadow-glow-primary">
-                <BarChart3 className="h-8 w-8 text-primary" />
-              </div>
-              <span className="gradient-text">Business Intelligence</span>
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-bold font-display flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-primary/10 shadow-glow-primary">
+                  <BarChart3 className="h-8 w-8 text-primary" />
+                </div>
+                <span className="gradient-text">Business Intelligence</span>
+              </h1>
+              <FavoriteButton path="/bi" name="Business Intelligence" />
+            </div>
             <p className="text-muted-foreground mt-1">
               Visão executiva consolidada • Atualizado em {format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
             </p>
           </div>
           <div className="flex items-center gap-4 animate-slide-left">
+            {/* Favorites Dropdown */}
+            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+            
+            {/* Command Palette Hint */}
+            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+              <Command className="h-3 w-3" />
+              <span className="text-xs">⌘K</span>
+            </Badge>
+            
             <div className="flex items-center gap-2 glass-card px-4 py-2 rounded-lg">
               <Switch 
                 id="comparison-mode" 
@@ -1314,6 +1355,32 @@ export default function BIDashboard() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Export Button */}
+        <div className="flex justify-end">
+          <Button 
+            onClick={() => {
+              const exportData = {
+                exportedAt: new Date().toISOString(),
+                period: getPeriodLabel(),
+                metrics: biMetrics,
+                oee: oeeData,
+              };
+              const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `bi-report-${format(new Date(), 'yyyy-MM-dd')}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+              toast.success('Relatório exportado com sucesso!');
+            }}
+            className="gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Exportar Relatório
+          </Button>
         </div>
           </>
         )}
