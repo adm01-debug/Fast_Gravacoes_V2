@@ -26,7 +26,7 @@ describe('logger — dedup mantém a contagem depois do flush (A.23.4)', () => {
 
   it('repetições depois do flush viram uma única linha-resumo com o total da janela', async () => {
     const msg = 'A.23.4 falha persistente de gravacao';
-    logger.warn(msg, {}, 'componenteDedup');
+    logger.error(msg, {}, 'componenteDedup');
 
     // Primeira descarga (debounce de 2s): linha unica com 1 ocorrencia.
     await vi.advanceTimersByTimeAsync(2100);
@@ -36,7 +36,7 @@ describe('logger — dedup mantém a contagem depois do flush (A.23.4)', () => {
     expect(rows[0].metadata.occurrences).toBe(1);
 
     // Mais 4 repeticoes dentro da janela de 60s, ja com a fila vazia.
-    for (let i = 0; i < 4; i++) logger.warn(msg, {}, 'componenteDedup');
+    for (let i = 0; i < 4; i++) logger.error(msg, {}, 'componenteDedup');
     await vi.advanceTimersByTimeAsync(500);
     expect(insertMock).toHaveBeenCalledTimes(1);
 
@@ -50,7 +50,7 @@ describe('logger — dedup mantém a contagem depois do flush (A.23.4)', () => {
     expect(typeof rows[0].metadata.last_seen).toBe('string');
 
     // Depois da janela, a mesma falha abre uma linha nova do zero.
-    logger.warn(msg, {}, 'componenteDedup');
+    logger.error(msg, {}, 'componenteDedup');
     await vi.advanceTimersByTimeAsync(2100);
     expect(insertMock).toHaveBeenCalledTimes(3);
     rows = insertMock.mock.calls[2][0];
@@ -59,7 +59,7 @@ describe('logger — dedup mantém a contagem depois do flush (A.23.4)', () => {
   });
 
   it('sem repetição depois do flush não emite linha-resumo', async () => {
-    logger.warn('A.23.4 falha isolada sem repeticao', {}, 'componenteDedup');
+    logger.error('A.23.4 falha isolada sem repeticao', {}, 'componenteDedup');
     await vi.advanceTimersByTimeAsync(2100);
     expect(insertMock).toHaveBeenCalledTimes(1);
 
