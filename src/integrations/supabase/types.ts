@@ -5276,6 +5276,36 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_logs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          event: string
+          id: string
+          payload: Json | null
+          source: string
+          status_code: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          event: string
+          id?: string
+          payload?: Json | null
+          source: string
+          status_code?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          event?: string
+          id?: string
+          payload?: Json | null
+          source?: string
+          status_code?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -5284,6 +5314,16 @@ export type Database = {
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
+      }
+      check_and_notify_kpi_alert: {
+        Args: {
+          p_machine_id: string
+          p_metric_name: string
+          p_metric_value: number
+          p_severity: string
+          p_threshold: number
+        }
+        Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
       compute_audit_hash: {

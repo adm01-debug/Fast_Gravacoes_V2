@@ -3,11 +3,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { DbJob, DbTechnique, DbMachine } from './useJobs';
-import { categorizeError, ErrorCodes, createAppError } from '@/lib/errorHandling';
+import { Database } from '@/integrations/supabase/types';
+import { createAppError } from '@/lib/errorHandling';
+import { jobsService } from '@/services/jobsService';
+import { machinesService } from '@/services/machinesService';
 
 // Stale time for static data (techniques, machines change less frequently)
-const STATIC_DATA_STALE_TIME = 5 * 60 * 1000; // 5 minutes
-const JOBS_STALE_TIME = 30 * 1000; // 30 seconds
+const STATIC_DATA_STALE_TIME = 15 * 60 * 1000; // 15 minutes (was 5)
+const JOBS_STALE_TIME = 45 * 1000; // 45 seconds (was 30)
 
 // Retry configuration for connection failures
 const RETRY_CONFIG = {
@@ -40,29 +43,26 @@ export function useSchedulingData() {
         .from('profiles')
         .select('id, full_name, avatar_url');
 
-      if (error) throw error;
+      if (error) {
+        console.error('[useSchedulingData] Profiles fetch error:', error);
+        throw error;
+      }
       return data;
     },
     staleTime: STATIC_DATA_STALE_TIME,
+    ...RETRY_CONFIG,
   });
 
-  // Fetch techniques with longer stale time (they change infrequently)
+  // Fetch techniques with longer stale time
   const techniquesQuery = useQuery({
     queryKey: ['techniques'],
     queryFn: async () => {
       try {
-        const { data, error } = await supabase
-          .from('techniques')
-          .select('*')
-          .order('name');
-
-        if (error) {
-          const appError = createAppError(error, ERROR_CONTEXT.techniques);
-          throw error;
-        }
+        const { data, error } = await supabase.from('techniques').select('*').order('name');
+        if (error) throw error;
         return data as DbTechnique[];
       } catch (err) {
-        throw err;
+        throw createAppError(err, ERROR_CONTEXT.techniques);
       }
     },
     staleTime: STATIC_DATA_STALE_TIME,
@@ -74,43 +74,24 @@ export function useSchedulingData() {
     queryKey: ['machines'],
     queryFn: async () => {
       try {
-        const { data, error } = await supabase
-          .from('machines')
-          .select('*')
-          // .eq('is_active', true) // Removido para permitir ver todas as máquinas e seu status de técnica
-          .order('code');
-
-        if (error) {
-          const appError = createAppError(error, ERROR_CONTEXT.machines);
-          throw error;
-        }
-        return data as DbMachine[];
+        return await machinesService.getAll();
       } catch (err) {
-        throw err;
+        throw createAppError(err, ERROR_CONTEXT.machines);
       }
     },
     staleTime: STATIC_DATA_STALE_TIME,
     ...RETRY_CONFIG,
   });
 
-  // Fetch jobs with shorter stale time (they change frequently)
+  // Fetch jobs with shorter stale time
   const jobsQuery = useQuery({
     queryKey: ['jobs'],
     queryFn: async () => {
       try {
-        const { data, error } = await supabase
-          .from('jobs')
-          .select('*')
-          .or('status.neq.finished,created_at.gt.' + new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          const appError = createAppError(error, ERROR_CONTEXT.jobs);
-          throw error;
-        }
-        return data as DbJob[];
+        const data = await jobsService.getAll({ recentOnly: true });
+        return data as unknown as DbJob[];
       } catch (err) {
-        throw err;
+        throw createAppError(err, ERROR_CONTEXT.jobs);
       }
     },
     staleTime: JOBS_STALE_TIME,
@@ -119,26 +100,29 @@ export function useSchedulingData() {
 
   // Single realtime subscription for all tables
   useEffect(() => {
+    let isActive = true;
+
     const channel = supabase
       .channel('scheduling-data-changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jobs' },
-        () => queryClient.invalidateQueries({ queryKey: ['jobs'] })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['jobs'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'techniques' },
-        () => queryClient.invalidateQueries({ queryKey: ['techniques'] })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['techniques'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'machines' },
-        () => queryClient.invalidateQueries({ queryKey: ['machines'] })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['machines'] })
       )
       .subscribe();
 
     return () => {
+      isActive = false;
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
@@ -156,11 +140,17 @@ export function useSchedulingData() {
     return map;
   }, [machinesQuery.data]);
 
+  const profilesMap = useMemo(() => {
+    const map = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
+    profilesQuery.data?.forEach(p => map.set(p.id, p));
+    return map;
+  }, [profilesQuery.data]);
+
   // Helper functions using O(1) Map lookups
   const getOperatorById = useCallback((id: string | null) => {
     if (!id) return undefined;
-    return (profilesQuery.data || []).find(p => p.id === id);
-  }, [profilesQuery.data]);
+    return profilesMap.get(id);
+  }, [profilesMap]);
 
   const getTechniqueById = useCallback((id: string): DbTechnique | undefined => {
     return techniquesMap.get(id);
@@ -204,15 +194,16 @@ export function useSchedulingData() {
       const j = jobs[i];
       const isToday = j.scheduled_date === today;
 
-      result.totalPieces += j.quantity;
-      result.lostPieces += j.lost_pieces || 0;
+      const quantity = Number(j.quantity) || 0;
+      result.totalPieces += quantity;
+      result.lostPieces += Number(j.lost_pieces) || 0;
 
       if (isToday) result.todayScheduled++;
 
       switch (j.status) {
         case 'finished':
           result.completed++;
-          result.completedPieces += j.quantity;
+          result.completedPieces += quantity;
           if (isToday) result.todayCompleted++;
           break;
         case 'production':
@@ -271,18 +262,29 @@ export function useSchedulingData() {
       machinesQuery.refetch();
     },
 
-    // OEE History and Capacity Monitoring
-    getOEETrend: (days: number = 14) => {
+    // OEE History and Capacity Monitoring - Memoized results
+    oeeTrend: useMemo(() => {
       const jobs = jobsQuery.data || [];
       const trend = [];
       const now = new Date();
+      const days = 14;
+
+      const jobsByDateMap = new Map<string, DbJob[]>();
+      jobs.forEach(j => {
+        if (j.status === 'finished' && j.actual_end_time) {
+          const d = j.actual_end_time.substring(0, 10);
+          const list = jobsByDateMap.get(d) || [];
+          list.push(j);
+          jobsByDateMap.set(d, list);
+        }
+      });
 
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date(now);
         date.setDate(now.getDate() - i);
         const dateStr = date.toISOString().split('T')[0];
 
-        const dayJobs = jobs.filter(j => j.status === 'finished' && j.actual_end_time && j.actual_end_time.substring(0, 10) === dateStr);
+        const dayJobs = jobsByDateMap.get(dateStr) || [];
 
         if (dayJobs.length === 0) {
           trend.push({ date: dateStr, oee: 0 });
@@ -290,28 +292,41 @@ export function useSchedulingData() {
         }
 
         let totalActual = 0, totalEstimated = 0;
-        for (const job of dayJobs) {
+        for (let j = 0; j < dayJobs.length; j++) {
+          const job = dayJobs[j];
           if (job.actual_start_time && job.actual_end_time) {
             totalActual += Math.max(0, differenceInMinutes(new Date(job.actual_end_time), new Date(job.actual_start_time)));
           }
-          totalEstimated += job.estimated_duration || 60;
+          totalEstimated += Number(job.estimated_duration) || 60;
         }
 
         const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
         trend.push({ date: dateStr, oee: Math.round(oee) });
       }
       return trend;
-    },
-    // Historic bottleneck and capacity trends
-    getCapacityTrend: (days: number = 7) => {
+    }, [jobsQuery.data]),
+
+    capacityTrend: useMemo(() => {
       const jobs = jobsQuery.data || [];
       const trend = [];
+      const days = 7;
+
+      const jobsByScheduledDateMap = new Map<string, DbJob[]>();
+      jobs.forEach(j => {
+        if (j.scheduled_date) {
+          const d = j.scheduled_date;
+          const existing = jobsByScheduledDateMap.get(d) || [];
+          existing.push(j);
+          jobsByScheduledDateMap.set(d, existing);
+        }
+      });
+      
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date();
         date.setDate(date.getDate() - i);
         const dateStr = date.toISOString().split('T')[0];
 
-        const dayJobs = jobs.filter(j => j.scheduled_date === dateStr);
+        const dayJobs = jobsByScheduledDateMap.get(dateStr) || [];
         const load = dayJobs.reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
 
         trend.push({
@@ -322,7 +337,7 @@ export function useSchedulingData() {
         });
       }
       return trend;
-    }
+    }, [jobsQuery.data]),
   };
 }
 
