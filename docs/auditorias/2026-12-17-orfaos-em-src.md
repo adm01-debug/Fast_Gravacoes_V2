@@ -68,9 +68,17 @@ nada"*. Esse painel é `TechnicalTelemetryPanel` (`src/pages/TechnicalAssistantP
 eficiência.
 
 Ressalva registrada na PR: `docs/contexto/supabase/stats.md` mostra `public.machine_health_metrics`
-com **0 linhas**, então em produção o painel deve exibir o estado vazio até existir OS finalizada com
-máquina. Esse valor é aproximado por natureza (o arquivo avisa) e **não foi conferido com contagem
-exata** — não há MCP do projeto `uoujzvpecohinketylud` na sessão de nuvem que fez esta auditoria.
+com **0 linhas**, então em produção o painel exibe o estado vazio ("Nenhuma métrica calculada").
+
+A causa não é falta de OS finalizada: no snapshot de produção de 2026-12-17T09:01:48Z, `public.jobs`
+tem ~800 linhas, mas **`public.machines` tem 0 linhas**. O `refresh_machine_health_metrics` agrega por
+máquina, então sem máquina cadastrada não há linha para gravar — e é por isso que o job 35 fecha
+`succeeded` todo dia (últimas execuções 15, 16 e 17/12, `cron-runs.md`) com a tabela vazia. Enquanto
+`machines` estiver vazia, o painel mostra o estado vazio, que é o comportamento correto.
+
+Esses valores são aproximados por natureza (o arquivo avisa) e vêm do snapshot gerado pelo próprio
+repo (`scripts/supabase_snapshot/snapshot.py`), **não de uma consulta feita por esta auditoria** — não
+há MCP do projeto `uoujzvpecohinketylud` na sessão de nuvem que a fez.
 
 ### A2 · `usePagination` → histórico de ações
 
@@ -92,7 +100,12 @@ mandava todas as entradas para o DOM. A tela não tinha nenhum teste antes da #9
 
 ## O que este relatório não prova
 
-- Contagem exata de linhas de `machine_health_metrics` em produção (ver ressalva do A1).
+- Contagem exata de linhas de `machine_health_metrics` e de `machines` em produção: os números
+  vêm do snapshot, que avisa serem aproximados. Nenhuma consulta foi feita por esta auditoria.
+- Render das duas telas em produção com request real: a raiz e os próprios `/assets/*.js` de
+  `fast-gravacoes-v2.vercel.app` respondem `HTTP 403` (*Vercel Security Checkpoint*), e
+  `uoujzvpecohinketylud.supabase.co` responde `HTTP 401 No API key found in request` — a chave
+  publicável não está no repo nem no bundle construído aqui. Falta usuário/credencial de E2E.
 - Componente que é importado e montado mas cujo *caminho de UI* nunca é alcançável (aba escondida,
   condição sempre falsa). A medição aqui é de grafo de importação, não de alcançabilidade em tempo de
   execução.
