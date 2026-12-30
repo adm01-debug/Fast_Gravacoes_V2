@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,8 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile, getStorageUrl } from '@/lib/storage';
+import { uploadOwnedFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService } from '@/features/jobs';
@@ -98,18 +98,6 @@ export function ProductionRegistrationModal({
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  // Etapa 021: o registro guarda o caminho; a imagem exibida usa URL curta gerada na hora.
-  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let ativo = true;
-    photos.forEach((photo) => {
-      if (photoUrls[photo]) return;
-      getStorageUrl('production-photos', photo).then((url) => {
-        if (ativo) setPhotoUrls((prev) => ({ ...prev, [photo]: url }));
-      });
-    });
-    return () => { ativo = false; };
-  }, [photos, photoUrls]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -162,8 +150,9 @@ export function ProductionRegistrationModal({
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
         try {
-          const { path: ownedPath } = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(ownedPath);
+          // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(upload.path);
         } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
@@ -423,8 +412,9 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photoUrls[photo] ?? ''}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
