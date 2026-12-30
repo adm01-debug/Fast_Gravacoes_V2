@@ -68,7 +68,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
+  priority: z.string(),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -472,7 +472,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs');
+  const { exportAuditTrail } = useDataExport('jobs' as any);
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
