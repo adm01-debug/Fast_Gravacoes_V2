@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -38,7 +38,6 @@ import {
   type InventoryItemFormInput,
 } from '../../types/inventory.schema';
 import type { InventoryItem } from '../../hooks/useInventory';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface InventoryItemFormModalProps {
   open: boolean;
@@ -104,17 +103,14 @@ export function InventoryItemFormModal({
     if (emEdicao || enviado.current) return;
     // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
     const subscription = form.watch((values) => {
+      const preenchido = Object.entries(values).some(([campo, valor]) =>
+        campo === 'category' ? valor !== VALORES_INICIAIS.category : Boolean(String(valor ?? '').trim()),
+      );
       // O campo numerico vazio chega como NaN e JSON.stringify o transforma em
       // null: na volta, o input receberia null e o formulario quebraria.
       const seguro = Object.fromEntries(
         Object.entries(values).map(([campo, valor]) => [campo, Number.isNaN(valor) ? '' : valor]),
       ) as InventoryItemFormInput;
-      // Comparar com os valores iniciais evita que `0` (estoque minimo, preco)
-      // e a categoria padrao contem como conteudo digitado.
-      const preenchido = Object.entries(seguro).some(
-        ([campo, valor]) =>
-          String(valor ?? '') !== String((VALORES_INICIAIS as Record<string, unknown>)[campo] ?? ''),
-      );
       if (preenchido) saveDraft(seguro, () => false);
       else clearDraft();
     });
@@ -146,26 +142,6 @@ export function InventoryItemFormModal({
         }
       : VALORES_INICIAIS);
   }, [open, item, form, emEdicao]);
-
-  // A.18.43: item de estoque preenchido pela metade era descartado ao sair.
-  const sujo = form.formState.isDirty;
-  const descartar = useCallback(() => {
-    form.reset(item
-      ? {
-          name: item.name,
-          category: item.category as InventoryItemFormInput['category'],
-          unit: item.unit,
-          min_stock_level: item.min_stock_level,
-          price_per_unit: item.price_per_unit ?? 0,
-          location: item.location ?? '',
-          specification: item.specification ?? '',
-        }
-      : VALORES_INICIAIS);
-    // Descartar tambem tem de apagar o rascunho: sem isso o conteudo volta
-    // na proxima abertura e o descarte nao aconteceu de fato.
-    clearDraft();
-  }, [form, item, clearDraft]);
-  useDirtyForm(open && sujo, descartar);
 
   const enviar = async (data: InventoryItemFormData) => {
     enviado.current = true;
