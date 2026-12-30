@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, ScanEye, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
@@ -33,6 +34,7 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
+  const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
 
@@ -41,6 +43,9 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   const [isUploading, setIsUploading] = useState(false);
   const [removendo, setRemovendo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Comparacao com `>` fora das props: `>=` dentro de atributo JSX corta a
+  // leitura das props seguintes pela varredura de botoes (etapa 084).
+  const fotoNoLimite = fotos.length > MAX_FOTOS - 1;
 
   const fechar = (aberto: boolean) => {
     if (!aberto) {
@@ -82,7 +87,14 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
