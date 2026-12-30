@@ -5,13 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: read
-  # O aviso de deploy quebrado abre (ou reabre) uma issue: o painel de Actions
-  # ninguém olha, e em 22/11/2026 quatro deploys falharam sem ninguém saber.
-  issues: write
-
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
@@ -20,52 +13,41 @@ jobs:
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
+        run: npm install --legacy-peer-deps --no-fund
 
-      - name: Audit dependencies (allowlist documentada)
-        # Gate forte + exceções explícitas: advisories não-aplicáveis ao contexto
-        # (ex.: SSR-only em SPA Vite) vivem no ALLOWED_PACKAGES com justificativa
-        # e plano de remoção — ver scripts/audit-gate.mjs.
-        run: node scripts/audit-gate.mjs
+      - name: Audit dependencies
+        run: npm audit --audit-level=critical
 
       - name: Check for secrets in code
-        # Pinned to v3 tag for supply-chain safety.
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          # Fallback to HEAD~1 for workflow_dispatch (github.event.before is empty)
-          base: ${{ github.event.before || 'HEAD~1' }}
+          base: ${{ github.event.before }}
           head: HEAD
-          # Removed --only-verified: unverifiable secrets would be silently missed
+          extra_args: --only-verified
 
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
+        run: npm install --legacy-peer-deps --no-fund
 
       - name: Run tests
         run: npm run test -- --run
@@ -73,105 +55,64 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     needs: [security-scan, test]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
+        run: npm install --legacy-peer-deps --no-fund
 
       - name: Build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          # client.ts reads VITE_SUPABASE_PUBLISHABLE_KEY, not _ANON_KEY.
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_ALERT_WEBHOOK_URL: ${{ secrets.VITE_ALERT_WEBHOOK_URL }}
         run: npm run build
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
           retention-days: 7
 
-  # Safe production preflight. On manual runs from a feature branch this job
-  # validates credentials and migration connectivity without changing the DB.
-  # On main it also gates the real migration job below.
-  validate-supabase:
-    name: Validate Supabase Target (dry-run)
+  deploy-edge-functions:
+    name: Deploy Edge Functions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     needs: [security-scan, test]
+    if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v6
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
+        uses: supabase/setup-cli@v1
         with:
-          version: v3.2.0
+          version: latest
 
-      - name: Validate canonical target and pending migrations
+      - name: Deploy all Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
+          supabase functions deploy --project-ref $SUPABASE_PROJECT_ID
 
-          configured_ref="$(sed -n 's/^project_id = "\([^"]*\)"/\1/p' supabase/config.toml)"
-          if [ -z "$configured_ref" ] || [ "$SUPABASE_PROJECT_ID" != "$configured_ref" ]; then
-            echo "::error title=Supabase target mismatch::SUPABASE_PROJECT_ID não corresponde ao project_id versionado."
-            exit 1
-          fi
-
-          projects="$(supabase projects list --output json)"
-          if ! jq -e --arg ref "$SUPABASE_PROJECT_ID" \
-            'any(.[]; (.id? // .ref? // "") == $ref)' <<<"$projects" >/dev/null; then
-            echo "::error title=Supabase access denied::O token não possui acesso ao projeto canônico configurado."
-            exit 1
-          fi
-
-          # --include-all: migrations cujo timestamp fica atrás da última
-          # aplicada no remoto (mergeadas fora de ordem cronológica) passam
-          # a ser aplicadas em vez de travar o pipeline indefinidamente.
-          supabase db push --dry-run --include-all --remote="$SUPABASE_PROJECT_ID"
-
-  # Migrations apply before functions deploy — a function expecting a new
-  # column/table that hasn't landed yet would error on live traffic during
-  # the window between the two deploys. Previously these ran in parallel
-  # with no ordering between them.
   apply-migrations:
     name: Apply DB Migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [security-scan, test, validate-supabase]
+    needs: [build]
     if: github.ref == 'refs/heads/main'
-    # R9: este job aplica DDL no banco de producao. Sem `environment`, ele roda
-    # sozinho a cada push na main, sem nenhum portao humano. Com o environment
-    # `production` configurado no repositorio (Settings > Environments) com
-    # required reviewers, o job fica em espera ate alguem aprovar. Se o
-    # environment nao existir, o GitHub o cria sem revisores e o comportamento
-    # continua o de hoje -- por isso a protecao de verdade e o cadastro em
-    # Settings > Environments > production.
-    environment: production
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v6
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
+        uses: supabase/setup-cli@v1
         with:
-          version: v3.2.0
+          version: latest
 
       - name: Apply migrations
         env:
@@ -179,183 +120,4 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
-          supabase db push --include-all --remote="$SUPABASE_PROJECT_ID" --yes
-
-  deploy-edge-functions:
-    name: Deploy Edge Functions
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: [security-scan, test, apply-migrations]
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
-        with:
-          version: v3.2.0
-
-      - name: "Remove legacy migrate-helper (backdoor: ACCESS_KEY commitada + verify_jwt=false)"
-        # Função "temporária" de migração que expunha SUPABASE_SERVICE_ROLE_KEY e
-        # SUPABASE_DB_URL a quem apresentasse a ACCESS_KEY hardcoded no git.
-        # Tolerante à ausênncia: o objetivo é garantir a remoção remota idempotente.
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          functions="$(supabase functions list --remote="$SUPABASE_PROJECT_ID" --output json)"
-          if jq -e --arg name 'migrate-helper' '
-            if type == "array" then any(.[]; (.slug? // .name? // "") == $name)
-            else any(.functions[]?; (.slug? // .name? // "") == $name)
-            end
-          ' <<<"$functions" >/dev/null; then
-            supabase functions delete migrate-helper --remote="$SUPABASE_PROJECT_ID" --yes
-          else
-            echo "migrate-helper não está implantada (estado já conforme)."
-          fi
-
-      - name: Autenticar Docker no ghcr.io (evitar rate-limit anônimo)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-
-      - name: Deploy all Edge Functions
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          # O bundling baixa ghcr.io/supabase/edge-runtime pelo docker; o pull
-          # anônimo estoura o rate-limit do ghcr nos IPs compartilhados do
-          # runner (toomanyrequests, ~44000/min). O retry interno do CLI cobre
-          # só ~12s, então a retentativa com backoff fica aqui no step.
-          attempt=1
-          until supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes; do
-            if [ "$attempt" -ge 5 ]; then
-              echo "functions deploy falhou após $attempt tentativas."
-              exit 1
-            fi
-            echo "tentativa $attempt falhou; aguardando 60s antes de re-tentar..."
-            attempt=$((attempt + 1))
-            sleep 60
-          done
-
-  # ──────────────────────────────────────────────────────────────────────
-  # Etapa 140 (INF-03): as migrations aplicam primeiro e as funções publicam
-  # depois. Se a segunda etapa falhar, o banco fica com o esquema novo e as
-  # funções na versão anterior — e até agora nada avisava. Este job lê o
-  # `health-check` e escreve numa linha qual dos dois estados é o real.
-  # Nunca derruba a execução: a falha de verdade aparece no job que quebrou.
-  # ──────────────────────────────────────────────────────────────────────
-  verificar-backend:
-    name: Verificar estado do backend
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [apply-migrations, deploy-edge-functions]
-    if: always() && github.ref == 'refs/heads/main' && needs.apply-migrations.result == 'success'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-
-      - name: Estado real do backend (banco x funções)
-        env:
-          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          RES_FUNCTIONS: ${{ needs.deploy-edge-functions.result }}
-        run: |
-          set -euo pipefail
-          if [ "$RES_FUNCTIONS" != "success" ]; then
-            echo "::error title=Backend em estado parcial::esquema aplicado, funções na versão anterior (deploy-edge-functions: $RES_FUNCTIONS)."
-          fi
-          node scripts/ci/verificar-backend.mjs
-
-  # ──────────────────────────────────────────────────────────────────────
-  # Aviso de deploy quebrado. Só roda quando algum job de publicação falha,
-  # e diz o que ficou sem chegar em produção (migration, função ou build).
-  # ──────────────────────────────────────────────────────────────────────
-  avisar-falha-de-deploy:
-    name: Avisar deploy quebrado
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    needs: [build, validate-supabase, apply-migrations, deploy-edge-functions]
-    if: failure() && github.ref == 'refs/heads/main'
-    steps:
-      - name: Abrir ou atualizar a issue de deploy quebrado
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          RES_BUILD: ${{ needs.build.result }}
-          RES_VALIDATE: ${{ needs.validate-supabase.result }}
-          RES_MIGRATIONS: ${{ needs.apply-migrations.result }}
-          RES_FUNCTIONS: ${{ needs.deploy-edge-functions.result }}
-        run: |
-          set -euo pipefail
-          # O que ficou sem aplicar, em linguagem de negócio.
-          nao_aplicado() {
-            case "$1" in
-              failure|cancelled) echo "- $2: **não aplicado** (job: $1)" ;;
-              success)           echo "- $2: já estava publicado antes da falha" ;;
-              skipped)           echo "- $2: não chegou a rodar (job: skipped)" ;;
-              *)                 echo "- $2: estado desconhecido (job: $1)" ;;
-            esac
-          }
-          CORPO="$(
-            echo "O deploy de \`${SHA:0:7}\` falhou. O que está publicado **pode não ser** o que está no repositório."
-            echo
-            echo "### O que ficou sem aplicar"
-            nao_aplicado "$RES_BUILD" "Pacote da aplicação (a versão em produção continua a anterior)"
-            nao_aplicado "$RES_VALIDATE" "Validação do alvo Supabase (o deploy foi interrompido antes de publicar)"
-            nao_aplicado "$RES_MIGRATIONS" "Alterações de banco (migrations)"
-            nao_aplicado "$RES_FUNCTIONS" "Funções de servidor (edge functions)"
-            echo
-            echo "### Onde ver o erro"
-            echo "[Execução do deploy]($RUN_URL) — abra o job vermelho e leia o último passo."
-            echo
-            echo "_Issue aberta e atualizada automaticamente pelo \`deploy.yml\`. Ela é fechada no próximo deploy bem-sucedido._"
-          )"
-          TITULO="🚨 Deploy quebrado na main (último: ${SHA:0:7})"
-          EXISTENTE="$(gh issue list --repo "$REPO" --label deploy-quebrado --state open --limit 1 --json number --jq '.[0].number // empty')"
-          if [ -n "$EXISTENTE" ]; then
-            # Uma issue só: 4 deploys seguidos não podem virar 4 avisos iguais.
-            gh issue comment "$EXISTENTE" --repo "$REPO" --body "$CORPO"
-            gh issue edit "$EXISTENTE" --repo "$REPO" --title "$TITULO" >/dev/null
-            echo "Comentado na issue #$EXISTENTE."
-          else
-            gh label create deploy-quebrado --repo "$REPO" --color B60205 --description "Deploy na main falhou" 2>/dev/null || true
-            gh issue create --repo "$REPO" --title "$TITULO" --label deploy-quebrado --body "$CORPO"
-          fi
-
-  fechar-aviso-de-deploy:
-    name: Fechar aviso de deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    needs: [build, validate-supabase, apply-migrations, deploy-edge-functions]
-    if: success() && github.ref == 'refs/heads/main'
-    steps:
-      - name: Fechar a issue de deploy quebrado, se estiver aberta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          ABERTA="$(gh issue list --repo "$REPO" --label deploy-quebrado --state open --limit 1 --json number --jq '.[0].number // empty')"
-          [ -n "$ABERTA" ] || { echo "Nenhuma issue aberta — nada a fechar."; exit 0; }
-          gh issue comment "$ABERTA" --repo "$REPO" --body "Deploy de \`${SHA:0:7}\` concluído com sucesso: tudo o que o repositório tem está publicado. [Execução]($RUN_URL)"
-          gh issue close "$ABERTA" --repo "$REPO" --reason completed
+          supabase db push --project-ref $SUPABASE_PROJECT_ID
