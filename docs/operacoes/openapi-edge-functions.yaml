@@ -372,6 +372,26 @@ paths:
         '401': { description: Bearer ausente/inválido }
         '403': { description: Papel fora de admin/manager, ou escrita pedida por manager }
 
+  /functions/v1/delete-user-account:
+    post:
+      summary: Eliminação de dados pessoais de um usuário (LGPD) — anonimiza e bane a conta (admin, aal2)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid, description: 'id do usuário alvo' }
+      responses:
+        '200': { description: '{ ok, emailAnonimizado, banidoAte }' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Papel fora de admin, ou aal abaixo de 2, ou alvo é o próprio chamador }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
   # ============ Manutenção / TPM ============
   /functions/v1/daily-maintenance-summary:
     post:
@@ -508,32 +528,6 @@ paths:
                       Chaves hoje: database:read, storage:list, auth:session,
                       queue:tpm_notifications (backlog > 500 = warn) e
                       config:secrets (secret crítico ausente = fail, sem expor valores).
-  /functions/v1/delete-user-account:
-    post:
-      summary: >-
-        Elimina??o de dados pessoais (LGPD A.17.42). Exige admin em AAL2.
-        Chama a RPC `anonymize_user` com o JWT do chamador (port?es da RPC
-        continuam valendo) e depois, com service_role, troca o e-mail de login
-        por endere?o `.invalid`, zera `user_metadata` e bane a conta por 100 anos.
-        Nunca apaga a linha de `auth.users`: o hist?rico de produ??o aponta para
-        o id com ON DELETE CASCADE e a rastreabilidade ? obriga??o legal (LGPD art. 16).
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [userId]
-              properties:
-                userId: { type: string, format: uuid }
-      responses:
-        '200': { description: '{ success, userId, vinculosDesativados, emailNoAuthAnonimizado, contaBanida }' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: 'PAPEL_INSUFICIENTE ou AAL2_NECESSARIO' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-        '502': { description: 'Perfil anonimizado mas Auth n?o neutralizado (AUTH_ALVO_INEXISTENTE / FALHA_AUTH)' }
   /functions/v1/health-monitor:
     post:
       summary: Monitor agendado de saúde (pg_cron)
