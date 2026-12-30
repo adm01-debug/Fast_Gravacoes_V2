@@ -44,8 +44,8 @@ const Bitrix24ConfigPage = () => {
   const { toast } = useToast();
 
   const callBitrixSync = async (action: string, body?: Record<string, unknown>): Promise<Record<string, unknown> & { customFields?: Record<string, FieldInfo>; totalCustomFields?: number; mappings?: MappingRecord[] }> => {
-    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-    const url = `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=${action}`;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const url = `${supabaseUrl}/functions/v1/bitrix24-sync?action=${action}`;
     const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }, body: body ? JSON.stringify(body) : undefined });
     if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Request failed'); }
     return response.json();
@@ -112,7 +112,7 @@ const Bitrix24ConfigPage = () => {
         <Breadcrumbs />
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-3"><Settings2 className="h-7 w-7 text-primary" />Configuração Bitrix24</h1>
+            <h1 className="text-2xl text-title font-bold text-foreground flex items-center gap-3"><Settings2 className="h-7 w-7 text-primary" />Configuração Bitrix24</h1>
             <p className="text-muted-foreground mt-1">Configure a integração, mapeamento de campos e categorias de deals</p>
           </div>
           <Bitrix24MappingDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} newMapping={newMapping} setNewMapping={setNewMapping} onSave={saveMapping} isLoading={isLoading} bitrixFields={bitrixFields} />
