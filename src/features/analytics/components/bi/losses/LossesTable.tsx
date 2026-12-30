@@ -40,9 +40,9 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => onExport('csv', 'Perdas_Por_Pedido')} aria-label={'Exportar CSV'}
-              >
+                className="text-muted-foreground hover:text-primary"
+                onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
+               aria-label="Ação">
                 <FileSpreadsheet className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -54,9 +54,9 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')} aria-label={'Exportar PDF'}
-              >
+                className="text-muted-foreground hover:text-primary"
+                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
+               aria-label="Ver documento">
                 <FileText className="h-4 w-4" />
               </Button>
             </TooltipTrigger>

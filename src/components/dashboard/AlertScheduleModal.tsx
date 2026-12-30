@@ -220,10 +220,10 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Data</Label><Input id={`${campoUid}-1`} type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Horário de Início</Label><Input id={`${campoUid}-2`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
                 <div className="space-y-2">
-                  <Label htmlFor="alert-machine">Máquina</Label>
+                  <Label>Máquina</Label>
                   <div className="flex gap-2">
                     <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-                      <SelectTrigger id="alert-machine" className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
+                      <SelectTrigger className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
                       <SelectContent>
                         {availableMachines.length === 0 ? (<div className="p-2 text-sm text-muted-foreground text-center">Nenhuma máquina disponível</div>) : (
                           availableMachines.map(machine => {
@@ -239,7 +239,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 </div>
                 {selectedMachineId && (
                   <div className="space-y-2">
-                    <span className="flex items-center gap-2 text-sm font-medium leading-none"><ListTodo className="w-4 h-4 text-muted-foreground" />Jobs Agendados - {machines.find(m => m.id === selectedMachineId)?.code}</span>
+                    <Label className="flex items-center gap-2"><ListTodo className="w-4 h-4 text-muted-foreground" />Jobs Agendados - {machines.find(m => m.id === selectedMachineId)?.code}</Label>
                     {machineScheduledJobs.length === 0 ? (
                       <div className="p-3 bg-status-ready/10 border border-status-ready/30 rounded-lg text-center"><p className="text-sm text-status-ready font-medium">Máquina livre nesta data</p></div>
                     ) : (

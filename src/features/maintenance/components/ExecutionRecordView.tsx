@@ -23,6 +23,10 @@ interface ExecutionRecordViewProps {
   isReopening?: boolean;
 }
 
+const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <label className={`block font-medium ${className}`}>{children}</label>
+);
+
 const ROTULOS_DE_CAMPO: Record<string, string> = {
   status: 'Status',
   notes: 'Observações',
@@ -162,25 +166,25 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
               {/* Basic Info Grid */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground uppercase flex items-center gap-1">
+                  <Label className="text-xs text-muted-foreground uppercase flex items-center gap-1">
                     <Calendar className="h-3 w-3" /> Datas
-                  </span>
+                  </Label>
                   <p className="text-sm font-medium">Início: {record.started_at ? format(new Date(record.started_at), "dd/MM 'às' HH:mm", { locale: ptBR }) : '-'}</p>
                   <p className="text-sm font-medium">Fim: {record.completed_at ? format(new Date(record.completed_at), "dd/MM 'às' HH:mm", { locale: ptBR }) : '-'}</p>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground uppercase flex items-center gap-1">
+                  <Label className="text-xs text-muted-foreground uppercase flex items-center gap-1">
                     <User className="h-3 w-3" /> Responsáveis
-                  </span>
+                  </Label>
                   <p className="text-sm font-medium">Técnico: {record.performed_by_name || 'N/A'}</p>
                   {record.approver_id && (
                     <p className="text-sm text-success font-medium">Aprovado por: {record.approver_id.substring(0, 8)}...</p>
                   )}
                 </div>
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground uppercase flex items-center gap-1">
+                  <Label className="text-xs text-muted-foreground uppercase flex items-center gap-1">
                     <Wrench className="h-3 w-3" /> Ativo
-                  </span>
+                  </Label>
                   <p className="text-sm font-medium">{record.machine?.name}</p>
                   <p className="text-xs text-muted-foreground">{record.machine?.code}</p>
                 </div>

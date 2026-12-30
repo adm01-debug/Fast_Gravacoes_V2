@@ -313,9 +313,9 @@ export function TwoFactorSetup() {
                     </div>
 
                     <div className="space-y-2">
-                      <span className="text-xs text-muted-foreground">
+                      <Label className="text-xs text-muted-foreground">
                         Ou digite manualmente a chave:
-                      </span>
+                      </Label>
                       <div className="flex gap-2">
                         <code className="flex-1 p-2 bg-muted rounded text-xs font-mono break-all">
                           {enrollData.secret}

@@ -91,10 +91,10 @@ export function SPCParameterEditModal({ parameter, onOpenChange, onSubmit, isPen
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
-              <Label htmlFor="spc-param-active" className="text-sm">Parâmetro ativo</Label>
+              <Label className="text-sm">Parâmetro ativo</Label>
               <p className="text-xs text-muted-foreground">Inativar interrompe a coleta sem perder o histórico.</p>
             </div>
-            <Switch id="spc-param-active" checked={form.is_active} onCheckedChange={(v) => campo('is_active', v)} />
+            <Switch checked={form.is_active} onCheckedChange={(v) => campo('is_active', v)} />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
