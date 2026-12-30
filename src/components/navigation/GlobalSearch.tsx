@@ -12,7 +12,8 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useSearchDebounce } from "@/hooks/useDebounce";
 import { highlightMatches } from "@/hooks/useFuseSearch";
-import { apiLimiter } from "@/lib/rateLimiter";
+import { apiLimiter, searchLimiter } from "@/lib/rateLimiter";
+import { logger } from "@/lib/logger";
 
 export interface SearchResult {
   id: string;
@@ -96,7 +97,10 @@ export function GlobalSearch({
     const performSearch = async () => {
       // Conveniencia de UI: o debounce ja reduz a rajada, o balde limita o
       // que sobra quando alguem segura a tecla. A borda real e o servidor.
-      if (!apiLimiter.tryAcquire()) {
+      // A.16.20: o balde da busca existia sem consumidor e ficava morto no
+      // `rateLimiter.ts`; aqui ele corta a rajada de digitacao (10 de rajada,
+      // 2/s depois) e o balde geral segue limitando o volume da pagina.
+      if (!searchLimiter.tryAcquire() || !apiLimiter.tryAcquire()) {
         if (mounted) setIsLoading(false);
         return;
       }
@@ -107,6 +111,7 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
+        logger.warn('Busca global falhou', error, 'GlobalSearch');
         if (!mounted) return;
         setResults([]);
       } finally {
