@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { useOfflineSync } from './useOfflineSync';
 import { supabase } from '@/integrations/supabase/client';
+import { STORAGE_KEYS } from '@/lib/offline/offlineQueue';
 
 // Mock Supabase properly
 vi.mock('@/integrations/supabase/client', () => {
@@ -88,6 +89,36 @@ describe('useOfflineSync', () => {
     expect(result.current.pendingActionsCount).toBe(0);
   });
 
+  it('drains a queue hydrated from localStorage on cold mount while online', async () => {
+    // Regression for the E2E failure in offline.spec.ts: a queue persisted by
+    // a previous session was never replayed after a reload, because the syncRef
+    // trigger effect fired before the ref-assignment effect had populated the
+    // ref, and nothing re-fired it. The assignment effect must kick the pass
+    // itself on cold mount.
+    setOnline(true);
+
+    // Seed localStorage exactly like a reloaded session with a pending action.
+    const seeded: Record<string, unknown> = {
+      id: 'hydrated-1',
+      type: 'update_job',
+      payload: { jobId: 'job-1', updates: { status: 'production' } },
+      createdAt: new Date().toISOString(),
+      retryCount: 0,
+    };
+    localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify([seeded]));
+
+    type MockTable = { then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
+    const mockTable = supabase.from('jobs') as unknown as MockTable;
+    mockTable.then.mockImplementation((onFulfilled: (v: unknown) => unknown) =>
+      Promise.resolve({ data: [], error: null }).then(onFulfilled)
+    );
+
+    const { result } = renderHook(() => useOfflineSync());
+    await waitFor(() => {
+      expect(result.current.pendingActionsCount).toBe(0);
+    });
+  });
+
   it('should handle sync failures and retries', async () => {
     setOnline(false);
     const { result } = renderHook(() => useOfflineSync());
@@ -102,17 +133,18 @@ describe('useOfflineSync', () => {
       return Promise.resolve({ data: null, error: new Error('Network error') }).then(onFulfilled);
     });
 
-    // Flip online in its own act() so result.current points at the fresh
-    // (isOnline=true) closure before invoking the sync.
+    // Reconnecting triggers a sync pass automatically (the 'online' event
+    // effect); wait for that pass to settle instead of calling
+    // syncPendingActions manually — a second pass would consume another
+    // mocked response and inflate the retry count non-deterministically.
     await act(async () => {
       setOnline(true);
     });
-    await act(async () => {
-      await result.current.syncPendingActions();
+    await waitFor(() => {
+      expect(result.current.pendingActions[0]?.retryCount).toBe(1);
     });
 
     expect(result.current.pendingActionsCount).toBe(1);
-    expect(result.current.pendingActions[0].retryCount).toBe(1);
   });
 
   it('detects a conflict instead of blindly overwriting a job that changed on the server while queued', async () => {
