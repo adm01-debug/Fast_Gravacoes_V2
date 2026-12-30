@@ -299,11 +299,11 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
 
   const reviewRedemption = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'cancelled' }) => {
-      const { error } = await supabase
-        .from('reward_redemptions')
-        .update({ status })
-        .eq('id', id)
-        .eq('status', 'pending');
+      // E523: quem decide e `decidir_resgate`, que confere o papel
+      // (coordenador/gerente/admin), recusa decidir o proprio pedido e
+      // devolve o estoque ao recusar. Gravar direto na tabela so mudava o
+      // status, sem conferir nada disso.
+      const { error } = await supabase.rpc('decidir_resgate', { p_id: id, p_status: status });
       if (error) throw new Error(error.message);
     },
     onSuccess: (_data, variables) => {
