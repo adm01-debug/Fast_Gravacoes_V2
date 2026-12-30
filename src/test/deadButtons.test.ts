@@ -66,22 +66,10 @@ function tagsDeAbertura(src: string): Array<{ tag: string; linha: number }> {
         if (c === citacao && src[i - 1] !== '\\') citacao = null;
         continue;
       }
-      if (c === '"' || c === "'" || c === '`') {
-        citacao = c;
-        continue;
-      }
-      if (c === '{') {
-        profundidade++;
-        continue;
-      }
-      if (c === '}') {
-        profundidade--;
-        continue;
-      }
-      if (profundidade === 0 && c === '>') {
-        fim = i;
-        break;
-      }
+      if (c === '"' || c === "'" || c === '`') { citacao = c; continue; }
+      if (c === '{') { profundidade++; continue; }
+      if (c === '}') { profundidade--; continue; }
+      if (profundidade === 0 && c === '>') { fim = i; break; }
     }
     if (fim < 0) continue;
     encontradas.push({
@@ -125,33 +113,25 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
 }
 
 describe('etapa 084 — botoes habilitados sem acao', () => {
-  it.each(ARQUIVOS_VARRIDOS)(
-    '%s nao tem botao habilitado sem acao',
-    (arquivo) => {
-      const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
-      const mortos = tagsDeAbertura(src)
-        .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
-        .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
-        .map(
-          ({ tag, linha }) =>
-            `${arquivo}:${linha} -> ${tag.replace(/\s+/g, ' ').slice(0, 120)}`
-        );
+  it.each(ARQUIVOS_VARRIDOS)('%s nao tem botao habilitado sem acao', (arquivo) => {
+    const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
+    const mortos = tagsDeAbertura(src)
+      .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
+      .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
+      .map(({ tag, linha }) => `${arquivo}:${linha} -> ${tag.replace(/\s+/g, ' ').slice(0, 120)}`);
 
-      expect(mortos).toEqual([]);
-    }
-  );
+    expect(mortos).toEqual([]);
+  });
 
   it('o botao "Copiar Tudo" do assistente tecnico ficou ligado numa acao real', () => {
-    const src = readFileSync(
-      path.join(root, 'src/components/technical-assistant/ChatArea.tsx'),
-      'utf8'
-    );
+    const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
-    expect(src).toMatch(/const handleCopyAll = useCallback\([\s\S]*messages/);
-    expect(src).toMatch(
-      /const handleCopyAll = useCallback\([\s\S]*navigator\.clipboard\.writeText\(/
-    );
+    // O handler pode ser function ou useCallback; o que importa e que ele
+    // mande o texto montado da conversa (mensagens) para o clipboard.
+    expect(src).toMatch(/const handleCopyAll = (useCallback\()?async/);
+    expect(src).toMatch(/navigator\.clipboard\.writeText\((conversationPlainText\(\)|texto)\)/);
+    expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*console\.log/);

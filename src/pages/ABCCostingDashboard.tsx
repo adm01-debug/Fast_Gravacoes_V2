@@ -1,5 +1,5 @@
-import { Helmet } from 'react-helmet-async';
 import { useState } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,9 +21,13 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'jobs', 'config']);
+  usePageTitle("Custeio ABC");
   const {
     activities,
     costPools,
@@ -93,10 +97,6 @@ export default function ABCCostingDashboard() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>FAST GRAVAÇÕES | Financial Intelligence</title>
-      </Helmet>
-
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -105,11 +105,11 @@ export default function ABCCostingDashboard() {
           <div>
             <div className="flex items-center gap-3">
                 <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                  <span className="gradient-text animate-pulse-glow">Custeio ABC</span>
                 </h1>
             </div>
             <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
+              Custo por atividade de cada OS
             </p>
           </div>
         </div>
@@ -186,7 +186,7 @@ export default function ABCCostingDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="jobs">Custos por Job</TabsTrigger>
