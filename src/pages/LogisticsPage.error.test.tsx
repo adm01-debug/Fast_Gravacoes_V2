@@ -20,6 +20,8 @@ vi.mock('@/features/inventory', async (importOriginal) => {
   return {
     ...actual,
     useLogistics: () => ({
+      providers: { data: [], isLoading: false },
+      archiveShipment: { mutate: vi.fn(), isPending: false },
       shipments: estado.comErro
         ? { data: undefined, isLoading: false, error: new Error('Failed to fetch'), refetch }
         : { data: [], isLoading: false, error: null, refetch },
@@ -28,6 +30,8 @@ vi.mock('@/features/inventory', async (importOriginal) => {
   };
 });
 
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
+vi.mock('@/components/logistics/ShippingProviderModal', () => ({ ShippingProviderModal: () => null }));
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
