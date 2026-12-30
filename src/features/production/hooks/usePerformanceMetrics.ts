@@ -50,7 +50,7 @@ export function usePerformanceMetrics(componentName: string) {
           }
         });
       } catch (err) {
-        // Silently fail telemetry persistence to not impact user
+        logger.warn('Falha ao persistir trace de render', err, 'usePerformanceMetrics');
       }
     };
 
@@ -87,7 +87,7 @@ export function usePerformanceMetrics(componentName: string) {
         }
       });
     } catch (err) {
-      // Silently fail telemetry persistence
+      logger.warn('Falha ao persistir trace de fetch', err, 'usePerformanceMetrics');
     }
   };
 
