@@ -438,10 +438,10 @@ export default function KPIDashboard() {
         </div>
 
         <div className="space-y-4">
-          <h4 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="text-sm font-bold flex items-center gap-2">
             <HistoryIcon className="h-4 w-4" />
             Performance Recente
-          </h4>
+          </h2>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={kpis.performanceHistory.slice(-5)}>

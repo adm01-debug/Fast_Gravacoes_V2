@@ -165,7 +165,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Inspeções de Qualidade</h4>
+        <h2 className="font-medium">Inspeções de Qualidade</h2>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
       </div>
       {(showAdd || editing) && (
@@ -225,9 +225,10 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                       <Button
                         type="button"
                         variant="destructive"
-                        size="icon" className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        size="icon"
+                        className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(index)}
-                      >
+                       aria-label="Excluir">
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
