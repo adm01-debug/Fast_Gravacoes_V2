@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -20,8 +20,6 @@ import { KanbanAIAdvisor } from '@/components/kanban/KanbanAIAdvisor';
 import { SmartSequencingPanel } from '@/components/planning/SmartSequencingPanel';
 import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
-import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
 import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -63,22 +61,13 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   
-  // Filters (initialized from localStorage)
+  // Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
-  const [selectedPriority, setSelectedPriority] = useState(() => localStorage.getItem('kanban-filter-priority') || 'all');
-  const [selectedMachine, setSelectedMachine] = useState(() => localStorage.getItem('kanban-filter-machine') || 'all');
-  const [viewMode, setViewMode] = useState<ViewMode>(() => (localStorage.getItem('kanban-view-mode') as ViewMode) || 'expanded');
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => (localStorage.getItem('kanban-swimlanes-mode') as SwimlanesMode) || 'none');
-
-  // Persist filters on change
-  useEffect(() => {
-    localStorage.setItem('kanban-filter-technique', selectedTechnique);
-    localStorage.setItem('kanban-filter-priority', selectedPriority);
-    localStorage.setItem('kanban-filter-machine', selectedMachine);
-    localStorage.setItem('kanban-view-mode', viewMode);
-    localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
-  }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
+  const [selectedTechnique, setSelectedTechnique] = useState('all');
+  const [selectedPriority, setSelectedPriority] = useState('all');
+  const [selectedMachine, setSelectedMachine] = useState('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('expanded');
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>('none');
   
   // Selection
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
@@ -321,14 +310,11 @@ export default function KanbanBoard() {
           >
             <PlanningEfficiencyDashboard />
           </motion.div>
-          
-          <CapacityHealthPanel />
 
           {/* Smart Panels */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <SmartSequencingPanel />
             <LoadBalancingPanel />
-            <StuckJobsPanel />
           </div>
 
           {/* AI Advisor */}
