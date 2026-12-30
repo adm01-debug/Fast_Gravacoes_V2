@@ -69,7 +69,7 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
   energy: React.createElement(Factory, { className: "h-4 w-4" }),
   spc: React.createElement(Shield, { className: "h-4 w-4" }),
   shifts: React.createElement(Settings, { className: "h-4 w-4" }),
-  crm: React.createElement(FileText, { className: "h-4 w-4" }),
+  bitrix: React.createElement(FileText, { className: "h-4 w-4" }),
   audit: React.createElement(Lock, { className: "h-4 w-4" }),
   inventory: React.createElement(Factory, { className: "h-4 w-4" }),
 };

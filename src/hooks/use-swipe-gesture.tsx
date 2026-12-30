@@ -56,10 +56,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
     distance: 0,
     velocity: 0,
   });
-  // A.18.61: informa se o toque nasceu na faixa de borda exigida. O gesto de
-  // "Voltar" so vale da borda (A.18.153), mas o indicador acendia com
-  // qualquer arrasto para a direita; agora ele le este sinal.
-  const [fromEdge, setFromEdge] = React.useState(false);
 
   const touchStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   // Live mirror of the swipe state so touchend reads the latest values without
@@ -85,7 +81,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
         y: touch.clientY,
         time: Date.now(),
       };
-      setFromEdge(edgeWidth > 0 ? touch.clientX <= edgeWidth : true);
       const next: SwipeState = {
         swiping: true,
         direction: null,
@@ -167,7 +162,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
       }
 
       touchStart.current = null;
-      setFromEdge(false);
       const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
       swipeRef.current = reset;
       setState(reset);
@@ -175,7 +169,6 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
 
     const handleTouchCancel = () => {
       touchStart.current = null;
-      setFromEdge(false);
       const reset: SwipeState = { swiping: false, direction: null, distance: 0, velocity: 0 };
       swipeRef.current = reset;
       setState(reset);
@@ -194,5 +187,5 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
     };
   }, [gestoDesligado, onSwipe, onSwipeDown, onSwipeLeft, onSwipeRight, onSwipeUp, preventScroll, threshold, velocityThreshold, edgeWidth]);
 
-  return { ref, ...state, fromEdge };
+  return { ref, ...state };
 }

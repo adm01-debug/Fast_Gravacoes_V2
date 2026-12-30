@@ -53,4 +53,22 @@ describe('service worker', () => {
     );
     expect(rotas).toContain(`path="${destino}"`);
   });
+
+  it('o push de novo dispositivo aponta para uma rota existente', () => {
+    // A.10.61: o payload da edge function ainda mandava '/seguranca'; o
+    // service worker abria essa URL e o usuario via o 404 do app.
+    const fn = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/functions/new-device-alert/index.ts'),
+      'utf8'
+    );
+    const destino = /data: \{[^}]*url: '([^']+)'/.exec(fn)?.[1];
+    expect(destino).toBeDefined();
+    expect(destino).not.toBe('/seguranca');
+
+    const rotas = fs.readFileSync(
+      path.join(process.cwd(), 'src/routes/AppRoutes.tsx'),
+      'utf8'
+    );
+    expect(rotas).toContain(`path="${destino}"`);
+  });
 });
