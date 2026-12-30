@@ -32,7 +32,7 @@ export function useSessionManager() {
       const { data, error } = await supabase.auth.refreshSession();
       
       if (error) {
-        console.error('Session refresh error:', error);
+        if (import.meta.env.DEV) console.error('Session refresh error:', error);
         
         // If refresh fails and session is inactive, sign out
         if (!isSessionActive()) {
@@ -41,11 +41,11 @@ export function useSessionManager() {
         return;
       }
 
-      if (data.session) {
-        if (import.meta.env.DEV) console.log('Session refreshed successfully');
+      if (!data.session) {
+        await signOut();
       }
     } catch (error) {
-      console.error('Session refresh error:', error);
+      if (import.meta.env.DEV) console.error('Session refresh error:', error);
     }
   }, [user, isSessionActive, signOut]);
 

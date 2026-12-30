@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,11 +11,16 @@ import { useTPM } from '@/hooks/useTPM';
 import { useTPMNotifications } from '@/hooks/useTPMNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
+import { TPMParameterAlerts } from '@/components/tpm/TPMParameterAlerts';
 import { TPMCalendar } from '@/components/tpm/TPMCalendar';
 import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
 import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
+import { ChecklistManager } from '@/components/tpm/ChecklistManager';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
+import { MaintenanceExecutionModal } from '@/components/tpm/MaintenanceExecutionModal';
+import { TPMReports } from '@/components/tpm/TPMReports';
+import { TPMExecutionHistory } from '@/components/tpm/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -34,9 +40,14 @@ export default function TPMDashboard() {
     isLoading,
     createSchedule,
     startMaintenance,
+    completeMaintenance,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
+  
+  const [executionModalOpen, setExecutionModalOpen] = useState(false);
+  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
+  const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
   
   // Initialize TPM notifications listener
   useTPMNotifications();
@@ -46,10 +57,34 @@ export default function TPMDashboard() {
       toast.error('Você precisa estar logado para iniciar uma manutenção');
       return;
     }
+
+    const schedule = schedules.find(s => s.id === scheduleId);
+    setSelectedSchedule(schedule);
+
     startMaintenance.mutate({
       schedule_id: scheduleId,
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
+    }, {
+      onSuccess: (record) => {
+        setCurrentRecordId(record.id);
+        setExecutionModalOpen(true);
+      }
+    });
+  };
+
+  const handleCompleteMaintenance = (data: any) => {
+    if (!currentRecordId) return;
+    
+    completeMaintenance.mutate({
+      record_id: currentRecordId,
+      ...data
+    }, {
+      onSuccess: () => {
+        setExecutionModalOpen(false);
+        setSelectedSchedule(null);
+        setCurrentRecordId(null);
+      }
     });
   };
 
@@ -211,6 +246,9 @@ export default function TPMDashboard() {
             <TabsTrigger value="list" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Lista
             </TabsTrigger>
+            <TabsTrigger value="history" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Histórico
+            </TabsTrigger>
             <TabsTrigger value="alerts" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Alertas
               {stats.activeAlerts > 0 && (
@@ -218,6 +256,12 @@ export default function TPMDashboard() {
                   {stats.activeAlerts}
                 </span>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="reports" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Relatórios
+            </TabsTrigger>
+            <TabsTrigger value="config" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Configurações
             </TabsTrigger>
           </TabsList>
 
@@ -229,11 +273,14 @@ export default function TPMDashboard() {
                   onSelectSchedule={(schedule) => handleStartMaintenance(schedule.id)} 
                 />
               </div>
-              <TPMAlertsPanel
-                alerts={alerts}
-                onResolve={(id) => resolveAlert.mutate(id)}
-                onStartMaintenance={handleStartMaintenance}
-              />
+              <div className="space-y-6">
+                <TPMAlertsPanel
+                  alerts={alerts}
+                  onResolve={(id) => resolveAlert.mutate(id)}
+                  onStartMaintenance={handleStartMaintenance}
+                />
+                <TPMParameterAlerts />
+              </div>
             </div>
           </TabsContent>
 
@@ -244,14 +291,37 @@ export default function TPMDashboard() {
             />
           </TabsContent>
 
+          <TabsContent value="history" className="animate-fade-in">
+            <TPMExecutionHistory />
+          </TabsContent>
+
           <TabsContent value="alerts" className="animate-fade-in">
-            <TPMAlertsPanel
-              alerts={alerts}
-              onResolve={(id) => resolveAlert.mutate(id)}
-              onStartMaintenance={handleStartMaintenance}
-            />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <TPMAlertsPanel
+                alerts={alerts}
+                onResolve={(id) => resolveAlert.mutate(id)}
+                onStartMaintenance={handleStartMaintenance}
+              />
+              <TPMParameterAlerts />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="reports" className="animate-fade-in">
+            <TPMReports />
+          </TabsContent>
+
+          <TabsContent value="config" className="animate-fade-in">
+            <ChecklistManager />
           </TabsContent>
         </Tabs>
+
+        <MaintenanceExecutionModal
+          isOpen={executionModalOpen}
+          onClose={() => setExecutionModalOpen(false)}
+          schedule={selectedSchedule}
+          recordId={currentRecordId}
+          onComplete={handleCompleteMaintenance}
+        />
       </div>
     </MainLayout>
   );
