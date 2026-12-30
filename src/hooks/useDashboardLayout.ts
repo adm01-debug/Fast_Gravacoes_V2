@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
 
 const widgetConfigSchema = z.object({
   id: z.string(),
@@ -61,14 +63,20 @@ export function useDashboardLayout() {
         if (error) throw error;
 
         if (data?.layout) {
-          const parsed = data.layout as unknown as WidgetConfig[];
-          // Merge with defaults to handle any new widgets added in code
-          const merged = DEFAULT_WIDGETS.map(defaultWidget => {
-            const savedWidget = parsed.find(w => w.id === defaultWidget.id);
-            return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
-          });
-          setWidgets(merged);
-          return;
+          const result = layoutSchema.safeParse(data.layout);
+          
+          if (result.success) {
+            const parsed = result.data;
+            // Merge with defaults to handle any new widgets added in code
+            const merged = DEFAULT_WIDGETS.map(defaultWidget => {
+              const savedWidget = parsed.find(w => w.id === defaultWidget.id);
+              return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
+            });
+            setWidgets(merged);
+            return;
+          } else {
+            logger.warn('Layout de dashboard inválido no banco', result.error, 'useDashboardLayout');
+          }
         }
 
         // 2. Fallback to localStorage
@@ -87,7 +95,7 @@ export function useDashboardLayout() {
           }
         }
       } catch (err) {
-        // Silent fail for non-critical layout loading
+        logger.warn('Falha ao carregar layout do dashboard', err, 'useDashboardLayout');
       }
     };
 
@@ -102,16 +110,16 @@ export function useDashboardLayout() {
 
     setIsSaving(true);
     const storageKey = `${STORAGE_KEY}-${user.id}`;
-    localStorage.setItem(storageKey, JSON.stringify(newWidgets));
+    try { localStorage.setItem(storageKey, JSON.stringify(newWidgets)); } catch { /* quota exceeded */ }
 
     try {
       const { error } = await supabase
         .from('dashboard_layouts')
         .upsert({
           user_id: user.id,
-          layout: newWidgets as any,
+          layout: newWidgets as unknown as Json,
           updated_at: new Date().toISOString()
-        } as any, { onConflict: 'user_id' });
+        }, { onConflict: 'user_id' });
 
       if (error) throw error;
     } catch (error) {
