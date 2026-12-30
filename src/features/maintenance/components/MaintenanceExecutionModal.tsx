@@ -5,33 +5,34 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Wrench, CheckCircle2 } from 'lucide-react';
+import { Wrench, CheckCircle2, XCircle } from 'lucide-react';
 import { MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters } from '@/features/maintenance/hooks/types';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile } from '@/lib/storage';
+import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
 
-export interface ExecutionAlert {
-  alert_type: string;
-  parameter_name?: string;
-  expected_range?: string;
-  actual_value?: string;
-  severity: 'info' | 'warning' | 'critical';
-  description: string;
-  evidence_urls: string[];
-  is_critical_risk: boolean;
-}
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
+
+export type { ExecutionAlert };
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // F-6: cancelar a execucao em andamento (exige motivo).
+  onCancelExecution?: (reason: string) => void;
+  isCancelling?: boolean;
   schedule: MaintenanceSchedule | null;
   recordId: string | null;
   onComplete: (data: {
@@ -76,13 +77,19 @@ interface MaintenanceExecutionModalProps {
 export function MaintenanceExecutionModal({
   isOpen,
   onClose,
+  onCancelExecution,
+  isCancelling = false,
   schedule,
   onComplete,
   isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
+  const { user } = useAuth();
   const { sheets: technicalSheets } = useTechnicalSheets();
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
+  // F-6: cancelamento da execucao em andamento, com motivo obrigatorio.
+  const [cancelando, setCancelando] = useState(false);
+  const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [adjustmentParams, setAdjustmentParams] = useState({
     squeegee_passes: '',
     pressure: '',
@@ -263,24 +270,25 @@ export function MaintenanceExecutionModal({
     setParts(newParts);
   };
 
+  // Nome do arquivo de evidencia: Math.random() gerava nome fora do padrao
+  // (etapa 107) e podia colidir. UUID v4 + prefixo dizem de quem e o arquivo
+  // sem precisar abrir o registro.
+  const evidenceFileBaseName = () => `${user?.id ?? 'anon'}-${crypto.randomUUID()}`;
+
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
+      // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('tpm-evidences')
-        .upload(filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('tpm-evidences', filePath, paraEnviar);
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('tpm-evidences')
-        .getPublicUrl(filePath);
-
-      handleResponseUpdate(itemId, { photo_url: publicUrl });
+      handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -292,22 +300,17 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('execution-evidence')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('execution-evidence')
-        .getPublicUrl(filePath);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('execution-evidence', filePath, paraEnviar);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
@@ -443,6 +446,7 @@ export function MaintenanceExecutionModal({
               onResponseUpdate={handleResponseUpdate}
               onFileUpload={handleFileUpload}
               isUploading={isUploading}
+              photoBucket="tpm-evidences"
             />
             {/* Alert/Risk Monitoring */}
             <AlertRiskPanel
@@ -486,7 +490,48 @@ export function MaintenanceExecutionModal({
           </div>
         </ScrollArea>
 
+        {cancelando && (
+          <div className="mt-4 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
+            <Label htmlFor="cancel-execution-reason" className="text-sm font-medium">
+              Motivo do cancelamento
+            </Label>
+            <Textarea
+              id="cancel-execution-reason"
+              value={motivoCancelamento}
+              onChange={(e) => setMotivoCancelamento(e.target.value)}
+              placeholder="Ex: manutenção iniciada no agendamento errado"
+              rows={2}
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={isCancelling || motivoCancelamento.trim().length < 3}
+                onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
+              >
+                Confirmar cancelamento
+              </Button>
+            </div>
+          </div>
+        )}
+
         <DialogFooter className="mt-6">
+          {onCancelExecution && !cancelando && (
+            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+              onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
+              <XCircle className="h-4 w-4" />
+              Cancelar execução
+            </Button>
+          )}
           <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
           <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />

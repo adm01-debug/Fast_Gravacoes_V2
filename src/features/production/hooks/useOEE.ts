@@ -5,6 +5,7 @@ import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinI
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -177,18 +178,14 @@ export function getOEEColor(oee: number): string {
 
 export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, filters?: { machineId?: string; startDate?: Date; endDate?: Date; techniqueId?: string; shift?: string }) {
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   
   const isLoading = schedulingLoading || configLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
-    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
-    const startParts = (hours.start || '07:00').split(':');
-    const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
-    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
-    return Math.max(60, endMin - startMin);
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
   }, [getConfig]);
 
   const data = useMemo<OEEData | null>(() => {
@@ -535,5 +532,5 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
-  return { data, isLoading, downloadReport };
+  return { data, isLoading, error, downloadReport };
 }
