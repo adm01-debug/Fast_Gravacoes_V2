@@ -71,7 +71,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(has_any_active_role() AND (criado_por = ( SELECT auth.uid() AS uid)))` |
+| WITH CHECK | `(has_any_active_role() AND (criado_por = auth.uid()))` |
 
 ### `Gestao remove webhooks`
 

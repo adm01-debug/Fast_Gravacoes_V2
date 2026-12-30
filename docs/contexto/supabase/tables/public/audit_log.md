@@ -66,7 +66,7 @@
 | campo | valor |
 |---|---|
 | comando | ALL |
-| tipo | RESTRICTIVE |
+| tipo | PERMISSIVE |
 | roles | public |
 | USING | `false` |
 | WITH CHECK | `false` |

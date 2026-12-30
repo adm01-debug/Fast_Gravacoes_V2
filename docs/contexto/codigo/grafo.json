@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1197,
- "arestas": 5745,
+ "nos": 1198,
+ "arestas": 5720,
  "hubs": [
   {
-   "arquivo": "src/components/ui/card.tsx",
+   "arquivo": "src/components/ui/button.tsx",
    "importado_por": 376
   },
   {
-   "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 375
+   "arquivo": "src/components/ui/card.tsx",
+   "importado_por": 376
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,11 +18,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 263
+   "importado_por": 261
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 214
+   "importado_por": 216
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 126
+   "importado_por": 124
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -54,11 +54,11 @@
   },
   {
    "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 81
+   "importado_por": 82
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 81
+   "importado_por": 82
   },
   {
    "arquivo": "src/features/production/index.ts",
@@ -89,12 +89,12 @@
    "importado_por": 49
   },
   {
-   "arquivo": "src/components/ui/empty-state.tsx",
-   "importado_por": 48
-  },
-  {
    "arquivo": "src/components/ui/tooltip.tsx",
    "importado_por": 47
+  },
+  {
+   "arquivo": "src/components/ui/empty-state.tsx",
+   "importado_por": 43
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -113,10 +113,6 @@
    "importado_por": 39
   },
   {
-   "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 37
-  },
-  {
    "arquivo": "src/components/navigation/Breadcrumbs.tsx",
    "importado_por": 35
   },
@@ -127,6 +123,10 @@
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
    "importado_por": 34
+  },
+  {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 33
   },
   {
    "arquivo": "src/lib/realtimeChannel.ts",
@@ -154,7 +154,7 @@
   },
   {
    "arquivo": "src/routes/routePaths.ts",
-   "importado_por": 24
+   "importado_por": 23
   },
   {
    "arquivo": "src/components/ui/alert.tsx",
@@ -169,7 +169,7 @@
   "total": 7,
   "maiores": [
    {
-    "tamanho": 44,
+    "tamanho": 42,
     "arquivos": [
      "src/components/layout/AppSidebar.tsx",
      "src/components/layout/MainLayout.tsx",
@@ -181,8 +181,8 @@
      "src/components/navigation/CommandPaletteCommands.tsx",
      "src/components/navigation/routeHierarchy.ts",
      "src/components/navigation/useCommandEntities.tsx",
-     "src/components/shortcuts/KeyboardShortcuts.tsx",
-     "src/hooks/useCalendarHotkeys.ts"
+     "src/hooks/useRoutePrefetch.ts",
+     "src/lib/prefetch.ts"
     ]
    },
    {
@@ -243,8 +243,11 @@
   ]
  },
  "orfaos": [
+  "src/components/technical-assistant/BiometricSecurity.tsx",
+  "src/components/technical-assistant/extrairParametros.ts",
+  "src/hooks/useClickOutside.ts",
   "src/hooks/useMediaQuery.ts",
-  "src/hooks/usePagination.ts",
+  "src/lib/index.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"
  ],
@@ -256,7 +259,7 @@
   },
   {
    "modulo": "pages",
-   "depende_de": 61,
+   "depende_de": 60,
    "importado_por": 2
   },
   {
@@ -272,7 +275,7 @@
   {
    "modulo": "features/auth",
    "depende_de": 6,
-   "importado_por": 36
+   "importado_por": 34
   },
   {
    "modulo": "integrations/supabase",
@@ -315,19 +318,19 @@
    "importado_por": 12
   },
   {
-   "modulo": "routes",
-   "depende_de": 10,
-   "importado_por": 11
-  },
-  {
    "modulo": "components/jobs",
    "depende_de": 17,
    "importado_por": 3
   },
   {
+   "modulo": "routes",
+   "depende_de": 10,
+   "importado_por": 10
+  },
+  {
    "modulo": "components/navigation",
    "depende_de": 12,
-   "importado_por": 8
+   "importado_por": 7
   },
   {
    "modulo": "components/dashboard",

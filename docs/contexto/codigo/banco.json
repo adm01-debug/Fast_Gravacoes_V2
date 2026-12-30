@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 443,
+ "migrations": 434,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "73 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "71 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -121,7 +121,6 @@
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
   "production_losses_aplicar_contador",
-  "purge_cron_run_details",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
@@ -942,11 +941,6 @@
    "migration": "20261207250000_a815_cron_das_conquistas.sql"
   },
   {
-   "nome": "purge-cron-run-details-daily",
-   "agenda": "15 7 * * *",
-   "migration": "20261214152000_a2003_poda_job_run_details.sql"
-  },
-  {
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
@@ -1731,7 +1725,7 @@
      "nome": "Deny all changes to audit logs",
      "comando": "all",
      "para": "public",
-     "tipo": "restrictive"
+     "tipo": "permissive"
     }
    ],
    "indices": [
@@ -6090,13 +6084,6 @@
      "default": "'medium'",
      "ref": null
     },
-    "priority_rank": {
-     "tipo": "smallint",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
     "produced_quantity": {
      "tipo": "integer",
      "nn": false,
@@ -6304,11 +6291,6 @@
      "unico": false
     },
     {
-     "nome": "idx_jobs_status_priority_rank",
-     "colunas": "status, priority_rank, created_at",
-     "unico": false
-    },
-    {
      "nome": "idx_jobs_status_scheduled",
      "colunas": "status, scheduled_date",
      "unico": false
@@ -6390,8 +6372,7 @@
    },
    "drift": {
     "so_na_migration": [
-     "technical_sheet_id",
-     "priority_rank"
+     "technical_sheet_id"
     ],
     "so_no_types": []
    },
@@ -11239,7 +11220,7 @@
     {
      "nome": "Coordinators and managers can view all requests",
      "comando": "select",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     },
     {
@@ -12233,12 +12214,10 @@
    },
    "usada_no_front": 24,
    "usada_em_edges": [
-    "_shared",
     "approve-password-reset",
     "create-operator",
     "erp-api",
     "health-check",
-    "send-push-notification",
     "update-operator"
    ],
    "triggers": [
@@ -13009,9 +12988,7 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "_shared"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false

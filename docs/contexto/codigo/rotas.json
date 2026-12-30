@@ -251,7 +251,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 162,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -338,7 +338,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 26,
+   "arquivos_puxados": 27,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -602,7 +602,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 161,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -837,7 +837,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1056,7 +1056,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 137,
+   "arquivos_puxados": 138,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1401,8 +1401,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -1412,7 +1411,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 224,
+   "arquivos_puxados": 222,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1654,7 +1653,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 142,
+   "arquivos_puxados": 143,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -1767,7 +1766,6 @@
     "useSyncExternalStore",
     "useTechnicalConversations",
     "useTechnicalMessages",
-    "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
     "useTheme",
@@ -1847,7 +1845,6 @@
     "useSwipeGesture",
     "useTechnicalConversations",
     "useTechnicalMessages",
-    "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
     "useThemeContext",
@@ -1874,13 +1871,11 @@
     "maintenance_records",
     "maintenance_schedules",
     "maintenance_sensor_readings",
-    "materials",
     "operator_machines",
     "operator_status_audit",
     "packaging_settings",
     "packaging_sla_overrides",
     "packaging_tasks",
-    "product_categories",
     "production_losses",
     "profiles",
     "push_notifications",
@@ -1889,12 +1884,6 @@
     "shipments",
     "technical_conversations",
     "technical_messages",
-    "technical_sheet_audit",
-    "technical_sheet_favorites",
-    "technical_sheet_materials",
-    "technical_sheet_steps",
-    "technical_sheet_tips",
-    "technical_sheets",
     "techniques",
     "user_notification_settings",
     "user_roles"
@@ -1920,7 +1909,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -2167,7 +2156,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 163,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -2235,7 +2224,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 40,
+   "arquivos_puxados": 41,
    "diretos": {
     "tabelas": [],
     "rpcs": [
@@ -2489,7 +2478,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 188,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -2846,8 +2835,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -2857,7 +2845,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 248,
+   "arquivos_puxados": 246,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3078,7 +3066,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -3418,8 +3406,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -3429,7 +3416,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 222,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3662,7 +3649,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 229,
+   "arquivos_puxados": 230,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -3932,7 +3919,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 163,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4457,7 +4444,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history",
@@ -4692,7 +4679,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 148,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4924,7 +4911,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -5165,7 +5152,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -5476,7 +5463,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -5701,7 +5688,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -6075,8 +6062,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6086,7 +6072,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 254,
+   "arquivos_puxados": 251,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6201,8 +6187,7 @@
    ],
    "edges": [
     "bitrix24-sync",
-    "check-login-lockout",
-    "image-optimizer"
+    "check-login-lockout"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6210,7 +6195,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 85,
+   "arquivos_puxados": 86,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -6484,7 +6469,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 180,
+   "arquivos_puxados": 181,
    "diretos": {
     "tabelas": [
      "machines"
@@ -6744,7 +6729,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 171,
+   "arquivos_puxados": 172,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -6993,7 +6978,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 148,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7280,7 +7265,6 @@
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
-    "image-optimizer",
     "ml-predictions",
     "pdf-generator"
    ],
@@ -7292,7 +7276,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 228,
+   "arquivos_puxados": 227,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7526,7 +7510,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -7759,7 +7743,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "autonomous_checklist_templates",
@@ -7986,7 +7970,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 140,
+   "arquivos_puxados": 141,
    "diretos": {
     "tabelas": [
      "erp_api_keys"
@@ -8200,7 +8184,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 135,
+   "arquivos_puxados": 136,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -8426,7 +8410,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -8661,7 +8645,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 147,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -8940,7 +8924,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 184,
+   "arquivos_puxados": 185,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -9279,9 +9263,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "image-optimizer",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -9291,7 +9273,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 221,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -9511,7 +9493,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 135,
+   "arquivos_puxados": 136,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -9743,7 +9725,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 159,
+   "arquivos_puxados": 160,
    "diretos": {
     "tabelas": [
      "operator_goals",
@@ -10300,7 +10282,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 192,
+   "arquivos_puxados": 193,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -10436,8 +10418,6 @@
     "useContext",
     "useCreateDocumentVersion",
     "useDataExport",
-    "useDebounce",
-    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -10500,7 +10480,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
-    "usePaginatedJobs",
+    "usePagination",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
@@ -10526,7 +10506,6 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
-    "useSearchDebounce",
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
@@ -10576,8 +10555,6 @@
     "useConfirmation",
     "useCreateDocumentVersion",
     "useDataExport",
-    "useDebounce",
-    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -10631,7 +10608,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
-    "usePaginatedJobs",
+    "usePagination",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
@@ -10652,7 +10629,6 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
-    "useSearchDebounce",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -10741,8 +10717,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export",
-    "pdf-generator"
+    "excel-export"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -10752,7 +10727,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 230,
+   "arquivos_puxados": 227,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -11029,7 +11004,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13,
+   "arquivos_puxados": 14,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -11255,7 +11230,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -11554,7 +11529,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -11897,7 +11872,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 208,
+   "arquivos_puxados": 209,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -12163,7 +12138,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 166,
+   "arquivos_puxados": 167,
    "diretos": {
     "tabelas": [
      "machines",
@@ -12377,7 +12352,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 132,
+   "arquivos_puxados": 133,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -12610,7 +12585,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -12826,7 +12801,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 132,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -13116,7 +13091,6 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "image-optimizer",
     "ml-predictions",
     "pdf-generator",
     "security-alert",
@@ -13425,7 +13399,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 178,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -13484,7 +13458,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 19,
+   "arquivos_puxados": 20,
    "diretos": {
     "tabelas": [],
     "rpcs": [

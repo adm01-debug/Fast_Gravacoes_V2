@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1727)",
-   "SQL (450)",
-   "Markdown (134)",
+   "TypeScript (1700)",
+   "SQL (441)",
+   "Markdown (130)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -262,7 +262,6 @@
     "scripts/rls-regression.mjs"
    ],
    "npm_scripts": [
-    "audit",
     "build",
     "bundle:report",
     "ci",
@@ -799,10 +798,6 @@
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/auditorias",
-   "arquivos_md": 5
-  },
-  {
    "pasta": "docs/contexto",
    "arquivos_md": 3
   },
@@ -817,6 +812,10 @@
   {
    "pasta": "docs/post-mortems",
    "arquivos_md": 2
+  },
+  {
+   "pasta": "docs/auditorias",
+   "arquivos_md": 1
   },
   {
    "pasta": "docs/ci",
@@ -1066,11 +1065,11 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 28
+    "ocorrencias": 27
    },
    {
     "papel": "manager",
-    "ocorrencias": 12
+    "ocorrencias": 11
    },
    {
     "papel": "admin",

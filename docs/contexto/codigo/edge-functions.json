@@ -36,16 +36,11 @@
   "supabase/functions/_shared/queryTelemetryRules.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
-  "supabase/functions/_shared/rateLimitSettings.test.ts",
-  "supabase/functions/_shared/secretEquals.test.ts",
-  "supabase/functions/_shared/secretEquals.ts",
   "supabase/functions/_shared/validate.ts",
   "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/webpushEncrypt.test.ts",
-  "supabase/functions/_shared/webpushEncrypt.ts",
-  "supabase/functions/_shared/zapp-send.test.ts",
-  "supabase/functions/_shared/zapp-send.ts"
+  "supabase/functions/_shared/webpushEncrypt.ts"
  ],
  "edges": [
   {
@@ -80,7 +75,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -112,7 +106,6 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -120,9 +113,11 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 355,
+   "linhas": 356,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "business_config",
     "jobs",
@@ -149,7 +144,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -177,18 +171,19 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 3,
-   "linhas": 1817,
+   "linhas": 1818,
    "verify_jwt": false,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "bitrix24_field_mappings",
     "bitrix24_oauth_states",
@@ -225,7 +220,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -233,9 +227,11 @@
    "nome": "calculate-inventory-intelligence",
    "entrada": "supabase/functions/calculate-inventory-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 121,
+   "linhas": 122,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "inventory_items",
     "inventory_movements",
@@ -259,8 +255,7 @@
     "src/features/inventory/hooks/useInventory.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
   },
@@ -268,9 +263,11 @@
    "nome": "calculate-rankings",
    "entrada": "supabase/functions/calculate-rankings/index.ts",
    "arquivos": 1,
-   "linhas": 323,
+   "linhas": 324,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "jobs",
     "operator_achievements",
@@ -297,8 +294,7 @@
     "src/hooks/useGamification.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
   },
@@ -306,9 +302,11 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 745,
+   "linhas": 746,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "blocked_ips",
     "geo_blocking_rules",
@@ -349,7 +347,6 @@
     "auth-hooks-password-verification"
    ],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -357,9 +354,11 @@
    "nome": "cleanup-security-logs",
    "entrada": "supabase/functions/cleanup-security-logs/index.ts",
    "arquivos": 1,
-   "linhas": 78,
+   "linhas": 79,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "blocked_ips",
     "login_audit",
@@ -380,9 +379,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -417,7 +415,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -425,9 +422,11 @@
    "nome": "cron-alert-email",
    "entrada": "supabase/functions/cron-alert-email/index.ts",
    "arquivos": 2,
-   "linhas": 388,
+   "linhas": 387,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "cron_health_history",
     "push_notifications",
@@ -453,9 +452,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 3
   },
   {
@@ -484,9 +482,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -520,7 +517,6 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -528,9 +524,11 @@
    "nome": "daily-maintenance-summary",
    "entrada": "supabase/functions/daily-maintenance-summary/index.ts",
    "arquivos": 1,
-   "linhas": 237,
+   "linhas": 238,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "daily_summaries",
     "machine_predictions",
@@ -553,8 +551,7 @@
     "src/features/notifications/hooks/useDailySummaryNotifications.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
   },
@@ -562,10 +559,11 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 673,
+   "linhas": 674,
    "verify_jwt": true,
    "metodos": [
     "GET",
+    "OPTIONS",
     "POST"
    ],
    "tabelas": [
@@ -602,7 +600,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -610,9 +607,11 @@
    "nome": "excel-export",
    "entrada": "supabase/functions/excel-export/index.ts",
    "arquivos": 1,
-   "linhas": 157,
+   "linhas": 156,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [],
    "rpcs": [],
    "env": [
@@ -633,7 +632,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -664,8 +662,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": true,
-   "orfa": false,
+   "orfa": true,
    "testes": 4
   },
   {
@@ -701,7 +698,6 @@
     "health-monitor"
    ],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -736,9 +732,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 2
   },
   {
@@ -764,13 +759,10 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [
-    "src/lib/imageCompression.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -803,9 +795,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
-   "orfa": false,
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -848,7 +839,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -856,7 +846,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 356,
+   "linhas": 336,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -880,15 +870,13 @@
     "cors.ts",
     "emailDelivery.ts",
     "htmlEscape.ts",
-    "logger.ts",
-    "zapp-send.ts"
+    "logger.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useDeviceDetection.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -914,12 +902,10 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/features/jobs/lib/relatorioPdf.ts",
     "src/features/maintenance/components/ExecutionDetailsModal.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -954,7 +940,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -962,9 +947,11 @@
    "nome": "security-alert",
    "entrada": "supabase/functions/security-alert/index.ts",
    "arquivos": 1,
-   "linhas": 162,
+   "linhas": 163,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "security_events"
    ],
@@ -989,8 +976,7 @@
    "chamada_por_edges": [
     "check-login-lockout"
    ],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 0
   },
@@ -1031,8 +1017,7 @@
     "src/components/reports/ReportSourcePanel.tsx"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1
   },
@@ -1040,9 +1025,11 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 280,
+   "linhas": 220,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "maintenance_records",
     "user_notification_settings"
@@ -1064,25 +1051,22 @@
     "cronAuth.ts",
     "htmlEscape.ts",
     "logger.ts",
-    "validation.ts",
-    "zapp-send.ts"
+    "validation.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 1
+   "testes": 0
   },
   {
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 664,
+   "linhas": 587,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
-    "profiles",
     "push_notifications",
     "push_subscriptions",
     "user_roles"
@@ -1103,8 +1087,7 @@
     "cors.ts",
     "logger.ts",
     "validation.ts",
-    "webpushEncrypt.ts",
-    "zapp-send.ts"
+    "webpushEncrypt.ts"
    ],
    "chamada_pelo_front": [
     "src/features/notifications/hooks/usePushSubscription.ts",
@@ -1114,7 +1097,6 @@
     "new-device-alert"
    ],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1122,9 +1104,11 @@
    "nome": "send-tpm-email",
    "entrada": "supabase/functions/send-tpm-email/index.ts",
    "arquivos": 1,
-   "linhas": 201,
+   "linhas": 202,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "machines",
     "tpm_notification_templates_published",
@@ -1152,7 +1136,6 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1160,9 +1143,11 @@
    "nome": "technical-assistant",
    "entrada": "supabase/functions/technical-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 637,
+   "linhas": 638,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [],
    "rpcs": [],
    "env": [
@@ -1188,9 +1173,8 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 12
+   "testes": 11
   },
   {
    "nome": "tpm-notification-test",
@@ -1227,7 +1211,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1235,9 +1218,10 @@
    "nome": "tpm-notifications",
    "entrada": "supabase/functions/tpm-notifications/index.ts",
    "arquivos": 3,
-   "linhas": 558,
+   "linhas": 559,
    "verify_jwt": true,
    "metodos": [
+    "OPTIONS",
     "POST"
    ],
    "tabelas": [
@@ -1268,8 +1252,7 @@
    "chamada_por_edges": [
     "tpm-notification-test"
    ],
-   "chamada_por_sql_ou_cron": true,
-   "sem_chamador_por_desenho": false,
+   "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 3
   },
@@ -1305,7 +1288,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1313,9 +1295,11 @@
    "nome": "validate-login-ip",
    "entrada": "supabase/functions/validate-login-ip/index.ts",
    "arquivos": 1,
-   "linhas": 192,
+   "linhas": 193,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "ip_allowlist",
     "login_audit"
@@ -1340,7 +1324,6 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": true,
    "testes": 0
   },
@@ -1348,9 +1331,11 @@
    "nome": "webhook-dispatch",
    "entrada": "supabase/functions/webhook-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 148,
+   "linhas": 149,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "OPTIONS"
+   ],
    "tabelas": [
     "webhook_deliveries",
     "webhook_endpoints"
@@ -1376,7 +1361,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1411,7 +1395,6 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   }
