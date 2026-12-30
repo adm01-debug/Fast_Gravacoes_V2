@@ -14,7 +14,7 @@ import {
   useTechnicalSheetMutations
 } from '@/hooks/useTechnicalSheets';
 import { useInventory } from '@/features/inventory';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useChecklistProgress } from '@/hooks/technical-sheets/useChecklistProgress';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { toast } from 'sonner';
 import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
@@ -35,22 +35,25 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
   const { items: inventoryItems } = useInventory();
   const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
-  // A.12.3: o progresso do checklist vivia so em useState — recarregar a tela
-  // zerava o que o operador ja tinha conferido no meio da producao. Persistir
-  // por ficha no navegador mantem o progresso entre recargas e entre abas do
-  // mesmo posto de trabalho, sem inventar linha por usuario no banco.
-  const [passosConcluidos, setPassosConcluidos] = useLocalStorage<string[]>(
-    `ficha-tecnica:checklist:${sheetId}`,
-    [],
-  );
+  // A.12.3: o progresso do checklist vivia so em useState, depois so no
+  // navegador. Agora fica no banco por ficha+usuario (vale entre aparelhos e
+  // deixa o coordenador ver a execucao), com o navegador como cache offline.
+  const {
+    concluidos: passosConcluidos,
+    persistidoNoBanco,
+    erroDeGravacao,
+    definir: definirPassos,
+    limpar: limparPassos,
+  } = useChecklistProgress(sheetId);
   const completedSteps = new Set(passosConcluidos);
   const [showQR, setShowQR] = useState(false);
   const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
-    setPassosConcluidos((prev) =>
-      prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId],
-    );
+    const proximos = passosConcluidos.includes(stepId)
+      ? passosConcluidos.filter((id) => id !== stepId)
+      : [...passosConcluidos, stepId];
+    void definirPassos(proximos);
   };
 
   const handleExportPDF = async () => {
@@ -187,7 +190,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
           isFavorite={favorites.includes(sheetId)}
           onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
           checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setPassosConcluidos([]); }}
+          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) void limparPassos(); }}
           progress={progress}
           completedCount={completedSteps.size}
           onShowQR={() => setShowQR(!showQR)}
@@ -226,6 +229,20 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
             </div>
 
             <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
+              {checklistMode && erroDeGravacao && (
+                <div
+                  role="status"
+                  data-testid="checklist-progresso-aviso"
+                  className="mx-6 mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {erroDeGravacao}
+                </div>
+              )}
+              {checklistMode && persistidoNoBanco && !erroDeGravacao && (
+                <p className="mx-6 mt-2 text-xs text-muted-foreground" data-testid="checklist-progresso-sincronizado">
+                  Progresso salvo na ficha: continua em qualquer aparelho deste usu?rio.
+                </p>
+              )}
               <TechnicalSheetTab
                 sheet={sheet}
                 steps={steps}
