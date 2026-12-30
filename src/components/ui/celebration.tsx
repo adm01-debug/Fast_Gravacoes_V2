@@ -145,7 +145,7 @@ export const CelebrationToast = memo(function CelebrationToast({
             <Icon className="w-6 h-6" />
           </motion.div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-foreground">{title}</h4>
+            <h2 className="font-semibold text-foreground">{title}</h2>
             {message && <p className="text-sm text-muted-foreground truncate">{message}</p>}
           </div>
         </motion.div>
@@ -249,7 +249,7 @@ export const AchievementBadge = memo(function AchievementBadge({
               {icon}
             </motion.div>
             <div>
-              <h4 className="font-bold text-lg">{title}</h4>
+              <h3 className="font-bold text-lg">{title}</h3>
               {subtitle && <p className="text-white/80 text-sm">{subtitle}</p>}
             </div>
           </div>
@@ -265,6 +265,7 @@ interface ProgressMilestoneProps {
   total: number;
   milestones?: number[];
   onMilestone?: (milestone: number) => void;
+  className?: string;
 }
 
 export const ProgressMilestone = memo(function ProgressMilestone({
@@ -272,6 +273,7 @@ export const ProgressMilestone = memo(function ProgressMilestone({
   total,
   milestones = [25, 50, 75, 100],
   onMilestone,
+  className,
 }: ProgressMilestoneProps) {
   const percentage = Math.min(100, Math.round((current / total) * 100));
   const [lastMilestone, setLastMilestone] = useState(0);
@@ -287,7 +289,18 @@ export const ProgressMilestone = memo(function ProgressMilestone({
   }, [percentage, milestones, lastMilestone, onMilestone]);
 
   return (
-    <div className="relative w-full h-2 bg-muted rounded-full overflow-hidden">
+    <div
+      className={cn('relative w-full h-2 bg-muted rounded-full overflow-hidden', className)}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={Math.min(total, Math.max(0, current))}
+      aria-valuetext={`${percentage}% — marco ${lastMilestone}% alcançado`}
+    >
+      {/* A.8.22: o marco precisa ser anunciado; sem isso a barra só muda de cor. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {lastMilestone > 0 ? `Marco de ${lastMilestone}% alcançado` : ''}
+      </span>
       <motion.div
         className="absolute inset-y-0 left-0 bg-primary rounded-full"
         initial={{ width: 0 }}
