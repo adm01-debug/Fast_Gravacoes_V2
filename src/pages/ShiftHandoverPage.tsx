@@ -1,6 +1,5 @@
-/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { format } from 'date-fns';
 import { useState, useEffect, useMemo } from 'react';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -23,7 +22,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
   useShiftHandovers,
@@ -134,7 +132,6 @@ export default function ShiftHandoverPage() {
   const currentShift = getCurrentShiftType();
 
   return (
-    <MainLayout>
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-6 animate-fade-in-up">
       <Breadcrumbs />
 
@@ -495,6 +492,5 @@ export default function ShiftHandoverPage() {
         onClose={() => setSelectedHandover(null)}
       />
     </div>
-    </MainLayout>
   );
 }
