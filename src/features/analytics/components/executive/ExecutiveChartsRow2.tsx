@@ -41,12 +41,12 @@ export function ExecutiveChartsRow2({ kpis, techniques, machines, onTechniqueSel
                       paddingAngle={2}
                       dataKey="count"
                       nameKey="technique"
-                      label={({ name, percent }) =>
-                        `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+                      label={({ technique, percent }) =>
+                        `${technique} ${(percent * 100).toFixed(0)}%`
                       }
                       labelLine={false}
-                      onClick={(data: { name?: string }) => {
-                        const technique = techniques?.find(t => t.short_name === data.name || t.name === data.name);
+                      onClick={(data) => {
+                        const technique = techniques?.find(t => t.short_name === data.technique || t.name === data.technique);
                         if (technique) {
                           onTechniqueSelect(technique.id);
                           toast.success(`Filtrando por técnica: ${technique.name}`);
@@ -69,7 +69,6 @@ export function ExecutiveChartsRow2({ kpis, techniques, machines, onTechniqueSel
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Servicos por tecnica</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Técnica</th><th scope="col" className="py-1 text-right">Serviços</th></tr>
                     </thead>

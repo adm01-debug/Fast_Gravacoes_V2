@@ -1,6 +1,6 @@
 import { InfoRow } from "./JobInfoRow";
 import { parseDateOnly } from "@/lib/dateUtils";
-import { Calendar, CalendarClock, Clock, User, Package, Palette, Building, Undo2, AlertTriangle, Repeat, PackageX } from "lucide-react";
+import { Calendar, Clock, User, Package, Palette, Building, Undo2, AlertTriangle, Repeat } from "lucide-react";
 import { DbJob, DbMachine } from "@/features/jobs";
 import { useJobReworkChain, parseReworkReason } from "@/features/jobs/hooks/useJobReworkChain";
 import { useTranslation } from "react-i18next";
@@ -32,11 +32,6 @@ export function JobInfoGrid({ job, machine }: JobInfoGridProps) {
         reason.notes && `Obs: ${reason.notes}`,
       ].filter(Boolean).join(' · ') || reason.raw
     : 'Motivo não informado';
-
-  // `loss_category` chega em texto livre pelo ERP (erp-api) e só existe na OS
-  // que teve perda classificada; sem valor o bloco some, em vez de mostrar
-  // rótulo vazio para quem abre a OS.
-  const lossCategory = job.loss_category?.trim();
 
   const parentValue = isLoadingParent
     ? 'Carregando OS de origem...'
@@ -83,12 +78,6 @@ export function JobInfoGrid({ job, machine }: JobInfoGridProps) {
           color="bg-indicator-info/20"
         />
         <InfoRow
-          icon={CalendarClock}
-          label="Data-limite de despacho"
-          value={job.dispatch_deadline ? (parseDateOnly(job.dispatch_deadline)?.toLocaleDateString('pt-BR') ?? '-') : t('common.notDefined')}
-          color="bg-indicator-danger/20"
-        />
-        <InfoRow
           icon={Clock}
           label={t('common.time')}
           value={job.start_time && job.end_time ? `${job.start_time} - ${job.end_time}` : t('common.notDefined')}
@@ -101,17 +90,6 @@ export function JobInfoGrid({ job, machine }: JobInfoGridProps) {
           color="bg-accent-pink/20"
         />
       </div>
-
-      {lossCategory && (
-        <div className="md:col-span-2 space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">
-          <InfoRow
-            icon={PackageX}
-            label="Motivo da perda"
-            value={lossCategory}
-            color="bg-indicator-danger/20"
-          />
-        </div>
-      )}
 
       {(isRework || isReworkJobsError || reworkJobs.length > 0) && (
         <div className="md:col-span-2 space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">

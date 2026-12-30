@@ -7,8 +7,7 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-  asNumber } from '@/lib/recharts';
+  Tooltip as RechartsTooltip } from '@/lib/recharts';
 
 interface JobCostsTabProps {
   jobId: string;
@@ -109,7 +108,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                   ))}
                 </Pie>
                 <RechartsTooltip
-                  formatter={(value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(asNumber(value))}
+                  formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
               </RechartsPieChart>
@@ -121,7 +120,6 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Custos da OS por item</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Item</th><th scope="col" className="py-1 text-right">Valor</th><th scope="col" className="py-1 text-right">%</th></tr>
               </thead>
