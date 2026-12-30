@@ -7,19 +7,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Badge } from '@/components/ui/badge';
-import { CalendarIcon, Plus, ArrowLeft, Lightbulb } from 'lucide-react';
+import { CalendarIcon, Plus, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
-import { calculateEstimatedTime } from '@/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useMachineSuggestion } from '@/hooks/useMachineSuggestion';
+
 export default function NewJobPage() {
   const navigate = useNavigate();
   const { techniques, machines, getMachinesByTechnique, refetchJobs } = useSchedulingData();
@@ -44,8 +42,6 @@ export default function NewJobPage() {
     ? getMachinesByTechnique(formData.technique_id)
     : [];
 
-  const { bestMachine, suggestions } = useMachineSuggestion(formData.technique_id || null);
-
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
@@ -66,13 +62,6 @@ export default function NewJobPage() {
     setIsSubmitting(true);
     
     try {
-      // Calculate estimated duration based on technique setup time and quantity
-      const selectedTechnique = techniques.find(t => t.id === formData.technique_id);
-      const estimatedDuration = calculateEstimatedTime({
-        quantity: parseInt(formData.quantity),
-        techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
-      });
-
       const { error } = await supabase.from('jobs').insert({
         order_number: formData.order_number,
         client: formData.client,
@@ -87,7 +76,6 @@ export default function NewJobPage() {
         priority: formData.priority,
         gravure_color: formData.gravure_color || null,
         status: 'queue',
-        estimated_duration: estimatedDuration,
       });
 
       if (error) throw error;
@@ -96,7 +84,7 @@ export default function NewJobPage() {
       refetchJobs();
       navigate('/');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating job:', error);
+      console.error('Error creating job:', error);
       toast.error('Erro ao criar job');
     } finally {
       setIsSubmitting(false);
@@ -209,24 +197,6 @@ export default function NewJobPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  {/* Machine Suggestion */}
-                  {bestMachine && !formData.machine_id && (
-                    <div className="md:col-span-2 flex items-center gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
-                      <Lightbulb className="h-4 w-4 text-primary shrink-0" />
-                      <span className="text-sm text-foreground">
-                        Sugestão: <strong>{bestMachine.machineCode} - {bestMachine.machineName}</strong> — {bestMachine.reason}
-                      </span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="ml-auto shrink-0"
-                        onClick={() => handleChange('machine_id', bestMachine.machineId)}
-                      >
-                        Usar
-                      </Button>
-                    </div>
-                  )}
                 </div>
               </div>
 
