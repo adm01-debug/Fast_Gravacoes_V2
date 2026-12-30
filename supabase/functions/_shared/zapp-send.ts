@@ -27,8 +27,8 @@ export const PROJETO_NO_ZAPP = "fast_gravacoes";
 
 export type ZappDestino =
   /**
-   * Colaborador, identificado pelo CONTATO no Singu: e-mail do login
-   * (`auth.users`) ou id do colaborador no DP. A porta do Zapp resolve o numero — telefone
+   * Colaborador, identificado pelo CONTATO no Singu: e-mail (`profiles.email`)
+   * ou id do colaborador no DP. A porta do Zapp resolve o numero — telefone
    * solto e' recusado por ela.
    */
   | { kind: "colaborador"; email?: string; colaboradorId?: string }
@@ -222,17 +222,11 @@ export async function enviarPorZapp(
   return { ok: false, motivo: "recusado", httpStatus: resposta.status, detalhe };
 }
 
-/**
- * Interface mínima de leitura dos usuários: o módulo não depende do client.
- * Precisa de service role (`auth.admin`).
- */
+/** Interface mínima de leitura de `profiles`: o módulo não depende do client. */
 export interface ConsultaDePerfis {
-  auth: {
-    admin: {
-      getUserById(id: string): PromiseLike<{
-        data: { user: { email?: string | null } | null };
-        error: unknown;
-      }>;
+  from(tabela: "profiles"): {
+    select(colunas: string): {
+      in(coluna: string, valores: string[]): PromiseLike<{ data: unknown; error: unknown }>;
     };
   };
 }
@@ -254,10 +248,9 @@ export function gruposConfigurados(env: (nome: string) => string | undefined): s
 }
 
 /**
- * E-mail do colaborador, que e' o contato que a porta do Zapp usa para resolver
- * o WhatsApp dele. Vem de `auth.users`: `public.profiles` nao tem essa coluna.
- * Usuario cuja leitura falha fica de fora do mapa: o canal e' adicional, nunca
- * bloqueia o aviso por push/e-mail/Central.
+ * E-mail do colaborador (`profiles.email`), que e' o contato que a porta do
+ * Zapp usa para resolver o WhatsApp dele. Leitura que falha volta como mapa
+ * vazio: o canal e' adicional, nunca bloqueia o aviso por push/e-mail/Central.
  */
 export async function contatosPorUsuario(
   perfis: ConsultaDePerfis,
@@ -265,31 +258,32 @@ export async function contatosPorUsuario(
 ): Promise<Map<string, string>> {
   const ids = [...new Set(userIds.filter((id) => typeof id === "string" && id.length > 0))];
   const mapa = new Map<string, string>();
+  if (ids.length === 0) return mapa;
 
-  for (const id of ids) {
-    try {
-      const { data, error } = await perfis.auth.admin.getUserById(id);
-      if (error) {
-        console.error(JSON.stringify({
-          level: "error",
-          source: "zapp-send",
-          msg: "falha ao ler o e-mail do usuario",
-          userId: id,
-          detalhe: error instanceof Error ? error.message : String(error),
-        }));
-        continue;
-      }
-      const email = (data?.user?.email ?? "").trim().toLowerCase();
-      if (email.includes("@")) mapa.set(id, email);
-    } catch (err) {
+  try {
+    const { data, error } = await perfis.from("profiles").select("id, email").in("id", ids);
+    if (error) {
       console.error(JSON.stringify({
         level: "error",
         source: "zapp-send",
-        msg: "excecao ao ler o e-mail do usuario",
-        userId: id,
-        detalhe: err instanceof Error ? err.message : String(err),
+        msg: "falha ao ler profiles.email",
+        detalhe: error instanceof Error ? error.message : String(error),
       }));
+      return mapa;
     }
+    for (const perfil of (data ?? []) as Array<{ id?: unknown; email?: unknown }>) {
+      if (typeof perfil?.id !== "string") continue;
+      if (typeof perfil.email !== "string") continue;
+      const email = perfil.email.trim().toLowerCase();
+      if (email.includes("@")) mapa.set(perfil.id, email);
+    }
+  } catch (err) {
+    console.error(JSON.stringify({
+      level: "error",
+      source: "zapp-send",
+      msg: "excecao ao ler profiles.email",
+      detalhe: err instanceof Error ? err.message : String(err),
+    }));
   }
   return mapa;
 }
@@ -298,7 +292,7 @@ export interface AvisoAColaboradores {
   /**
    * Destinatarios 1:1, por `user_id` (colaborador). O telefone NUNCA vai aqui:
    * a porta do Zapp recusa telefone solto e o destino e' resolvido pelo
-   * cadastro: e-mail do login (`auth.users`) ou id do colaborador no DP.
+   * cadastro: e-mail (`profiles.email`) ou id do colaborador no DP.
    */
   userIds?: string[];
   /** Chaves de grupo; quando omitido, usa `ZAPP_GROUP_IDS`. */
