@@ -61,7 +61,7 @@ export default function PackagingKioskPage() {
       await packagingService.updateStatus(id, next, extra);
       toast.success(`Tarefa marcada como ${label}`);
       await refetch();
-    } catch (e) {
+    } catch {
       toast.error('Não foi possível atualizar. Tente novamente.');
     } finally {
       setBusyId(null);
