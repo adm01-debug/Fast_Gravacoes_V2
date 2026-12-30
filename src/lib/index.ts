@@ -1,52 +1,24 @@
-// Barrel exports for lib utilities
+/**
+ * Barrel export for core lib utilities.
+ * Import from '@/lib' for convenience.
+ */
 
-export * from '@/lib/utils';
-export * from '@/lib/toast-utils';
-export * from '@/lib/export-utils';
+// Error handling
+export { ErrorCodes, categorizeError, createAppError } from './errorHandling';
 
-// Date utils (renamed to avoid conflicts)
-export {
-  formatDate,
-  formatDateTime,
-  formatTime,
-  formatRelative,
-  formatSmart,
-  formatDuration,
-  formatDurationHours,
-  getTimeAgo,
-  getDateRange,
-  isInRange as isDateInRange,
-  isOverdue,
-  isUpcoming,
-  getWeekdayName,
-  getMonthName,
-  addBusinessDays,
-  parseBRDate,
-  getCalendarDays,
-} from '@/lib/date-utils';
+// Validation
+export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchema } from './validation';
 
-// Number utils (renamed to avoid conflicts)
-export {
-  formatCurrency,
-  formatNumber,
-  formatPercent,
-  formatPercentage,
-  formatCompact,
-  formatBytes,
-  formatOrdinal,
-  formatPhone,
-  formatCPF,
-  formatCNPJ,
-  formatCEP,
-  parseCurrency,
-  clamp,
-  roundToNearest,
-  percentOf,
-  percentChange,
-  formatWithSign,
-  formatRange,
-  isInRange as isNumberInRange,
-  sum,
-  average,
-  median,
-} from '@/lib/number-utils';
+// Resilience
+export { CircuitBreaker, CircuitOpenError } from './circuitBreaker';
+export { retryWithBackoff, isNetworkRetryable } from './retryWithBackoff';
+export { RateLimiter, apiLimiter, searchLimiter, authLimiter } from './rateLimiter';
+
+// Security
+export { escapeHtml, stripTags, sanitizeText, sanitizeUrl, sanitizeInput } from './sanitize';
+
+// Logging
+export { logger } from './logger';
+
+// Utilities
+export { cn } from './utils';
