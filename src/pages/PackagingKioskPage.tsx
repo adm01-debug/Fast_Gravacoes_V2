@@ -8,6 +8,7 @@ import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue'
 import { packagingService } from '@/features/packaging/services/packagingService';
 import { SlaBadge } from '@/features/packaging/components/SlaBadge';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
+import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
 import { TASK_STATUS_LABELS, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -17,6 +18,7 @@ const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packagi
 export default function PackagingKioskPage() {
   const { data: tasks = [], isLoading, refetch } = usePackagingQueue(ACTIVE_STATUSES);
   const { data: settings } = usePackagingSettings();
+  const { data: slaOverrides } = usePackagingSlaOverrides();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const sorted = useMemo(
@@ -80,8 +82,9 @@ export default function PackagingKioskPage() {
               const isBusy = busyId === task.id;
               const sla = settings
                 ? computeSla(
-                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null },
+                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null, jobs: task.jobs },
                     settings,
+                    slaOverrides,
                   )
                 : null;
               const nextAction: { status: PackagingTaskStatus; label: string; Icon: typeof PlayCircle } =
