@@ -3,12 +3,11 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Calendar, ChevronRight } from "lucide-react";
-import { DbJob, StuckJob } from "@/features/jobs";
-import { parseDateOnly } from "@/lib/dateUtils";
-import { BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
+import { DbJob } from "@/features/jobs";
+import { BottleneckAlert } from "@/hooks/useBottleneckPrediction";
+import { LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
+import { StuckJob } from "@/features/jobs";
 import { priorityColors, priorityLabels } from "./AlertJobCard";
-import { clickableProps } from "@/lib/a11y";
-
 
 interface JobsViewAllProps {
   jobs: DbJob[];
@@ -25,8 +24,8 @@ export function JobsViewAll({ jobs, onJobClick, getTechniqueById }: JobsViewAllP
           return (
             <div
               key={job.id}
-              {...clickableProps(() => onJobClick(job), { label: `Abrir job ${job.order_number}` })}
-              className="p-3 rounded-lg bg-muted/30 border border-border/30 hover:bg-muted/50 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              onClick={() => onJobClick(job)}
+              className="p-3 rounded-lg bg-muted/30 border border-border/30 hover:bg-muted/50 transition-colors cursor-pointer group"
             >
               <div className="flex items-center justify-between">
                 <div className="flex-1 min-w-0">
@@ -40,7 +39,7 @@ export function JobsViewAll({ jobs, onJobClick, getTechniqueById }: JobsViewAllP
                   <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}
+                      {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
                     </span>
                     <Badge
                       variant="outline"
@@ -138,11 +137,11 @@ export function StuckJobsViewAll({ stuckJobs, onJobClick, getTechniqueById }: St
           return (
             <div
               key={stuck.job.id}
-              {...clickableProps(() => onJobClick(stuck.job), { label: `Abrir job travado ${stuck.job.order_number}` })}
-              className={`p-3 rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              onClick={() => onJobClick(stuck.job)}
+              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                 stuck.severity === 'critical'
                   ? 'bg-primary/10 border-primary/30 hover:bg-primary/20'
-                  : 'bg-warning/10 border-warning/30 hover:bg-warning/20'
+                  : 'bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20'
               }`}
             >
               <div className="flex items-center justify-between">
