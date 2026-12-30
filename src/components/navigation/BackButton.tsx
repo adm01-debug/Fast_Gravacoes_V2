@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useNavigate, useLocation } from "react-router-dom";
 import { ChevronLeft, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,9 +28,9 @@ export function BackButton({ className }: BackButtonProps) {
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
-    // Only show if not on home/dashboard or utility pages
-    const isExcluded = ["/", "/operator", "/auth", "/reset-password", "/install", "/track"].includes(location.pathname);
-    setCanGoBack(!isExcluded);
+    // Only show if not on home/dashboard
+    const isHome = location.pathname === "/" || location.pathname === "/operator" || location.pathname === "/auth";
+    setCanGoBack(!isHome);
   }, [location]);
 
   const handleBack = useCallback(() => {
