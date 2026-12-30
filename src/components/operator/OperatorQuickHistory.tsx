@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Clock } from 'lucide-react';
-import { DbJob } from '@/hooks/useJobs';
+import { DbJob } from '@/features/jobs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -15,7 +15,7 @@ export function OperatorQuickHistory({ jobs, getTechniqueName }: OperatorQuickHi
   const recentFinished = useMemo(() => {
     return jobs
       .filter(j => j.status === 'finished' && j.actual_end_time)
-      .sort((a, b) => new Date(b.actual_end_time!).getTime() - new Date(a.actual_end_time!).getTime())
+      .sort((a, b) => new Date((b.actual_end_time ?? "")).getTime() - new Date((a.actual_end_time ?? "")).getTime())
       .slice(0, 5);
   }, [jobs]);
 
