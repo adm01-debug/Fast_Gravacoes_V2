@@ -1,4 +1,3 @@
- 
 import { useMemo } from 'react';
 import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '@/features/jobs';
 import { useMachines } from '@/features/production';
@@ -185,7 +184,7 @@ export function useLoadBalancing(targetDate?: Date) {
       suggestions: allSuggestions,
       isLoading: false
     };
-  }, [jobs, machines, techniques, targetDate, DAILY_CAPACITY_MINUTES, configLoading]);
+  }, [jobs, machines, techniques, targetDate]);
 
   return analysis;
 }
