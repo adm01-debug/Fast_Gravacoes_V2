@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
+import { useSmartBack } from "@/hooks/use-smart-back";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -23,11 +24,11 @@ const popularPages = [
 // Try to find similar pages based on path
 function findSimilarPages(pathname: string) {
   const pathParts = pathname.toLowerCase().split('/').filter(Boolean);
-  
+
   return popularPages.filter(page => {
     const pageParts = page.href.toLowerCase().split('/').filter(Boolean);
-    return pathParts.some(part => 
-      pageParts.some(pagePart => 
+    return pathParts.some(part =>
+      pageParts.some(pagePart =>
         pagePart.includes(part) || part.includes(pagePart)
       )
     ) || page.name.toLowerCase().includes(pathParts.join(''));
@@ -38,9 +39,9 @@ const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   const similarPages = useMemo(() => findSimilarPages(location.pathname), [location.pathname]);
-  
+
   // Apply Fuse.js fuzzy search for pages
   const fuseFilteredPages = useFuseSearch(popularPages, searchQuery, {
     keys: ['name', 'description'],
@@ -53,19 +54,14 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-    }
     // Update document title
-    document.title = 'Página não encontrada | Fast Gravações';
+    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
   }, [location.pathname]);
 
+  const { goBack } = useSmartBack();
+
   const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
+    goBack();
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -78,21 +74,21 @@ const NotFound = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile Header */}
-      <MobileHeader 
-        title="Página não encontrada" 
+      <MobileHeader
+        title="Página não encontrada"
         showBack={true}
         showHome={false}
       />
       <MobileHeaderSpacer />
-      
+
       <div className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center space-y-8 max-w-lg w-full"
         >
           {/* 404 Illustration */}
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', damping: 15 }}
@@ -102,7 +98,7 @@ const NotFound = () => {
               404
             </div>
             <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div 
+              <motion.div
                 animate={{ y: [0, -5, 0] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center shadow-lg"
@@ -113,11 +109,11 @@ const NotFound = () => {
           </motion.div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
+            <h1 className="text-2xl md:text-3xl text-title font-bold text-foreground">
               Página não encontrada
             </h1>
             <p className="text-muted-foreground">
-              A página <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
+              A página <span className="font-mono text-sm text-foreground bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
             </p>
           </div>
 
@@ -186,7 +182,7 @@ const NotFound = () => {
                 );
               })}
             </div>
-            
+
             {filteredPages.length === 0 && searchQuery && (
               <p className="text-sm text-muted-foreground py-4">
                 Nenhuma página encontrada para "{searchQuery}"
@@ -196,8 +192,8 @@ const NotFound = () => {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={handleBack}
               className="gap-2"
             >
@@ -206,8 +202,10 @@ const NotFound = () => {
             </Button>
             <Button asChild variant="gradient" className="gap-2">
               <Link to="/">
-                <Home className="w-4 h-4" />
-                Ir para Dashboard
+                <span className="inline-flex items-center gap-2">
+                  <Home className="w-4 h-4" />
+                  Ir para Dashboard
+                </span>
               </Link>
             </Button>
           </div>
