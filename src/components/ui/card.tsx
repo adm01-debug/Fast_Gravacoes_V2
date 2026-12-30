@@ -25,7 +25,7 @@ const cardVariants = cva(
           "shadow-[0_1px_3px_hsl(220_20%_20%/0.06),0_4px_16px_-4px_hsl(220_20%_20%/0.1),inset_0_1px_0_hsl(0_0%_100%/0.7)]",
           "hover:shadow-[0_8px_25px_-5px_hsl(220_20%_20%/0.15),0_12px_30px_-8px_hsl(220_20%_20%/0.1)]",
           "hover:border-border hover:-translate-y-0.5",
-          "active:translate-y-0 active:shadow-[0_2px_8px_-2px_hsl(220_20%_20%/0.1)]",
+          "active:translate-y-0 active:scale-[0.99] active:shadow-[0_2px_8px_-2px_hsl(220_20%_20%/0.1)]",
           "dark:border-white/10 dark:bg-card/90 dark:backdrop-blur-xl",
           "dark:shadow-[0_8px_32px_-8px_hsl(0_0%_0%/0.5),inset_0_1px_0_hsl(0_0%_100%/0.05)]",
           "dark:hover:border-primary/30 dark:hover:shadow-[0_12px_40px_-8px_hsl(0_0%_0%/0.6),0_0_30px_hsl(var(--primary)/0.15)]",
@@ -76,13 +76,21 @@ export interface CardProps
     VariantProps<typeof cardVariants> {}
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(cardVariants({ variant }), className)}
-      {...props}
-    />
-  )
+  ({ className, variant, ...props }, ref) => {
+    const isInteractive = variant === 'interactive' || variant === 'stat';
+    
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          cardVariants({ variant }), 
+          isInteractive && "hover:shadow-2xl hover:scale-[1.01]",
+          className
+        )}
+        {...props}
+      />
+    );
+  }
 );
 Card.displayName = "Card";
 
@@ -93,9 +101,20 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("font-display text-2xl font-bold leading-none tracking-tight", className)} {...props} />
+/**
+ * A.18.70: o título do card era <h3> fixo. Toda página que abre com PageHeader
+ * (h1) e desenha o primeiro card logo em seguida pulava h1 -> h3, e o axe
+ * reprovava (heading-order). O padrão agora é h2 (o card é a seção da tela);
+ * quem usa o card dentro de uma seção que já tem h2 pede `as="h3"`.
+ */
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /** Nível do título na hierarquia da tela. Padrão: h2. */
+  as?: 'h1' | 'h2' | 'h3' | 'h4';
+};
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as: Tag = 'h2', ...props }, ref) => (
+    <Tag ref={ref} className={cn("text-title text-2xl font-bold leading-none tracking-tight", className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";
