@@ -18,6 +18,7 @@ function safeImageUrl(url: unknown): string | null {
 }
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { destinatariosDoEmail, usuariosComEmail } from "../_shared/destinatariosDeEmail.ts";
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
@@ -54,6 +55,8 @@ export function requestIdDoAlerta(alerta: {
 // `requestIdDoAlerta.test.ts` importa este arquivo e, sem a guarda, o
 // `serve` abria o listener na importacao e derrubava a suite do Deno.
 export async function handler(req: Request): Promise<Response> {
+  // Fora do try: a resposta de erro tambem espera o WhatsApp terminar.
+  let envioWhatsapp: ReturnType<typeof enviarAvisoAColaboradores> | undefined;
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -114,40 +117,33 @@ export async function handler(req: Request): Promise<Response> {
       return new Response(JSON.stringify({ error: 'Execution not found' }), { status: 404 });
     }
 
-    // 2. Find users with critical notification enabled
-    const { data: subscribers } = await supabase
+    // 2. Destinatarios: opt-out (sem linha em user_notification_settings = recebe).
+    // O risco de perda e' o alerta mais critico do TPM e, com a tabela de
+    // preferencias vazia em producao, ficava sem nenhum destinatario (A.10.29).
+    const { data: preferencias, error: preferenciasError } = await supabase
       .from('user_notification_settings')
-      .select('user_id, email_enabled')
-      .eq('email_enabled', true);
+      .select('user_id, email_enabled, notification_types, machine_filters');
+    if (preferenciasError) throw preferenciasError;
 
-    if (!subscribers || subscribers.length === 0) {
+    const usuarios = await usuariosComEmail(supabase);
+    const destinatarios = new Set(destinatariosDoEmail(
+      usuarios.map((u) => u.id),
+      preferencias,
+      { tipo: 'critical', machineId: machine?.id ?? null, tipoDesligado: 'loss_risk_off' },
+    ));
+
+    if (destinatarios.size === 0) {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
-    }
-
-    // 3. Get subscriber emails. listUsers() is paginated (default 50/page), so
-    // we must walk every page or subscribers beyond the first page silently
-    // never receive this critical alert.
-    const subscriberIds = new Set(subscribers.map(s => s.user_id));
-    const emailById = new Map<string, string>();
-    const perPage = 1000;
-    for (let page = 1; ; page++) {
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-      if (usersError) throw usersError;
-      const users = usersData?.users ?? [];
-      for (const u of users) {
-        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
-      }
-      // Stop early once every subscriber email is resolved or the last page is reached.
-      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
     }
 
     // WhatsApp do Zapp (decisão do dono 2026-12-15): o mesmo alerta crítico vai
     // ao colaborador no contato e nos grupos de trabalho. Canal adicional: sem
     // ZAPP_API_URL/ZAPP_API_KEY nada muda e o e-mail segue como está.
-    const whatsapp = await enviarAvisoAColaboradores(
+    // Corre em paralelo com o e-mail: porta do Zapp lenta nao atrasa o alerta.
+    envioWhatsapp = enviarAvisoAColaboradores(
       supabase as unknown as ConsultaDePerfis,
       {
-        userIds: subscribers.map((s) => s.user_id),
+        userIds: Array.from(destinatarios),
         // Idempotencia pela LINHA do alerta. Antes a chave era (execucao +
         // parametro): um segundo alerta do mesmo parametro na mesma execucao
         // voltava como `duplicate` e sumia sem avisar ninguem. A linha repetida
@@ -163,22 +159,23 @@ export async function handler(req: Request): Promise<Response> {
         ].join('\n'),
       },
     );
-    if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
-      console.error(
-        `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
-      );
-    }
+    const aguardarWhatsapp = async () => {
+      const whatsapp = await envioWhatsapp!;
+      if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
+        console.error(
+          `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
+        );
+      }
+      return whatsapp;
+    };
 
-    const subscriberEmails = [
-      ...new Set(
-        subscribers
-          .map(s => emailById.get(s.user_id))
-          .filter((email): email is string => !!email),
-      ),
-    ];
+    const subscriberEmails = usuarios
+      .filter((u) => destinatarios.has(u.id))
+      .map((u) => u.email);
 
     if (subscriberEmails.length === 0) {
       // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
+      const whatsapp = await aguardarWhatsapp();
       return new Response(JSON.stringify({
         message: 'No subscriber emails found',
         whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
@@ -259,6 +256,8 @@ export async function handler(req: Request): Promise<Response> {
     }
 
 
+    const whatsapp = await aguardarWhatsapp();
+
     // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
     if (!resendApiKey) {
       console.error('[send-loss-risk-alert] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
@@ -276,6 +275,7 @@ export async function handler(req: Request): Promise<Response> {
       ...(parcial ? { errors: sendErrors } : {}),
     }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
+    await envioWhatsapp;
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   }
