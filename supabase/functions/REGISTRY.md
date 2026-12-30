@@ -41,6 +41,7 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | `cspReportSchema` (strip); recusa em 422 no formato único |
+| delete-user-account | frontend (`UserManagement`: bot?o de exclus?o/anonimiza??o LGPD) | `src/components/settings/UserManagement.tsx` + `config.toml` (`verify_jwt=true`) | `requireRole` admin em AAL2 + rate limit + `{userId}` validado; chama RPC `anonymize_user` com o JWT do chamador e s? depois usa service_role para neutralizar `auth.users` (e-mail `.invalid` + ban 100 anos) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts`; recusa versionada (v1 = a de sempre, v2 = 422 do formato único) |
 | excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | `excelExportSchema` (allowlist de tabela + regex de `columns`) |
