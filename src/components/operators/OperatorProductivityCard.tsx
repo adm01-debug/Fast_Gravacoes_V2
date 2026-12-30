@@ -5,8 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { useMemo } from 'react';
-import { OperatorProductivityMetrics, useOperatorRankings } from '@/features/production';
+import { OperatorProductivityMetrics, useOperatorPersonalBest } from '@/features/production';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
 import { useOperatorGoals } from '@/features/production';
 
@@ -21,13 +20,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
   // A.8.42: o recorde era `efficiencyScore * 1.1` — numero inventado que subia
   // junto com a eficiencia, entao o operador nunca conseguia alcancar. Agora sai
   // do historico real de `operator_rankings` (melhor eficiencia registrada).
-  const { rankings } = useOperatorRankings();
-  const personalBest = useMemo(() => {
-    const historico = rankings
-      .filter((r) => r.operatorId === operator.operatorId)
-      .map((r) => r.efficiencyRate);
-    return historico.length > 0 ? Math.max(...historico) : null;
-  }, [rankings, operator.operatorId]);
+  const personalBest = useOperatorPersonalBest(operator.operatorId);
   const isAboveTeam = teamAverage ? operator.efficiencyScore > teamAverage : false;
   const isAbovePB = personalBest !== null && operator.efficiencyScore >= personalBest;
 
