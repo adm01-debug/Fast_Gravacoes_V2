@@ -437,30 +437,6 @@ export type Database = {
         }
         Relationships: []
       }
-      dashboard_layouts: {
-        Row: {
-          created_at: string
-          id: string
-          layout: Json
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          layout: Json
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          layout?: Json
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       document_versions: {
         Row: {
           change_notes: string | null
@@ -908,102 +884,6 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: []
-      }
-      inventory_items: {
-        Row: {
-          category: string
-          created_at: string | null
-          current_stock: number
-          id: string
-          location: string | null
-          min_stock_level: number
-          name: string
-          price_per_unit: number | null
-          specification: string | null
-          unit: string
-          updated_at: string | null
-        }
-        Insert: {
-          category: string
-          created_at?: string | null
-          current_stock?: number
-          id?: string
-          location?: string | null
-          min_stock_level?: number
-          name: string
-          price_per_unit?: number | null
-          specification?: string | null
-          unit: string
-          updated_at?: string | null
-        }
-        Update: {
-          category?: string
-          created_at?: string | null
-          current_stock?: number
-          id?: string
-          location?: string | null
-          min_stock_level?: number
-          name?: string
-          price_per_unit?: number | null
-          specification?: string | null
-          unit?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      inventory_movements: {
-        Row: {
-          created_at: string | null
-          from_location: string | null
-          id: string
-          item_id: string | null
-          job_id: string | null
-          quantity: number
-          reason: string | null
-          to_location: string | null
-          type: string
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          from_location?: string | null
-          id?: string
-          item_id?: string | null
-          job_id?: string | null
-          quantity: number
-          reason?: string | null
-          to_location?: string | null
-          type: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          from_location?: string | null
-          id?: string
-          item_id?: string | null
-          job_id?: string | null
-          quantity?: number
-          reason?: string | null
-          to_location?: string | null
-          type?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inventory_movements_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inventory_movements_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       ip_allowlist: {
         Row: {
@@ -3470,116 +3350,10 @@ export type Database = {
           },
         ]
       }
-      technical_sheet_audit: {
-        Row: {
-          action: string
-          change_summary: string | null
-          created_at: string | null
-          id: string
-          new_data: Json | null
-          previous_data: Json | null
-          technical_sheet_id: string | null
-          user_id: string | null
-        }
-        Insert: {
-          action: string
-          change_summary?: string | null
-          created_at?: string | null
-          id?: string
-          new_data?: Json | null
-          previous_data?: Json | null
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          action?: string
-          change_summary?: string | null
-          created_at?: string | null
-          id?: string
-          new_data?: Json | null
-          previous_data?: Json | null
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_audit_technical_sheet_id_fkey"
-            columns: ["technical_sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      technical_sheet_audit_logs: {
-        Row: {
-          action: string
-          changes: Json | null
-          created_at: string | null
-          id: string
-          technical_sheet_id: string | null
-          user_id: string | null
-        }
-        Insert: {
-          action: string
-          changes?: Json | null
-          created_at?: string | null
-          id?: string
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          action?: string
-          changes?: Json | null
-          created_at?: string | null
-          id?: string
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_audit_logs_technical_sheet_id_fkey"
-            columns: ["technical_sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      technical_sheet_favorites: {
-        Row: {
-          created_at: string | null
-          id: string
-          technical_sheet_id: string | null
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          technical_sheet_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_favorites_technical_sheet_id_fkey"
-            columns: ["technical_sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       technical_sheet_materials: {
         Row: {
           created_at: string
           id: string
-          inventory_item_id: string | null
           name: string
           notes: string | null
           quantity: string | null
@@ -3589,7 +3363,6 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
-          inventory_item_id?: string | null
           name: string
           notes?: string | null
           quantity?: string | null
@@ -3599,7 +3372,6 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          inventory_item_id?: string | null
           name?: string
           notes?: string | null
           quantity?: string | null
@@ -3607,13 +3379,6 @@ export type Database = {
           technical_sheet_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "technical_sheet_materials_inventory_item_id_fkey"
-            columns: ["inventory_item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "technical_sheet_materials_technical_sheet_id_fkey"
             columns: ["technical_sheet_id"]
@@ -3705,9 +3470,7 @@ export type Database = {
           description: string | null
           estimated_time_minutes: number | null
           failure_scenarios: string | null
-          failure_standard_image_url: string | null
           gap_specifications: string | null
-          gold_standard_image_url: string | null
           id: string
           ink_specifications: string | null
           is_active: boolean
@@ -3719,14 +3482,12 @@ export type Database = {
           recommended_machine_id: string | null
           settings_ranges: Json | null
           setup_instructions: string | null
-          status: Database["public"]["Enums"]["sheet_status"] | null
           technique_id: string
           title: string
           tooling_specifications: string | null
           updated_at: string
           updated_by: string | null
           version: number | null
-          view_count: number | null
         }
         Insert: {
           challenges_notes?: string | null
@@ -3736,9 +3497,7 @@ export type Database = {
           description?: string | null
           estimated_time_minutes?: number | null
           failure_scenarios?: string | null
-          failure_standard_image_url?: string | null
           gap_specifications?: string | null
-          gold_standard_image_url?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
@@ -3750,14 +3509,12 @@ export type Database = {
           recommended_machine_id?: string | null
           settings_ranges?: Json | null
           setup_instructions?: string | null
-          status?: Database["public"]["Enums"]["sheet_status"] | null
           technique_id: string
           title: string
           tooling_specifications?: string | null
           updated_at?: string
           updated_by?: string | null
           version?: number | null
-          view_count?: number | null
         }
         Update: {
           challenges_notes?: string | null
@@ -3767,9 +3524,7 @@ export type Database = {
           description?: string | null
           estimated_time_minutes?: number | null
           failure_scenarios?: string | null
-          failure_standard_image_url?: string | null
           gap_specifications?: string | null
-          gold_standard_image_url?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
@@ -3781,14 +3536,12 @@ export type Database = {
           recommended_machine_id?: string | null
           settings_ranges?: Json | null
           setup_instructions?: string | null
-          status?: Database["public"]["Enums"]["sheet_status"] | null
           technique_id?: string
           title?: string
           tooling_specifications?: string | null
           updated_at?: string
           updated_by?: string | null
           version?: number | null
-          view_count?: number | null
         }
         Relationships: [
           {
@@ -3825,10 +3578,7 @@ export type Database = {
         Row: {
           color: string
           created_at: string
-          high_threshold: number | null
           id: string
-          low_threshold: number | null
-          medium_threshold: number | null
           name: string
           setup_time: number
           short_name: string
@@ -3836,10 +3586,7 @@ export type Database = {
         Insert: {
           color: string
           created_at?: string
-          high_threshold?: number | null
           id: string
-          low_threshold?: number | null
-          medium_threshold?: number | null
           name: string
           setup_time?: number
           short_name: string
@@ -3847,10 +3594,7 @@ export type Database = {
         Update: {
           color?: string
           created_at?: string
-          high_threshold?: number | null
           id?: string
-          low_threshold?: number | null
-          medium_threshold?: number | null
           name?: string
           setup_time?: number
           short_name?: string
@@ -4716,10 +4460,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      increment_sheet_view_count: {
-        Args: { sheet_id: string }
-        Returns: undefined
-      }
       process_tpm_notifications_cron: { Args: never; Returns: undefined }
       verify_audit_chain: {
         Args: { _limit?: number }
@@ -4733,7 +4473,6 @@ export type Database = {
     }
     Enums: {
       app_role: "coordinator" | "operator" | "manager"
-      sheet_status: "draft" | "published" | "review_needed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -4862,7 +4601,6 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["coordinator", "operator", "manager"],
-      sheet_status: ["draft", "published", "review_needed"],
     },
   },
 } as const
