@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine } from '@/hooks/useJobs';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -7,13 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  CheckCircle2, XCircle, Settings, History,
+  Printer, CheckCircle2, XCircle, Settings, History,
   Activity, AlertTriangle, Map as MapIcon, Zap, Search, FileDown
 } from 'lucide-react';
-import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Skeleton } from '@/components/ui/skeleton';
-// Breadcrumbs removed - handled by MainLayout
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -55,8 +53,8 @@ export default function MachinesPage() {
   const { exportData } = useDataExport('machines');
   const { data: oeeData } = useOEE(30);
 
-  const [selectedMachine, setSelectedMachine] = useState<DbMachine | null>(null);
-  const [machineForQR, setMachineForQR] = useState<DbMachine | null>(null);
+  const [selectedMachine, setSelectedMachine] = useState<any>(null);
+  const [machineForQR, setMachineForQR] = useState<any>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
@@ -87,7 +85,7 @@ export default function MachinesPage() {
     });
   };
 
-  const handleCompleteMaintenance = (data: Parameters<NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']>>[0]) => {
+  const handleCompleteMaintenance = (data: any) => {
     if (!currentRecordId) return;
 
     completeMaintenance.mutate({
@@ -162,7 +160,7 @@ export default function MachinesPage() {
   return (
     <MainLayout>
       <div className="space-y-6 pb-20">
-        {/* Breadcrumbs removed - handled by MainLayout */}
+        <Breadcrumbs />
 
         <MachineBulkActions
           selectedCount={selectedMachines.size}
@@ -190,7 +188,7 @@ export default function MachinesPage() {
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center shrink-0">
-                  <TargetArrowIcon className="h-5 w-5 text-primary-foreground" />
+                  <Printer className="h-5 w-5 text-primary-foreground" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-2xl font-bold">{machines.length}</p>
@@ -251,7 +249,7 @@ export default function MachinesPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <TabsList className="bg-muted/50 p-1 w-fit">
               <TabsTrigger value="list" className="gap-2">
-                <TargetArrowIcon className="h-4 w-4" />
+                <Printer className="h-4 w-4" />
                 Lista
               </TabsTrigger>
               <TabsTrigger value="heatmap" className="gap-2">
@@ -288,12 +286,12 @@ export default function MachinesPage() {
                   animate={{ opacity: 1 }}
                   className="py-20 text-center"
                 >
-                  <TargetArrowIcon className="h-12 w-12 mx-auto text-muted-foreground/20 mb-4" />
+                  <Printer className="h-12 w-12 mx-auto text-muted-foreground/20 mb-4" />
                   <p className="text-muted-foreground">Nenhuma máquina encontrada com os filtros aplicados.</p>
                 </motion.div>
               ) : (
                 Object.entries(machinesByTechnique).map(([techniqueId, techMachines]) => {
-                  const technique = techniqueId ? getTechniqueById(techniqueId) : undefined;
+                  const technique = getTechniqueById(techniqueId);
                   return (
                     <motion.div
                       layout
@@ -412,7 +410,7 @@ export default function MachinesPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="gap-2" onClick={() => window.print()}>
-                <TargetArrowIcon className="h-4 w-4" /> Imprimir
+                <Printer className="h-4 w-4" /> Imprimir
               </Button>
               <Button className="gap-2" onClick={() => {
                 toast.success("QR Code enviado para o terminal móvel.");
@@ -430,14 +428,14 @@ export default function MachinesPage() {
             <DialogHeader className="p-6 pb-2">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shrink-0">
-                   <TargetArrowIcon className="h-6 w-6 text-primary-foreground" />
+                   <Printer className="h-6 w-6 text-primary-foreground" />
                 </div>
                 <div>
                   <DialogTitle className="text-xl">
                     {selectedMachine?.code}
                   </DialogTitle>
                   <DialogDescription>
-                    {selectedMachine?.name} • {selectedMachine?.technique_id ? getTechniqueById(selectedMachine.technique_id)?.name : 'Técnica não definida'}
+                    {selectedMachine?.name} • {getTechniqueById(selectedMachine?.technique_id)?.name}
                   </DialogDescription>
                 </div>
               </div>

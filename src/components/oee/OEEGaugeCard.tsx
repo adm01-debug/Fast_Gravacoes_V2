@@ -1,5 +1,4 @@
 import { useMemo, memo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown } from 'lucide-react';
@@ -27,7 +26,6 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
    className,
    variant = 'default'
  }: OEEGaugeCardProps) {
-  const { t } = useTranslation();
 
   const gaugeData = useMemo(() => {
     const percentage = Math.min(100, Math.max(0, value));
@@ -43,9 +41,9 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
   }, [value]);
 
   const sizeConfig = {
-    sm: { gauge: 100, stroke: 10, text: 'text-2xl' },
-    md: { gauge: 150, stroke: 14, text: 'text-4xl' },
-    lg: { gauge: 200, stroke: 18, text: 'text-5xl' }
+    sm: { gauge: 80, stroke: 8, text: 'text-xl' },
+    md: { gauge: 120, stroke: 12, text: 'text-3xl' },
+    lg: { gauge: 160, stroke: 16, text: 'text-4xl' }
   };
 
   const config = sizeConfig[size];
@@ -119,7 +117,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
             trend > 0 ? "bg-success/10 text-success" : trend < 0 ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"
           )}>
             {trend > 0 ? <TrendingUp className="h-3 w-3" /> : trend < 0 ? <TrendingDown className="h-3 w-3" /> : null}
-            {trend > 0 ? "+" : ""}{trend.toFixed(1)}% {t('common.mom', 'MoM')}
+            {trend > 0 ? "+" : ""}{trend.toFixed(1)}% MoM
           </div>
         )}
 
