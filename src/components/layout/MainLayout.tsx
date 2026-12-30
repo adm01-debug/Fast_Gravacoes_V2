@@ -1,4 +1,4 @@
-import { ReactNode, Suspense, useEffect } from 'react';
+import { ReactNode, Suspense, useEffect, useState } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
 import { Bell } from 'lucide-react';
@@ -45,6 +45,7 @@ import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useGestoVoltarPreferencia } from '@/hooks/useGestoVoltarPreferencia';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
+import { routeLabel, segmentLabel } from '@/lib/routeLabels';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
@@ -78,7 +79,21 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
   // historico/pai logico -> telemetria), agora numa implementacao so.
-  const { voltar, destino: destinoVoltar } = useBackNavigation({ origin: 'swipe' });
+  const { voltar, canGoBack, destino: destinoDoVoltar } = useBackNavigation({ origin: 'swipe' });
+  // A.18.61: o indicador do gesto mostra o nome da tela para onde o Voltar leva.
+  // O historico do navegador nao expoe a entrada anterior; guardamos o ultimo
+  // caminho visitado nesta sessao e, quando nao ha um (reload direto), usamos o
+  // pai logico da rota — o mesmo destino do fallback do Voltar.
+  // Ajuste durante o render (padrao React), como em InventoryPage.
+  const [caminhoAnterior, setCaminhoAnterior] = useState<string | null>(null);
+  const [caminhoAtual, setCaminhoAtual] = useState(location.pathname);
+  if (caminhoAtual !== location.pathname) {
+    setCaminhoAnterior(caminhoAtual);
+    setCaminhoAtual(location.pathname);
+  }
+  const rotaDestinoDoGesto = canGoBack && caminhoAnterior ? caminhoAnterior : destinoDoVoltar;
+  const rotuloDestinoDoGesto = routeLabel(rotaDestinoDoGesto)
+    ?? segmentLabel(rotaDestinoDoGesto.split('/').filter(Boolean)[0] ?? '');
 
 
   // A.18.130: guarda a tela atual para o card "continuar onde parei".
@@ -137,7 +152,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const gestoVoltarAtivo = useGestoVoltarPreferencia();
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack, fromEdge } = useSwipeGesture({
+  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -197,8 +212,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               swiping={swipingBack}
               direction={swipeDirection}
               distance={swipeDistance}
-              fromEdge={fromEdge}
-              destinoFallback={destinoVoltar}
+              destinationLabel={rotuloDestinoDoGesto}
             />
           </Suspense>
 
