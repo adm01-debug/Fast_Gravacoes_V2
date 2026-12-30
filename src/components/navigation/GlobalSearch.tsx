@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
+import { apiLimiter } from "@/lib/rateLimiter";
 
-interface SearchResult {
+export interface SearchResult {
   id: string;
   title: string;
   description?: string;
@@ -54,20 +55,30 @@ export function GlobalSearch({
       return;
     }
 
+    let mounted = true;
     const performSearch = async () => {
+      // Conveniencia de UI: o debounce ja reduz a rajada, o balde limita o
+      // que sobra quando alguem segura a tecla. A borda real e o servidor.
+      if (!apiLimiter.tryAcquire()) {
+        if (mounted) setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
       try {
         const searchResults = await onSearch(debouncedQuery);
+        if (!mounted) return;
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
+        if (!mounted) return;
         setResults([]);
       } finally {
-        setIsLoading(false);
+        if (mounted) setIsLoading(false);
       }
     };
 
     performSearch();
+    return () => { mounted = false; };
   }, [debouncedQuery, onSearch]);
 
   // Keyboard navigation
