@@ -1,7 +1,6 @@
-import { memo, useMemo, useState, useCallback } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Home, 
   Calendar, 
@@ -16,16 +15,12 @@ import {
   Settings,
   BookOpen,
   ArrowRightLeft,
-  Download,
-  X,
-  ChevronRight
+  Download
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -90,164 +85,89 @@ interface MobileNavButtonProps {
   isActive: boolean;
   badge?: number;
   onClick: () => void;
-  onHaptic: () => void;
 }
 
 const MobileNavButton = memo(function MobileNavButton({ 
   item, 
   isActive, 
   badge,
-  onClick,
-  onHaptic,
+  onClick 
 }: MobileNavButtonProps) {
   const Icon = item.icon;
   
-  const handleClick = useCallback(() => {
-    onHaptic();
-    onClick();
-  }, [onHaptic, onClick]);
-  
   return (
-    <motion.button
-      onClick={handleClick}
-      whileTap={{ scale: 0.92 }}
-      transition={{ duration: 0.1 }}
+    <button
+      onClick={onClick}
       className={cn(
-        'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
-        'touch-target transition-colors duration-200 ease-out',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[56px]',
+        'touch-target transition-colors duration-200',
         isActive
           ? 'text-primary'
-          : 'text-muted-foreground'
+          : 'text-muted-foreground active:text-foreground'
       )}
       aria-current={isActive ? 'page' : undefined}
-      aria-label={`${item.label}${badge && badge > 0 ? `, ${badge} alertas` : ''}`}
     >
-      {/* Active indicator pill with animation */}
-      <AnimatePresence>
-        {isActive && (
-          <motion.span 
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            exit={{ scaleX: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-primary origin-center"
-            aria-hidden="true"
-          />
+      <div className="relative">
+        <Icon className={cn(
+          'h-5 w-5 transition-transform duration-200',
+          isActive && 'scale-110'
+        )} />
+        {badge !== undefined && badge > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] font-medium rounded-full bg-destructive text-destructive-foreground">
+            {badge > 99 ? '99+' : badge}
+          </span>
         )}
-      </AnimatePresence>
-      
-      <motion.div 
-        className="relative mt-1"
-        animate={{ scale: isActive ? 1.1 : 1 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Icon className="h-6 w-6" />
-        <AnimatePresence>
-          {badge !== undefined && badge > 0 && (
-            <motion.span 
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm"
-            >
-              {badge > 99 ? '99+' : badge}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      </div>
       <span className={cn(
-        'text-[11px] mt-1.5 font-medium truncate max-w-full transition-all duration-200',
-        isActive && 'font-semibold text-primary'
+        'text-[10px] mt-1 font-medium truncate max-w-full',
+        isActive && 'font-semibold'
       )}>
         {item.label}
       </span>
-    </motion.button>
+    </button>
   );
 });
 
 function MoreMenuContent({ 
   items, 
   currentPath, 
-  onNavigate,
-  onClose 
+  onNavigate 
 }: { 
   items: NavItem[];
   currentPath: string;
   onNavigate: (href: string) => void;
-  onClose: () => void;
 }) {
-  const { trigger } = useHapticFeedback();
-  
-  const handleNavigate = useCallback((href: string) => {
-    trigger('light');
-    onNavigate(href);
-  }, [trigger, onNavigate]);
-  
   return (
-    <div className="flex flex-col h-full">
-      {/* Drag handle indicator */}
-      <div className="flex justify-center pt-3 pb-1">
-        <div className="w-10 h-1 rounded-full bg-muted-foreground/30" aria-hidden="true" />
-      </div>
-      
-      {/* Header with close button */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-        <h3 className="text-base font-semibold text-foreground">
+    <ScrollArea className="h-full">
+      <div className="p-4 space-y-2">
+        <h3 className="text-sm font-semibold text-muted-foreground mb-4">
           Mais opções
         </h3>
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={onClose}
-          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-label="Fechar menu"
-        >
-          <X className="h-5 w-5 text-muted-foreground" />
-        </motion.button>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.href === '/' 
+            ? currentPath === '/' 
+            : currentPath.startsWith(item.href);
+          
+          return (
+            <button
+              key={item.id}
+              onClick={() => onNavigate(item.href)}
+              className={cn(
+                'w-full flex items-center gap-3 px-4 py-3 rounded-lg',
+                'touch-target transition-colors',
+                isActive
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-foreground active:bg-muted'
+              )}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="font-medium">{item.label}</span>
+            </button>
+          );
+        })}
       </div>
-      
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-1">
-          {items.map((item, index) => {
-            const Icon = item.icon;
-            const isActive = item.href === '/' 
-              ? currentPath === '/' 
-              : currentPath.startsWith(item.href);
-            
-            return (
-              <motion.button
-                key={item.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.03, duration: 0.2 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleNavigate(item.href)}
-                className={cn(
-                  'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
-                  'touch-target transition-colors duration-200',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
-                  isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-foreground hover:bg-muted active:bg-muted/80'
-                )}
-              >
-                <div className={cn(
-                  'w-10 h-10 rounded-lg flex items-center justify-center transition-colors',
-                  isActive ? 'bg-primary/20' : 'bg-muted'
-                )}>
-                  <Icon className="h-5 w-5" />
-                </div>
-                <span className="flex-1 text-left font-medium">{item.label}</span>
-                <ChevronRight className={cn(
-                  'h-5 w-5 text-muted-foreground transition-transform',
-                  isActive && 'text-primary translate-x-0.5'
-                )} />
-              </motion.button>
-            );
-          })}
-        </div>
-      </ScrollArea>
-    </div>
+    </ScrollArea>
   );
 }
 
@@ -255,12 +175,10 @@ export function MobileNavigation() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isMobile, prefersReducedMotion } = useDevice();
+  const { isMobile } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const { trigger } = useHapticFeedback();
-  const { isVisible } = useScrollDirection({ threshold: 20 });
 
   // Get items based on role
   const primaryItems = useMemo(() => {
@@ -292,40 +210,25 @@ export function MobileNavigation() {
     return location.pathname.startsWith(href);
   };
 
-  const handleNavigate = useCallback((href: string) => {
+  const handleNavigate = (href: string) => {
     navigate(href);
     setSheetOpen(false);
-  }, [navigate]);
-
-  const handleMoreClick = useCallback(() => {
-    trigger('light');
-    setSheetOpen(true);
-  }, [trigger]);
+  };
 
   // Only render on mobile
   if (!isMobile) return null;
 
   return (
-    <motion.nav
-      initial={false}
-      animate={{ 
-        y: isVisible || sheetOpen ? 0 : 100,
-        opacity: isVisible || sheetOpen ? 1 : 0
-      }}
-      transition={{ 
-        duration: prefersReducedMotion ? 0 : 0.2, 
-        ease: 'easeOut' 
-      }}
+    <nav
       className={cn(
         'fixed bottom-0 left-0 right-0 z-50',
-        'bg-background/95 backdrop-blur-xl border-t border-border',
-        'shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.3)]',
+        'bg-background/95 backdrop-blur-lg border-t border-border',
         'pb-safe'
       )}
       role="navigation"
       aria-label="Navegação principal mobile"
     >
-      <div className="flex items-stretch justify-around max-w-md mx-auto">
+      <div className="flex items-stretch justify-around">
         {primaryItems.map((item) => (
           <MobileNavButton
             key={item.id}
@@ -333,42 +236,24 @@ export function MobileNavigation() {
             isActive={isActive(item.href)}
             badge={item.id === 'alerts' ? alertCount : undefined}
             onClick={() => handleNavigate(item.href)}
-            onHaptic={() => trigger('light')}
           />
         ))}
         
         {/* More Menu Button */}
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              transition={{ duration: 0.1 }}
-              onClick={handleMoreClick}
+            <button
               className={cn(
-                'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
-                'touch-target transition-colors duration-200 ease-out',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-                sheetOpen
-                  ? 'text-primary'
-                  : 'text-muted-foreground'
+                'flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[56px]',
+                'touch-target transition-colors duration-200',
+                'text-muted-foreground active:text-foreground'
               )}
             >
-              <motion.div 
-                className="relative mt-1"
-                animate={{ rotate: sheetOpen ? 90 : 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Menu className="h-6 w-6" />
-              </motion.div>
-              <span className={cn(
-                'text-[11px] mt-1.5 font-medium',
-                sheetOpen && 'font-semibold text-primary'
-              )}>
-                Mais
-              </span>
-            </motion.button>
+              <Menu className="h-5 w-5" />
+              <span className="text-[10px] mt-1 font-medium">Mais</span>
+            </button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="h-[65vh] rounded-t-3xl p-0">
+          <SheetContent side="bottom" className="h-[60vh] rounded-t-2xl">
             <SheetHeader className="sr-only">
               <SheetTitle>Menu de navegação</SheetTitle>
             </SheetHeader>
@@ -376,12 +261,11 @@ export function MobileNavigation() {
               items={moreItems}
               currentPath={location.pathname}
               onNavigate={handleNavigate}
-              onClose={() => setSheetOpen(false)}
             />
           </SheetContent>
         </Sheet>
       </div>
-    </motion.nav>
+    </nav>
   );
 }
 
