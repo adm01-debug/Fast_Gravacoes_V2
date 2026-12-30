@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -110,11 +105,9 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
-      {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
-          o Voltar levava para fora do app em vez da home. */}
-      <MobileHeader title="Instalar App" showBack={true} backTo="/" />
+      <MobileHeader title="Instalar App" showBack={true} />
       <MobileHeaderSpacer />
 
       <div className="p-4 md:p-8">
@@ -131,9 +124,9 @@ const InstallAppPage = () => {
               <Smartphone className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</h1>
-          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-            QUALIDADE + VELOCIDADE
+          <h1 className="text-3xl font-bold text-foreground">Instalar 52 STÚDIOS DE GRAVAÇÃO</h1>
+          <p className="text-muted-foreground">
+            Instale o app no seu dispositivo para acesso rápido e offline
           </p>
 
           {/* Online Status */}
@@ -163,7 +156,7 @@ const InstallAppPage = () => {
               </CardTitle>
               <CardDescription>
                 {isInstalled
-                  ? "O FAST GRAVAÇÕES já está instalado no seu dispositivo"
+                  ? "O 52 STÚDIOS DE GRAVAÇÃO já está instalado no seu dispositivo"
                   : "Adicione à sua tela inicial para acesso rápido"
                 }
               </CardDescription>
@@ -305,7 +298,7 @@ const InstallAppPage = () => {
         </motion.div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 
