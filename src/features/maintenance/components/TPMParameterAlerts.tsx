@@ -1,51 +1,67 @@
-import { useState, useEffect } from 'react';
-import { Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+ 
+import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
+interface TPMParameterAlert {
+  id: string;
+  parameter_name: string | null;
+  recorded_value: string | number | null;
+  recommended_range: string | null;
+  created_at: string | null;
+  execution?: {
+    machine?: {
+      name?: string | null;
+      code?: string | null;
+    } | null;
+  } | null;
+}
+
 export function TPMParameterAlerts() {
-  const [alerts, setAlerts] = useState<any[]>([]);
+  const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchAlerts();
-
-    // Subscription for new alerts
-    const channel = supabase
-      .channel('parameter-alerts')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tpm_parameter_alerts' }, () => {
-        fetchAlerts();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
+  const isMountedRef = useRef(true);
 
   const fetchAlerts = async () => {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
         .from('tpm_parameter_alerts')
+        // execution_id referencia maintenance_records (o fluxo de conclusão
+        // grava record.id, nunca tpm_executions.id — ver migration
+        // 20261001143400_realign_tpm_execution_fks).
         .select('*, execution:maintenance_records(id, machine:machines(name, code))')
         .eq('is_resolved', false)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAlerts(data || []);
+      setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
     } catch (err) {
       logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount de fonte externa (Supabase); o fetch alem disso e retriggerado pelo channel, nao por props/state.
+    fetchAlerts();
+    return () => { isMountedRef.current = false; };
+  }, []);
+
+  // Subscription for new alerts
+  useRealtimeChannel('parameter-alerts', [{ table: 'tpm_parameter_alerts' }], () => {
+    fetchAlerts();
+  });
 
   const resolveAlert = async (id: string) => {
     try {
@@ -67,7 +83,7 @@ export function TPMParameterAlerts() {
   return (
     <Card className="card-glass border-warning/30">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg font-display text-warning">
+        <CardTitle className="flex items-center gap-2 text-lg text-title text-warning">
           <Zap className="h-5 w-5" />
           Desvios de Regulagem Técnica
           <Badge variant="outline" className="ml-2 bg-warning/10 border-warning/30 text-warning">
@@ -92,7 +108,7 @@ export function TPMParameterAlerts() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-warning uppercase">{alert.parameter_name}</span>
                     <span className="text-[10px] text-muted-foreground">
-                      {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR })}
+                      {alert.created_at ? formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR }) : '—'}
                     </span>
                   </div>
                   <p className="text-sm">
