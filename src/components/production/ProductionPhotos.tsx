@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +14,9 @@ import {
   ChevronRight,
   Maximize2,
   Image as ImageIcon,
-  Clock} from 'lucide-react';
+  Clock,
+  User
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -69,12 +73,8 @@ export function ProductionPhotos({
           <Dialog key={index}>
             <DialogTrigger asChild>
               <div
-                role="button"
-                tabIndex={0}
-                aria-label={`Ampliar foto ${index + 1}`}
-                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all shadow-sm"
                 onClick={() => setSelectedPhotoIndex(index)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPhotoIndex(index); } }}
               >
                 <img
                   src={photo}
