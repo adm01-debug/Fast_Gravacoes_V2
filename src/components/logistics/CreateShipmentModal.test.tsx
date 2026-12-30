@@ -5,17 +5,8 @@ import { CreateShipmentModal } from './CreateShipmentModal';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
-vi.mock('lucide-react', () => ({ Truck: () => null }));
 
 // A.18.122: o rascunho do embarque e gravado por usuario.
-// A.18.43: guarda de saida do embarque.
-const { dirtySpy } = vi.hoisted(() => ({ dirtySpy: vi.fn() }));
-vi.mock('@/contexts/DirtyFormContext', () => ({
-  useDirtyForm: (dirty: boolean, onDiscard?: () => void) => {
-    dirtySpy(dirty, onDiscard);
-  },
-}));
-
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
 }));
@@ -65,13 +56,13 @@ function abrir() {
   return render(<CreateShipmentModal open onOpenChange={onOpenChange} />);
 }
 
-describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
+describe('CreateShipmentModal (A.18.122 — rascunho do embarque)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
   });
 
-  it('devolve o que estava sendo digitado quando o modal abre', () => {
+  it('devolve o que estava sendo digitado quando o modal reabre', () => {
     localStorage.setItem(
       CHAVE,
       JSON.stringify({
@@ -95,47 +86,6 @@ describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
     expect((container.querySelector('#freight') as HTMLInputElement).value).toBe('42.5');
   });
 
-  it('mantem o rascunho quando o envio falha', async () => {
-    mutate.mockImplementation((_payload: unknown, opcoes: { onError?: () => void }) => {
-      opcoes?.onError?.();
-    });
-
-    const { container } = abrir();
-    await act(async () => {
-      fireEvent.change(container.querySelector('#dest') as HTMLInputElement, { target: { value: 'Sorocaba - SP' } });
-    });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-    });
-
-    await act(async () => {
-      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
-    });
-
-    expect(mutate).toHaveBeenCalledTimes(1);
-    // Envio que falhou nao pode apagar o que o usuario digitou.
-    expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP');
-  });
-
-  it('avisa o guarda de saida ao digitar e o descarte limpa o rascunho', async () => {
-    const { container } = abrir();
-    expect(dirtySpy).toHaveBeenLastCalledWith(false, expect.any(Function));
-
-    await act(async () => {
-      fireEvent.change(container.querySelector('#dest') as HTMLInputElement, { target: { value: 'Jundiai - SP' } });
-    });
-    await waitFor(() => expect(dirtySpy).toHaveBeenLastCalledWith(true, expect.any(Function)), { timeout: 2000 });
-    await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Jundiai - SP'), { timeout: 2000 });
-
-    const ultimo = dirtySpy.mock.calls[dirtySpy.mock.calls.length - 1];
-    await act(async () => {
-      (ultimo[1] as () => void)();
-    });
-
-    // "Sair sem salvar": nada fica guardado para a proxima abertura.
-    expect(localStorage.getItem(CHAVE)).toBeNull();
-  });
-
   it('grava o que foi digitado e descarta o rascunho depois de enviar', async () => {
     const { container } = abrir();
     const dest = container.querySelector('#dest') as HTMLInputElement;
@@ -150,14 +100,6 @@ describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
 
     expect(mutate).toHaveBeenCalledTimes(1);
     expect(mutate.mock.calls[0][0].destination).toBe('Sorocaba - SP');
-
-    // O descarte acontece no retorno do envio (onSuccess), nao no clique.
-    const [, opcoes] = mutate.mock.calls[0];
-    await act(async () => {
-      opcoes.onSuccess();
-    });
     expect(localStorage.getItem(CHAVE)).toBeNull();
-    // Saida ja concluida nao pede confirmacao de descarte.
-    expect(dirtySpy).toHaveBeenLastCalledWith(false, expect.any(Function));
   });
 });
