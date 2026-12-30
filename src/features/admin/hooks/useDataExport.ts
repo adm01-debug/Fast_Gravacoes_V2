@@ -1,32 +1,12 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRowsByCursor } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
-
-// Hard cap on exported rows — keeps a single export from ballooning browser
-// memory. When exactly this many rows come back, the result was truncated.
-const MAX_EXPORT_ROWS = 10000;
-
-// Tabelas que a edge function `excel-export` aceita (mesma allowlist do
-// servidor). Ela exporta até 20.000 linhas, só para coordenador/gerente/admin,
-// e neutraliza fórmulas no CSV. Filtro: igualdade, ou lista de valores (`in`).
-// Só gera CSV, sem ordenação própria.
-const TABELAS_EXPORTAVEIS_NO_SERVIDOR: ReadonlySet<string> = new Set([
-  'jobs', 'machines', 'techniques', 'maintenance_schedules', 'maintenance_records',
-  'production_lots', 'energy_consumption', 'spc_measurements', 'operator_rankings',
-  'shift_handovers',
-]);
-
-export function podeExportarNoServidor(tabela: string, formato: ExportFormat = 'csv'): boolean {
-  return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);
-}
 
 export interface ExportOptions {
   columns?: string[];
@@ -35,23 +15,6 @@ export interface ExportOptions {
   sortOrder?: 'asc' | 'desc';
   format?: ExportFormat;
   fileName?: string;
-}
-
-export interface AuditExportFilters {
-  entityType?: string;
-  entityId?: string;
-  fromDate?: string;
-  toDate?: string;
-}
-
-interface AuditLogEntry {
-  created_at: string;
-  action: string;
-  actor_email?: string | null;
-  actor_id?: string | null;
-  entity_type: string;
-  entity_id: string;
-  changed_fields?: string[] | null;
 }
 
 function convertToCSV(data: Record<string, unknown>[], columns?: string[]): string {
@@ -63,7 +26,7 @@ function convertToCSV(data: Record<string, unknown>[], columns?: string[]): stri
     keys.map(key => {
       const value = row[key];
       if (value === null || value === undefined) return '';
-      const str = sanitizeCsvCell(String(value));
+      const str = String(value);
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -89,33 +52,6 @@ function downloadFile(content: string, fileName: string, mimeType: string) {
 export function useDataExport(tableName: TableName) {
   const [isExporting, setIsExporting] = useState(false);
 
-  // Quando o limite do navegador corta a exportação, o servidor refaz o mesmo
-  // pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo
-  // parcial já baixado continua valendo.
-  const exportViaServidor = useCallback(async (options: ExportOptions = {}) => {
-    const { columns, filters, fileName } = options;
-    const aviso = toast.loading('Exportando no servidor...');
-    try {
-      const filtrosIgualdade = Object.fromEntries(
-        Object.entries(filters ?? {}).filter(([, v]) => v && v.length > 0),
-      );
-      const { data, error } = await supabase.functions.invoke('excel-export', {
-        body: { table: tableName, columns, filters: filtrosIgualdade },
-      });
-      if (error) throw error;
-      const csv = typeof data === 'string' ? data : '';
-      if (!csv) {
-        toast.info('Nenhum dado para exportar', { id: aviso });
-        return;
-      }
-      downloadFile(csv, `${fileName ?? `${tableName}_export_${new Date().toISOString().split('T')[0]}`}_servidor.csv`, 'text/csv');
-      toast.success('Exportação completa baixada', { id: aviso });
-    } catch (error) {
-      toast.dismiss(aviso);
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação pelo servidor');
-    }
-  }, [tableName]);
-
   const exportData = useCallback(async (options: ExportOptions = {}) => {
     const {
       columns,
@@ -130,17 +66,8 @@ export function useDataExport(tableName: TableName) {
 
     try {
       const selectColumns = columns ? columns.join(',') : '*';
-      // Dynamic table name requires generic-erased cast; use a narrow builder shape.
-      type QueryBuilder = {
-        eq(col: string, val: unknown): QueryBuilder;
-        in(col: string, val: unknown[]): QueryBuilder;
-        gte(col: string, val: unknown): QueryBuilder;
-        lte(col: string, val: unknown): QueryBuilder;
-        order(col: string, opts?: { ascending?: boolean }): QueryBuilder;
-        limit(n: number): QueryBuilder;
-        then: PromiseLike<{ data: Record<string, unknown>[] | null; error: Error | null }>['then'];
-      };
-      let query = supabase.from(tableName).select(selectColumns) as unknown as QueryBuilder;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic table name requires runtime cast
+      let query = (supabase.from(tableName) as any).select(selectColumns);
 
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
@@ -154,26 +81,13 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      // Fetch one row beyond the cap: its presence proves truncation, so a
-      // table with exactly MAX_EXPORT_ROWS rows doesn't trigger a false
-      // truncation warning. The sentinel row is never exported.
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(MAX_EXPORT_ROWS + 1);
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
-      const { data: fetched, error } = await query;
+      const { data, error } = await query;
       if (error) throw error;
-      if (!fetched || fetched.length === 0) {
+      if (!data || data.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
-      }
-      const truncated = fetched.length > MAX_EXPORT_ROWS;
-      const data = truncated ? fetched.slice(0, MAX_EXPORT_ROWS) : fetched;
-      if (truncated) {
-        toast.warning(`Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} registros`, {
-          description: 'Use filtros para reduzir o volume e exportar o restante.',
-          ...(podeExportarNoServidor(tableName, format)
-            ? { action: { label: 'Exportar mais no servidor', onClick: () => { void exportViaServidor(options); } } }
-            : {}),
-        });
       }
 
       const defaultFileName = `${tableName}_export_${new Date().toISOString().split('T')[0]}`;
@@ -187,46 +101,27 @@ export function useDataExport(tableName: TableName) {
         downloadFile(json, `${exportFileName}.json`, 'application/json');
       }
 
-      if (data.length === 10_000) {
-        toast.warning('Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados.');
-      }
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro na exportação: ${message}`);
     } finally {
       setIsExporting(false);
     }
-  }, [tableName, exportViaServidor]);
+  }, [tableName]);
 
-  const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
+  const exportAuditTrail = useCallback(async (filters: any, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
-      // limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes.
-      // Paginação por cursor na tupla (created_at, id): audit_log recebe
-      // INSERTs durante a exportação e offset puro duplicaria/omitir linhas.
-      let query = supabase.from('audit_log').select('*')
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false });
+      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
 
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);
       if (filters.fromDate) query = query.gte('created_at', filters.fromDate);
       if (filters.toDate) query = query.lte('created_at', filters.toDate);
 
-      type AuditLogRow = Database['public']['Tables']['audit_log']['Row'];
-      const data = await fetchAllRowsByCursor<AuditLogRow, Pick<AuditLogRow, 'created_at' | 'id'>>(
-        (cursor, limit) => {
-          let page = query;
-          if (cursor) {
-            page = page.or(
-              `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
-            );
-          }
-          return page.limit(limit);
-        },
-        (row) => ({ created_at: row.created_at, id: row.id }),
-        { pageSize: 1000, maxRows: 10000 },
-      );
+      const { data, error } = await query;
+      if (error) throw error;
       if (!data || data.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
@@ -245,7 +140,7 @@ export function useDataExport(tableName: TableName) {
         doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 14, 22);
 
         const tableHeaders = ['Data', 'Ação', 'Usuário', 'Entidade', 'Campos Alterados'];
-        const tableBody = (data as AuditLogEntry[]).map((entry) => [
+        const tableBody = data.map((entry: any) => [
           format(new Date(entry.created_at), 'dd/MM/yy HH:mm'),
           entry.action,
           entry.actor_email || entry.actor_id || 'Sistema',
