@@ -62,6 +62,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
+import { useAnuncioAcessivel } from "@/hooks/useLiveAnnounce";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
 // Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
@@ -117,6 +118,8 @@ export function JobDetailsModal({
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
   const { isManager, isAdmin } = useAuth();
+  // A.18.87: a confirmacao do salvamento tambem vai para a regiao aria-live.
+  const anunciar = useAnuncioAcessivel();
   const queryClient = useQueryClient();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
@@ -211,6 +214,7 @@ export function JobDetailsModal({
         data: payload,
       });
       toast.success(t('jobs.jobUpdated'));
+      anunciar.sucesso('OS atualizada');
       setIsEditing(false);
     } catch (error) {
       const conflito = error instanceof JobConflictError
@@ -255,6 +259,7 @@ export function JobDetailsModal({
         // sobrescrita que o usuario acabou de autorizar.
         await updateJobMutation.mutateAsync({ jobId: jobView.id, expectedUpdatedAt: null, data: payload });
         toast.success(t('jobs.jobUpdated'));
+        anunciar.sucesso('OS atualizada');
         setIsEditing(false);
       } catch {
         // Demais erros: tratados pelo handler da mutation.
