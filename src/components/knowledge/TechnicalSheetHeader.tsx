@@ -4,6 +4,14 @@ import { AlertCircle, BadgeCheck, CheckCircle2, Clock, Copy, Edit, FileDown, QrC
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
 import { KnowledgeStatusBadge } from '@/components/knowledge/KnowledgeStatusBadge';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useTechnicalSheetStatus } from '@/hooks/technical-sheets/useTechnicalSheetStatus';
@@ -22,9 +30,13 @@ interface TechnicalSheetHeaderProps {
   onExportPDF: () => void;
   onEdit?: () => void;
   onDuplicate?: () => void;
+  /** A.12.14: publicar/rebaixar a ficha sem abrir o editor. */
+  onStatusChange?: (status: TechnicalSheet['status']) => void;
+  isUpdatingStatus?: boolean;
 }
 
-export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate }: TechnicalSheetHeaderProps) {
+export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate,
+  onStatusChange, isUpdatingStatus }: TechnicalSheetHeaderProps) {
   // Só coordenador grava status (policy "Coordinators can manage technical
   // sheets", que exige o papel coordinator — admin não passa).
   const { role } = useAuth();
@@ -54,7 +66,25 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               </div>
               <div className="flex items-center gap-3">
                 <CardTitle className="text-xl truncate">{sheet.title}</CardTitle>
-                <KnowledgeStatusBadge status={sheet.status} />
+                {onStatusChange ? (
+                  <Select
+                    value={sheet.status}
+                    onValueChange={(v) => onStatusChange(v as TechnicalSheet['status'])}
+                    disabled={isUpdatingStatus}
+                  >
+                    <SelectTrigger className="h-6 w-auto gap-1 px-2 text-[10px] font-bold uppercase border-primary/30 bg-primary/5" aria-label="Situação da ficha">
+                      {isUpdatingStatus ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Rascunho</SelectItem>
+                      <SelectItem value="review_needed">Revisão necessária</SelectItem>
+                      <SelectItem value="published">Publicada</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <KnowledgeStatusBadge status={sheet.status} />
+                )}
                 <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
               </div>
               <div className="flex items-center gap-4 mt-1">
@@ -89,17 +119,19 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
                 <QrCode className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5" aria-label="Exportar PDF">
                 <FileDown className="h-4 w-4" />
                 <span className="hidden sm:inline">PDF</span>
               </Button>
               {onEdit && (
-                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5" aria-label="Editar">
                   <Edit className="h-4 w-4" />
                   <span className="hidden sm:inline">Editar</span>
                 </Button>
               )}
-              {podePublicar && (
+              {/* O seletor de situação (onStatusChange) já cobre publicar/rebaixar; este botão
+                  é o caminho para quem renderiza o cabeçalho sem esse seletor. */}
+              {podePublicar && !onStatusChange && (
                 <Button
                   variant={isPublicada ? 'outline' : 'default'}
                   size="sm"

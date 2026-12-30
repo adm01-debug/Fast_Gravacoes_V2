@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   verifyDispose: vi.fn(),
   getUser: vi.fn(),
   onAuthStateChange: vi.fn(),
-  insert: vi.fn(),
+  invoke: vi.fn(),
   authCb: null as null | ((event: string, session: { user?: { id?: string } } | null) => void),
 }));
 
@@ -32,7 +32,8 @@ vi.mock('@/integrations/supabase/client', () => ({
       // substituída por uma sem 2FA e esta chamada aparece.
       signInWithPassword: vi.fn(),
     },
-    from: vi.fn(() => ({ insert: mocks.insert })),
+    // Etapa 218: a trilha de seguranca so aceita escrita pela edge
+    functions: { invoke: mocks.invoke },
   },
 }));
 
@@ -72,7 +73,7 @@ describe('ReauthProvider', () => {
     mocks.verifySignIn.mockResolvedValue({ data: { user: { id: 'user-a' } }, error: null });
     mocks.verifySignOut.mockResolvedValue({ error: null });
     mocks.verifyDispose.mockResolvedValue(undefined);
-    mocks.insert.mockResolvedValue({ error: null });
+    mocks.invoke.mockResolvedValue({ data: null, error: null });
   });
 
   it('não prossegue com senha incorreta (etapa 233)', async () => {
@@ -91,8 +92,9 @@ describe('ReauthProvider', () => {
     // O cliente de verificação é descartado mesmo quando a senha está errada.
     await waitFor(() => expect(mocks.verifyDispose).toHaveBeenCalled());
     // A tentativa recusada fica registrada para auditoria.
-    await waitFor(() => expect(mocks.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ event_type: 'reauth_failed' }),
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith(
+      'security-alert',
+      expect.objectContaining({ body: expect.objectContaining({ event_type: 'reauth_failed' }) }),
     ));
   });
 

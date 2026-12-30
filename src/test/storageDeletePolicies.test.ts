@@ -51,6 +51,8 @@ interface PolicyDelete {
   arquivo: string;
   papeis: string[];
   using: string;
+  /** AS RESTRICTIVE nao concede nada: so restringe o que outra policy liberou. */
+  restritiva: boolean;
 }
 
 /** Remove comentarios de linha e de bloco antes de ler o SQL. */
@@ -94,15 +96,21 @@ function policiesDeleteVigentes(): Map<string, PolicyDelete> {
     let m: RegExpExecArray | null;
     while ((m = drop.exec(sql)) !== null) vigentes.delete(m[1]);
 
-    const create = /CREATE\s+POLICY\s+"([^"]+)"\s+ON\s+storage\.objects\s+FOR\s+DELETE\s+TO\s+([a-z_,\s]+?)\s+USING/gi;
+    // `AS PERMISSIVE` e opcional na sintaxe e e o que a regeneracao de RLS
+    // (20261204100000_f184_190_rls_subselect.sql) escreve. Sem aceitar a
+    // clausula, as policies de execution-evidence/tpm-evidences/tpm_signatures
+    // ficavam invisiveis aqui e o teste acusava balde sem DELETE que tem.
+    const create =
+      /CREATE\s+POLICY\s+"([^"]+)"\s+ON\s+storage\.objects\s+(?:AS\s+(PERMISSIVE|RESTRICTIVE)\s+)?FOR\s+DELETE\s+TO\s+([a-z_,\s]+?)\s+USING/gi;
     while ((m = create.exec(sql)) !== null) {
       const grupo = grupoBalanceado(sql, m.index + m[0].length);
       if (!grupo) continue;
       vigentes.set(m[1], {
         nome: m[1],
         arquivo: file,
-        papeis: m[2].split(',').map((p) => p.trim().toLowerCase()).filter(Boolean),
+        papeis: m[3].split(',').map((p) => p.trim().toLowerCase()).filter(Boolean),
         using: grupo.texto,
+        restritiva: (m[2] ?? '').toUpperCase() === 'RESTRICTIVE',
       });
     }
   }
@@ -114,6 +122,20 @@ const policies = policiesDeleteVigentes();
 /** has_role sem schema resolve para public.has_role (search_path=public). */
 const HAS_ROLE_SEM_APP_PRIVATE = /(?<!app_private\.)\bhas_role\s*\(/i;
 
+/**
+ * `owner = auth.uid()` e `(SELECT auth.uid()) = owner` sao a mesma regra: a
+ * regeneracao de RLS inverteu os lados ao embrulhar a chamada no subselect
+ * (f184/f190). Olhar so um sentido deixaria de reconhecer policy que funciona.
+ */
+const DONO_APAGA = [
+  /\bowner\s*=\s*\(?\s*(?:SELECT\s+)?auth\.uid\(\)/i,
+  /\(?\s*(?:SELECT\s+)?auth\.uid\(\)\s*\)?\s*=\s*owner\b/i,
+];
+
+function deixaODonoApagar(using: string): boolean {
+  return DONO_APAGA.some((re) => re.test(using));
+}
+
 function policiesDoBalde(balde: string): PolicyDelete[] {
   return [...policies.values()].filter((p) => p.using.includes(`'${balde}'`));
 }
@@ -122,10 +144,11 @@ describe('policies de DELETE em storage.objects (estado vigente das migrations)'
   it.each(BALDES_COM_DELETE)('%s tem policy de DELETE vigente para o dono do objeto', (balde) => {
     const utilizaveis = policiesDoBalde(balde).filter(
       (p) =>
+        !p.restritiva &&
         p.papeis.includes('authenticated') &&
         !p.papeis.includes('anon') &&
         !p.papeis.includes('public') &&
-        /owner\s*=\s*(?:\(\s*SELECT\s+)?auth\.uid\(\)/i.test(p.using),
+        deixaODonoApagar(p.using),
     );
 
     expect(

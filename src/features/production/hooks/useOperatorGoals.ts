@@ -87,6 +87,8 @@ export function useOperatorGoals() {
   // Create goal mutation
   const createGoalMutation = useMutation({
     mutationFn: async (input: CreateGoalInput) => {
+      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para criar a meta.');
+
       const { data, error } = await supabase
         .from('operator_goals')
         .insert({
@@ -95,7 +97,7 @@ export function useOperatorGoals() {
           target_value: input.target_value,
           period_start: input.period_start,
           period_end: input.period_end,
-          created_by: user?.id,
+          created_by: user.id,
         })
         .select()
         .single();
@@ -115,14 +117,19 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
+      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
+      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select()
-        .single();
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
+      }
       return data;
     },
     onSuccess: () => {

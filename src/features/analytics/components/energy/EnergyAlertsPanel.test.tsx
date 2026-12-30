@@ -9,6 +9,9 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), auth: { getSession: vi.fn() } },
 }));
 vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
+vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
+  useBusinessConfig: () => ({ getConfig: (_k: string, d?: unknown) => d, updateConfig: vi.fn(), isUpdating: false }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const alert = {

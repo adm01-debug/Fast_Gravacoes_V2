@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useKPIAlerts } from '@/features/analytics/hooks/useKPIAlerts';
+import { useAuth } from '@/features/auth';
 
 /**
  * Lista os alertas de limiar persistidos por `public.check_and_notify_kpi_alert`.
@@ -16,6 +17,11 @@ import { useKPIAlerts } from '@/features/analytics/hooks/useKPIAlerts';
  */
 const PersistedKPIAlertsComponent = () => {
   const { alertas, total, isLoading, error, resolveAlert } = useKPIAlerts();
+  // A.9.78: a policy de SELECT em kpi_alerts libera admin, manager e coordinator
+  // (a rota /kpis é deles). Só o operator não lê alertas por RLS, então para
+  // ele mantemos o aviso de permissão.
+  const { role } = useAuth();
+  const semPermissao = role === 'operator';
 
   return (
     <Card className="glass-card">
@@ -32,6 +38,12 @@ const PersistedKPIAlertsComponent = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
+        {semPermissao && !isLoading && (
+          <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+            Os alertas do motor de KPI são visíveis para coordenadores, gestores e administradores. Peça a um
+            deles para acompanhar ou resolver estes alertas.
+          </p>
+        )}
         {isLoading && (
           <div className="space-y-2">
             <Skeleton className="h-14 w-full" />
