@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/purity, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
@@ -50,7 +49,7 @@ export function usePerformanceMetrics(componentName: string) {
           }
         });
       } catch (err) {
-        logger.warn('Falha ao persistir trace de render', err, 'usePerformanceMetrics');
+        // Silently fail telemetry persistence to not impact user
       }
     };
 
@@ -87,7 +86,7 @@ export function usePerformanceMetrics(componentName: string) {
         }
       });
     } catch (err) {
-      logger.warn('Falha ao persistir trace de fetch', err, 'usePerformanceMetrics');
+      // Silently fail telemetry persistence
     }
   };
 
