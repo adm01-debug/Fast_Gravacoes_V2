@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
-import { settingsSchema } from '@/schemas/settingsSchema';
 
 interface UserPreferences {
   language: string;
@@ -33,19 +32,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     try {
       const stored = localStorage.getItem('user-preferences');
-      if (!stored) return defaultPreferences;
-      const raw = JSON.parse(stored) as Record<string, unknown>;
-      // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
-      // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
-      const parsed = settingsSchema.partial().safeParse(raw);
-      const layout = Array.isArray(raw.dashboardLayout)
-        ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
-        : defaultPreferences.dashboardLayout;
-      return {
-        ...defaultPreferences,
-        ...(parsed.success ? parsed.data : {}),
-        dashboardLayout: layout,
-      };
+      return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
     } catch {
       return defaultPreferences;
     }
