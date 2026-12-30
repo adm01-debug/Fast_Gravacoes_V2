@@ -88,13 +88,20 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   const itemsInsert = vi.fn((_rows: Array<Record<string, unknown>>) => ({ select: itemInsertSelect }));
 
   // inventory_movements
-  const movementsEq = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
-  const movementsOrderReturn: Record<string, unknown> & { eq: typeof movementsEq } = {
+  // N31: o historico pagina com fetchAllRows, entao a cadeia real e
+  // select -> order -> order(desempate) -> [eq(item_id)] -> range -> thenavel.
+  // O objeto e auto-referente para aceitar N orders e continuar encadeando
+  // depois do .eq().
+  const movementsPage = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
+  const movementsChain: Record<string, unknown> = {
     data: opts.movements ?? [],
     error: opts.movementsError ?? null,
-    eq: movementsEq,
+    range: movementsPage,
   };
-  const movementsOrder = vi.fn(() => movementsOrderReturn);
+  movementsChain.order = vi.fn(() => movementsChain);
+  const movementsEq = vi.fn(() => movementsChain);
+  movementsChain.eq = movementsEq;
+  const movementsOrder = movementsChain.order as Mock;
   const movementsSelect = vi.fn(() => ({ order: movementsOrder }));
 
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'mv-x' }, error: null });
@@ -162,6 +169,9 @@ describe('useInventoryMovements', () => {
 
     expect(supabase.from).toHaveBeenCalledWith('inventory_movements');
     expect(mocks.movementsOrder).toHaveBeenCalledWith('created_at', { ascending: false });
+    // N31: sem desempate por id a paginacao por offset pode duplicar/omitir
+    // linhas quando duas movements tem o mesmo created_at.
+    expect(mocks.movementsOrder).toHaveBeenCalledWith('id', { ascending: false });
     expect(mocks.movementsEq).not.toHaveBeenCalled();
     expect(result.current.data).toEqual([{ id: 'm1' }]);
   });

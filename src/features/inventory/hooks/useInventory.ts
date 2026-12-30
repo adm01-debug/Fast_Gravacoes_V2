@@ -304,15 +304,18 @@ export function useInventoryMovements(itemId?: string) {
       let query = supabase
         .from('inventory_movements')
         .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
       
       if (itemId) {
         query = query.eq('item_id', itemId);
       }
       
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
+      // N31: sem paginacao o PostgREST corta em max-rows (1000) e o resto do
+      // historico sumia sem erro. A saida do ledger tem que ser completa —
+      // conferencia de estoque com registro faltando e pior que sem registro.
+      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
+      return rows;
     },
     enabled: Boolean(user?.id),
   });
