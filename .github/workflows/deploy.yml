@@ -94,7 +94,7 @@ jobs:
 
       - name: Portoes de codigo (rota sem menu, pins de npm, link de reset)
         # Mesmos portoes que o job `lint` do ci.yml roda. Nenhum depende do banco.
-        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset && npm run quality:edge-contract
+        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset
 
       - name: Testes dos scripts de CI
         run: npm run test:scripts
