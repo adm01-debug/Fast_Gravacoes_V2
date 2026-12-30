@@ -1,21 +1,14 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
+import { useJobs, useTechniques, useMachines, useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
 import { notifyStatusChange } from '@/hooks/useNotifications';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
-import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
-import { SwipeActions, SwipeActionPresets } from '@/components/mobile/SwipeActions';
-import { EmptyState } from '@/components/ui/empty-state';
 import { 
   User,
   Play,
@@ -24,30 +17,52 @@ import {
   Clock,
   AlertTriangle,
   Package,
-  ClipboardCheck,
-  Maximize
+  ClipboardCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { JobStatus } from '@/types/scheduling';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
+import { Job } from '@/types/scheduling';
+
+// Convert DbJob to Job for modal compatibility
+function dbJobToJob(dbJob: DbJob): Job {
+  return {
+    id: dbJob.id,
+    orderNumber: dbJob.order_number,
+    client: dbJob.client,
+    product: dbJob.product,
+    quantity: dbJob.quantity,
+    techniqueId: dbJob.technique_id as Job['techniqueId'],
+    machineId: dbJob.machine_id || '',
+    operatorId: '',
+    scheduledDate: dbJob.scheduled_date ? new Date(dbJob.scheduled_date) : new Date(),
+    startTime: dbJob.start_time || '',
+    endTime: dbJob.end_time || '',
+    estimatedDuration: dbJob.estimated_duration,
+    status: dbJob.status as Job['status'],
+    gravureColor: dbJob.gravure_color || '',
+    notes: dbJob.notes || undefined,
+    actualStartTime: dbJob.actual_start_time ? new Date(dbJob.actual_start_time) : undefined,
+    actualEndTime: dbJob.actual_end_time ? new Date(dbJob.actual_end_time) : undefined,
+    lostPieces: dbJob.lost_pieces || undefined,
+    priority: dbJob.priority as Job['priority'],
+    createdAt: new Date(dbJob.created_at),
+    updatedAt: new Date(dbJob.updated_at),
+    createdBy: '',
+  };
+}
 
 export default function OperatorView() {
-  const navigate = useNavigate();
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
-  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productionJob, setProductionJob] = useState<DbJob | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useSchedulingData();
+  const { data: jobs, isLoading: jobsLoading } = useJobs();
+  const { data: techniques } = useTechniques();
+  const { data: machines, isLoading: machinesLoading } = useMachines();
   const updateStatus = useUpdateJobStatus();
-  const { isOnline, cacheData, getCachedJobs, getCachedMachines } = useOfflineSync();
 
-  // Cache data on mount for offline use
-  useEffect(() => {
-    cacheData();
-  }, []);
+  const isLoading = jobsLoading || machinesLoading;
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -87,12 +102,17 @@ export default function OperatorView() {
   };
 
   const handleJobClick = (job: DbJob) => {
-    setSelectedJob(job);
+    setSelectedJob(dbJobToJob(job));
     setIsModalOpen(true);
   };
 
-  const getTechnique = getTechniqueById;
-  const getMachine = getMachineById;
+  const getTechnique = (techniqueId: string) => {
+    return techniques?.find(t => t.id === techniqueId);
+  };
+
+  const getMachine = (machineId: string | null) => {
+    return machines?.find(m => m.id === machineId);
+  };
 
   if (isLoading) {
     return (
@@ -126,26 +146,21 @@ export default function OperatorView() {
         onOpenChange={setIsProductionModalOpen}
       />
       
-      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
-        <Breadcrumbs />
-        
-        {/* Offline Sync Indicator */}
-        <OfflineSyncIndicator variant="full" />
-
+      <div className="p-8 space-y-6 animate-fade-in-up">
         {/* Header */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold">
+            <h1 className="text-3xl font-display font-bold">
               <span className="gradient-text">Visão do Operador</span>
             </h1>
-            <p className="text-muted-foreground text-sm">
-              Gerencie suas produções {!isOnline && '(Modo Offline)'}
+            <p className="text-muted-foreground">
+              Gerencie suas produções
             </p>
           </div>
           
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
             <Select value={selectedMachine} onValueChange={setSelectedMachine}>
-              <SelectTrigger className="w-full sm:w-[220px] bg-card/50 border-border/50">
+              <SelectTrigger className="w-[220px] bg-card/50 border-border/50">
                 <User className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Selecionar máquina" />
               </SelectTrigger>
@@ -158,34 +173,17 @@ export default function OperatorView() {
                 ))}
               </SelectContent>
             </Select>
-            
-            <VoiceButton onCommand={(cmd) => {
-              if (cmd.startsWith('navigate:')) {
-                const dest = cmd.replace('navigate:', '');
-                if (dest.includes('kiosk')) navigate('/kiosk');
-              }
-            }} />
-            
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => navigate('/kiosk')}
-              className="gap-2"
-            >
-              <Maximize className="h-4 w-4" />
-              Modo Kiosk
-            </Button>
           </div>
         </div>
 
         {/* In Production */}
         {inProductionJobs.length > 0 && (
-          <div className="space-y-3 sm:space-y-4">
-            <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
               <Play className="h-5 w-5 text-cyan-400" />
               Em Produção
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {inProductionJobs.map(job => {
                 const technique = getTechnique(job.technique_id);
                 const machine = getMachine(job.machine_id);
@@ -308,12 +306,12 @@ export default function OperatorView() {
           </h2>
           
           {readyJobs.length === 0 ? (
-            <EmptyState
-              variant="no-events"
-              title="Nenhum job aguardando"
-              description="Não há jobs prontos para produção no momento."
-              size="sm"
-            />
+            <Card className="glass-card">
+              <CardContent className="py-12 text-center">
+                <Clock className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-30" />
+                <p className="text-muted-foreground">Nenhum job aguardando produção</p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {readyJobs.map(job => {
