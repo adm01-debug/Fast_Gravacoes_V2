@@ -17,9 +17,7 @@ remota pendente na revisão anterior agora existe.
 - Evidência bruta preservada por relação, mapas estáticos de arquitetura/segurança/SQL/testes, relatório de comunidades e diagnóstico de referências incompletas.
 - Workflow dedicado rodando no CI remoto (job `graph` verde nos PRs do pacote).
 - Plano com **50 etapas, 250 atividades e 50 checkpoints**. Após esta execução:
-  **28 I**, **17 P**, **5 F**; I significa base local implementada, não aceite final.
-  (42 e 47 promovidas nesta revisão: diff base×head no CI e ensaio de
-  upgrade/rollback, respectivamente — ver seção acima.)
+  **26 I**, **19 P**, **5 F**; I significa base local implementada, não aceite final.
 
 ## Resultados executados
 
@@ -41,63 +39,6 @@ isolamento de perfis; no-op; edição/exclusão/configuração; extração vazia
 preservação; concorrência; corrupção; endpoint ausente; ID duplicado; alteração
 durante a extração; mapas JSX/Edge/SQL/simulação; relações paralelas; e diff/ratchet.
 Eles não substituem os testes do aplicativo.
-
-## Ensaio de upgrade/rollback (02/10/2026)
-
-Procedimento da etapa 47 exercitado de ponta a ponta sobre a mesma baseline:
-
-1. **Baseline preservada**: `graph.json` + `manifest.json` do build 0.9.48 copiados antes do ensaio.
-2. **Upgrade isolado**: `scripts/graphify/requirements.in` e `graphify.config.json`
-   para `graphifyy[sql]==0.9.77`; lock regerado com `uv pip compile --generate-hashes`;
-   `graph:install` + `graph:build`.
-3. **Resultado 0.9.77**: 6.158 nós, 27.689 relações — `graph:diff` vs baseline
-   0.9.48 reporta **+722/−63 nós e +9.027/−75 arestas** (extrator mais rico,
-   mudança majoritariamente aditiva, sem perda relevante).
-4. **Rollback**: `requirements.in`/`graphify.config.json` restaurados, lock
-   regerado, `graph:install` + `graph:build` — `graph:diff` contra a baseline
-   preservada retornou **0 nós adicionados/removidos e 0 arestas** (5.499 nós,
-   18.737 relações). A igualdade é **estrutural**: o `graph:diff` compara IDs
-   de nós e tuplas `(origem, destino, relação)` de arestas — não cobre
-   metadados de nós, atributos de arestas nem o `manifest.json` (que leva um
-   novo timestamp de build).
-
-Conclusão: upgrade e retorno funcionam sem depender de grafo gerado por outra
-versão. O projeto permanece pinado em **0.9.48** — adotar a 0.9.77 é decisão
-separada, pois as +722 nós alteram as métricas do ratchet e exigem revisão da
-`graphify-baseline.json`.
-
-## Adoção da 0.9.115 (23/11/2026)
-
-A decisão que o ensaio acima deixou pendente foi tomada pelo dono em 23/11/2026:
-o pin passou de **0.9.48** para **0.9.115** (a 0.9.77 do ensaio nunca foi adotada).
-O restante deste documento continua descrevendo a validação de 05/10/2026 com a
-0.9.48 e não foi reescrito.
-
-- Mudam juntos: `graphify.config.json`, `graphify.local.json`,
-  `scripts/graphify/requirements.in`, `scripts/graphify/requirements.lock`,
-  `GRAPHIFY_VERSION` em `.github/workflows/contexto.yml` e a config dos testes.
-- A 0.9.115 exige Python `>=3.11.5,<3.15`: o lock passou a ser gerado com
-  `--python-version 3.11.5` (com `3.11` a resolução falha). No lock, além do
-  `graphifyy`, só entrou o `pyyaml==6.0.4` (dependência nova); os demais pacotes
-  ficaram nas mesmas versões.
-- Medido localmente sobre `main` `c43c1b21` (1.372 fontes, perfil `all`, 2 workers):
-
-| Métrica | 0.9.48 | 0.9.115 |
-|---|---|---|
-| Nós / relações exportadas | 7.040 / 21.656 | 7.342 / 30.797 |
-| Relações brutas preservadas | 22.217 | 28.441 |
-| `unresolved_relations` (baseline 3.415) | 3.616 | 3.254 |
-| `parallel_relation_groups` (baseline 490) | 526 | 747 |
-
-- `graph:diff` 0.9.48 → 0.9.115: **+563/−261 nós e +9.480/−339 arestas**. Dos 261
-  nós removidos, 254 não tinham `source_file` (por exemplo os `public_*` vindos
-  de referências SQL).
-- `graph:test` 31/31, `graph:check` com 0 fontes sem nó, `graph:audit` 8/8,
-  `graph:benchmark` 20/20 e build repetido sem extração (no-op).
-- **Pendente**: `graphify-baseline.json` não foi alterada. As duas métricas já
-  estavam acima da baseline na `main` com a 0.9.48; com a 0.9.115 a de endpoints
-  não resolvidos volta a ficar abaixo e a de grupos paralelos sobe para 747. O
-  ratchet segue em modo `report` (não bloqueia); revisar a baseline é decisão à parte.
 
 ## Limitações medidas
 
@@ -142,6 +83,7 @@ respostas citadas e comparação humana com/sem grafo para medir utilidade real.
 - Resolução completa de aliases/calls dinâmicas, contratos UI/API/DB e estado final de RLS.
 - Hooks automáticos, watcher, MCP e visualizações de jornada com navegação revisada.
 - Suporte verificado fora de Linux (esta validação é Linux/Python 3.12; a anterior era Python 3.11).
+- Ensaio de upgrade/rollback da versão Graphify com dataset de referência.
 
 Nenhuma alteração no banco, deployment, permissões de produção ou bundle React
 foi necessária para esta integração. O Graphify fornece evidência para continuar
