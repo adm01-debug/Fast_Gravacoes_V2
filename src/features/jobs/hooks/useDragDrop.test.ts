@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { useDailyDragDrop } from './useDailyDragDrop';
 import { useWeeklyDragDrop } from './useWeeklyDragDrop';
+import { toast } from 'sonner';
 
 const { updatePayload } = vi.hoisted(() => ({ updatePayload: vi.fn() }));
 
@@ -104,6 +105,27 @@ describe('horarios livres ao arrastar uma OS (etapa 053)', () => {
 
     expect(updatePayload).toHaveBeenCalledWith(
       expect.objectContaining({ start_time: '09:00', end_time: '10:00' })
+    );
+  });
+});
+describe('agenda semanal sem horario livre (A.3.13)', () => {
+  beforeEach(() => {
+    updatePayload.mockClear();
+  });
+
+  // Maquina ocupada de 07:00 a 22:00: nao existe slot para uma OS de 60 min.
+  const diaCheio = [
+    { ...neighbour('production'), id: 'j3', start_time: '07:00', end_time: '14:30' },
+    { ...neighbour('production'), id: 'j4', start_time: '14:30', end_time: '22:00' },
+  ];
+
+  it('nao grava a OS quando o dia da maquina esta cheio', async () => {
+    await dragWeekly([movingJob, ...diaCheio], `${TARGET}|${DATE}`);
+
+    expect(updatePayload).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining('Sem horário livre'),
+      expect.anything()
     );
   });
 });
