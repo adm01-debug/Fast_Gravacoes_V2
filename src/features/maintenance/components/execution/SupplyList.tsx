@@ -1,3 +1,4 @@
+import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Package } from 'lucide-react';
@@ -20,9 +21,9 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
 
   return (
     <div className="p-4 rounded-lg bg-primary/5 border border-primary/10 space-y-3">
-      <span className="text-xs text-primary font-bold uppercase flex items-center gap-1">
+      <Label className="text-xs text-primary font-bold uppercase flex items-center gap-1">
         <Package className="h-3 w-3" /> Insumos e Consumíveis Utilizados
-      </span>
+      </Label>
       <div className="grid grid-cols-1 gap-2">
         {supplyEntries.map(([id, data]) => (
           <div key={id} className="p-3 bg-background rounded border border-border/50 space-y-2">
@@ -33,13 +34,13 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
                   checked={data.is_checked}
                   onCheckedChange={(checked) => onUpdate(id, { is_checked: !!checked })}
                 />
-                <label htmlFor={`supply-${id}`} className="text-xs font-medium cursor-pointer">
+                <Label htmlFor={`supply-${id}`} className="text-xs font-medium cursor-pointer">
                   {data.name}
-                </label>
+                </Label>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <label htmlFor={`supply-qty-${id}`} className="text-[10px] text-muted-foreground">Qtd:</label>
+                  <Label htmlFor={`supply-qty-${id}`} className="text-[10px] text-muted-foreground">Qtd:</Label>
                   <Input
                     id={`supply-qty-${id}`}
                     className="h-7 w-16 text-xs"
@@ -55,9 +56,9 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
                 checked={data.alternative_used}
                 onCheckedChange={(checked) => onUpdate(id, { alternative_used: !!checked })}
               />
-              <label htmlFor={`alt-${id}`} className="text-[10px] text-muted-foreground cursor-pointer">
+              <Label htmlFor={`alt-${id}`} className="text-[10px] text-muted-foreground cursor-pointer">
                 Utilizado Insumo Alternativo
-              </label>
+              </Label>
             </div>
           </div>
         ))}

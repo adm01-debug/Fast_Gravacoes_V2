@@ -203,7 +203,7 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
             size="icon"
             onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
-            className="shrink-0" aria-label={'Enviar mensagem'}
+            className="shrink-0"
           >
             <Send className="h-4 w-4" />
           </Button>
