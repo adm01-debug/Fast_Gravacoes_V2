@@ -2,7 +2,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
@@ -51,19 +50,6 @@ serve(async (req) => {
     // to evade IP-based lockout, or frame another IP as the failing source.
     const ip_address = getClientIp(req);
 
-    // Endpoint público (verify_jwt = false): limita enumeração de e-mails e
-    // flood de tentativas a partir de um mesmo IP.
-    const limited = await checkRateLimit(supabase, {
-      endpoint: 'check-login-lockout',
-      identity: { ip: ip_address },
-      max: 30,
-      windowSeconds: 60,
-      corsHeaders: getCorsHeaders(req),
-    });
-    if (limited) return limited;
-
-
-
     if (!email || !action) {
       return new Response(
         JSON.stringify({ error: 'Email and action are required' }),
@@ -72,13 +58,6 @@ serve(async (req) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    // Reject malformed email addresses to prevent abuse
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
-      return new Response(JSON.stringify({ error: 'Invalid email' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
 
     // record_success must prove the caller actually holds a session for this
     // email — otherwise anyone could call action=record_success for any
@@ -143,7 +122,7 @@ serve(async (req) => {
           const remainingSeconds = Math.ceil((lockedUntil.getTime() - now.getTime()) / 1000);
           const remainingMinutes = Math.ceil(remainingSeconds / 60);
 
-          console.log(`Account locked until ${lockedUntil.toISOString()}`);
+          console.log(`Account ${normalizedEmail} is locked until ${lockedUntil.toISOString()}`);
 
           return new Response(
             JSON.stringify({
@@ -226,7 +205,7 @@ serve(async (req) => {
         updateData.lockout_count = currentLockoutCount + 1;
         updateData.failed_attempts = 0; // Reset attempts after lockout
 
-        console.log(`Locking account for ${lockoutMinutes} minutes (lockout #${currentLockoutCount + 1})`);
+        console.log(`Locking account ${normalizedEmail} for ${lockoutMinutes} minutes (lockout #${currentLockoutCount + 1})`);
 
         // Log security event
         await supabase.from('security_events').insert({
@@ -338,7 +317,7 @@ serve(async (req) => {
           .eq('identifier_type', 'ip');
       }
 
-      console.log('Reset lockout after successful login');
+      console.log(`Reset lockout for ${normalizedEmail} after successful login`);
 
       return new Response(
         JSON.stringify({ reset: true }),

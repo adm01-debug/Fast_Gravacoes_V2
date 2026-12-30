@@ -124,7 +124,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success(`Custos calculados para ${count} jobs`);
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao calcular custos em lote');
+      toast.error('Erro ao calcular custos em lote: ' + (error as Error).message);
     },
   });
 
@@ -150,7 +150,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Taxa atualizada com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar taxa');
+      toast.error('Erro ao atualizar taxa: ' + error.message);
     },
   });
 
@@ -168,7 +168,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Orçamento atualizado');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao atualizar orçamento');
+      toast.error('Erro ao atualizar orçamento: ' + error.message);
     },
   });
 

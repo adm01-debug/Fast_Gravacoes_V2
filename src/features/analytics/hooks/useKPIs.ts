@@ -2,8 +2,6 @@ import { useMemo } from 'react';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { useSchedulingData } from '@/features/jobs';
 import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
-import { useABCCosts } from '@/hooks/useABCCosts';
-import { useBusinessConfig } from '@/features/admin';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -162,14 +160,6 @@ const DEFAULT_TARGETS: KPITargets = {
 
 export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
   const { jobs, techniques, machines, isLoading } = useSchedulingData();
-  const { averageUnitCost } = useABCCosts();
-  const { getConfig } = useBusinessConfig();
-  // business_config aceita qualquer valor — coage e valida para não
-  // propagar NaN/negativo nos painéis de receita.
-  const pricePerPiece = (() => {
-    const n = Number(getConfig('price_per_piece', 2.5));
-    return Number.isFinite(n) && n > 0 ? n : 2.5;
-  })();
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
@@ -265,10 +255,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       const completed = machineJobs.filter(j => j.status === 'finished');
       const totalPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.quantity), 0);
       const lostPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.lost_pieces), 0);
-      // Use produced_quantity (not planned quantity) as the base for loss-rate so
-      // the denominator reflects pieces actually processed, not planned pieces.
-      const producedPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
-      const machineAttempted = producedPcs + lostPcs;
+      const machineTotalAttempted = totalPcs + lostPcs;
       return {
         machineId: machine.id,
         machineName: machine.name,
@@ -277,7 +264,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
         completedJobs: completed.length,
         totalPieces: totalPcs,
         lostPieces: lostPcs,
-        lossRate: machineAttempted > 0 ? (lostPcs / machineAttempted) * 100 : 0,
+        lossRate: machineTotalAttempted > 0 ? (lostPcs / machineTotalAttempted) * 100 : 0,
         avgDuration: machineJobs.length > 0
           ? machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / machineJobs.length
           : 0,
@@ -315,12 +302,11 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       const productJobs = validJobs.filter(j => j.product === productName);
       const totalPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.quantity), 0);
       const lostPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.lost_pieces), 0);
-      const producedPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
       return {
         productName: productName,
         jobCount: productJobs.length,
         totalPieces: totalPcs,
-        lossRate: (producedPcs + lostPcs) > 0 ? (lostPcs / (producedPcs + lostPcs)) * 100 : 0,
+        lossRate: (totalPcs + lostPcs) > 0 ? (lostPcs / (totalPcs + lostPcs)) * 100 : 0,
         avgDuration: productJobs.length > 0 ? productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / productJobs.length : 0,
       };
     }).sort((a, b) => b.totalPieces - a.totalPieces);
@@ -392,14 +378,16 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       };
     });
 
+    const totalAttemptedPieces = totalPieces + lostPieces;
+    const globalLossRate = totalAttemptedPieces > 0 ? (lostPieces / totalAttemptedPieces) * 100 : 0;
+
     return {
       totalJobs, completedJobs, inProgressJobs, delayedJobs, totalPieces, completedPieces, lostPieces,
-      // currentStats.lossRate already uses produced_quantity + lost_pieces as the denominator
-      lossRate, averageOccupancy,
+      lossRate: globalLossRate, averageOccupancy,
       productivityByMachine, productivityByTechnique, productivityByProduct, todayStats, performanceHistory, comparison, predictions, anomalies, targets,
-      estimatedRevenue: completedPieces * pricePerPiece, costOfLosses: lostPieces * averageUnitCost,
+      estimatedRevenue: completedPieces * 2.5, costOfLosses: lostPieces * 1.8,
     };
-  }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
+  }, [jobs, techniques, machines, period, customTargets]);
 
   return { data, isLoading };
 }

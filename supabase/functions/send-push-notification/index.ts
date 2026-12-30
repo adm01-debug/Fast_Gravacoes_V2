@@ -19,41 +19,6 @@ interface PushSubscription {
 
 type PushResult = "sent" | "expired" | "failed";
 
-/**
- * Validates that a push endpoint URL is a legitimate HTTPS URL pointing to an
- * external push service — not a private IP, loopback, or link-local address.
- * Without this check, a malicious user could insert a fake subscription row
- * pointing to an internal service and cause the edge function to SSRF it.
- */
-function isValidPushEndpoint(endpoint: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(endpoint);
-  } catch {
-    return false;
-  }
-
-  if (url.protocol !== "https:") return false;
-
-  const h = url.hostname;
-
-  if (h === "localhost" || h === "::1") return false;
-  if (h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".localhost")) return false;
-
-  const v4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (v4) {
-    const [a, b] = [Number(v4[1]), Number(v4[2])];
-    if (a === 0 || a === 10 || a === 127) return false;
-    if (a === 172 && b >= 16 && b <= 31) return false;
-    if (a === 192 && b === 168) return false;
-    if (a === 169 && b === 254) return false;
-    if (a === 100 && b >= 64 && b <= 127) return false;
-    if (a >= 224) return false; // multicast / reserved
-  }
-
-  return true;
-}
-
 // Web Push implementation using fetch API.
 // Returns "expired" ONLY for 404/410 (the push service says the subscription is
 // gone). Any other failure (transient 5xx/429, VAPID/key errors, network) is
@@ -108,12 +73,6 @@ async function sendWebPush(
 
     const token = `${unsignedToken}.${base64UrlEncode(new Uint8Array(signature))}`;
 
-    // Guard against SSRF: reject non-HTTPS endpoints and private/loopback addresses.
-    if (!isValidPushEndpoint(subscription.endpoint)) {
-      console.error(`[send-push-notification] Rejected invalid endpoint: ${subscription.endpoint.substring(0, 60)}`);
-      return "failed";
-    }
-
     // Send push notification
     const response = await fetch(subscription.endpoint, {
       method: "POST",
@@ -134,8 +93,7 @@ async function sendWebPush(
       console.log(`Subscription expired: ${subscription.endpoint.substring(0, 50)}...`);
       return "expired";
     } else {
-      const errorBody = (await response.text()).substring(0, 200);
-      console.error(`Push failed with status ${response.status}: ${errorBody}`);
+      console.error(`Push failed with status ${response.status}: ${await response.text()}`);
       return "failed";
     }
   } catch (error) {
@@ -151,60 +109,42 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    // Accept service-role key (internal Edge Function calls) or valid user JWT
-    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!providedKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
-    if (!isServiceRole) {
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-      const userClient = createClient(supabaseUrl, anonKey);
-      const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      callerUserId = user.id;
-    }
-
     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== "object") {
+    // Require authenticated caller
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
       return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
       );
     }
-    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
+
+    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: callerUser } } = await supabaseAuth.auth.getUser();
+    if (!callerUser) {
+      return new Response(
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
+    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = await req.json();
 
     // Only coordinators/admins can broadcast; operators can only notify themselves
-    if (!isServiceRole && (broadcast || (user_id && user_id !== callerUserId))) {
-      const { data: roleRows, error: roleCheckError } = await supabase
+    if (broadcast || (user_id && user_id !== callerUser.id)) {
+      const { data: roleData } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", callerUserId!)
-        .eq("is_active", true);
-      if (roleCheckError) {
-        return new Response(
-          JSON.stringify({ error: "Falha ao verificar permissão" }),
-          { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-        );
-      }
-      if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
+        .eq("user_id", callerUser.id)
+        .single();
+      if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
         return new Response(
           JSON.stringify({ error: "Sem permissão para enviar notificações a outros usuários" }),
           { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
@@ -212,44 +152,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    // Broadcast requires service-role key or admin/manager role.
-    // Filter by eligible roles before limit(1) to handle users with multiple role rows.
-    if (broadcast && !isServiceRole && callerUserId) {
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUserId)
-        .in("role", ["admin", "manager"])
-        .limit(1);
-      if (!roleRows || roleRows.length === 0) {
-        return new Response(JSON.stringify({ error: "Forbidden: broadcast requires admin or manager role" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // Non-broadcast requests must always provide a user_id
-    if (!broadcast) {
-      if (!user_id) {
-        return new Response(JSON.stringify({ error: "user_id is required for non-broadcast push" }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      if (!isServiceRole && user_id !== callerUserId) {
-        return new Response(JSON.stringify({ error: "Forbidden: cannot send to another user's subscriptions" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
     console.log("Sending push notification:", { user_id, title, broadcast });
 
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
-
+    
     if (!broadcast && user_id) {
       subscriptionsQuery = subscriptionsQuery.eq("user_id", user_id);
     }

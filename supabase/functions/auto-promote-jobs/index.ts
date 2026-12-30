@@ -16,20 +16,12 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
-    // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
-    // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
-    // missing Authorization header no longer implies "trusted cron" — that
-    // was bypassable by simply omitting the header.
-    // The cron check runs BEFORE the user-JWT branch: a cron bearer would
-    // fail auth.getUser() and 401 before requireCronSecret was reached.
+    // Allow either a verified cron invocation (x-cron-secret) OR an
+    // authenticated coordinator/admin call. A missing Authorization header no
+    // longer implies "trusted cron" — that was bypassable by simply omitting
+    // the header, running job-state mutations unauthenticated.
     const authHeader = req.headers.get('Authorization')
-    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
-    const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
-    const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
-    if (isCronAttempt) {
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
-    } else if (authHeader) {
+    if (authHeader) {
       const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
         global: { headers: { Authorization: authHeader } },
       })
@@ -46,16 +38,14 @@ serve(async (req) => {
         .eq('user_id', user.id)
         .eq('is_active', true)
       const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-      if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+      if (!roles.some((role) => ['coordinator', 'admin'].includes(role))) {
         return new Response(JSON.stringify({ error: 'Sem permissão' }), {
           status: 403,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         })
       }
     } else {
-      // failClosed: this function mutates job statuses across the board;
-      // must not run unauthenticated on an unconfigured deployment.
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+      const unauthorized = requireCronSecret(req, { corsHeaders: getCorsHeaders(req) })
       if (unauthorized) return unauthorized
     }
 
@@ -119,15 +109,11 @@ serve(async (req) => {
           if (jobIds.length > 0) {
             const { error: updateError } = await supabaseClient
               .from('jobs')
-              .update({
+              .update({ 
                 status: 'ready',
                 updated_at: new Date().toISOString()
               })
               .in('id', jobIds)
-              // Guard: only promote jobs still in 'queue' — without this, a job
-              // that moved to 'production' between the fetch and this update would
-              // be silently regressed back to 'ready'.
-              .eq('status', 'queue')
 
             if (updateError) {
               console.error(`Error promoting jobs for ${technique.name}:`, updateError)
