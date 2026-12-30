@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
+import { latestRankingSnapshot } from '@/features/production/hooks/useOperatorRankings';
 
 export interface Achievement {
   id: string;
@@ -99,18 +100,21 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryKey: ['operator-rankings', period],
     queryFn: async () => {
       // First try to get persisted rankings
-      const { data: rankings, error } = await supabase
+      const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', period)
-        .gte('period_start', periodStart.toISOString())
+        // Igualdade: o lte abaixo alcança o dia seguinte e traria o período que começa nele.
+        .eq('period_start', format(periodStart, 'yyyy-MM-dd'))
         .lte('period_end', periodEnd.toISOString())
         .order('position', { ascending: true });
 
       if (error) throw error;
 
+      const rankings = latestRankingSnapshot(data ?? []);
+
       // Get profiles for operator names
-      const operatorIds = rankings?.map(r => r.operator_id) || [];
+      const operatorIds = rankings.map(r => r.operator_id);
 
       if (operatorIds.length === 0) {
         // No persisted rankings, calculate on the fly
@@ -124,7 +128,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
 
-      return rankings?.map(r => {
+      return rankings.map(r => {
         const profile = profileMap.get(r.operator_id) || { full_name: `Operador ${r.position}`, avatar_url: null };
         const levelInfo = calculateLevelInfo(r.total_points);
         return {
