@@ -1,17 +1,13 @@
 import { Helmet } from 'react-helmet';
-import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings } from 'lucide-react';
+import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useMLPredictions } from '@/hooks/useMLPredictions';
-import { useMLPredictionNotifications } from '@/hooks/useMLPredictionNotifications';
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
-import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function MLPredictionsDashboard() {
   const {
@@ -23,9 +19,6 @@ export default function MLPredictionsDashboard() {
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
-  
-  // Initialize ML prediction notifications listener
-  useMLPredictionNotifications();
 
   if (isLoading) {
     return (
@@ -50,12 +43,10 @@ export default function MLPredictionsDashboard() {
       </Helmet>
 
       <div className="space-y-6">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
+            <h1 className="text-3xl font-display font-bold flex items-center gap-3">
               <Brain className="h-8 w-8 text-primary" />
               Machine Learning Preditivo
             </h1>
@@ -63,26 +54,14 @@ export default function MLPredictionsDashboard() {
               Previsão de falhas baseada em histórico de manutenções e produção
             </p>
           </div>
-          <div className="flex gap-3">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <Settings className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-                <MLNotificationSettings />
-              </SheetContent>
-            </Sheet>
-            <Button 
-              onClick={() => generatePredictions.mutate(undefined)}
-              disabled={generatePredictions.isPending}
-              className="gap-2"
-            >
-              <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
-              {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
-            </Button>
-          </div>
+          <Button 
+            onClick={() => generatePredictions.mutate(undefined)}
+            disabled={generatePredictions.isPending}
+            className="gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
+            {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
+          </Button>
         </div>
 
         {/* KPI Cards */}
