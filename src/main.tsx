@@ -9,6 +9,13 @@ import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
 import { logger } from "./lib/logger";
+import {
+  criarFiltroDeEvento,
+  limparSpan,
+  limparTrilha,
+  mascararValor,
+  semQueryString,
+} from "./lib/sentryPrivacidade";
 
 // Initialize i18n
 import "./i18n";
@@ -33,19 +40,44 @@ if (SENTRY_ENABLED) {
     // que subiu hoje" nem casar o stacktrace com os fontes.
     release: __APP_RELEASE__,
     tracesSampleRate: 0.1,
+    // Decisão do dono (25/12/2026): nenhuma informação de pessoa sai do
+    // sistema. Sem gravação de tela.
     replaysSessionSampleRate: 0,
-    replaysOnErrorSampleRate: 0.1,
+    replaysOnErrorSampleRate: 0,
     integrations: [Sentry.browserTracingIntegration()],
+    // GUARD: a partir do SDK 11 a coleta vem LIGADA por padrão (IP, cookies,
+    // cabeçalhos, corpo e query string). Cada categoria é desligada às claras.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      // Só o navegador e o sistema de quem teve o erro (ajuda a reproduzir).
+      httpHeaders: { allow: ["user-agent"] },
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+    },
+    beforeBreadcrumb: limparTrilha,
+    beforeSend: criarFiltroDeEvento(),
+    beforeSendSpan: limparSpan,
+    beforeSendMetric(metric) {
+      metric.attributes = mascararValor(metric.attributes) as typeof metric.attributes;
+      return metric;
+    },
+    denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari(-web)?-extension:\/\//],
   });
 }
 
-// Performance Monitoring (Web Vitals → Sentry apenas quando habilitado)
-const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number; id: string; value: number }) => {
+// Performance Monitoring (Web Vitals → Sentry apenas quando habilitado).
+// Vai como métrica: como mensagem, gastaria a cota de erros.
+const sendToSentry = ({ name, value }: { name: string; value: number }) => {
   if (!SENTRY_ENABLED) return;
-  Sentry.captureMessage(`Web Vital: ${name}`, {
-    level: "info",
-    extra: { delta, id, value },
-    tags: { vital_name: name },
+  Sentry.metrics.distribution(`web_vital.${name}`, value, {
+    unit: name === "CLS" ? "none" : "millisecond",
   });
 };
 
@@ -65,14 +97,17 @@ onINP(sendToSentry);
 // console do navegador: ela é correlacionada à release no Sentry.
 if (SENTRY_ENABLED) {
   window.addEventListener('securitypolicyviolation', (event) => {
+    // A biblioteca de validação testa se `eval` existe em toda abertura de página; a
+    // CSP bloqueia, como deve. Sem este filtro, cada visita gastaria a cota do Sentry.
+    if (event.blockedURI === 'eval') return;
     Sentry.captureMessage('CSP violation', {
       level: 'warning',
       tags: { directive: event.violatedDirective, disposition: event.disposition },
       extra: {
-        blockedUri: event.blockedURI,
+        blockedUri: semQueryString(event.blockedURI),
         effectiveDirective: event.effectiveDirective,
         originalPolicy: event.originalPolicy,
-        sourceFile: event.sourceFile,
+        sourceFile: semQueryString(event.sourceFile),
         lineNumber: event.lineNumber,
       },
     });
