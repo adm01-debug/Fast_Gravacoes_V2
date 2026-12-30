@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
-import {
-  ListTodo,
-  CheckCircle2,
-  Clock,
+import { 
+  ListTodo, 
+  CheckCircle2, 
+  Clock, 
   AlertTriangle,
   Filter,
   MoreHorizontal
@@ -30,7 +30,7 @@ import { useShiftPendingTasks, useShiftHandoverMutations, ShiftPendingTask } fro
 const PRIORITY_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   low: { label: 'Baixa', color: 'text-slate-600', bgColor: 'bg-slate-100' },
   medium: { label: 'Média', color: 'text-blue-600', bgColor: 'bg-blue-100' },
-  high: { label: 'Alta', color: 'text-warning', bgColor: 'bg-warning' },
+  high: { label: 'Alta', color: 'text-amber-600', bgColor: 'bg-amber-100' },
   critical: { label: 'Crítica', color: 'text-red-600', bgColor: 'bg-red-100' }
 };
 
@@ -88,7 +88,7 @@ export default function PendingTasksPanel() {
         <Card>
           <CardContent className="pt-4">
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-warning" />
+              <Clock className="h-5 w-5 text-amber-500" />
               <div>
                 <p className="text-2xl font-bold">{stats.pending}</p>
                 <p className="text-xs text-muted-foreground">Pendentes</p>
@@ -152,8 +152,8 @@ export default function PendingTasksPanel() {
                 <SelectItem value="completed">Concluídas</SelectItem>
               </SelectContent>
             </Select>
-            <Button
-              variant="outline"
+            <Button 
+              variant="outline" 
               size="sm"
               onClick={() => setShowAll(!showAll)}
             >
@@ -183,9 +183,9 @@ export default function PendingTasksPanel() {
               {filteredTasks.map((task) => {
                 const priorityConfig = PRIORITY_CONFIG[task.priority];
                 const StatusIcon = STATUS_CONFIG[task.status]?.icon || Clock;
-
+                
                 return (
-                  <div
+                  <div 
                     key={task.id}
                     className={`p-4 rounded-lg border ${
                       task.status === 'completed' ? 'opacity-60' : ''
@@ -199,19 +199,19 @@ export default function PendingTasksPanel() {
                           <StatusIcon className={`h-4 w-4 ${priorityConfig.color}`} />
                         </div>
                         <div>
-                          <h3 className={`font-medium ${
+                          <h4 className={`font-medium ${
                             task.status === 'completed' ? 'line-through' : ''
                           }`}>
                             {task.title}
-                          </h3>
+                          </h4>
                           {task.description && (
                             <p className="text-sm text-muted-foreground mt-1">
                               {task.description}
                             </p>
                           )}
                           <div className="flex items-center gap-2 mt-2 flex-wrap">
-                            <Badge
-                              variant="outline"
+                            <Badge 
+                              variant="outline" 
                               className={`${priorityConfig.color} text-xs`}
                             >
                               {priorityConfig.label}
@@ -238,13 +238,13 @@ export default function PendingTasksPanel() {
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Mais ações da tarefa" title="Mais ações">
+                          <Button variant="ghost" size="icon">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           {task.status === 'pending' && (
-                            <DropdownMenuItem
+                            <DropdownMenuItem 
                               onClick={() => handleStatusChange(task, 'in_progress')}
                             >
                               <Clock className="h-4 w-4 mr-2" />
@@ -252,7 +252,7 @@ export default function PendingTasksPanel() {
                             </DropdownMenuItem>
                           )}
                           {task.status !== 'completed' && (
-                            <DropdownMenuItem
+                            <DropdownMenuItem 
                               onClick={() => handleStatusChange(task, 'completed')}
                             >
                               <CheckCircle2 className="h-4 w-4 mr-2" />
@@ -260,7 +260,7 @@ export default function PendingTasksPanel() {
                             </DropdownMenuItem>
                           )}
                           {task.status !== 'cancelled' && task.status !== 'completed' && (
-                            <DropdownMenuItem
+                            <DropdownMenuItem 
                               onClick={() => handleStatusChange(task, 'cancelled')}
                               className="text-destructive"
                             >
