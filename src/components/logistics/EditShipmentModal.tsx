@@ -232,7 +232,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           </div>
 
           <div className="flex gap-3 pt-4 border-t border-border mt-6">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" className="flex-1" onClick={() => { descartar(); onOpenChange(false); }}>
               {t('common.cancel')}
             </Button>
             <Button type="submit" className="flex-1 gradient-primary" disabled={updateShipment.isPending}>
