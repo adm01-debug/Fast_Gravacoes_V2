@@ -61,3 +61,42 @@ describe('MLPredictionsDashboard — estado de erro (etapa 167)', () => {
     expect(screen.getByTestId('ml-risk-chart')).toBeInTheDocument();
   });
 });
+
+// A.11.35: a versao do modelo tem que vir da previsao carregada, nao de texto fixo.
+describe('MLPredictionsDashboard — versao do modelo', () => {
+  beforeEach(() => {
+    mlState.error = null;
+    mlState.isLoading = false;
+    mlState.predictions = [];
+  });
+
+  it('mostra a versao gravada na previsao carregada', () => {
+    mlState.predictions = [
+      {
+        id: 'p1',
+        machine_id: 'm1',
+        prediction_type: 'failure_risk',
+        risk_score: 30,
+        confidence: 80,
+        predicted_failure_date: null,
+        factors: [],
+        recommendations: [],
+        model_version: 'heuristica-metricas',
+        is_active: true,
+        acknowledged_by: null,
+        acknowledged_at: null,
+        created_at: '2026-12-01T00:00:00Z',
+        expires_at: '2026-12-31T00:00:00Z',
+      },
+    ];
+    renderPage();
+
+    expect(screen.getByText(/Versão: heuristica-metricas/)).toBeInTheDocument();
+    expect(screen.queryByText(/v1\.0-lovable-ai/)).not.toBeInTheDocument();
+  });
+
+  it('nao anuncia versao quando nao ha previsao', () => {
+    renderPage();
+    expect(screen.getByText(/Versão: nenhuma previsão carregada/)).toBeInTheDocument();
+  });
+});
