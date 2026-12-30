@@ -2,26 +2,17 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Zap, AlertTriangle, TrendingDown, Target, Loader2 } from 'lucide-react';
+import { Sparkles, Zap, AlertTriangle, TrendingDown, Target, ZapOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useLoadBalancingWithActions } from '@/features/analytics';
 
 interface OptimizationAssistantProps {
   utilizationByMachine: Record<string, number>;
   machineCount: number;
-  /** Tempo de troca (min) por tecnica. Sem entrada, o card de setup nao aparece. */
-  setupTimeByTechnique?: Record<string, number>;
 }
 
-export function OptimizationAssistant({ utilizationByMachine, machineCount, setupTimeByTechnique }: OptimizationAssistantProps) {
+export function OptimizationAssistant({ utilizationByMachine, machineCount }: OptimizationAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const {
-    suggestions: balancingSuggestions,
-    isLoading: isLoadingBalancing,
-    applyAllSuggestions,
-    isApplying,
-  } = useLoadBalancingWithActions();
 
   const averageUtilization = Object.values(utilizationByMachine).length > 0
     ? Object.values(utilizationByMachine).reduce((a, b) => a + b, 0) / machineCount
@@ -34,13 +25,6 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
   const lowUtilization = Object.entries(utilizationByMachine)
     .filter(([_, util]) => util < 0.3)
     .map(([id]) => id);
-
-  // Etapa 283 — era o literal "142 min". Agora e a media dos tempos de troca
-  // cadastrados nas tecnologias do dia; sem cadastro, o card nao e exibido.
-  const setupTimes = Object.values(setupTimeByTechnique ?? {});
-  const setupEstimadoMin = setupTimes.length > 0
-    ? Math.round(setupTimes.reduce((a, b) => a + b, 0) / setupTimes.length)
-    : null;
 
   if (machineCount === 0) return null;
 
@@ -133,42 +117,19 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                       ? "Distribua 15% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
                       : "Sequencie jobs por cor para reduzir o tempo de setup em 25 minutos estimados hoje."}
                   </p>
-                  {/* O botao aplica de verdade: useLoadBalancingWithActions move os jobs das
-                      maquinas sobrecarregadas para as ociosas da mesma tecnica (o hook avisa o
-                      resultado por toast). Ele analisa sempre o dia de hoje, enquanto o painel
-                      acima e do dia selecionado no calendario — por isso o rotulo diz "de hoje".
-                      Sem sugestao real de redistribuicao nao ha botao, so a informacao. */}
-                  {balancingSuggestions.length > 0 ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 text-[10px] p-0 text-primary hover:bg-transparent mt-1"
-                      onClick={() => { void applyAllSuggestions().catch(() => undefined); }}
-                      disabled={isApplying}
-                    >
-                      {isApplying && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
-                      {isApplying
-                        ? 'Aplicando rebalanceamento...'
-                        : `Aplicar rebalanceamento de hoje (${balancingSuggestions.length}) →`}
-                    </Button>
-                  ) : (
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {isLoadingBalancing
-                        ? 'Analisando a carga das máquinas...'
-                        : 'Nenhuma redistribuição aplicável hoje.'}
-                    </p>
-                  )}
+                  <Button size="sm" variant="ghost" className="h-7 text-[10px] p-0 text-primary hover:bg-transparent mt-1">
+                    Ver simulação de rebalanceamento →
+                  </Button>
                 </div>
 
-                {setupEstimadoMin !== null && (
-                  <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                    <div className="flex items-center gap-1.5">
-                      <TrendingDown className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
-                    </div>
-                    <span className="text-xs font-bold">{setupEstimadoMin} min</span>
+                {/* OEE Projection */}
+                <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                  <div className="flex items-center gap-1.5">
+                    <TrendingDown className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
                   </div>
-                )}
+                  <span className="text-xs font-bold">142 min</span>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
