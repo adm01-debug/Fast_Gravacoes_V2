@@ -4,7 +4,18 @@ import path from 'path';
 import { componentTagger } from "lovable-tagger";
 import { visualizer } from 'rollup-plugin-visualizer';
 
+// AT.55: versao que o Sentry usa para agrupar/identificar o build. No Vercel o
+// SHA do commit vem pronto; fora dele, `VITE_APP_RELEASE` ou "dev".
+const APP_RELEASE =
+  process.env.VITE_APP_RELEASE ||
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  'dev';
+
 export default defineConfig(({ mode }) => ({
+  define: {
+    __APP_RELEASE__: JSON.stringify(APP_RELEASE),
+  },
   server: {
     host: "::",
     port: 8090,
@@ -56,9 +67,21 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: false,
+    // O orçamento por rota (scripts/bundle-report.mjs) soma o fechamento
+    // transitivo das importações estáticas; sem o manifesto ele não tem de
+    // onde ler o grafo e o portão mediria só o chunk de entrada da rota.
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // O helper `__vitePreload` nao mora em node_modules, entao caia no
+          // `return undefined` abaixo e o rollup o absorvia no primeiro manual
+          // chunk que o alcançasse (`addStaticDependenciesToManualChunk`) — o
+          // lib-pdf. Resultado: todo chunk preguiçoso (a rota `/` inclusive)
+          // importava lib-pdf **estaticamente** só pelo helper. Chunk proprio
+          // mantem o helper fora das bibliotecas pesadas.
+          if (id.includes('vite/preload-helper')) return 'vendor-preload';
+
           if (!id.includes('node_modules')) return undefined;
 
           // React Core
@@ -100,8 +123,16 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
-          if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
+          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
+          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
+          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
+          // gzip) so desce quando o diagrama aparece.
+          // exceljs/jszip ficam no chunk dinamico do export; file-saver NAO pode
+          // entrar nele: e' importado estaticamente por src/lib/excel.ts e pelos
+          // relatorios de TPM, e arrastava o exceljs (294KB gzip) para o
+          // carregamento inicial de TODA rota (budget de / /auth /kiosk /track /operator).
+          if (id.includes('/exceljs/') || id.includes('/jszip/')) return 'lib-excel';
+          if (id.includes('/file-saver/')) return 'lib-file-saver';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
           if (id.includes('/html5-qrcode/') || id.includes('/qrcode.react/')) return 'lib-qrcode';
