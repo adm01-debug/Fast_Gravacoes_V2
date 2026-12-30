@@ -48,12 +48,19 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         ? (new Date(job.actual_end_time).getTime() - new Date(job.actual_start_time).getTime()) / (1000 * 60 * 60)
         : job.estimated_duration / 60;
 
+      // Atividade amarrada a uma tecnica (`abc_activities.technique_id`) so entra
+      // no custo do job daquela tecnica; atividade generica vale para todos. Sem
+      // isto, atividade de tecnica especifica era lancada em todo job e o custo
+      // saia inflado.
+      const tecnicaDoJob = techniques.some(t => t.id === job.technique_id) ? job.technique_id : null;
+
       // Calculate costs for each activity
       const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
 
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
         if (!activityRate) continue;
+        if (activity.technique_id && activity.technique_id !== tecnicaDoJob) continue;
 
         let driverQuantity: number;
         switch (activity.cost_driver) {

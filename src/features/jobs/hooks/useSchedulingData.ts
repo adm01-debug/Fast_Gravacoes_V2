@@ -1,4 +1,4 @@
-import { useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
