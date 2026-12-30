@@ -3,7 +3,6 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
@@ -17,7 +16,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
 import { useJobNavigation } from '@/features/jobs';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
@@ -45,8 +43,6 @@ import { toSpoken } from '@/lib/a11y';
 
 export default function OperatorView() {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { user } = useAuth();
   const [selectedMachine, setSelectedMachine] = useState<string>('_default');
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
@@ -117,8 +113,6 @@ export default function OperatorView() {
   const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink<DbJob>(jobs ?? []);
   // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da maquina filtrada.
   const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
-  // A.18.138: fechar o detalhe devolve foco e destaque ao cartao da OS.
-  useHighlightAfterClose(isModalOpen || deepLinkJob !== null, (selectedJob ?? deepLinkJob)?.id);
 
   if (isLoading || selectedMachine === '_default') {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
@@ -194,8 +188,8 @@ export default function OperatorView() {
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
             {/* Etapa 067: a entrada do modo quiosque vive no KioskModeButton. */}
             <KioskModeButton />
-            <Button variant="outline" size="sm" onPointerDown={avancarImediato} onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
-            <Button variant="outline" size="sm" onPointerDown={avancarImediato} onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
+            <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>
         </div>
 
@@ -223,7 +217,7 @@ export default function OperatorView() {
                                     return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card data-focus-id={job.id} className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>
