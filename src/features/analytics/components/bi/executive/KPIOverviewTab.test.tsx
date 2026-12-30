@@ -66,8 +66,11 @@ describe('KPIOverviewTab', () => {
   it('não deixa nenhum botão sem ação na visão geral', () => {
     renderTab();
 
-    // Sem botão "morto": o detalhamento que existe está no próprio Card, não em um botão.
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // Os Cards abrem o detalhamento (etapa 172) e expõem role="button" com
+    // rótulo próprio: o que não pode existir é botão sem ação.
+    const cards = screen.queryAllByRole('button', { name: /abrir detalhamento/i });
+    expect(cards).toHaveLength(3);
+    expect(screen.queryAllByRole('button', { name: /configurar indicador/i })).toHaveLength(0);
   });
 
   it('mantém o detalhamento do card de Índice de Perdas', () => {
