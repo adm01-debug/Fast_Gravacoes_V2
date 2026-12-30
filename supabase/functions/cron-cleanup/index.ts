@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 serve(async (req) => {
@@ -37,13 +37,13 @@ serve(async (req) => {
       .lt("expires_at", new Date().toISOString());
     results.deletedSessions = sessionsCount || 0;
 
-    // Archive finished jobs older than 6 months
+    // Archive completed jobs older than 6 months
     const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
     const { data: oldJobs } = await supabase
       .from("jobs")
       .select("*")
-      .eq("status", "finished")
-      .lt("actual_end_time", sixMonthsAgo);
+      .eq("status", "completed")
+      .lt("completed_at", sixMonthsAgo);
 
     if (oldJobs?.length) {
       await supabase.from("archived_jobs").insert(oldJobs);
