@@ -53,46 +53,7 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
   };
 }
 
-// Hook for adding haptic feedback to button clicks
-export function useHapticButton(pattern: HapticPattern = 'light') {
-  const { trigger, isSupported, enabled } = useHapticFeedback();
-
-  const onClick = React.useCallback((originalOnClick?: React.MouseEventHandler<HTMLButtonElement>) => {
-    return (e: React.MouseEvent<HTMLButtonElement>) => {
-      trigger(pattern);
-      originalOnClick?.(e);
-    };
-  }, [pattern, trigger]);
-
-  return {
-    onClick,
-    isSupported,
-    enabled,
-  };
-}
-
-// Higher-order component style hook for any interactive element
-export function useHapticInteraction<T extends HTMLElement>(pattern: HapticPattern = 'light') {
-  const { trigger } = useHapticFeedback();
-
-  const ref = React.useRef<T>(null);
-
-  React.useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const handleInteraction = () => {
-      trigger(pattern);
-    };
-
-    element.addEventListener('touchstart', handleInteraction, { passive: true });
-    element.addEventListener('click', handleInteraction);
-
-    return () => {
-      element.removeEventListener('touchstart', handleInteraction);
-      element.removeEventListener('click', handleInteraction);
-    };
-  }, [pattern, trigger]);
-
-  return ref;
-}
+// Etapa 199: useHapticButton e useHapticInteraction sairam. Nenhum consumidor,
+// e o padrao integrado e outro: dez arquivos importam useHapticFeedback e
+// chamam trigger() no proprio handler (ex.: NavButton.tsx:27, JobBlock.tsx:22,
+// MobileNavigation.tsx:199, OEEDashboard.tsx:184).

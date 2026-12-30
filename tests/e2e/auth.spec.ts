@@ -120,3 +120,27 @@ test.describe('Navigation', () => {
   });
 });
 
+
+// Etapa 211 — a negação por papel tem caso dedicado (acima, com a conta
+// somente-operator) em vez de ser tolerada nos specs de conteúdo. Aqui a
+// asserção é estrita: rotas coordinator/manager NÃO podem exibir negativa
+// para a conta principal (que tem coordinator) nem podem ser servidas
+// parcialmente. Um regressão em ProtectedRoute/permissões quebra este caso.
+test.describe('Acesso por papel — estrito', () => {
+  const rotasCoordinator = ['/settings', '/admin/telemetria'];
+
+  test.beforeEach(async ({ page }) => {
+    await login(page);
+    await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
+  });
+
+  for (const rota of rotasCoordinator) {
+    test(`conta com coordinator acessa ${rota} sem negativa`, async ({ page }) => {
+      await page.goto(rota);
+      await expect(page).toHaveURL(new RegExp(`${rota.replace(/\//g, '\\/')}$`), { timeout: 15_000 });
+      await expect(
+        page.getByText(/acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i),
+      ).toHaveCount(0);
+    });
+  }
+});

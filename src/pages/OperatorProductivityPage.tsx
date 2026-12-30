@@ -10,10 +10,10 @@ import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPerio
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search, Target } from 'lucide-react';
+import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CreateGoalModal } from '@/components/operators/CreateGoalModal';
-import { OperatorGoalsCard, GoalsSummary } from '@/components/operators/OperatorGoalsCard';
+import { GoalsSummary } from '@/components/operators/OperatorGoalsCard';
 import { GoalsHistoryCard } from '@/components/operators/GoalsHistoryCard';
 import { GoalAlertsWidget } from '@/components/operators/GoalAlertsWidget';
 import { generateProductivityReport } from '@/lib/productivityReport';
@@ -23,12 +23,12 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
+import { EmptyState } from "@/components/ui/empty-state";
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading } = useOperatorProductivity(period);
+  const { operators, overallStats, isLoading, isError } = useOperatorProductivity(period);
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -69,6 +69,21 @@ export default function OperatorProductivityPage() {
     } finally { setIsExporting(false); }
   };
 
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title={"Não foi possível carregar a produtividade"}
+            description={"A leitura dos operadores, das leituras de QR ou das máquinas falhou, então esta tela não mostra a produção real. Nada foi alterado: recarregue a página."}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (isLoading) {
     return (
       <MainLayout>
@@ -89,7 +104,7 @@ export default function OperatorProductivityPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Workforce Performance 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Produtividade</span>
               </h1>
             </div>
             <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
@@ -124,19 +139,12 @@ export default function OperatorProductivityPage() {
           <OperatorProductivityStatCard title="Taxa de Perda Média" value={`${overallStats.averageLossRate.toFixed(1)}%`} subtitle="Índice de refugo geral" icon={AlertTriangle} trend={overallStats.averageLossRate <= 5 ? 'up' : 'down'} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            {activeGoals.length > 0 && (
-              <div className="grid grid-cols-1 gap-4">
-                <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
-                <GoalAlertsWidget maxVisible={3} />
-              </div>
-            )}
+        {activeGoals.length > 0 && (
+          <div className="grid grid-cols-1 gap-4">
+            <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
+            <GoalAlertsWidget maxVisible={3} />
           </div>
-          <div className="lg:col-span-1">
-            <AIWorkforceAdvisor />
-          </div>
-        </div>
+        )}
 
         {overallStats.topPerformer && overallStats.topPerformer.totalJobsCompleted > 0 && (
           <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
