@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
 import { TPMParameterAlerts } from '@/features/maintenance/components/TPMParameterAlerts';
 import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
@@ -30,7 +30,6 @@ import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
-import { HolographicReliabilityWidget } from '@/features/maintenance/components/HolographicReliabilityWidget';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -43,6 +42,8 @@ export default function TPMDashboard() {
     stats,
     isLoading,
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     checkAndGenerateAlerts,
@@ -51,6 +52,10 @@ export default function TPMDashboard() {
 
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
+  // Etapas 282/283: o mesmo modal de criacao abre em modo de edicao.
+  const [scheduleEmEdicao, setScheduleEmEdicao] = useState<MaintenanceSchedule | null>(null);
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const podeGerenciarAgendamentos = isAdmin || isManager || isCoordinator;
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
   // Initialize TPM notifications listener
@@ -302,7 +307,6 @@ export default function TPMDashboard() {
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
-                <HolographicReliabilityWidget />
                 <PredictiveHealthCard machineId={machines[0]?.id} />
                 <Card className="glass-card">
                   <CardContent className="pt-6">
@@ -337,6 +341,10 @@ export default function TPMDashboard() {
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
+              canManageSchedules={podeGerenciarAgendamentos}
+              onEditSchedule={setScheduleEmEdicao}
+              onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
+              isDeactivating={deactivateSchedule.isPending}
             />
           </TabsContent>
 
@@ -363,6 +371,23 @@ export default function TPMDashboard() {
             <ChecklistManager />
           </TabsContent>
         </Tabs>
+
+        {/* Etapas 282/283: edicao reaproveita o modal de criacao. Montado so
+            com um agendamento escolhido, para os campos virem preenchidos. */}
+        {scheduleEmEdicao && (
+          <CreateScheduleModal
+            machines={machines}
+            maintenanceTypes={maintenanceTypes}
+            schedule={scheduleEmEdicao}
+            isOpen
+            onOpenChange={(aberto) => { if (!aberto) setScheduleEmEdicao(null); }}
+            onSubmit={(data) => {
+              updateSchedule.mutate({ id: scheduleEmEdicao.id, ...data });
+              setScheduleEmEdicao(null);
+            }}
+            isSubmitting={updateSchedule.isPending}
+          />
+        )}
 
         <MaintenanceExecutionModal
           isOpen={executionModalOpen}
