@@ -55,7 +55,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
     <Card className={cn("relative overflow-hidden group transition-all duration-500 hover:border-primary/40 shadow-lg hover:shadow-primary/5", className)} variant={variant}>
       <CardHeader className="pb-2">
         <div className="flex justify-between items-start">
-          <CardTitle className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
+          <CardTitle className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
             <span className="p-1 rounded-md bg-primary/5 group-hover:bg-primary/10 transition-colors">
               {icon}
             </span>

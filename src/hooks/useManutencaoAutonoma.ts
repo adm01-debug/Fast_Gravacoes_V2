@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import {
   estadoDaCorrecao,
@@ -143,7 +143,7 @@ export const useRegistrosAutonomos = (machineId?: string | null) =>
 
       return (data ?? []).map((linha) => ({
         ...linha,
-        responses: Array.isArray(linha.responses) ? (linha.responses as unknown as RespostaItem[]) : [],
+        responses: Array.isArray(linha.responses) ? (linha.responses as RespostaItem[]) : [],
       }));
     },
   });
@@ -157,7 +157,6 @@ export interface NovoRegistroAutonomo {
 }
 
 export const useRegistrarManutencaoAutonoma = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -178,7 +177,7 @@ export const useRegistrarManutencaoAutonoma = () => {
           template_id: registro.template_id,
           operator_id: operadorId,
           shift: registro.shift,
-          responses: registro.responses as unknown as never,
+          responses: registro.responses,
           status,
           abnormality_found,
           notes: registro.notes,
@@ -192,21 +191,16 @@ export const useRegistrarManutencaoAutonoma = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] });
       queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] });
-      toast(
-        data.abnormality_found
-          ? {
-              title: 'Rotina registrada com abnormalidade',
-              description: 'A ocorrência entrou no painel de manutenção para a equipe tratar.',
-            }
-          : { title: 'Rotina registrada', description: 'Checklist concluído sem abnormalidades.' },
-      );
+      if (data.abnormality_found) {
+        toast('Rotina registrada com abnormalidade', {
+          description: 'A ocorrência entrou no painel de manutenção para a equipe tratar.',
+        });
+      } else {
+        toast('Rotina registrada', { description: 'Checklist concluído sem abnormalidades.' });
+      }
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Não foi possível registrar a rotina',
-        description: createAppError(error).message,
-        variant: 'destructive',
-      });
+      toast.error('Não foi possível registrar a rotina', { description: createAppError(error).message });
     },
   });
 };
@@ -264,7 +258,6 @@ export interface CorrecaoRegistroAutonomo {
  * "corrigido" sem ter corrigido.
  */
 export const useCorrigirRegistroAutonomo = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -278,7 +271,7 @@ export const useCorrigirRegistroAutonomo = () => {
       const { data, error } = await supabase
         .from('autonomous_maintenance_checks')
         .update({
-          responses: correcao.responses as unknown as never,
+          responses: correcao.responses,
           status,
           abnormality_found,
           notes: correcao.notes,
@@ -292,19 +285,12 @@ export const useCorrigirRegistroAutonomo = () => {
     },
     onSuccess: (data) => {
       invalidarRegistrosAutonomos(queryClient);
-      toast({
-        title: 'Registro corrigido',
-        description: data.abnormality_found
+      toast('Registro corrigido', { description: data.abnormality_found
           ? 'O registro continua apontando abnormalidade para a manutenção tratar.'
-          : 'O registro não aponta mais abnormalidade.',
-      });
+          : 'O registro não aponta mais abnormalidade.' });
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Não foi possível corrigir o registro',
-        description: createAppError(error).message,
-        variant: 'destructive',
-      });
+      toast.error('Não foi possível corrigir o registro', { description: createAppError(error).message });
     },
   });
 };
@@ -324,7 +310,6 @@ export interface EncerramentoAbnormalidade {
  * pendência — é o único encerramento possível no desenho atual da tabela.
  */
 export const useEncerrarAbnormalidadeAutonoma = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -345,17 +330,10 @@ export const useEncerrarAbnormalidadeAutonoma = () => {
     },
     onSuccess: () => {
       invalidarRegistrosAutonomos(queryClient);
-      toast({
-        title: 'Abnormalidade encerrada',
-        description: 'A ocorrência saiu da lista de pendências, com a nota do que foi feito.',
-      });
+      toast('Abnormalidade encerrada', { description: 'A ocorrência saiu da lista de pendências, com a nota do que foi feito.' });
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Não foi possível encerrar a abnormalidade',
-        description: createAppError(error).message,
-        variant: 'destructive',
-      });
+      toast.error('Não foi possível encerrar a abnormalidade', { description: createAppError(error).message });
     },
   });
 };
@@ -415,7 +393,6 @@ const invalidarModelos = (queryClient: ReturnType<typeof useQueryClient>) => {
 
 /** Cria ou atualiza o modelo de checklist da máquina. */
 export const useSalvarModeloChecklist = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -425,7 +402,7 @@ export const useSalvarModeloChecklist = () => {
         name: modelo.name.trim(),
         shift: modelo.shift,
         is_active: modelo.is_active,
-        items: modelo.itens as unknown as never,
+        items: modelo.itens,
       };
 
       if (modelo.id) {
@@ -453,24 +430,16 @@ export const useSalvarModeloChecklist = () => {
     },
     onSuccess: (_id, modelo) => {
       invalidarModelos(queryClient);
-      toast({
-        title: modelo.id ? 'Modelo atualizado' : 'Modelo criado',
-        description: `“${modelo.name.trim()}” agora vale para quem registrar a rotina desta máquina.`,
-      });
+      toast(modelo.id ? 'Modelo atualizado' : 'Modelo criado', { description: `“${modelo.name.trim()}” agora vale para quem registrar a rotina desta máquina.` });
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Não foi possível salvar o modelo',
-        description: createAppError(error).message,
-        variant: 'destructive',
-      });
+      toast.error('Não foi possível salvar o modelo', { description: createAppError(error).message });
     },
   });
 };
 
 /** Liga/desliga o modelo sem apagá-lo: o histórico de registros continua ligado a ele. */
 export const useAlternarModeloChecklist = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -486,19 +455,12 @@ export const useAlternarModeloChecklist = () => {
     },
     onSuccess: (_id, { is_active }) => {
       invalidarModelos(queryClient);
-      toast({
-        title: is_active ? 'Modelo ativado' : 'Modelo desativado',
-        description: is_active
+      toast(is_active ? 'Modelo ativado' : 'Modelo desativado', { description: is_active
           ? 'O operador já encontra este checklist ao registrar a rotina.'
-          : 'O operador deixa de ver este checklist; os registros antigos continuam no histórico.',
-      });
+          : 'O operador deixa de ver este checklist; os registros antigos continuam no histórico.' });
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Não foi possível mudar o modelo',
-        description: createAppError(error).message,
-        variant: 'destructive',
-      });
+      toast.error('Não foi possível mudar o modelo', { description: createAppError(error).message });
     },
   });
 };

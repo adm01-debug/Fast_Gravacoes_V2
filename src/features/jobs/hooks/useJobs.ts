@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createAppError, createMutationErrorHandler, showErrorToast } from '@/lib/errorHandling';
-import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
+import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, intervaloAuto } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { jobsService, ArchiveRefusedError } from '../services/jobsService';
 import type { Job, JobStatus } from '../services/jobsService';
@@ -80,19 +80,23 @@ export function __resetJobsRealtimeCoalescingForTests() {
   pendingClients.clear();
 }
 
-export function useJobs() {
+function useJobsList(queryKey: readonly string[], ler: () => ReturnType<typeof jobsService.getAll>) {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.JOBS,
+    queryKey,
     queryFn: async () => {
       try {
-        return await jobsService.getAll();
+        return await ler();
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
       }
     },
     staleTime: JOBS_STALE_TIME,
+    // Cadencia propria: o QueryClient nao poe mais toda consulta em poll, e as
+    // telas que leem daqui (EfficiencyDashboard, sequenciamento, balanceamento)
+    // precisam da lista de OS se atualizando sozinha.
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   // Shared realtime channel — see src/lib/realtimeChannel.ts. Multiple
@@ -105,6 +109,19 @@ export function useJobs() {
   });
 
   return query;
+}
+
+export function useJobs() {
+  return useJobsList(QUERY_KEYS.JOBS, () => jobsService.getAll());
+}
+
+/**
+ * OS não finalizadas (qualquer data) e as finalizadas dos últimos 30 dias — para
+ * quem só trabalha com o que está em aberto, sem o histórico disputar o teto de
+ * `getAll`. Mesma chave e formato de `useSchedulingData`: o cache é um só.
+ */
+export function useRecentJobs() {
+  return useJobsList(QUERY_KEYS.JOBS_RECENT, () => jobsService.getAll({ recentOnly: true }));
 }
 
 export function useUpdateJobStatus() {
@@ -204,7 +221,7 @@ export interface BufferTechniqueStatus {
 }
 
 export function useBufferStatus() {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
   const { data: techniques } = useTechniques();
 
   return useMemo(() => {

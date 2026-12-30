@@ -1,19 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { calculateRealOEE } from './oeeCalculations';
 import type { DbJob } from '@/features/jobs';
+import { makeJob as makeBaseJob } from '@/test/factories';
 
-function makeJob(overrides: Partial<DbJob>): DbJob {
-  return {
+/** OS finalizada de uma hora, sem produção registrada. */
+const makeJob = (overrides: Partial<DbJob>): DbJob =>
+  makeBaseJob({
     status: 'finished',
     actual_start_time: '2026-07-18T08:00:00Z',
     actual_end_time: '2026-07-18T09:00:00Z',
-    estimated_duration: 60,
-    quantity: 100,
-    produced_quantity: null,
-    lost_pieces: 0,
     ...overrides,
-  } as unknown as DbJob;
-}
+  });
 
 describe('calculateRealOEE', () => {
   it('treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity', () => {

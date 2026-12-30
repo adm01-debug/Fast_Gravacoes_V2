@@ -12,6 +12,7 @@ import { useMemo } from 'react';
 import { useAuth, useRBAC } from '@/features/auth';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
+import { queryKeys } from '@/lib/queryKeys';
 
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
@@ -54,11 +55,11 @@ export function useInventory() {
   // A.5.24: entrada/saida lancada por outra pessoa invalida a lista, senao o
   // chao de fabrica pede material que ja chegou.
   useRealtimeChannel('inventory-items-changes', [{ table: 'inventory_items' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
   });
   useRealtimeChannel('inventory-movements-changes', [{ table: 'inventory_movements' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements });
+    queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
   });
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
@@ -73,7 +74,7 @@ export function useInventory() {
   const canDeactivateItems = canManageItems && hasPermission('inventory:delete');
 
   const itemsQuery = useQuery({
-    queryKey: ['inventory-items'],
+    queryKey: queryKeys.inventory.items,
     queryFn: async () => {
       // Paginado: inventory_items passando de 1000 truncaria silenciosamente
       // (cap do PostgREST) e o estoque sumiria da tela.
@@ -91,7 +92,7 @@ export function useInventory() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
       toast.success('IA Recalibrada');
     },
     onError: (error: unknown) => {
@@ -117,7 +118,7 @@ export function useInventory() {
       return data.id as string;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
       toast.success('Item cadastrado. O saldo começa em zero e sobe pelas movimentações.');
     },
     onError: (error: unknown) => {
@@ -155,7 +156,7 @@ export function useInventory() {
       return data.id as string;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
       toast.success('Item atualizado.');
     },
     onError: (error: unknown) => {
@@ -185,7 +186,7 @@ export function useInventory() {
       return data.id as string;
     },
     onSuccess: (_id, variaveis) => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
       toast.success(variaveis.active ? 'Item reativado.' : 'Item desativado.');
     },
     onError: (error: unknown) => {
@@ -225,8 +226,8 @@ export function useInventory() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements });
       toast.success('Movimentação registrada');
     },
     onError: (error: unknown) => {
@@ -253,8 +254,8 @@ export function useInventory() {
       return movementId;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements });
       toast.success('Movimentação desfeita');
     },
     onError: (error: unknown) => {
@@ -282,16 +283,16 @@ export function useInventory() {
       return typeof transferidos === 'number' ? transferidos : itemIds.length;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements });
       toast.success('Transferência concluída');
     },
     onError: (error: unknown) => {
       // A.5.32: a RPC roda em transacao, mas a tela ja podia ter sido desenhada
       // com estado antigo; sem invalidar, o operador via o item no local que a
       // transferencia NAO aplicou.
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.items });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.movements });
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
     },
   });
@@ -325,7 +326,7 @@ export function useInventoryMovements(itemId?: string) {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['inventory-movements', itemId],
+    queryKey: queryKeys.inventory.movementsOf(itemId),
     queryFn: async () => {
       let query = supabase
         .from('inventory_movements')

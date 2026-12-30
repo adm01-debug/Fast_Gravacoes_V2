@@ -35,7 +35,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
+import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
 import { statusColors, statusLabels } from '@/components/calendar/types';
 import { JobStatus } from '@/types/scheduling';
 
@@ -44,7 +44,11 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData();
+  const monthStart = startOfMonth(selectedDate);
+  const monthEnd = endOfMonth(selectedDate);
+  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
+  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData({ start: formatDateOnly(gridStart), end: formatDateOnly(gridEnd) });
   const {
     filters,
     updateFilter,
@@ -55,11 +59,6 @@ export default function MonthlyCalendar() {
   } = useCalendarFilters('monthly-calendar-filters-v1');
 
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'monthly' });
-
-  const monthStart = startOfMonth(selectedDate);
-  const monthEnd = endOfMonth(selectedDate);
-  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
-  const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
   const days = useMemo(() => {
     const arr: Date[] = [];
@@ -238,7 +237,7 @@ export default function MonthlyCalendar() {
                                 <span className="text-lg sm:text-2xl text-title font-bold text-primary leading-none">
                                   {dayJobs.length}
                                 </span>
-                                <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                                <span className="text-xs text-muted-foreground hidden sm:inline">
                                   job{dayJobs.length !== 1 ? 's' : ''}
                                 </span>
                               </div>
@@ -248,8 +247,8 @@ export default function MonthlyCalendar() {
                         <PopoverContent className="w-80 p-0 overflow-hidden bg-card border-border/40 shadow-2xl">
                           <div className="bg-muted/30 p-3 border-b border-border/40 flex items-center justify-between">
                             <div>
-                              <h3 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h3>
-                              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
+                              <h2 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h2>
+                              <p className="text-xs text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
                             </div>
                             <Button size="sm" variant="ghost" onClick={() => handleDayClick(day)} className="h-8 text-xs gap-1.5">
                               Abrir dia <Info className="w-3.5 h-3.5" />
@@ -264,7 +263,7 @@ export default function MonthlyCalendar() {
                                       <p className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">
                                         {job.order_number}
                                       </p>
-                                      <p className="text-[10px] text-muted-foreground truncate">{job.client}</p>
+                                      <p className="text-xs text-muted-foreground truncate">{job.client}</p>
                                     </div>
                                     <Badge variant="outline" className={cn("text-[11px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
                                       {statusLabels[job.status as JobStatus]}

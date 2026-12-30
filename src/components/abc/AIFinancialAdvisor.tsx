@@ -79,7 +79,7 @@ export function AIFinancialAdvisor() {
             <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
             AI Financial Advisor
           </CardTitle>
-          <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
+          <Badge variant="outline" className="text-xs uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
         </div>
         <CardDescription>Inteligência financeira aplicada ao custeio industrial</CardDescription>
       </CardHeader>
@@ -96,7 +96,7 @@ export function AIFinancialAdvisor() {
               {insight.icon}
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold leading-none">{insight.title}</h4>
+              <h3 className="text-sm font-bold leading-none">{insight.title}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {insight.description}
               </p>
