@@ -25,4 +25,9 @@ test.describe('Admin and Settings Flow', () => {
     await page.goto('/audit');
     await expectContentOrDenied(page, /Auditoria|Audit/i);
   });
+
+  test('should verify Code Quality Dashboard', async ({ page }) => {
+    await page.goto('/code-quality');
+    await expectContentOrDenied(page, /Qualidade|Quality/i);
+  });
 });
