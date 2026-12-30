@@ -1822,7 +1822,6 @@ export type Database = {
           client: string
           created_at: string
           delay_reason: string | null
-          dispatch_deadline: string | null
           end_time: string | null
           estimated_duration: number
           external_ref: string | null
@@ -1858,7 +1857,6 @@ export type Database = {
           client: string
           created_at?: string
           delay_reason?: string | null
-          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -1894,7 +1892,6 @@ export type Database = {
           client?: string
           created_at?: string
           delay_reason?: string | null
-          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null

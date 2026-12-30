@@ -21,13 +21,23 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
-import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
-import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
+
+// A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
+// ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
+// compressão do navegador, um arquivo por foto que falhou no aparelho) e trava
+// quem tenta transformar a função em serviço de processamento de imagem.
+const RATE_LIMIT_MAX = 40;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+function inteiroEntre(valor: string | null, min: number, max: number, padrao: number): number {
+  const n = Number(valor);
+  return Number.isFinite(n) && valor !== null && valor !== "" ? Math.min(max, Math.max(min, Math.round(n))) : padrao;
+}
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -81,24 +91,9 @@ Deno.serve(async (req) => {
     return jsonError("PAYLOAD_TOO_LARGE", "Imagem maior que 12 MB.", { requestId, corsHeaders: cors, status: 413 });
   }
 
-  // Antes `inteiroEntre` engolia qualquer coisa: `?quality=abc` virava 82 e
-  // `?maxDimension=99999` virava 4096 em silencio — o chamador acreditava ter
-  // pedido uma coisa e recebia outra. Agora valor fora da faixa ou que nao e
-  // numero e recusado no formato unico (422 + code/message/fields). A v2 e o
-  // padrao aqui: esta function ja respondia `{ok:false, error:{code,message}}`.
   const url = new URL(req.url);
-  const bruto = {
-    maxDimension: url.searchParams.get("maxDimension") ?? undefined,
-    quality: url.searchParams.get("quality") ?? undefined,
-  };
-  const query = imageOptimizerQuerySchema.safeParse(bruto);
-  if (!query.success) {
-    return respostaDeContratoInvalido({
-      campos: camposDeZod(query.error, bruto),
-      ctx: { corsHeaders: cors, requestId, contractVersion: 2 },
-    });
-  }
-  const { maxDimension, quality } = query.data;
+  const maxDimension = inteiroEntre(url.searchParams.get("maxDimension"), 320, 4096, 1920);
+  const quality = inteiroEntre(url.searchParams.get("quality"), 1, 100, 82);
 
   try {
     const entrada = new Uint8Array(await req.arrayBuffer());
