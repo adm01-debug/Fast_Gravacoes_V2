@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast } from '@/lib/errorHandling';
+import { showErrorToast, categorizeError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -64,7 +64,7 @@ export function useOperatorGoals() {
   const queryClient = useQueryClient();
 
   // Fetch all goals
-  const { data: goals, isLoading, error } = useQuery({
+  const { data: goals, isLoading } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -182,7 +182,6 @@ export function useOperatorGoals() {
     goals: goals || [],
     activeGoals,
     isLoading,
-    error,
     getGoalsByOperator,
     getCurrentMonthPeriod,
     createGoal: createGoalMutation.mutate,
