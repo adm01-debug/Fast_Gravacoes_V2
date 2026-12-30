@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
@@ -46,8 +47,10 @@ vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: (
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));
+vi.mock('./JobStatusAuditLegacy', () => ({ JobStatusAuditLegacy: () => null }));
 vi.mock('./JobQualityTab', () => ({ JobQualityTab: () => null }));
 vi.mock('./JobInstructionsTab', () => ({ JobInstructionsTab: () => null }));
+vi.mock('./JobTechnicalSheetLink', () => ({ JobTechnicalSheetLink: () => null }));
 vi.mock('./JobInfoGrid', () => ({ JobInfoGrid: () => null }));
 vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 
@@ -125,7 +128,11 @@ const baseJob = {
   cancel_reason: null,
 };
 
-async function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn()) {
+async function renderModal(
+  job: Record<string, unknown>,
+  onOpenChange = vi.fn(),
+  nav: { onPrevious?: () => void; onNext?: () => void; positionLabel?: string } = {},
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } },
   });
@@ -134,13 +141,16 @@ async function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn())
   const linha = { ...baseJob, ...job };
   client.setQueryData([QUERY_KEYS.JOBS, 'byId', (job as { id?: string }).id ?? baseJob.id], linha);
   render(
-    <QueryClientProvider client={client}>
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
       <JobDetailsModal
         job={{ ...baseJob, ...job } as never}
         open
         onOpenChange={onOpenChange}
+        {...nav}
       />
-    </QueryClientProvider>,
+    </QueryClientProvider>
+    </MemoryRouter>,
   );
   // Sem esperar aqui: o teste le o primeiro desenho e so resolve a leitura
   // fresca (ja em cache) quando de fato interage com a tela.
@@ -183,7 +193,7 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     await vi.waitFor(() => expect(screen.queryByText('Confirmar cancelamento')).toBeNull());
-    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada.');
+    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
   });
 
   it('blocks a reason longer than the limit without cutting the pasted text', async () => {
@@ -212,6 +222,24 @@ describe('JobDetailsModal - cancelamento de OS', () => {
       status: 'cancelled',
       cancelReason: 'b'.repeat(2000),
     }));
+  });
+
+  // Cancelar a OS poe as tarefas de embalagem em `on_hold` por gatilho no banco
+  // (trg_job_cancelled_hold_packaging) e, com tarefa em espera,
+  // `update_shipment_status` devolve 'blocked' no despacho. Quem cancelava nao era
+  // avisado de nada disso. O aviso tambem nao pode prometer mais que a regra:
+  // a RPC so barra `in_transit` (e `delivered` vindo de pre-despacho), nao toda a
+  // expedicao, e nenhum gatilho tira a tarefa de `on_hold` quando a OS deixa de
+  // estar cancelada — reabrir a OS nao destrava nada sozinho.
+  it('avisa no diálogo que a embalagem fica em espera e o envio não despacha', async () => {
+    await renderModal({});
+    openCancelDialog();
+
+    const aviso = screen.getByText(/embalagem deste pedido em espera/i);
+    expect(aviso.textContent).toMatch(/envio não pode ser despachado/i);
+    expect(aviso.textContent).not.toMatch(/trava a mudança de status da expedição/i);
+    expect(aviso.textContent).toMatch(/Reabrir a OS não tira as tarefas da espera/i);
+    expect(aviso.textContent).not.toMatch(/até a OS ser reaberta/i);
   });
 
   it('does not keep the typed reason after going back', async () => {
@@ -265,5 +293,30 @@ describe('JobDetailsModal - arquivamento de OS', () => {
     // disparasse depois dela — provava nada.
     await vi.waitFor(() => expect(confirmMock).toHaveBeenCalled());
     expect(archiveMutateAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('JobDetailsModal - navegacao entre OS (A.18.137)', () => {
+  it('mostra a posicao na lista e aciona anterior/proxima', async () => {
+    const onPrevious = vi.fn();
+    const onNext = vi.fn();
+    await renderModal({}, vi.fn(), { onPrevious, onNext, positionLabel: '2 de 5' });
+
+    expect(screen.getByText('2 de 5')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('OS anterior'));
+    fireEvent.click(screen.getByLabelText('Próxima OS'));
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('desabilita a seta quando nao ha vizinho naquela direcao', async () => {
+    await renderModal({}, vi.fn(), { onNext: vi.fn(), positionLabel: '1 de 5' });
+    expect(screen.getByLabelText('OS anterior')).toBeDisabled();
+    expect(screen.getByLabelText('Próxima OS')).not.toBeDisabled();
+  });
+
+  it('sem navegacao o detalhe nao mostra setas', async () => {
+    await renderModal({});
+    expect(screen.queryByLabelText('OS anterior')).toBeNull();
   });
 });

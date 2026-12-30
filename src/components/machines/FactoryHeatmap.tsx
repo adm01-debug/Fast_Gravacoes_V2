@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { Map as MapIcon } from 'lucide-react';
@@ -85,47 +85,48 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
           tabIndex={mapOverflowing ? 0 : undefined}
           className="p-8 overflow-auto"
         >
-          <div className="min-w-[800px] relative aspect-[21/9] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12 overflow-hidden">
+          {/* A.9.70: a frota ja passou de 48 maquinas e o corte aqui descartava o
+              excedente em silencio, sem aviso. O aspect-ratio fixo + overflow-hidden
+              virou min-h, deixando a grade crescer para baixo com a frota inteira. */}
+          <div className="min-w-[800px] relative min-h-[360px] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12">
              {/* Grid background */}
-             <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+             <div className="absolute inset-0 opacity-10 rounded-2xl overflow-hidden" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-             <div className="relative z-10 grid grid-cols-8 gap-4 h-full">
-               {machines.slice(0, 48).map((machine, i) => (
-                 <TooltipProvider key={machine.id}>
-                   <Tooltip>
-                     <TooltipTrigger asChild>
-                       <motion.div
-                         initial={{ scale: 0 }}
-                         animate={{ scale: 1 }}
-                         transition={{ delay: i * 0.01 }}
-                         className={cn(
-                           "w-full aspect-square rounded-lg flex items-center justify-center transition-all cursor-help",
-                           getHeatColor(machine)
-                         )}
-                       >
-                         <span className="text-[8px] font-mono font-bold text-white/80">{machine.code}</span>
-                       </motion.div>
-                     </TooltipTrigger>
-                      <TooltipContent>
-                         <p className="font-bold">{machine.code}</p>
-                         <p className="text-xs">{machine.name}</p>
-                         <div className="mt-2 space-y-1 pt-1 border-t border-border/50">
-                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
-                               <span>Em Produção:</span>
-                               <span className="text-primary">{getMachineStats(machine).productionCount}</span>
-                            </p>
-                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
-                               <span>Agendados Hoje:</span>
-                               <span>{getMachineStats(machine).todayCount}</span>
-                            </p>
-                            <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
-                               <span>Ocupação:</span>
-                               <span className="text-warning">{Math.round(getMachineStats(machine).occupancy)}%</span>
-                            </p>
-                         </div>
-                      </TooltipContent>
-                   </Tooltip>
-                 </TooltipProvider>
+             <div className="relative z-10 grid grid-cols-8 gap-4">
+               {machines.map((machine, i) => (
+                 <Tooltip key={machine.id}>
+                   <TooltipTrigger asChild>
+                     <motion.div
+                       initial={{ scale: 0 }}
+                       animate={{ scale: 1 }}
+                       transition={{ delay: i * 0.01 }}
+                       className={cn(
+                         "w-full aspect-square rounded-lg flex items-center justify-center transition-all cursor-help",
+                         getHeatColor(machine)
+                       )}
+                     >
+                       <span className="text-[11px] font-mono font-bold text-white/80">{machine.code}</span>
+                     </motion.div>
+                   </TooltipTrigger>
+                    <TooltipContent>
+                       <p className="font-bold">{machine.code}</p>
+                       <p className="text-xs">{machine.name}</p>
+                       <div className="mt-2 space-y-1 pt-1 border-t border-border/50">
+                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                             <span>Em Produção:</span>
+                             <span className="text-primary">{getMachineStats(machine).productionCount}</span>
+                          </p>
+                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                             <span>Agendados Hoje:</span>
+                             <span>{getMachineStats(machine).todayCount}</span>
+                          </p>
+                          <p className="text-[10px] uppercase font-bold flex justify-between gap-4">
+                             <span>Ocupação:</span>
+                             <span className="text-warning">{Math.round(getMachineStats(machine).occupancy)}%</span>
+                          </p>
+                       </div>
+                    </TooltipContent>
+                 </Tooltip>
                ))}
              </div>
           </div>
