@@ -6,8 +6,15 @@
 // bundle here creates one stable boundary and avoids the broken ESM inter-chunk
 // initialization order seen in production previews.
 import * as Recharts from 'recharts/lib';
+import type * as React from 'react';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
-import type { LegendProps } from 'recharts';
+import type {
+  LegendProps,
+  LegendPayload,
+  TooltipContentProps,
+  TooltipPayload,
+  TooltipPayloadEntry,
+} from 'recharts';
 
 export const Area = Recharts.Area;
 export const AreaChart = Recharts.AreaChart;
@@ -32,6 +39,42 @@ export const Tooltip = Recharts.Tooltip;
 export const XAxis = Recharts.XAxis;
 export const YAxis = Recharts.YAxis;
 
-export type { LegendProps, NameType, ValueType };
+export type {
+  LegendProps,
+  LegendPayload,
+  NameType,
+  TooltipContentProps,
+  TooltipPayload,
+  TooltipPayloadEntry,
+  ValueType,
+};
 export type TooltipProps<TValue extends ValueType, TName extends NameType> =
   Recharts.TooltipProps<TValue, TName>;
+
+/**
+ * Recharts v3 expanded the tooltip formatter contract: `value` is a `ValueType`
+ * (string | number | array) and the callback receives five required arguments.
+ * `asNumber` narrows the value back to `number` for formatting.
+ */
+export function asNumber(value: ValueType | undefined): number {
+  if (Array.isArray(value)) return Number(value[0] ?? 0);
+  return typeof value === 'number' ? value : Number(value ?? 0);
+}
+
+type LegacyFormatterResult = React.ReactNode | [React.ReactNode, React.ReactNode];
+
+/**
+ * Adapts a Recharts v2-style formatter (1–2 parameters) to the Recharts v3
+ * `Formatter` signature, which requires all five parameters.
+ */
+export function tooltipFormatter<TValue extends ValueType = ValueType, TName extends NameType = NameType>(
+  fn: (value: TValue, name: TName) => LegacyFormatterResult,
+) {
+  return (
+    value: TValue,
+    name: TName,
+    _item: unknown,
+    _index: number,
+    _payload: unknown,
+  ): LegacyFormatterResult => fn(value, name);
+}
