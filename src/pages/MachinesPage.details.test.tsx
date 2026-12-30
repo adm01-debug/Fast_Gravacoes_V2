@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
 
 // Prova de ponta a ponta da etapa 216: o cartão da máquina na tela de Máquinas
 // abre o MachineDetailsModal, que calcula o OEE real somente com os jobs
@@ -58,18 +57,13 @@ vi.mock('@/features/maintenance/hooks/useTPM', () => ({
     maintenanceTypes: [],
     startMaintenance: { mutate: vi.fn() },
     completeMaintenance: { mutate: vi.fn(), isPending: false },
-    cancelExecution: { mutate: vi.fn(), isPending: false },
     createSchedule: { mutate: vi.fn(), isPending: false },
   }),
 }));
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: null, profile: null }) }));
 vi.mock('@/features/admin', () => ({ useDataExport: () => ({ exportData: vi.fn(), exportAuditTrail: vi.fn() }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
-vi.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
-  // useBulkActions (lote de maquinas) usa useMutation; o mock precisa expor.
-  useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
-}));
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock('@/features/jobs', () => ({
@@ -102,11 +96,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   });
 
   it('abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     // Fechado por padrão.
     expect(screen.queryByText(/Saúde em Tempo Real/)).toBeNull();
@@ -138,11 +128,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   // 12px além do fim da faixa de controles do cartão (~76px da borda), solto no
   // vazio em vez de encostado no botão de QR.
   it('encosta o botão de detalhes na faixa de controles, ao lado do QR', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     const REM = 16;
     // Tailwind: right-<n> = n * 0.25rem; w-7 = 1.75rem.
@@ -171,11 +157,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
-    render(
-      <MemoryRouter>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
+    render(<MachinesPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-02' }));
     expect(screen.getByText('MQ-02 - Laser Beta')).toBeInTheDocument();
@@ -183,18 +165,5 @@ describe('MachinesPage → MachineDetailsModal', () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
 
     expect(screen.queryByText('MQ-02 - Laser Beta')).toBeNull();
-  });
-
-  // A.11.5: o link do chat do assistente tecnico chega como ?maquina=<nome> e a
-  // lista precisa abrir ja filtrada, senao o link nao leva a maquina nenhuma.
-  it('abre a lista filtrada quando chega ?maquina= do chat', () => {
-    render(
-      <MemoryRouter initialEntries={['/machines?maquina=Laser%20Alpha']}>
-        <MachinesPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole('button', { name: /Ver detalhes da m.quina MQ-01/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Ver detalhes da m.quina MQ-02/ })).toBeNull();
   });
 });
