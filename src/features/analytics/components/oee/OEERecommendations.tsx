@@ -89,7 +89,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
                 )}>
                   {rec.icon}
                 </div>
-                <Badge variant="outline" className="text-[9px] font-black uppercase tracking-tighter">
+                <Badge variant="outline" className="text-[11px] font-black uppercase tracking-tighter">
                   Impacto: {rec.impact}
                 </Badge>
               </div>

@@ -1,5 +1,4 @@
-import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { useState, useMemo, useId } from 'react';
 import { format } from 'date-fns';
 import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,8 +20,13 @@ import { QualityHistogram } from '@/features/analytics/components/spc/QualityHis
 import { exportSPCReport } from '@/lib/spcExport';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useVirtualRows } from '@/hooks/useVirtualRows';
+import { formatarNumero } from '@/lib/format';
 
 export default function SPCDashboard() {
+  usePageTitle("SPC — Controle Estatístico");
+  const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
@@ -34,6 +38,9 @@ export default function SPCDashboard() {
 
   const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
   const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
+  const amostrasVirtual = useVirtualRows(measurements ?? [], 41);
+  const { scrollRef: amostrasScrollRef, bodyStyle: amostrasBodyStyle, rowStyle: amostrasRowStyle, rows: amostrasRows } = amostrasVirtual;
+
   const { data: alerts, error: alertsError } = useSPCAlerts(true);
   const {
     data: lastCapability,
@@ -104,7 +111,7 @@ export default function SPCDashboard() {
     try {
       await exportSPCReport(selectedParameter, measurements, capability);
       toast.success('Relatório SPC gerado com sucesso!');
-    } catch (err) {
+    } catch {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
@@ -181,7 +188,6 @@ export default function SPCDashboard() {
 
   return (
     <MainLayout>
-      <Helmet><title>SPC - Controle Estatístico | Qualidade + Velocidade</title></Helmet>
       <div className="space-y-6">
         <Breadcrumbs />
         <div className="flex items-center justify-between">
@@ -229,7 +235,7 @@ export default function SPCDashboard() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                  <AlertTriangle className={cn("h-5 w-5", stats.outOfControl > 0 ? "text-red-500 animate-pulse" : "text-muted-foreground")} />
-                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[9px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
+                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[11px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
               </div>
               <p className={cn("text-3xl font-black", stats.outOfControl > 0 ? "text-red-500" : "text-foreground")}>{stats.outOfControl}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Fora de Controle</p>
@@ -242,7 +248,7 @@ export default function SPCDashboard() {
                  <TrendingUp className="h-5 w-5 text-warning" />
                  <Badge variant="outline" className="text-[10px] font-black uppercase text-warning border-warning/30">Capacidade</Badge>
               </div>
-              <p className="text-3xl font-black text-warning">{capability?.cpk?.toFixed(2) || '-'}</p>
+              <p className="text-3xl font-black text-warning">{formatarNumero(capability?.cpk, 2)}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Cpk (Índice Médio)</p>
             </CardContent>
           </Card>
@@ -260,13 +266,7 @@ export default function SPCDashboard() {
                         <div><p className="font-medium">{param.name}</p><p className="text-sm text-muted-foreground">{param.target_value} {param.unit} (±{((param.upper_spec_limit - param.lower_spec_limit) / 2).toFixed(3)})</p></div>
                         <div className="flex items-center gap-1">
                           <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7"
-                            aria-label={`Editar parâmetro ${param.name}`}
-                            onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}
-                          >
+                          <Button size="icon" variant="ghost" aria-label={`Editar parâmetro ${param.name}`} onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -334,11 +334,11 @@ export default function SPCDashboard() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cp registrado</p>
-                        <p className="text-xl font-black">{lastCapability.cp?.toFixed(2) ?? '-'}</p>
+                        <p className="text-xl font-black">{formatarNumero(lastCapability.cp, 2) ?? '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cpk registrado</p>
-                        <p className="text-xl font-black">{lastCapability.cpk?.toFixed(2) ?? '-'}</p>
+                        <p className="text-xl font-black">{formatarNumero(lastCapability.cpk, 2) ?? '-'}</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Amostras</p>
@@ -389,8 +389,8 @@ export default function SPCDashboard() {
                           <p className="text-xs font-bold uppercase">Ajuste de Tolerância</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
                             {capability && capability.cp >= 1.33
-                              ? `Com Cp de ${capability.cp.toFixed(2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
-                              : `Cp de ${(capability?.cp || 0).toFixed(2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
+                              ? `Com Cp de ${formatarNumero(capability.cp, 2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
+                              : `Cp de ${formatarNumero(capability?.cp, 2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
                           </p>
                         </div>
                       </div>
@@ -431,8 +431,10 @@ export default function SPCDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Table>
-                    <TableHeader>
+                  {/* Etapa 154 (A.19.41): 200+ amostras por parametro; so as visiveis viram DOM. */}
+                  <div ref={amostrasScrollRef} className="h-[420px] overflow-auto rounded-md">
+                  <Table caption="Amostras do controle estatistico">
+                    <TableHeader className="sticky top-0 z-10 bg-card">
                       <TableRow>
                         <TableHead>Amostra</TableHead>
                         <TableHead>Média</TableHead>
@@ -442,9 +444,9 @@ export default function SPCDashboard() {
                         <TableHead className="text-right">Ações</TableHead>
                       </TableRow>
                     </TableHeader>
-                    <TableBody>
-                      {measurements.map((m) => (
-                        <TableRow key={m.id}>
+                    <TableBody style={amostrasBodyStyle}>
+                      {amostrasRows.map(({ item: m, key: _key, ...row }) => (
+                        <TableRow key={m.id} style={amostrasRowStyle(row)} className="bg-card">
                           <TableCell>#{m.sample_number}</TableCell>
                           <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
                           <TableCell>{m.range_value}</TableCell>
@@ -469,6 +471,7 @@ export default function SPCDashboard() {
                       ))}
                     </TableBody>
                   </Table>
+                  </div>
                 </CardContent>
               </Card>
             )}
@@ -479,7 +482,7 @@ export default function SPCDashboard() {
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-yellow-500" />Alertas SPC Ativos</CardTitle></CardHeader>
             <CardContent>
-              <Table>
+              <Table caption="Alertas SPC ativos">
                 <TableHeader><TableRow><TableHead>Parâmetro</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead><TableHead>Data</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {alerts.slice(0, 10).map(alert => (
@@ -516,8 +519,8 @@ export default function SPCDashboard() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Motivo *</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-1`}>Motivo *</Label>
+              <Input id={`${campoUid}-1`}
                 value={motivoAnulacao}
                 onChange={(e) => setMotivoAnulacao(e.target.value)}
                 placeholder="Ex: leitura com instrumento descalibrado"
@@ -551,8 +554,8 @@ export default function SPCDashboard() {
             <div className="grid grid-cols-5 gap-2">
               {measurementValues.map((val, idx) => (
                 <div key={idx} className="space-y-1">
-                  <Label className="text-xs">#{idx + 1}</Label>
-                  <Input type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
+                  <Label htmlFor={`${campoUid}-1`} className="text-xs">#{idx + 1}</Label>
+                  <Input id={`${campoUid}-1`} type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
                 </div>
               ))}
             </div>

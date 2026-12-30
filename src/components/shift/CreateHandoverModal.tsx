@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,14 +29,20 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
+import { useAuth } from '@/features/auth';
+import { toast } from 'sonner';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
-  machine_id: z.string().optional(),
-  general_notes: z.string().optional(),
+  machine_id: z.string().max(64).optional(),
+  // AT.102: nota de passagem ia sem teto para `shift_handovers.general_notes`.
+  general_notes: z.string().max(2000, 'Resumo com mais de 2000 caracteres').optional(),
   // A.8.4: aceita so' caminho interno do app -- o mesmo prefixo validado pelo
   // gatilho shift_handovers_valida_links, para o erro aparecer no campo.
-  link_para_adicionar: z.string().optional(),
+  link_para_adicionar: z.string().max(500, 'Caminho muito longo').optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -63,9 +69,13 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const [checklistItems, setChecklistItems] = useState<string[]>(DEFAULT_CHECKLIST);
   const [newItem, setNewItem] = useState('');
 
+  const { user } = useAuth();
+  // A.18.122: a passagem de turno e' longa; se a aba fechar, o rascunho volta.
+  const { draft, saveDraft, clearDraft, storageKey } = useFormDraft<FormData>({ formId: 'shift-handover', userId: user?.id });
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: draft?.values ?? {
       shift_type: getCurrentShiftType(),
       machine_id: '',
       general_notes: '',
@@ -74,6 +84,75 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   });
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
+
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
+
+  // A.18.43: passagem de turno preenchida pela metade era descartada ao sair.
+  const checklistPadrao =
+    checklistItems.length === DEFAULT_CHECKLIST.length &&
+    checklistItems.every((item, i) => item === DEFAULT_CHECKLIST[i]);
+  const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
+  const descartar = useCallback(() => {
+    form.reset({
+      shift_type: getCurrentShiftType(),
+      machine_id: '',
+      general_notes: '',
+      link_para_adicionar: '',
+    });
+    setChecklistItems(DEFAULT_CHECKLIST);
+    setContextLinks([]);
+    clearDraft();
+    try {
+      localStorage.removeItem(DRAFT_LOCAL_KEY);
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
+  useDirtyForm(open && sujo, descartar);
+
+  // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
+  const [localDraft] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
+        | { checklist_items: string[]; context_links: string[] }
+        | null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!localDraft) return;
+    if (localDraft.checklist_items?.length) setChecklistItems(localDraft.checklist_items);
+    if (localDraft.context_links?.length) setContextLinks(localDraft.context_links);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DRAFT_LOCAL_KEY,
+        JSON.stringify({ checklist_items: checklistItems, context_links: contextLinks }),
+      );
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
+
+  useEffect(() => {
+    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persiste os campos a cada alteracao — permite retomar depois.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
+    const subscription = form.watch((values) => {
+      const preenchido =
+        Boolean(values.machine_id) || Boolean(values.general_notes?.trim());
+      if (preenchido || contextLinks.length > 0) saveDraft(values as FormData, () => false);
+      else clearDraft();
+    });
+    return () => subscription.unsubscribe();
+  }, [form, saveDraft, clearDraft, contextLinks.length]);
   const PREFIXOS_LINK = ['/jobs', '/cadastro/jobs', '/packaging', '/machines', '/kanban', '/shift-handover', '/operators'];
 
   const adicionarLink = (bruto: string): boolean => {
@@ -120,6 +199,12 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
     onOpenChange(false);
     form.reset();
+    clearDraft();
+    try {
+      localStorage.removeItem(DRAFT_LOCAL_KEY);
+    } catch {
+      /* storage indisponivel */
+    }
     setChecklistItems(DEFAULT_CHECKLIST);
     setContextLinks([]);
   };
@@ -166,14 +251,17 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Máquina (opcional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={(v) => field.onChange(v === SELECT_SEM_OPCAO ? '' : v)}
+                      value={field.value || SELECT_SEM_OPCAO}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione a máquina" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Nenhuma (geral)</SelectItem>
+                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (geral)</SelectItem>
                         {machines.map((m) => (
                           <SelectItem key={m.id} value={m.id}>
                             {m.name} ({m.code})
@@ -288,9 +376,9 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleRemoveItem(index)}
-                    >
+                     aria-label="Excluir">
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
@@ -316,7 +404,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>

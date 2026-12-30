@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
@@ -23,6 +24,8 @@ const documentoPendente = {
 };
 
 vi.mock('@/hooks/useDocuments', () => ({
+  // A.12.5 — o modal de nova versão usa o hook dedicado
+  useCreateDocumentVersion: () => ({ mutate: vi.fn(), isPending: false }),
   useDocuments: () => ({
     documents: [documentoPendente],
     isLoading: false,
@@ -52,13 +55,21 @@ describe('DocumentsList — aprovação de documento (A.12.2 / A.12.8)', () => {
   });
 
   it('aprovar chama approveDocument com o id do documento', () => {
-    render(<DocumentsList technicalSheetId="sheet-1" />);
+    render(
+      <MemoryRouter>
+        <DocumentsList technicalSheetId="sheet-1" />
+      </MemoryRouter>,
+    );
     fireEvent.click(screen.getByLabelText('Aprovar documento Laudo de tela'));
     expect(approveMutate).toHaveBeenCalledWith('doc-1');
   });
 
   it('o botão de rejeitar só libera com motivo de pelo menos 5 caracteres', () => {
-    render(<DocumentsList technicalSheetId="sheet-1" />);
+    render(
+      <MemoryRouter>
+        <DocumentsList technicalSheetId="sheet-1" />
+      </MemoryRouter>,
+    );
     fireEvent.click(screen.getByLabelText('Rejeitar documento Laudo de tela'));
 
     const confirmar = screen.getByRole('button', { name: /^Rejeitar$/i });
