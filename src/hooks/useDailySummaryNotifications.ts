@@ -32,7 +32,7 @@ export function useDailySummaryNotifications() {
   const { playSound, isEnabled } = useNotificationSounds();
   const [lastSummary, setLastSummary] = useState<DailySummary | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const checkIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const shouldShowSummary = useCallback(() => {
     const lastShown = localStorage.getItem(LAST_SUMMARY_KEY);
@@ -50,13 +50,13 @@ export function useDailySummaryNotifications() {
       const { data, error } = await supabase.functions.invoke('daily-maintenance-summary');
       
       if (error) {
-        if (import.meta.env.DEV) console.error('Error fetching daily summary:', error);
+        console.error('Error fetching daily summary:', error);
         return null;
       }
       
       return data as DailySummary;
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error fetching daily summary:', error);
+      console.error('Error fetching daily summary:', error);
       return null;
     } finally {
       setIsLoading(false);

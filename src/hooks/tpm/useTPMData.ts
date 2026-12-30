@@ -96,7 +96,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:schedules]', appError);
           throw error;
         }
-        return data.map((s: Record<string, unknown>) => ({
+        return data.map((s: any) => ({
           ...s,
           machine: s.machines,
           maintenance_type: s.maintenance_types,
@@ -125,7 +125,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:checklists]', appError);
           throw error;
         }
-        return data.map((c: Record<string, unknown>) => ({
+        return data.map((c: any) => ({
           ...c,
           items: c.maintenance_checklist_items || [],
         })) as MaintenanceChecklist[];
@@ -153,7 +153,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:records]', appError);
           throw error;
         }
-        return data.map((r: Record<string, unknown>) => ({
+        return data.map((r: any) => ({
           ...r,
           machine: r.machines,
         })) as MaintenanceRecord[];
@@ -165,47 +165,6 @@ export function useTPMData() {
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
   });
-
-  // Fetch record details function
-  const fetchRecordDetails = async (recordId: string) => {
-    try {
-      const { data: record, error: recordError } = await supabase
-        .from('maintenance_records')
-        .select('*, machines(id, name, code), maintenance_types(*)')
-        .eq('id', recordId)
-        .single();
-      
-      if (recordError) throw recordError;
-
-      const { data: responses, error: responsesError } = await supabase
-        .from('maintenance_item_responses')
-        .select('*, maintenance_checklist_items(*)')
-        .eq('record_id', recordId);
-      
-      if (responsesError) throw responsesError;
-
-      const { data: parts, error: partsError } = await supabase
-        .from('tpm_execution_parts')
-        .select('*')
-        .eq('execution_id', recordId);
-      
-      if (partsError) throw partsError;
-
-      return {
-        ...record,
-        machine: record.machines,
-        maintenance_type: record.maintenance_types,
-        responses: responses.map((r: any) => ({
-          ...r,
-          item: r.maintenance_checklist_items
-        })),
-        parts
-      };
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('[useTPM] fetchRecordDetails error:', err);
-      throw err;
-    }
-  };
 
   // Fetch alerts
   const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
@@ -222,7 +181,7 @@ export function useTPMData() {
           if (import.meta.env.DEV) console.error('[useTPM:alerts]', appError);
           throw error;
         }
-        return data.map((a: Record<string, unknown>) => ({
+        return data.map((a: any) => ({
           ...a,
           machine: a.machines,
         })) as MaintenanceAlert[];
@@ -268,6 +227,5 @@ export function useTPMData() {
     alerts,
     machines,
     isLoading: loadingTypes || loadingSchedules || loadingChecklists || loadingRecords || loadingAlerts,
-    fetchRecordDetails,
   };
 }
