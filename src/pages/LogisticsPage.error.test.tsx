@@ -42,13 +42,11 @@ import LogisticsPage from './LogisticsPage';
 
 const renderizar = () =>
   render(
-    <>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </>
   );
 
 describe('LogisticsPage — falha de leitura e botão de filtro morto', () => {

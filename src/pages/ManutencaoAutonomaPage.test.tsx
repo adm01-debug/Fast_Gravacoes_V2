@@ -69,13 +69,11 @@ import ManutencaoAutonomaPage from './ManutencaoAutonomaPage';
 function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <>
       <MemoryRouter>
         <QueryClientProvider client={client}>
           <ManutencaoAutonomaPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </>,
   );
 }
 
