@@ -7,7 +7,6 @@ import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';
 import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
@@ -21,10 +20,9 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLog';
+import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { QuickActions } from '@/components/dashboard/QuickActions';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
@@ -190,9 +188,8 @@ const Index = () => {
     reorderWidgets(section, activeId, overId);
   }, [reorderWidgets]);
 
-  // #168/#169: a atividade vem da trilha real de auditoria (audit_log), que
-  // antes ficava desconectada — o painel nunca saía do estado vazio.
-  const { entries: activityEntries } = useRecentActivity();
+  // Activity log for tracking
+  const { entries: activityEntries } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab
@@ -284,9 +281,6 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
-            widgets editaveis (mais abaixo). A copia fixa daqui duplicava o
-            cartao na tela e quebrava a busca por ele nos testes. */}
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>
@@ -405,10 +399,6 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
-                    <SectionErrorBoundary compact>
-                      <QuickActions />
-                    </SectionErrorBoundary>
-
                     <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
@@ -521,23 +511,23 @@ const Index = () => {
           {/* Intelligence & Insights Tab */}
           <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <ResponsiveGrid variant="dashboard" gap="md" className="pr-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
-              </ResponsiveGrid>
+              </div>
             </ScrollArea>
           </TabsContent>
 
           {/* Team Tab */}
           <TabsContent value="team" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <ResponsiveGrid variant="two-column" gap="md" className="pr-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
                 <LeaderboardWidget />
                 <ShiftHandoverWidget />
                 <OperatorGoalsWidget />
                 <DailySummaryCard />
-              </ResponsiveGrid>
+              </div>
             </ScrollArea>
           </TabsContent>
 
