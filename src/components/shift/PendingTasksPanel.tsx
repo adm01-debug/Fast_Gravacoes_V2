@@ -30,7 +30,7 @@ import { useShiftPendingTasks, useShiftHandoverMutations, ShiftPendingTask } fro
 const PRIORITY_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   low: { label: 'Baixa', color: 'text-slate-600', bgColor: 'bg-slate-100' },
   medium: { label: 'Média', color: 'text-blue-600', bgColor: 'bg-blue-100' },
-  high: { label: 'Alta', color: 'text-warning', bgColor: 'bg-warning' },
+  high: { label: 'Alta', color: 'text-amber-600', bgColor: 'bg-amber-100' },
   critical: { label: 'Crítica', color: 'text-red-600', bgColor: 'bg-red-100' }
 };
 
@@ -88,7 +88,7 @@ export default function PendingTasksPanel() {
         <Card>
           <CardContent className="pt-4">
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-warning" />
+              <Clock className="h-5 w-5 text-amber-500" />
               <div>
                 <p className="text-2xl font-bold">{stats.pending}</p>
                 <p className="text-xs text-muted-foreground">Pendentes</p>
@@ -199,11 +199,11 @@ export default function PendingTasksPanel() {
                           <StatusIcon className={`h-4 w-4 ${priorityConfig.color}`} />
                         </div>
                         <div>
-                          <h3 className={`font-medium ${
+                          <h4 className={`font-medium ${
                             task.status === 'completed' ? 'line-through' : ''
                           }`}>
                             {task.title}
-                          </h3>
+                          </h4>
                           {task.description && (
                             <p className="text-sm text-muted-foreground mt-1">
                               {task.description}
@@ -238,7 +238,7 @@ export default function PendingTasksPanel() {
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Mais ações da tarefa" title="Mais ações">
+                          <Button variant="ghost" size="icon">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
