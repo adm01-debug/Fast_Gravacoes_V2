@@ -17,12 +17,10 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
-import { atualizarLotesDaOS } from '@/lib/productionLotProgress';
 import {
   Camera,
   Upload,
@@ -103,7 +101,6 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
-  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -205,14 +202,7 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto do servidor?',
-      description: 'A foto sai do servidor e não pode ser recuperada.',
-      confirmLabel: 'Excluir',
-      cancelLabel: 'Cancelar',
-      variant: 'destructive',
-    });
-    if (!ok) return;
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
@@ -259,9 +249,11 @@ export function ProductionRegistrationModal({
     // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
     // na oficina sem sinal.
     if (!isOnline) {
-      // FAST[17]: quando a primeira peca ainda nao esta aprovada, a fila guarda
-      // o que foi produzido sem pedir o fechamento, e a OS continua em
-      // producao (o replay era recusado pela trava do banco).
+      // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
+      // aprovada. Offline no ha como registrar a peca nem pedir a aprovacao,
+      // entao a OS entra na fila com o que ja foi produzido e permanece em
+      // producao; o fechamento acontece online, depois da aprovacao. Antes a
+      // fila gravava `status: 'finished'` e o replay era recusado pela trava.
       const resultado = registerProductionOffline(
         job.id,
         producedQuantity,
@@ -281,8 +273,32 @@ export function ProductionRegistrationModal({
       toast.success(
         pecaAprovada
           ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
-          : 'Producao salva offline. A OS so fecha online, com a primeira peca aprovada.',
+          : 'Producao salva offline, sem finalizar: a primeira peca precisa estar aprovada para fechar a OS.',
       );
+      onOpenChange(false);
+      setIsSaving(false);
+      return;
+    }
+
+    const codigoAntigoNaoUsar = () => {
+      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
+      // uniao com o builder do Supabase (caminho online), por isso o cast.
+      const resultado = registerProductionOffline(
+        job.id,
+        producedQuantity,
+        lostPieces,
+        finalNotes,
+        photos.length > 0 ? photos : undefined,
+      ) as unknown as { error: Error | null };
+      if (resultado.error) {
+        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
+        setIsSaving(false);
+        return;
+      }
+      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
       onOpenChange(false);
       setIsSaving(false);
       return;
@@ -318,11 +334,6 @@ export function ProductionRegistrationModal({
       await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
         expectedUpdatedAt: comStatus.updated_at,
       });
-
-      // A.6.28/A.6.29: o lote de rastreio da OS recebe o que foi produzido
-      // aqui; sem isso o progresso do lote ficava em zero e o encarregado
-      // digitava a quantidade uma segunda vez.
-      await atualizarLotesDaOS(job.id, producedQuantity);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
