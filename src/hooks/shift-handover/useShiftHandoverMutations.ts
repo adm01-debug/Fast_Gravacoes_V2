@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
 import { getCurrentShiftType, SHIFT_TYPE_LABELS } from './shiftHandoverTypes';
 
@@ -26,9 +25,9 @@ async function avisarTurno(
     const { error } = await supabase.functions.invoke('send-push-notification', {
       body: { broadcast: true, title: titulo, body: corpo, data: dados },
     });
-    if (error) logger.warn('Nao foi possivel avisar o turno', { error: String(error) }, 'useShiftHandoverMutations');
+    if (error) console.error('Erro ao avisar o turno:', error);
   } catch (err) {
-    logger.warn('Nao foi possivel avisar o turno', { error: String(err) }, 'useShiftHandoverMutations');
+    console.error('Erro ao avisar o turno:', err);
   }
 }
 
