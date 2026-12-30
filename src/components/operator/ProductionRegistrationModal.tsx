@@ -462,10 +462,10 @@ export function ProductionRegistrationModal({
 
             {/* Quality Checklist (Hyper-Excellence) */}
             <div className="space-y-4 p-4 rounded-xl bg-primary/5 border border-primary/20 shadow-inner">
-              <Label className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+              <span className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4" />
                 Protocolo de Qualidade 5.0
-              </Label>
+              </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -525,13 +525,14 @@ export function ProductionRegistrationModal({
 
             {/* Photos */}
             <div className="space-y-3">
-              <Label className="flex items-center gap-2">
+              <Label htmlFor="production-photos" className="flex items-center gap-2">
                 <Camera className="h-4 w-4" />
                 Fotos da Produção
               </Label>
 
               <input
                 ref={fileInputRef}
+                id="production-photos"
                 type="file"
                 accept="image/*"
                 multiple

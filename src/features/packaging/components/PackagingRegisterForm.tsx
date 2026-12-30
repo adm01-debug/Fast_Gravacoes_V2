@@ -93,7 +93,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
                 onClick={async () => {
                   const weight = await onScaleWeight();
                   form.setValue('total_weight_kg', weight);
-                }}
+                }} aria-label={"Ler balança"}
               >
                 <Monitor className="h-4 w-4" />
               </Button>

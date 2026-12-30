@@ -157,9 +157,10 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
         ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Fotos da peça (até {MAX_FOTOS})</Label>
+              <Label htmlFor="first-piece-photos">Fotos da peça (até {MAX_FOTOS})</Label>
               <input
                 ref={inputRef}
+                id="first-piece-photos"
                 type="file"
                 accept="image/*"
                 capture="environment"
