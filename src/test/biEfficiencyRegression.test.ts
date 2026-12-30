@@ -40,3 +40,30 @@ describe('eficiência do BI tem uma definição só', () => {
     expect(jobEfficiencyLabel({ produced_quantity: null, lost_pieces: null })).toBe(EFICIENCIA_NAO_MEDIDA);
   });
 });
+
+// Planejada não é produzida. Fora do BI, seis telas ainda somavam
+// `produced_quantity || quantity`: OS aberta, sem nenhuma peça apontada,
+// entrava no relatório de turno, no histórico rápido, no PDF do turno, no
+// painel de KPIs, na comparação de máquinas e nas perdas como se tivesse
+// produzido a quantidade planejada.
+const TELAS_DE_PRODUCAO = [
+  'src/components/operator/ShiftSummaryCard.tsx',
+  'src/components/operator/OperatorQuickHistory.tsx',
+  'src/lib/shiftReportPdf.ts',
+  'src/pages/KPIDashboard.tsx',
+  'src/pages/MachineComparisonPage.tsx',
+  'src/features/analytics/components/bi/losses/LossesTable.tsx',
+];
+
+describe('peça planejada não entra como peça produzida', () => {
+  it.each(TELAS_DE_PRODUCAO)('%s não cai para a quantidade planejada', (arquivo) => {
+    const fonte = readFileSync(path.join(root, arquivo), 'utf8');
+    expect(fonte).not.toMatch(/produced_quantity\s*\?\?\s*0\s*\|\|/);
+    expect(fonte).not.toMatch(/produced_quantity\s*\|\|\s*[A-Za-z_.]*quantity/);
+  });
+
+  it('o painel de KPIs usa a definição única de eficiência', () => {
+    const fonte = readFileSync(path.join(root, 'src/pages/KPIDashboard.tsx'), 'utf8');
+    expect(fonte).toContain('jobEfficiencyLabel');
+  });
+});
