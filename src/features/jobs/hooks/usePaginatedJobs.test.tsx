@@ -9,7 +9,7 @@ let resposta: { data: unknown[]; error: unknown; count: number } = { data: [], e
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder: Record<string, unknown> = {};
-  for (const metodo of ['select', 'or', 'in', 'eq', 'order', 'range']) {
+  for (const metodo of ['select', 'or', 'in', 'eq', 'lt', 'order', 'range']) {
     builder[metodo] = (...args: unknown[]) => {
       calls.push([metodo, args]);
       return builder;
@@ -19,7 +19,7 @@ vi.mock('@/integrations/supabase/client', () => {
   return { supabase: { from: () => builder } };
 });
 
-import { usePaginatedJobs } from './usePaginatedJobs';
+import { usePaginatedJobs, useQueueCounts } from './usePaginatedJobs';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>
@@ -77,6 +77,33 @@ describe('usePaginatedJobs (fila paginada no servidor, etapa 180)', () => {
   it('erro do banco vira erro do hook, nao lista vazia', async () => {
     resposta = { data: [], error: new Error('falhou'), count: 0 };
     const { result } = renderHook(() => usePaginatedJobs(), { wrapper });
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+    expect(result.current.data).toBeUndefined();
+  });
+});
+
+describe('useQueueCounts (cartoes da fila contados no banco)', () => {
+  beforeEach(() => {
+    calls.length = 0;
+    resposta = { data: [], error: null, count: 3 };
+  });
+
+  it('conta urgentes, atrasados e parados sobre o mesmo recorte da tabela, sem trazer linhas', async () => {
+    const { result } = renderHook(() => useQueueCounts('acme', { status: ['queue', 'ready'] }), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual({ total: 3, urgent: 3, delayed: 3, stuck: 3 }));
+
+    expect(calls.filter(([m]) => m === 'select')).toContainEqual(['select', ['id', { count: 'exact', head: true }]]);
+    expect(calls.filter(([m]) => m === 'or')).toHaveLength(4);
+    expect(calls.filter(([m]) => m === 'in')).toHaveLength(4);
+    expect(calls).toContainEqual(['eq', ['priority', 'urgent']]);
+    expect(calls).toContainEqual(['eq', ['status', 'delayed']]);
+    expect(calls).toContainEqual(['eq', ['status', 'ready']]);
+    expect(calls.find(([m]) => m === 'lt')?.[1]?.[0]).toBe('updated_at');
+  });
+
+  it('falha na contagem nao vira zero', async () => {
+    resposta = { data: [], error: new Error('falhou'), count: 0 };
+    const { result } = renderHook(() => useQueueCounts('', {}), { wrapper });
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect(result.current.data).toBeUndefined();
   });

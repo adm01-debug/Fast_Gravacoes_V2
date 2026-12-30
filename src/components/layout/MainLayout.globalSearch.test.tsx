@@ -83,8 +83,11 @@ describe('MainLayout — busca global no cabeçalho', () => {
       </QueryClientProvider>
     );
 
-    const bar = await screen.findByTestId('global-search-bar');
-    expect(bar).toBeInTheDocument();
-    expect(bar.closest('header')).not.toBeNull();
+    // A busca existe em duas apresentações (celular e desktop), ambas no cabeçalho.
+    const barras = await screen.findAllByTestId('global-search-bar');
+    expect(barras.length).toBe(2);
+    for (const bar of barras) {
+      expect(bar.closest('header')).not.toBeNull();
+    }
   });
 });

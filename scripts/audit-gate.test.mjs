@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, chmodSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,4 +112,48 @@ test('sem vulnerabilidades passa e lista exceções sem uso', () => {
   const r = runGate(audit({}), { exit: 0 });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /exceção\(ões\) sem uso neste run .*picomatch/);
+});
+
+// Exceção sem dono/prazo ou vencida é dívida escondida: o gate falha antes do
+// npm audit rodar, senão a exceção vira permanente sem ninguém revisitar.
+function runGateComTexto(fonte, { exit = 1 } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-gate-src-'));
+  try {
+    const fonteMod = join(dir, 'gate.mjs');
+    writeFileSync(fonteMod, fonte);
+    writeFileSync(join(dir, 'out.json'), audit({}));
+    const fake = join(dir, 'npm');
+    writeFileSync(fake, `#!/bin/sh\ncat "${join(dir, 'out.json')}"\nexit ${exit}\n`);
+    chmodSync(fake, 0o755);
+    const res = spawnSync(process.execPath, [fonteMod], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+    });
+    return { code: res.status, out: `${res.stdout}${res.stderr}` };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('exceção sem owner/reviewBy reprova o gate', () => {
+  const fonte = readFileSync(GATE, 'utf8').replace(/reviewBy: '[^']*'/g, 'reviewBy: null');
+  const r = runGateComTexto(fonte);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /sem `owner`\/`reviewBy`/);
+});
+
+test('exceção vencida reprova e nomeia o pacote e o dono', () => {
+  const fonte = readFileSync(GATE, 'utf8').replace(/reviewBy: '20\d\d-/, "reviewBy: '2000-");
+  const r = runGateComTexto(fonte);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /passaram do prazo de revisão/);
+  assert.match(r.out, /dono claude/);
+});
+
+test('o arquivo real tem todas as exceções com prazo futuro', () => {
+  const hoje = new Date().toISOString().slice(0, 10);
+  for (const m of readFileSync(GATE, 'utf8').matchAll(/reviewBy: '([^']+)'/g)) {
+    assert.ok(m[1] > hoje, `reviewBy ${m[1]} precisa ser futura`);
+  }
+  assert.doesNotMatch(readFileSync(GATE, 'utf8'), /reviewBy: null/);
 });
