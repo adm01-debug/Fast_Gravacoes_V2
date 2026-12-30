@@ -1,9 +1,10 @@
 import { ReactNode, type ComponentType } from "react";
-import { MotionConfig } from "framer-motion";
+import { HelmetProvider } from "react-helmet-async";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/features/auth";
 import { ReauthProvider } from "@/contexts/ReauthContext";
 import { EfficiencyNotificationProvider } from "@/features/notifications/components/EfficiencyNotificationProvider";
@@ -30,9 +31,10 @@ import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { FeatureFlagsProvider } from "@/contexts/FeatureFlagsContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
+import { SearchProvider } from "@/contexts/SearchContext";
+import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
-import { HighContrastObserver } from "@/components/settings/HighContrastObserver";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
 import { DirtyGuardProvider } from "@/contexts/DirtyFormContext";
@@ -68,20 +70,15 @@ function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// A ordem é significativa — não é alfabética nem estética:
-//   AuthProvider   fornece user; tudo que consulta papel depende dele.
-//   ReauthProvider vem logo depois porque reaproveita a sessão do Auth.
-//   OfflineSync precisa vir antes de Notification/WebSocket: as filas de
-//                  escrita offline são o que evita perda de produção no kiosk.
-//   NetworkStatus  é lido por OfflineSync e pelos indicadores de layout.
-//   WebSocket      expõe o status do socket de tempo real ao kiosk.
-//   Notifications  e os providers de UX ficam por último: consomem os demais.
 const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   ThemeContextProvider,
   TransitionConfigProvider,
+  TooltipProvider,
   UserPreferencesProvider,
   FeatureFlagsProvider,
   BreadcrumbProvider,
+  SearchProvider,
+  SidebarProvider,
   ConfirmationProvider,
   NotificationsProvider,
   AuthProvider,
@@ -99,13 +96,9 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      {/* A.18.56: respeita "reduzir movimento" do sistema operacional em todas
-          as animacoes framer-motion, sem desligar animacao por componente. */}
-      <MotionConfig reducedMotion="user">
-        <ProviderComposer providers={APP_PROVIDERS}>
-          {children}
-        </ProviderComposer>
-      </MotionConfig>
+      <ProviderComposer providers={APP_PROVIDERS}>
+        {children}
+      </ProviderComposer>
     </ThemeProvider>
   );
 }
@@ -137,18 +130,19 @@ function Observers() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <DirtyGuardProvider>
-            <ComposedProviders>
-              <HighContrastObserver />
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </DirtyGuardProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <HelmetProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <DirtyGuardProvider>
+              <ComposedProviders>
+                <Observers />
+                {children}
+              </ComposedProviders>
+            </DirtyGuardProvider>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </HelmetProvider>
   );
 }
