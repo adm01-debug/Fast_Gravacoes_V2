@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 serve(async (req) => {
-  const unauthorized = requireCronSecret(req);
+  const unauthorized = requireCronSecret(req, { failClosed: true });
   if (unauthorized) return unauthorized;
 
   try {
@@ -16,7 +16,7 @@ serve(async (req) => {
     const todayStart = new Date(now);
     todayStart.setHours(0, 0, 0, 0);
     const todayStartISO = todayStart.toISOString();
-    const metrics: Record<string, any> = {};
+    const metrics: Record<string, unknown> = {};
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
@@ -66,7 +66,7 @@ serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), { status: 500 });
+    console.error('Metrics collector error:', error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });
   }
 });
