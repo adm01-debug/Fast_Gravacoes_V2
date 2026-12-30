@@ -1,7 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-
 
 interface RateLimitConfig {
   maxRequests: number;
@@ -41,43 +39,14 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Guarda de abuso do próprio endpoint de rate limit (público): anônimos são
-  // limitados por IP para não conseguirem inflar `rate_limit_logs`.
-  if (!verifiedUserId) {
-    const selfLimited = await checkRateLimit(supabase, {
-      endpoint: 'rate-limit-check:self',
-      identity: { ip: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') },
-      max: 60,
-      windowSeconds: 60,
-      corsHeaders: getCorsHeaders(req),
-    });
-    if (selfLimited) return selfLimited;
-  }
-
   try {
-
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
-      return new Response(
-        JSON.stringify({ error: 'Invalid request body' }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
-      );
-    }
+    const body = await req.json();
     // Accept `endpoint` from the body; ignore any client-supplied user_id/user_email.
     const { endpoint } = body;
 
     if (!endpoint || typeof endpoint !== 'string') {
       return new Response(
         JSON.stringify({ error: 'endpoint is required' }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
-      );
-    }
-
-    // Validate endpoint format before storing in DB: max 255 printable ASCII chars,
-    // no control characters. Rejects attempts to inject nulls or long blobs.
-    if (endpoint.length > 255 || /[^\x20-\x7e]/u.test(endpoint)) {
-      return new Response(
-        JSON.stringify({ error: 'Invalid endpoint format' }),
         { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
       );
     }

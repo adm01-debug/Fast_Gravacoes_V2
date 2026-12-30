@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
@@ -9,10 +8,6 @@ import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
-
-// Hard cap on exported rows — keeps a single export from ballooning browser
-// memory. When exactly this many rows come back, the result was truncated.
-const MAX_EXPORT_ROWS = 10000;
 
 export interface ExportOptions {
   columns?: string[];
@@ -113,23 +108,13 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      // Fetch one row beyond the cap: its presence proves truncation, so a
-      // table with exactly MAX_EXPORT_ROWS rows doesn't trigger a false
-      // truncation warning. The sentinel row is never exported.
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(MAX_EXPORT_ROWS + 1);
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(10000);
 
-      const { data: fetched, error } = await query;
+      const { data, error } = await query;
       if (error) throw error;
-      if (!fetched || fetched.length === 0) {
+      if (!data || data.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
-      }
-      const truncated = fetched.length > MAX_EXPORT_ROWS;
-      const data = truncated ? fetched.slice(0, MAX_EXPORT_ROWS) : fetched;
-      if (truncated) {
-        toast.warning(`Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} registros`, {
-          description: 'Use filtros para reduzir o volume e exportar o restante.',
-        });
       }
 
       const defaultFileName = `${tableName}_export_${new Date().toISOString().split('T')[0]}`;
@@ -143,12 +128,10 @@ export function useDataExport(tableName: TableName) {
         downloadFile(json, `${exportFileName}.json`, 'application/json');
       }
 
-      if (data.length === 10_000) {
-        toast.warning('Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados.');
-      }
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro na exportação: ${message}`);
     } finally {
       setIsExporting(false);
     }
