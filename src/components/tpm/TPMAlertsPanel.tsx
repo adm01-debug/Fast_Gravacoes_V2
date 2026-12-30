@@ -1,4 +1,4 @@
-import { Wrench, AlertTriangle, Clock, CheckCircle, BrainCircuit } from 'lucide-react';
+import { Wrench, AlertTriangle, Clock, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,11 +13,10 @@ interface TPMAlertsPanelProps {
 }
 
 const alertTypeConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  critical: { icon: AlertTriangle, color: 'text-primary bg-primary/10', label: 'Crítico' },
+  critical: { icon: AlertTriangle, color: 'text-red-500 bg-red-500/10', label: 'Crítico' },
   overdue: { icon: Clock, color: 'text-amber-500 bg-amber-500/10', label: 'Atrasado' },
   due: { icon: Wrench, color: 'text-blue-500 bg-blue-500/10', label: 'Vence Hoje' },
   upcoming: { icon: Clock, color: 'text-emerald-500 bg-emerald-500/10', label: 'Próximo' },
-  predictive: { icon: BrainCircuit, color: 'text-accent-purple bg-accent-purple/10', label: 'IA Preditiva' },
 };
 
 export function TPMAlertsPanel({ alerts, onResolve, onStartMaintenance }: TPMAlertsPanelProps) {
@@ -56,10 +55,10 @@ export function TPMAlertsPanel({ alerts, onResolve, onStartMaintenance }: TPMAle
           const Icon = config.icon;
 
           return (
-            <div
-              key={alert.id}
+            <div 
+              key={alert.id} 
               className={`p-4 rounded-lg border border-border/50 ${
-                alert.alert_type === 'critical' ? 'bg-primary/5 border-primary/30' : 'bg-card/50'
+                alert.alert_type === 'critical' ? 'bg-red-500/5 border-red-500/30' : 'bg-card/50'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -68,16 +67,16 @@ export function TPMAlertsPanel({ alerts, onResolve, onStartMaintenance }: TPMAle
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge
+                    <Badge 
                       variant={alert.alert_type === 'critical' ? 'destructive' : 'secondary'}
                       className="text-xs"
                     >
                       {config.label}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(alert.created_at), {
-                        addSuffix: true,
-                        locale: ptBR
+                      {formatDistanceToNow(new Date(alert.created_at), { 
+                        addSuffix: true, 
+                        locale: ptBR 
                       })}
                     </span>
                   </div>
@@ -90,16 +89,16 @@ export function TPMAlertsPanel({ alerts, onResolve, onStartMaintenance }: TPMAle
                 </div>
               </div>
               <div className="flex gap-2 mt-3 ml-11">
-                <Button
-                  size="sm"
+                <Button 
+                  size="sm" 
                   variant="default"
                   onClick={() => onStartMaintenance(alert.schedule_id)}
                 >
                   <Wrench className="h-3 w-3 mr-1" />
                   Iniciar
                 </Button>
-                <Button
-                  size="sm"
+                <Button 
+                  size="sm" 
                   variant="outline"
                   onClick={() => onResolve(alert.id)}
                 >
