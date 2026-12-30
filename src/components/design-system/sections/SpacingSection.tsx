@@ -228,6 +228,7 @@ export function SpacingSection() {
               <CardContent>
                 <div className="overflow-x-auto">
                   <table className="w-full">
+                    <caption className="sr-only">Classes de espacamento por prefixo</caption>
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Prefixo</th>
