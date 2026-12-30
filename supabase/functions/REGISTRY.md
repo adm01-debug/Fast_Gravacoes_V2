@@ -1,13 +1,11 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-39 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+35 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
 
 Complementa `README.md` (inventário da camada 2 de autenticação).
-`scripts/ci/check-edge-functions-contract.mjs` compara esta tabela com as pastas
-de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 ## Legenda de gatilho
 
@@ -18,7 +16,7 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
   Configurado no painel, **não** versionável por migration — a única fonte de
   verdade é o painel. Ver seção "Webhooks de banco" abaixo.
 - **db-trigger** — `pg_net.http_post` dentro de trigger PL/pgSQL versionado.
-- **externo** — chamado por sistema de fora (ERP, webhooks de push).
+- **externo** — chamado por sistema de fora (ERP, Bitrix24, webhooks de push).
 - **interno** — chamado por outra edge function.
 - **órfã** — nenhum gatilho encontrado em código, migrations ou integrações
   conhecidas. Não deletar sem confirmar no painel de crons/webhooks.
@@ -27,49 +25,40 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
-<<<<<<< HEAD
-| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` invoke | `adminResetMfaSchema` (id OU e-mail); `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
-=======
-| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` | corpo `{userId}` ou `{email}`; `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
-| apply-signed-lot-status | frontend (`TraceabilityPage.tsx`, mudança de status de lote em massa) | `src/pages/TraceabilityPage.tsx` | zod própria + senha conferida no Auth e operação na RPC `apply_signed_lot_status_bulk` (papel ativo, transição válida, auditoria na mesma transação) |
->>>>>>> origin/main
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
-| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) + `authHookPasswordVerificationSchema` |
-| auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | `autoPromoteJobsSchema` (`.strict()`) |
+| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
+| auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
 | backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
+| bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
 | calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
-| calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | `calculateRankingsSchema` |
+| calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
 | cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC; reagendado sem chave no comando em `20261215170000`) | — | própria |
-| create-operator | frontend (admin, AAL2) | `src/` | `createOperatorSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
+| create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
-| csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | `cspReportSchema` (strip); recusa em 422 no formato único |
+| csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
-| erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts`; recusa versionada (v1 = a de sempre, v2 = 422 do formato único) |
-| excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | `excelExportSchema` (allowlist de tabela + regex de `columns`) |
-| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `validateBridgeRequest` (aponta o campo); recusa v1 = 400 `{error}`, v2 = 422 do formato único |
+| erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
+| excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
+| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `imageOptimizerQuerySchema` (parâmetros de query; o corpo é binário) |
+| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
-| new-device-alert | frontend (pós-login) | `src/` | `newDeviceAlertSchema` |
-| pdf-generator | frontend | `src/` | `pdfGeneratorSchema` |
-| query-telemetry | frontend (`src/lib/queryTelemetry.ts`) + interno (`external-db-bridge`, só consultas lentas ou com erro) | `src/lib/queryTelemetry.ts` | `validarCorpoDeTelemetria` (sem zod: o arquivo entra no bundle do navegador); sessão válida com vínculo ativo em `user_roles`; 60 linhas/min por usuário; ou `CRON_SECRET`; grava com service_role; recusa v1 = 400 `{error}`, v2 = 422 do formato único |
-| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | `securityAlertSchema` (enum de evento/severidade + campos de `notification_test` e `geo_blocked`) |
-| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | `sendEmailReportSchema` (tipo, e-mails, datas ISO e intervalo); teto de 25 destinatários segue no handler, só fora do cron |
+| new-device-alert | frontend (pós-login) | `src/` | própria |
+| pdf-generator | frontend | `src/` | própria |
+| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
+| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
-| technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | `technicalAssistantSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
-| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | `tpmNotificationsSchema` (ação, destinatário e máquina do teste) |
-| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + `tpmNotificationTestSchema` (canal, máquina e `recipient_ids`); chama `tpm-notifications` com `CRON_SECRET` |
-| update-operator | frontend (admin) | `src/` | `updateOperatorSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
+| technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
+| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
+| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
+| update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
-| webhook-dispatch | db-trigger (enfileira em `webhook_deliveries`) + frontend (botão "Testar" de `WebhooksPanel`) + pg_cron | `20261205152000_int01_webhooks_com_entrega_real.sql`, `20261216133000_fast17_primeira_peca_e_eventos.sql` | `requireUserOrCronSecret`; assina o corpo com HMAC-SHA256 do segredo do endpoint (`X-Fast-Signature`) |
-| eventos-inbox | interno (barramento do ecossistema: Champions, Gifts, Design, Estoki, Fator X) | — (contrato em `_shared/promo-tarefas/eventos.ts`) | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, modos estrito/transicao) + `PROMO_EVENTOS_CONTRATO` + `PROMO_EVENTOS_ENVELOPE` |
-| eventos-despachante | pg_cron (pg_net, a cada minuto) | `20261216133000_fast17_primeira_peca_e_eventos.sql` | `x-cron-secret` conferido por `eventos_cron_valido` contra o Vault (`promo_eventos_cron_secret`); segredo por destino em `evento_destinos.segredo_env` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel

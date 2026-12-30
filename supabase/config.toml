@@ -51,13 +51,6 @@ additional_redirect_urls = [
 [functions.admin-reset-mfa]
 verify_jwt = true
 
-# AT.28: assinatura eletronica validada no servidor. A senha vai para o Auth
-# (signInWithPassword) e a operacao roda na RPC apply_signed_lot_status_bulk,
-# as duas no servidor; antes o navegador conferia a senha por fetch cru e
-# aplicava o UPDATE no client, sem transacao com a auditoria.
-[functions.apply-signed-lot-status]
-verify_jwt = true
-
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -66,6 +59,15 @@ verify_jwt = true
 
 [functions.backup-scheduler]
 verify_jwt = true
+
+[functions.bitrix24-sync]
+# verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
+# e seria rejeitado pelo gateway com 401 antes do handler. A function se
+# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET, em verificação
+# única, aceito no cabeçalho x-bitrix-webhook-secret ou em ?token= — o webhook
+# de saída do Bitrix só permite configurar a URL, não cabeçalhos,
+# oauth-* exige credenciais próprias, push/sync exigem auth interna.
+verify_jwt = false
 
 [functions.calculate-inventory-intelligence]
 verify_jwt = true
