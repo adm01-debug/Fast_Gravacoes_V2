@@ -6821,10 +6821,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      decidir_resgate: {
-        Args: { p_id: string; p_status: string }
-        Returns: string
-      }
       resgatar_recompensa: {
         Args: { p_reward_id: string }
         Returns: {
