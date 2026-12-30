@@ -56,19 +56,14 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
-    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
-    const safeQuery = query.trim();
-    if (!safeQuery) return;
-
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      // Use separate parameterized queries instead of embedding user input in filter string
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
-
-      const selectClause = `
+      const { data, error: supabaseError } = await supabase
+        .from('jobs')
+        .select(`
           *,
           shipment:shipments(
             tracking_code,
@@ -77,45 +72,9 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `;
-
-      let data = null;
-      let supabaseError = null;
-
-      // Etiquetas novas levam `j=<jobId>` junto do `q=<orderNumber>`: quando
-      // vários jobs dividem o mesmo pedido, o id resolve o job exato.
-      // Só na busca automática (abertura via QR) — numa nova busca manual o
-      // `j` original não pode seqüestrar a consulta digitada.
-      const jobIdParam = e ? null : searchParams.get('j');
-      if (jobIdParam) {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('id', jobIdParam)
-          .maybeSingle());
-      }
-
-      if (!supabaseError && !data && isUUID) {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('id', safeQuery)
-          .maybeSingle());
-        // A UUID-shaped string is a valid order_number value; fall back if id lookup missed.
-        if (!supabaseError && !data) {
-          ({ data, error: supabaseError } = await supabase
-            .from('jobs')
-            .select(selectClause)
-            .eq('order_number', safeQuery)
-            .maybeSingle());
-        }
-      } else if (!supabaseError && !data) {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('order_number', safeQuery)
-          .maybeSingle());
-      }
+        `)
+        .or(`order_number.eq.${query},id.eq.${query}`)
+        .maybeSingle();
 
       if (supabaseError) throw supabaseError;
 
