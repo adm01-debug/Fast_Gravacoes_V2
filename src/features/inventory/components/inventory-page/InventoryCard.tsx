@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,12 +22,18 @@ export function InventoryCard({
   isSelected,
   onSelect,
   canAdjustStock,
+  onEdit,
+  activeJobs = [],
 }: {
   item: InventoryItem,
   onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void,
   canAdjustStock: boolean,
+  /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
+  onEdit?: (item: InventoryItem) => void,
+  /** OS em producao: a saida de material pode ser vinculada a que a consumiu. */
+  activeJobs?: Array<{ id: string; order_number: string | null; client: string | null }>,
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,7 +48,14 @@ export function InventoryCard({
         return;
       }
 
-    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
+    // Negativo invertia o sinal: -10 de saída somava 10 ao saldo.
+    const quantidade = Number(quantity);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      toast.error('Informe uma quantidade maior que zero');
+      return;
+    }
+
+    if (movementType === 'OUT' && quantidade > item.current_stock) {
       toast.error('Saldo insuficiente para realizar a saída');
       return;
     }
@@ -50,14 +63,17 @@ export function InventoryCard({
     await onMovement({
       item_id: item.id,
       type: movementType,
-      quantity: Number(quantity),
+      quantity: quantidade,
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
-      job_id: null,
+      job_id: jobId === 'sem-vinculo' ? null : jobId,
     });
     setIsModalOpen(false);
   };
+
+  // Vazio = saida sem vinculo (consumo geral, perda, ajuste).
+  const [jobId, setJobId] = useState<string>('sem-vinculo');
 
   const depletionDate = useMemo(() => {
     if (!item.days_of_supply) return null;
@@ -68,7 +84,7 @@ export function InventoryCard({
     <Card className={cn(
       "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
       isLowStock && "border-red-500/30"
-    )}>
+    )} data-focus-id={item.id}>
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
         <div className="absolute top-3 left-3 z-10" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Checkbox
@@ -95,9 +111,22 @@ export function InventoryCard({
         </div>
         <div className="flex justify-between items-center mt-2">
           <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={() => setIsQRModalOpen(true)}>
-            <QrCode className="h-4 w-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                aria-label={`Editar ${item.name}`}
+                onClick={() => onEdit(item)}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
+              <QrCode className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
         <p className="text-xs text-muted-foreground line-clamp-1">{item.specification || 'Sem especificação'}</p>
       </CardHeader>
@@ -173,13 +202,34 @@ export function InventoryCard({
                 </div>
                 <div className="space-y-2">
                   <Label>Quantidade ({item.unit})</Label>
-                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                  <Input type="number" min="0.01" step="any" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
+                {movementType === 'OUT' && activeJobs.length > 0 && (
+                  <div className="space-y-2">
+                    <Label>OS que consumiu</Label>
+                    <Select value={jobId} onValueChange={setJobId}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="sem-vinculo">Sem vínculo (consumo geral)</SelectItem>
+                        {activeJobs.map((job) => (
+                          <SelectItem key={job.id} value={job.id}>
+                            {job.order_number ?? job.id}{job.client ? ` — ${job.client}` : ''}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </div>
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
             </DialogContent>
           </Dialog>
 
+          {/* Ajuste de estoque exige inventory:adjust (decidido pela pagina).
+              A leitura do cartao continua livre: quem nao pode ajustar ainda
+              precisa ver o saldo. */}
           {canAdjustStock && (
             <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
               <ArrowDownRight className="h-3 w-3" /> Saída
