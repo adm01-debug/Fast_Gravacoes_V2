@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,6 +7,7 @@ import {
   CheckCircle2,
   Sparkles,
   PartyPopper,
+  Medal,
   Target
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -210,7 +210,7 @@ export function CelebrationMoment({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className={cn(
-                'text-display text-foreground',
+                'text-2xl font-display font-bold text-foreground',
                 'text-center'
               )}
             >
