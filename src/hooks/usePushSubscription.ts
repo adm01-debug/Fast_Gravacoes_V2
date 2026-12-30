@@ -37,7 +37,7 @@ export function usePushSubscription() {
     // Check if push notifications are supported
     const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     setIsSupported(supported);
-
+    
     if (supported && user) {
       checkSubscription();
     }
@@ -53,6 +53,7 @@ export function usePushSubscription() {
       setIsSubscribed(subscribed);
       return subscribed;
     } catch (error) {
+      console.error('Error checking subscription:', error);
       return false;
     }
   }, [isSupported]);
@@ -81,10 +82,10 @@ export function usePushSubscription() {
 
       // Get service worker registration
       const registration = await navigator.serviceWorker.ready;
-
+      
       // Check for existing subscription
       let subscription = await registration.pushManager.getSubscription();
-
+      
       // Create new subscription if none exists
       if (!subscription) {
         const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
@@ -111,6 +112,7 @@ export function usePushSubscription() {
       });
 
       if (error) {
+        console.error('Error saving subscription:', error);
         toast.error('Erro ao salvar subscription');
         return false;
       }
@@ -119,6 +121,7 @@ export function usePushSubscription() {
       toast.success('Push notifications ativadas com sucesso!');
       return true;
     } catch (error) {
+      console.error('Error subscribing to push:', error);
       toast.error('Erro ao ativar push notifications');
       return false;
     } finally {
@@ -146,6 +149,7 @@ export function usePushSubscription() {
           .eq('endpoint', subscription.endpoint);
 
         if (error) {
+          console.error('Error removing subscription:', error);
         }
       }
 
@@ -153,6 +157,7 @@ export function usePushSubscription() {
       toast.success('Push notifications desativadas');
       return true;
     } catch (error) {
+      console.error('Error unsubscribing:', error);
       toast.error('Erro ao desativar push notifications');
       return false;
     } finally {
@@ -174,6 +179,7 @@ export function usePushSubscription() {
       });
 
       if (error) {
+        console.error('Error sending test notification:', error);
         toast.error('Erro ao enviar notificação de teste');
         return;
       }
@@ -184,6 +190,7 @@ export function usePushSubscription() {
         toast.success('Notificação de teste enviada!');
       }
     } catch (error) {
+      console.error('Error:', error);
       toast.error('Erro ao enviar notificação');
     }
   }, [user]);
@@ -201,11 +208,13 @@ export function usePushSubscription() {
       });
 
       if (error) {
+        console.error('Error broadcasting notification:', error);
         return false;
       }
 
       return true;
     } catch (error) {
+      console.error('Error:', error);
       return false;
     }
   }, []);
