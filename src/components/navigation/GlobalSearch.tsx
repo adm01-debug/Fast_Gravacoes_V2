@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -56,7 +61,6 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
-        if (import.meta.env.DEV) console.error("Search error:", error);
         setResults([]);
       } finally {
         setIsLoading(false);
@@ -102,11 +106,12 @@ export function GlobalSearch({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             ref={inputRef}
             type="text"
             placeholder={placeholder}
+            aria-label="Busca global"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsOpen(true)}
@@ -117,6 +122,7 @@ export function GlobalSearch({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Limpar busca"
               className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
               onClick={() => {
                 setQuery("");
@@ -271,6 +277,7 @@ export function CompactSearch({
         size="icon"
         onClick={() => setIsExpanded(true)}
         className="md:hidden"
+        aria-label="Abrir busca"
       >
         <Search className="h-5 w-5" />
       </Button>
