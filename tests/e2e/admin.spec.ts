@@ -1,28 +1,31 @@
-import { test } from '@playwright/test';
-import { expectConteudo, login } from './helpers/e2e-setup';
+import { test, expect } from '@playwright/test';
 
 test.describe('Admin and Settings Flow', () => {
   test.beforeEach(async ({ page }) => {
-    // Login primeiro — /settings e páginas admin são rotas protegidas
-    await login(page);
+    await page.goto('/settings');
   });
 
   test('should verify settings page structure', async ({ page }) => {
-    await page.goto('/settings');
-    await expectConteudo(page, /Configura|Settings/i);
+    await expect(page.locator('text=Configurações do Sistema')).toBeVisible();
+    await expect(page.locator('text=Perfil')).toBeVisible();
+    await expect(page.locator('text=Segurança')).toBeVisible();
   });
 
   test('should navigate to Admin Telemetry', async ({ page }) => {
-    // Rota real é /admin/telemetria (AppRoutes.tsx) — /admin-telemetria não
-    // existe e cai no NotFound, que não é envolvido por <main> nem mostra
-    // toast de negação, então nem content nem denied nunca ficavam visíveis.
-    await page.goto('/admin/telemetria');
-    await expectConteudo(page, /Telemetria/i);
+    await page.goto('/admin-telemetria');
+    await expect(page.locator('text=Telemetria do Sistema')).toBeVisible();
+    await expect(page.locator('text=Performance de Queries')).toBeVisible();
   });
 
   test('should navigate to Audit Trail', async ({ page }) => {
-    // Rota real é /audit (AppRoutes.tsx) — /audit-trail não existe.
-    await page.goto('/audit');
-    await expectConteudo(page, /Auditoria|Audit/i);
+    await page.goto('/audit-trail');
+    await expect(page.locator('text=Trilha de Auditoria')).toBeVisible();
+    await expect(page.locator('table')).toBeVisible();
+  });
+
+  test('should verify Code Quality Dashboard', async ({ page }) => {
+    await page.goto('/code-quality');
+    await expect(page.locator('text=Qualidade de Código')).toBeVisible();
+    await expect(page.locator('text=Meta 10/10')).toBeVisible();
   });
 });
