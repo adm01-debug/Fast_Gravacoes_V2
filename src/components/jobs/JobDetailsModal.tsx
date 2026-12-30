@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button, LoadingButton } from "@/components/ui/button";
+import { safeParseInt } from "@/lib/utils";
 
 import {
   Calendar,
@@ -67,7 +68,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.string(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -128,7 +129,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -315,7 +316,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                           {...field}
                           type="number"
                           value={value}
-                          onChange={(e) => onChange(parseInt(e.target.value) || 0)}
+                          onChange={(e) => onChange(safeParseInt(e.target.value, 0))}
                           className={errors.quantity ? 'border-destructive' : ''}
                         />
                       )}
@@ -471,7 +472,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
+  const { exportAuditTrail } = useDataExport('jobs');
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface ProductionLot {
   id: string;
@@ -214,12 +215,14 @@ export function useTraceabilityMutations() {
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao criar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao criar lote');
     }
   });
 
   const updateLot = useMutation({
-    mutationFn: async ({ id, ...data }: Partial<ProductionLot> & { id: string }) => {
+    mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
+      // `job` is a joined relation, not a column on `production_lots`.
+      void job;
       const { error } = await supabase
         .from('production_lots')
         .update(data)
@@ -231,7 +234,7 @@ export function useTraceabilityMutations() {
       toast.success('Lote atualizado');
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao atualizar lote');
     }
   });
 
@@ -258,7 +261,7 @@ export function useTraceabilityMutations() {
       toast.success('Componente adicionado');
     },
     onError: (error) => {
-      toast.error('Erro ao adicionar componente: ' + error.message);
+      showErrorToast(error, 'Erro ao adicionar componente');
     }
   });
 
@@ -283,7 +286,7 @@ export function useTraceabilityMutations() {
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar movimentação: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar movimentação');
     }
   });
 
@@ -308,7 +311,7 @@ export function useTraceabilityMutations() {
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar inspeção: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar inspeção');
     }
   });
 

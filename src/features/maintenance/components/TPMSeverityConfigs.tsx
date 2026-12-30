@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertCircle, Clock, Calendar, AlertTriangle, Plus, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 
@@ -62,6 +63,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração salva');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao salvar configuração');
     }
   });
 
@@ -76,6 +80,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração removida');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao remover configuração');
     }
   });
 
@@ -89,7 +96,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {config.severity === 'upcoming' && <Calendar className="h-4 w-4 text-blue-400" />}
-                {config.severity === 'due' && <Clock className="h-4 w-4 text-amber-400" />}
+                {config.severity === 'due' && <Clock className="h-4 w-4 text-warning" />}
                 {config.severity === 'overdue' && <AlertTriangle className="h-4 w-4 text-orange-400" />}
                 {config.severity === 'critical' && <AlertCircle className="h-4 w-4 text-destructive" />}
                 <span className="font-semibold capitalize">{config.severity}</span>
@@ -106,7 +113,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                   type="number"
                   className="h-9"
                   defaultValue={config.days_threshold}
-                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value) || 0 })}
+                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value, 10) || 0 })}
                 />
               </div>
               <div className="space-y-2">
@@ -118,7 +125,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                     className="h-9"
                     placeholder="60"
                     defaultValue={config.throttle_minutes || 60}
-                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value) || 60 })}
+                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value, 10) || 60 })}
                   />
                 </div>
               </div>
