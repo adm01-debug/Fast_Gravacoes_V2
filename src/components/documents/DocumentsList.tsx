@@ -1,11 +1,16 @@
 import { useState } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
+import { RoleGate } from '@/features/auth';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   FileText,
   Image,
@@ -18,14 +23,17 @@ import {
   Eye,
   Download,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  FileUp,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
-import { useAuth } from '@/features/auth';
+import { DocumentVersionModal } from './DocumentVersionModal';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -33,16 +41,29 @@ interface DocumentsListProps {
 }
 
 export function DocumentsList({ technicalSheetId, compact = false }: DocumentsListProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
+  // A.12.5 — troca de versao do documento: antes so existia a mutation, sem botao.
+  const [versionando, setVersionando] = useState<TechnicalDocument | null>(null);
 
-  const { documents, isLoading, error, refetch, deleteDocument } = useDocuments(technicalSheetId);
-  const { role } = useAuth();
-
-  const canManage = role === 'coordinator';
-
+  const { documents, isLoading, error, refetch, deleteDocument, approveDocument, rejectDocument } = useDocuments(technicalSheetId);
+  // A.12.2 / A.12.8 — o hook expunha approveDocument e rejectDocument sem
+  // nenhum consumidor: o status do documento so mudava por SQL. O motivo da
+  // rejeicao vai para `rejection_reason`, e a lista passa a mostrar aprovador
+  // e data, que antes eram gravados mas invisiveis.
+  const [rejecting, setRejecting] = useState<TechnicalDocument | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const confirmarRejeicao = () => {
+    if (!rejecting) return;
+    const motivo = rejectReason.trim();
+    if (motivo.length < 5) return;
+    rejectDocument.mutate(
+      { documentId: rejecting.id, reason: motivo },
+      { onSuccess: () => { setRejecting(null); setRejectReason(''); } },
+    );
+  };
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.file_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -80,12 +101,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-medium text-sm">Documentos Anexos</h4>
-          {canManage && (
+          <RoleGate roles={['coordinator']}>
             <Button size="sm" variant="outline" onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
-          )}
+          </RoleGate>
         </div>
 
         {isLoading ? (
@@ -135,6 +156,11 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           open={!!selectedDocument}
           onOpenChange={(open) => !open && setSelectedDocument(null)}
         />
+        <DocumentVersionModal
+          document={versionando}
+          open={!!versionando}
+          onOpenChange={(open) => !open && setVersionando(null)}
+        />
       </div>
     );
   }
@@ -147,12 +173,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             <FileText className="h-5 w-5 text-primary" />
             Documentos Técnicos
           </CardTitle>
-          {canManage && (
+          <RoleGate roles={['coordinator']}>
             <Button onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Enviar Documento
             </Button>
-          )}
+          </RoleGate>
         </div>
       </CardHeader>
       <CardContent>
@@ -202,11 +228,11 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           <div className="text-center py-8">
             <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground">Nenhum documento encontrado</p>
-            {canManage && (
+            <RoleGate roles={['coordinator']}>
               <Button variant="link" onClick={() => setShowUpload(true)} className="mt-2">
                 Enviar primeiro documento
               </Button>
-            )}
+            </RoleGate>
           </div>
         ) : (
           <ScrollArea className="h-[400px]">
@@ -237,30 +263,79 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                         Vinculado a: {doc.technical_sheets.title}
                       </p>
                     )}
+                    {doc.status === 'approved' && doc.approved_at && (
+                      <p className="text-xs text-success mt-1">
+                        Aprovado em {format(new Date(doc.approved_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                      </p>
+                    )}
+                    {doc.status === 'rejected' && doc.rejection_reason && (
+                      <p className="text-xs text-destructive mt-1">Motivo: {doc.rejection_reason}</p>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Visualizar ${doc.file_name}`}
+                      title="Visualizar"
                       onClick={() => setSelectedDocument(doc)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Baixar ${doc.file_name}`} title="Baixar" asChild>
                       <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                         <Download className="h-4 w-4" />
                       </StoredEvidenceLink>
                     </Button>
-                    {canManage && (
+                    <RoleGate roles={['coordinator']}>
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={`Enviar nova versão do documento ${doc.title}`}
+                        title="Nova versão"
+                        onClick={() => setVersionando(doc)}
+                      >
+                        <FileUp className="h-4 w-4" />
+                      </Button>
+                    </RoleGate>
+                    {doc.status !== 'approved' && (
+                      <RoleGate roles={['coordinator']}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Aprovar documento ${doc.title}`}
+                          title="Aprovar"
+                          disabled={approveDocument.isPending}
+                          onClick={() => approveDocument.mutate(doc.id)}
+                        >
+                          <ThumbsUp className="h-4 w-4 text-success" />
+                        </Button>
+                      </RoleGate>
+                    )}
+                    {doc.status !== 'rejected' && (
+                      <RoleGate roles={['coordinator']}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Rejeitar documento ${doc.title}`}
+                          title="Rejeitar"
+                          onClick={() => { setRejecting(doc); setRejectReason(''); }}
+                        >
+                          <ThumbsDown className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </RoleGate>
+                    )}
+                    <RoleGate roles={['coordinator']}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir documento ${doc.title}`}
                         onClick={() => deleteDocument.mutate(doc.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
-                    )}
+                    </RoleGate>
                   </div>
                 </div>
               ))}
@@ -279,6 +354,43 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
         open={!!selectedDocument}
         onOpenChange={(open) => !open && setSelectedDocument(null)}
       />
+      <DocumentVersionModal
+        document={versionando}
+        open={!!versionando}
+        onOpenChange={(open) => !open && setVersionando(null)}
+      />
+
+      <Dialog open={!!rejecting} onOpenChange={(open) => { if (!open) { setRejecting(null); setRejectReason(''); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rejeitar documento</DialogTitle>
+            <DialogDescription>
+              {rejecting ? `"${rejecting.title}" ficará marcado como rejeitado.` : ''} O motivo fica visível para quem enviou.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="reject-reason">Motivo da rejeição</Label>
+            <Textarea
+              id="reject-reason"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Ex.: falta a página 2 do laudo, arquivo ilegível..."
+              rows={3}
+            />
+            <p className="text-xs text-muted-foreground">Mínimo de 5 caracteres.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setRejecting(null); setRejectReason(''); }}>Cancelar</Button>
+            <Button
+              variant="destructive"
+              disabled={rejectReason.trim().length < 5 || rejectDocument.isPending}
+              onClick={confirmarRejeicao}
+            >
+              {rejectDocument.isPending ? 'Rejeitando...' : 'Rejeitar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
