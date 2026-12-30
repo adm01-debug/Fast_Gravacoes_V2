@@ -279,8 +279,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {record.quality_responses.map((resp: ExecutionRow) => {
-                      const sheet = record.technical_sheet_id ? record.technical_sheet : null;
-                      const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
+                                            const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
                                    (record.technical_sheet?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id));
 
                       return (
@@ -316,6 +315,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </h3>
                 <div className="border border-border/50 rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Checklist da execucao</caption>
                     <thead>
                       <tr className="bg-muted/50 border-b border-border/50">
                         <th className="px-4 py-2 text-left font-medium">Item</th>
@@ -394,6 +394,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 {record.parts?.length > 0 ? (
                   <div className="border border-border/50 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">Pecas aplicadas na execucao</caption>
                       <thead>
                         <tr className="bg-muted/50 border-b border-border/50">
                           <th className="px-4 py-2 text-left font-medium">Peça</th>
@@ -454,6 +455,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 ) : (
                   <div className="border border-border/50 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">Historico de alteracoes da execucao</caption>
                       <thead>
                         <tr className="bg-muted/50 border-b border-border/50">
                           <th className="px-4 py-2 text-left font-medium">Quando</th>

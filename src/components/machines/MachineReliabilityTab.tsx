@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import {
   BarChart,
   Bar,
@@ -204,6 +203,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Indicadores de confiabilidade da maquina</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">Valor</th></tr>
               </thead>

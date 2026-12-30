@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { toast } from '@/hooks/use-toast';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
@@ -84,8 +85,32 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
 
-  // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
   const DRAFT_LOCAL_KEY = `${storageKey}:local`;
+
+  // A.18.43: passagem de turno preenchida pela metade era descartada ao sair.
+  const checklistPadrao =
+    checklistItems.length === DEFAULT_CHECKLIST.length &&
+    checklistItems.every((item, i) => item === DEFAULT_CHECKLIST[i]);
+  const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
+  const descartar = useCallback(() => {
+    form.reset({
+      shift_type: getCurrentShiftType(),
+      machine_id: '',
+      general_notes: '',
+      link_para_adicionar: '',
+    });
+    setChecklistItems(DEFAULT_CHECKLIST);
+    setContextLinks([]);
+    clearDraft();
+    try {
+      localStorage.removeItem(DRAFT_LOCAL_KEY);
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
+  useDirtyForm(open && sujo, descartar);
+
+  // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
   const [localDraft] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
@@ -379,7 +404,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>
