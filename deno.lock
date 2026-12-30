@@ -1,8 +1,6 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@std/assert@1": "1.0.19",
-    "jsr:@std/internal@^1.0.12": "1.0.14",
     "npm:@axe-core/playwright@^4.11.3": "4.14.1_playwright-core@1.65.2",
     "npm:@axe-core/react@^4.11.3": "4.14.1",
     "npm:@commitlint/cli@^21.2.1": "21.3.0_typescript@5.9.3",
@@ -90,6 +88,7 @@
     "npm:react-day-picker@^8.10.1": "8.10.2_date-fns@3.6.0_react@18.3.1",
     "npm:react-dom@^18.3.1": "18.3.1_react@18.3.1",
     "npm:react-helmet-async@^2.0.5": "2.0.5_react@18.3.1",
+    "npm:react-helmet-async@^3.2.0": "3.2.0_react@18.3.1",
     "npm:react-hook-form@^7.93.0": "7.93.0_@types+react@18.3.32_react@18.3.1",
     "npm:react-i18next@^18.0.3": "18.0.3_@types+react@18.3.32_i18next@27.2.12__typescript@5.9.3_react@18.3.1_typescript@5.9.3",
     "npm:react-joyride@^3.2.0": "3.2.0_react@18.3.1_react-dom@18.3.1__react@18.3.1_@types+react@18.3.32",
@@ -109,18 +108,8 @@
     "npm:vite@^7.3.8": "7.3.8_@types+node@22.20.7",
     "npm:vitest@^4.1.12": "4.1.12_@types+node@22.20.7_@vitest+coverage-v8@4.1.12_jsdom@29.1.1_vite@7.3.8__@types+node@22.20.7",
     "npm:web-vitals@^4.2.4": "4.2.4",
-    "npm:zod@^4.6.7": "4.6.7"
-  },
-  "jsr": {
-    "@std/assert@1.0.19": {
-      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
-      "dependencies": [
-        "jsr:@std/internal"
-      ]
-    },
-    "@std/internal@1.0.14": {
-      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
-    }
+    "npm:zod@^4.6.7": "4.6.7",
+    "npm:zustand@^5.1.0": "5.1.0_@types+react@18.3.32_react@18.3.1"
   },
   "npm": {
     "@adobe/css-tools@4.5.0": {
@@ -6099,6 +6088,13 @@
         "shallowequal"
       ]
     },
+    "react-helmet-async@3.2.0_react@18.3.1": {
+      "integrity": "sha512-PpArgNKASlXaxjB1p63QrH4DI5njQOt89i5cUaAz4Be+nBGEOhOUi2ykkDCFRJ5UPRVrzJfTXdRUL5/dHdPxCA==",
+      "dependencies": [
+        "react@18.3.1",
+        "react-fast-compare"
+      ]
+    },
     "react-hook-form@7.93.0_@types+react@18.3.32_react@18.3.1": {
       "integrity": "sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==",
       "dependencies": [
@@ -7439,6 +7435,17 @@
     "zod@4.6.7": {
       "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     },
+    "zustand@5.1.0_@types+react@18.3.32_react@18.3.1": {
+      "integrity": "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==",
+      "dependencies": [
+        "@types/react",
+        "react@18.3.1"
+      ],
+      "optionalPeers": [
+        "@types/react",
+        "react@18.3.1"
+      ]
+    },
     "zwitch@2.0.4": {
       "integrity": "sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A=="
     }
@@ -7597,6 +7604,7 @@
         "npm:qrcode.react@^4.2.0",
         "npm:react-day-picker@^8.10.1",
         "npm:react-dom@^18.3.1",
+        "npm:react-helmet-async@^3.2.0",
         "npm:react-hook-form@^7.93.0",
         "npm:react-i18next@^18.0.3",
         "npm:react-joyride@^3.2.0",
@@ -7616,7 +7624,8 @@
         "npm:vite@^7.3.8",
         "npm:vitest@^4.1.12",
         "npm:web-vitals@^4.2.4",
-        "npm:zod@^4.6.7"
+        "npm:zod@^4.6.7",
+        "npm:zustand@^5.1.0"
       ],
       "overrides": {
         "vitest": {
@@ -7634,11 +7643,7 @@
         },
         "@typescript-eslint/typescript-estree": {
           "minimatch": "^11.0.10"
-        },
-        "domutils": "^4.1.2",
-        "htmlparser2": "^12.0.0",
-        "html-to-text": "^10.0.1",
-        "es-toolkit": "^1.54.0"
+        }
       }
     }
   }
