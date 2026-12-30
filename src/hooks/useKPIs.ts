@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useSchedulingData } from './useSchedulingData';
-import { DbJob, DbMachine, DbTechnique } from './useJobs';
+import { useJobs, useTechniques, useMachines, DbJob, DbMachine, DbTechnique } from './useJobs';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -85,7 +84,11 @@ export interface KPIData {
 }
 
 export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+  const { data: jobs, isLoading: jobsLoading } = useJobs();
+  const { data: techniques, isLoading: techniquesLoading } = useTechniques();
+  const { data: machines, isLoading: machinesLoading } = useMachines();
+
+  const isLoading = jobsLoading || techniquesLoading || machinesLoading;
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
