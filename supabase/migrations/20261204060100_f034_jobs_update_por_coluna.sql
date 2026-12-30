@@ -37,27 +37,23 @@ BEGIN
 
   REVOKE UPDATE ON TABLE public.jobs FROM authenticated;
 
-  GRANT UPDATE (
-    status,
-    machine_id,
-    scheduled_date,
-    start_time,
-    end_time,
-    actual_start_time,
-    actual_end_time,
-    operator_id,
-    produced_quantity,
-    lost_pieces,
-    production_photos,
-    notes,
-    updated_at,
-    delay_reason,
-    rework_reason,
-    loss_category,
-    cancel_reason,
-    sort_order,
-    priority,
-    shipment_id,
-    shipping_status
-  ) ON TABLE public.jobs TO authenticated;
+  -- Lista dinamica: colunas legadas ausentes na cadeia versionada
+  -- (delay_reason, rework_reason, loss_category antes de
+  -- 20261212120000_cadeia_migrations_colunas_ausentes) ficam de fora em vez de
+  -- abortar o arquivo em banco limpo.
+  EXECUTE (
+    SELECT 'GRANT UPDATE (' || string_agg(column_name, ', ' ORDER BY column_name)
+        || ') ON TABLE public.jobs TO authenticated'
+      FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'jobs'
+       AND column_name IN (
+         'status', 'machine_id', 'scheduled_date', 'start_time', 'end_time',
+         'actual_start_time', 'actual_end_time', 'operator_id',
+         'produced_quantity', 'lost_pieces', 'production_photos', 'notes',
+         'updated_at', 'delay_reason', 'rework_reason', 'loss_category',
+         'cancel_reason', 'sort_order', 'priority', 'shipment_id',
+         'shipping_status'
+       )
+  );
 END $$;
