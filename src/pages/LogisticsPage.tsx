@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
@@ -62,7 +64,10 @@ const getStatusConfig = (t: (key: string) => string) => ({
   cancelled: { label: t('logistics.status.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: AlertTriangle },
 }) as const;
 
+type AbasLogistica = 'list' | 'costs' | 'audit' | 'providers';
 export default function LogisticsPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('list', ['list', 'costs', 'audit', 'providers']);
   const { t, i18n } = useTranslation();
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
@@ -84,6 +89,9 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
+  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
+  // aba certa e o Voltar devolver a aba anterior.
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasLogistica>('list', ['list', 'costs', 'audit', 'providers'] as const);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
@@ -280,7 +288,11 @@ export default function LogisticsPage() {
           </Card>
         </div>
 
-        <Tabs defaultValue="list" className="space-y-6">
+<<<<<<< HEAD
+        <Tabs {...propriedadesAbas} className="space-y-6">
+=======
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasLogistica)} className="space-y-6">
+>>>>>>> 9311c2eeb8 (feat(nav): aba de operadores e logistica passa a viver na URL (A.18.45))
           <TabsList className="bg-muted/50 p-1 border border-border/50">
             <TabsTrigger value="list" className="gap-2">
               <Activity className="h-4 w-4" />
@@ -363,7 +375,7 @@ export default function LogisticsPage() {
                             <Badge className="bg-primary/20 text-primary border-primary/30 font-black">
                               OS {shipment.job?.order_number}
                             </Badge>
-                            <h3 className="font-bold truncate">{shipment.job?.client}</h3>
+                            <h2 className="font-bold truncate">{shipment.job?.client}</h2>
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 truncate">
                             {shipment.job?.product}
@@ -390,12 +402,12 @@ export default function LogisticsPage() {
                               size="icon"
                               className="group-hover:text-primary"
                               onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
-                            >
+                             aria-label="Abrir em nova aba">
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon">
+                                <Button variant="ghost" size="icon" aria-label="Mais opções">
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
