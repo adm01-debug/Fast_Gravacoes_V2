@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import { DbMachine } from '@/features/jobs';
 import { useNavigate } from 'react-router-dom';
-import { useSmartSequencing } from '@/features/jobs';
+import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
 import { toast } from 'sonner';
+import { ROUTE_PATHS } from '@/routes/routePaths';
+import { SMART_SEQUENCING_PANEL_ID } from '@/components/planning/SmartSequencingPanel';
 
 export type ViewMode = 'expanded' | 'compact';
 export type SwimlanesMode = 'none' | 'technique' | 'machine';
@@ -44,14 +46,21 @@ export function KanbanFiltersBar({
   activeFiltersCount, onClearFilters,
 }: KanbanFiltersBarProps) {
   const navigate = useNavigate();
-  const { hasSuggestions, suggestions } = useSmartSequencing();
+  const { hasSuggestions, suggestions, totalSavings } = useSmartSequencing();
 
   const handleSmartOptimization = () => {
     if (!hasSuggestions) {
       toast.info("Nenhuma otimização de setup encontrada para o cenário atual.");
       return;
     }
-    toast.success(`IA identificou ${suggestions.length} máquinas que podem ser otimizadas para reduzir setup.`);
+
+    document
+      .getElementById(SMART_SEQUENCING_PANEL_ID)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    toast.success(
+      `IA identificou ${suggestions.length} agrupamentos que podem economizar ${totalSavings} min de setup.`
+    );
   };
 
   return (
@@ -70,7 +79,7 @@ export function KanbanFiltersBar({
 
         {/* Technique */}
         <Select value={selectedTechnique} onValueChange={onTechniqueChange}>
-          <SelectTrigger className="w-[160px] bg-card/50 border-border/50 h-9 text-sm">
+          <SelectTrigger aria-label="Filtrar por técnica" className="w-[160px] bg-card/50 border-border/50 h-9 text-sm">
             <Filter className="h-3.5 w-3.5 mr-1.5" />
             <SelectValue placeholder="Técnica" />
           </SelectTrigger>
@@ -89,7 +98,7 @@ export function KanbanFiltersBar({
 
         {/* Priority */}
         <Select value={selectedPriority} onValueChange={onPriorityChange}>
-          <SelectTrigger className="w-[140px] bg-card/50 border-border/50 h-9 text-sm">
+          <SelectTrigger aria-label="Filtrar por prioridade" className="w-[140px] bg-card/50 border-border/50 h-9 text-sm">
             <SelectValue placeholder="Prioridade" />
           </SelectTrigger>
           <SelectContent className="bg-card border-border">
@@ -111,7 +120,7 @@ export function KanbanFiltersBar({
 
         {/* Machine */}
         <Select value={selectedMachine} onValueChange={onMachineChange}>
-          <SelectTrigger className="w-[160px] bg-card/50 border-border/50 h-9 text-sm">
+          <SelectTrigger aria-label="Filtrar por máquina" className="w-[160px] bg-card/50 border-border/50 h-9 text-sm">
             <SelectValue placeholder="Máquina" />
           </SelectTrigger>
           <SelectContent className="bg-card border-border">
@@ -134,8 +143,8 @@ export function KanbanFiltersBar({
         <div className="flex-1" />
 
         <div className="flex items-center gap-2">
-          <Button 
-            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9" 
+          <Button
+            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9"
             variant="outline"
             onClick={handleSmartOptimization}
           >
@@ -146,7 +155,7 @@ export function KanbanFiltersBar({
             )}
           </Button>
 
-          <Button className="gap-2 h-9" onClick={() => navigate('/jobs/new')}>
+          <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Novo Job</span>
           </Button>
@@ -154,7 +163,7 @@ export function KanbanFiltersBar({
 
         {/* Swimlanes */}
         <Select value={swimlanesMode} onValueChange={(v) => onSwimlanesChange(v as SwimlanesMode)}>
-          <SelectTrigger className="w-[140px] bg-card/50 border-border/50 h-9 text-sm">
+          <SelectTrigger aria-label="Agrupar por swimlane" className="w-[140px] bg-card/50 border-border/50 h-9 text-sm">
             <Layers className="h-3.5 w-3.5 mr-1.5" />
             <SelectValue />
           </SelectTrigger>
