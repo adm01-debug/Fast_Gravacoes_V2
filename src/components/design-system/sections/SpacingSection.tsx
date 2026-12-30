@@ -36,7 +36,7 @@ export function SpacingSection() {
                           <div className="w-16 text-sm font-mono text-muted-foreground">{item.class}</div>
                           <div className="w-16 text-sm text-muted-foreground">{item.value}</div>
                           <div className="flex-1">
-                            <div
+                            <div 
                               className="bg-primary/20 border border-primary/30 rounded"
                               style={{ width: item.value === '0px' ? '4px' : item.value, height: '24px' }}
                             />
@@ -228,7 +228,6 @@ export function SpacingSection() {
               <CardContent>
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <caption className="sr-only">Classes de espacamento por prefixo</caption>
                     <thead>
                       <tr className="border-b">
                         <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Prefixo</th>
@@ -295,6 +294,7 @@ export function SpacingSection() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
     </>
   );
 }
