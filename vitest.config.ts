@@ -14,12 +14,6 @@ for (const [k, v] of Object.entries(TEST_ENV_DEFAULTS)) {
   if (!process.env[k]) process.env[k] = v;
 }
 
-// Pin the timezone so date assertions are identical on every machine and in
-// CI. We pin the USERS' timezone (Brazil): in UTC, date-only bugs that show
-// the previous day to Brazilian users stay invisible.
-// Workers inherit this env, so every test file sees America/Sao_Paulo.
-process.env.TZ = 'America/Sao_Paulo';
-
 export default defineConfig({
   plugins: [react()],
   define: {
@@ -31,30 +25,17 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**', '**/supabase/functions/**', '**/scripts/**'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**', '**/supabase/functions/**'],
     alias: {
       '@': path.resolve(__dirname, './src'),
       // As suites de contrato importam os schemas REAIS de
-            // supabase/functions/_shared/contracts.ts, que puxa o zod via npm (Deno).
+      // supabase/functions/_shared/contracts.ts, que puxa o zod via URL Deno.
       // Redireciona para o zod do package.json (mesma API, v3.x).
-            'npm:zod': 'zod',
-            // Etapa 144 passou a fixar a versao no specifier (npm:zod@4.6.7);
-            // o alias acima so casa com o nome sem versao.
-            'npm:zod@4.6.7': 'zod',
+      'https://esm.sh/zod@3.22.4': 'zod',
     },
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
-    // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
-    // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
-    // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
-    // onUserConsoleLog was pending" e saia com codigo 1 mesmo com 3089/3089
-    // testes verdes (run 48654139019). Devolver `false` descarta o log dentro
-    // do worker e o RPC nao fica pendente. `error` e `warn` continuam sendo
-    // impressos, porque e ali que aparece o diagnostico de teste vermelho.
-    onConsoleLog(_log, type) {
-      return type === 'error' || type === 'warn';
-    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {
