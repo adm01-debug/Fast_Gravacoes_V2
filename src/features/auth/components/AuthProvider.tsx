@@ -1,13 +1,9 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, ReactNode, useCallback, useRef } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
-import { logger } from '@/lib/logger';
-import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
   type AuthContextType,
@@ -15,106 +11,39 @@ import {
   type Profile,
 } from '../types/auth.types';
 
-const AUTH_BOOT_TIMEOUT_MS = 8000;
-const USER_DATA_TIMEOUT_MS = 6000;
-
-function isAppRole(value: unknown): value is AppRole {
-  return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
-}
-
-// Prioridade do papel efetivo quando a conta tem mais de uma linha ativa em
-// user_roles (ex.: usuário de teste com operator + coordinator). Sem isso, a
-// query sem ORDER BY + .limit(1) devolve uma linha em ordem não garantida
-// pelo Postgres — o papel "atual" do usuário podia mudar de forma
-// não-determinística entre logins.
-const ROLE_PRIORITY: Record<AppRole, number> = { admin: 4, manager: 3, coordinator: 2, operator: 1 };
-
-class LockoutError extends Error {
-  isLockout = true as const;
-  remainingMinutes?: number;
-  lockoutMinutes?: number;
-  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number }) {
-    super(message);
-    this.name = 'LockoutError';
-    this.remainingMinutes = opts?.remainingMinutes;
-    this.lockoutMinutes = opts?.lockoutMinutes;
-  }
-}
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timeoutId = window.setTimeout(() => {
-      reject(new Error(`${label} excedeu o tempo limite`));
-    }, timeoutMs);
-
-    promise
-      .then(resolve)
-      .catch(reject)
-      .finally(() => window.clearTimeout(timeoutId));
-  });
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const queryClient = useQueryClient();
   const { checkDevice } = useDeviceDetection();
   
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const authRequestSeqRef = useRef(0);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
-  const fetchUserData = async (userId: string, requestSeq: number) => {
+  const fetchUserData = async (userId: string) => {
     try {
-      const [profileResult, roleResult] = await withTimeout(
-        Promise.allSettled([
-          supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', userId)
-            .maybeSingle(),
-          supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', userId)
-            .eq('is_active', true),
-        ]),
-        USER_DATA_TIMEOUT_MS,
-        'Carregamento dos dados do usuário'
-      );
-
-      const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
-      const roleRows = roleResult.status === 'fulfilled' ? roleResult.value?.data : null;
-      const roleData = Array.isArray(roleRows)
-        ? roleRows
-            .map((r) => r.role)
-            .filter(isAppRole)
-            .sort((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a])[0] ?? null
-        : null;
-
-      if (authRequestSeqRef.current !== requestSeq) return;
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
 
       if (profileData) {
         setProfile(profileData as Profile);
-      } else {
-        setProfile(null);
       }
 
-      if (isAppRole(roleData)) {
-        setRole(roleData);
-      } else {
-        // Explicitly set to null if no role is returned to avoid "stuck" states
-        setRole(null);
+      const { data: roleData } = await supabase
+        .rpc('get_user_role', { _user_id: userId });
+
+      if (roleData) {
+        setRole(roleData as AppRole);
       }
     } catch (error) {
-      if (authRequestSeqRef.current !== requestSeq) return;
-      setRole(null);
-      logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
+      console.error("Error fetching user data:", error);
     }
   };
 
@@ -143,19 +72,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (!data.session) await signOut();
     } catch (error) {
-      logger.warn('Não foi possível renovar a sessão', error, 'AuthProvider');
+      console.error("Critical session refresh error:", error);
     }
   }, [user, isSessionActive]);
 
   useEffect(() => {
     if (!user) return;
-    
-    const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    const handleUserActivity = () => updateActivity();
-    
-    activityEvents.forEach(event => 
-      window.addEventListener(event, handleUserActivity, { passive: true })
-    );
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach(event => window.addEventListener(event, updateActivity, { passive: true }));
     
     refreshIntervalRef.current = setInterval(() => {
       if (isSessionActive()) refreshSession();
@@ -178,107 +102,92 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      activityEvents.forEach(event => window.removeEventListener(event, handleUserActivity));
+      events.forEach(event => window.removeEventListener(event, updateActivity));
       if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [user, updateActivity, isSessionActive, refreshSession]);
 
-  // Auth boot: onAuthStateChange é a ÚNICA fonte de verdade (dispara INITIAL_SESSION no mount).
-  // Não usar async/await dentro do callback — bloqueia a fila interna de eventos do Supabase.
   useEffect(() => {
-    let cancelled = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (cancelled) return;
-
-      logger.debug('Auth state change event:', { event, hasSession: !!nextSession }, 'AuthProvider');
-
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      const requestSeq = ++authRequestSeqRef.current;
-
-      if (nextSession?.user) {
-        setIsLoading(true);
-        // Fire-and-forget: nunca await dentro de onAuthStateChange
-        fetchUserData(nextSession.user.id, requestSeq).finally(() => {
-          if (!cancelled && authRequestSeqRef.current === requestSeq) setIsLoading(false);
-        });
-      } else {
-        setProfile(null);
-        setRole(null);
-        setIsLoading(false);
+        if (session?.user) {
+          if (!profile || profile.id !== session.user.id) {
+            setIsLoading(true);
+            await fetchUserData(session.user.id);
+            setIsLoading(false);
+          }
+        } else {
+          setProfile(null);
+          setRole(null);
+          setIsLoading(false);
+        }
       }
+    );
+
+    AuthService.getSession().then(async (session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        await fetchUserData(session.user.id);
+      }
+      setIsLoading(false);
+    }).catch(() => {
+      setIsLoading(false);
     });
 
-    // Safety net: se onAuthStateChange demorar mais que o timeout, libera o loading.
-    const bootTimeoutId = window.setTimeout(() => {
-      if (!cancelled) setIsLoading(false);
-    }, AUTH_BOOT_TIMEOUT_MS);
-
     return () => {
-      cancelled = true;
-      window.clearTimeout(bootTimeoutId);
       subscription.unsubscribe();
     };
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const lockoutStatus = await AuthService.checkLockout(email);
-
+    const ipAddress = await AuthService.getClientIP();
+    const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
+    
     if (lockoutStatus.locked) {
-      const lockoutError = new LockoutError(
-        lockoutStatus.message || 'Conta temporariamente bloqueada',
-        { remainingMinutes: lockoutStatus.remaining_minutes || 0 }
-      );
+      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as any;
+      lockoutError.isLockout = true;
+      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
       return { error: lockoutError };
     }
 
     try {
       const data = await AuthService.signIn(email, password);
-      await AuthService.recordLoginAttempt(email, true);
+      await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
-        // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
-        // dispara SIGNED_IN logo após signIn e é a única fonte de verdade.
-        // Isso evita double-fetch de profile/role.
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', data.user.id)
+          .maybeSingle();
 
-        // Verificação de dispositivo em background (não bloqueia o login)
-        (async () => {
-          try {
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('full_name')
-              .eq('id', data.user.id)
-              .maybeSingle();
+        const result = await checkDevice(
+          data.user.id,
+          data.user.email || email,
+          profileData?.full_name || undefined
+        );
 
-            const result = await checkDevice(
-              data.user.id,
-              data.user.email || email,
-              profileData?.full_name || undefined
-            );
-
-            if (result.isNewDevice) {
-              toast.info('Novo dispositivo detectado', {
-                description: 'Um email de alerta foi enviado para sua caixa de entrada.',
-                duration: 5000,
-              });
-            }
-          } catch (e) {
-            logger.warn('Erro ao verificar dispositivo (em background)', e, 'AuthProvider');
-          }
-        })();
+        if (result.isNewDevice) {
+          toast.info('Novo dispositivo detectado', {
+            description: 'Um email de alerta foi enviado para sua caixa de entrada.',
+            duration: 5000,
+          });
+        }
       }
 
       return { error: null };
-    } catch (error: unknown) {
-      const result = await AuthService.recordLoginAttempt(email, false);
+    } catch (error: any) {
+      const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
-        const lockoutError = new LockoutError(
-          result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`,
-          { lockoutMinutes: result.lockout_minutes || 0 }
-        );
+        const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as any;
+        lockoutError.isLockout = true;
+        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
         return { error: lockoutError };
       }
 
@@ -289,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      return { error: error instanceof Error ? error : new Error('Falha inesperada ao autenticar') };
+      return { error };
     }
   };
 
@@ -298,31 +207,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    authRequestSeqRef.current += 1;
     await AuthService.signOut();
     setUser(null);
     setSession(null);
     setProfile(null);
     setRole(null);
-    // Wipe React Query cache so a subsequent login never sees another user's data.
-    queryClient.clear();
-    // Best-effort: clear offline IndexedDB data (user-specific jobs, pending actions, etc.)
-    offlineStorage.clearAll().catch((err) => {
-      logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
-    });
-    // Rascunhos de formulário (ex.: Novo Job) guardam dados de cliente/OS
-    // em localStorage por usuário — não podem ficar legíveis após logout.
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const key = localStorage.key(i);
-        if (key?.startsWith('fg-new-job-draft:')) localStorage.removeItem(key);
-      }
-    } catch { /* storage indisponível — best-effort */ }
   };
 
-  // Memoizado: evita re-render em cascata de todos os consumidores quando
-  // o AuthProvider re-renderiza sem mudança real de estado relevante.
-  const value = useMemo<AuthContextType>(() => ({
+  const value: AuthContextType = {
     user,
     session,
     profile,
@@ -335,7 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isOperator: role === 'operator',
     isManager: role === 'manager',
     isAdmin: role === 'admin',
-  }), [user, session, profile, role, isLoading]);
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
