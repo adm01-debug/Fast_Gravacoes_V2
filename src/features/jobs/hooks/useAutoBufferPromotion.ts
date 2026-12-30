@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useBusinessConfig } from '@/features/admin';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 
 export interface BufferPromotionResult {
@@ -14,7 +14,7 @@ export interface BufferPromotionResult {
 export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   const { showToasts = true } = options || {};
   const queryClient = useQueryClient();
-  const { getConfig } = useBusinessConfig();
+  const { getConfig, isLoading: isLoadingConfig } = useBusinessConfig();
   
   const bufferTarget = useMemo(() => {
     const val = getConfig('buffer_size', 3);
@@ -43,6 +43,12 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
         toast.info('Buffer já está saudável', {
           description: 'Nenhum job precisou ser promovido neste momento.'
         });
+      } else if (showToasts) {
+        // A.2.42: a edge pode responder 200 com success:false (e o motivo). Antes
+        // isso nao gerava aviso nenhum e o buffer parecia saudavel.
+        toast.warning('Promoção automática não concluída', {
+          description: data?.error || data?.message || 'O servidor recusou a promoção.'
+        });
       }
     },
     onError: () => {
@@ -65,5 +71,6 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
     promoteForTechnique,
     isPromoting: promotionMutation.isPending,
     bufferTarget,
+    isLoadingConfig,
   };
 }
