@@ -101,9 +101,20 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("font-display text-2xl font-bold leading-none tracking-tight", className)} {...props} />
+/**
+ * A.18.70: o título do card era <h3> fixo. Toda página que abre com PageHeader
+ * (h1) e desenha o primeiro card logo em seguida pulava h1 -> h3, e o axe
+ * reprovava (heading-order). O padrão agora é h2 (o card é a seção da tela);
+ * quem usa o card dentro de uma seção que já tem h2 pede `as="h3"`.
+ */
+type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /** Nível do título na hierarquia da tela. Padrão: h2. */
+  as?: 'h1' | 'h2' | 'h3' | 'h4';
+};
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, as: Tag = 'h2', ...props }, ref) => (
+    <Tag ref={ref} className={cn("text-title text-2xl font-bold leading-none tracking-tight", className)} {...props} />
   ),
 );
 CardTitle.displayName = "CardTitle";
