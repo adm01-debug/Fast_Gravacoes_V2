@@ -15,9 +15,7 @@ type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['U
  * materiais (`technical_sheet_materials`) NAO estao no snapshot e nao podem ser
  * comparados nem restaurados por aqui. Identificadores, contadores,
  * `version`/`view_count` e `status` ficam de fora de proposito: restaurar
- * conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de
- * conteudo (`technique_id`, `material_id`, `recommended_machine_id`) e as
- * imagens de referencia entram: voltar a versao antiga inclui voltar a tecnica.
+ * conteudo nao deve publicar nem despublicar a ficha.
  */
 export const VERSION_FIELDS = [
   { key: 'title', label: 'Título' },

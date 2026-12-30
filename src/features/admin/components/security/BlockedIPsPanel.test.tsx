@@ -105,7 +105,8 @@ describe('BlockedIPsPanel', () => {
     expect(screen.getByRole('tab', { name: /Ativos \(0\)/ })).toBeTruthy();
     expect(screen.getByText('Nenhum IP bloqueado no momento')).toBeTruthy();
   });
-  it('nao lista nem conta o bloqueio vencido que ficou no estado do realtime', () => {
+
+  it('não lista nem conta o bloqueio vencido que ficou no estado do realtime', () => {
     vi.mocked(useBlockedIPs).mockReturnValue({
       data: [],
       isLoading: false,
@@ -121,7 +122,7 @@ describe('BlockedIPsPanel', () => {
     expect(screen.queryByText('10.0.0.9')).toBeNull();
   });
 
-  it('lista o bloqueio novo do realtime enquanto a validade esta no futuro', () => {
+  it('lista o bloqueio novo do realtime enquanto a validade está no futuro', () => {
     vi.mocked(useBlockedIPs).mockReturnValue({
       data: [],
       isLoading: false,

@@ -18,6 +18,8 @@ const schedulingState: Record<string, unknown> = {
   refetchAll,
 };
 
+const paginatedState: { data: unknown[]; totalCount: number } = { data: [], totalCount: 0 };
+
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -27,33 +29,11 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   return {
     ...actual,
     useSchedulingData: () => schedulingState,
+    usePaginatedJobs: () => paginatedState,
     useAutoBufferPromotion: () => ({ triggerPromotion: vi.fn(), isPromoting: false, bufferTarget: 5 }),
     useSmartSequencingWithActions: () => ({ suggestions: [], actions: {} }),
   };
 });
-
-// A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
-// com as mesmas OS pendentes da lista carregada, como o banco faria.
-const paginatedState: { error: Error | null } = { error: null };
-vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
-  usePaginatedJobs: () => {
-    const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
-    const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
-    return {
-      data,
-      totalCount: data.length,
-      isLoading: false,
-      error: paginatedState.error,
-      refetch: vi.fn(),
-      options: { page: 1, pageSize: 20 },
-      goToPage: vi.fn(),
-      setPageSize: vi.fn(),
-      setSearch: vi.fn(),
-      setFilters: vi.fn(),
-      setSort: vi.fn(),
-    };
-  },
-}));
 
 vi.mock('@/features/admin', async (importOriginal) => {
   const actual = await importOriginal<any>();
@@ -190,17 +170,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     expect(screen.queryByText('Não foi possível carregar a fila')).not.toBeInTheDocument();
   });
 
-  it('falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)', () => {
-    paginatedState.error = new Error('range falhou');
-    try {
-      renderPage();
-      expect(screen.getByText('Não foi possível carregar esta página da fila')).toBeInTheDocument();
-      expect(screen.queryByTestId('pending-jobs-view')).not.toBeInTheDocument();
-    } finally {
-      paginatedState.error = null;
-    }
-  });
-
   it('com jobs renderiza a fila normal', () => {
     schedulingState.jobs = [{ id: 'j1', status: 'queue', priority: 'normal', technique_id: 't1' }];
     renderPage();
@@ -280,3 +249,46 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
         await waitFor(() => expect(deleteIn).toHaveBeenCalledWith(['sem-producao']));
       });
     });
+
+describe('PendingQueue - fila lida do servidor (etapa 283)', () => {
+  beforeEach(() => {
+    schedulingState.jobs = [];
+    schedulingState.error = null;
+    paginatedState.data = [];
+    paginatedState.totalCount = 0;
+  });
+
+  it('mostra OS pendente que so existe na leitura do servidor (fora das 1000 mais recentes)', () => {
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1' }];
+    paginatedState.totalCount = 1;
+    renderPage();
+
+    expect(screen.getByText('1 jobs na fila')).toBeInTheDocument();
+    expect(screen.queryByText(/mostrando 1 de/i)).not.toBeInTheDocument();
+  });
+
+  it('avisa quando ha mais OS pendente no servidor do que o teto carregado', () => {
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1' }];
+    paginatedState.totalCount = 1500;
+    renderPage();
+
+    expect(screen.getByText('mostrando 1 de 1500')).toBeInTheDocument();
+  });
+
+  it('exclui em massa a OS pendente que so existe na leitura do servidor', async () => {
+    deleteIn.mockClear();
+    for (const key of Object.keys(jobRows)) delete jobRows[key];
+    paginatedState.data = [{ id: 'antiga', order_number: 'OS-1', status: 'queue', priority: 'normal', technique_id: 't1', produced_quantity: 0, lost_pieces: 0 }];
+    paginatedState.totalCount = 1;
+    jobRows['antiga'] = { status: 'queue', produced_quantity: 0, lost_pieces: 0 };
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /selecionar todos/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Excluir$/i }));
+
+    expect(await screen.findByText('Excluir 1 OS permanentemente?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Excluir 1 OS$/i }));
+
+    await waitFor(() => expect(deleteIn).toHaveBeenCalledWith(['antiga']));
+  });
+});

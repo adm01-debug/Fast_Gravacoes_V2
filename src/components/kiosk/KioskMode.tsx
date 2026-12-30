@@ -159,17 +159,11 @@ export function KioskMode({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {/* A.18.118: o icone sozinho nao tem nome acessivel nem anuncia a
-                troca de estado. O leitor de tela precisa ouvir quando a rede cai
-                no quiosque, sem depender de olhar a tela. */}
-            <span role="status" aria-live="polite" className="flex items-center gap-2">
-              {isOnline ? (
-                <Wifi className="h-5 w-5 text-green-500" aria-hidden="true" />
-              ) : (
-                <WifiOff className="h-5 w-5 text-destructive" aria-hidden="true" />
-              )}
-              <span className="sr-only">{isOnline ? "Conectado à internet" : "Sem conexão com a internet"}</span>
-            </span>
+            {isOnline ? (
+              <Wifi className="h-5 w-5 text-green-500" />
+            ) : (
+              <WifiOff className="h-5 w-5 text-destructive" />
+            )}
             <Button
               variant={isFocusMode ? "default" : "outline"}
               size="icon"

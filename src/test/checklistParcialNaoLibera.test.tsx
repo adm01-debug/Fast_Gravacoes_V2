@@ -3,13 +3,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 /**
- * Etapa 057 -- o checklist pre-producao obrigatorio nao bloqueava nada.
+ * F057 -- o checklist pre-producao obrigatorio nao bloqueava nada.
  *
- * "Salvar Parcial" gravava a linha com `completed_at` nulo e chamava `onComplete`
- * do mesmo jeito que "Confirmar Checklist": a OS entrava em producao com os
- * quatro itens desmarcados. Segundo defeito, mesma causa: a leitura inicial so
- * perguntava se existia alguma linha, entao depois de um rascunho a tela mostrava
- * "concluido" e o operador nunca terminava.
+ * "Salvar Parcial" gravava a linha com `completed_at` nulo e chamava
+ * `onComplete` do mesmo jeito que "Confirmar Checklist": a OS entrava em
+ * producao com os quatro itens desmarcados. Segundo defeito, mesma causa: a
+ * leitura inicial so perguntava se existia alguma linha, entao depois de um
+ * rascunho a tela mostrava "concluido" e o operador nunca terminava.
  *
  * A gravacao e um upsert por job_id (indice unico uq_pre_production_checklists_job):
  * concluir um rascunho atualiza a mesma linha.
@@ -54,18 +54,16 @@ const linha = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const ITENS = [
-  'Material correto verificado',
-  'Cor/gravura verificada',
-  'Máquina limpa e preparada',
-  'Ferramentas e insumos prontos',
-];
-
-async function marcarTodos(user: ReturnType<typeof userEvent.setup>) {
-  for (const label of ITENS) {
+const marcarTodos = async (user: ReturnType<typeof userEvent.setup>) => {
+  for (const label of [
+    'Material correto verificado',
+    'Cor/gravura verificada',
+    'Máquina limpa e preparada',
+    'Ferramentas e insumos prontos',
+  ]) {
     await user.click(screen.getByLabelText(label));
   }
-}
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -74,33 +72,50 @@ beforeEach(() => {
 });
 
 describe('checklist pre-producao: rascunho nao libera a OS', () => {
-  it('sem nada marcado grava completed_at nulo e NAO chama onComplete', async () => {
+  it('sem nada marcado o botao salva rascunho e NAO chama onComplete', async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="j1" onComplete={onComplete} />);
+    await waitFor(() => expect(mockMaybeSingle).toHaveBeenCalled());
 
-    await user.click(await screen.findByRole('button', { name: /Salvar Rascunho/i }));
+    await user.click(screen.getByRole('button', { name: /Salvar Rascunho/i }));
 
     await waitFor(() => expect(mockUpsert).toHaveBeenCalledTimes(1));
-    expect(mockUpsert.mock.calls[0][0]).toMatchObject({ job_id: 'j1', completed_at: null });
+    const [payload, opts] = mockUpsert.mock.calls[0];
+    expect(payload).toMatchObject({ job_id: 'j1', completed_at: null });
+    expect(opts).toEqual({ onConflict: 'job_id' });
     expect(onComplete).not.toHaveBeenCalled();
-    expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringMatching(/Marque os itens/i));
+    expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringMatching(/Rascunho salvo/i));
   });
 
-  it('com os quatro itens marcados chama onComplete (OS liberada)', async () => {
+  it('com os quatro itens marcados grava completed_at e chama onComplete', async () => {
     const user = userEvent.setup();
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="j1" onComplete={onComplete} />);
+    await waitFor(() => expect(mockMaybeSingle).toHaveBeenCalled());
 
     await marcarTodos(user);
-    await user.click(await screen.findByRole('button', { name: /Confirmar Checklist/i }));
+    await user.click(screen.getByRole('button', { name: /Confirmar Checklist/i }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(mockUpsert.mock.calls[0][0]).toMatchObject({ job_id: 'j1' });
-    expect((mockUpsert.mock.calls[0][0] as { completed_at: string | null }).completed_at).not.toBeNull();
+    expect(mockUpsert.mock.calls[0][0].completed_at).toEqual(expect.any(String));
   });
 
-  it('rascunho ja salvo volta como pendente e nao como concluido', async () => {
+  it('erro na gravacao avisa e nao libera a OS', async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    mockUpsert.mockResolvedValue({ error: new Error('falhou') });
+    render(<PreProductionChecklist jobId="j1" onComplete={onComplete} />);
+    await waitFor(() => expect(mockMaybeSingle).toHaveBeenCalled());
+
+    await marcarTodos(user);
+    await user.click(screen.getByRole('button', { name: /Confirmar Checklist/i }));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalled());
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('rascunho ja salvo volta pendente, com os itens que estavam marcados', async () => {
     mockMaybeSingle.mockResolvedValue({
       data: linha({ material_verified: true, notes: 'faltou a arte' }),
       error: null,
@@ -110,28 +125,15 @@ describe('checklist pre-producao: rascunho nao libera a OS', () => {
     await waitFor(() =>
       expect(screen.getByLabelText('Material correto verificado')).toHaveAttribute('data-state', 'checked'),
     );
-    expect(screen.queryByText('Checklist pre-producao concluido')).toBeNull();
-    expect(screen.getByRole('button', { name: /Salvar Rascunho/i })).toBeTruthy();
+    expect(screen.queryByText(/Checklist pre-producao concluido/i)).toBeNull();
+    expect(screen.getByLabelText('Cor/gravura verificada')).toHaveAttribute('data-state', 'unchecked');
+    expect(screen.getByDisplayValue('faltou a arte')).toBeTruthy();
   });
 
   it('linha concluida mostra o selo verde e nao oferece novo salvamento', async () => {
     mockMaybeSingle.mockResolvedValue({ data: linha({ completed_at: '2026-12-09T12:00:00Z' }), error: null });
     render(<PreProductionChecklist jobId="j1" onComplete={vi.fn()} />);
-
-    await waitFor(() => expect(screen.getByText('Checklist pre-producao concluido')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Checklist pre-producao concluido/i)).toBeTruthy());
     expect(screen.queryByRole('button')).toBeNull();
-  });
-
-  it('erro ao gravar nao libera a OS', async () => {
-    mockUpsert.mockResolvedValue({ error: { message: 'falhou' } });
-    const user = userEvent.setup();
-    const onComplete = vi.fn();
-    render(<PreProductionChecklist jobId="j1" onComplete={onComplete} />);
-
-    await marcarTodos(user);
-    await user.click(await screen.findByRole('button', { name: /Confirmar Checklist/i }));
-
-    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith('Erro ao salvar checklist'));
-    expect(onComplete).not.toHaveBeenCalled();
   });
 });

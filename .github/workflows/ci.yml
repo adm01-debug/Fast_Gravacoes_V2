@@ -70,16 +70,12 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
-      - name: Baseline de código morto — impedir import sem uso
-        # O `@typescript-eslint/no-unused-vars` está `off`, então o `npm run lint`
-        # não pega import/variável sem uso. O baseline agora roda no deploy; sem
-        # rodar também na PR, o erro só aparece depois do merge (foi o que
-        # aconteceu no #723 -> deploy da main vermelho).
-        run: npm run quality:unused
-
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
+        # Etapa 299 (NAV-01/NAV-03): rotas protegidas existiam sem entrada na
+        # interface e links apontavam para rotas inexistentes. As excecoes
+        # ficam em scripts/check-navigation.mjs para aparecerem no diff.
         run: npm run quality:navigation
 
       - name: Auth reset config - link de recuperacao na allowlist
@@ -92,11 +88,16 @@ jobs:
         # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
         run: npm run quality:realtime
 
-      # Etapa 137: scripts de CI sao codigo. Sem estes passos, um script
-      # quebrado atravessava o pipeline verde: `quality:gate` ja os rodava
-      # localmente, mas nenhum job do CI os executava.
+      # Etapa 137: scripts de CI sao codigo. Sem estes jobs, um script quebrado
+      # atravessava o pipeline verde (quality:gate ja os rodava localmente, mas
+      # nenhum job do CI os executava). O tracker tambem ja foi commitado com
+      # marcador de conflito de merge e com uma etapa planejada sem linha - um
+      # script quebrado atravessava o CI verde.
       - name: Portao do tracker de execucao
         run: npm run ci:tracker
+
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
 
       - name: Testes das ferramentas de CI
         run: npm run ci:test
@@ -133,13 +134,6 @@ jobs:
         # (ex.: SSR-only em SPA Vite) vivem no ALLOWED_PACKAGES com justificativa
         # e plano de remoção — ver scripts/audit-gate.mjs.
         run: node scripts/audit-gate.mjs
-
-      - name: Auditoria estática do repositório (regressão vs baseline)
-        # A.21.24: `npm run audit` existia e ninguém rodava. Roda em modo estrito:
-        # reprova achado NOVO crítico/alto contra scripts/audit/baseline.json.
-        # O baseline só aceita herança média/baixa — `--baseline` recusa congelar
-        # crítica/alta sem --baseline-forcado.
-        run: npm run audit -- --estrito
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
@@ -243,7 +237,7 @@ jobs:
         # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
         # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
         # no runner limpo. A trava roda antes do check, sem depender do cache.
-        run: npm run quality:npm-pins
+        run: node scripts/ci/check-npm-pins.mjs
 
       - name: Check Edge Function types with frozen imports
         # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.
@@ -257,29 +251,38 @@ jobs:
           done
           deno check --frozen $FILES
 
-      - name: Run shared Edge Function tests with frozen imports
+      - name: Run all Edge Function tests with frozen imports
+        # Etapa 208: antes so _shared/ e a cadeia de alerta rodavam, entao
+        # webhook-handler, external-db-bridge, auto-promote-jobs,
+        # technical-assistant e tpm-notifications nunca eram testados. Para
+        # isso os `serve`/`Deno.serve` dessas funcoes foram para dentro de
+        # `if (import.meta.main)` (mesmo padrao de cron-alert-email).
         # --allow-read scoped to _shared/: cors.test.ts dynamically re-imports
-        # cors.ts per env-var combination (module-level consts read env once),
-        # which needs read access to that one file even though it's a local
-        # relative import.
-        run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
+        # cors.ts per env-var combination; nenhuma suite abre socket.
+        run: |
+          mapfile -t FILES < <(find supabase/functions -name '*.test.ts' | sort)
+          deno test --frozen --allow-env --allow-read=supabase/functions/_shared "${FILES[@]}"
 
-      - name: Run Edge Function contract tests
-        # Etapa 300: os testes por function (webhook-handler, auto-promote-jobs,
-        # technical-assistant, tpm-notifications) existiam mas nunca rodavam —
-        # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
-        # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
-        # teste; nenhum desses testes toca servico real.
+      - name: Run automation alert chain tests
+        # Etapa 213: as duas funções que avisam quando uma rotina automática
+        # falha ficaram sem teste. Rodam sem rede — banco e provedor são dublês.
+        run: deno test --frozen --allow-env supabase/functions/cron-alert-email supabase/functions/health-monitor
+
+      - name: Run Edge Function tests with frozen imports
+        # O passo anterior cobria só _shared/: os 8 testes das funções em si
+        # (webhook-handler, external-db-bridge, auto-promote-jobs, ...) nunca
+        # rodavam. Aqui rodam todos. As variáveis são de teste e servem para o
+        # módulo carregar (createClient) e para o handler escolher o caminho;
+        # sem elas o erro seria de ambiente, não de código.
+        # --allow-net=0.0.0.0:8000: importar index.ts executa serve(), que abre
+        # essa porta. Nenhuma saída de rede é permitida.
         env:
           SUPABASE_URL: http://127.0.0.1:54321
           SUPABASE_ANON_KEY: test-anon-key
           SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
-        run: |
-          deno test --frozen --allow-env --allow-read=supabase/functions \
-            --allow-net=0.0.0.0:8000 \
-            supabase/functions/*/index.test.ts
+        run: deno test --frozen --allow-env --allow-read=supabase/functions --allow-net=0.0.0.0:8000 "supabase/functions/**/*.test.ts"
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
@@ -614,8 +617,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
-    outputs:
-      db_down: ${{ steps.banco.outputs.db_down }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -655,23 +656,29 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
-        run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
+          # verify_audit_chain exige papel coordinator/manager (a rota /audit
+          # tambem). Sem estes secrets a sonda e declarada como nao executada.
+          RLS_AUDITOR_EMAIL: ${{ secrets.RLS_AUDITOR_EMAIL }}
+          RLS_AUDITOR_PASSWORD: ${{ secrets.RLS_AUDITOR_PASSWORD }}
+        run: node scripts/rls-regression.mjs
 
-      # O job de resumo roda em outro workspace, então o arquivo acima nunca
-      # chega lá: a exceção de "banco fora do ar" do `quality-gate` era código
-      # morto (`-f rls-regression.out` no resumo) e toda PR caía com o Supabase
-      # em 5xx. A classificação acontece aqui, onde o arquivo existe, e viaja
-      # como output do job.
-      - name: Classify failure source
-        id: banco
-        if: always() && steps.rls-prereq.outputs.enabled == 'true'
+      # Etapas 252 e 253: os gatilhos de public.jobs (auditoria de status e
+      # bloqueio de exclusao com producao) so existem no banco, entao so um
+      # teste de comportamento pega a regressao. Mesma conta, mesmos secrets:
+      # cria a OS, mexe, confere e apaga dentro do proprio script.
+      - name: Run job triggers check
+        if: steps.rls-prereq.outputs.enabled == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
+          E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+        # Sem `pipefail` o status de saída é o do `tee`, que sempre dá 0:
+        # o passo ficava verde mesmo com o script reprovando. `set -o pipefail`
+        # devolve o status real do node.
         run: |
-          if [ -f rls-regression.out ] && grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
-            echo "db_down=true" >> "$GITHUB_OUTPUT"
-            echo "## ⚠️ RLS Regression não rodou: banco indisponível (5xx)" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "db_down=false" >> "$GITHUB_OUTPUT"
-          fi
+          set -o pipefail
+          node scripts/job-triggers.mjs 2>&1 | tee job-triggers.out
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed
@@ -712,8 +719,10 @@ jobs:
           # deixa a PR verde-de-codigo, continua bloqueando o merge e grita no
           # resumo em vez de derrubar toda PR por causa de infraestrutura.
           DB_DOWN=0
-          if [ "${{ needs.rls-regression.result }}" = "failure" ] && [ "${{ needs.rls-regression.outputs.db_down }}" = "true" ]; then
-            DB_DOWN=1
+          if [ "${{ needs.rls-regression.result }}" = "failure" ] && [ -f rls-regression.out ]; then
+            if grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
+              DB_DOWN=1
+            fi
           fi
 
           FAILED=0

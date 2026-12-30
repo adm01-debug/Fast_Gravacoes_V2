@@ -55,7 +55,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
+| tpm-notifications | pg_cron `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
@@ -113,7 +113,9 @@ o painel é que está divergente — a fonte passa a ser a migration.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
+**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
+foram removidas do código (etapa 019): quem as lia recusava o próprio
+chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 ## Órfãs — decisão documentada
 

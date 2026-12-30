@@ -137,7 +137,12 @@ export function InventoryCard({
           </div>
         </div>
         <div className="flex justify-between items-center mt-2">
-          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
+          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
+            {item.name}
+            {item.is_active === false && (
+              <Badge variant="outline" className="ml-2 text-[11px] font-black align-middle">DESATIVADO</Badge>
+            )}
+          </CardTitle>
           <div className="flex items-center gap-1">
             {onEdit && (
               <Button
@@ -246,9 +251,9 @@ export function InventoryCard({
                   <Input
                     id={`${campoUid}-2`}
                     type="number"
-                    min={1}
-                    step={1}
-                    inputMode="numeric"
+                    min="0.01"
+                    step="any"
+                    inputMode="decimal"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                   />

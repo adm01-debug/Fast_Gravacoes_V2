@@ -48,17 +48,18 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
 
   // Check if checklist already exists
   useEffect(() => {
+    let cancelado = false;
     async function check() {
       const { data } = await supabase
         .from('pre_production_checklists')
         .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
         .eq('job_id', jobId)
         .maybeSingle();
+      if (cancelado) return;
       if (data) {
         setExistingChecklist(true);
         setChecklistComplete(Boolean(data.completed_at));
-        // A.2.15: o rascunho gravado voltava sem os itens marcados -- o operador
-        // reabria a OS e perdia de vista o que ja tinha verificado.
+        // Rascunho interrompido volta com o que ja estava marcado.
         setState({
           material_verified: Boolean(data.material_verified),
           color_verified: Boolean(data.color_verified),
@@ -69,6 +70,9 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
     }
     check();
+    return () => {
+      cancelado = true;
+    };
   }, [jobId]);
 
   const allChecked = checklistItems.every(item => state[item.key]);
@@ -102,7 +106,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
       toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
-    } catch {
+    } catch (err) {
       toast.error('Erro ao salvar checklist');
     } finally {
       setIsSubmitting(false);

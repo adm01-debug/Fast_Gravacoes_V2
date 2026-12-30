@@ -31,9 +31,25 @@ const PAGES_COM_ROTULO_DO_MENU: Array<[string, string]> = [
   ['TraceabilityPage.tsx', '/traceability'],
   ['OperatorProductivityPage.tsx', '/operators/productivity'],
   ['MasterAPIPage.tsx', '/master-api'],
+  // Etapa 099: tela que so era alcancavel pela URL entrou no menu.
+  ['SystemStatusPage.tsx', '/status'],
 ];
 
+/**
+ * Toda tela publicada no menu precisa de titulo de aba (etapa 099). O mapa de
+ * titulos hoje vive em src/lib/routeLabels.ts (usePageTitle le dele).
+ * Logistica e Simulador ficam fora de PAGES_COM_ROTULO_DO_MENU de proposito: o
+ * h1 deles e mais longo que o rotulo do menu (a de logistica carregava
+ * "Logistica Inteligente 10/10", sufixo interno que o guarda de sufixo abaixo cobre).
+ */
+const ROTAS_NOVAS_NO_MENU = ['/logistics', '/simulation', '/status'];
+
 describe('titulos de pagina (Etapa 112)', () => {
+  it.each(ROTAS_NOVAS_NO_MENU)('%s tem titulo de aba registrado', (href) => {
+    const fonte = readFileSync(path.join(root, 'src/lib/routeLabels.ts'), 'utf8');
+    expect(fonte).toContain(`'${href}':`);
+  });
+
   it.each(PAGES_COM_ROTULO_DO_MENU)('%s usa o rotulo do menu como titulo', (file, href) => {
     expect(h1Text(file)).toBe(menuLabel(href));
   });

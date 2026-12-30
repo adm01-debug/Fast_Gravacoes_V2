@@ -193,7 +193,7 @@ describe('useRestoreTechnicalSheetVersion', () => {
     expect(vi.mocked(toast.error)).toHaveBeenCalled();
   });
 
-  it('restaura também técnica, categoria, material, máquina e imagens, mas nunca status, contador ou id', async () => {
+  it('restaura também técnica, material, máquina e imagens, mas nunca status, contador ou id', async () => {
     wireTables();
     const wrapper = makeWrapper(newClient());
     const { result } = renderHook(() => useRestoreTechnicalSheetVersion(), { wrapper });
@@ -205,11 +205,9 @@ describe('useRestoreTechnicalSheetVersion', () => {
         data: {
           title: 'Antiga',
           technique_id: 'tec-1',
-          product_category_id: 'cat-1',
           material_id: 'mat-1',
           recommended_machine_id: null,
           gold_standard_image_url: 'https://x/ouro.png',
-          failure_standard_image_url: 'https://x/falha.png',
           status: 'published',
           view_count: 42,
           id: 'sheet-1',
@@ -220,11 +218,9 @@ describe('useRestoreTechnicalSheetVersion', () => {
     expect(updateSpy).toHaveBeenCalledWith({
       title: 'Antiga',
       technique_id: 'tec-1',
-      product_category_id: 'cat-1',
       material_id: 'mat-1',
       recommended_machine_id: null,
       gold_standard_image_url: 'https://x/ouro.png',
-      failure_standard_image_url: 'https://x/falha.png',
       updated_by: 'user-1',
     });
   });
