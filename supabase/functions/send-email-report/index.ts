@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts';
@@ -6,13 +6,7 @@ import { requireCronSecret } from '../_shared/cronAuth.ts';
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import {
   emailsDosPapeis,
-  normalizarRelatorio,
   PAPEIS_DO_RELATORIO,
-  periodoDoTipo,
-  rodapeRestante,
-  tipoRelatorioValido,
-  type ProductionReport,
-  type TechniqueTotals,
   type UsuarioComEmail,
 } from "./relatorio.ts";
 
@@ -83,31 +77,33 @@ Deno.serve(async (req) => {
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const MAX_DESTINATARIOS = 25;
-    // Teto de linhas da tabela de detalhes. A consulta pede exatamente isso: a
-    // versao antiga trazia o periodo inteiro e o HTML cortava com slice(0, 10).
-    const DETALHES_MAX = 10;
 
-    // A.14.15/A.14.30: o agendador (pg_cron) chama esta funcao sem corpo e sem
-    // usuario logado. Antes isso caia na validacao de recipients e virava 400 --
-    // o agendamento nunca enviava nada. Quando a chamada vem do cron, o periodo
-    // sai da frequencia e os destinatarios sao os papeis de gestao ativos.
-    //
-    // A lista NAO sai de `public.profiles`: essa tabela nao tem email, role nem
-    // is_active (conferido em types.ts). Os papeis estao em `public.user_roles`
-    // e os enderecos em `auth.users`. `listUsers` devolve 50 por pagina por
-    // padrao, entao percorremos as paginas -- mesmo padrao de send-tpm-email e
-    // send-loss-risk-alert.
-    let payload = rawBody as Record<string, unknown>;
+    // A.14.15/A.14.30: o agendador (pg_cron) chama esta função sem corpo e
+    // sem usuário logado. Antes isso caía na validação de recipients e virava
+    // 400 — o agendamento nunca enviava nada. Quando a chamada vem do cron,
+    // o período sai da frequência e os destinatários são os cadastrados em
+    // `report_schedules` (coordenadores e gerentes ativos).
+    let payload = rawBody;
     if (isCron) {
-      const cronBody = payload;
-      const freq = tipoRelatorioValido(cronBody.report_type) ?? 'daily';
-      const { inicio, fim } = periodoDoTipo(freq, new Date());
+      const cronBody = rawBody as Record<string, unknown>;
+      const freq = typeof cronBody.report_type === 'string' ? cronBody.report_type : 'daily';
+      const fim = new Date();
+      const inicio = new Date(fim.getTime());
+      if (freq === 'weekly') inicio.setDate(inicio.getDate() - 7);
+      else if (freq === 'monthly') inicio.setMonth(inicio.getMonth() - 1);
+      else inicio.setDate(inicio.getDate() - 1);
 
       let destinatarios = Array.isArray(cronBody.recipients)
         ? (cronBody.recipients as unknown[]).filter((e): e is string => typeof e === 'string')
         : [];
-
       if (destinatarios.length === 0) {
+        // `public.profiles` NAO tem email, role nem is_active (so id, full_name,
+        // avatar_url, phone, created_at, updated_at). A consulta anterior pedia
+        // colunas inexistentes, o erro do PostgREST era descartado e os tres
+        // jobs de pg_cron respondiam 409: nenhum relatorio agendado saia.
+        // Papeis vem de `user_roles` e os enderecos de `auth.users`, paginando
+        // listUsers (50 por pagina por padrao) -- mesmo padrao de send-tpm-email
+        // e send-loss-risk-alert.
         const { data: papeis, error: papeisError } = await supabase
           .from('user_roles')
           .select('user_id')
@@ -142,10 +138,9 @@ Deno.serve(async (req) => {
 
         destinatarios = emailsDosPapeis(papeis ?? [], usuarios);
       }
-
       if (destinatarios.length === 0) {
         log.warn('agendamento.sem_destinatario', { papeis: PAPEIS_DO_RELATORIO.join(',') });
-        return new Response(JSON.stringify({ error: 'Nenhum destinatário ativo com e-mail para o relatório agendado' }), {
+        return new Response(JSON.stringify({ error: 'Nenhum destinatário para o relatório agendado' }), {
           status: 409,
           headers: { ...cors, 'Content-Type': 'application/json' },
         });
@@ -153,10 +148,10 @@ Deno.serve(async (req) => {
 
       payload = {
         ...cronBody,
-        report_type: freq,
+        report_type: ['daily', 'weekly', 'monthly', 'custom'].includes(freq) ? freq : 'daily',
         recipients: destinatarios,
-        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio,
-        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim,
+        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio.toISOString(),
+        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim.toISOString(),
       };
     }
 
@@ -250,7 +245,20 @@ Deno.serve(async (req) => {
       throw jobsError;
     }
 
-    const { stats, byTechnique } = normalizarRelatorio(reportData as ProductionReport | null);
+    const report = (reportData || {}) as {
+      stats?: Record<string, number>;
+      by_technique?: Array<{ technique: string; jobs: number; produced: number; lost: number }>;
+    };
+
+    const stats = {
+      total_jobs: Number(report.stats?.total_jobs ?? 0),
+      completed: Number(report.stats?.completed ?? 0),
+      in_progress: Number(report.stats?.in_progress ?? 0),
+      delayed: Number(report.stats?.delayed ?? 0),
+      total_produced: Number(report.stats?.total_produced ?? 0),
+      total_planned: Number(report.stats?.total_planned ?? 0),
+      total_lost: Number(report.stats?.total_lost ?? 0),
+    };
 
     const efficiency = stats.total_planned > 0
       ? Math.round((stats.total_produced / stats.total_planned) * 100)
@@ -259,6 +267,16 @@ Deno.serve(async (req) => {
     const quality = stats.total_produced > 0
       ? Math.round(((stats.total_produced - stats.total_lost) / stats.total_produced) * 100)
       : 100;
+
+    // Por tecnica: ja agrupado pelo banco
+    const byTechnique: Record<string, { jobs: number; produced: number; lost: number }> = {};
+    for (const linha of report.by_technique || []) {
+      byTechnique[linha.technique] = {
+        jobs: Number(linha.jobs ?? 0),
+        produced: Number(linha.produced ?? 0),
+        lost: Number(linha.lost ?? 0),
+      };
+    }
 
     // Detalhes sao as primeiras OS do periodo - fatia proposital e limitada.
     let jobs: Array<{ order_number: string; client: string; status: string; quantity: number }> | null = null;
@@ -269,7 +287,7 @@ Deno.serve(async (req) => {
         .gte('created_at', body.start_date)
         .lte('created_at', body.end_date)
         .order('created_at', { ascending: false })
-        .limit(DETALHES_MAX);
+        .limit(10);
 
       if (techniqueIds) detailsQuery = detailsQuery.in('technique_id', techniqueIds);
       if (machineIds) detailsQuery = detailsQuery.in('machine_id', machineIds);
@@ -375,7 +393,7 @@ Deno.serve(async (req) => {
             </tr>
           </thead>
           <tbody>
-            ${Object.entries(byTechnique).map(([name, data]: [string, TechniqueTotals]) => `
+            ${Object.entries(byTechnique).map(([name, data]: [string, any]) => `
               <tr>
                 <td>${escapeHtml(name)}</td>
                 <td>${data.jobs}</td>
@@ -411,7 +429,7 @@ Deno.serve(async (req) => {
             `).join('')}
           </tbody>
         </table>
-        ${rodapeRestante(stats.total_jobs, jobs.length) ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">${rodapeRestante(stats.total_jobs, jobs.length)}</p>` : ''}
+        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${(stats.total_jobs - jobs.length).toLocaleString('pt-BR')} jobs no período</p>` : ''}
       </div>
       ` : ''}
     </div>
