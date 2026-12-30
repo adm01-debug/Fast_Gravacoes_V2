@@ -2,13 +2,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { ABCActivity, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
+import type { Database } from '@/integrations/supabase/types';
+
+type Job = Database['public']['Tables']['jobs']['Row'];
+type Technique = Database['public']['Tables']['techniques']['Row'];
 
 interface UseABCMutationsProps {
   activities: ABCActivity[];
   activityRates: ABCActivityRate[];
-  jobs: any[];
-  techniques: any[];
+  jobs: Job[];
+  techniques: Technique[];
 }
 
 export function useABCMutations({ activities, activityRates, jobs, techniques }: UseABCMutationsProps) {
@@ -37,7 +42,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         : job.estimated_duration / 60;
 
       // Calculate costs for each activity
-      const newCosts: Omit<ABCJobCost, 'id' | 'created_at'>[] = [];
+      const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
 
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
@@ -86,7 +91,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Custo do job calculado com sucesso');
     },
     onError: (error) => {
-      console.error('[useABCCosts] calculateJobCost failed:', categorizeError(error), error);
       showErrorToast(error, 'Erro ao calcular custo do job', ABC_ERROR_CONTEXT.calculation);
     },
   });
@@ -96,23 +100,23 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
     mutationFn: async () => {
       const BATCH_SIZE = 5;
       let calculated = 0;
-      
+
       for (let i = 0; i < jobs.length; i += BATCH_SIZE) {
         const batch = jobs.slice(i, i + BATCH_SIZE);
-        
+
         const results = await Promise.allSettled(
           batch.map(job => calculateJobCost.mutateAsync(job.id))
         );
-        
+
         calculated += results.filter(r => r.status === 'fulfilled').length;
-        
+
         results.forEach((result, idx) => {
           if (result.status === 'rejected') {
-            console.warn(`Failed to calculate cost for job ${batch[idx].id}:`, result.reason);
+            logger.warn(`Falha ao calcular custo ABC do job ${batch[idx]?.id}`, result.reason, 'useABCMutations');
           }
         });
       }
-      
+
       return calculated;
     },
     onSuccess: (count) => {
