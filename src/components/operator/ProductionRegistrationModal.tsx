@@ -9,9 +9,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { DbJob } from '@/hooks/useJobs';
+import { DbJob } from '@/features/jobs';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
   Camera,
   Upload,
@@ -214,12 +215,6 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      // Log em desenvolvimento para debugging
-      if (import.meta.env.DEV) {
-
-
-      }
-
       const { error } = await supabase
         .from('jobs')
         .update(sanitizedPayload)
@@ -234,10 +229,6 @@ export function ProductionRegistrationModal({
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro desconhecido';
       toast.error(`Erro ao salvar registro de produção: ${message}`);
-
-      if (import.meta.env.DEV) {
-
-      }
     } finally {
       setIsSaving(false);
     }
@@ -246,7 +237,7 @@ export function ProductionRegistrationModal({
   if (!job) return null;
 
   const lossPercentage = job.quantity > 0 ? ((lostPieces / job.quantity) * 100).toFixed(1) : '0';
-  const isHighLoss = parseFloat(lossPercentage) > 5;
+  const isHighLoss = safeParseFloat(lossPercentage) > 5;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -284,7 +275,7 @@ export function ProductionRegistrationModal({
                 type="number"
                 min={0}
                 value={producedQuantity}
-                onChange={(e) => setProducedQuantity(parseInt(e.target.value) || 0)}
+                onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
                 className="bg-background"
               />
             </div>
@@ -306,7 +297,7 @@ export function ProductionRegistrationModal({
                 min={0}
                 max={job.quantity}
                 value={lostPieces}
-                onChange={(e) => setLostPieces(parseInt(e.target.value) || 0)}
+                onChange={(e) => setLostPieces(safeParseInt(e.target.value, 0))}
                 className="bg-background"
               />
               <p className="text-xs text-muted-foreground">
