@@ -135,10 +135,7 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('/file-saver/')) return 'lib-file-saver';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
-          // Gerar QR (qrcode.react) e ler QR (html5-qrcode, pesado) ficam separados:
-          // as telas de etiqueta nao precisam baixar o leitor.
-          if (id.includes('/html5-qrcode/')) return 'lib-qrcode';
-          if (id.includes('/qrcode.react/')) return 'lib-qrcode-svg';
+          if (id.includes('/html5-qrcode/') || id.includes('/qrcode.react/')) return 'lib-qrcode';
           if (id.includes('/react-joyride/') || id.includes('/react-floater/')) return 'lib-joyride';
           if (id.includes('/react-markdown/') || id.includes('/remark-') || id.includes('/micromark') || id.includes('/mdast') || id.includes('/unified/')) return 'lib-markdown';
 
