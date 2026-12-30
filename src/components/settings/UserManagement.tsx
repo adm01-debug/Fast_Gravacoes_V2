@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth';
 import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -231,18 +231,48 @@ export function UserManagement() {
     },
   });
 
-  // A.17.42 (LGPD): pedido de eliminacao de dados pessoais. Apagar a linha de
-  // profiles destruiria o historico (jobs e auditoria apontam para o id), entao
-  // a funcao troca os dados pessoais por marcador neutro e corta o acesso.
+  // A.17.42 (LGPD): pedido de eliminacao de dados pessoais. A edge function
+  // `delete-user-account` faz as duas metades: chama `anonymize_user` com o JWT
+  // do gestor (perfil, telefone, foto, vinculos) e, com service_role — que
+  // nunca chega ao navegador — troca o e-mail de login do Auth por endereco
+  // neutro e bane a conta. O perfil permanece para o historico de producao
+  // continuar integro, mas o titular nao entra mais nem e identificado.
   const anonymizeUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const { data, error } = await supabase.rpc('anonymize_user', { p_user_id: userId });
-      if (error) throw error;
-      return data as number;
+      const { data, error } = await supabase.functions.invoke('delete-user-account', {
+        body: { userId },
+      });
+      if (error) {
+        let corpo: {
+          error?: string | { code?: string; message?: string };
+          codigo?: string;
+          message?: string;
+        } | null = null;
+        try {
+          corpo =
+            (await (error as { context?: { json?: () => Promise<typeof corpo> } }).context?.json?.()) ??
+            null;
+        } catch {
+          corpo = null;
+        }
+        const mensagem =
+          typeof corpo?.error === 'string'
+            ? corpo.error
+            : corpo?.error && typeof corpo.error === 'object'
+              ? (corpo.error.message ?? corpo.error.code ?? error.message)
+              : (corpo?.message ?? error.message);
+        throw new Error(mensagem);
+      }
+      const resposta = data as { success?: boolean; mensagem?: string; error?: string } | null;
+      if (!resposta?.success) {
+        throw new Error(resposta?.error ?? 'Resposta invalida do servidor.');
+      }
+      return resposta;
     },
-    onSuccess: () => {
+    onSuccess: (resposta) => {
       toast.success(
-        'Dados pessoais anonimizados. O histórico de produção continua íntegro e o acesso foi cortado.',
+        resposta.mensagem ??
+          'Dados pessoais anonimizados. O histórico de produção continua íntegro e o acesso foi cortado.',
       );
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
@@ -252,7 +282,7 @@ export function UserManagement() {
     },
     onError: (error: Error) => {
       toast.error(
-        error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
+        /MFA_REQUIRED|AAL2_NECESSARIO|duas etapas/i.test(error.message)
           ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
           : `Erro ao anonimizar: ${error.message}`,
       );
@@ -599,11 +629,11 @@ export function UserManagement() {
                       <Trash2 className="h-4 w-4" />
                     </Button>
                     {isAdminViewer ? (
-                      <Button
+                      <LoadingButton
                         variant="ghost"
                         size="icon"
                         onClick={() => handleResetMfa(user)}
-                        disabled={resetMfaMutation.isPending}
+                        isLoading={resetMfaMutation.isPending}
                         title="Redefinir segundo fator (usuario perdeu o celular)"
                         aria-label={`Redefinir segundo fator de ${user.full_name || user.id}`}
                       >
@@ -612,14 +642,14 @@ export function UserManagement() {
                         ) : (
                           <ShieldOff className="h-4 w-4" />
                         )}
-                      </Button>
+                      </LoadingButton>
                     ) : null}
                     {isAdminViewer ? (
-                      <Button
+                      <LoadingButton
                         variant="ghost"
                         size="icon"
                         onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
-                        disabled={exportUserDataMutation.isPending}
+                        isLoading={exportUserDataMutation.isPending}
                         title="Exportar dados do titular (LGPD)"
                         aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
                       >
@@ -628,7 +658,7 @@ export function UserManagement() {
                         ) : (
                           <FileDown className="h-4 w-4" />
                         )}
-                      </Button>
+                      </LoadingButton>
                     ) : null}
                     {isAdminViewer ? (
                       <Button
@@ -699,12 +729,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowEditModal(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={handleSaveEdit} disabled={updateUserMutation.isPending}>
+            <LoadingButton onClick={handleSaveEdit} isLoading={updateUserMutation.isPending}>
               {updateUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               {t('common.save')}
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -895,12 +925,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
+            <LoadingButton onClick={handleInvite} isLoading={inviteUserMutation.isPending}>
               {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Criar acesso
-            </Button>
+            </LoadingButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
