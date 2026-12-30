@@ -174,33 +174,14 @@ export function useDevice(): DeviceInfo {
   return device;
 }
 
-// Convenience hooks
+// A.18b.131: restaram apenas as conveniencias com consumidor real
+// (AgendaView usa useIsMobile, PendingQueue usa useIsDesktop).
 export function useIsMobile(): boolean {
   const { isMobile } = useDevice();
   return isMobile;
 }
 
-export function useIsTablet(): boolean {
-  const { isTablet } = useDevice();
-  return isTablet;
-}
-
 export function useIsDesktop(): boolean {
   const { isDesktop } = useDevice();
   return isDesktop;
-}
-
-export function useIsTouch(): boolean {
-  const { isTouch } = useDevice();
-  return isTouch;
-}
-
-export function useOrientation(): 'portrait' | 'landscape' {
-  const { orientation } = useDevice();
-  return orientation;
-}
-
-export function usePrefersReducedMotion(): boolean {
-  const { prefersReducedMotion } = useDevice();
-  return prefersReducedMotion;
 }
