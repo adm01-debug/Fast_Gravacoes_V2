@@ -16,12 +16,19 @@ import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
 import { KanbanFiltersBar, ViewMode, SwimlanesMode } from '@/components/kanban/KanbanFiltersBar';
+import { KanbanAIAdvisor } from '@/components/kanban/KanbanAIAdvisor';
+import { SmartSequencingPanel } from '@/components/planning/SmartSequencingPanel';
+import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
+import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
+import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
+import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
 import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { 
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
+  Sparkles
 } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { DbJob } from '@/hooks/useJobs';
@@ -29,6 +36,7 @@ import { JobStatus } from '@/types/scheduling';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-blue-400' },
@@ -295,6 +303,27 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
+          
+          {/* Planning Efficiency Dashboard */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PlanningEfficiencyDashboard />
+          </motion.div>
+          
+          <CapacityHealthPanel />
+
+          {/* Smart Panels */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <SmartSequencingPanel />
+            <LoadBalancingPanel />
+            <StuckJobsPanel />
+          </div>
+
+          {/* AI Advisor */}
+          <KanbanAIAdvisor />
 
           {/* Metrics Bar */}
           <KanbanMetricsBar jobs={jobs} />
