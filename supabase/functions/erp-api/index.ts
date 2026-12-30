@@ -1,17 +1,32 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
+  ERPJobResponseSchema,
+  ERPListResponseSchema,
   ERPLotRequestSchema,
   ERP_JOB_STATUS,
   dataIsoSchema,
   validateContract,
+  respostaDeContratoErp,
 } from "../_shared/contracts.ts";
+import { respostaDeVersaoNaoSuportada } from "../_shared/contractError.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { capacidadePorTecnica } from "../_shared/capacidadeProducao.ts";
+import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import {
+  chavePromo360Valida,
+  janelaDoMes,
+  lerDataDeEstreia,
+  montarRespostaIndicadores360,
+  SEGREDO_CHAVE_PROMO_360,
+  VARIAVEL_DATA_DE_ESTREIA,
+  type ConferenciaDoManuseio,
+} from "../_shared/indicadores360.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -124,6 +139,29 @@ const API_DOCS = {
     { method: "POST", path: "/lots", description: "Cria lote" },
     { method: "GET", path: "/kpis", description: "KPIs de produção" },
     {
+      method: "GET",
+      path: "/capacidade",
+      description:
+        "Capacidade da gravação por técnica (TAREFA 180 do ecossistema): unidades/dia pelo "
+        + "histórico de OS finalizadas, dias de fila e marca de estimativa quando não há "
+        + "histórico. Parâmetros opcionais: ?dias=90 (janela do histórico) e ?technique_id=.",
+    },
+    {
+      method: "GET",
+      path: "/porta/prazo-gravacao",
+      description:
+        "Porta de leitura da política de prazo: dias de fila da gravação por técnica para o "
+        + "motor de prazo. Mesmo conteúdo de /capacidade, no formato da porta.",
+    },
+    {
+      method: "GET",
+      path: "/porta/indicadores-360",
+      description:
+        "Porta somente-leitura do Promo 360 (painel da diretoria): indicadores da Gravação já "
+        + "calculados, no formato do contrato indicadores-360. Chave própria do consumidor em "
+        + "x-api-key. Detalhe em docs/integracoes/porta-indicadores-360.md.",
+    },
+    {
       method: "POST",
       path: "/cadastros/snapshot",
       description:
@@ -134,10 +172,37 @@ const API_DOCS = {
   ],
 };
 
-serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
+/**
+ * Recusa de contrato do ERP, nas duas versoes. A v1 (padrao) e exatamente a de
+ * antes — `400` com `{error, message, details}` — porque quem chama e o ERP do
+ * cliente. Com `x-contract-version: 2` (ou `?contract_version=2`) a mesma
+ * recusa sai no formato unico: `422` com `{ok:false, error:{code,message,fields}}`.
+ */
+function recusaDeContrato(
+  req: Request,
+  validation: { error: string; details: unknown; issues: Parameters<typeof respostaDeContratoErp>[0]["issues"] },
+  message: string,
+  corpo: unknown,
+): Response {
+  const cors = getCorsHeaders(req);
+  const escolha = respostaDeContratoErp({
+    req,
+    details: validation.details,
+    message,
+    issues: validation.issues,
+    corpo,
+    corsHeaders: cors,
+  });
+  if ("versaoInvalida" in escolha) {
+    return respostaDeVersaoNaoSuportada(escolha.versaoInvalida, { corsHeaders: cors });
   }
+  if ("resposta" in escolha) return escolha.resposta;
+  return jsonResponse(req, { error: validation.error, message, details: validation.details }, 400);
+}
+
+serve(async (req: Request) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
@@ -160,12 +225,19 @@ serve(async (req: Request) => {
   }
 
   let isAuthorized: boolean;
+  let viaCron = false;
   try {
     const { requireCronSecret } = await import('../_shared/cronAuth.ts');
-    const viaCron =
+    viaCron =
       ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
       requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
-    isAuthorized = viaCron || (await validateApiKey(req, supabase));
+    // A chave do Promo 360 so abre a porta de indicadores (GET): nao da acesso
+    // ao CRUD de jobs nem aos demais endpoints desta API.
+    const viaChavePromo360 =
+      endpoint === 'porta' &&
+      apiPath[1] === 'indicadores-360' &&
+      chavePromo360Valida(req.headers.get('x-api-key'), Deno.env.get(SEGREDO_CHAVE_PROMO_360));
+    isAuthorized = viaCron || viaChavePromo360 || (await validateApiKey(req, supabase));
   } catch (authError: unknown) {
     log.error("auth.error", authError);
     return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
@@ -175,10 +247,28 @@ serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: 'Unauthorized', message: 'Missing or invalid authentication', requestId }), { status: 401, headers: jsonHeaders });
   }
 
+  // A.16.50/A.16.59: a API do ERP aceitava volume ilimitado. O cron
+  // (`ENDPOINTS_CRON`) fica fora do teto: quem chama e o proprio sistema, no
+  // horario dele. Integrador externo entra identificado pelo IP.
+  if (!viaCron) {
+    const rateLimited = await checkRateLimit(supabase, {
+      endpoint: 'erp-api',
+      identity: { ip: req.headers.get('x-forwarded-for') },
+      max: 600,
+      windowSeconds: 60,
+      corsHeaders: jsonHeaders,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn('rate_limited');
+      return rateLimited;
+    }
+  }
+
   try {
     switch (endpoint) {
       case 'jobs':
-        return await handleJobs(req, supabase, resourceId, url);
+        return await handleJobs(req, supabase, resourceId, url, log);
       case 'machines':
         return await handleMachines(req, supabase);
       case 'operators':
@@ -190,6 +280,16 @@ serve(async (req: Request) => {
         break;
       case 'kpis':
         return await handleKPIs(req, supabase, url);
+      case 'capacidade':
+        return await handleCapacidade(req, supabase, url);
+      case 'porta':
+        if (apiPath[1] === 'prazo-gravacao') {
+          return await handleCapacidade(req, supabase, url, { formatoPorta: true });
+        }
+        if (apiPath[1] === 'indicadores-360') {
+          return await handleIndicadores360(req, supabase, log);
+        }
+        break;
       case 'cadastros':
         if (apiPath[1] === 'snapshot') {
           return await handleCadastrosSnapshot(req, supabase, url);
@@ -379,16 +479,45 @@ async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): P
   }
 
   const falhas = Object.values(resultados).filter((r) => r.erro).length;
-  await supabase.rpc('marcar_execucao_sync', {
+  // O argumento e `p_ok` (migration 20261205153000_int02). Com `p_sucesso` o
+  // PostgREST nao achava a funcao (PGRST202) e o erro era descartado: a tela de
+  // agendamento mostrava "Nunca rodou" mesmo depois de um sync bem-sucedido.
+  const { error: erroMarcacao } = await supabase.rpc('marcar_execucao_sync', {
     p_integracao: 'cadastros',
-    p_sucesso: falhas === 0,
+    p_ok: falhas === 0,
     p_resultado: JSON.stringify(resultados),
   });
-  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
+  return jsonResponse(
+    req,
+    erroMarcacao ? { resultados, aviso_registro: erroMarcacao.message } : { resultados },
+    falhas > 0 ? 207 : 200,
+  );
 }
 
-async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
+async function handleJobs(
+  req: Request,
+  supabase: any,
+  jobId: string | undefined,
+  url: URL,
+  log: ReturnType<typeof createLogger>,
+): Promise<Response> {
   const method = req.method;
+
+  // Etapa 44: confere a saída contra o contrato publicado. Divergência só vira
+  // log (caminho do campo, nunca o valor): o integrador recebe a resposta igual.
+  const responder = (
+    contrato: typeof ERPJobResponseSchema | typeof ERPListResponseSchema,
+    corpo: unknown,
+    status = 200,
+  ) => {
+    const conferido = contrato.safeParse(corpo);
+    if (!conferido.success) {
+      log.warn('resposta.fora_do_contrato', {
+        campos: conferido.error.issues.map((i) => `${i.path.join('.')}:${i.code}`),
+      });
+    }
+    return jsonResponse(req, corpo, status);
+  };
 
   if (method === 'GET') {
     // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
@@ -409,7 +538,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       if (!data) {
         return jsonResponse(req, { error: 'Not Found', message: `Job ${jobId} not found` }, 404);
       }
-      return jsonResponse(req, data);
+      return responder(ERPJobResponseSchema, data);
     }
 
     const status = url.searchParams.get('status');
@@ -446,7 +575,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
     const { data, error, count } = await query;
     if (error) throw error;
-    return jsonResponse(req, { data, total: count, limit, offset });
+    return responder(ERPListResponseSchema, { data, total: count, limit, offset });
   }
 
   // Resposta ao ERP com colunas explicitas. `select()` devolvia a linha
@@ -466,7 +595,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPJobRequestSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid job data", leitura.corpo);
     }
 
     // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
@@ -479,7 +608,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
         .eq('external_ref', externalRef)
         .maybeSingle();
       if (findError) throw findError;
-      if (existing) return jsonResponse(req, existing);
+      if (existing) return responder(ERPJobResponseSchema, existing);
 
       // OS arquivada saiu de jobs e voltaria a nascer como pedido novo: o ERP
       // reenvia enquanto o pedido nao estiver concluido do lado dele. A
@@ -491,7 +620,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
         .eq('external_ref', externalRef)
         .maybeSingle();
       if (archivedError) throw archivedError;
-      if (archived) return jsonResponse(req, archived);
+      if (archived) return responder(ERPJobResponseSchema, archived);
     }
 
     const { data, error } = await supabase
@@ -509,11 +638,11 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
                   .select(ERP_JOB_ECHO_COLUMNS)
           .eq('external_ref', externalRef)
           .maybeSingle();
-        if (raced) return jsonResponse(req, raced);
+        if (raced) return responder(ERPJobResponseSchema, raced);
       }
       throw error;
     }
-    return jsonResponse(req, data, 201);
+    return responder(ERPJobResponseSchema, data, 201);
   }
 
   if (method === 'PATCH' && jobId) {
@@ -521,7 +650,16 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid patch data", leitura.corpo);
+    }
+
+    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
+    // trigger do banco devolver um 500 generico.
+    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
+      return jsonResponse(req, {
+        error: 'Contract validation failed',
+        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
+      }, 400);
     }
 
     const { data, error } = await supabase
@@ -532,7 +670,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       .single();
 
     if (error) throw error;
-    return jsonResponse(req, data);
+    return responder(ERPJobResponseSchema, data);
   }
 
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
@@ -575,7 +713,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPLotRequestSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid lot data", leitura.corpo);
     }
     // `product_name` e obrigatorio na tabela. Quando o ERP nao manda, puxa do
     // job vinculado (jobs.product) em vez de deixar o insert estourar.
@@ -608,6 +746,156 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
+/**
+ * Capacidade da gravacao por tecnica (TAREFA 180: o Fast e o dono do tempo da
+ * etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a
+ * fila e jobs finalizados dentro da janela para o ritmo real. `?technique_id=`
+ * recorta uma tecnica; `?dias=` muda a janela do historico (padrao 90).
+ */
+async function handleCapacidade(
+  req: Request,
+  supabase: SupabaseClient,
+  url: URL,
+  opcoes: { formatoPorta?: boolean } = {},
+): Promise<Response> {
+  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+
+  const diasParam = Number(url.searchParams.get('dias'));
+  const janelaDias = Number.isFinite(diasParam) && diasParam > 0 ? Math.min(Math.trunc(diasParam), 730) : 90;
+  const techniqueId = url.searchParams.get('technique_id');
+  const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();
+  const colunas = 'technique_id, quantity, produced_quantity, status, actual_end_time';
+
+  const [tecnicasResult, filaResult, concluidosResult] = await Promise.all([
+    supabase.from('techniques').select('id, name, short_name, setup_time').order('name'),
+    supabase.from('jobs').select(colunas).not('status', 'in', '("finished","cancelled")').limit(5000),
+    supabase
+      .from('jobs')
+      .select(colunas)
+      .eq('status', 'finished')
+      .gte('actual_end_time', corte)
+      .limit(5000),
+  ]);
+  if (tecnicasResult.error) throw tecnicasResult.error;
+  if (filaResult.error) throw filaResult.error;
+  if (concluidosResult.error) throw concluidosResult.error;
+
+  let tecnicas = tecnicasResult.data ?? [];
+  if (techniqueId) {
+    tecnicas = tecnicas.filter((t: { id: string }) => t.id === techniqueId);
+  }
+
+  const resultado = capacidadePorTecnica(
+    tecnicas,
+    [...(filaResult.data ?? []), ...(concluidosResult.data ?? [])],
+    { janelaDias },
+  );
+
+  if (!opcoes.formatoPorta) {
+    return jsonResponse(req, { gerado_em: new Date().toISOString(), ...resultado });
+  }
+
+  // Formato da porta: o motor de prazo pergunta "quantos dias de fila hoje
+  // nesta tecnica" e recebe `dias` + `estimativa`. Nenhum numero fixo em
+  // codigo: sem historico, `dias` e null e a etapa vira estimativa.
+  return jsonResponse(req, {
+    porta: 'prazo-gravacao',
+    dono: 'fast',
+    gerado_em: new Date().toISOString(),
+    janela_dias: resultado.janela_dias,
+    tecnicas: resultado.tecnicas.map((t) => ({
+      technique_id: t.technique_id,
+      nome: t.nome,
+      dias: t.dias_de_fila,
+      unidades_em_fila: t.unidades_em_fila,
+      capacidade_unidades_dia: t.capacidade_unidades_dia,
+      estimativa: t.estimativa,
+    })),
+    total: resultado.total,
+  });
+}
+
+/**
+ * Conferencias do manuseio concluidas a partir de `desde`, so com as
+ * quantidades. A API devolve no maximo 1000 linhas por chamada; sem paginar,
+ * um mes cheio seria cortado em silencio e o indicador sairia errado.
+ */
+async function lerConferenciasDoManuseio(
+  supabase: SupabaseClient,
+  desde: Date,
+  ate: Date,
+): Promise<ConferenciaDoManuseio[]> {
+  const PAGINA = 1000;
+  const conferencias: ConferenciaDoManuseio[] = [];
+  for (let inicio = 0; ; inicio += PAGINA) {
+    const { data, error } = await supabase
+      .from('packaging_tasks')
+      .select('id, received_quantity, approved_quantity, jobs!inner(parent_job_id, lost_pieces)')
+      .gte('completed_at', desde.toISOString())
+      .lte('completed_at', ate.toISOString())
+      .order('id')
+      .range(inicio, inicio + PAGINA - 1);
+    if (error) throw error;
+    const linhas = (data ?? []) as unknown as Array<{
+      received_quantity: number | null;
+      approved_quantity: number | null;
+      jobs: { parent_job_id: string | null; lost_pieces: number | null } | null;
+    }>;
+    for (const linha of linhas) {
+      conferencias.push({
+        received_quantity: linha.received_quantity,
+        approved_quantity: linha.approved_quantity,
+        lost_pieces: linha.jobs?.lost_pieces ?? null,
+        parent_job_id: linha.jobs?.parent_job_id ?? null,
+      });
+    }
+    if (linhas.length < PAGINA) return conferencias;
+  }
+}
+
+/**
+ * Porta `indicadores-360` (contrato do Promo 360). Erros seguem o contrato:
+ * 503 quando a porta nao esta configurada ou a base nao respondeu — nunca 200
+ * com lista vazia para esconder falha.
+ */
+async function handleIndicadores360(
+  req: Request,
+  supabase: SupabaseClient,
+  log: { error: (mensagem: string, erro?: unknown) => void },
+): Promise<Response> {
+  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+
+  const dataDeEstreia = lerDataDeEstreia(Deno.env.get(VARIAVEL_DATA_DE_ESTREIA));
+  if (!dataDeEstreia) {
+    log.error('indicadores360.sem_data_de_estreia');
+    return jsonResponse(req, {
+      error: 'PORTA_NAO_CONFIGURADA',
+      message: `Defina ${VARIAVEL_DATA_DE_ESTREIA} (AAAA-MM-DD) para abrir a porta.`,
+    }, 503);
+  }
+
+  const agora = new Date();
+  const janela = janelaDoMes(agora, dataDeEstreia);
+  let conferencias: ConferenciaDoManuseio[];
+  try {
+    // Antes da estreia a consulta roda com janela vazia: nenhum dado sai, mas
+    // o sinal de vida continua sendo uma leitura real da base.
+    conferencias = await lerConferenciasDoManuseio(supabase, janela?.inicioInstante ?? agora, agora);
+  } catch (erro: unknown) {
+    log.error('indicadores360.leitura_falhou', erro);
+    return jsonResponse(req, { error: 'FONTE_INDISPONIVEL' }, 503);
+  }
+
+  return jsonResponse(req, montarRespostaIndicadores360({
+    agora,
+    sinalDeVida: new Date(),
+    dataDeEstreia,
+    janela,
+    conferencias,
+    origemDoApp: ALLOWED_ORIGINS[0].replace(/\/+$/, ''),
+  }));
+}
+
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const date = url.searchParams.get('date') || dataBrasilHoje();
@@ -629,7 +917,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
