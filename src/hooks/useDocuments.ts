@@ -280,6 +280,10 @@ export const useDocuments = (technicalSheetId?: string) => {
   return {
     documents: documentsQuery.data || [],
     isLoading: documentsQuery.isLoading,
+    // Etapa 166: sem o erro aqui, a lista caia no ramo de "nenhum documento"
+    // quando a leitura falhava — o usuario concluia que a ficha nao tem anexo.
+    error: documentsQuery.error,
+    refetch: documentsQuery.refetch,
     uploadDocument,
     createVersion,
     approveDocument,
