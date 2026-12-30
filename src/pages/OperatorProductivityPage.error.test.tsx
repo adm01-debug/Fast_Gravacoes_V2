@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'pt-BR' } }),
@@ -37,16 +38,16 @@ describe('OperatorProductivityPage — falha de leitura (etapa 168)', () => {
   // o gestor lê como "ninguém produziu" em vez de "o dado não chegou".
   it('mostra o erro em vez de zerar a produtividade quando a leitura falha', () => {
     render(
-      <>
+      <HelmetProvider>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <MemoryRouter>
             <OperatorProductivityPage />
           </MemoryRouter>
         </QueryClientProvider>
-      </>
+      </HelmetProvider>
     );
 
-    expect(screen.getByText('Não foi possível carregar a produtividade')).toBeInTheDocument();
+    expect(screen.getByText('Não foi possível carregar a produtividade dos operadores')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /tentar novamente/i })).toBeInTheDocument();
   });
 });
