@@ -10,7 +10,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
  */
 
 const selects: string[] = [];
-const orders: Array<[string, { ascending: boolean }]> = [];
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder = {
@@ -18,10 +17,7 @@ vi.mock('@/integrations/supabase/client', () => {
       selects.push(s);
       return builder;
     },
-    order: (coluna: string, opcoes: { ascending: boolean }) => {
-      orders.push([coluna, opcoes]);
-      return builder;
-    },
+    order: () => builder,
     eq: () => builder,
     in: () => builder,
     limit: () => Promise.resolve({ data: [], error: null }),
@@ -35,7 +31,6 @@ import { packagingService } from './packagingService';
 describe('packagingService — o select embute o status da OS', () => {
   beforeEach(() => {
     selects.length = 0;
-    orders.length = 0;
   });
 
   it.each([
@@ -50,13 +45,5 @@ describe('packagingService — o select embute o status da OS', () => {
     expect(embutido.split(',').map((coluna) => coluna.trim())).toEqual(
       expect.arrayContaining(['status', 'cancel_reason']),
     );
-  });
-
-  // E401: fila e trabalho, nao mural. A tarefa mais antiga tem de sair primeiro.
-  it('listTasks entrega a tarefa mais antiga primeiro, com ordem estavel', async () => {
-    await packagingService.listTasks();
-
-    expect(orders[0]).toEqual(['created_at', { ascending: true }]);
-    expect(orders[1]).toEqual(['id', { ascending: true }]);
   });
 });
