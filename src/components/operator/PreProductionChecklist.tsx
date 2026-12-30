@@ -178,6 +178,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
           <Button
             onClick={handleSubmit}
             disabled={isSubmitting}
+            aria-busy={isSubmitting || undefined}
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />

@@ -169,7 +169,7 @@ export function PermissionMatrix() {
                     Nenhuma permissão extra cadastrada no banco.
                   </p>
                 ) : (
-                  <Table>
+                  <Table caption="Matriz de permissoes por perfil">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-[200px]">Permissão</TableHead>
