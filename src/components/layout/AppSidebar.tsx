@@ -7,12 +7,12 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, LogOut, Shield, Menu } from 'lucide-react';
 
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
@@ -25,12 +25,16 @@ import { useNotifications } from '@/features/notifications';
 import { usePackagingOverdueCount } from '@/features/packaging/hooks/usePackagingOverdueCount';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
-import { StaggeredList, useRipple } from '../ui/micro-interactions';
+import { StaggeredList } from '../ui/micro-interactions';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -39,11 +43,13 @@ export function AppSidebar() {
   const [openGroups, setOpenGroups] = useState<string[]>(['home', 'planning']);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, isCoordinator, isAdmin, user } = useAuth();
+  const { profile, role, signOut, user } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
   const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -57,13 +63,17 @@ export function AppSidebar() {
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => { if (!isMobile) setMobileOpen(false); }, [isMobile]);
 
-  const handleSignOut = useCallback(async () => { await signOut(); navigate('/auth'); }, [signOut, navigate]);
+  // Logout apaga o rascunho do Novo Job — formulário sujo pede
+  // confirmação antes de sair (mesmo guard do Voltar/atalhos).
+  const handleSignOut = useCallback(() => {
+    confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
+  }, [confirmIfDirty, signOut, navigate]);
 
   const filteredNavGroups = useMemo(() => {
     return navGroups
       .map(group => ({
         ...group,
-        items: group.items.filter(item => 
+        items: group.items.filter(item =>
           !item.allowedRoles || (role && item.allowedRoles.includes(role))
         )
       }))
@@ -71,7 +81,7 @@ export function AppSidebar() {
   }, [role]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item => 
+    return adminNavItems.filter(item =>
       !item.allowedRoles || (role && item.allowedRoles.includes(role))
     );
   }, [role]);
@@ -94,10 +104,11 @@ export function AppSidebar() {
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
         <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileOpen(true)}
+            aria-label="Abrir menu de navegação"
             className="text-sidebar-foreground"
           >
             <Menu className="h-5 w-5" />
@@ -140,12 +151,22 @@ export function AppSidebar() {
                   exit={{ width: 0, opacity: 0 }}
                   className="flex-shrink-0"
                 >
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
-                      navigate(-1);
+                      trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
+                      // Sentinela de dialog primeiro (mesmo padrão de
+                      // BackButton/MainLayout/Breadcrumbs): com dialog aberto
+                      // o Voltar só o fecha — confirmar "descartar?" aqui seria
+                      // enganoso.
+                      if (hasActiveDialogSentinel()) {
+                        goBack();
+                        return;
+                      }
+                      confirmIfDirty(goBack);
                     }}
                     className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
@@ -154,11 +175,11 @@ export function AppSidebar() {
                 </motion.div>
               )}
             </AnimatePresence>
-            
+
             <div className="flex-shrink-0">
-              <BrandLogo 
-                collapsed={collapsed && !isMobile} 
-                size={collapsed && !isMobile ? "sm" : "md"} 
+              <BrandLogo
+                collapsed={collapsed && !isMobile}
+                size={collapsed && !isMobile ? "sm" : "md"}
                 showSubtitle={!collapsed || isMobile}
               />
             </div>
@@ -174,29 +195,33 @@ export function AppSidebar() {
 
         {role !== 'operator' && (
           <div className={cn('p-4', collapsed && !isMobile && 'px-2')}>
-            <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-              {collapsed && !isMobile ? (
-                <Tooltip delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <Button className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
+            {/* Etapa 274 (UI-24): o <Link> envolvia o <Button>, gerando <a><button>.
+                Agora o botao e o proprio link (asChild), com um unico rotulo. */}
+            {collapsed && !isMobile ? (
+              <Tooltip delayDuration={0}>
+                <TooltipTrigger asChild>
+                  <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
+                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                       <Plus className="h-5 w-5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
-                    Novo Agendamento
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <Button className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right" className="bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
+                  Novo Agendamento
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
-                </Button>
-              )}
-            </Link>
+                </Link>
+              </Button>
+            )}
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none" id="main-navigation">
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
           <StaggeredList staggerDelay={0.03}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
@@ -279,11 +304,11 @@ export function AppSidebar() {
               </div>
             </div>
           )}
-          
+
           {collapsed && !isMobile ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
+                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
                   <LogOut className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
