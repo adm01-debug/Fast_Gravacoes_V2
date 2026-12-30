@@ -1,14 +1,15 @@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
 import {
   Search, Filter, LayoutGrid, List, Layers,
   AlertCircle, ArrowUp, ArrowDown, Minus, X, Plus, Wand2
 } from 'lucide-react';
-import { DbMachine } from '@/features/jobs';
+import { DbMachine } from '@/hooks/useJobs';
 import { useNavigate } from 'react-router-dom';
-import { useSmartSequencing } from '@/features/jobs';
+import { useSmartSequencing } from '@/hooks/useSmartSequencing';
 import { toast } from 'sonner';
 
 export type ViewMode = 'expanded' | 'compact';
@@ -134,15 +135,15 @@ export function KanbanFiltersBar({
         <div className="flex-1" />
 
         <div className="flex items-center gap-2">
-          <Button
-            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9"
+          <Button 
+            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9" 
             variant="outline"
             onClick={handleSmartOptimization}
           >
             <Wand2 className="h-4 w-4 group-hover:rotate-12 transition-transform" />
             <span className="hidden sm:inline">IA Otimizar</span>
             {hasSuggestions && (
-              <span className="absolute inset-0 bg-primary/10 motion-safe:animate-pulse-glow pointer-events-none" />
+              <span className="absolute inset-0 bg-primary/10 animate-pulse-glow pointer-events-none" />
             )}
           </Button>
 
