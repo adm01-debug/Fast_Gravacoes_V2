@@ -3,32 +3,32 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (55)"
+   "src/pages (56)"
   ],
   "componentes": [
-   "src/components (389)",
-   "src/features (153)",
-   "src/pages (55)"
+   "src/components (403)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (119)",
+   "src/features (113)",
    "src/hooks (54)",
-   "src/contexts (13)"
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (46)",
+   "src/lib (42)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (219)",
-   "outro (19)",
-   "tests/ (19)"
+   "co-localizado (*.test) (118)",
+   "tests/ (19)",
+   "outro (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (7)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
@@ -39,15 +39,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (91%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 19,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (615)"
+  ".tsx (622)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
-   "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
-   "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)",
-   "feat(admin): tela dos parametros de negocio e alertas (#549)",
-   "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)"
+   "fix: trilha de auditoria deixa de descartar todos os registros (#319)",
+   "fix: CORS aceita servidores locais para o lockout valer em dev e E2E (#318)",
+   "fix: OS com tecnica textual deixa de falhar na validacao do schema (#317)",
+   "fix: regioes rolaveis de rastreabilidade e presets aceitam Tab (#316)",
+   "fix: central de notificacoes recupera escopo por conta, dispensa e alertas de rotina (#315)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 285,
+ "migrations": 266,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "32 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "30 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -40,7 +40,6 @@
  "funcoes": [
   "app_private",
   "apply_job_sequence",
-  "apply_job_sort_order",
   "approve_maintenance_record",
   "archive_finished_jobs",
   "archive_jobs",
@@ -85,7 +84,6 @@
   "increment_sheet_view_count",
   "increment_technical_sheet_version",
   "insert_csp_report_dedup",
-  "list_login_lockouts",
   "log_job_status_change",
   "log_security_violation",
   "log_technical_sheet_change",
@@ -101,19 +99,14 @@
   "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
-  "production_losses_aplicar_contador",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
   "record_packaging_defect",
-  "refresh_machine_health_metrics",
   "refresh_operator_rankings",
-  "release_login_lockout",
-  "resolve_kpi_alert",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
   "save_tpm_checklist_snapshot",
-  "security_events_limita_severidade_do_cliente",
   "snapshot_cron_health",
   "trigger_auto_promotion",
   "trigger_send_tpm_email",
@@ -150,13 +143,6 @@
    "evento": "update",
    "tabela": "abc_cost_pools",
    "funcao": "update_updated_at_column"
-  },
-  {
-   "nome": "trg_normalize_functions_base_url",
-   "quando": "before",
-   "evento": "insert or update",
-   "tabela": "app_private.runtime_config",
-   "funcao": "app_private"
   },
   {
    "nome": "audit_log_no_delete",
@@ -551,13 +537,6 @@
    "funcao": "update_updated_at_column"
   },
   {
-   "nome": "trg_production_losses_contador",
-   "quando": "after",
-   "evento": "insert",
-   "tabela": "production_losses",
-   "funcao": "production_losses_aplicar_contador"
-  },
-  {
    "nome": "update_production_lots_updated_at",
    "quando": "before",
    "evento": "update",
@@ -612,13 +591,6 @@
    "evento": "insert or update of is_default",
    "tabela": "saved_filters",
    "funcao": "ensure_single_default_filter"
-  },
-  {
-   "nome": "security_events_limita_severidade_do_cliente",
-   "quando": "before",
-   "evento": "insert",
-   "tabela": "security_events",
-   "funcao": "security_events_limita_severidade_do_cliente"
   },
   {
    "nome": "update_shift_checklist_templates_updated_at",
@@ -796,11 +768,6 @@
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
-  },
-  {
-   "nome": "refresh-machine-health-metrics",
-   "agenda": "10 4 * * *",
-   "migration": "20261129110000_refresh_machine_health_metrics.sql"
   },
   {
    "nome": "rollup-cron-p95-daily",
@@ -1297,9 +1264,7 @@
    "criada_em": "20261008160000_runtime_config_edge_auth.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [
-    "trg_normalize_functions_base_url"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -1416,7 +1381,7 @@
      "updated_at"
     ]
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -1743,7 +1708,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -2001,7 +1966,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -2234,11 +2199,8 @@
      "key"
     ]
    },
-   "usada_no_front": 1,
-   "usada_em_edges": [
-    "auto-promote-jobs",
-    "tpm-notifications"
-   ],
+   "usada_no_front": 2,
+   "usada_em_edges": [],
    "triggers": [
     "tr_update_business_config_timestamp"
    ],
@@ -2767,11 +2729,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "daily_summaries": {
    "colunas": {
@@ -3259,7 +3221,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "health-monitor"
    ],
@@ -3939,9 +3901,9 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Managers and admins can manage API keys",
+     "nome": "Managers can manage API keys",
      "comando": "all",
-     "para": "authenticated",
+     "para": "public",
      "tipo": "permissive"
     }
    ],
@@ -3963,7 +3925,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -5599,7 +5561,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 23,
+   "usada_no_front": 27,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -5718,11 +5680,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "login_audit": {
    "colunas": {
@@ -7846,7 +7808,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "ml-predictions",
     "send-loss-risk-alert",
@@ -8017,7 +7979,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -8104,7 +8066,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -8556,7 +8518,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_operator_goals_updated_at"
@@ -8794,7 +8756,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -10578,9 +10540,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [
-    "trg_production_losses_contador"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -10847,6 +10807,7 @@
     "create-operator",
     "erp-api",
     "health-check",
+    "metrics-collector",
     "update-operator"
    ],
    "triggers": [
@@ -12206,9 +12167,7 @@
     "health-monitor",
     "security-alert"
    ],
-   "triggers": [
-    "security_events_limita_severidade_do_cliente"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -14138,7 +14097,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "metrics-collector"
    ],
@@ -15147,11 +15106,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "technical_sheets": {
    "colunas": {
@@ -15451,7 +15410,7 @@
      "consumables"
     ]
    },
-   "usada_no_front": 5,
+   "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
     "on_technical_sheet_save",
@@ -17555,7 +17514,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -17830,11 +17789,10 @@
     "auto-promote-jobs",
     "bitrix24-sync",
     "calculate-inventory-intelligence",
+    "calculate-rankings",
     "cron-alert-email",
     "erp-api",
-    "metrics-collector",
-    "send-push-notification",
-    "update-operator"
+    "send-push-notification"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -17948,11 +17906,6 @@
    "usada_em": 1
   },
   {
-   "nome": "apply_job_sort_order",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "approve_maintenance_record",
    "definida": true,
    "usada_em": 1
@@ -18008,7 +17961,7 @@
    "usada_em": 1
   },
   {
-   "nome": "increment_sheet_view_count",
+   "nome": "increment_job_lost_pieces",
    "definida": true,
    "usada_em": 1
   },
@@ -18030,7 +17983,7 @@
   {
    "nome": "rate_limit_check_and_record_pair",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 1
   },
   {
    "nome": "record_packaging_defect",
