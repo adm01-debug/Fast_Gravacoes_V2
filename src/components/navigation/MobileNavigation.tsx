@@ -290,6 +290,8 @@ export function MobileNavigation() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
   const { isVisible } = useScrollDirection({ threshold: 20 });
+  // Sem destino fixo para onde voltar: `href` do item so existe porque o
+  // tipo exige, e quem executa a acao e o `onClick` do botao.
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -374,7 +376,7 @@ export function MobileNavigation() {
               className="flex-1 flex overflow-hidden"
             >
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '/' }}
                 isActive={false}
                 onClick={() => {
                   SoundFeedback.navBack();
