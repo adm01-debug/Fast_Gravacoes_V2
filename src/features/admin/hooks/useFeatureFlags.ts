@@ -7,7 +7,7 @@ export interface FeatureFlag {
   name: string;
   description: string | null;
   is_enabled: boolean;
-  rules: Record<string, unknown> | null;
+  rules: any;
 }
 
 /**
