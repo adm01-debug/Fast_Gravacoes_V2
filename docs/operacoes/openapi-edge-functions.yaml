@@ -28,12 +28,15 @@ components:
       in: header
       name: x-cron-secret
       description: Segredo interno para crons/functions internas (requireCronSecret).
-    apiKeyAuth:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
       description: >-
-        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+        No `erp-api` nao existe chave estatica (nao ha secret `ERP_API_KEY`): o
+        valor e conferido contra o hash SHA-256 cadastrado no painel de chaves
+        (tabela `erp_api_keys`), onde cada chave pode ser revogada
+        individualmente.
     webhookSignature:
       type: apiKey
       in: header
@@ -419,20 +422,19 @@ paths:
   /functions/v1/cleanup-security-logs:
     post:
       summary: >-
-        Retenção de logs de segurança. Exige DUAS credenciais juntas:
-        `x-cron-secret` (requireCronSecret, fail-closed) E `x-api-key`
-        igual a `CRON_API_KEY` (ou Bearer com o mesmo valor). Só
-        x-cron-secret retorna 401.
-      security: [{ bearerAuth: [], cronSecret: [], apiKey: [] }]
+        Retenção de logs de segurança. Exige `x-cron-secret`
+        (requireCronSecret, fail-closed); o segundo cadeado `x-api-key`
+        (`CRON_API_KEY`) foi removido do código.
+      security: [{ bearerAuth: [], cronSecret: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/backup-scheduler:
     post:
       summary: >-
         Orquestra backup agendado (ver RUNBOOK — sem evidência de agendamento
-        ativo). Credenciais exigidas juntas: Bearer JWT do gateway
-        (verify_jwt=true) + `x-cron-secret` (requireCronSecret) + `x-api-key`
-        igual a `BACKUP_API_KEY` (ou Bearer com o mesmo valor).
-      security: [{ bearerAuth: [], cronSecret: [], apiKey: [] }]
+        ativo). Credenciais exigidas: Bearer JWT do gateway
+        (verify_jwt=true) + `x-cron-secret` (requireCronSecret); o segundo
+        cadeado `x-api-key` (`BACKUP_API_KEY`) foi removido do código.
+      security: [{ bearerAuth: [], cronSecret: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/csp-report:
     post:

@@ -63,19 +63,36 @@ const mockTraceData = [
   }
 ];
 
+const mockVitalData = [
+  { name: 'web-vital:LCP', duration_ms: 2000 },
+  { name: 'web-vital:LCP', duration_ms: 3000 },
+  { name: 'web-vital:CLS', duration_ms: 0.1 },
+];
+
 // Mock Supabase globally for this test
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: vi.fn((table: string) => ({
-      select: vi.fn().mockReturnThis(),
-      gte: vi.fn().mockReturnThis(),
-      lte: vi.fn().mockReturnThis(),
-      order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({
-        data: table === 'telemetry_traces' ? mockTraceData : mockTelemetryData,
-        error: null,
-      }),
-    })),
+    from: vi.fn((table: string) => {
+      // `.like('name', 'web-vital:%')` identifica a consulta de Web Vitals.
+      let soWebVitals = false;
+      const builder = {
+        select: vi.fn().mockReturnThis(),
+        like: vi.fn(() => {
+          soWebVitals = true;
+          return builder;
+        }),
+        gte: vi.fn().mockReturnThis(),
+        lte: vi.fn().mockReturnThis(),
+        order: vi.fn().mockReturnThis(),
+        limit: vi.fn(() => Promise.resolve({
+          data: table === 'telemetry_traces'
+            ? (soWebVitals ? mockVitalData : mockTraceData)
+            : mockTelemetryData,
+          error: null,
+        })),
+      };
+      return builder;
+    }),
     channel: vi.fn().mockReturnValue({
       on: vi.fn().mockReturnThis(),
       subscribe: vi.fn().mockReturnThis(),
@@ -126,7 +143,7 @@ describe('Painel de Telemetria (Lite)', () => {
     });
   });
 
-  it('aba de performance resume os traços reais e nao exibe Web Vitals fixos', async () => {
+  it('aba de performance resume os traços reais e mostra Web Vitals medidos, nao fixos', async () => {
     render(
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
@@ -148,6 +165,14 @@ describe('Painel de Telemetria (Lite)', () => {
     expect(screen.getAllByText('300.0ms').length).toBeGreaterThan(0);
 
     // Os valores fixos de Web Vitals e a frase de procedência sairam da tela
+    // Web Vitals vêm da média das amostras gravadas em telemetry_traces
+    // (LCP: (2000 + 3000) / 2 = 2500ms; CLS: 0.1; FID sem amostra).
+    await waitFor(() => {
+      expect(screen.getByText('2.5s')).toBeDefined();
+    });
+    expect(screen.getByText('0.10')).toBeDefined();
+    expect(screen.getByText('Média de 3 amostra(s) real(is) coletada(s) neste período.')).toBeDefined();
+
     expect(screen.queryByText('1.2s')).toBeNull();
     expect(screen.queryByText('12ms')).toBeNull();
     expect(screen.queryByText('0.01')).toBeNull();

@@ -43,6 +43,12 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
         toast.info('Buffer já está saudável', {
           description: 'Nenhum job precisou ser promovido neste momento.'
         });
+      } else if (showToasts) {
+        // A.2.42: a edge pode responder 200 com success:false (e o motivo). Antes
+        // isso nao gerava aviso nenhum e o buffer parecia saudavel.
+        toast.warning('Promoção automática não concluída', {
+          description: data?.error || data?.message || 'O servidor recusou a promoção.'
+        });
       }
     },
     onError: () => {

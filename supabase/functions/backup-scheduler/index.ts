@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 const PAGE_SIZE = 5000;
@@ -34,43 +34,46 @@ async function fetchAllRows(
 
 serve(async (req) => {
   // Reads/exports full tables — fail closed if CRON_SECRET is not configured.
+  // This one guard is enough: the second lock this function used to require
+  // (BACKUP_API_KEY) was never provisioned, so every invocation — including
+  // cron's — died with 401 before touching storage.
   const unauthorized = requireCronSecret(req, { failClosed: true });
   if (unauthorized) return unauthorized;
 
   try {
-    // Guard with a shared secret so only cron infrastructure can trigger this
-    const apiKey = Deno.env.get("BACKUP_API_KEY");
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-    const provided = req.headers.get("x-api-key") || req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const tables = ["jobs", "profiles", "machines", "quality_checks", "maintenance_logs"];
+    // Real table names. This list used to say "quality_checks" and
+    // "maintenance_logs", which never existed in the database — every run
+    // silently skipped them.
+    // `maintenance_records` is append-only history, so it backs up with data;
+    // the others hold current state and would overwrite themselves.
+    const tables = [
+      "jobs",
+      "profiles",
+      "machines",
+      "lot_quality_inspections",
+      "maintenance_records",
+    ];
     const backupId = `backup-${Date.now()}`;
     const results: Record<string, number> = {};
+    const truncatedTables: string[] = [];
+    const failedTables: string[] = [];
 
     for (const table of tables) {
       let rows: Record<string, unknown>[];
+      let truncated = false;
       try {
-        ({ rows } = await fetchAllRows(supabase, table));
+        ({ rows, truncated } = await fetchAllRows(supabase, table));
       } catch (err) {
         console.error(`Error backing up ${table}:`, err instanceof Error ? err.message : String(err));
+        failedTables.push(table);
         continue;
       }
+      if (truncated) truncatedTables.push(table);
 
       const backupData = JSON.stringify(rows);
       const { error: uploadError } = await supabase.storage
@@ -81,24 +84,42 @@ serve(async (req) => {
 
       if (uploadError) {
         console.error(`Failed to upload backup for ${table}:`, uploadError.message);
+        failedTables.push(table);
       } else {
         results[table] = rows.length;
       }
     }
+
+    // A backup that silently dropped tables is worse than a loud failure:
+    // make it visible in the log row and in the HTTP status.
+    const incomplete = failedTables.length > 0;
 
     // Log backup — failure here is non-fatal but should be visible.
     const { error: logError } = await supabase.from("backup_logs").insert({
       backup_id: backupId,
       tables_backed_up: results,
       created_at: new Date().toISOString(),
+      storage_path: `backups/${backupId}/`,
+      row_counts: results,
+      truncated_tables: truncatedTables.length > 0 ? truncatedTables : null,
     });
     if (logError) {
       console.error("backup-scheduler: failed to write backup_logs entry:", logError.message);
     }
 
-    return new Response(JSON.stringify({ success: true, backupId, results }), {
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: !incomplete,
+        backupId,
+        results,
+        truncated: truncatedTables,
+        failed: failedTables,
+      }),
+      {
+        status: incomplete ? 500 : 200,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   } catch (error: unknown) {
     console.error('Backup scheduler error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });

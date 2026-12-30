@@ -67,9 +67,14 @@ export function tabelasPublicadasPorMigrations(raiz = RAIZ) {
 
     // `EXECUTE format('ALTER PUBLICATION ... ADD TABLE public.%I', t)` sobre uma
     // lista `tabelas text[] := ARRAY[...]`.
-    const bloco = /tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]/i.exec(texto);
-    if (!bloco) continue;
-    for (const m of bloco[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(m[1]);
+    // Ou sobre `FOREACH v IN ARRAY ARRAY[...] LOOP` (migrations 20261208040000/050000).
+    const blocos = [
+      /tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]/i.exec(texto),
+      /FOREACH\s+\w+\s+IN\s+ARRAY\s+ARRAY\[([\s\S]*?)\]/i.exec(texto),
+    ].filter(Boolean);
+    for (const bloco of blocos) {
+      for (const m of bloco[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(m[1]);
+    }
   }
 
   return [...publicadas].sort();
