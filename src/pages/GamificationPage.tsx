@@ -3,6 +3,7 @@ import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +45,8 @@ export default function GamificationPage() {
     rewards,
     balance,
     isLoading,
+    error,
+    refetchAll,
     periodStart,
     periodEnd,
     redeemReward,
@@ -66,6 +69,23 @@ export default function GamificationPage() {
   const getRewardIcon = (iconName: string) => {
     return achievementIcons[iconName] || Trophy;
   };
+
+  // Etapa 080: a falha de leitura caia no render normal com ranking vazio,
+  // zero conquista e saldo 0 — o operador lia isso como "perdi meus pontos".
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o ranking"
+            description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (
