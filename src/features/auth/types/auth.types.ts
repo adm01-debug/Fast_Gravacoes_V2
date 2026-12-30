@@ -1,7 +1,7 @@
 import { createContext } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import type { User, Session } from '@supabase/supabase-js';
 
-export type AppRole = 'coordinator' | 'operator' | 'manager';
+export type AppRole = 'coordinator' | 'operator' | 'manager' | 'admin';
 
 export interface Profile {
   id: string;
@@ -15,13 +15,19 @@ export interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   role: AppRole | null;
+  // true quando a leitura do papel falhou/estourou o tempo (rede lenta). E
+  // diferente de "usuário sem papel": o acesso deve oferecer tentar de novo,
+  // não rebaixar a pessoa.
+  roleLoadFailed: boolean;
+  refetchUserData: () => Promise<void>;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   isCoordinator: boolean;
   isOperator: boolean;
   isManager: boolean;
+  isAdmin: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
