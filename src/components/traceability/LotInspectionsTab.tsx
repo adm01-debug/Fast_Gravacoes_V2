@@ -1,4 +1,4 @@
-import { useState, useRef, useId } from 'react';
+import { useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Pencil, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,11 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
+import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
-import { EmptyState } from '@/components/ui/empty-state';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -36,13 +36,9 @@ const FORM_VAZIO = {
 interface LotInspectionsTabProps {
   lot: ProductionLot;
   inspections: LotQualityInspection[] | undefined;
-  /** QA.295: quando a leitura das inspecoes falha, nao da para dizer que o lote nao tem inspecao. */
-  erroLeitura?: boolean;
-  onTentarNovamente?: () => void;
 }
 
-export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
-  const campoUid = useId();
+export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
   const [excluindo, setExcluindo] = useState<LotQualityInspection | null>(null);
@@ -96,9 +92,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
           const upload = await uploadOwnedFile('production-photos', fileName, file);
           uploadedUrls.push(upload.path);
         } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`, {
-            description: uploadError instanceof Error ? uploadError.message : undefined
-          });
+          toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
       }
@@ -109,9 +103,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
       }));
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
     } catch (error) {
-      toast.error('Erro ao enviar fotos', {
-        description: error instanceof Error ? error.message : undefined
-      });
+      toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -169,17 +161,17 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Tipo de Inspeção *</Label><Input id={`${campoUid}-1`} value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Resultado *</Label>
-                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
+              <div className="space-y-2"><Label>Tipo de Inspeção *</Label><Input value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
+              <div className="space-y-2"><Label>Resultado *</Label>
+                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Inspetor</Label><Input id={`${campoUid}-3`} value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Amostragem</Label><Input id={`${campoUid}-4`} type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Defeitos</Label><Input id={`${campoUid}-5`} type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label>Inspetor</Label><Input value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
+              <div className="space-y-2"><Label>Amostragem</Label><Input type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label>Defeitos</Label><Input type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
             </div>
-            <div className="space-y-2"><Label htmlFor={`${campoUid}-6`}>Notas</Label><Textarea id={`${campoUid}-6`} value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
+            <div className="space-y-2"><Label>Notas</Label><Textarea value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
 
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
@@ -242,15 +234,7 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
           </CardContent>
         </Card>
       )}
-      {erroLeitura ? (
-        <EmptyState
-          variant="error"
-          size="sm"
-          title="N?o foi poss?vel carregar as inspe??es"
-          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
-          action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
-        />
-      ) : inspections && inspections.length > 0 ? (
+      {inspections && inspections.length > 0 ? (
         <div className="space-y-3">
           {inspections.map((insp) => {
             const resultConfig = INSPECTION_RESULTS[insp.result];

@@ -10,13 +10,8 @@ import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-reac
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<
   InventoryItemRow,
-  'id' | 'name' | 'current_stock' | 'min_stock_level' | 'unit' | 'location' | 'days_of_supply' | 'is_active'
+  'id' | 'name' | 'current_stock' | 'min_stock_level' | 'unit' | 'location' | 'days_of_supply'
 >;
-
-const FORMATO_DIAS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-// Cobertura (days_of_supply, consumo médio de 30 dias) igual ou abaixo disso
-// também conta como urgente, mesmo acima do mínimo.
-const LIMITE_DIAS_URGENTE = 7;
 
 /**
  * Ordena pela urgência real de reposição: primeiro quem está mais abaixo do
@@ -42,13 +37,11 @@ export function SupplyChainPanel() {
     queryFn: async (): Promise<ItemCritico[]> => {
       const { data, error } = await supabase
         .from('inventory_items')
-        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active');
+        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply');
 
       if (error) throw error;
 
-      // Item desativado não é reposição pendente (o filtro fica aqui, e não
-      // em `.eq`, porque a ordenação por déficit também é feita no cliente).
-      return (data || []).filter(item => item.is_active !== false);
+      return data || [];
     },
     enabled: Boolean(user?.id),
   });
@@ -92,9 +85,7 @@ export function SupplyChainPanel() {
               Nenhum item de estoque cadastrado
             </div>
           ) : criticos.map((item) => {
-            const abaixoMinimo = item.current_stock < item.min_stock_level;
-            const semConsumo = item.days_of_supply === null || item.days_of_supply === undefined;
-            const alerta = abaixoMinimo || (!semConsumo && (item.days_of_supply as number) <= LIMITE_DIAS_URGENTE);
+            const alerta = item.current_stock < item.min_stock_level;
 
             return (
               <div key={item.id} className="p-3 flex items-start gap-3 hover:bg-primary/5 transition-colors">
@@ -104,22 +95,18 @@ export function SupplyChainPanel() {
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-[10px] font-black uppercase truncate">{item.name}</span>
-                    <Badge variant={alerta ? "destructive" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
+                    <Badge variant={alerta ? "destructive" : "outline"} className="text-[8px] h-4 py-0 border-primary/30">
                       {alerta ? 'REPOR' : 'ESTOQUE OK'}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
+                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground flex-wrap">
                     <span className="flex items-center gap-1 font-bold">
                       <Package className="h-2.5 w-2.5" /> {item.current_stock} {item.unit}
                       <span className="font-normal">(mín. {item.min_stock_level})</span>
                     </span>
-                    {semConsumo ? (
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-2.5 w-2.5" /> sem consumo medido
-                      </span>
-                    ) : (
+                    {item.days_of_supply !== null && (
                       <span className={`flex items-center gap-1 font-bold ${alerta ? 'text-warning' : ''}`}>
-                        <Clock className="h-2.5 w-2.5" /> {FORMATO_DIAS.format(item.days_of_supply as number)} dias de estoque
+                        <Clock className="h-2.5 w-2.5" /> {item.days_of_supply} dias de estoque
                       </span>
                     )}
                     {item.location && (
@@ -135,7 +122,7 @@ export function SupplyChainPanel() {
         </div>
         {!isLoading && !isError && items.length > 0 && (
           <div className="p-3 bg-primary/5 border-t border-primary/10">
-            <span className="text-[11px] font-black uppercase text-muted-foreground">
+            <span className="text-[9px] font-black uppercase text-muted-foreground">
               {abaixoDoMinimo} de {items.length} itens abaixo do mínimo
             </span>
           </div>
