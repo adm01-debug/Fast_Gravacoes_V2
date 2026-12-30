@@ -1,23 +1,18 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
-import { expectContentOrDenied } from './helpers/e2e-setup';
+import { expectContent, login } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
     // Login — todas as rotas deste spec (/kanban, /new-job, /oee,
     // /operator-productivity) são protegidas; sem isso, toda navegação
     // cai em /auth antes de qualquer asserção rodar.
-    await page.goto('/auth');
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL('/', { timeout: 15000 });
+    await login(page);
   });
 
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
     await page.goto('/kanban');
     await expect(page).toHaveURL(/.*kanban/);
-    await expectContentOrDenied(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
+    await expectContent(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
   });
 
   test('should create a new job', async ({ page }) => {
@@ -35,13 +30,12 @@ test.describe('Production and Jobs Flow', () => {
       return hasForm || isDenied;
     }, { timeout: 10_000 }).toBe(true);
 
-    if (!hasForm) {
-      // Papel sem permissão para criar job — comportamento válido, não é falha.
-      // ProtectedRoute redireciona e mostra o toast "Acesso restrito" (não
-      // "acesso negado" na própria rota) quando o papel não está em allowedRoles.
-      expect(isDenied).toBe(true);
-      return;
-    }
+    // Etapa 211: /new-job é coordinator/manager (AppRoutes.tsx:207) e a conta
+    // da suíte tem coordinator ativo, então o formulário TEM de aparecer.
+    // Antes, negação encerrava o teste como sucesso: se a permissão quebrasse,
+    // a suíte ficava verde e ninguém descobria que não dá mais para criar OS.
+    expect(hasForm, 'coordinator deveria alcançar /new-job; negação aqui é regressão de permissão').toBe(true);
+    expect(isDenied).toBe(false);
 
     await page.fill('input[name="order_number"]', `ORD-${Date.now()}`);
     await page.fill('input[name="client"]', 'Test Client');
@@ -50,6 +44,18 @@ test.describe('Production and Jobs Flow', () => {
 
     await page.click('button[role="combobox"]:has-text("Selecione a técnica")');
     await page.click('role=option >> nth=0');
+
+    // Avança para a etapa 2 (agendamento) — o submit só existe lá desde que o
+    // form virou wizard.
+    // Avança até a última etapa do wizard (o form ganhou a etapa de revisão;
+    // o submit com type="submit" só existe na última). Loop limitado para não
+    // mascarar um wizard quebrado.
+    for (let i = 0; i < 4; i += 1) {
+      if (await page.locator('button[type="submit"]').isVisible().catch(() => false)) break;
+      const next = page.getByRole('button', { name: /^Próximo$/ });
+      await next.click();
+      await page.waitForTimeout(300);
+    }
 
     // Não submete de verdade: o CI roda contra a mesma instância Supabase usada
     // em produção (VITE_SUPABASE_URL), e um submit real insere um job de teste
@@ -61,11 +67,11 @@ test.describe('Production and Jobs Flow', () => {
   test('should verify OEE Dashboard', async ({ page }) => {
     await page.goto('/oee');
     await expect(page).toHaveURL(/.*oee/);
-    await expectContentOrDenied(page, /Disponibilidade|Performance|Qualidade|OEE/i);
+    await expectContent(page, /Disponibilidade|Performance|Qualidade|OEE/i);
   });
 
   test('should verify Operators Productivity', async ({ page }) => {
     await page.goto('/operator-productivity');
-    await expectContentOrDenied(page, /Produtividade dos Operadores|Operadores/i);
+    await expectContent(page, /Produtividade dos Operadores|Operadores/i);
   });
 });

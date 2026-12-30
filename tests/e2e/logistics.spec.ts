@@ -1,30 +1,29 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
-import { expectContentOrDenied } from './helpers/e2e-setup';
+import { expectContent, login } from './helpers/e2e-setup';
 
 test.describe('Logistics Flow', () => {
   test.beforeEach(async ({ page }) => {
     // Login — /logistics é rota protegida
-    await page.goto('/auth');
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
+    await login(page);
   });
 
   test('should verify Logistics page structure', async ({ page }) => {
     await page.goto('/logistics');
-    await expectContentOrDenied(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
+    await expectContent(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
   });
 
-  test('should verify Fleet Management tab', async ({ page }) => {
+  test('should open every logistics tab', async ({ page }) => {
+    // A.22b.22: este teste procurava uma aba "Frota" que a /logistics nao tem
+    // (as abas sao Gestao de Envios, Analise de Custos, Auditoria e
+    // Transportadoras) e o `if (isVisible)` fazia o teste passar sem clicar em
+    // nada. Agora cada aba real e' exigida e aberta.
     await page.goto('/logistics');
-    const fleetTab = page.getByText(/Frotas?/i).first();
-    if (await fleetTab.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await fleetTab.click();
-      await expect(
-        page.getByText(/Frota|Ve[íi]culos?/i).first()
-      ).toBeVisible({ timeout: 10_000 });
+    for (const aba of [/Gest[ãa]o de Envios/i, /An[áa]lise de Custos/i, /Auditoria/i, /Transportadoras/i]) {
+      const tab = page.getByRole('tab', { name: aba }).first();
+      await expect(tab).toBeVisible({ timeout: 10_000 });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByRole('tabpanel').first()).toBeVisible({ timeout: 10_000 });
     }
   });
 
