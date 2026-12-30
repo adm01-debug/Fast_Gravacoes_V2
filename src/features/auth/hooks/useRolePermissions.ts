@@ -8,17 +8,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
-import type { AppRole } from '../types/auth.types';
-import { ROLE_PERMISSIONS } from '../permissions';
+import { type AppRole } from '../index';
+import { ROLE_PERMISSIONS } from './useRBAC';
 
 export function useRolePermissions(role: AppRole | null) {
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  // true quando a lista exibida NAO veio do banco (fallback estatico depois de
-  // falha na consulta). A tela nao pode tratar esse estado como estado real
-  // nem deixar editar permissao em cima dele.
-  const [isStale, setIsStale] = useState(false);
 
   const fetchPermissions = useCallback(async (selectedRole: AppRole) => {
     if (!selectedRole) return;
@@ -31,16 +27,14 @@ export function useRolePermissions(role: AppRole | null) {
 
       if (error) throw error;
       setPermissions((data || []).map(p => p.permission));
-      setIsStale(false);
     } catch (error: unknown) {
       logger.error('Error fetching permissions', error, 'useRolePermissions');
       // Fallback to static permissions from useRBAC
       if (selectedRole && ROLE_PERMISSIONS[selectedRole]) {
-              setPermissions([...ROLE_PERMISSIONS[selectedRole]]);
+        setPermissions(ROLE_PERMISSIONS[selectedRole]);
       } else {
         setPermissions([]);
       }
-      setIsStale(true);
     } finally {
       setIsLoading(false);
     }
@@ -53,13 +47,6 @@ export function useRolePermissions(role: AppRole | null) {
   }, [role, fetchPermissions]);
 
   const togglePermission = async (targetRole: AppRole, permissionStr: string) => {
-    // Sem leitura do banco, `permissions` e o mapa estatico: um DELETE/INSERT
-    // decidido por ele escreve em cima de dado falso. A recusa fica aqui para
-    // valer para qualquer consumidor do hook, nao so para a tela.
-    if (isStale) {
-      toast.error('Permissão não alterada: os dados exibidos não vieram do banco');
-      return;
-    }
     setIsSaving(true);
     const isEnabled = permissions.includes(permissionStr);
     try {
@@ -105,7 +92,6 @@ export function useRolePermissions(role: AppRole | null) {
     permissions,
     isLoading,
     isSaving,
-    isStale,
     fetchPermissions,
     togglePermission,
     hasPermission
