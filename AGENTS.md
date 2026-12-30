@@ -4,6 +4,18 @@ Regras do dono para qualquer agente de IA; vencem `docs/` (relatórios, auditori
 histórico). Detalhe em `docs/agentes/<tema>.md`, citado aqui como "ler quando"; divergiu da realidade →
 corrija no mesmo PR do fix. Sempre em PT-BR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Fast_Gravacoes_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Fast_Gravacoes_V2/<nome-curto>`**:
+  `git -C ~/projetos/Fast_Gravacoes_V2 worktree add ~/projetos/_worktrees/Fast_Gravacoes_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 Sistema ~80% pronto, em manutenção. O dono não é dev: decide negócio, o agente executa a engenharia
@@ -124,6 +136,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
   `quality:any` · `quality:gate`; typecheck é
   `npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json` (sem `-p` não
   verifica nada).
+- Rota, menu, "voltar" e busca: `docs/agentes/navegacao.md`. Skip link, contraste, foco e movimento:
+  `docs/agentes/acessibilidade.md` (contraste reprovado quebra `npm test`).
 - Husky: `pre-commit` = lint-staged + `scripts/check-any-baseline.mjs`; `commit-msg` = commitlint.
 - Ler quando precisar: `docs/operacoes/RUNBOOK.md` (deploy, rollback, restore), `docs/adr/` e
   `ANALISE_TECNICA_SISTEMA.md` (RLS permissiva, CORS wildcard e outras dívidas conhecidas — leia antes de
@@ -134,5 +148,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
 `npm run graph:doctor|build|check`. Antes de mudança cross-file:
 `npm run graph:query -- "símbolo módulo" --budget 1500` e confira as linhas citadas; `graph:affected`,
 `graph:path`, `graph:explain`; `--profile security|frontend|backend` para escopo menor. Mudou código →
-`graph:build`. Artefatos e venv locais/ignorados; sem hooks nativos sobre o Husky. Limites:
+`graph:build`. Artefatos e venv locais/ignorados; sem hooks nativos sobre o Husky. O snapshot do
+árvore Python (`graph:build`) vive em `graphify-out/`, e o do motor local (`graphify-local.mjs`,
+disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados.
+Limites:
 `docs/agentes/graphify.md`.
