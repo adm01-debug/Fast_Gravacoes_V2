@@ -36,6 +36,11 @@ vi.mock('@/components/inventory/InventoryStats', () => ({
   InventoryStats: () => <div data-testid="mock-inventory-stats">Stats</div>,
 }));
 
+// Mock useDebounce para retornar o valor imediatamente nos testes
+vi.mock('@/hooks/useDebounce', () => ({
+  useDebounce: (val: any) => val,
+}));
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -124,7 +129,7 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     expect(screen.getByText('10')).toBeDefined();
   });
 
-  it('deve filtrar itens corretamente e manter skeletons se necessário', async () => {
+  it('deve filtrar itens corretamente', async () => {
     const mockUseInventory = vi.mocked(useInventory);
     const mockItems = [
       { id: '1', name: 'Tinta Azul', category: 'ink', current_stock: 10, unit: 'L', min_stock_level: 5 },
@@ -148,14 +153,14 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
     fireEvent.change(searchInput, { target: { value: 'Solvente' } });
 
-    // Esperamos 400ms devido ao debounce de 300ms + margem
-    await new Promise(r => setTimeout(r, 400));
-
     await waitFor(() => {
       expect(screen.queryByText('Tinta Azul')).toBeNull();
       expect(screen.getByText('Solvente X')).toBeDefined();
-    }, { timeout: 2000 });
+    });
   });
 });
+
+
+
 
 
