@@ -1,39 +1,50 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { approvePasswordResetSchema } from '../_shared/validation.ts'
+import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
+import { checkRateLimit } from '../_shared/rateLimit.ts'
+import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
+import { parseOrError } from '../_shared/validate.ts'
+import { authenticate, requireRole } from '../_shared/auth.ts'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+// Etapa 007: o default antigo (`https://fastgravacoes.com.br`) nao responde e
+// o secret APP_URL nunca foi criado — todo `redirect_to` vindo da Vercel caia
+// nesse dominio morto. A lista vem de `_shared/cors.ts` (fonte unica de
+// origens), com APP_URL na frente quando existir.
+const APP_URL = ALLOWED_ORIGINS[0];
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: 'approve-password-reset', requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
 
-    // Verify the requesting user is a coordinator or manager
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+    // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
+    // duplicada (header -> getUser -> role lookup -> gate).
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: anonKey,
+      requestId,
+      corsHeaders: cors,
+    })
+    if (!auth.ok) {
+      log.warn('auth.rejected')
+      return auth.response
     }
 
-    const supabaseClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    })
-
-    const { data: { user: requestingUser } } = await supabaseClient.auth.getUser()
-    if (!requestingUser) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+    // admin é o chamador real (PasswordResetRequests no settings?tab=users) —
+    // sem ele aqui o botão de aprovar reset devolvia 403 para admin.
+    // Elevação para AAL2 é evolução futura do plano-mestre.
+    const forbidden = requireRole(auth.ctx, ['admin', 'coordinator', 'manager'], { requestId, corsHeaders: cors })
+    if (forbidden) {
+      log.warn('guard.rejected', { roles: auth.ctx.roles })
+      return forbidden
     }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
@@ -43,62 +54,52 @@ Deno.serve(async (req) => {
       },
     })
 
-    // Check if requesting user is coordinator or manager
-    const { data: roleData } = await supabaseAdmin
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', requestingUser.id)
-      .single()
-
-    if (!roleData || (roleData.role !== 'coordinator' && roleData.role !== 'manager')) {
-      return new Response(JSON.stringify({ error: 'Apenas coordenadores e gerentes podem aprovar solicitações' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
+    // Rate limit: 30 approvals per hour per reviewer.
+    const rateLimited = await checkRateLimit(supabaseAdmin, {
+      endpoint: 'approve-password-reset',
+      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+      max: 30,
+      windowSeconds: 3600,
+      corsHeaders: cors,
+      requestId,
+    })
+    if (rateLimited) {
+      log.warn('rate_limited', { userId: auth.ctx.userId })
+      return rateLimited
     }
 
     // Get reviewer name
     const { data: reviewerProfile } = await supabaseAdmin
       .from('profiles')
       .select('full_name')
-      .eq('id', requestingUser.id)
+      .eq('id', auth.ctx.userId)
       .single()
 
-    const { requestId, action, rejectionReason, redirectUrl } = await req.json()
+    const parsed = await parseOrError(approvePasswordResetSchema, req, { corsHeaders: cors, requestId });
+    if (parsed.response) return parsed.response;
 
-    if (!requestId || !action) {
-      return new Response(JSON.stringify({ error: 'ID da solicitação e ação são obrigatórios' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
+    const { requestId: resetRequestId, action, rejectionReason, redirectUrl } = parsed.data;
 
-    if (action !== 'approve' && action !== 'reject') {
-      return new Response(JSON.stringify({ error: 'Ação inválida' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
 
     // Get the request
     const { data: resetRequest, error: fetchError } = await supabaseAdmin
       .from('password_reset_requests')
       .select('*')
-      .eq('id', requestId)
+      .eq('id', resetRequestId)
       .single()
 
     if (fetchError || !resetRequest) {
       console.error('Error fetching request:', fetchError)
       return new Response(JSON.stringify({ error: 'Solicitação não encontrada' }), {
         status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
 
     if (resetRequest.status !== 'pending') {
       return new Response(JSON.stringify({ error: 'Solicitação já foi processada' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
 
@@ -106,7 +107,7 @@ Deno.serve(async (req) => {
     if (new Date(resetRequest.expires_at) < new Date()) {
       return new Response(JSON.stringify({ error: 'Solicitação expirada' }), {
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
 
@@ -115,39 +116,51 @@ Deno.serve(async (req) => {
       .from('password_reset_requests')
       .update({
         status: action === 'approve' ? 'approved' : 'rejected',
-        reviewed_by: requestingUser.id,
-        reviewed_by_name: reviewerProfile?.full_name || requestingUser.email,
+        reviewed_by: auth.ctx.userId,
+        reviewed_by_name: reviewerProfile?.full_name || auth.ctx.email,
         reviewed_at: new Date().toISOString(),
         rejection_reason: action === 'reject' ? rejectionReason : null,
       })
-      .eq('id', requestId)
+      .eq('id', resetRequestId)
 
     if (updateError) {
       console.error('Error updating request:', updateError)
       return new Response(JSON.stringify({ error: 'Erro ao atualizar solicitação' }), {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
 
     // If approved, send the password reset email
     if (action === 'approve') {
+      // Validate redirectUrl against APP_URL origin to prevent open redirects
+      const safeRedirectUrl = (() => {
+        const defaultUrl = `${APP_URL}/reset-password`;
+        if (!redirectUrl) return defaultUrl;
+        try {
+          const parsed = new URL(redirectUrl);
+          const allowed = new URL(APP_URL);
+          if (parsed.origin !== allowed.origin) return defaultUrl;
+          return redirectUrl;
+        } catch {
+          return defaultUrl;
+        }
+      })();
+
       const { error: resetError } = await supabaseAdmin.auth.resetPasswordForEmail(
         resetRequest.user_email,
-        {
-          redirectTo: redirectUrl || `${supabaseUrl.replace('.supabase.co', '')}/reset-password`,
-        }
+        { redirectTo: safeRedirectUrl }
       )
 
       if (resetError) {
         console.error('Error sending reset email:', resetError)
         return new Response(JSON.stringify({ error: 'Erro ao enviar email de redefinição' }), {
           status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         })
       }
 
-      console.log(`Password reset email sent to ${resetRequest.user_email} after approval by ${reviewerProfile?.full_name}`)
+      console.log('Password reset email sent after approval')
     }
 
     return new Response(JSON.stringify({ 
@@ -157,13 +170,13 @@ Deno.serve(async (req) => {
         : 'Solicitação rejeitada.'
     }), {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     })
   } catch (error) {
     console.error('Error:', error)
     return new Response(JSON.stringify({ error: 'Erro interno do servidor' }), {
       status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     })
   }
 })
