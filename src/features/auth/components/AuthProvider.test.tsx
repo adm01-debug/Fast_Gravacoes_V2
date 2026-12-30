@@ -57,7 +57,6 @@ describe('AuthContext', () => {
 
     // Default chainable mock for supabase.from()
     const chainable: Record<string, unknown> = {};
-    const chain = () => chainable;
     ['select','insert','update','delete','upsert','eq','neq','gt','lt','gte','lte','in','is','order','limit','single','maybeSingle','range'].forEach(m => {
       chainable[m] = vi.fn(() => Promise.resolve({ data: [], error: null, count: 0 }));
       (chainable[m] as ReturnType<typeof vi.fn>).mockReturnValue(chainable);
@@ -110,6 +109,30 @@ describe('AuthContext', () => {
       email: 'test@example.com',
       password: 'password123',
     });
+  });
+
+  it('should return blocked_by_ip error when allowlist blocks the IP', async () => {
+    (supabase.functions.invoke as any).mockResolvedValue({
+      data: { blocked_by_ip: true, block_reason: 'IP não está na lista de IPs permitidos' },
+      error: null
+    });
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      const signInResult = await result.current.signIn('test@example.com', 'password123');
+      expect(signInResult.error).not.toBeNull();
+      const le = signInResult.error as any;
+      expect(le.blockedByIp).toBe(true);
+    });
+
+    expect(supabase.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
   it('should sign out successfully', async () => {
