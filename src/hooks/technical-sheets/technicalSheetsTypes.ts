@@ -50,6 +50,8 @@ export interface TechnicalSheetMaterial {
   specification: string | null;
   quantity: string | null;
   notes: string | null;
+  // F-155: vinculo com o estoque; sem ele a checagem caia em comparacao por nome.
+  inventory_item_id?: string | null;
 }
 
 export interface TechnicalSheetTip {
