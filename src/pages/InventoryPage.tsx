@@ -39,7 +39,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
-import { useSchedulingData } from '@/features/jobs';
 
 export default function InventoryPage() {
   const {
@@ -47,15 +46,6 @@ export default function InventoryPage() {
     createItem, isCreatingItem, updateItem, isUpdatingItem,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
-  // OS em producao: opcoes para vincular a saida de material ao lote que a
-  // consumiu (inventory_movements.job_id).
-  const { jobs } = useSchedulingData();
-  const activeJobs = useMemo(
-    () => jobs
-      .filter((job) => job.status === 'production')
-      .map((job) => ({ id: job.id, order_number: job.order_number, client: job.client ?? null })),
-    [jobs],
-  );
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
@@ -233,7 +223,6 @@ export default function InventoryPage() {
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
-                    activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);

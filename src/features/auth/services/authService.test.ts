@@ -58,6 +58,31 @@ describe('AuthService.recordLoginAttempt — etapa 058', () => {
     vi.doUnmock('@/integrations/supabase/client');
   });
 
+  it('sinaliza recusa quando o servidor exige a senha e ela nao veio', async () => {
+    // R2: antes a funcao nao conhecia 'record_server_failure' e devolvia 400
+    // 'Invalid payload' -- a falha nunca era contada e o bloqueio por
+    // tentativas simplesmente nao existia. Agora o 400 e explicito e o
+    // navegador precisa saber que a contagem nao aconteceu.
+    vi.resetModules();
+    const invoke = vi.fn().mockResolvedValue({
+      data: null,
+      error: { message: 'non-2xx', context: { status: 400 } },
+    });
+    vi.doMock('@/integrations/supabase/client', () => ({
+      supabase: {
+        auth: { resetPasswordForEmail: vi.fn() },
+        functions: { invoke: (...a: unknown[]) => invoke(...a) },
+      },
+    }));
+
+    const { AuthService: Servico } = await import('./authService');
+    const resultado = await Servico.recordLoginAttempt('alguem@exemplo.test', false);
+
+    expect(resultado.locked).toBe(false);
+    expect(resultado.sem_senha).toBe(true);
+    vi.doUnmock('@/integrations/supabase/client');
+  });
+
   it('registra sucesso para o servidor zerar o contador de quem entrou', async () => {
     vi.resetModules();
     const invoke = vi.fn().mockResolvedValue({ data: { locked: false }, error: null });
