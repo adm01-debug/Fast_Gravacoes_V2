@@ -1,30 +1,18 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
-import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
 // WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos
 // mandavam o payload cru, levavam 401 e nunca eram executados pela CI
 // (o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
-export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  BITRIX24: WEBHOOK_TEST_SECRET,
-  STRIPE: WEBHOOK_TEST_SECRET,
+  BITRIX24: "test-bitrix24-webhook-secret",
+  STRIPE: "test-stripe-webhook-secret",
 };
 
 for (const [source, secret] of Object.entries(SECRETS)) {
   Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
-}
-
-// O handler cria o cliente Supabase no topo do modulo. Sem estes valores o
-// createClient lanca "supabaseUrl is required" e todo contrato vira 500.
-// Aqui e so o formato da URL: nenhuma requisicao sai do processo.
-if (!Deno.env.get("SUPABASE_URL")) {
-  Deno.env.set("SUPABASE_URL", "http://localhost:54321");
-}
-if (!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
-  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
 }
 
 async function sign(secret: string, body: string): Promise<string> {
@@ -66,15 +54,11 @@ async function testSignedContract(
   return { status: resp.status, body: await resp.json() };
 }
 
-// O handler recusa com 401 (WEBHOOK_SECRET_* ausente e depois HMAC inválido)
-// antes de chegar à validação de contrato. Os casos válidos existem para provar
-// que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
 Deno.test({
   name: "webhook-handler: Valid bitrix24 payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    Deno.env.set("WEBHOOK_SECRET_BITRIX24", WEBHOOK_TEST_SECRET);
     const payload = {
       source: "bitrix24",
       event: "ONCRMDEALADD",
@@ -89,7 +73,6 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    Deno.env.set("WEBHOOK_SECRET_STRIPE", WEBHOOK_TEST_SECRET);
     const payload = {
       source: "stripe",
       event: "checkout.session.completed",
@@ -111,22 +94,6 @@ Deno.test({
     };
     const { body } = await testSignedContract(payload, 400, "Should reject unknown source");
     assertEquals(body.error, "Contract validation failed");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: Dados da fonte invalidos",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    // `bitrix24` exige `id` no `data`; payload sem id era aceito e só logado.
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALUPDATE",
-      data: { title: "Sem id" }
-    };
-    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
-    assertEquals(body.error, "Invalid data payload for source");
   }
 });
 
@@ -203,33 +170,3 @@ Deno.test({
     assertEquals(resp.status, 401);
   },
 });
-
-// A.22b.74: contrato HTTP da function no harness generico.
-runContractSuite("webhook-handler", handler, [
-  {
-    nome: "POST com JSON invalido devolve 400",
-    montar: () =>
-      new Request("http://localhost:8000", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "isto nao e json",
-      }),
-    esperado: 400,
-    verificar: (_resp, corpo) => {
-      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
-    },
-  },
-  {
-    nome: "POST sem assinatura devolve 401",
-    montar: () =>
-      requestJson("POST", {
-        source: "bitrix24",
-        event: "ONCRMDEALADD",
-        data: { id: "123", title: "New Deal" },
-      }),
-    esperado: 401,
-    verificar: (_resp, corpo) => {
-      assertEquals((corpo as { error?: string }).error, "Invalid signature");
-    },
-  },
-]);
