@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import { startOfDay, endOfDay, subDays } from 'date-fns';
 import { toast } from 'sonner';
+import { useSearchParams } from 'react-router-dom';
 
 export interface OEEDashboardFilters {
   period: string;
@@ -40,7 +41,20 @@ export function useOEEDashboardFilters() {
   const [techniqueId, setTechniqueId] = useState(() => readUrlParam('techniqueId', 'all'));
   const [studioId, setStudioId] = useState(() => readUrlParam('studioId', 'all'));
   const [shift, setShift] = useState(() => readUrlParam('shift', 'all'));
-  const [activeTab, setActiveTab] = useState(() => readUrlParam('tab', 'overview'));
+  const [activeTab, setActiveTabState] = useState(() => readUrlParam('tab', 'overview'));
+  const [, setSearchParams] = useSearchParams();
+
+  // A.18.45: a aba lida da URL nao voltava para ela ao clicar; agora o clique
+  // tambem grava `?tab=` (replace, para nao empilhar historico a cada troca).
+  const setActiveTab = useCallback((next: string) => {
+    setActiveTabState(next);
+    setSearchParams((params) => {
+      const novos = new URLSearchParams(params);
+      if (next === 'overview') novos.delete('tab');
+      else novos.set('tab', next);
+      return novos;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   const dateRange = useMemo<OEEDateRange>(() => {
     const now = new Date();
