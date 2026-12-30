@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { useState, useEffect } from 'react';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Activity, X, Pause } from 'lucide-react';
 
 // Section components
@@ -67,6 +67,8 @@ export default function DesignSystemPage() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
+        <Breadcrumbs />
+
         {/* Floating Reduced Motion Indicator */}
         {isReducedMotionActive && (
           <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
@@ -88,37 +90,40 @@ export default function DesignSystemPage() {
           </div>
         )}
 
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Design System"
-          description="Biblioteca completa de componentes, variantes e animações do sistema."
-          actions={
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
-              <div className="flex items-center gap-2">
-                <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
-                <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
-                  Simular Reduced Motion
-                </Label>
-              </div>
-              <Switch
-                id="reduced-motion-toggle"
-                checked={reducedMotion}
-                onCheckedChange={setReducedMotion}
-                disabled={systemPrefersReducedMotion}
-              />
-              {systemPrefersReducedMotion && (
-                <Badge variant="outline" className="text-xs border-warning text-warning">
-                  Sistema
-                </Badge>
-              )}
-              {reducedMotion && !systemPrefersReducedMotion && (
-                <Badge variant="secondary" className="text-xs">
-                  Ativo
-                </Badge>
-              )}
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-4xl text-title font-black tracking-tighter gradient-text">Design System</h1>
+            <p className="text-muted-foreground">
+              Biblioteca completa de componentes, variantes e animações do sistema.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="flex items-center gap-2">
+              <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
+              <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
+                Simular Reduced Motion
+              </Label>
             </div>
-          }
-        />
+            <Switch
+              id="reduced-motion-toggle"
+              checked={reducedMotion}
+              onCheckedChange={setReducedMotion}
+              disabled={systemPrefersReducedMotion}
+            />
+            {systemPrefersReducedMotion && (
+              <Badge variant="outline" className="text-xs border-warning text-warning">
+                Sistema
+              </Badge>
+            )}
+            {reducedMotion && !systemPrefersReducedMotion && (
+              <Badge variant="secondary" className="text-xs">
+                Ativo
+              </Badge>
+            )}
+          </div>
+        </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="flex flex-wrap gap-2 h-auto p-1">
