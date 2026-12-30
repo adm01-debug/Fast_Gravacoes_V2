@@ -130,7 +130,7 @@ export function BatchApprovalPreviewModal({
         </div>
 
         <div className="flex-1 overflow-auto py-4">
-          <Table>
+          <Table caption="Pre-visualizacao das execucoes em lote">
             <TableHeader>
               <TableRow>
                 <TableHead>Máquina</TableHead>
@@ -170,6 +170,7 @@ export function BatchApprovalPreviewModal({
                       size="sm"
                       onClick={() => handleViewDetails(v.id)}
                       className="h-8 w-8 p-0"
+                      aria-label="Ver detalhes"
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
