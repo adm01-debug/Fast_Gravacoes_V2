@@ -15,35 +15,43 @@ import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/components/bi/BIHeader';
 import { FuturisticBI } from '@/components/bi/FuturisticBI';
-import { BINormalView } from '@/components/bi/BINormalView';
-import { DrillDownDialog } from '@/components/bi/drilldown/DrillDownDialog';
-import { useToast } from '@/hooks/use-toast';
 import {
   TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
   BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
   Gauge, Activity, ArrowRight, Package, Layout
 } from 'lucide-react';
-import {
+import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
+  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/components/bi/losses/LossesTable';
 
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
+const CHART_COLORS = {
+  primary: 'hsl(var(--primary))',
+  primaryGlow: 'hsl(var(--primary-glow))',
+  success: 'hsl(var(--success))',
+  warning: 'hsl(var(--warning))',
+  danger: 'hsl(var(--primary))',
+  info: 'hsl(var(--chart-1))',
+  muted: 'hsl(var(--muted-foreground))',
+  xp: 'hsl(var(--xp))',
+  coins: 'hsl(var(--coins))',
+  streak: 'hsl(var(--streak))',
+};
 
+const PIE_COLORS = [
+  'hsl(var(--success))', 'hsl(var(--primary))', 'hsl(var(--coins))',
+  'hsl(var(--primary-glow))', 'hsl(var(--xp))', 'hsl(var(--streak))'
+];
 
 export default function BIDashboard() {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -55,9 +63,6 @@ export default function BIDashboard() {
   const [studioFilter, setStudioFilter] = useState<string>('all');
   const [collaboratorFilter, setCollaboratorFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [drillDownOpen, setDrillDownOpen] = useState(false);
-  const [drillDownTitle, setDrillDownTitle] = useState('');
-  const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
 
   const periodDays = useMemo(() => {
     if (periodFilter === 'custom') return differenceInDays(customRange.to, customRange.from) || 30;
@@ -96,7 +101,7 @@ export default function BIDashboard() {
     if (machineFilter !== 'all') {
       periodJobs = periodJobs.filter(j => j.machine_id === machineFilter);
     }
-
+    
     if (collaboratorFilter !== 'all') {
       // Find machines assigned to this collaborator
       const assignedMachineIds = assignments
@@ -167,17 +172,13 @@ export default function BIDashboard() {
     const periodCompletedJobs = periodJobs.filter(j => j.status === 'finished').length;
     const periodCompletedPieces = periodJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
     const periodLostPieces = periodJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
-
-    // Updated calculation for real-time accuracy: Total Attempted = Produced + Lost
-    const totalAttempted = periodCompletedPieces + periodLostPieces;
-    const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
+    const periodLossRate = (periodCompletedPieces + periodLostPieces) > 0 ? (periodLostPieces / (periodCompletedPieces + periodLostPieces)) * 100 : 0;
 
     return {
       statusDistribution, dailyTrend, techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
-      periodJobs: periodJobs.length, periodJobsList: periodJobs, periodCompletedJobs, periodCompletedPieces,
+      periodJobs: periodJobs.length, periodCompletedJobs, periodCompletedPieces,
       periodLostPieces, periodLossRate,
-      toDoJobs: periodJobs.filter(j => j.status === 'scheduled' || j.status === 'queue').length,
       activeMachines: machines.filter(m => m.is_active).length, activeTechniques: techniques.length,
     };
   }, [jobs, machines, techniques]);
@@ -247,32 +248,6 @@ export default function BIDashboard() {
     );
   };
 
-  const handleDrillDown = (title: string, jobs: any[]) => {
-    setDrillDownTitle(title);
-    setDrillDownJobs(jobs.map(j => ({
-      ...j,
-      order_number: j.order_number || `OS-${j.id.substring(0, 5).toUpperCase()}`,
-      product: j.product_name || 'Produto genérico',
-      efficiency: j.status === 'finished' ? '98.5%' : '---'
-    })));
-    setDrillDownOpen(true);
-  };
-
-  const handleExport = (format: 'csv' | 'pdf') => {
-    toast({
-      title: "Exportação iniciada",
-      description: `O arquivo ${format.toUpperCase()} está sendo gerado e o download começará em instantes.`,
-    });
-
-    // Simulating export logic
-    setTimeout(() => {
-      toast({
-        title: "Exportação concluída",
-        description: `O relatório consolidado foi baixado com sucesso.`,
-      });
-    }, 2000);
-  };
-
   return (
     <MainLayout>
       <div className="p-6 space-y-8 animate-fade-in">
@@ -280,17 +255,17 @@ export default function BIDashboard() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
           <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
-            <Button
-              variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'classic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('classic')}
               className="gap-2"
             >
               <Layout className="h-4 w-4" /> Clássico
             </Button>
-            <Button
-              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('futuristic')}
               className="gap-2"
             >
@@ -368,55 +343,44 @@ export default function BIDashboard() {
         ) : (
           <>
             {viewMode === 'futuristic' ? (
-              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} isLoading={isLoading} />
+              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} />
             ) : (
-              <BINormalView
-                biMetrics={biMetrics}
-                kpis={kpis}
-                oeeData={oeeData}
-                getPeriodLabel={getPeriodLabel}
-                onDrillDown={(title, segment) => {
-                  setDrillDownTitle(title);
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <BIStatCard title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
+                  <BIStatCard title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
+                  <BIStatCard title="Jobs Concluídos" value={biMetrics.periodCompletedJobs} subtitle={`de ${biMetrics.periodJobs} no período`} icon={CheckCircle} trend={biMetrics.productionTrend as 'up' | 'down' | 'neutral'} trendValue={`${biMetrics.trendPercentage}% vs período anterior`} />
+                  <BIStatCard title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
+                </div>
 
-                  if (biMetrics.periodJobsList) {
-                    const filtered = biMetrics.periodJobsList.filter((j: any) => {
-                      if (segment === 'all') return true;
-                      const s = segment.toLowerCase();
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card className="card-elevated group">
+                    <CardHeader><CardTitle className="flex items-center gap-2"><LineChart className="h-5 w-5 text-primary" />Tendência de Produção</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={280}>
+                        <AreaChart data={biMetrics.dailyTrend}>
+                          <defs><linearGradient id="colorProduced" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.success} stopOpacity={0.4}/><stop offset="95%" stopColor={CHART_COLORS.success} stopOpacity={0}/></linearGradient></defs>
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" /><XAxis dataKey="date" className="text-xs" /><YAxis className="text-xs" /><Tooltip />
+                          <Area type="monotone" dataKey="produced" stroke={CHART_COLORS.success} fill="url(#colorProduced)" name="Produzidas" />
+                          <Line type="monotone" dataKey="jobs" stroke={CHART_COLORS.primary} strokeWidth={2} name="Jobs" />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
 
-                      return (
-                        j.status === s ||
-                        j.machine_id === segment ||
-                        j.technique_id === segment ||
-                        (s === 'lost' && (j.lost_pieces || 0) > 0) ||
-                        (s === 'delayed' && j.status === 'delayed') ||
-                        (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
-                        (s === 'production' && j.status === 'production')
-                      );
-                    }).map((j: any) => ({
-                      id: j.id,
-                      order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
-                      product: j.product_name || 'Produto',
-                      status: j.status,
-                      quantity: j.quantity,
-                      efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
-                    }));
-                    setDrillDownJobs(filtered);
-                  } else {
-                    setDrillDownJobs([]);
-                  }
-                  setDrillDownOpen(true);
-                }}
-              />
+                  <Card className="card-elevated">
+                    <CardHeader><CardTitle className="flex items-center gap-2"><PieChart className="h-5 w-5 text-primary" />Distribuição por Status</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={280}>
+                        <RechartsPieChart><Pie data={biMetrics.statusDistribution} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={2} dataKey="value" label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`} labelLine={false}>{biMetrics.statusDistribution.map((e, i) => <Cell key={i} fill={e.color} />)}</Pie><Tooltip /></RechartsPieChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             )}
           </>
         )}
-        <DrillDownDialog
-          open={drillDownOpen}
-          onOpenChange={setDrillDownOpen}
-          title={drillDownTitle}
-          jobs={drillDownJobs}
-          onExport={handleExport}
-        />
       </div>
     </MainLayout>
   );
