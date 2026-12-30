@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
@@ -12,10 +11,12 @@ import {
   Calendar,
   AlertCircle,
   Plus,
+  Package,
   Wrench,
   BarChart3,
   Bell,
   CheckCircle2,
+  Clock,
   Settings,
   ShieldAlert,
   Zap,
@@ -431,29 +432,29 @@ export function EmptyState({
 
 // Preset empty states for common use cases
 export const EmptyStates = {
-  NoJobs: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-data"
-        title="Nenhuma ordem de produção"
-        description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate("/new-job") }}
-      />
-    );
-  },
+  NoJobs: () => (
+    <EmptyState
+      variant="no-data"
+      title="Nenhuma ordem de produção"
+      description="Crie sua primeira ordem de produção para começar."
+      action={{
+        label: "Nova Ordem",
+        onClick: () => (window.location.href = "/new-job"),
+      }}
+    />
+  ),
 
-  NoOperators: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-users"
-        title="Nenhum operador cadastrado"
-        description="Adicione operadores para gerenciar sua equipe."
-        action={{ label: "Adicionar Operador", onClick: () => navigate("/operators") }}
-      />
-    );
-  },
+  NoOperators: () => (
+    <EmptyState
+      variant="no-users"
+      title="Nenhum operador cadastrado"
+      description="Adicione operadores para gerenciar sua equipe."
+      action={{
+        label: "Adicionar Operador",
+        onClick: () => (window.location.href = "/operators"),
+      }}
+    />
+  ),
 
   NoSearchResults: ({ query }: { query: string }) => (
     <EmptyState
@@ -472,15 +473,15 @@ export const EmptyStates = {
     />
   ),
 
-  NoMachines: () => {
-    const navigate = useNavigate();
-    return (
-      <EmptyState
-        variant="no-data"
-        title="Nenhuma máquina cadastrada"
-        description="Cadastre suas máquinas para gerenciar a produção."
-        action={{ label: "Adicionar Máquina", onClick: () => navigate("/machines") }}
-      />
-    );
-  },
+  NoMachines: () => (
+    <EmptyState
+      variant="no-data"
+      title="Nenhuma máquina cadastrada"
+      description="Cadastre suas máquinas para gerenciar a produção."
+      action={{
+        label: "Adicionar Máquina",
+        onClick: () => (window.location.href = "/machines"),
+      }}
+    />
+  ),
 };
