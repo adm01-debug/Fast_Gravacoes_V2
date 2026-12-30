@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 2 |
-| realtime (publication) | sim |
-| replica identity | full |
+| realtime (publication) | não |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -72,15 +72,13 @@
 
 ## Triggers
 
-| nome | timing | eventos | nível | status | função |
-|---|---|---|---|---|---|
-| trg_lot_movements_performed_by | BEFORE | INSERT | ROW | enabled | public.trg_lot_movements_performed_by |
+_nenhum_
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -6,40 +6,40 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (435)",
-   "src/features (172)",
-   "src/pages (57)"
+   "src/components (403)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (137)",
-   "src/hooks (81)",
-   "src/components (13)"
+   "src/features (113)",
+   "src/hooks (54)",
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (70)",
+   "src/lib (42)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (540)",
-   "outro (23)",
-   "tests/ (20)"
+   "co-localizado (*.test) (103)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
+   "docs (11)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (92%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (680)"
+  ".tsx (622)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)",
-   "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)",
-   "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)",
-   "fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)",
-   "fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)"
+   "fix: encerra o laco entre /auth e / quando o 2FA nao pode ser desafiado (#291)",
+   "fix: install do graphify repara ambiente divergente do pin em vez de reprovar (#290)",
+   "fix: grafico do simulador agrupa por cenario base (etapa 076) (#289)",
+   "fix: stack trace rolavel acessivel por teclado (useOverflowing) (#288)",
+   "chore(graphify): sobe o pin de 0.9.48 para 0.9.115 (#287)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
