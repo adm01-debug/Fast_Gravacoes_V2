@@ -90,11 +90,9 @@ Deno.serve(async (req) => {
     const { type, data, options } = corpoPdf.data;
     type AllowedType = typeof PDF_REPORT_TYPES[number];
 
-    const { type, data, options } = parsed.data;
-
     let textContent: Uint8Array;
 
-    switch (type) {
+    switch (type as AllowedType) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -106,7 +104,7 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent.buffer as ArrayBuffer, {
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
         ...cors,
         // Honesto: o corpo é texto UTF-8, não um PDF binário.

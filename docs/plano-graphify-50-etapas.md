@@ -392,7 +392,7 @@ Evidência: `test-contract-map.json` e fixture de imports/contratos; resolução
 ### Etapa 31 — Validar extração SQL histórica [P]
 
 Responsável: backend/DBA. Dependência: 11, 26.
-1. Instalar parser SQL e medir representação das migrations atuais.
+1. Instalar parser SQL e medir representação das 218 migrations atuais.
 2. Relacionar tabelas, funções e triggers quando o parser reconhecer a construção.
 3. Testar PL/pgSQL, SQL dinâmico e objetos condicionais.
 4. Distinguir CREATE, ALTER, DROP e ordem temporal.
@@ -590,10 +590,6 @@ Responsável: plataforma. Dependência: 21–25, 45.
 
 Checkpoint: cliente autorizado consulta o snapshot atual sem ampliar acesso ao sistema.
 Evidência: configuração revisada e teste de conexão; não instalado implicitamente.
-
-**Decisão (26/12/2026) — descartada.** O passo 1 foi respondido: os comandos `graph:*` e os dois
-hooks `PreToolUse` de `.claude/settings.json` (`hook-guard search` e `hook-guard read`) já atendem
-aos agentes. Não há `.mcp.json` nem dependência MCP no repositório, e nada será instalado.
 
 ### Etapa 47 — Versionar evolução e rollback da ferramenta [I]
 
