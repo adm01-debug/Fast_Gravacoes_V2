@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { createAppError } from '@/lib/errorHandling';
 
 const PRESENCE_ERROR_CONTEXT = {
@@ -30,7 +30,7 @@ export function useOperatorPresence() {
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState() as PresenceState;
         const online = new Set<string>();
-
+        
         Object.values(state).forEach((presences) => {
           presences.forEach((presence) => {
             if (presence.user_id) {
@@ -38,13 +38,13 @@ export function useOperatorPresence() {
             }
           });
         });
-
+        
         setOnlineUsers(online);
       })
       .on('presence', { event: 'join' }, ({ newPresences }) => {
         setOnlineUsers((prev) => {
           const updated = new Set(prev);
-          (newPresences as Array<{ user_id?: string }>).forEach((presence) => {
+          newPresences.forEach((presence: any) => {
             if (presence.user_id) {
               updated.add(presence.user_id);
             }
@@ -56,13 +56,13 @@ export function useOperatorPresence() {
         const now = new Date();
         setOnlineUsers((prev) => {
           const updated = new Set(prev);
-          (leftPresences as Array<{ user_id?: string }>).forEach((presence) => {
+          leftPresences.forEach((presence: any) => {
             if (presence.user_id) {
               updated.delete(presence.user_id);
               // Track last seen time when user leaves
               setLastSeen((prevLastSeen) => {
                 const newMap = new Map(prevLastSeen);
-                newMap.set(presence.user_id!, now);
+                newMap.set(presence.user_id, now);
                 return newMap;
               });
             }
@@ -80,6 +80,7 @@ export function useOperatorPresence() {
             setIsTracking(true);
           } catch (error) {
             const appError = createAppError(error, PRESENCE_ERROR_CONTEXT.track);
+            if (import.meta.env.DEV) console.error('[useOperatorPresence:track]', appError);
           }
         }
       });
@@ -91,7 +92,7 @@ export function useOperatorPresence() {
   }, [user]);
 
   const isOnline = useCallback((userId: string) => onlineUsers.has(userId), [onlineUsers]);
-
+  
   const getLastSeen = useCallback((userId: string) => lastSeen.get(userId), [lastSeen]);
 
   return {

@@ -53,8 +53,6 @@ export interface EnergyStats {
   consumptionByMachine: { machineId: string; machineName: string; consumption: number; cost: number }[];
   dailyConsumption: { date: string; consumption: number; cost: number }[];
   hourlyPattern: { hour: number; avgConsumption: number }[];
-  carbonFootprintKg: number;
-  energyScore: number;
 }
 
 export function useEnergy(dateRange?: { start: Date; end: Date }) {
@@ -62,8 +60,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
   const now = new Date();
   const start = dateRange?.start || startOfMonth(now);
   const end = dateRange?.end || endOfMonth(now);
-  const prevStart = startOfMonth(subMonths(start, 1));
-  const prevEnd = endOfMonth(subMonths(start, 1));
 
   // Fetch consumption data
   const consumptionQuery = useQuery({
@@ -80,22 +76,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       return data as EnergyConsumption[];
     },
     staleTime: 60000,
-  });
-
-  // Fetch previous month consumption for trend comparison
-  const prevConsumptionQuery = useQuery({
-    queryKey: ['energy-consumption-prev', prevStart.toISOString(), prevEnd.toISOString()],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('energy_consumption')
-        .select('total_cost')
-        .gte('recorded_at', prevStart.toISOString())
-        .lte('recorded_at', prevEnd.toISOString());
-
-      if (error) throw error;
-      return data as { total_cost: number }[];
-    },
-    staleTime: 300000, // 5 min - previous month rarely changes
   });
 
   // Fetch alerts
@@ -133,21 +113,23 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
   // Calculate stats
   const stats: EnergyStats = (() => {
     const consumption = consumptionQuery.data || [];
-
+    
     const totalConsumption = consumption.reduce((sum, c) => sum + Number(c.consumption_kwh), 0);
     const totalCost = consumption.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const peakDemand = Math.max(...consumption.map(c => Number(c.peak_demand_kw) || 0), 0);
-    const powerFactorEntries = consumption.filter(c => c.power_factor != null);
-    const avgPowerFactor = powerFactorEntries.length > 0
-      ? powerFactorEntries.reduce((sum, c) => sum + (Number(c.power_factor) || 0), 0) / powerFactorEntries.length
+    const avgPowerFactor = consumption.length > 0
+      ? consumption.reduce((sum, c) => sum + (Number(c.power_factor) || 0), 0) / consumption.filter(c => c.power_factor).length
       : 0;
 
     // Days in range
     const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
     const avgDailyConsumption = totalConsumption / days;
 
-    // Compare with previous month using separate query
-    const prevData = prevConsumptionQuery.data || [];
+    // Compare with previous month
+    const prevStart = subMonths(start, 1);
+    const prevData = consumption.filter(c => 
+      new Date(c.recorded_at) >= prevStart && new Date(c.recorded_at) < start
+    );
     const prevTotal = prevData.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const costTrend = prevTotal > 0 ? ((totalCost - prevTotal) / prevTotal) * 100 : 0;
 
@@ -155,10 +137,10 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
     const byMachine = new Map<string, { name: string; consumption: number; cost: number }>();
     consumption.forEach(c => {
       if (c.machine_id) {
-        const existing = byMachine.get(c.machine_id) || {
-          name: c.machine?.name || 'Desconhecida',
-          consumption: 0,
-          cost: 0
+        const existing = byMachine.get(c.machine_id) || { 
+          name: c.machine?.name || 'Desconhecida', 
+          consumption: 0, 
+          cost: 0 
         };
         existing.consumption += Number(c.consumption_kwh);
         existing.cost += Number(c.total_cost);
@@ -201,16 +183,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       };
     });
 
-    // Carbon Footprint Calculation (Based on Brazilian Energy Mix average: 0.088 kg CO2 / kWh)
-    const carbonFootprintKg = totalConsumption * 0.088;
-
-    // Energy Score Logic (0-100)
-    // Factors: Power Factor (40%), Peak Demand vs Avg (30%), Consumption vs Prev (30%)
-    const powerFactorBonus = avgPowerFactor >= 0.92 ? 40 : (avgPowerFactor / 0.92) * 40;
-    const peakDemandPenalty = peakDemand > avgDailyConsumption * 5 ? 0 : 30; // Simplified
-    const trendBonus = costTrend <= 0 ? 30 : Math.max(0, 30 - costTrend);
-    const energyScore = Math.min(100, Math.round(powerFactorBonus + peakDemandPenalty + trendBonus));
-
     return {
       totalConsumption,
       totalCost,
@@ -221,8 +193,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       consumptionByMachine,
       dailyConsumption,
       hourlyPattern,
-      carbonFootprintKg,
-      energyScore,
     };
   })();
 
