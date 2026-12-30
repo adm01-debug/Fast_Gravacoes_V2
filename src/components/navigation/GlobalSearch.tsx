@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
-import { useDebounce } from "@/hooks/utils";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface SearchResult {
   id: string;
@@ -56,7 +56,6 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
-        if (import.meta.env.DEV) console.error("Search error:", error);
         setResults([]);
       } finally {
         setIsLoading(false);
@@ -102,11 +101,12 @@ export function GlobalSearch({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             ref={inputRef}
             type="text"
             placeholder={placeholder}
+            aria-label="Busca global"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsOpen(true)}
@@ -117,6 +117,7 @@ export function GlobalSearch({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Limpar busca"
               className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
               onClick={() => {
                 setQuery("");
@@ -271,6 +272,7 @@ export function CompactSearch({
         size="icon"
         onClick={() => setIsExpanded(true)}
         className="md:hidden"
+        aria-label="Abrir busca"
       >
         <Search className="h-5 w-5" />
       </Button>
