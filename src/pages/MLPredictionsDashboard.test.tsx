@@ -17,12 +17,15 @@ const mlState: Record<string, unknown> = {
   refetch: vi.fn(),
   generatePredictions: vi.fn(),
   acknowledgePrediction: vi.fn(),
+  savePredictionAccuracy: { mutate: vi.fn(), isPending: false },
+  reopenPredictionAccuracy: { mutate: vi.fn(), isPending: false },
   getRiskLevel: () => ({ label: 'Mínimo', color: 'outline' }),
   getPredictionTypeLabel: (t: string) => t,
 };
 
 vi.mock('@/features/analytics/hooks/useMLPredictions', () => ({ useMLPredictions: () => mlState }));
 vi.mock('@/features/notifications', () => ({ useMLPredictionNotifications: () => undefined }));
+vi.mock('@/features/auth/hooks/useAuth', () => ({ useAuth: () => ({ role: 'coordinator' }) }));
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
