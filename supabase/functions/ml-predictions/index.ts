@@ -2,9 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validation.ts";
+import { parseOrError } from "../_shared/validate.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { zonedParts } from "../_shared/operationalDay.ts";
 
 Deno.serve(async (req) => {
@@ -52,29 +51,10 @@ Deno.serve(async (req) => {
     // os dois blocos de auth duplicados; restaurado apos os guards).
     const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
 
-    // A.16.50/A.16.59: predicao roda consulta pesada por maquina e nao tinha
-    // teto; o 429 do provedor de IA nao protegia este endpoint.
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: "ml-predictions",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 60,
-      windowSeconds: 60,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
-    }
-
     const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
     if (parsed.response) return parsed.response;
 
-    const { action, machine_id, machine_ids } = parsed.data;
+    const { action, machine_id } = parsed.data;
 
 
     console.log(`ML Predictions: action=${action}, machine_id=${machine_id || 'all'}`);
@@ -98,17 +78,10 @@ Deno.serve(async (req) => {
     // Filter to specific machine if provided. Cap batch size so serial AI calls
     // (each up to 25 s) don't exceed the edge function timeout. Callers should
     // paginate by passing machine_id for large deployments.
-    // `machine_ids` permite ao chamador analisar lote explicito (sem depender da
-    // ordem do banco, que podia repetir as mesmas 10 maquinas a cada chamada).
-    const machineIds: string[] = Array.isArray(machine_ids)
-      ? machine_ids.filter((id: unknown): id is string => typeof id === 'string')
-      : [];
     const MAX_BATCH_SIZE = 10;
     const filteredMachines = machine_id
       ? machines.filter((m: any) => m.id === machine_id)
-      : machineIds.length > 0
-        ? machines.filter((m: any) => machineIds.includes(m.id))
-        : machines;
+      : machines;
     const targetMachines = filteredMachines.slice(0, MAX_BATCH_SIZE);
     const batchTruncated = filteredMachines.length > MAX_BATCH_SIZE;
 
@@ -304,19 +277,6 @@ Responda APENAS com JSON no formato:
         // Duas previsoes ativas para a mesma maquina confundem o painel; o
         // erro precisa aparecer em vez de passar em silencio (N43).
         console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
-      }
-
-      // A.11.41: `prediction_history` alimenta a tendencia de risco e a
-      // acuracia do modelo; sem este registro o painel ficava vazio para
-      // sempre (stats.md: 0 linhas).
-      const { error: historyError } = await supabase.from("prediction_history").insert({
-        prediction_id: newPrediction.id,
-        machine_id: machine.id,
-        predicted_risk_score: Number(newPrediction.risk_score) || 0,
-        predicted_failure_date: predictedFailureDate,
-      });
-      if (historyError) {
-        console.error(`Failed to record prediction history for ${machine.name}:`, historyError);
       }
 
       predictions.push({

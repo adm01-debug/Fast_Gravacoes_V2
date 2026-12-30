@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
@@ -38,29 +37,20 @@ import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
-import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
-const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning' },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple' },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan' },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success' },
+const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
 ];
 
-const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
-];
-
-// A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
-// o que a máquina de estados aceita (canTransition).
-const ALL_KANBAN_COLUMNS: { status: JobStatus; label: string }[] = [
-  ...statusColumns.map(c => ({ status: c.status, label: c.label })),
-  ...exceptionStatuses.map(c => ({ status: c.status, label: c.label })),
+const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
 ];
 
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
@@ -72,28 +62,13 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 
 export default function KanbanBoard() {
   const navigate = useNavigate();
-  // A.18.41: `window.confirm` bloqueia a thread e não respeita o tema nem o
-  // leitor de tela. Este é o mesmo diálogo usado pelo resto do sistema.
-  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
 
   // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
   // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
   // numero no campo de busca para achar a mesma OS.
   const [searchParams] = useSearchParams();
-  // A.18b.16: "Recolher Todas as Colunas" na paleta so fechava o menu. O
-  // endereco /kanban?editar=1 liga o modo de edicao, que recolhe tudo de uma
-  // vez (e expande quando o usuario desliga).
-  const modoEdicaoKanban = useDeepLinkFlag('editar');
-  const [colunasRecolhidas, setColunasRecolhidas] = useState<Record<string, boolean>>({});
-  const colunaRecolhida = (status: string) => colunasRecolhidas[status] ?? modoEdicaoKanban;
-  const alternarColuna = (status: string, collapsed: boolean) =>
-    setColunasRecolhidas((prev) => ({ ...prev, [status]: collapsed }));
   const orderFromUrl = searchParams.get('os') ?? '';
-  // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
-  // valer tambem quando o Kanban ja esta montado em outra aba.
-  const filtroDaUrl = searchParams.get('filtros');
-  const paramsDeFiltro = `${searchParams.get('tecnica') ?? ''}|${searchParams.get('prioridade') ?? ''}|${searchParams.get('maquina') ?? ''}|${filtroDaUrl ?? ''}`;
 
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState(orderFromUrl);
@@ -108,32 +83,11 @@ export default function KanbanBoard() {
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
-  // A.18.48: filtros na URL (tecnica/prioridade/maquina), com a preferencia
-  // salva como ponto de partida quando a URL nao traz nada.
-  const [selectedTechnique, setSelectedTechniqueState] = useState(() => searchParams.get('tecnica') || safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriorityState] = useState(() => searchParams.get('prioridade') || safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachineState] = useState(() => searchParams.get('maquina') || safeGetItem('kanban-filter-machine', 'all'));
-  const [, setSearchParamsUrl] = useSearchParams();
-  const escreverFiltro = (chave: string, valor: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (!valor || valor === 'all') next.delete(chave);
-    else next.set(chave, valor);
-    setSearchParamsUrl(next, { replace: true });
-  };
-  const setSelectedTechnique = (next: string) => { setSelectedTechniqueState(next); escreverFiltro('tecnica', next); };
-  const setSelectedPriority = (next: string) => { setSelectedPriorityState(next); escreverFiltro('prioridade', next); };
-  const setSelectedMachine = (next: string) => { setSelectedMachineState(next); escreverFiltro('maquina', next); };
+  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
+  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
+  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
   const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
   const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
-
-  // Aplicar no render (sem efeito) quando a URL muda com o Kanban ja montado.
-  const [filtrosAplicados, setFiltrosAplicados] = useState(paramsDeFiltro);
-  if (paramsDeFiltro !== filtrosAplicados) {
-    setFiltrosAplicados(paramsDeFiltro);
-    if (searchParams.get('tecnica')) setSelectedTechniqueState(searchParams.get('tecnica') as string);
-    if (searchParams.get('prioridade')) setSelectedPriorityState(searchParams.get('prioridade') as string);
-    if (searchParams.get('maquina')) setSelectedMachineState(searchParams.get('maquina') as string);
-  }
 
   // Persist filters on change
   useEffect(() => {
@@ -157,13 +111,8 @@ export default function KanbanBoard() {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
     error: schedulingError, refetchAll,
-    getTechniqueById, getMachineById,
-    jobsUpdatedAt, isFetchingJobs,
+    getTechniqueById, getMachineById
   } = useSchedulingData();
-  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
-  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
-  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
-  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   const handleJobsUpdate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -196,31 +145,11 @@ export default function KanbanBoard() {
   const activeFiltersCount = [selectedTechnique, selectedPriority, selectedMachine]
     .filter(v => v !== 'all').length;
 
-
-  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
-  const jobNavigation = useMemo(() => {
-    if (!activeJobDeepLinked) return {};
-    const indice = filteredJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
-    if (indice < 0) return {};
-    const irPara = (alvo: DbJob) => {
-      if (deepLinkJob) openJob(alvo.id);
-      else {
-        setSelectedJob(alvo);
-        setIsModalOpen(true);
-      }
-    };
-    return {
-      onPrevious: indice > 0 ? () => irPara(filteredJobs[indice - 1]) : undefined,
-      onNext: indice < filteredJobs.length - 1 ? () => irPara(filteredJobs[indice + 1]) : undefined,
-      positionLabel: `${indice + 1} de ${filteredJobs.length}`,
-    };
-  }, [activeJobDeepLinked, filteredJobs, deepLinkJob, openJob]);
   const getJobsByStatus = useCallback((status: JobStatus) => {
     return filteredJobs.filter(job => job.status === status);
   }, [filteredJobs]);
 
   const handleJobClick = (dbJob: DbJob) => {
-    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -235,27 +164,15 @@ export default function KanbanBoard() {
   }, []);
 
   const handleClearFilters = () => {
-    setSelectedTechniqueState('all');
-    setSelectedPriorityState('all');
-    setSelectedMachineState('all');
-    const semFiltros = new URLSearchParams(searchParams);
-    semFiltros.delete('tecnica');
-    semFiltros.delete('prioridade');
-    semFiltros.delete('maquina');
-    setSearchParamsUrl(semFiltros, { replace: true });
+    setSelectedTechnique('all');
+    setSelectedPriority('all');
+    setSelectedMachine('all');
     setSearchTerm('');
   };
 
   // Quick actions
   const handleQuickAction = useCallback(async (jobId: string, action: string) => {
-    // A.3.4: acao move:<status> vem do menu Mover para — teclado e acessibilidade,
-    // sem precisar arrastar o cartao entre colunas.
-    const mapping = action.startsWith('move:')
-      ? {
-          status: action.slice(5) as JobStatus,
-          label: ALL_KANBAN_COLUMNS.find(c => c.status === action.slice(5))?.label ?? action.slice(5),
-        }
-      : quickActionMap[action];
+    const mapping = quickActionMap[action];
     if (!mapping) return;
 
     const job = jobs.find(j => j.id === jobId);
@@ -290,13 +207,6 @@ export default function KanbanBoard() {
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
               expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
-              // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
-              // voltava para "Agendado" com o cronometro rodando.
-              restore: {
-                actual_start_time: job.actual_start_time ?? null,
-                actual_end_time: job.actual_end_time ?? null,
-                operator_id: job.operator_id ?? null,
-              },
             });
           } catch {
             toast.error('Nao foi possivel desfazer: o job ja avancou');
@@ -456,7 +366,6 @@ export default function KanbanBoard() {
         <DroppableColumn
           key={column.status}
           {...column}
-          moveTargets={ALL_KANBAN_COLUMNS}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
           getMachineById={getMachineById}
@@ -472,15 +381,7 @@ export default function KanbanBoard() {
 
   return (
     <MainLayout>
-      <JobDetailsModal
-        job={activeJobDeepLinked}
-        {...jobNavigation}
-        open={isJobModalOpen}
-        onOpenChange={(open) => {
-          setIsModalOpen(open);
-          if (!open) clearDeepLink();
-        }}
-      />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
 
       <DndContext
         sensors={sensors}
@@ -494,8 +395,6 @@ export default function KanbanBoard() {
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* Header */}
-          {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
-              (a direita), em vez de espalhada pelo corpo da pagina. */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-3">
@@ -506,13 +405,6 @@ export default function KanbanBoard() {
               </div>
               <p className="text-muted-foreground text-sm">
                 Arraste cards para alterar status {isUpdating && '• Atualizando...'}
-                {/* A.18.82: operador precisa saber se esta vendo dado velho */}
-                {jobsUpdatedAt ? (
-                  <span className="ml-2 text-xs text-muted-foreground/80">
-                    • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                    {isFetchingJobs ? ' (atualizando...)' : ''}
-                  </span>
-                ) : null}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -595,24 +487,8 @@ export default function KanbanBoard() {
               <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
                 <RotateCcw className="h-3 w-3" /> Retrabalho
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={async () => {
-                // A.18.126: "estes jobs" não dizia nada — quem apaga em lote
-                // precisa ver na confirmação o que e quanto está apagando.
-                const selecionados = filteredJobs.filter(j => selectedJobs.has(j.id));
-                const nomes = selecionados.slice(0, 3).map(j => `${j.client} · ${j.product}`);
-                const restantes = selecionados.length - nomes.length;
-                const ok = await confirm({
-                  title: selecionados.length === 1
-                    ? 'Excluir permanentemente este job?'
-                    : `Excluir permanentemente ${selecionados.length} jobs?`,
-                  description: [
-                    nomes.length ? `${nomes.join('; ')}${restantes > 0 ? ` e mais ${restantes}` : ''}.` : '',
-                    'A exclusão não tem desfazer.',
-                  ].filter(Boolean).join(' '),
-                  confirmLabel: 'Excluir',
-                  variant: 'destructive',
-                });
-                if (ok) handleBulkAction('delete');
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={() => {
+                if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
               }}>
                 <Trash2 className="h-3 w-3" /> Excluir
               </Button>
@@ -643,7 +519,6 @@ export default function KanbanBoard() {
                           <DroppableColumn
                             key={`${group.id}-${column.status}`}
                             {...column}
-                            moveTargets={ALL_KANBAN_COLUMNS}
                             jobs={columnJobs}
                             getTechniqueById={getTechniqueById}
                             getMachineById={getMachineById}
@@ -652,8 +527,6 @@ export default function KanbanBoard() {
                             selectedJobs={selectedJobs}
                             onSelectJob={handleSelectJob}
                             onQuickAction={handleQuickAction}
-                            isCollapsed={colunaRecolhida(column.status)}
-                            onCollapsedChange={(c) => alternarColuna(column.status, c)}
                           />
                         );
                       })}
@@ -700,17 +573,15 @@ export default function KanbanBoard() {
                     <DroppableColumn
                       key={column.status}
                       {...column}
-                      moveTargets={ALL_KANBAN_COLUMNS}
                       jobs={getJobsByStatus(column.status)}
                       getTechniqueById={getTechniqueById}
                       getMachineById={getMachineById}
                       onJobClick={handleJobClick}
                       viewMode={viewMode}
+                      wipLimit={column.wipLimit}
                       selectedJobs={selectedJobs}
                       onSelectJob={handleSelectJob}
                       onQuickAction={handleQuickAction}
-                      isCollapsed={colunaRecolhida(column.status)}
-                      onCollapsedChange={(c) => alternarColuna(column.status, c)}
                     />
                   ))}
                 </div>
