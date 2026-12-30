@@ -1,8 +1,6 @@
-import { useState, useMemo, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useState, useMemo } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,40 +8,32 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
-const UtilizationHeatmap = lazyWithRetry(() => import('@/components/scheduling/UtilizationHeatmap').then(m => ({ default: m.UtilizationHeatmap })));
-const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
-const CalendarToolbar = lazyWithRetry(() => import('@/components/calendar/CalendarToolbar').then(m => ({ default: m.CalendarToolbar })));
+import { CalendarHeader } from '@/components/calendar/CalendarHeader';
+import { UtilizationHeatmap } from '@/components/scheduling/UtilizationHeatmap';
+import { CalendarFilters } from '@/components/calendar/CalendarFilters';
+import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { JobQuickActions } from '@/components/calendar/JobQuickActions';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/features/jobs';
-import { useUpdateJobStatus } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useUpdateJobStatus } from '@/hooks/useJobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/features/jobs';
-import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
+import { DbJob, DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } from '@dnd-kit/core';
-import { useWeeklyDragDrop } from '@/features/jobs';
+import { useWeeklyDragDrop } from '@/hooks/useWeeklyDragDrop';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
 // Helper components for DnD
-interface DraggableJobProps {
-  job: DbJob;
-  isConflict: boolean;
-  onClick: () => void;
-  statusColorsSolid: Record<JobStatus, string>;
-  statusLabels: Record<JobStatus, string>;
-  updateStatus: (args: { jobId: string; status: JobStatus }) => void;
-}
-function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: DraggableJobProps) {
+function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: any) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: job.id,
   });
@@ -64,7 +54,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               'border transition-all duration-200 hover:scale-[1.02]',
               'focus:outline-none focus:ring-2 focus:ring-primary/40',
               statusColorsSolid[job.status as JobStatus],
-              isConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse'
+              isConflict && 'ring-2 ring-destructive/70 animate-pulse'
             )}
           >
             <span className="text-white/90 inline-flex items-center gap-1">
@@ -101,9 +91,9 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               </div>
             )}
             <div className="pt-2 border-t border-border/40 mt-2 flex justify-end">
-              <JobQuickActions
-                jobId={job.id}
-                currentStatus={job.status as JobStatus}
+              <JobQuickActions 
+                jobId={job.id} 
+                currentStatus={job.status as JobStatus} 
                 onStatusChange={(id, status) => updateStatus({ jobId: id, status })}
               />
             </div>
@@ -114,12 +104,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
   );
 }
 
-interface DroppableCellProps {
-  children: React.ReactNode;
-  id: string;
-  isToday: boolean;
-}
-function DroppableCell({ children, id, isToday }: DroppableCellProps) {
+function DroppableCell({ children, id, isToday }: any) {
   const { isOver, setNodeRef } = useDroppable({
     id,
   });
@@ -151,7 +136,7 @@ export default function WeeklyCalendar() {
   const { mutate: updateStatus } = useUpdateJobStatus();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay } = useCalendarPreferences('weekly');
-
+  
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
     filters,
@@ -173,8 +158,9 @@ export default function WeeklyCalendar() {
   const weekJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
+      return jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
 
@@ -193,7 +179,7 @@ export default function WeeklyCalendar() {
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)?.machines.push(m);
+      map.get(tech.id)!.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [filteredMachines, techniques, prefs.groupBy]);
@@ -201,10 +187,9 @@ export default function WeeklyCalendar() {
   const jobsByMachineAndDay = useMemo(() => {
     const grouped: Record<string, Record<string, DbJob[]>> = {};
     weekJobs.forEach((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      if (!job.machine_id || !jobDate) return;
+      if (!job.machine_id || !job.scheduled_date) return;
       if (!grouped[job.machine_id]) grouped[job.machine_id] = {};
-      const dayKey = format(jobDate, 'yyyy-MM-dd');
+      const dayKey = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
       if (!grouped[job.machine_id][dayKey]) grouped[job.machine_id][dayKey] = [];
       grouped[job.machine_id][dayKey].push(job);
     });
@@ -308,53 +293,47 @@ export default function WeeklyCalendar() {
         <Breadcrumbs />
 
         <div className="space-y-4">
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
-            <CalendarHeader
-              title="Calendário Semanal"
-              subtitle="Visualização panorâmica da semana por máquina"
-              selectedDate={selectedDate}
-              onDateChange={setSelectedDate}
-              onPrev={() => setSelectedDate(subWeeks(selectedDate, 1))}
-              onNext={() => setSelectedDate(addWeeks(selectedDate, 1))}
-              onToday={() => setSelectedDate(new Date())}
-              conflictCount={weekConflicts.length}
-              jobCount={weekJobs.length}
-              rangeLabel={`${format(weekStart, 'dd MMM', { locale: ptBR })} - ${format(weekEnd, 'dd MMM', { locale: ptBR })}`}
-              todayLabel="Esta Semana"
-              filtersSlot={
-                <CalendarFilters
-                  filters={filters}
-                  jobs={jobs}
-                  techniques={techniques}
-                  machines={machines}
-                  activeCount={activeCount}
-                  onToggle={toggleArrayValue}
-                  onUpdate={updateFilter}
-                  onClear={clearFilters}
-                />
-              }
-            />
-          </Suspense></SectionErrorBoundary>
+          <CalendarHeader
+            title="Calendário Semanal"
+            subtitle="Visualização panorâmica da semana por máquina"
+            selectedDate={selectedDate}
+            onDateChange={setSelectedDate}
+            onPrev={() => setSelectedDate(subWeeks(selectedDate, 1))}
+            onNext={() => setSelectedDate(addWeeks(selectedDate, 1))}
+            onToday={() => setSelectedDate(new Date())}
+            conflictCount={weekConflicts.length}
+            jobCount={weekJobs.length}
+            rangeLabel={`${format(weekStart, 'dd MMM', { locale: ptBR })} - ${format(weekEnd, 'dd MMM', { locale: ptBR })}`}
+            todayLabel="Esta Semana"
+            filtersSlot={
+              <CalendarFilters
+                filters={filters}
+                jobs={jobs}
+                techniques={techniques}
+                machines={machines}
+                activeCount={activeCount}
+                onToggle={toggleArrayValue}
+                onUpdate={updateFilter}
+                onClear={clearFilters}
+              />
+            }
+          />
 
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg" />}>
-            <CalendarToolbar
-              zoom={prefs.zoom}
-              onZoomChange={setZoom}
-              groupBy={prefs.groupBy}
-              onGroupByChange={setGroupBy}
-              overlays={prefs.overlays}
-              onToggleOverlay={toggleOverlay}
-              onExportPdf={() => {}}
-              onExportICal={() => {}}
-              onShowOnboarding={() => {}}
-            />
-          </Suspense></SectionErrorBoundary>
+          <CalendarToolbar
+            zoom={prefs.zoom}
+            onZoomChange={setZoom}
+            groupBy={prefs.groupBy}
+            onGroupByChange={setGroupBy}
+            overlays={prefs.overlays}
+            onToggleOverlay={toggleOverlay}
+            onExportPdf={() => {}}
+            onExportICal={() => {}}
+            onShowOnboarding={() => {}}
+          />
 
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
-            <Card className="p-3 bg-card/50 border-border/40">
-               <UtilizationHeatmap jobs={weekJobs} machines={filteredMachines} />
-            </Card>
-          </Suspense></SectionErrorBoundary>
+          <Card className="p-3 bg-card/50 border-border/40">
+             <UtilizationHeatmap jobs={weekJobs} machines={filteredMachines} />
+          </Card>
         </div>
 
         <DndContext
@@ -365,7 +344,7 @@ export default function WeeklyCalendar() {
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span className="hidden sm:inline">
                   Semana {format(weekStart, 'ww', { locale: ptBR })} de {format(weekStart, 'yyyy')}
