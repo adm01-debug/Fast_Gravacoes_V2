@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { intervaloAuto } from '@/lib/queryConfig';
 
 /**
  * Resumo agregado da saúde do sistema (`public.get_system_status_summary`).
@@ -58,7 +59,7 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
 export function useSystemStatusSummary() {
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
-    refetchInterval: 120_000,
+    refetchInterval: () => intervaloAuto(120_000),
     retry: false,
     queryFn: async () => {
       const { data, error } = await (

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
+import { montarLinhaDeLog } from "./linhaDeLog.ts";
 
 const PAGE_SIZE = 5000;
 const MAX_PAGES = 20; // hard cap: 100k rows per table
@@ -95,14 +96,15 @@ serve(async (req) => {
     const incomplete = failedTables.length > 0;
 
     // Log backup — failure here is non-fatal but should be visible.
-    const { error: logError } = await supabase.from("backup_logs").insert({
-      backup_id: backupId,
-      tables_backed_up: results,
-      created_at: new Date().toISOString(),
-      storage_path: `backups/${backupId}/`,
-      row_counts: results,
-      truncated_tables: truncatedTables.length > 0 ? truncatedTables : null,
-    });
+    const { error: logError } = await supabase.from("backup_logs").insert(
+      montarLinhaDeLog({
+        backupId,
+        results,
+        truncatedTables,
+        failedTables,
+        criadoEm: new Date().toISOString(),
+      }),
+    );
     if (logError) {
       console.error("backup-scheduler: failed to write backup_logs entry:", logError.message);
     }
