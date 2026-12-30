@@ -1,4 +1,4 @@
-import { JobStatus } from '@/types/job';
+import { JobStatus } from '@/types/scheduling';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import {

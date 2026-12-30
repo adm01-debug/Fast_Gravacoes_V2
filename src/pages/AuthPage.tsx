@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Loader2, Moon, Sun, KeyRound } from 'lucide-react';
@@ -87,8 +87,8 @@ export default function AuthPage() {
   return (
     <AuthErrorBoundary>
       <Helmet>
-        <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES para gerenciar sua produção industrial." />
+        <title>{t('auth.login')} | 52 STÚDIOS DE GRAVAÇÃO</title>
+        <meta name="description" content="Acesse o sistema 52 STÚDIOS DE GRAVAÇÃO para gerenciar sua produção industrial." />
       </Helmet>
 
       <div className="min-h-screen w-full flex bg-[#050505] text-white font-display selection:bg-[#FF5A1F]/30">
@@ -98,15 +98,12 @@ export default function AuthPage() {
           <div className="absolute -right-20 top-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-gradient-to-br from-[#FF5A1F]/20 to-transparent blur-[120px] pointer-events-none" />
 
           <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between h-full w-full">
-            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center">
-              <picture>
-                <source srcSet="/logo.webp" type="image/webp" />
-                <img
-                  src="/logo.png"
-                  alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
-                  className="h-16 xl:h-20 w-auto object-contain"
-                />
-              </picture>
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-[#FF5A1F] grid place-items-center font-black text-xl rounded-md text-white">F</div>
+              <div>
+                <h1 className="text-base font-extrabold tracking-tight uppercase leading-none">52 STÚDIOS DE GRAVAÇÃO</h1>
+                <p className="text-[10px] text-zinc-500 tracking-[0.2em] font-medium uppercase mt-1">Sistema de Produção</p>
+              </div>
             </motion.div>
 
             <div className="max-w-2xl space-y-6">
@@ -143,15 +140,9 @@ export default function AuthPage() {
         {/* RIGHT — Login form */}
         <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
           {/* Mobile brand */}
-          <div className="lg:hidden flex items-center mb-10">
-            <picture>
-              <source srcSet="/logo.webp" type="image/webp" />
-              <img
-                src="/logo.png"
-                alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
-                className="h-12 w-auto object-contain"
-              />
-            </picture>
+          <div className="lg:hidden flex items-center gap-2 mb-10">
+            <div className="w-9 h-9 bg-[#FF5A1F] grid place-items-center font-black rounded-md">F</div>
+            <span className="font-extrabold tracking-tight uppercase">52 STÚDIOS DE GRAVAÇÃO</span>
           </div>
 
           {/* Top utility */}
@@ -181,7 +172,7 @@ export default function AuthPage() {
                   </div>
 
                   <footer className="mt-16 text-center">
-                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES • Indústria 4.0</p>
+                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} 52 STÚDIOS DE GRAVAÇÃO • Indústria 4.0</p>
                   </footer>
                 </motion.div>
               )}
