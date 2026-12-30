@@ -55,7 +55,7 @@ export function useDailySummaryNotifications() {
       }
 
       return data as DailySummary;
-    } catch {
+    } catch (error) {
       return null;
     } finally {
       setIsLoading(false);
