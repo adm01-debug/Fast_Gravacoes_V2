@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   CheckCircle2,
@@ -10,7 +11,9 @@ import {
   AlertTriangle,
   ListTodo,
   Plus,
-  Send
+  Send,
+  Link2,
+  ExternalLink
 } from 'lucide-react';
 import {
   Dialog,
@@ -373,6 +376,32 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             </TabsContent>
 
             <TabsContent value="notes" className="mt-0 space-y-4">
+              {/* A.8.4 — atalhos que o turno anterior deixou */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium flex items-center gap-2">
+                  <Link2 className="h-4 w-4" /> Links de contexto
+                </p>
+                {(handover.context_links ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum link anexado a esta passagem.
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {(handover.context_links ?? []).map((link: string) => (
+                      <li key={link}>
+                        <Link
+                          to={link}
+                          className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span className="truncate flex-1">{link}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
               <Textarea
                 placeholder="Observações gerais sobre a passagem de turno..."
                 rows={6}

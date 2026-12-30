@@ -1,5 +1,9 @@
 # Lote 07 — Admin, Configurações e Integrações
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria de **estado do código** (não de runtime). Data: 2026-08-16.
 > Todos os `.md` do repositório (CLAUDE.md, ANALISE_TECNICA_SISTEMA.md, AUDITORIA_*) foram
 > tratados como **hipótese**, nunca como fonte de verdade. Cada linha abaixo aponta um
