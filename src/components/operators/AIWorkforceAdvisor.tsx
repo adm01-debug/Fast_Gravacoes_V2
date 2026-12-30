@@ -5,7 +5,7 @@ import { BrainCircuit, TrendingUp, AlertCircle, Zap, CheckCircle2, Lightbulb, In
 import { Badge } from '@/components/ui/badge';
 import type { OperatorProductivityMetrics } from '@/features/production/hooks/useOperatorProductivity';
 import type { OperatorGoal } from '@/features/production/hooks/useOperatorGoals';
-import { buildWorkforceInsights, pct, type InsightType } from './workforceInsights';
+import { buildWorkforceInsights, pct, type Insight, type InsightType } from './workforceInsights';
 
 /**
  * Etapa 073 (achado UI-15): o painel exibia quatro "recomendacoes de IA"
@@ -62,7 +62,7 @@ export function AIWorkforceAdvisor({ operators, goals = [] }: AIWorkforceAdvisor
             >
               <div className="mt-0.5 shrink-0">{ICONS[insight.type]}</div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold leading-snug">{insight.title}</h3>
+                <h4 className="text-sm font-bold leading-snug">{insight.title}</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">{insight.description}</p>
               </div>
             </div>
