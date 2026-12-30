@@ -48,6 +48,7 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Legend,
+  asNumber,
 } from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
@@ -388,8 +389,8 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px',
                         }}
-                        formatter={(value: number, name: string) => [
-                          value,
+                        formatter={(value, name) => [
+                          asNumber(value),
                           name === 'achieved' ? 'Atingidas' : 'Não atingidas'
                         ]}
                       />
