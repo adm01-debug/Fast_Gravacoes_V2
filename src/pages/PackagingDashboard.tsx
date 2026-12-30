@@ -9,29 +9,19 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
-import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, Volume2 as VolumeIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
-import { useAuth } from '@/features/auth';
-import { useDebounce } from '@/hooks/useDebounce';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { MainLayout } from '@/components/layout/MainLayout';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
-  const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
-  const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [reassignOpen, setReassignOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
-  const debouncedSearch = useDebounce(searchTerm, 250);
-  const { user } = useAuth();
   const { data: allTasks, isLoading } = usePackagingQueue();
   const { data: settings } = usePackagingSettings();
 
@@ -41,28 +31,11 @@ export default function PackagingDashboard() {
   }, [allTasks, settings]);
   const overdueCount = overdueTasks.length;
 
-  const mineCount = useMemo(() => {
-    if (!user || !allTasks) return 0;
-    return allTasks.filter(t => t.assigned_to === user.id).length;
-  }, [allTasks, user]);
-
   const filteredTasks = useMemo(() => {
-    let list = allTasks ?? [];
-    if (mineOnly && user) list = list.filter(t => t.assigned_to === user.id);
-    if (overdueOnly && settings) list = list.filter(t => computeSla(t, settings).level === 'overdue');
-    const term = debouncedSearch.trim().toLowerCase();
-    if (term) {
-      list = list.filter(t => {
-        const j = t.jobs;
-        return (
-          (j?.order_number ?? '').toLowerCase().includes(term) ||
-          (j?.client ?? '').toLowerCase().includes(term) ||
-          (j?.product ?? '').toLowerCase().includes(term)
-        );
-      });
-    }
-    return list;
-  }, [allTasks, overdueOnly, mineOnly, settings, user, debouncedSearch]);
+    const list = allTasks ?? [];
+    if (!overdueOnly || !settings) return list;
+    return list.filter(t => computeSla(t, settings).level === 'overdue');
+  }, [allTasks, overdueOnly, settings]);
 
   const grouped = useMemo(() => {
     const list = filteredTasks;
@@ -76,7 +49,7 @@ export default function PackagingDashboard() {
   }, [filteredTasks]);
 
   return (
-    <MainLayout>
+    <>
       <Helmet>
         <title>Manuseio e Embalagem — Fast Gravações</title>
         <meta name="description" content="Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." />
@@ -99,42 +72,7 @@ export default function PackagingDashboard() {
           </Button>
         </div>
 
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="relative w-full sm:w-72">
-            <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por pedido, cliente ou produto…"
-              aria-label="Buscar tarefas"
-              className="pl-8 pr-8 h-9"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                aria-label="Limpar busca"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center flex-wrap gap-2">
-          <Toggle
-            pressed={mineOnly}
-            onPressedChange={setMineOnly}
-            aria-label="Filtrar somente minhas tarefas"
-            variant="outline"
-            size="sm"
-            disabled={!user}
-          >
-            <UserIcon className="h-4 w-4 mr-2" />
-            Minhas tarefas
-            {mineCount > 0 && (
-              <Badge variant="secondary" className="ml-2">{mineCount}</Badge>
-            )}
-          </Toggle>
+        <div className="flex items-center justify-end">
           <Toggle
             pressed={overdueOnly}
             onPressedChange={setOverdueOnly}
@@ -212,19 +150,6 @@ export default function PackagingDashboard() {
             <UsersIcon className="h-4 w-4 mr-2" />
             Reatribuir SLA vencido
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-2"
-            onClick={() => {
-              toast.info('Buscando impressoras térmicas na rede...');
-              setTimeout(() => toast.success('Impressora ZEBRA-GK420t encontrada e conectada.'), 1500);
-            }}
-          >
-            <PrinterIcon className="h-4 w-4 mr-2" />
-            Impressoras
-          </Button>
-          </div>
         </div>
 
         <PackagingStatsCards tasks={allTasks ?? []} />
@@ -271,29 +196,10 @@ export default function PackagingDashboard() {
               emptyLabel="Nenhuma tarefa concluída hoje."
               onOpen={setOpenTaskId}
             />
-            <div className="mt-4 flex justify-end">
-              <Button 
-                onClick={() => toast.success('Manifesto de carga gerado para as tarefas concluídas hoje.')}
-                disabled={grouped.completedToday.length === 0}
-              >
-                <FileTextIcon className="h-4 w-4 mr-2" />
-                Gerar Manifesto de Carga
-              </Button>
-            </div>
           </TabsContent>
           <TabsContent value="quality" className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-4">
-                <PackagingQualityDashboard />
-                <PackagingThroughputTable days={30} />
-              </div>
-              <div className="lg:col-span-1">
-                <PackagingLeaderboard />
-              </div>
-            </div>
-          </TabsContent>
-          <TabsContent value="settings" className="mt-4">
-            <PackagingSlaOverridesManager />
+            <PackagingQualityDashboard />
+            <PackagingThroughputTable days={30} />
           </TabsContent>
         </Tabs>
 
@@ -309,6 +215,6 @@ export default function PackagingDashboard() {
           title="Reatribuir tarefas com SLA vencido"
         />
       </div>
-    </MainLayout>
+    </>
   );
 }
