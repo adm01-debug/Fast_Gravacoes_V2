@@ -5,6 +5,8 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
+import { DesktopOnly, MobileOnly } from '@/components/layout/ResponsiveContainer';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -114,6 +116,7 @@ export default function OperatorView() {
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
+      <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
         <OfflineSyncIndicator variant="full" />
@@ -121,7 +124,11 @@ export default function OperatorView() {
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
-            <p className="text-muted-foreground text-sm">Gerencie suas produções {!isOnline && '(Modo Offline)'}</p>
+                        <p className="text-muted-foreground text-sm">Gerencie suas produções</p>
+            <DesktopOnly>
+              <p className="text-xs text-muted-foreground mt-1">Dica: puxe a tela para baixo para atualizar os dados.</p>
+            </DesktopOnly>
+            {!isOnline && <MobileOnly><p className="text-xs text-warning mt-1">Modo Offline</p></MobileOnly>}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Select value={effectiveMachineFilter} onValueChange={setSelectedMachine}>
@@ -197,6 +204,7 @@ export default function OperatorView() {
 
         {!focusMode && jobs && <OperatorQuickHistory jobs={jobs} getTechniqueName={(id) => getTechniqueById(id)?.name} />}
       </div>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }
