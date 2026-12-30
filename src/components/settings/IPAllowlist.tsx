@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
@@ -27,7 +27,6 @@ interface IPEntry {
 }
 
 export function IPAllowlist() {
-  const campoUid = useId();
   const { user, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -202,9 +201,9 @@ export function IPAllowlist() {
 
                 {!isGlobal && (
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-1`}>Usuário específico</Label>
+                    <Label>Usuário específico</Label>
                     <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                      <SelectTrigger id={`${campoUid}-1`}>
+                      <SelectTrigger>
                         <SelectValue placeholder="Selecione um usuário" />
                       </SelectTrigger>
                       <SelectContent>
