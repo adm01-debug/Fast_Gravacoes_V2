@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
+import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
 // WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos
@@ -8,7 +9,7 @@ import { handler } from "./index.ts";
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
 export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  BITRIX24: WEBHOOK_TEST_SECRET,
+  EXTERNAL_SYSTEM: WEBHOOK_TEST_SECRET,
   STRIPE: WEBHOOK_TEST_SECRET,
 };
 
@@ -69,17 +70,17 @@ async function testSignedContract(
 // antes de chegar à validação de contrato. Os casos válidos existem para provar
 // que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
 Deno.test({
-  name: "webhook-handler: Valid bitrix24 payload",
+  name: "webhook-handler: valid external_system payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    Deno.env.set("WEBHOOK_SECRET_BITRIX24", WEBHOOK_TEST_SECRET);
+    Deno.env.set("WEBHOOK_SECRET_EXTERNAL_SYSTEM", WEBHOOK_TEST_SECRET);
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" }
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" }
     };
-    await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
+    await testSignedContract(payload, 200, "Should accept valid external_system payload");
   }
 });
 
@@ -114,12 +115,28 @@ Deno.test({
 });
 
 Deno.test({
+  name: "webhook-handler: Dados da fonte invalidos",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    // `stripe` e a unica fonte com schema de `data`; payload sem `id` e recusado.
+    const payload = {
+      source: "stripe",
+      event: "checkout.session.completed",
+      data: { title: "Sem id" }
+    };
+    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
+    assertEquals(body.error, "Invalid data payload for source");
+  }
+});
+
+Deno.test({
   name: "webhook-handler: Missing required fields",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24"
+      source: "external_system"
       // Missing event and data
     };
     const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
@@ -150,9 +167,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
@@ -171,9 +188,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
@@ -186,3 +203,33 @@ Deno.test({
     assertEquals(resp.status, 401);
   },
 });
+
+// A.22b.74: contrato HTTP da function no harness generico.
+runContractSuite("webhook-handler", handler, [
+  {
+    nome: "POST com JSON invalido devolve 400",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
+    },
+  },
+  {
+    nome: "POST sem assinatura devolve 401",
+    montar: () =>
+      requestJson("POST", {
+        source: "bitrix24",
+        event: "ONCRMDEALADD",
+        data: { id: "123", title: "New Deal" },
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+    },
+  },
+]);
