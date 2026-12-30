@@ -1,34 +1,34 @@
-import { ReactNode, Suspense, useEffect } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { ReactNode, lazy, Suspense } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/features/auth';
+import { SessionProvider } from '@/hooks/useSessionTimeout';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 // Lazy-load non-critical layout components
-const AssistantButton = lazyWithRetry(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
-const NotificationIntegrator = lazyWithRetry(() => import('@/features/notifications').then(m => ({ default: m.NotificationIntegrator })));
-const RealtimeIndicator = lazyWithRetry(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
-const OperatorMachinesIndicator = lazyWithRetry(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
-const QuickFavoritesBar = lazyWithRetry(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
-const OfflineReadyIndicator = lazyWithRetry(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
-const MobileNavigation = lazyWithRetry(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
-const MobileQuickActions = lazyWithRetry(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
-
-const SystemOnboarding = lazyWithRetry(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
-const Breadcrumbs = lazyWithRetry(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
-const BackButton = lazyWithRetry(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
-const SwipeIndicator = lazyWithRetry(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
-const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
+const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
+const NotificationIntegrator = lazy(() => import('../notifications/NotificationIntegrator').then(m => ({ default: m.NotificationIntegrator })));
+const RealtimeIndicator = lazy(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
+const OperatorMachinesIndicator = lazy(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
+const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
+const OfflineReadyIndicator = lazy(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
+const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
+const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
+const CommandPaletteAdvanced = lazy(() => import('../navigation/CommandPaletteAdvanced').then(m => ({ default: m.CommandPaletteAdvanced })));
+const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
+const Breadcrumbs = lazy(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
+const BackButton = lazy(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
+const SwipeIndicator = lazy(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
+const TopProgressBar = lazy(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
 
 
 
@@ -36,11 +36,7 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
-import { trackNavBack } from '@/lib/navTelemetry';
+import { useNavigate } from 'react-router-dom';
 
 
 
@@ -52,11 +48,10 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
+  const navigate = useNavigate();
   const { unreadCount } = useNotifications();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
 
 
   // Dynamic page title for SEO
@@ -65,57 +60,11 @@ export function MainLayout({ children }: MainLayoutProps) {
   // Navigation global hotkeys
   useNavigationHotkeys();
 
-  // Deep-link com foco (?focus=<id> → scroll + destaque no item)
-  useDeepLinkFocus();
-
-  // Acessibilidade: ao trocar de rota, move o foco para o h1 da página
-  // para leitores de tela anunciarem o novo contexto. Retenta por ~2s:
-  // em navegação fria para página lazy o destino (e o h1) monta depois
-  // do primeiro timer — sem retry o foco ficaria fora da página nova.
-  useEffect(() => {
-    let timer = 0;
-    let attempts = 0;
-    const tryFocusHeading = () => {
-      // Não rouba o foco se o usuário já está interagindo (input, dialog…)
-      const active = document.activeElement as HTMLElement | null;
-      if (active && active !== document.body && active.tagName !== 'MAIN' && active.id !== 'main-content-scroll') {
-        // Foco em dialog aberto: nunca rouba.
-        if (active.closest('[role="dialog"], [role="alertdialog"]')) return;
-        // Foco dentro do <main> pode ser um controle da ROTA QUE SAI —
-        // transições duram até ~800ms, mais que o delay inicial de 400ms:
-        // ela vai desmontar e devolver o foco ao body, então retenta em
-        // vez de desistir. Se for interação real na página nova, o retry
-        // simplesmente não move o foco (sem roubo).
-        const container = document.querySelector<HTMLElement>('#main-content-scroll');
-        if (container?.contains(active)) {
-          attempts += 1;
-          if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
-          return;
-        }
-        // Foco no chrome persistente (sidebar/header): é o controle que
-        // disparou a navegação — segue para anunciar a página nova no h1.
-      }
-      const heading = document.querySelector<HTMLElement>('#main-content-scroll h1');
-      if (heading) {
-        heading.setAttribute('tabindex', '-1');
-        heading.focus({ preventScroll: true });
-        return;
-      }
-      attempts += 1;
-      if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
-    };
-    timer = window.setTimeout(tryFocusHeading, 400);
-    return () => window.clearTimeout(timer);
-  }, [location.pathname]);
-
   // Swipe to back on mobile
   const { ref: swipeRef } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
-        trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
-        // Sentinela ativa = dialog aberto — Back fecha o dialog, não
-        // deve pedir confirmação de descarte do formulário atr��s dele.
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        navigate(-1);
       }
     },
     threshold: 80,
@@ -124,10 +73,11 @@ export function MainLayout({ children }: MainLayoutProps) {
 
 
 
+  const shouldAnimate = !prefersReducedMotion;
 
   return (
     <SessionProvider>
-      <div className="flex h-dvh w-full bg-background overflow-hidden">
+      <div className="flex h-screen w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
         <SkipLinks />
         <Suspense fallback={null}>
@@ -141,9 +91,8 @@ export function MainLayout({ children }: MainLayoutProps) {
           ref={swipeRef as React.RefObject<HTMLDivElement>}
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
-            "h-full scrollbar-thin outline-none"
+            "h-full scrollbar-thin"
           )}
-          id="main-content-scroll"
         >
 
           <OfflineStatusBanner />
@@ -171,11 +120,11 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-              <Button variant="ghost" size="icon" className="relative h-11 w-11" aria-label="Abrir notificações">
+            <Link to="/notifications">
+              <Button variant="ghost" size="icon" className="relative h-9 w-9">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
+                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-background">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </Badge>
                 )}
@@ -199,11 +148,11 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-              <Button variant="ghost" size="icon" className="relative min-h-11 min-w-11" aria-label="Abrir notificações">
-                <Bell className="h-5 w-5" />
+            <Link to="/notifications">
+              <Button variant="ghost" size="icon" className="relative h-8 w-8">
+                <Bell className="h-4.5 w-4.5" />
                 {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
+                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-3.5 min-w-[14px] px-0.5 rounded-full flex items-center justify-center text-[8px] font-black border border-background">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </Badge>
                 )}
@@ -220,9 +169,8 @@ export function MainLayout({ children }: MainLayoutProps) {
             "transition-all duration-300"
           )}>
 
-            {/* Global Navigation Header - Only show when not on home page or auth pages */}
-            {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-              <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+            {/* Global Navigation Header - Only show when not on home page or root-level dashboard */}
+            <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
               <div className="flex items-center gap-4">
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
@@ -236,10 +184,10 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
               
               <div className="hidden sm:flex items-center gap-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                   </span>
                   Sistema Online
                 </div>
@@ -248,7 +196,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 </Suspense>
               </div>
             </header>
-            )}
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
@@ -284,7 +231,9 @@ export function MainLayout({ children }: MainLayoutProps) {
         <Suspense fallback={EmptyFallback}>
           <NotificationIntegrator />
         </Suspense>
-        {/* CommandPaletteAdvanced é montado globalmente em ProductDesignProvider (gated por auth) */}
+        <Suspense fallback={EmptyFallback}>
+          <CommandPaletteAdvanced />
+        </Suspense>
         <Suspense fallback={EmptyFallback}>
           <SystemOnboarding />
         </Suspense>
