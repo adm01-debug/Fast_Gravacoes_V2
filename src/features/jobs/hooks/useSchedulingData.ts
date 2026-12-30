@@ -1,13 +1,12 @@
-import { useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useMemo, useCallback } from 'react';
+import { useEffect, useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
 import { type Machine as DbMachine } from '../../production/services/machinesService';
 import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
-import { formatDateOnly } from '@/lib/dateUtils';
 import { jobsService } from '../services/jobsService';
 import { machinesService } from '../../production/services/machinesService';
 import { useAuth } from '@/features/auth';
@@ -64,7 +63,7 @@ export function useSchedulingData() {
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.MACHINES_ALL,
+        queryKey: QUERY_KEYS.MACHINES,
         queryFn: async () => {
           try {
             return await machinesService.getAll();
@@ -95,11 +94,33 @@ export function useSchedulingData() {
 
   const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
 
-  // Note: the original "app-core-sync" channel was removed because it collided
-  // with `useJobs`/`useMachines`/`useTechniques`, which already invalidate the
-  // same query keys via their own realtime subscriptions (see
-  // src/lib/realtimeChannel.ts). Keeping both produced Supabase's
-  // "cannot add `postgres_changes` callbacks after `subscribe()`" error.
+  // Centralized realtime subscription for core tables
+  useEffect(() => {
+    if (!queryClient || !isAuthenticated) return;
+
+    const channel = supabase
+      .channel('app-core-sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'jobs' },
+        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT })
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'techniques' },
+        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES })
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'machines' },
+        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient, isAuthenticated]);
 
   // Pre-build Maps for O(1) lookups instead of O(n) .find()
   const techniquesMap = useMemo(() => {
@@ -154,12 +175,12 @@ export function useSchedulingData() {
   // Single-pass stats computation (replaces 9+ separate .filter() calls)
   const stats = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const today = formatDateOnly(new Date());
+    const today = new Date().toISOString().split('T')[0];
 
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -193,6 +214,7 @@ export function useSchedulingData() {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
 
@@ -202,14 +224,14 @@ export function useSchedulingData() {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number | null }> = [];
+    const trend: Array<{ date: string; oee: number }> = [];
     const now = new Date();
     const days = 14;
 
     const jobsByDateMap = new Map<string, DbJob[]>();
     jobs.forEach(j => {
       if (j.status === 'finished' && j.actual_end_time) {
-        const d = formatDateOnly(new Date(j.actual_end_time));
+        const d = j.actual_end_time.substring(0, 10);
         const list = jobsByDateMap.get(d) || [];
         list.push(j);
         jobsByDateMap.set(d, list);
@@ -219,7 +241,7 @@ export function useSchedulingData() {
     for (let i = days - 1; i >= 0; i--) {
       const date = new Date(now);
       date.setDate(now.getDate() - i);
-      const dateStr = formatDateOnly(date);
+      const dateStr = date.toISOString().split('T')[0];
 
       const dayJobs = jobsByDateMap.get(dateStr) || [];
 
@@ -237,13 +259,7 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
-      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
-      if (totalActual <= 0) {
-        trend.push({ date: dateStr, oee: null });
-        continue;
-      }
-      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
+      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
@@ -268,7 +284,7 @@ export function useSchedulingData() {
     for (let i = days - 1; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = formatDateOnly(date);
+      const dateStr = date.toISOString().split('T')[0];
 
       const dayJobs = jobsByScheduledDateMap.get(dateStr) || [];
       const load = dayJobs.reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
@@ -299,10 +315,6 @@ export function useSchedulingData() {
     // Error states
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
 
-    // A.18.82: carimbo "Atualizado às" das telas de operacao
-    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
-    isFetchingJobs: jobsQuery.isFetching,
-
     // Helper functions
     getOperatorById,
     getTechniqueById,
@@ -329,10 +341,19 @@ export function useSchedulingData() {
   };
 }
 
-// Etapa 199: useJobsData e useMachinesData sairam — eram "selectors for backward
-// compatibility" sem nenhum consumidor. useTechniquesData FICA: e usado por
-// PackagingSlaOverridesManager.tsx:18.
+// Export individual hook selectors for backward compatibility
+// These use the shared query cache, so there's no duplicate fetching
+export function useJobsData() {
+  const { jobs, isLoadingJobs, refetchJobs } = useSchedulingData();
+  return { data: jobs, isLoading: isLoadingJobs, refetch: refetchJobs };
+}
+
 export function useTechniquesData() {
   const { techniques, isLoadingTechniques } = useSchedulingData();
   return { data: techniques, isLoading: isLoadingTechniques };
+}
+
+export function useMachinesData() {
+  const { machines, isLoadingMachines } = useSchedulingData();
+  return { data: machines, isLoading: isLoadingMachines };
 }
