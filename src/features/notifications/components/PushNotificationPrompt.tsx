@@ -100,7 +100,7 @@ export function PushNotificationPrompt({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 -mt-1 -mr-2"
+                      className="-mt-1 -mr-2"
                       onClick={handleDismiss}
                     >
                       <X className="w-4 h-4" />

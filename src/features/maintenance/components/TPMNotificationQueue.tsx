@@ -209,7 +209,7 @@ export function TPMNotificationQueue() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-primary"
+                        className="text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
                         title="Tentar novamente"
                       >

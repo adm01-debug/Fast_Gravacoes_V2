@@ -106,7 +106,7 @@ export function KanbanAIAdvisor() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-primary"
+            className="text-muted-foreground hover:text-primary"
             onClick={() => setShowSettings(true)}
           >
             <Settings className="h-4 w-4" />
