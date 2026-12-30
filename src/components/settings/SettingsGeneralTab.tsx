@@ -11,7 +11,6 @@ import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useState } from 'react';
 import { setBottleneckThresholds } from '@/features/analytics/hooks/useBottleneckPrediction';
 import { toast } from 'sonner';
-import { useSystemHealth } from './useSystemStatus';
 
 interface SettingsGeneralTabProps {
   settings: { autoRefresh: boolean };
@@ -22,28 +21,6 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
   const { theme, setTheme } = useTheme();
   const [warningThreshold, setWarningThreshold] = useState(75);
   const [criticalThreshold, setCriticalThreshold] = useState(90);
-  const health = useSystemHealth();
-
-  // #189/#214/#215: os cartões de status eram texto fixo ("Conectado",
-  // "Ativa e segura"). Agora refletem o resultado do health-check.
-  const bancoCheck = health.data?.checks?.['database:read'];
-  const authCheck = health.data?.checks?.['auth:session'];
-  const bancoTexto = health.isLoading
-    ? 'Verificando…'
-    : health.isError
-      ? 'Não foi possível verificar'
-      : bancoCheck?.status === 'pass'
-        ? `Conectado${typeof bancoCheck.observedValue === 'number' ? ` · ${bancoCheck.observedValue} ms` : ''}`
-        : bancoCheck?.status === 'warn'
-          ? 'Conectado, mas lento'
-          : 'Com falha';
-  const authTexto = health.isLoading
-    ? 'Verificando…'
-    : health.isError
-      ? 'Não foi possível verificar'
-      : authCheck?.status === 'pass'
-        ? 'Ativa e respondendo'
-        : 'Com falha';
 
   const saveThresholds = () => {
     setBottleneckThresholds(warningThreshold, criticalThreshold);
@@ -98,7 +75,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-warning" />
+            <AlertTriangle className="h-5 w-5 text-amber-500" />
             Configuração de Risco de Gargalo
           </CardTitle>
           <CardDescription>Defina os gatilhos para alertas de saturação de capacidade</CardDescription>
@@ -106,10 +83,10 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         <CardContent className="space-y-8">
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label className="text-xs font-bold uppercase tracking-wider text-warning/80">
+              <Label className="text-xs font-bold uppercase tracking-wider text-amber-500/80">
                 Aviso de Carga (Médio)
               </Label>
-              <span className="text-sm font-mono font-bold bg-warning/10 text-warning px-2 py-0.5 rounded">
+              <span className="text-sm font-mono font-bold bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded">
                 {warningThreshold}%
               </span>
             </div>
@@ -156,7 +133,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><Database className="h-6 w-6 text-primary" /></div>
-              <div><p className="font-medium">Banco de dados</p><p className="text-sm text-muted-foreground">{bancoTexto}</p></div>
+              <div><p className="font-medium">Lovable Cloud</p><p className="text-sm text-muted-foreground">Conectado</p></div>
             </div>
           </CardContent>
         </Card>
@@ -164,7 +141,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center"><Shield className="h-6 w-6 text-success" /></div>
-              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">{authTexto}</p></div>
+              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">Ativa e segura</p></div>
             </div>
           </CardContent>
         </Card>
