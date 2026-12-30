@@ -7,25 +7,11 @@ import { visualizer } from 'rollup-plugin-visualizer';
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8090,
-    headers: {
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'X-XSS-Protection': '1; mode=block',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    },
+    port: 8080,
   },
   preview: {
     host: "127.0.0.1",
-    port: 8090,
-    headers: {
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'X-XSS-Protection': '1; mode=block',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    },
+    port: 8080,
   },
   plugins: [
     react(),
@@ -139,9 +125,7 @@ export default defineConfig(({ mode }) => ({
       'recharts',
       'clsx',
       'tailwind-merge',
-      'dayjs',
-      '@braintree/sanitize-url',
     ],
-    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas'],
+    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas', 'jszip'],
   },
 }));
