@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { useRBAC, PermissionGate } from '@/hooks/useRBAC';
+import { subDays, isAfter, parseISO } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,12 +28,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement } = useInventory();
+  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement } = useInventory();
+  const { hasPermission } = useRBAC();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -101,7 +105,7 @@ export default function InventoryPage() {
                   <ArrowLeftRight className="h-5 w-5 text-blue-500" />
                 </div>
               </div>
-              <p className="text-3xl font-bold">24</p>
+              <p className="text-3xl font-bold">{stats?.movementsCount24h || 0}</p>
               <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Movimentações (24h)</p>
             </CardContent>
           </Card>
@@ -113,7 +117,7 @@ export default function InventoryPage() {
                   <TrendingDown className="h-5 w-5 text-amber-500" />
                 </div>
               </div>
-              <p className="text-3xl font-bold">R$ 12k</p>
+              <p className="text-3xl font-bold">R$ {((stats?.inventoryValue || 0) / 1000).toFixed(1)}k</p>
               <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Valor em Estoque</p>
             </CardContent>
           </Card>
@@ -190,7 +194,7 @@ export default function InventoryPage() {
                             O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
                           </p>
                        </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase">
+                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
                           Ver Todas Sugestões (AI)
                        </Button>
                     </CardContent>
@@ -219,6 +223,11 @@ function InventoryCard({ item, onMovement }: { item: InventoryItem, onMovement: 
   const [quantity, setQuantity] = useState('1');
 
   const handleRecord = async () => {
+    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
+      toast.error('Saldo insuficiente para realizar a saída');
+      return;
+    }
+
     await onMovement({
       item_id: item.id,
       type: movementType,
@@ -309,9 +318,11 @@ function InventoryCard({ item, onMovement }: { item: InventoryItem, onMovement: 
             </DialogContent>
           </Dialog>
 
-          <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
-            <ArrowDownRight className="h-3 w-3" /> Saída
-          </Button>
+          <PermissionGate permission="inventory:adjust">
+            <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
+              <ArrowDownRight className="h-3 w-3" /> Saída
+            </Button>
+          </PermissionGate>
         </div>
       </CardContent>
     </Card>
@@ -319,28 +330,111 @@ function InventoryCard({ item, onMovement }: { item: InventoryItem, onMovement: 
 }
 
 function InventoryHistoryTable() {
+  const [dateFilter, setDateFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
   const { data: movements, isLoading } = useInventoryMovements();
+  const { deleteMovement } = useInventory();
+  const [rollbackId, setRollbackId] = useState<string | null>(null);
+
+  const filteredMovements = useMemo(() => {
+    if (!movements) return [];
+    let result = [...movements];
+
+    if (typeFilter !== 'all') {
+      result = result.filter(m => m.type === typeFilter);
+    }
+
+    if (dateFilter !== 'all') {
+      const now = new Date();
+      let cutoff = new Date();
+      if (dateFilter === '24h') cutoff = subDays(now, 1);
+      if (dateFilter === '7d') cutoff = subDays(now, 7);
+      if (dateFilter === '30d') cutoff = subDays(now, 30);
+      result = result.filter(m => isAfter(parseISO(m.created_at || ''), cutoff));
+    }
+
+    return result;
+  }, [movements, typeFilter, dateFilter]);
+
+  const handleExportCSV = () => {
+    import('@/hooks/utils/inventoryExport').then(module => {
+      module.exportInventoryMovementsToCSV(filteredMovements);
+    });
+  };
+
+  const handleRollback = async (m: any) => {
+    setRollbackId(m.id);
+  };
+
+
+  const confirmRollback = async () => {
+    if (!rollbackId) return;
+    try {
+      await deleteMovement(rollbackId);
+      setRollbackId(null);
+    } catch (error) {
+      // Handled by hook
+    }
+  };
 
   if (isLoading) return <div className="p-8 text-center"><Skeleton className="h-20 w-full" /></div>;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-muted/30 border-b border-border/50">
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Data/Hora</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Item</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Tipo</th>
-            <th className="text-right p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Qtd</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Usuário</th>
-            <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Motivo</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/30">
-          {movements?.map((m: any) => (
-            <tr key={m.id} className="hover:bg-muted/10 transition-colors">
+    <div className="space-y-4">
+      <div className="p-4 border-b border-border/50 flex flex-col sm:flex-row gap-4 items-end">
+        <div className="space-y-1 flex-1">
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground">Período</Label>
+          <Select value={dateFilter} onValueChange={(v: any) => setDateFilter(v)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todo o histórico</SelectItem>
+              <SelectItem value="24h">Últimas 24h</SelectItem>
+              <SelectItem value="7d">Últimos 7 dias</SelectItem>
+              <SelectItem value="30d">Últimos 30 dias</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1 flex-1">
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground">Operação</Label>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas</SelectItem>
+              <SelectItem value="IN">Entradas</SelectItem>
+              <SelectItem value="OUT">Saídas</SelectItem>
+              <SelectItem value="TRANSFER">Transferências</SelectItem>
+              <SelectItem value="ADJUST">Ajustes</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button variant="outline" className="gap-2" onClick={handleExportCSV} disabled={filteredMovements.length === 0}>
+          <Filter className="h-4 w-4" /> Exportar CSV
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-muted/30 border-b border-border/50">
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Data/Hora</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Item</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Tipo</th>
+              <th className="text-right p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Qtd</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Usuário</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Origem/Destino</th>
+              <th className="text-center p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Ações</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/30">
+            {filteredMovements.map((m: any) => (
+
+            <tr key={m.id} className="hover:bg-muted/10 transition-colors group">
               <td className="p-4 text-xs font-medium">
-                {format(new Date(m.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}
+                {format(new Date(m.created_at || ''), "dd/MM/yy HH:mm", { locale: ptBR })}
               </td>
               <td className="p-4 font-bold">
                 {m.inventory_items?.name}
@@ -352,33 +446,74 @@ function InventoryHistoryTable() {
                     "text-[9px] font-black uppercase",
                     m.type === 'IN' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : 
                     m.type === 'OUT' ? "bg-red-500/10 text-red-500 border-red-500/20" : 
-                    "bg-blue-500/10 text-blue-500 border-blue-500/20"
+                    m.type === 'TRANSFER' ? "bg-blue-500/10 text-blue-500 border-blue-500/20" :
+                    "bg-amber-500/10 text-amber-500 border-amber-500/20"
                   )}
                 >
-                  {m.type === 'IN' ? 'Entrada' : m.type === 'OUT' ? 'Saída' : 'Ajuste'}
+                  {m.type === 'IN' ? 'Entrada' : m.type === 'OUT' ? 'Saída' : m.type === 'TRANSFER' ? 'Transf.' : 'Ajuste'}
                 </Badge>
               </td>
               <td className={cn(
                 "p-4 text-right font-black",
-                m.type === 'IN' ? "text-emerald-500" : "text-red-500"
+                m.type === 'IN' ? "text-emerald-500" : m.type === 'OUT' ? "text-red-500" : "text-blue-500"
               )}>
-                {m.type === 'IN' ? '+' : '-'}{m.quantity}
+                {m.type === 'IN' ? '+' : m.type === 'OUT' ? '-' : ''}{m.quantity || (m.type === 'TRANSFER' ? '→' : '')}
               </td>
               <td className="p-4 text-xs text-muted-foreground">
                 {m.profiles?.display_name || 'Sistema'}
               </td>
-              <td className="p-4 text-xs text-muted-foreground italic">
-                {m.reason || '-'}
+              <td className="p-4 text-xs text-muted-foreground">
+                <div className="flex flex-col">
+                  <span className="italic">{m.reason || '-'}</span>
+                  {m.type === 'TRANSFER' && (
+                    <span className="text-[10px] font-bold text-primary mt-1">
+                      {m.from_location} → {m.to_location}
+                    </span>
+                  )}
+                </div>
+              </td>
+              <td className="p-4 text-center">
+                {m.type !== 'ADJUST' && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-red-500"
+                    onClick={() => handleRollback(m)}
+                    title="Desfazer Movimentação"
+                  >
+                    <TrendingDown className="h-4 w-4 rotate-180" />
+                  </Button>
+                )}
               </td>
             </tr>
           ))}
-          {(!movements || movements.length === 0) && (
+          {(!filteredMovements || filteredMovements.length === 0) && (
             <tr>
-              <td colSpan={6} className="p-8 text-center text-muted-foreground italic">Nenhuma movimentação registrada.</td>
+              <td colSpan={7} className="p-8 text-center text-muted-foreground italic">Nenhuma movimentação registrada.</td>
             </tr>
           )}
         </tbody>
       </table>
+    </div>
+
+      <Dialog open={!!rollbackId} onOpenChange={(open) => !open && setRollbackId(null)}>
+        <DialogContent className="sm:max-w-[350px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5 text-red-500" />
+              Desfazer Movimentação
+            </DialogTitle>
+            <DialogDescription>
+              Tem certeza que deseja remover este registro e reverter o impacto no sistema? 
+              O saldo do estoque será ajustado automaticamente para refletir a reversão desta operação.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setRollbackId(null)}>Cancelar</Button>
+            <Button variant="destructive" className="flex-1" onClick={confirmRollback}>Confirmar Rollback</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
