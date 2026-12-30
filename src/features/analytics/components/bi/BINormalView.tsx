@@ -366,6 +366,15 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                     </td>
                   </tr>
                 ))}
+                {/* Etapas 110/271 (UI-23): sem OS no periodo a tabela mostrava
+                    so o cabecalho, sem dizer o que faltava. */}
+                {(biMetrics.machineUtilization || []).length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-8 px-4 text-center text-muted-foreground">
+                      Nenhuma OS no período selecionado.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
