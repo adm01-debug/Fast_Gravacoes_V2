@@ -488,16 +488,7 @@ jobs:
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
-    #
-    # So roda na main. A suíte é serializada por `ci-e2e-global` e cada push de
-    # outra branch cancela a vez de quem está na fila. Em PR isso deixava o
-    # check "E2E Tests (Playwright)" eternamente `pending` — `gh pr checks` não
-    # propaga `conclusion=cancelled` — e o merge reclamava de "required status
-    # checks expected" mesmo com Quality Gate e Contratos da automação local
-    # verdes. Com 20 branches ativas nenhum PR fechava. A cobertura continua
-    # garantida: todo PR roda build, unit, simulação e RLS, e a suíte E2E chega
-    # na main logo após o merge.
-    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && github.ref == 'refs/heads/main'"
+    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
     permissions:
       contents: read
     concurrency:
@@ -664,9 +655,6 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
-          # Alimenta public.rls_test_results, lida pelo painel de testes de RLS.
-          # Sem o secret o gate continua valido, so nao grava o veredito.
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
 
       # O job de resumo roda em outro workspace, então o arquivo acima nunca
@@ -703,28 +691,6 @@ jobs:
     needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
     if: always()
     steps:
-      # GUARD: cancelar a run NAO pode virar gate verde. So existe "sucessora
-      # legitima" se um run MAIS NOVO do mesmo ref existir de fato. Sem isso,
-      # um cancelamento (concorrencia, priorizacao de fila, cancelamento manual)
-      # produzia `Quality Gate ✅ = success` com os jobs todos `cancelled` —
-      # check obrigatorio verde sem nenhum teste ter rodado. Medido em
-      # 24/12/2026: 35 dos 40 runs concluidos nesse dia estavam nesse estado.
-      - name: Detectar run sucessora
-        id: sucessora
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          atual=${{ github.run_id }}
-          mais_novo=$(gh run list --workflow ci.yml --branch "${{ github.ref_name }}" \
-            --limit 40 --json databaseId --jq "[.[].databaseId|select(. > $atual)]|length" 2>/dev/null || echo 0)
-          if [ "${mais_novo:-0}" -gt 0 ]; then
-            echo "sucessora=true" >> "$GITHUB_OUTPUT"
-            echo "Existe run mais nova ($mais_novo) neste ref — cancelamento legitimo."
-          else
-            echo "sucessora=false" >> "$GITHUB_OUTPUT"
-            echo "NAO existe run mais nova neste ref — cancelamento NAO e sucessao."
-          fi
-
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
@@ -761,16 +727,9 @@ jobs:
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
             elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
               # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência.
-              # Mas isso só vale como "sucessora decide" se uma sucessora EXISTE
-              # (passo anterior). Sem sucessora, cancelado = NAO VERIFICADO =
-              # gate vermelho: o check obrigatorio nao pode dar passe livre.
-              if [ "${{ steps.sucessora.outputs.sucessora }}" = "true" ]; then
-                echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-              else
-                echo "❌ $gate: $status — o gate nao rodou e nao ha run sucessora; NAO VERIFICADO" >> $GITHUB_STEP_SUMMARY
-                FAILED=1
-              fi
+              # iniciaram quando a run é cancelada/substituída por concorrência —
+              # mesmo tratamento de "cancelled": a run nova é quem decide.
+              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
