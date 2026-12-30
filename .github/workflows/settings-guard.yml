@@ -63,8 +63,6 @@ jobs:
           PERIMETER_SNAPSHOT_PATH: perimeter-snapshot.json
 
       - name: Publicar snapshot do perímetro
-        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
-        continue-on-error: true
         # A próxima regressão de strict/allow_auto_merge ganha uma janela datada de comparação.
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,4 +70,4 @@ jobs:
           name: perimeter-snapshot-${{ github.run_id }}
           path: perimeter-snapshot.json
           if-no-files-found: ignore
-          retention-days: 2
+          retention-days: 14
