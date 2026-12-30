@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { autoRefreshInterval } from "@/lib/queryConfig";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -148,7 +147,7 @@ export function summarizeEdgeHealth(rows: EdgeHealthRow[]): EdgeHealthSummary {
 export function useEdgeHealthHistory(limit = 24) {
   return useQuery<EdgeHealthSummary>({
     queryKey: ["edge-health-history", limit],
-    refetchInterval: autoRefreshInterval(120_000),
+    refetchInterval: 120_000,
     staleTime: 30_000,
     retry: false,
     queryFn: async () => {

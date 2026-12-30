@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { autoRefreshInterval } from "@/lib/queryConfig";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -153,7 +152,7 @@ export function summarizeCspReports(rows: CspReport[]): CspSummary {
 export function useCspViolationReports(limit = 100) {
   return useQuery<CspSummary>({
     queryKey: ["csp-violation-reports", limit],
-    refetchInterval: autoRefreshInterval(300_000),
+    refetchInterval: 300_000,
     staleTime: 60_000,
     retry: false,
     queryFn: async () => {

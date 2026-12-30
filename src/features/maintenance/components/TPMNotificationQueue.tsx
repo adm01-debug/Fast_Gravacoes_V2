@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { autoRefreshInterval } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +31,7 @@ export function TPMNotificationQueue() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: autoRefreshInterval(30000)
+    refetchInterval: 30000
   });
 
   const retryMutation = useMutation({
@@ -162,7 +161,7 @@ export function TPMNotificationQueue() {
       </div>
 
       <div className="rounded-md border bg-card">
-        <Table>
+        <Table caption="Fila de notificacoes TPM">
           <TableHeader>
             <TableRow>
               <TableHead>Criação</TableHead>

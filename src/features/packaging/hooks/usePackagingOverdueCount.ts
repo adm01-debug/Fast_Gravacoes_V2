@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { autoRefreshInterval } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { usePackagingSettings, computeSla } from './usePackagingSettings';
 import { usePackagingSlaOverrides } from './usePackagingSlaOverrides';
@@ -30,7 +29,7 @@ export function usePackagingOverdueCount() {
     queryKey: ['packaging-overdue-count', overrides?.length ?? 0],
     enabled: !!settings,
     staleTime: 60_000,
-    refetchInterval: autoRefreshInterval(60_000),
+    refetchInterval: 60_000,
     queryFn: async () => {
       if (!settings) return 0;
       const { data, error } = await supabase
