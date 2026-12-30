@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MachineFormDialog } from './MachineFormDialog';
 
 // A.4.6: o parque de maquinas nao tinha formulario. Estes testes travam o

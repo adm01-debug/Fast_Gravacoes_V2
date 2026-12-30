@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { logger } from '@/lib/logger';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 export interface ProductionLoss {
   id: string;
@@ -50,11 +51,17 @@ export function useProductionLosses(jobId?: string, filters?: { shift?: string; 
         query = query.lte('created_at', filters.endDate);
       }
 
-      const { data, error } = await query.order('created_at', { ascending: false });
-      if (error) throw error;
+      // A.2.47: o PostgREST corta em 1000 linhas sem erro — perdas de um
+      // período longo voltavam incompletas e o total do OEE saía errado.
+      const pagedQuery = query
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      const data = (await fetchAllRows(
+        (offset, limit) => pagedQuery.range(offset, offset + limit - 1),
+      )) as unknown as Omit<ExtendedProductionLoss, 'operator_name'>[];
 
       // Client-side filtering for machine and technique since they are in the related job table
-      let filteredData = (data as unknown as Omit<ExtendedProductionLoss, 'operator_name'>[]) || [];
+      let filteredData = data;
       
       if (filters?.machineId && filters.machineId !== 'all') {
         filteredData = filteredData.filter((l) => l.job?.machine_id === filters.machineId);
