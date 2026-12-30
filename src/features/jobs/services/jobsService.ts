@@ -5,8 +5,6 @@ import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
-import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
-import { safeParseArray } from '@/lib/validation';
 
 export type { JobStatus, JobPriority };
 
@@ -167,24 +165,23 @@ export const jobsService = {
     // explicita permite comparar e avisar na tela quando existe mais OS do
     // que a consulta entregou; a listagem paginada da tela usa
     // `usePaginatedJobs` (range + count exato).
-    const { data, error } = await retryWithBackoff(
-      async () => query.order('created_at', { ascending: false }).limit(JOBS_LIST_LIMIT),
-      { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
-    );
+    const { data, error } = await query
+      .order('created_at', { ascending: false })
+      .limit(JOBS_LIST_LIMIT);
     // Propagate the error instead of silently returning an empty list. Swallowing
     // it here made connectivity/RLS failures indistinguishable from "no jobs" in
     // the UI; callers (React Query) already handle thrown errors and surface them.
     if (error) throw error;
 
     // Runtime validation with Schema fallback
-    const rows = (data || []) as unknown as JobListRow[];
-    const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
-    if (rejected > 0) {
-      logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
-    }
-    // Linhas reprovadas continuam visiveis (sem perder dado); as validas vem tipadas.
-    const validById = new Map((valid as unknown as JobListRow[]).map(v => [v.id, v]));
-    return rows.map(row => validById.get(row.id) ?? row);
+    return (data || []).map(row => {
+      const result = jobSchema.safeParse(row);
+      if (!result.success) {
+        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
+        return row as unknown as JobListRow;
+      }
+      return result.data as unknown as JobListRow;
+    });
   },
 
   /**

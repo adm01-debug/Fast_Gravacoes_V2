@@ -23,7 +23,6 @@ export function InventoryCard({
   onSelect,
   canAdjustStock,
   onEdit,
-  activeJobs = [],
 }: {
   item: InventoryItem,
   onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
@@ -32,8 +31,6 @@ export function InventoryCard({
   canAdjustStock: boolean,
   /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
-  /** OS em producao: a saida de material pode ser vinculada a que a consumiu. */
-  activeJobs?: Array<{ id: string; order_number: string | null; client: string | null }>,
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -60,13 +57,10 @@ export function InventoryCard({
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
-      job_id: jobId === 'sem-vinculo' ? null : jobId,
+      job_id: null,
     });
     setIsModalOpen(false);
   };
-
-  // Vazio = saida sem vinculo (consumo geral, perda, ajuste).
-  const [jobId, setJobId] = useState<string>('sem-vinculo');
 
   const depletionDate = useMemo(() => {
     if (!item.days_of_supply) return null;
@@ -197,24 +191,6 @@ export function InventoryCard({
                   <Label>Quantidade ({item.unit})</Label>
                   <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
-                {movementType === 'OUT' && activeJobs.length > 0 && (
-                  <div className="space-y-2">
-                    <Label>OS que consumiu</Label>
-                    <Select value={jobId} onValueChange={setJobId}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="sem-vinculo">Sem vínculo (consumo geral)</SelectItem>
-                        {activeJobs.map((job) => (
-                          <SelectItem key={job.id} value={job.id}>
-                            {job.order_number ?? job.id}{job.client ? ` — ${job.client}` : ''}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
               </div>
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
             </DialogContent>
