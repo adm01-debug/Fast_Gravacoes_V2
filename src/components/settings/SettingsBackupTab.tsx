@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, Plug, Database, Mail } from 'lucide-react';
-import { useBitrixStatus, useLastBackup, useSystemHealth } from './useSystemStatus';
+import { useLastBackup, useSystemHealth } from './useSystemStatus';
 
 interface SettingsBackupTabProps {
   onExportData: () => void;
@@ -18,7 +18,6 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
   // #189/#214/#215: os três cartões de integração tinham status fixo
   // ("Conectado" / "Configurar") sem consultar nada.
   const health = useSystemHealth();
-  const bitrix = useBitrixStatus();
   const lastBackup = useLastBackup();
 
   const dbCheck = health.data?.checks?.['database:read'];
@@ -35,8 +34,6 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
       ? 'Health-check indisponível'
       : `Banco de dados${typeof dbCheck?.observedValue === 'number' ? ` · ${dbCheck.observedValue} ms` : ''}`;
 
-  const bitrixState = bitrix.data?.state ?? 'unknown';
-
   const backupDesc = lastBackup.isLoading
     ? 'Verificando backups…'
     : lastBackup.data
@@ -45,7 +42,6 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
 
   const items = [
     { icon: Database, color: 'blue-500', name: 'Banco de dados', desc: bancoDesc, state: bancoState },
-    { icon: Plug, color: 'orange-500', name: 'Bitrix24', desc: bitrix.data?.detail ?? 'CRM/ERP', state: bitrixState },
     { icon: Mail, color: 'purple-500', name: 'Email (Resend)', desc: 'Notificações por email — configuração fica no secret do servidor', state: 'unknown' as const },
     { icon: Download, color: 'green-500', name: 'Backup', desc: backupDesc, state: lastBackup.data ? 'connected' as const : 'disconnected' as const },
   ];
