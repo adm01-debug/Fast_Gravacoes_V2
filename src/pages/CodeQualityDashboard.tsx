@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TestTube2, FileCode, TrendingUp, AlertTriangle, CheckCircle2, XCircle, Layers, GitBranch, BarChart3, PieChart, Timer, Package, Zap, Server, Gauge, ShieldCheck } from 'lucide-react';
 import { useCodeQualityMetrics } from '@/features/admin';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart as RechartsPie, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart as RechartsPie, Pie, Cell } from '@/lib/recharts';
 import { CodeQualityTestsTab } from '@/components/design-system/sections/code-quality/CodeQualityTestsTab';
 import { CodeQualityPerformanceTab } from '@/components/design-system/sections/code-quality/CodeQualityPerformanceTab';
 
@@ -188,10 +188,10 @@ export default function CodeQualityDashboard() {
               <CardContent>
                 <div className="space-y-3">
                   {[
-                    { task: "Refatoração de 'any' em Snapshots de Manutenção", status: "concluido", desc: "Tipagem forte em ChecklistSnapshot e AdjustmentParameters." },
-                    { task: "Validação de dados em mutações críticas", status: "concluido", desc: "Runtime checks em useTPMMutations antes do insert." },
-                    { task: "Modo Simulação massiva (Webhooks)", status: "concluido", desc: "Teste de stress e integridade em tempo real (veja /simulation)." },
-                    { task: "Tratamento de erros amigável", status: "concluido", desc: "Mensagens claras para falhas de validação de snapshot." },
+                    { task: "Deep Fuzzing & Stress Engine", status: "concluido", desc: "Motor de simulação massiva com mutação aleatória de payloads." },
+                    { task: "Suíte de Testes Unitários Expandida", status: "concluido", desc: "Cobertura de testes para Notificações, Jobs e Inventário." },
+                    { task: "Pipeline E2E Completo (Admin/Stress)", status: "concluido", desc: "Testes automatizados cobrindo Telemetria, Configurações e Simulação." },
+                    { task: "Validação em runtime (Schema)", status: "concluido", desc: "Zod validation em queries de Jobs e mutações de TPM." },
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/50">
                       {item.status === 'concluido' ? <CheckCircle2 className="h-5 w-5 text-success mt-0.5" /> : <AlertTriangle className="h-5 w-5 text-warning mt-0.5" />}

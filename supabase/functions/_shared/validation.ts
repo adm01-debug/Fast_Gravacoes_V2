@@ -18,3 +18,21 @@ export const stripeDataSchema = z.object({
   id: z.string(),
   object: z.string().optional(),
 });
+
+export const mlPredictionPayloadSchema = z.object({
+  action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
+  machine_id: z.string().uuid().optional(),
+});
+
+export type MLPredictionPayload = z.infer<typeof mlPredictionPayloadSchema>;
+
+export const approvePasswordResetSchema = z.object({
+  requestId: z.string().uuid("ID da solicitação inválido"),
+  action: z.enum(["approve", "reject"]),
+  rejectionReason: z.string().optional(),
+  redirectUrl: z.string().url().optional(),
+});
+
+export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSchema>;
+
+
