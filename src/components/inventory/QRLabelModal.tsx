@@ -57,7 +57,7 @@ export function QRLabelModal({ open, onOpenChange, item }: QRLabelModalProps) {
             <div className="mt-4 text-center">
               <p className="text-lg font-black text-black leading-none uppercase">{item.name}</p>
               <p className="text-[10px] text-black/60 font-bold mt-1">ID: {item.id.substring(0, 8).toUpperCase()}</p>
-              <p className="text-[9px] font-black bg-black text-white px-2 py-0.5 rounded mt-2 inline-block">
+              <p className="text-[11px] font-black bg-black text-white px-2 py-0.5 rounded mt-2 inline-block">
                 LOC: {item.location || 'N/A'}
               </p>
             </div>

@@ -34,10 +34,10 @@ describe('exportação pelo servidor (excel-export)', () => {
     URL.revokeObjectURL = vi.fn();
   });
 
-  it('só oferece o servidor para tabela da allowlist e filtro de igualdade', () => {
+  it('só oferece o servidor para tabela da allowlist e formato CSV', () => {
     expect(podeExportarNoServidor('jobs')).toBe(true);
-    expect(podeExportarNoServidor('jobs', { status: 'finished' })).toBe(true);
-    expect(podeExportarNoServidor('jobs', { status: ['a', 'b'] })).toBe(false);
+    expect(podeExportarNoServidor('jobs', 'csv')).toBe(true);
+    expect(podeExportarNoServidor('jobs', 'json')).toBe(false);
     expect(podeExportarNoServidor('profiles')).toBe(false);
   });
 
@@ -60,6 +60,22 @@ describe('exportação pelo servidor (excel-export)', () => {
       body: { table: 'jobs', columns: undefined, filters: { status: 'finished' } },
     });
     expect(h.toast.success).toHaveBeenCalledWith('Exportação completa baixada', { id: 'id1' });
+  });
+
+  it('envia filtro com lista de valores (status) como lista, para o servidor aplicar `in`', async () => {
+    h.linhas = Array.from({ length: 10001 }, (_, i) => ({ id: i }));
+    h.invoke.mockResolvedValue({ data: 'id\n1\n', error: null });
+    const { result } = renderHook(() => useDataExport('jobs'));
+    await act(async () => {
+      await result.current.exportData({ filters: { status: ['pending', 'approved'] } });
+    });
+    const [, opcoes] = h.toast.warning.mock.calls[0];
+    await act(async () => {
+      opcoes.action.onClick();
+    });
+    expect(h.invoke).toHaveBeenCalledWith('excel-export', {
+      body: { table: 'jobs', columns: undefined, filters: { status: ['pending', 'approved'] } },
+    });
   });
 
   it('não oferece a ação para tabela fora da allowlist', async () => {
