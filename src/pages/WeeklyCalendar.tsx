@@ -34,7 +34,15 @@ import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
 // Helper components for DnD
-function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: any) {
+interface DraggableJobProps {
+  job: DbJob;
+  isConflict: boolean;
+  onClick: () => void;
+  statusColorsSolid: Record<JobStatus, string>;
+  statusLabels: Record<JobStatus, string>;
+  updateStatus: (args: { jobId: string; status: JobStatus }) => void;
+}
+function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: DraggableJobProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: job.id,
   });
@@ -55,7 +63,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               'border transition-all duration-200 hover:scale-[1.02]',
               'focus:outline-none focus:ring-2 focus:ring-primary/40',
               statusColorsSolid[job.status as JobStatus],
-              isConflict && 'ring-2 ring-destructive/70 animate-pulse'
+              isConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse'
             )}
           >
             <span className="text-white/90 inline-flex items-center gap-1">
@@ -105,7 +113,12 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
   );
 }
 
-function DroppableCell({ children, id, isToday }: any) {
+interface DroppableCellProps {
+  children: React.ReactNode;
+  id: string;
+  isToday: boolean;
+}
+function DroppableCell({ children, id, isToday }: DroppableCellProps) {
   const { isOver, setNodeRef } = useDroppable({
     id,
   });
@@ -351,7 +364,7 @@ export default function WeeklyCalendar() {
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span className="hidden sm:inline">
                   Semana {format(weekStart, 'ww', { locale: ptBR })} de {format(weekStart, 'yyyy')}
