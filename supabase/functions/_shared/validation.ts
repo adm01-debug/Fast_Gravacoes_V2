@@ -37,11 +37,7 @@ export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSch
 
 export const lockoutRequestSchema = z.object({
   email: z.string().email("E-mail inválido"),
-  action: z.enum(["check", "record_failure", "record_success", "record_server_failure"]),
-  // Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o
-  // signInWithPassword no servidor e so conta a falha quando o Auth confirma
-  // que a senha e invalida. Nos demais actions o campo e ignorado.
-  password: z.string().min(1).optional(),
+  action: z.enum(["check", "record_failure", "record_success"]),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;

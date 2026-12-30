@@ -37,25 +37,11 @@ const KPIOverviewTabComponent = ({
             formula="Jobs Concluídos / Total de Jobs"
             target={`≥ ${kpis.targets.completionRate}%`}
           >
-            <Card
-              className="glass-card hover-scale relative overflow-hidden group cursor-pointer"
-              onClick={() => handleDrillDown('TAXA DE CONCLUSÃO', 'finished')}
-              role="button"
-              tabIndex={0}
-              aria-label="Abrir detalhamento da Taxa de Conclusão"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleDrillDown('TAXA DE CONCLUSÃO', 'finished');
-                }
-              }}
-            >
+            <Card className="glass-card hover-scale relative overflow-hidden group">
               {/* Os botões "Configurar indicador" foram removidos: não existe tela de
                   configuração por indicador nesta visão. As metas são editadas no menu de
                   metas do próprio KPIDashboard e o detalhamento é o clique no Card
                   (handleDrillDown); o botão ficava habilitado e sem onClick. */}
-              {/* Etapa 172: os três cartões de indicador passam a abrir o mesmo
-                  detalhamento (drill-down); antes só o de perdas abria. */}
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -92,19 +78,7 @@ const KPIOverviewTabComponent = ({
             formula="Tempo em Uso / Tempo Disponível"
             target={`≥ ${kpis.targets.occupancyRate}%`}
           >
-            <Card
-              className="glass-card hover-scale group cursor-pointer"
-              onClick={() => handleDrillDown('OCUPAÇÃO MÉDIA', 'production')}
-              role="button"
-              tabIndex={0}
-              aria-label="Abrir detalhamento da Ocupação Média"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleDrillDown('OCUPAÇÃO MÉDIA', 'production');
-                }
-              }}
-            >
+            <Card className="glass-card hover-scale group">
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -139,15 +113,6 @@ const KPIOverviewTabComponent = ({
             <Card
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
-              role="button"
-              tabIndex={0}
-              aria-label="Abrir detalhamento do Índice de Perdas"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleDrillDown('TAXA DE PERDA', 'lost');
-                }
-              }}
             >
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
