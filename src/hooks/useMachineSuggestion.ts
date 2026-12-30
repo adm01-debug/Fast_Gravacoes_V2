@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useSchedulingData } from '@/features/jobs';
-import { formatDateOnly } from '@/lib/dateUtils';
 
 interface MachineSuggestion {
   machineId: string;
@@ -30,7 +29,7 @@ export function useMachineSuggestion(techniqueId: string | null) {
 
     if (!techniqueMachines.length) return [];
 
-    const today = formatDateOnly(new Date());
+    const today = new Date().toISOString().split('T')[0];
 
     return techniqueMachines
       .map(machine => {
