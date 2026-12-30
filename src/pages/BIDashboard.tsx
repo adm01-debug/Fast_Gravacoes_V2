@@ -29,7 +29,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend
-} from '@/lib/recharts';
+} from 'recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -162,8 +162,7 @@ export default function BIDashboard() {
         try { return isWithinInterval(parseISO(j.actual_end_time), { start: startOfDay(date), end: endOfDay(date) }); }
         catch { return false; }
       });
-      // Null produced_quantity means "not recorded" — not "fully produced".
-      const produced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
+      const produced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
       const lost = dayJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       dailyTrend.push({
         date: format(date, 'dd/MM', { locale: ptBR }), 
@@ -177,7 +176,7 @@ export default function BIDashboard() {
 
     const techniquePerformance = techniques.map(tech => {
       const techJobs = filteredJobs.filter(j => j.technique_id === tech.id && j.status === 'finished');
-      const totalProduced = techJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
+      const totalProduced = techJobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
       const totalLost = techJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       return {
         id: tech.id, name: tech.short_name || tech.name, jobs: techJobs.length,
@@ -201,7 +200,7 @@ export default function BIDashboard() {
     }).filter(m => m.totalJobs > 0).sort((a, b) => b.utilization - a.utilization);
 
     const periodCompletedJobs = filteredJobs.filter(j => j.status === 'finished').length;
-    const periodCompletedPieces = filteredJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
+    const periodCompletedPieces = filteredJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
     const periodLostPieces = filteredJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
     const totalAttempted = periodCompletedPieces + periodLostPieces;
     const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
@@ -271,7 +270,7 @@ export default function BIDashboard() {
     );
   }
 
-  const getPeriodLabel = (filter: string = periodFilter, range: { from: Date; to: Date } = customRange) => {
+  const getPeriodLabel = (filter: PeriodFilter = periodFilter, range: DateRange = customRange) => {
     if (filter === 'custom') return `${format(range.from, 'dd/MM/yyyy')} - ${format(range.to, 'dd/MM/yyyy')}`;
     return filter === '7d' ? 'Últimos 7 dias' : filter === '90d' ? 'Últimos 90 dias' : 'Últimos 30 dias';
   };
@@ -296,20 +295,20 @@ export default function BIDashboard() {
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
           studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
-          collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
+          collaborators={(operators || []).map((o: any) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
 
         {viewMode === 'futuristic' ? (
           <FuturisticBI 
-            biMetrics={biMetrics} 
+            biMetrics={biMetrics as any} 
             kpis={kpis} 
             oeeData={oeeData} 
             isLoading={isLoading} 
           />
         ) : (
           <BINormalView 
-            biMetrics={biMetrics} 
+            biMetrics={biMetrics as any} 
             kpis={kpis} 
             oeeData={oeeData} 
             getPeriodLabel={getPeriodLabel}
@@ -321,7 +320,7 @@ export default function BIDashboard() {
           open={drillDownOpen}
           onOpenChange={setDrillDownOpen}
           title={drillDownTitle}
-          jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
+          jobs={drillDownJobs as any}
           onExport={handleExport}
         />
       </div>

@@ -1,5 +1,4 @@
-import { ReactNode, type ComponentType } from "react";
-import { HelmetProvider } from "react-helmet-async";
+import { ReactNode } from "react";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -31,57 +30,49 @@ import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
-import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
-import { useAuth } from "@/features/auth";
 
 import { createQueryClient } from "@/lib/queryConfig";
 
 const queryClient = createQueryClient();
 
-function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
-  return (
-    <ProductDesignProvider
-      enableOnboarding
-      enableCommandPalette={isAuthenticated}
-      enableKeyboardShortcuts
-      enableToastWithUndo
-    >
-      {children}
-    </ProductDesignProvider>
-  );
-}
-
-const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
-  ThemeContextProvider,
-  TransitionConfigProvider,
-  TooltipProvider,
-  UserPreferencesProvider,
-  FeatureFlagsProvider,
-  BreadcrumbProvider,
-  SearchProvider,
-  SidebarProvider,
-  ConfirmationProvider,
-  NotificationsProvider,
-  AuthProvider,
-  ReauthProvider,
-  PermissionsProvider,
-  OfflineSyncProvider,
-  NetworkStatusProvider,
-  WebSocketProvider,
-  EfficiencyNotificationProvider,
-  RealtimeNotificationsProvider,
-  ProductDesignFeatureProvider,
-  CelebrationProvider,
-  FeedbackProvider,
-];
-
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      <ProviderComposer providers={APP_PROVIDERS}>
+      <ProviderComposer
+        providers={[
+          ThemeContextProvider,
+          TooltipProvider,
+          UserPreferencesProvider,
+          FeatureFlagsProvider,
+          BreadcrumbProvider,
+          SearchProvider,
+          SidebarProvider,
+          ConfirmationProvider,
+          NotificationsProvider,
+          AuthProvider,
+          ReauthProvider,
+          PermissionsProvider,
+          OfflineSyncProvider,
+          NetworkStatusProvider,
+          // OfflineProvider removed as it was redundant with OfflineSyncProvider
+          WebSocketProvider,
+          EfficiencyNotificationProvider,
+          RealtimeNotificationsProvider,
+          // Special case for ProductDesignProvider as it has props
+          ({ children }) => (
+            <ProductDesignProvider
+              enableOnboarding
+              enableCommandPalette
+              enableKeyboardShortcuts
+              enableToastWithUndo
+            >
+              {children}
+            </ProductDesignProvider>
+          ),
+          CelebrationProvider,
+          FeedbackProvider,
+        ]}
+      >
         {children}
       </ProviderComposer>
     </ThemeProvider>
@@ -89,36 +80,27 @@ function ComposedProviders({ children }: { children: ReactNode }) {
 }
 
 function Observers() {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
-
   return (
     <>
       <NavigationListener />
-      {isAuthenticated && (
-        <>
-          <InAppNotificationWatcher />
-          <SmartAlertsWatcher />
-          <BIAlertsWatcher />
-        </>
-      )}
+      <InAppNotificationWatcher />
+      <SmartAlertsWatcher />
+      <BIAlertsWatcher />
     </>
   );
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <HelmetProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <ComposedProviders>
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </BrowserRouter>
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <ComposedProviders>
+            <Observers />
+            {children}
+          </ComposedProviders>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
