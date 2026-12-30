@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { logger } from '@/lib/logger';
 
 // Extend ServiceWorkerRegistration to include pushManager
 declare global {
@@ -12,7 +11,7 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 
 // Chave pública VAPID - substitua pela sua chave gerada
-const VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
+const VAPID_PUBLIC_KEY = 'BNbxGYNMhEIi9zrneh7mqBs0ePmGEEFb4VDl7yZzfFzVV4OTjFQP6dZjgQxBBBDMhPpNkH6Y4A4VaOJlBzLqQxo';
 
 export function useWebPushNotifications() {
   const { user } = useAuth();
@@ -63,7 +62,6 @@ export function useWebPushNotifications() {
           setIsSubscribed(false);
         }
       } catch (error) {
-        logger.warn('Falha ao verificar inscrição de push', error, 'useWebPushNotifications');
       } finally {
         setIsLoading(false);
       }
@@ -189,26 +187,16 @@ export function useWebPushNotifications() {
     if (!user) return false;
 
     try {
-      const { data, error } = await supabase.functions.invoke('send-push-notification', {
+      const { error } = await supabase.functions.invoke('send-push-notification', {
         body: {
           user_id: user.id,
           title: '🔔 Teste de Notificação',
           body: 'As notificações push estão funcionando corretamente!',
-          data: { url: '/security' }
+          data: { url: '/seguranca' }
         }
       });
 
       if (error) throw error;
-      // N42: a funcao responde 200 mesmo quando nao ha nada inscrito para
-      // entregar. Sem olhar o corpo, a tela dizia "enviada" para quem nunca
-      // ia receber o teste.
-      if (data && data.success === false) {
-        throw new Error(
-          typeof data.error === 'string' && data.error
-            ? data.error
-            : 'Nenhum aparelho inscrito para receber o teste.'
-        );
-      }
 
       toast.success('Notificação de teste enviada!');
       return true;
