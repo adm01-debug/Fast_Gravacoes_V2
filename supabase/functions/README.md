@@ -1,9 +1,10 @@
 # Edge Functions — inventário de autenticação
 
-33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+40 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` (`verify_jwt = false`: o report-uri do CSP
+chega sem Bearer; ela se protege no handler — justificativa no config.toml e
+na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -34,7 +35,6 @@ Classificação:
 | approve-password-reset | user+role | `auth.getUser()` + checagem de papel do solicitante |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
-| bitrix24-sync | user + hmac | `auth.getUser()` para chamadas internas; valida assinatura do webhook Bitrix24 |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |
@@ -49,7 +49,7 @@ Classificação:
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
-| image-optimizer | public-stub | não implementado — sempre responde 501, sem side effect |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
@@ -77,3 +77,82 @@ tráfego sem JWT algum, antes mesmo do código da function rodar — reduz
 superfície de ataque comparado a depender só da camada 2. Uma mudança para
 `false` em qualquer uma exige teste contra o projeto Supabase canônico (não
 apenas leitura de código) antes de aplicar.
+
+## Contrato de erro de validação (`_shared/contractError.ts`)
+
+Falha de validação de corpo tem **um** formato. Quem valida com
+`parseOrError` (`_shared/validation.ts`) já o usa sem mudar nada.
+
+Duas versões convivem; o cliente escolhe por `x-contract-version: 2` ou
+`?contract_version=2`. Sem cabeçalho, **v1** — nenhuma integração existente
+muda de comportamento.
+
+- **v1 (padrão, legado)** — `400` e `{ error, details, requestId }`, exatamente
+  o que já era devolvido. A resposta leva `Deprecation: true` (RFC 9745) e,
+  se `CONTRACT_V1_SUNSET` estiver configurada no ambiente da function,
+  também `Sunset`.
+- **v2** — `422` e um envelope só:
+
+  ```json
+  { "ok": false,
+    "error": { "code": "VALIDATION_FAILED",
+               "message": "Corpo da requisição fora do contrato.",
+               "fields": [ { "field": "recipients[1].email",
+                             "code": "invalid_format",
+                             "message": "Invalid email address" } ] },
+    "meta": { "requestId": "…", "contractVersion": 2 } }
+  ```
+
+`code` do campo é estável e não depende da mensagem do zod (que muda com a
+versão/idioma): `required` (chave ausente), `invalid_type` (tipo errado,
+`null` incluso), `too_small` (vazio/abaixo do mínimo), `too_big`,
+`invalid_value` (fora do enum), `invalid_format` (e-mail/UUID/regex),
+`unrecognized_key` (campo a mais em schema `.strict()`), `custom` (`refine`).
+`field` usa caminho completo (`filho.x`, `lista[2]`) e `body` para a raiz.
+
+Duas regras que o formato **não** cobre de propósito:
+
+- JSON sintaticamente inválido continua `400` nas duas versões (`INVALID_JSON`
+  na v2) — o corpo nem chegou a ser um documento para validar.
+- Versão de contrato que não existe (`x-contract-version: 3`) é `400`
+  `UNSUPPORTED_CONTRACT_VERSION`, não cai calada no padrão.
+
+Endpoints que validavam o corpo à mão e passaram a validar por schema, com a
+mensagem da v1 preservada em `ctx.mensagemLegada` para a tela não mudar:
+`admin-reset-mfa`, `auto-promote-jobs`, `calculate-rankings`,
+`new-device-alert`, `pdf-generator` e `excel-export`. A allowlist de tabela do
+`excel-export` e a de tipo do `pdf-generator` agora vivem só no schema — não há
+mais uma cópia no `index.ts`.
+
+Endpoints que passaram a validar por schema na segunda rodada, com o mesmo
+cuidado de não mudar o que o cliente já lê: `security-alert`,
+`send-email-report`, `tpm-notifications`, `tpm-notification-test` e
+`auth-hooks-password-verification`. Três deles não podiam simplesmente herdar o
+formato único:
+
+- `security-alert` e `send-email-report` tinham uma mensagem DIFERENTE por
+  campo (`Invalid event_type`, `Invalid severity`, `start_date must be a valid
+  ISO date string`...). Para a v1 continuar devolvendo exatamente a mesma,
+  `ctx.mensagemLegada` passou a aceitar uma função que recebe os campos
+  inválidos e escolhe o texto (`mensagemLegadaSecurityAlert`,
+  `mensagemLegadaSendEmailReport`); `ctx.mensagemJsonInvalida` faz o mesmo para
+  o corpo que nem é JSON.
+- `tpm-notification-test` responde pelo envelope `jsonError` do `_shared/auth.ts`
+  e o painel lê `error.code`/`error.message` (`useTpmNotificationTest.ts:91`),
+  por isso ele valida pelo schema mas responde pelos mesmos códigos de antes
+  (`invalid_channel`, `invalid_body`), agora com os campos em `error.details.fields`.
+- `auth-hooks-password-verification` segue o contrato do Supabase Auth Hook
+  (200 `{}` libera, 4xx em texto puro recusa), então usa só o schema. O buraco
+  que ele fechou: `bruto.user ?? bruto` aceitava corpo escalar e o login era
+  LIBERADO com 200 sem nenhum gate consultado.
+
+Dois bugs de validação corrigidos de passagem, por serem a causa direta do que
+faltava: `tpm-notifications` transformava JSON ilegível em `{}` e rodava a fila
+inteira como se fosse o cron, e `recipient_ids` fora de array no
+`tpm-notification-test` quebrava o `.filter` e virava 500 em vez de 400.
+
+Testes: `_shared/contractError.test.ts` (campo ausente, tipo errado, valor
+vazio, enum, formato, teto, chave extra, caminho aninhado e de array, shape de
+cada versão), `_shared/validationEndpoints.test.ts` (os quatro casos por
+endpoint migrado, mais a mensagem da v1 campo a campo) e `webhook-handler/index.test.ts`
+(as duas versões lado a lado no endpoint real).
