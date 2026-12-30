@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
@@ -28,7 +29,6 @@ export function useFavorites() {
       try {
         setFavorites(JSON.parse(saved));
       } catch (e) {
-        console.error("Failed to parse favorites", e);
       }
     }
   }, []);
@@ -103,20 +103,23 @@ interface FavoriteButtonProps {
   variant?: "icon" | "text";
 }
 
-export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteButtonProps) {
+export function FavoriteButton({ path, name, icon, variant = "icon", className }: FavoriteButtonProps & { className?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const isStarred = isFavorite(path);
 
   return (
     <Button
       variant="ghost"
-      size={variant === "icon" ? "icon" : "sm"}
+      className={cn(
+        "transition-colors h-9 w-9",
+        isStarred ? "text-amber-500 hover:text-amber-600" : "text-muted-foreground hover:text-amber-500",
+        className
+      )}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         toggleFavorite({ path, name, icon });
       }}
-      className={`transition-colors ${isStarred ? "text-warning" : "text-muted-foreground hover:text-warning"}`}
     >
       <motion.div
         initial={false}
@@ -138,9 +141,10 @@ export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteB
 
 interface FavoritesDropdownProps {
   onNavigate?: (path: string) => void;
+  className?: string;
 }
 
-export function FavoritesDropdown({ onNavigate }: FavoritesDropdownProps) {
+export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownProps) {
   const { favorites, reorderFavorites, removeFavorite } = useFavorites();
 
   if (favorites.length === 0) {
@@ -150,7 +154,7 @@ export function FavoritesDropdown({ onNavigate }: FavoritesDropdownProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button variant="ghost" size="sm" className={cn("gap-2", className)}>
           <Star className="h-4 w-4 text-warning fill-warning" />
           <span className="hidden md:inline">Favoritos</span>
           <span className="text-xs text-muted-foreground">({favorites.length})</span>
