@@ -11,14 +11,18 @@ interface JobQRCodeProps {
   size?: number;
 }
 
-export const JobQRCode = (({ 
+export const JobQRCode = ({ 
   jobId, 
   orderNumber, 
   product, 
   client,
   size = 150 
 }: JobQRCodeProps) => {
-  const qrValue = `${window.location.origin}/track?q=${orderNumber}`;
+  const qrValue = JSON.stringify({
+    type: "job",
+    id: jobId,
+    order: orderNumber
+  });
 
   const handleDownload = () => {
     const svg = document.getElementById(`qr-${jobId}`);
@@ -125,6 +129,4 @@ export const JobQRCode = (({
       </CardContent>
     </Card>
   );
-});
-
-
+};
