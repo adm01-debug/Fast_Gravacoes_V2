@@ -31,6 +31,7 @@ import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { FeatureFlagsProvider } from "@/contexts/FeatureFlagsContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
+import { PermissionsProvider } from "@/contexts/PermissionsContext";
 import { SearchProvider } from "@/contexts/SearchContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
@@ -83,6 +84,7 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   NotificationsProvider,
   AuthProvider,
   ReauthProvider,
+  PermissionsProvider,
   OfflineSyncProvider,
   NetworkStatusProvider,
   WebSocketProvider,
