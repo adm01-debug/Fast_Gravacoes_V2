@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
-import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,43 +10,12 @@ import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard
 import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainStatus';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
-import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
-import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
-import { TechnicalSheetAuditSection } from '@/features/admin/components/audit/TechnicalSheetAuditSection';
-import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 
-interface EntidadeSelecionada {
-  entityType: string;
-  entityId: string;
-  label: string;
-}
-
 export default function AuditTrailPage() {
-  // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
-  const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
-  const [actionUrl, setActionUrl] = useUrlState('acao');
-  const [fromUrl, setFromUrl] = useUrlState('de');
-  const [toUrl, setToUrl] = useUrlState('ate');
-  const filters = useMemo<AuditFiltersType>(
-    () => ({
-      limit: 100,
-      entityType: entityTypeUrl || undefined,
-      action: (actionUrl || undefined) as AuditFiltersType['action'],
-      fromDate: fromUrl || undefined,
-      toDate: toUrl || undefined,
-    }),
-    [entityTypeUrl, actionUrl, fromUrl, toUrl],
-  );
-  const setFilters = useCallback((next: AuditFiltersType) => {
-    setEntityTypeUrl(next.entityType ?? '');
-    setActionUrl(next.action ?? '');
-    setFromUrl(next.fromDate ?? '');
-    setToUrl(next.toDate ?? '');
-  }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
-  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
+  const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
@@ -92,10 +60,6 @@ export default function AuditTrailPage() {
               <LayoutDashboard className="h-4 w-4" />
               Visão 360º
             </TabsTrigger>
-            <TabsTrigger value="import" className="gap-2">
-              <Upload className="h-4 w-4" />
-              Importação
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="log" className="space-y-6">
@@ -121,22 +85,7 @@ export default function AuditTrailPage() {
                 </div>
               )}
 
-              {data?.map((entry) => (
-                <div
-                  key={entry.id}
-                  {...clickableProps(() =>
-                    setEntidade({
-                      entityType: entry.entity_type,
-                      entityId: entry.entity_id,
-                      label: `${entry.entity_type}#${entry.entity_id.slice(0, 8)}`,
-                    }),
-                    { label: `Ver trilha completa de ${entry.entity_type} ${entry.entity_id.slice(0, 8)}` },
-                  )}
-                  className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <AuditEntryCard entry={entry} />
-                </div>
-              ))}
+              {data?.map((entry) => <AuditEntryCard key={entry.id} entry={entry} />)}
             </section>
           </TabsContent>
 
@@ -215,22 +164,8 @@ export default function AuditTrailPage() {
                 <AuditAIAdvisor />
               </div>
             </div>
-
-            <TechnicalSheetAuditSection />
-          </TabsContent>
-
-          <TabsContent value="import" className="space-y-6">
-            <AuditDataImportTab />
           </TabsContent>
         </Tabs>
-
-        <AuditTrailDrawer
-          open={entidade !== null}
-          onOpenChange={(aberto) => { if (!aberto) setEntidade(null); }}
-          entityType={entidade?.entityType ?? ''}
-          entityId={entidade?.entityId}
-          entityLabel={entidade?.label}
-        />
       </div>
     </MainLayout>
   );
