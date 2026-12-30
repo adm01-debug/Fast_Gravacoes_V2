@@ -28,7 +28,7 @@ const severityConfig: Record<string, {
   warning: {
     icon: AlertTriangle,
     variant: 'outline',
-    className: 'text-warning'
+    className: 'text-amber-500'
   },
   error: {
     icon: AlertCircle,
