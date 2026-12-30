@@ -6,15 +6,6 @@
 const DB_NAME = 'fastgravacoes_offline';
 const DB_VERSION = 1;
 
-interface OfflineStore {
-  jobs: Record<string, unknown>[];
-  machines: Record<string, unknown>[];
-  techniques: Record<string, unknown>[];
-  operators: Record<string, unknown>[];
-  maintenanceSchedules: Record<string, unknown>[];
-  pendingActions: PendingAction[];
-  syncMetadata: SyncMetadata;
-}
 
 export interface PendingAction {
   id: string;
@@ -180,6 +171,12 @@ class OfflineStorageManager {
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
     });
+  }
+
+  async clearAll(): Promise<void> {
+    const db = await this.ensureDb();
+    const storeNames = Array.from(db.objectStoreNames);
+    await Promise.allSettled(storeNames.map((name) => this.clear(name)));
   }
 
   async getByIndex<T>(storeName: string, indexName: string, value: IDBValidKey): Promise<T[]> {
