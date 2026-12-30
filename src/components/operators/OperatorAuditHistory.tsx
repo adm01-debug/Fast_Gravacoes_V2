@@ -18,7 +18,7 @@ import {
   Calendar,
   User
 } from 'lucide-react';
-import { useOperatorAudit } from '@/features/production';
+import { useOperatorAudit } from '@/hooks/useOperatorAudit';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -61,7 +61,7 @@ export function OperatorAuditHistory() {
       let periodMatch = true;
       if (periodFilter !== 'all') {
         const entryDate = new Date(entry.created_at);
-        const daysAgo = parseInt(periodFilter, 10);
+        const daysAgo = parseInt(periodFilter);
         periodMatch = isAfter(entryDate, subDays(new Date(), daysAgo));
       }
 
