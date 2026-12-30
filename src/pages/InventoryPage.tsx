@@ -1,271 +1,130 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useRBAC } from '@/features/auth';
+import { useRBAC, PermissionGate } from '@/hooks/useRBAC';
+import { subDays, isAfter, parseISO } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
-import { EmptyState } from '@/components/ui/empty-state';
-import {
-  Package,
-  History,
+import { 
+  Package, 
+  Plus, 
+  ArrowUpRight, 
+  ArrowDownRight, 
+  History, 
+  AlertTriangle,
   Search,
   Filter,
+  ArrowLeftRight,
   Map,
   Boxes,
   QrCode,
-  BrainCircuit,
-  Plus,
-  BarChart3,
+  TrendingDown
 } from 'lucide-react';
-
-import { useInventory, useInventoryMovements, InventoryItem, type InventoryItemFormData } from '@/features/inventory';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useInventory, useInventoryMovements, InventoryItem } from '@/hooks/useInventory';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
-import { InventoryStats } from '@/components/inventory/InventoryStats';
-import { ProductGridSkeleton } from '@/components/inventory/ProductGridSkeleton';
-import {
-  AIPredictionValidationModal,
-  BatchQRLabelModal,
-  InventoryCard,
-  InventoryHistoryTable,
-  InventoryItemFormModal,
-  CurvaAbcPanel,
-} from '@/features/inventory';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { useModalParam } from '@/hooks/use-modal-param';
-import { useSchedulingData } from '@/features/jobs';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function InventoryPage() {
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
-  const {
-    items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
-    createItem, isCreatingItem, updateItem, isUpdatingItem,
-    setItemActive,
-  } = useInventory();
-  const { data: movements } = useInventoryMovements();
-  // OS em producao: opcoes para vincular a saida de material ao lote que a
-  // consumiu (inventory_movements.job_id).
-  const { jobs } = useSchedulingData();
-  const activeJobs = useMemo(
-    () => jobs
-      .filter((job) => job.status === 'production')
-      .map((job) => ({ id: job.id, order_number: job.order_number, client: job.client ?? null })),
-    [jobs],
-  );
+  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement } = useInventory();
   const { hasPermission } = useRBAC();
-  const canAdjustStock = hasPermission('inventory:adjust');
-  // A.5.52: pagina a renderizacao do catalogo (o hook ja pagina a leitura).
-  const [pagina, setPagina] = useState(1);
-  const porPagina = 24;
-  // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchTerm = searchParams.get('q') ?? '';
-  const selectedCategory = searchParams.get('categoria') ?? 'all';
-  // Busca, categoria ou pagina nova voltam para a primeira pagina: sem isso
-  // um resultado curto abriria numa pagina vazia.
-  const setSearchTerm = (value: string) => {
-    setPagina(1);
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      if (value) next.set('q', value); else next.delete('q');
-      return next;
-    }, { replace: true });
-  };
-  const setSelectedCategory = (value: string) => {
-    setPagina(1);
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      if (value && value !== 'all') next.set('categoria', value); else next.delete('categoria');
-      return next;
-    }, { replace: true });
-  };
-  // `?items=id1,id2` compartilha a seleção junto com ?modal=batch-qr.
-  const itemsParam = searchParams.get('items');
-  const [selectedItems, setSelectedItems] = useState<Set<string>>(() => {
-    return new Set(itemsParam ? itemsParam.split(',').filter(Boolean) : []);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const filteredItems = items.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                         item.specification?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+    return matchesSearch && matchesCategory;
   });
-  // Voltar/Avançar do browser reabrindo a entrada com ?items=... precisa
-  // ressincronizar a seleção — sem isso o modal mostraria etiquetas de
-  // itens diferentes dos compartilhados na URL. Ajuste durante o render
-  // (padrão React) em vez de effect.
-  // Só ressincroniza quando a entrada é a do modal compartilhado
-  // (?modal=...&items=...). A base normalizada do deep-link guarda o
-  // items antigo SEM modal — voltar até ela não pode restaurar a
-  // seleção velha por cima da seleção atual do usuário. E ao fechar o
-  // modal (param some) a seleção local é preservada.
-  const modalParam = searchParams.get('modal');
-  // Acompanha o par (items, modal): revisitar a entrada do modal por
-  // Avançar muda só o `modal` (o items na base é igual) — e ainda assim
-  // precisa ressincronizar com a seleção codificada na URL.
-  const [prevNavEntry, setPrevNavEntry] = useState({ items: itemsParam, modal: modalParam });
-  if (itemsParam !== prevNavEntry.items || modalParam !== prevNavEntry.modal) {
-    setPrevNavEntry({ items: itemsParam, modal: modalParam });
-    if (itemsParam && modalParam) setSelectedItems(new Set(itemsParam.split(',').filter(Boolean)));
-  }
-  // Modais compartilháveis via URL (?modal=batch-qr | ai-prediction).
-  const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
-  const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
-  const [isNewItemModalOpen, setIsNewItemModalOpen] = useModalParam('novo-item');
-  // Mesmo modal para cadastrar e corrigir: com item preenchido entra em edicao
-  // (etapa 281). O item nao vai para a URL porque o link compartilhado deve
-  // abrir o cadastro, nao a edicao de um id que o outro usuario pode nao ver.
-  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
-  const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
-  const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
-  const debouncedSearch = useDebounce(searchTerm, 300);
-  const isSearching = searchTerm !== debouncedSearch;
 
-
-
-  const filteredItems = useMemo(() => {
-    return items.filter(item => {
-      const matchesSearch = item.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-                           item.specification?.toLowerCase().includes(debouncedSearch.toLowerCase());
-      const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [items, searchTerm, selectedCategory]);
-
-  // A.5.52: a tela renderizava TODOS os itens de uma vez — o limite aqui nao
-  // e o PostgREST e sim o navegador. Com estoque grande a listinha travava.
-  const totalPaginas = Math.max(1, Math.ceil(filteredItems.length / porPagina));
-  const paginaAtual = Math.min(pagina, totalPaginas);
-  const itensDaPagina = filteredItems.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
-
-  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
-
-  // A.5.27 — o card exibia "Tinta Azul deve ir de B4 para A1" fixo no codigo,
-  // igual para qualquer oficina, e o botao so mostrava um toast. Agora a
-  // sugestao sai do consumo real (inventory_movements OUT): quem mais sai do
-  // estoque deveria estar na primeira posicao da grade (A1, depois A2...),
-  // onde o picking e mais curto. Os enderecos vem da mesma grade do mapa WMS
-  // (A-D x 1-4, WarehouseMap.tsx:31-32).
-  const gradePick: string[] = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
-  const saidaPorItem = useMemo(() => {
-    // `Map` aqui e o icone importado de lucide-react, nao o Map global —
-    // por isso o acumulador e um objeto simples.
-    const acumulado: Record<string, number> = {};
-    (movements ?? []).forEach((m) => {
-      if (m.type !== 'OUT' || !m.item_id) return;
-      acumulado[m.item_id] = (acumulado[m.item_id] ?? 0) + Number(m.quantity ?? 0);
-    });
-    return acumulado;
-  }, [movements]);
-  const { sugestoesRealocacao, itensSemGiro } = useMemo(() => {
-    const comSaida = items
-      .filter(i => i.is_active !== false)
-      .map(i => ({ item: i, saida: saidaPorItem[i.id] ?? 0, atual: (i.location ?? '').trim() }))
-      .sort((a, b) => b.saida - a.saida || a.item.name.localeCompare(b.item.name));
-    const ocupados = new Set(comSaida.map(x => x.atual).filter(Boolean));
-    const livres = gradePick.filter(p => !ocupados.has(p));
-    const sugestoes: { item: InventoryItem; atual: string; destino: string; saida: number }[] = [];
-    for (const linha of comSaida) {
-      if (linha.saida <= 0) break;
-      const atualNaGrade = gradePick.indexOf(linha.atual);
-      if (atualNaGrade !== -1 && atualNaGrade < comSaida.slice(0, 4).length) continue; // ja esta na area quente
-      if (atualNaGrade !== -1 && gradePick.slice(0, atualNaGrade).every(p => !ocupados.has(p))) continue; // ja esta na melhor posicao livre
-      const destino = livres.shift();
-      if (!destino) break;
-      if (destino === linha.atual) continue;
-      sugestoes.push({ item: linha.item, atual: linha.atual || 'sem local', destino, saida: linha.saida });
-      if (sugestoes.length >= 3) break;
-    }
-    const semGiro = comSaida.filter(x => x.saida === 0 && gradePick.slice(0, 4).includes(x.atual));
-    return { sugestoesRealocacao: sugestoes, itensSemGiro: semGiro };
-  }, [items, saidaPorItem]);
-  const [aplicandoRealocacao, setAplicandoRealocacao] = useState<string | null>(null);
-  const KATEGORIAS_VALIDAS = ['ink', 'screen', 'solvent', 'consumable', 'other'];
-  const aplicarRealocacao = async (item: InventoryItem, destino: string) => {
-    setAplicandoRealocacao(item.id);
-    try {
-      // `updateItem` recebe o formulario inteiro, nao um patch: monta-se com
-      // os valores atuais do item e troca apenas o local.
-      await updateItem({
-        id: item.id,
-        form: {
-          name: item.name,
-          // A tela mantem `category` como string livre, mas o formulario de
-          // gravacao exige uma das chaves do enum.
-          category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'],
-          unit: item.unit,
-          min_stock_level: item.min_stock_level,
-          price_per_unit: item.price_per_unit,
-          specification: item.specification ?? undefined,
-          location: destino,
-        },
-      });
-      toast.success(`${item.name} movido para ${destino}`);
-    } catch {
-      // updateItem ja exibe o erro; aqui so devolve o botao ao estado normal.
-    } finally {
-      setAplicandoRealocacao(null);
-    }
-  };
+  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
-          actions={
-            <>
-             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
-               <BrainCircuit className="h-4 w-4 text-primary" />
-               Acurácia IA
-             </Button>
-             <Button variant="outline" className="gap-2" disabled={selectedItems.size === 0} onClick={() => setIsBatchQRModalOpen(true, { items: Array.from(selectedItems).join(',') })}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
+              <Package className="h-8 w-8 text-primary" />
+              Gestão de Materiais
+            </h1>
+            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
+          </div>
+          <div className="flex gap-2">
+             <Button variant="outline" className="gap-2">
                <QrCode className="h-4 w-4" />
-               Etiquetas em Lote ({selectedItems.size})
+               Escanear QR
              </Button>
-             {/* Etapa 280: o botão volta agora que o formulário existe. Só
-                 aparece para quem a policy deixa escrever (admin, gestor ou
-                 coordenador) — oferecê-lo aos outros daria erro no envio. */}
-             {canManageItems && (
-               <Button className="gap-2" onClick={abrirCadastro}>
-                 <Plus className="h-4 w-4" />
-                 Novo Item
-               </Button>
-             )}
-            </>
-          }
-        />
+             <Button className="gap-2">
+               <Plus className="h-4 w-4" />
+               Novo Item
+             </Button>
+          </div>
+        </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card className="glass-card hover:shadow-glow-primary transition-all duration-300">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Package className="h-5 w-5 text-primary" />
+                </div>
+                <Badge variant="outline" className="text-[10px]">TOTAL</Badge>
+              </div>
+              <p className="text-3xl font-bold">{items.length}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Itens em Catálogo</p>
+            </CardContent>
+          </Card>
 
-        {/* Inventory Stats */}
-        <SectionErrorBoundary section="Estatísticas de Inventário">
-          <SectionErrorBoundary section="Stats Inner">
-            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
-          </SectionErrorBoundary>
-        </SectionErrorBoundary>
+          <Card className={cn("glass-card border-red-500/20", lowStockItems.length > 0 && "bg-red-500/5 shadow-glow-destructive")}>
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-red-500/10 rounded-lg">
+                  <AlertTriangle className="h-5 w-5 text-red-500" />
+                </div>
+                {lowStockItems.length > 0 && <Badge variant="destructive" className="animate-pulse">CRÍTICO</Badge>}
+              </div>
+              <p className="text-3xl font-bold text-red-500">{lowStockItems.length}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Estoque Baixo</p>
+            </CardContent>
+          </Card>
 
-        {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
-            pedia material que existia. */}
-        {inventoryError && (
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o estoque"
-            description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
-          />
-        )}
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-blue-500/10 rounded-lg">
+                  <ArrowLeftRight className="h-5 w-5 text-blue-500" />
+                </div>
+              </div>
+              <p className="text-3xl font-bold">{stats?.movementsCount24h || 0}</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Movimentações (24h)</p>
+            </CardContent>
+          </Card>
 
-        <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs defaultValue="inventory" className="space-y-6">
-            <TabsList className="bg-muted/50 p-1">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-amber-500/10 rounded-lg">
+                  <TrendingDown className="h-5 w-5 text-amber-500" />
+                </div>
+              </div>
+              <p className="text-3xl font-bold">R$ {((stats?.inventoryValue || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Valor em Estoque</p>
+            </CardContent>
+          </Card>
+        </div>
 
+        <Tabs defaultValue="inventory" className="space-y-6">
+          <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="inventory" className="gap-2">
               <Package className="h-4 w-4" />
               Estoque Atual
@@ -273,10 +132,6 @@ export default function InventoryPage() {
             <TabsTrigger value="wms" className="gap-2">
               <Map className="h-4 w-4" />
               Mapa WMS
-            </TabsTrigger>
-            <TabsTrigger value="abc" className="gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Curva ABC
             </TabsTrigger>
             <TabsTrigger value="history" className="gap-2">
               <History className="h-4 w-4" />
@@ -288,9 +143,9 @@ export default function InventoryPage() {
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar material por nome, especificação ou localização..."
-                  className="pl-10"
+                <Input 
+                  placeholder="Buscar material por nome, especificação ou localização..." 
+                  className="pl-10" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -311,133 +166,41 @@ export default function InventoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <SectionErrorBoundary section="Grid de Produtos">
-                {(isLoading || isSearching) ? (
-                <div className="col-span-full">
-                  <ProductGridSkeleton />
-                </div>
-              ) : filteredItems.length === 0 ? (
-                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
-                  <Package className="h-12 w-12 mb-4 opacity-20" />
-                  <p className="text-lg font-medium">Nenhum material encontrado</p>
-                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
-                  {/* A.18.81: dizer qual e o proximo passo (limpar filtros) */}
-                  <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
-                    Limpar busca e filtros
-                  </Button>
-                </div>
-              ) : (
-                itensDaPagina.map((item) => (
-                  <InventoryCard
-                    key={item.id}
-                    item={item as InventoryItem}
-                    onMovement={recordMovement}
-                    isSelected={selectedItems.has(item.id)}
-                    canAdjustStock={canAdjustStock}
-                    canRecordMovement={canManageItems}
-                    activeJobs={activeJobs}
-                    onEdit={canManageItems ? abrirEdicao : undefined}
-                    onToggleActive={canManageItems
-                      ? (target, active) => { void setItemActive({ id: target.id, active }); }
-                      : undefined}
-                    onSelect={(id: string, checked: boolean) => {
-                      const next = new Set(selectedItems);
-                      if (checked) next.add(id);
-                      else next.delete(id);
-                      setSelectedItems(next);
-                    }}
-                  />
-                ))
-              )}
-              </SectionErrorBoundary>
-
-              {filteredItems.length > porPagina && (
-                <nav
-                  className="col-span-full flex flex-wrap items-center justify-center gap-3 pt-2"
-                  aria-label="Paginação do estoque"
-                >
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                    disabled={paginaAtual <= 1}
-                  >
-                    Anterior
-                  </Button>
-                  <span className="text-sm text-muted-foreground">
-                    Página {paginaAtual} de {totalPaginas}
-                    <span className="hidden sm:inline"> · {filteredItems.length} itens</span>
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                    disabled={paginaAtual >= totalPaginas}
-                  >
-                    Próxima
-                  </Button>
-                </nav>
-              )}
+              {isLoading ? (
+                [1,2,3].map(i => <Skeleton key={i} className="h-48 w-full rounded-xl" />)
+              ) : filteredItems.map((item) => (
+                <InventoryCard key={item.id} item={item} onMovement={recordMovement} />
+              ))}
             </div>
           </TabsContent>
 
           <TabsContent value="wms" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2">
-                  <SectionErrorBoundary section="Mapa WMS">
-                    <WarehouseMap items={items} />
-                  </SectionErrorBoundary>
+                  <WarehouseMap items={items} />
                </div>
                <div className="space-y-6">
                   <Card className="glass-card">
                     <CardHeader>
-                      <CardTitle className="text-sm text-title flex items-center gap-2">
+                      <CardTitle className="text-sm font-display flex items-center gap-2">
                         <Boxes className="h-4 w-4 text-primary" />
                         Sugestões de Re-alocação
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                       {sugestoesRealocacao.length === 0 ? (
-                          <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
-                            <p className="text-xs font-bold uppercase mb-1">Fluxo em ordem</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {Object.keys(saidaPorItem).length === 0
-                                ? 'Sem saídas de estoque registradas — ainda não há consumo para ranquear.'
-                                : 'Os itens de maior giro já estão nas posições mais próximas do picking.'}
-                            </p>
-                          </div>
-                       ) : sugestoesRealocacao.map((sug) => (
-                          <div key={sug.item.id} className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
-                            <p className="text-xs font-bold uppercase">Otimização de Fluxo</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              <span className="font-medium text-foreground">{sug.item.name}</span> é dos mais consumidos
-                              ({sug.saida} {sug.item.unit} saíram). Mover de <span className="font-mono">{sug.atual}</span> para{' '}
-                              <span className="font-mono text-primary">{sug.destino}</span> encurta o picking.
-                            </p>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="w-full text-[10px] font-bold uppercase"
-                              disabled={!canManageItems || aplicandoRealocacao === sug.item.id}
-                              onClick={() => void aplicarRealocacao(sug.item, sug.destino)}
-                            >
-                              {aplicandoRealocacao === sug.item.id ? 'Movendo...' : `Mover para ${sug.destino}`}
-                            </Button>
-                          </div>
-                       ))}
-                       {itensSemGiro.length > 0 && (
-                          <p className="text-[10px] text-muted-foreground">
-                            {itensSemGiro.length} item(ns) ocupando posição nobre sem nenhuma saída no período — candidatos a ir para o fundo da grade.
+                    <CardContent className="space-y-4">
+                       <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                          <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
                           </p>
-                       )}
+                       </div>
+                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
+                          Ver Todas Sugestões (AI)
+                       </Button>
                     </CardContent>
                   </Card>
                </div>
             </div>
-          </TabsContent>
-
-          <TabsContent value="abc">
-            <CurvaAbcPanel />
           </TabsContent>
 
           <TabsContent value="history">
@@ -448,35 +211,309 @@ export default function InventoryPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </SectionErrorBoundary>
+      </div>
+    </MainLayout>
+  );
+}
+
+function InventoryCard({ item, onMovement }: { item: InventoryItem, onMovement: any }) {
+  const isLowStock = item.current_stock <= item.min_stock_level;
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
+  const [quantity, setQuantity] = useState('1');
+
+  const handleRecord = async () => {
+    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
+      toast.error('Saldo insuficiente para realizar a saída');
+      return;
+    }
+
+    await onMovement({
+      item_id: item.id,
+      type: movementType,
+      quantity: Number(quantity),
+      reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
+    });
+    setIsModalOpen(false);
+  };
+
+  return (
+    <Card className={cn(
+      "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
+      isLowStock && "border-red-500/30"
+    )}>
+      <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+        <div className="flex justify-between items-start">
+          <Badge variant="outline" className="text-[9px] uppercase font-black border-primary/20">
+            {item.category}
+          </Badge>
+          <div className="flex gap-1">
+            {item.location && (
+              <Badge variant="secondary" className="text-[9px] font-black h-5 flex items-center gap-1">
+                <Map className="h-2 w-2" /> {item.location}
+              </Badge>
+            )}
+            {isLowStock && (
+              <Badge variant="destructive" className="text-[9px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
+            )}
+          </div>
+        </div>
+        <CardTitle className="text-lg font-bold mt-2 group-hover:text-primary transition-colors">{item.name}</CardTitle>
+        <p className="text-xs text-muted-foreground line-clamp-1">{item.specification || 'Sem especificação'}</p>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-4">
+        <div className="flex justify-between items-end">
+          <div>
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
+            <p className="text-3xl font-black text-foreground">
+              {item.current_stock} <span className="text-sm font-bold text-muted-foreground uppercase">{item.unit}</span>
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Mínimo</p>
+            <p className="text-sm font-bold text-muted-foreground">{item.min_stock_level} {item.unit}</p>
+          </div>
+        </div>
+
+        <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+          <div 
+            className={cn(
+              "h-full transition-all",
+              isLowStock ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "bg-primary shadow-glow-primary"
+            )} 
+            style={{ width: `${Math.min(100, (item.current_stock / (item.min_stock_level * 3)) * 100)}%` }}
+          />
+        </div>
+
+        <div className="flex gap-2">
+          <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/50" onClick={() => setMovementType('IN')}>
+                <ArrowUpRight className="h-3 w-3" /> Entrada
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Registrar Movimentação: {item.name}</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                  <Label>Tipo</Label>
+                  <Select value={movementType} onValueChange={(v: any) => setMovementType(v)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="IN">Entrada (Reposição)</SelectItem>
+                      <SelectItem value="OUT">Saída (Consumo)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Quantidade ({item.unit})</Label>
+                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                </div>
+              </div>
+              <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
+            </DialogContent>
+          </Dialog>
+
+          <PermissionGate permission="inventory:adjust">
+            <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
+              <ArrowDownRight className="h-3 w-3" /> Saída
+            </Button>
+          </PermissionGate>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function InventoryHistoryTable() {
+  const [dateFilter, setDateFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const { data: movements, isLoading } = useInventoryMovements();
+  const { deleteMovement } = useInventory();
+  const [rollbackId, setRollbackId] = useState<string | null>(null);
+
+  const filteredMovements = useMemo(() => {
+    if (!movements) return [];
+    let result = [...movements];
+
+    if (typeFilter !== 'all') {
+      result = result.filter(m => m.type === typeFilter);
+    }
+
+    if (dateFilter !== 'all') {
+      const now = new Date();
+      let cutoff = new Date();
+      if (dateFilter === '24h') cutoff = subDays(now, 1);
+      if (dateFilter === '7d') cutoff = subDays(now, 7);
+      if (dateFilter === '30d') cutoff = subDays(now, 30);
+      result = result.filter(m => isAfter(parseISO(m.created_at || ''), cutoff));
+    }
+
+    return result;
+  }, [movements, typeFilter, dateFilter]);
+
+  const handleExportCSV = () => {
+    import('@/hooks/utils/inventoryExport').then(module => {
+      module.exportInventoryMovementsToCSV(filteredMovements);
+    });
+  };
+
+  const handleRollback = async (m: any) => {
+    setRollbackId(m.id);
+  };
+
+
+  const confirmRollback = async () => {
+    if (!rollbackId) return;
+    try {
+      await deleteMovement(rollbackId);
+      setRollbackId(null);
+    } catch (error) {
+      // Handled by hook
+    }
+  };
+
+  if (isLoading) return <div className="p-8 text-center"><Skeleton className="h-20 w-full" /></div>;
+
+  return (
+    <div className="space-y-4">
+      <div className="p-4 border-b border-border/50 flex flex-col sm:flex-row gap-4 items-end">
+        <div className="space-y-1 flex-1">
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground">Período</Label>
+          <Select value={dateFilter} onValueChange={(v: any) => setDateFilter(v)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todo o histórico</SelectItem>
+              <SelectItem value="24h">Últimas 24h</SelectItem>
+              <SelectItem value="7d">Últimos 7 dias</SelectItem>
+              <SelectItem value="30d">Últimos 30 dias</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1 flex-1">
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground">Operação</Label>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas</SelectItem>
+              <SelectItem value="IN">Entradas</SelectItem>
+              <SelectItem value="OUT">Saídas</SelectItem>
+              <SelectItem value="TRANSFER">Transferências</SelectItem>
+              <SelectItem value="ADJUST">Ajustes</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button variant="outline" className="gap-2" onClick={handleExportCSV} disabled={filteredMovements.length === 0}>
+          <Filter className="h-4 w-4" /> Exportar CSV
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-muted/30 border-b border-border/50">
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Data/Hora</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Item</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Tipo</th>
+              <th className="text-right p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Qtd</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Usuário</th>
+              <th className="text-left p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Origem/Destino</th>
+              <th className="text-center p-4 font-bold text-[10px] uppercase tracking-widest text-muted-foreground">Ações</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/30">
+            {filteredMovements.map((m: any) => (
+
+            <tr key={m.id} className="hover:bg-muted/10 transition-colors group">
+              <td className="p-4 text-xs font-medium">
+                {format(new Date(m.created_at || ''), "dd/MM/yy HH:mm", { locale: ptBR })}
+              </td>
+              <td className="p-4 font-bold">
+                {m.inventory_items?.name}
+              </td>
+              <td className="p-4">
+                <Badge 
+                  variant="outline" 
+                  className={cn(
+                    "text-[9px] font-black uppercase",
+                    m.type === 'IN' ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" : 
+                    m.type === 'OUT' ? "bg-red-500/10 text-red-500 border-red-500/20" : 
+                    m.type === 'TRANSFER' ? "bg-blue-500/10 text-blue-500 border-blue-500/20" :
+                    "bg-amber-500/10 text-amber-500 border-amber-500/20"
+                  )}
+                >
+                  {m.type === 'IN' ? 'Entrada' : m.type === 'OUT' ? 'Saída' : m.type === 'TRANSFER' ? 'Transf.' : 'Ajuste'}
+                </Badge>
+              </td>
+              <td className={cn(
+                "p-4 text-right font-black",
+                m.type === 'IN' ? "text-emerald-500" : m.type === 'OUT' ? "text-red-500" : "text-blue-500"
+              )}>
+                {m.type === 'IN' ? '+' : m.type === 'OUT' ? '-' : ''}{m.quantity || (m.type === 'TRANSFER' ? '→' : '')}
+              </td>
+              <td className="p-4 text-xs text-muted-foreground">
+                {m.profiles?.display_name || 'Sistema'}
+              </td>
+              <td className="p-4 text-xs text-muted-foreground">
+                <div className="flex flex-col">
+                  <span className="italic">{m.reason || '-'}</span>
+                  {m.type === 'TRANSFER' && (
+                    <span className="text-[10px] font-bold text-primary mt-1">
+                      {m.from_location} → {m.to_location}
+                    </span>
+                  )}
+                </div>
+              </td>
+              <td className="p-4 text-center">
+                {m.type !== 'ADJUST' && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-red-500"
+                    onClick={() => handleRollback(m)}
+                    title="Desfazer Movimentação"
+                  >
+                    <TrendingDown className="h-4 w-4 rotate-180" />
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+          {(!filteredMovements || filteredMovements.length === 0) && (
+            <tr>
+              <td colSpan={7} className="p-8 text-center text-muted-foreground italic">Nenhuma movimentação registrada.</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </div>
 
-
-      <BatchQRLabelModal
-        open={isBatchQRModalOpen}
-        onOpenChange={setIsBatchQRModalOpen}
-        items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
-      />
-
-      <InventoryItemFormModal
-        open={isNewItemModalOpen}
-        onOpenChange={(proximo) => {
-          if (!proximo) setEditingItem(null);
-          setIsNewItemModalOpen(proximo);
-        }}
-        item={editingItem}
-        onSubmit={(form) => editingItem
-          ? updateItem({ id: editingItem.id, form })
-          : createItem(form)}
-        isSubmitting={isCreatingItem || isUpdatingItem}
-      />
-
-      <AIPredictionValidationModal
-        open={isAIPredictionModalOpen}
-        onOpenChange={setIsAIPredictionModalOpen}
-        items={items as InventoryItem[]}
-        movements={movements || []}
-      />
-    </MainLayout>
+      <Dialog open={!!rollbackId} onOpenChange={(open) => !open && setRollbackId(null)}>
+        <DialogContent className="sm:max-w-[350px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5 text-red-500" />
+              Desfazer Movimentação
+            </DialogTitle>
+            <DialogDescription>
+              Tem certeza que deseja remover este registro e reverter o impacto no sistema? 
+              O saldo do estoque será ajustado automaticamente para refletir a reversão desta operação.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setRollbackId(null)}>Cancelar</Button>
+            <Button variant="destructive" className="flex-1" onClick={confirmRollback}>Confirmar Rollback</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
