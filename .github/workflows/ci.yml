@@ -26,10 +26,17 @@ concurrency:
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
 # ──────────────────────────────────────────────────────────────────────────
+# RUNNER: NAO troque para ubuntu-24.04.
+# `ubuntu-24.04` NAO e um label valido de runner hospedado do GitHub
+# (validos: ubuntu-latest, ubuntu-22.04, ubuntu-20.04). Job com label
+# inexistente fica `queued` para sempre, sem erro nenhum no log — foi o
+# que deixou este CI parado de 12/11 a 24/12/2026 (commit 3fae94c574).
+# `ubuntu-latest` virou 26.04 e quebra o Playwright 1.60; por isso usamos
+# `ubuntu-22.04`, que e label real e roda o chromium do Playwright.
 jobs:
   lint:
     name: Lint & Type Check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,7 +118,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,7 +179,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   unit-tests:
     name: Unit & Integration Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     needs: [lint]
     steps:
@@ -217,7 +224,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   deno-tests:
     name: Edge Functions (Deno)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     needs: [lint]
     steps:
@@ -286,7 +293,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   simulation-tests:
     name: Simulation & Fuzz Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     needs: [lint]
     steps:
@@ -326,7 +333,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Production Build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     needs: [security, unit-tests, deno-tests, simulation-tests]
     steps:
@@ -382,7 +389,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   bundle-diff:
     name: Bundle Diff vs main
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     needs: [build]
     if: github.event_name == 'pull_request'
@@ -430,7 +437,7 @@ jobs:
   # inteiro é pulado (sem npm ci nem Chromium).
   e2e-guard:
     name: E2E reuse guard
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 5
     # Falha aqui (checkout, rate limit da API) nao pode pular a suite: o job
     # fica verde e o output vazio mantem skip=false, entao o E2E roda.
@@ -481,7 +488,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
@@ -620,7 +627,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   rls-regression:
     name: RLS Regression
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
@@ -690,7 +697,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   quality-gate:
     name: Quality Gate ✅
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
     #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
