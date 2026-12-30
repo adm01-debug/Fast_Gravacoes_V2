@@ -1,75 +1,29 @@
+Após um levantamento minucioso do projeto, identifiquei oportunidades críticas para elevar a robustez e a qualidade técnica do sistema. O foco será na erradicação de tipos genéricos (`any`), melhoria da consistência de dados e otimização da experiência de BI.
 
-## Análise Exaustiva de Funcionalidades — Fast Gravações
+### Análise de Gaps e Melhorias
 
-Vou mapear **todas** as funcionalidades do sistema cruzando: páginas (`src/pages`), hooks (`src/hooks`), componentes (`src/components`), serviços (`src/services`), edge functions (`supabase/functions`), tabelas do banco, contextos e integrações.
+1.  **Segurança de Tipos (TypeScript):**
+    *   Substituir o uso excessivo de `any` em componentes de BI e páginas principais por interfaces rigorosas.
+    *   Consolidar os tipos de `biMetrics` e `jobs` em todo o ecossistema de relatórios e dashboards.
+    *   Refinar tipos em hooks customizados para evitar erros silenciosos em tempo de execução.
 
-### Fontes a inspecionar
-1. `src/routes/AppRoutes.tsx` — todas as rotas registradas
-2. `src/pages/*` — 36+ páginas
-3. `src/hooks/*` — 74+ hooks customizados
-4. `src/components/*` — agrupados por domínio (dashboard, kiosk, operator, quality, etc.)
-5. `src/services/*` — camada de serviços
-6. `supabase/functions/*` — edge functions deployadas
-7. `src/contexts/*` — providers globais
-8. `src/i18n/*` — idiomas suportados
-9. Schema do banco (tabelas + RLS)
-10. Integrações externas (Bitrix24, TaskGeeks, Lovable AI, Resend, Push/VAPID)
+2.  **Performance e BI (Business Intelligence):**
+    *   Otimizar o processamento de dados no `FuturisticBI` e `BINormalView`.
+    *   Melhorar o gerenciamento de estado no `KPIDashboard` para evitar re-renderizações desnecessárias ao lidar com grandes volumes de jobs.
+    *   Adicionar validações de integridade nos cálculos de OEE e perdas.
 
-### Estrutura do Relatório Final
-Vou entregar um documento Markdown salvo em `/mnt/documents/FUNCIONALIDADES_SISTEMA.md` com:
+3.  **Manutenibilidade:**
+    *   Remover logs de depuração residuais.
+    *   Padronizar as chamadas ao Supabase usando helpers tipados.
+    *   Unificar constantes de cores e labels de status.
 
-1. **Visão geral** — stack, escala (52 máquinas, 16 técnicas), papéis
-2. **Mapa de rotas** — tabela rota → página → permissão
-3. **Módulos funcionais** (organizados pelos 7 grupos do sidebar):
-   - Início / Dashboard
-   - Planejamento (Calendário, Kanban, Pendências)
-   - Analytics (BI, Executivo, KPIs, OEE, Eficiência, SPC, ABC)
-   - Operações (TPM, Máquinas, Comparativo, Energia, Rastreabilidade)
-   - Equipe (Operadores, Produtividade, Histórico, Gamificação, Turno, Visão Operador)
-   - Inteligência (ML, Assistente IA, Conhecimento, Documentos)
-   - Sistema (Alertas, Notificações, Scanner QR, Configurações)
-   - Admin (Code Quality, Bitrix24, Design System, Install)
-4. **Funcionalidades transversais**:
-   - Autenticação (email/senha + Google OAuth + RBAC 3 papéis)
-   - Offline-first (IndexedDB `fastgravacoes_offline`)
-   - Realtime (Supabase channels)
-   - i18n (pt-BR, en-US, es-ES)
-   - PWA + Push Notifications (VAPID)
-   - Impressão térmica (etiquetas 10x15, 5x7, 8x5)
-   - Modo Kiosk
-   - Confirmações, Celebrações, Feedback, Command Palette, Onboarding
-5. **Lógica de negócio**:
-   - Máquina de estados de jobs
-   - Buffer auto-promotion (3 jobs ready/técnica)
-   - Conflict resolution (Urgência > Prazo > VIP > Valor)
-   - SPC (Western Electric rules, A2 dinâmico)
-   - OEE (thresholds 85/70/55)
-   - ABC Costing (Σ atividade × taxa × tempo)
-   - KPIs (penalidade assimétrica, limite 72h)
-   - Detecção de jobs travados / dados órfãos
-6. **Integrações**:
-   - Bitrix24 (OAuth bidirecional, pg_cron 5min, 16 SPAs)
-   - TaskGeeks (gamificação bidirecional)
-   - Lovable AI (Gemini/GPT models)
-   - Resend (e-mail)
-   - Storage (production-photos, technical-documents)
-7. **Edge Functions** — listar todas com propósito
-8. **Tabelas + RLS** — resumo do schema e políticas
-9. **Engenharia / Qualidade**:
-   - Circuit Breaker, Rate Limiter, Retry com backoff
-   - Validação Zod
-   - Logger estruturado
-   - 1386 testes automatizados
-   - Política 400 linhas/arquivo
-10. **Gaps / Itens cancelados** — IoT (cancelado)
+### Plano de Execução (Próximo Passo)
 
-### Processo de execução (modo padrão)
-1. Listar `src/pages`, `src/hooks`, `src/services`, `src/components`, `supabase/functions` via `code--list_dir`
-2. Ler `AppRoutes.tsx` para mapa completo de rotas e proteções
-3. Consultar schema via `security--get_table_schema`
-4. Inspecionar contextos e providers
-5. Ler READMEs/docs em `docs/`
-6. Compilar relatório em `/mnt/documents/FUNCIONALIDADES_SISTEMA.md`
-7. Entregar via `<lov-artifact>`
+*   **Ação I:** Refatoração do `src/pages/BIDashboard.tsx` e componentes relacionados para remover `any[]` e implementar a interface `Job` e `BIMetrics` de forma integral.
 
-Sem mudanças no código — apenas geração de documento.
+Aguardando aprovação para iniciar a execução sequencial rumo ao 10/10.
+
+```text
+ESTADO ATUAL: 9.5/10 (Gaps de Tipagem e BI detectados)
+META: 10/10 (Total Rigidez de Tipos e Performance Otimizada)
+```
