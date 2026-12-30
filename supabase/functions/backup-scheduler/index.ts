@@ -6,7 +6,7 @@ const PAGE_SIZE = 5000;
 const MAX_PAGES = 20; // hard cap: 100k rows per table
 
 async function fetchAllRows(
-  supabase: any,  // ReturnType<typeof createClient> gera generics incompativeis com o client instanciado via env
+  supabase: ReturnType<typeof createClient>,
   table: string,
 ): Promise<{ rows: Record<string, unknown>[]; truncated: boolean }> {
   const rows: Record<string, unknown>[] = [];
@@ -38,22 +38,6 @@ serve(async (req) => {
   if (unauthorized) return unauthorized;
 
   try {
-    // Guard with a shared secret so only cron infrastructure can trigger this
-    const apiKey = Deno.env.get("BACKUP_API_KEY");
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-    const provided = req.headers.get("x-api-key") || req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
