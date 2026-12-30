@@ -1,19 +1,31 @@
 import { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 
+/**
+ * Props for the StatsCard component
+ */
 export interface StatsCardProps {
+  /** The title of the statistic */
   title: string;
+  /** The main value to display */
   value: string | number;
+  /** Optional subtitle or description */
   subtitle?: string;
+  /** Icon from lucide-react */
   icon: LucideIcon;
+  /** Optional trend data (percentage and direction) */
   trend?: {
     value: number;
     isPositive: boolean;
   };
+  /** Visual variant affecting colors and glow effects */
   variant?: 'primary' | 'success' | 'warning' | 'info' | 'accent' | 'muted';
+  /** Additional CSS classes */
   className?: string;
+  /** Whether to use a more compact layout */
   compact?: boolean;
 }
 
@@ -56,23 +68,24 @@ const variantStyles = {
   },
 };
 
-function StatsCardComponent({ 
-  title, 
-  value, 
-  subtitle, 
-  icon: Icon, 
-  trend, 
+function StatsCardComponent({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  trend,
   variant = 'primary',
   className,
   compact = false
 }: StatsCardProps) {
+  const { t } = useTranslation();
   const styles = useMemo(() => variantStyles[variant], [variant]);
 
   if (compact) {
     return (
       <Card className={cn(
-        'group p-4 bg-card/40 backdrop-blur-md border-border/40 shadow-lg rounded-2xl overflow-hidden transition-all duration-300 ring-1 ring-white/5',
-        'hover:-translate-y-0.5 hover:bg-card/60',
+        'group p-3.5 glass-card card-shine transition-all duration-300',
+        'hover:-translate-y-0.5 hover:shadow-md',
         styles.glowClass,
         className
       )}>
@@ -105,8 +118,8 @@ function StatsCardComponent({
 
   return (
     <Card className={cn(
-      'group p-6 bg-card/40 backdrop-blur-md border-border/40 shadow-xl rounded-3xl overflow-hidden group hover:shadow-glow-primary/10 transition-all duration-500 ring-1 ring-white/5',
-      'hover:-translate-y-1',
+      'group p-5 glass-card card-shine transition-all duration-300',
+      'hover:-translate-y-1 hover:shadow-lg',
       styles.glowClass,
       className
     )}>
@@ -131,7 +144,7 @@ function StatsCardComponent({
               )}>
                 {trend.isPositive ? '+' : ''}{trend.value}%
               </span>
-              <span className="text-[11px] text-muted-foreground">vs. ontem</span>
+              <span className="text-[11px] text-muted-foreground">{t('common.vsYesterday', 'vs. ontem')}</span>
             </div>
           )}
         </div>

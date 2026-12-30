@@ -19,21 +19,28 @@ interface NavGroupComponentProps {
   isMobile: boolean;
   isActive: (href: string) => boolean;
   alertCount: number;
+  notificationCount: number;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, notificationCount, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
   const hasActiveItem = group.items.some(item => isActive(item.href));
 
-  const itemsWithBadge = group.items.map(item => ({
-    ...item,
-    badge: item.href === '/alerts' && alertCount > 0 ? alertCount : undefined
-  }));
+  const itemsWithBadge = group.items.map(item => {
+    let badgeCount: number | undefined = undefined;
+    if (item.href === '/alerts') badgeCount = alertCount;
+    if (item.href === '/notifications') badgeCount = notificationCount;
+
+    return {
+      ...item,
+      badge: (badgeCount !== undefined && badgeCount > 0) ? badgeCount : undefined
+    };
+  });
 
   if (collapsed && !isMobile) {
     return <>{itemsWithBadge.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}</>;
@@ -49,17 +56,17 @@ export const NavGroupComponent = memo(function NavGroupComponent({
         variant="ghost"
         onClick={() => toggleGroup(group.id)}
         className={cn(
-          "w-full justify-between gap-4 h-14 px-5 rounded-2xl transition-all duration-300", 
-          "hover:bg-primary/[0.06] hover:text-primary", 
-          "text-muted-foreground/80", 
-          hasActiveItem && "text-primary font-bold bg-primary/[0.04]"
+          "w-full justify-between gap-3 h-10 px-3 transition-all duration-300 group/btn",
+          "hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:pl-4 transition-all duration-300 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:bg-sidebar-accent/50",
+          "text-sidebar-foreground/70",
+          hasActiveItem && "text-sidebar-foreground font-medium bg-sidebar-accent/80 shadow-sm"
         )}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${group.id}`}
       >
         <div className="flex items-center gap-3">
-          <Icon className={cn("h-5 w-5 shrink-0 transition-transform duration-300", hasActiveItem && "text-primary")} />
-          <span className="text-sm tracking-tight">{group.label}</span>
+          <Icon className={cn("h-4 w-4 shrink-0 transition-all duration-500 group-hover/btn:scale-125 group-hover/btn:rotate-6 group-hover/btn:text-primary", hasActiveItem && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]")} />
+          <span className="text-sm">{group.label}</span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -68,7 +75,7 @@ export const NavGroupComponent = memo(function NavGroupComponent({
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div id={`nav-group-${group.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: "easeInOut" }} className="overflow-hidden">
-            <div className="pl-6 space-y-1 border-l-2 border-primary/10 ml-7 py-2">
+            <div className="pl-4 space-y-0.5 border-l-2 border-border/30 ml-5">
               {itemsWithBadge.map(item => <NavButton key={item.href} item={item} collapsed={false} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </div>
           </motion.div>

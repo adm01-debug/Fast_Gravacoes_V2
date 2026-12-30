@@ -1,56 +1,70 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheckIcon, HistoryIcon, LogInIcon } from 'lucide-react';
+import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, ShieldAlert } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuditTrail } from '@/hooks/useAuditTrail';
-import { useLoginAudit } from '@/hooks/useLoginAudit';
 import { AuditFilters } from '@/components/audit/AuditFilters';
 import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
 import { AuditChainStatus } from '@/components/audit/AuditChainStatus';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { MainLayout } from '@/components/layout/MainLayout';
+import { AuditAIAdvisor } from '@/components/audit/AuditAIAdvisor';
+
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
+import { motion } from 'framer-motion';
 
 export default function AuditTrailPage() {
   const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
   const { data, isLoading, error } = useAuditTrail(filters);
-  const { data: loginData, isLoading: isLoginLoading } = useLoginAudit();
 
   useEffect(() => {
-    document.title = 'Trilha de Auditoria — Fast Gravações';
+    document.title = 'Trilha de Auditoria — FAST GRAVAÇÕES';
   }, []);
 
   return (
-    <>
-      <div className="container mx-auto p-4 sm:p-6 space-y-6 max-w-6xl">
-        <header className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <ShieldCheckIcon className="h-7 w-7 text-primary" aria-hidden />
+    <MainLayout>
+      <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
+        <Breadcrumbs />
+
+        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-2 border-b border-border/40">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 shadow-glow-primary">
+              <ShieldCheckIcon className="h-7 w-7 text-primary" aria-hidden />
+            </div>
+            <div>
+              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-2">
+                <span className="gradient-text animate-pulse-glow">Hyper-Audit Traceability 10/10</span>
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+                  <Lock className="h-2 w-2 mr-1" /> Imutável
+                </Badge>
+              </h1>
+              <p className="text-sm text-muted-foreground font-medium">
+                Governança Industrial: Cadeia de hash SHA-256 (21 CFR Part 11)
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Logs do Sistema</h1>
-            <p className="text-sm text-muted-foreground">
-              Rastreabilidade total e auditoria imutável (21 CFR Part 11)
-            </p>
+          <div className="flex items-center gap-3">
+            <AuditChainStatus />
+            <Fingerprint className="h-5 w-5 text-muted-foreground/30" />
           </div>
         </header>
 
-        <Tabs defaultValue="audit" className="w-full">
-          <TabsList className="mb-4">
-            <TabsTrigger value="audit" className="gap-2">
-              <HistoryIcon className="h-4 w-4" />
-              Auditoria de Ações
+        <Tabs defaultValue="log" className="space-y-6">
+          <TabsList className="bg-muted/50 p-1">
+            <TabsTrigger value="log" className="gap-2">
+              <History className="h-4 w-4" />
+              Log Completo
             </TabsTrigger>
-            <TabsTrigger value="logins" className="gap-2">
-              <LogInIcon className="h-4 w-4" />
-              Logs de Acesso
+            <TabsTrigger value="360" className="gap-2">
+              <LayoutDashboard className="h-4 w-4" />
+              Visão 360º
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="audit" className="space-y-6">
-            <AuditChainStatus />
+          <TabsContent value="log" className="space-y-6">
             <AuditFilters filters={filters} onChange={setFilters} />
-
             <section className="space-y-3">
               {isLoading && (
                 <>
@@ -62,13 +76,13 @@ export default function AuditTrailPage() {
 
               {error && (
                 <div className="text-sm text-destructive p-4 border border-destructive/30 rounded-md bg-destructive/10">
-                  Não foi possível carregar a trilha de auditoria. Verifique suas permissões.
+                  Não foi possível carregar a trilha de auditoria. Verifique se você tem permissão de coordenador ou gerente.
                 </div>
               )}
 
               {!isLoading && !error && (data?.length ?? 0) === 0 && (
                 <div className="text-sm text-muted-foreground text-center py-16 border border-dashed border-border rounded-md">
-                  Nenhum registro encontrado.
+                  Nenhum registro encontrado com os filtros atuais.
                 </div>
               )}
 
@@ -76,44 +90,84 @@ export default function AuditTrailPage() {
             </section>
           </TabsContent>
 
-          <TabsContent value="logins">
-            <div className="rounded-md border border-border/50 bg-card/50 backdrop-blur-sm overflow-hidden">
-              <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow>
-                    <TableHead>Usuário</TableHead>
-                    <TableHead>IP</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Horário</TableHead>
-                    <TableHead>Detalhes</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoginLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8">Carregando logs...</TableCell>
-                    </TableRow>
-                  ) : loginData?.map((login) => (
-                    <TableRow key={login.id}>
-                      <TableCell className="font-medium text-xs">{login.user_email}</TableCell>
-                      <TableCell className="text-xs font-mono">{login.ip_address}</TableCell>
-                      <TableCell>
-                        <Badge variant={login.login_status === 'success' ? 'default' : 'destructive'} className="text-[10px] px-1.5 h-5">
-                          {login.login_status === 'success' ? 'Sucesso' : 'Falha'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {new Date(login.created_at).toLocaleString('pt-BR')}
-                      </TableCell>
-                      <TableCell className="text-xs truncate max-w-[150px]">{login.user_agent}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+          <TabsContent value="360" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Total de Eventos (Período)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <p className="text-2xl font-black">{data?.length || 0}</p>
+                    <History className="h-5 w-5 text-primary opacity-50" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Edições Críticas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <p className="text-2xl font-black text-amber-600">
+                      {data?.filter(e => e.action === 'UPDATE').length || 0}
+                    </p>
+                    <AlertTriangle className="h-5 w-5 text-amber-500 opacity-50" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-xs font-bold uppercase text-muted-foreground">Usuários Ativos (Audit)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <p className="text-2xl font-black text-emerald-600">
+                      {new Set(data?.map(e => e.actor_id)).size}
+                    </p>
+                    <UserCheck className="h-5 w-5 text-emerald-500 opacity-50" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <Card className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="text-sm font-bold flex items-center gap-2">
+                      <Settings2 className="h-4 w-4" />
+                      Alterações por Módulo
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {['jobs', 'machines', 'technical_sheets', 'maintenance'].map(module => {
+                        const count = data?.filter(e => e.entity_type === module).length || 0;
+                        const percentage = data?.length ? (count / data.length) * 100 : 0;
+                        return (
+                          <div key={module} className="space-y-1">
+                            <div className="flex justify-between text-xs font-medium uppercase tracking-tight">
+                              <span>{module}</span>
+                              <span>{count} eventos</span>
+                            </div>
+                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-primary" style={{ width: `${percentage}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="lg:col-span-1">
+                <AuditAIAdvisor />
+              </div>
             </div>
           </TabsContent>
         </Tabs>
       </div>
-    </>
+    </MainLayout>
   );
 }

@@ -20,8 +20,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { ArrowUpDown, Search, TrendingUp, TrendingDown, Minus, Eye } from 'lucide-react';
 import { MachineOEE, getOEEColor } from '@/hooks/useOEE';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { MachineTPMPanel } from '@/components/tpm/MachineTPMPanel';
+import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface OEEMachineTableProps {
   machines: MachineOEE[];
@@ -30,11 +34,16 @@ interface OEEMachineTableProps {
 type SortField = 'oee' | 'availability' | 'performance' | 'quality' | 'machineName';
 type SortDirection = 'asc' | 'desc';
 
-export function OEEMachineTable({ machines }: OEEMachineTableProps) {
+import { memo } from 'react';
+
+export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMachineTableProps) {
+
   const [search, setSearch] = useState('');
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
   const [sortField, setSortField] = useState<SortField>('oee');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const techniques = [...new Set(machines.map(m => m.techniqueId))];
   const techniqueNames = machines.reduce((acc, m) => {
@@ -58,7 +67,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
         const aVal = a[sortField];
         const bVal = b[sortField];
         const dir = sortDirection === 'asc' ? 1 : -1;
-        
+
         if (typeof aVal === 'string' && typeof bVal === 'string') {
           return aVal.localeCompare(bVal) * dir;
         }
@@ -98,16 +107,16 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
   const renderMetricCell = (value: number, benchmark: number = 85) => {
     const color = getOEEColor(value);
     const trend = value >= benchmark ? 'up' : value >= benchmark - 10 ? 'stable' : 'down';
-    
+
     // Using CSS custom property for progress color
     const progressStyle: React.CSSProperties & { '--progress-color'?: string } = {
       '--progress-color': color
     };
-    
+
     return (
       <div className="flex items-center gap-2">
-        <Progress 
-          value={value} 
+        <Progress
+          value={value}
           className="h-2 w-16"
           style={progressStyle}
         />
@@ -130,7 +139,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
             {filteredMachines.length} de {machines.length} máquinas
           </span>
         </CardTitle>
-        
+
         {/* Filters */}
         <div className="flex gap-3 mt-4">
           <div className="relative flex-1 max-w-xs">
@@ -142,7 +151,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
               className="pl-9"
             />
           </div>
-          
+
           <Select value={techniqueFilter} onValueChange={setTechniqueFilter}>
             <SelectTrigger className="w-48">
               <SelectValue placeholder="Técnica" />
@@ -156,7 +165,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
           </Select>
         </div>
       </CardHeader>
-      
+
       <CardContent>
         <div className="rounded-md border">
           <Table>
@@ -195,6 +204,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
                 </TableHead>
                 <TableHead>Jobs</TableHead>
                 <TableHead>Classificação</TableHead>
+                <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -214,11 +224,11 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge 
-                        variant="outline" 
-                        style={{ 
+                      <Badge
+                        variant="outline"
+                        style={{
                           borderColor: machine.techniqueColor,
-                          color: machine.techniqueColor 
+                          color: machine.techniqueColor
                         }}
                       >
                         {machine.techniqueName}
@@ -229,7 +239,7 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
                     <TableCell>{renderMetricCell(machine.quality, 95)}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span 
+                        <span
                           className="text-lg font-bold"
                           style={{ color: getOEEColor(machine.oee) }}
                         >
@@ -248,6 +258,18 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
                         {getOEEClassLabel(machine.oeeClass)}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setSelectedMachineId(machine.machineId);
+                          setDetailsOpen(true);
+                        }}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -255,6 +277,30 @@ export function OEEMachineTable({ machines }: OEEMachineTableProps) {
           </Table>
         </div>
       </CardContent>
+
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col" aria-describedby="machine-details-description">
+          <DialogHeader>
+            <DialogTitle>Detalhes da Máquina</DialogTitle>
+            <DialogDescription id="machine-details-description">Dados de performance e manutenção</DialogDescription>
+          </DialogHeader>
+
+          {selectedMachineId && (
+            <Tabs defaultValue="tpm" className="flex-1 flex flex-col overflow-hidden">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="tpm">Manutenção (TPM)</TabsTrigger>
+                <TabsTrigger value="reliability">Confiabilidade</TabsTrigger>
+              </TabsList>
+              <TabsContent value="tpm" className="flex-1 overflow-auto pt-4">
+                <MachineTPMPanel machineId={selectedMachineId} />
+              </TabsContent>
+              <TabsContent value="reliability" className="flex-1 overflow-auto pt-4">
+                <MachineReliabilityTab machineId={selectedMachineId} />
+              </TabsContent>
+            </Tabs>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
-}
+});
