@@ -25,9 +25,9 @@ export function OverviewWhatsNew() {
       </CardHeader>
       <CardContent className="space-y-4 relative">
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '300ms' }}>
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Plus className="h-4 w-4 text-success" />Novas Variantes
-          </h4>
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '400ms' }}>
               <div className="flex items-center gap-2"><Square className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Cards</span></div>
@@ -60,9 +60,9 @@ export function OverviewWhatsNew() {
         </div>
 
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '500ms' }}>
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-info" />Melhorias de Design
-          </h4>
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {['Light mode com tons mais quentes', 'Dark mode refinado com glows', 'Transições de tema cinematográficas', 'Typography com Outfit para headers', 'Focus states elegantes com glow', 'Melhor contraste de texto secundário'].map((item, index) => (
               <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground animate-fade-in" style={{ animationDelay: `${600 + index * 80}ms` }}>
@@ -73,9 +73,9 @@ export function OverviewWhatsNew() {
         </div>
 
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '800ms' }}>
-          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Wand2 className="h-4 w-4 text-accent" />Novas Utilities
-          </h4>
+          </h3>
           <div className="flex flex-wrap gap-2">
             {['.animate-bounce-in', '.wiggle-infinite', '.pulse-ring', '.animate-bounce-attention', '.animate-pop', '.press-scale', '.hover-lift-sm', '.hover-scale', '.gradient-text-success'].map((utility, index) => (
               <code key={utility} className="text-xs bg-muted px-2 py-1 rounded animate-scale-in hover:bg-primary/20 transition-colors cursor-default" style={{ animationDelay: `${900 + index * 60}ms` }}>{utility}</code>
