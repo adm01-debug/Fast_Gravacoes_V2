@@ -4,7 +4,6 @@ import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobs
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 
 interface UseWeeklyDragDropProps {
   onUpdate: () => void;
@@ -46,7 +45,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
         j.machine_id === machineId &&
         j.scheduled_date === date &&
         j.id !== jobId &&
-        MACHINE_BLOCKING_STATUSES.includes(j.status)
+        j.status !== 'cancelled'
       );
 
       const duration = job.estimated_duration || 60;
