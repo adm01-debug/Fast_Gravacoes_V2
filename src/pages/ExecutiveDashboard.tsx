@@ -28,7 +28,7 @@ import {
   Cell,
   AreaChart,
   Area
-} from '@/lib/recharts';
+} from 'recharts';
 import {
   FileDown,
   TrendingUp,
