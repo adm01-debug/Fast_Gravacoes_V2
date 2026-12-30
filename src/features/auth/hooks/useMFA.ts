@@ -1,52 +1,23 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '../index';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 
-interface MFAFactor {
-  id: string;
-  friendly_name?: string;
-  factor_type: string;
-  status: 'verified' | 'unverified';
-  created_at: string;
-  updated_at: string;
-}
-
-interface MFAEnrollmentData {
-  id: string;
-  type: 'totp';
-  totp: {
-    qr_code: string;
-    secret: string;
-    uri: string;
-  };
-  friendly_name?: string;
-}
-
-function toErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function useMFA() {
   const { user } = useAuth();
-  const [factors, setFactors] = useState<MFAFactor[]>([]);
+  const [factors, setFactors] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [enrollmentData, setEnrollmentData] = useState<MFAEnrollmentData | null>(null);
+  const [enrollmentData, setEnrollmentData] = useState<any>(null);
 
   const refreshFactors = useCallback(async () => {
     if (!user) return;
     try {
       const { data, error } = await supabase.auth.mfa.listFactors();
       if (error) throw error;
-      setFactors((data.all as MFAFactor[]) || []);
+      setFactors(data.all || []);
     } catch (error) {
       logger.error('Falha ao listar fatores MFA', error, 'useMFA');
     } finally {
@@ -67,10 +38,10 @@ export function useMFA() {
         friendlyName: friendlyNameArg || 'Fast Gravações MFA'
       });
       if (error) throw error;
-      setEnrollmentData(data as MFAEnrollmentData);
+      setEnrollmentData(data);
       return data;
-    } catch (error: unknown) {
-      toast.error('Erro ao iniciar cadastro MFA', { description: toErrorMessage(error) });
+    } catch (error: any) {
+      toast.error('Erro ao iniciar cadastro MFA', { description: error.message });
     } finally {
       setIsEnrolling(false);
     }
@@ -89,8 +60,8 @@ export function useMFA() {
       setEnrollmentData(null);
       toast.success('MFA ativado com sucesso!');
       return data;
-    } catch (error: unknown) {
-      toast.error('Código inválido', { description: toErrorMessage(error) });
+    } catch (error: any) {
+      toast.error('Código inválido', { description: error.message });
     } finally {
       setIsVerifying(false);
     }
@@ -107,8 +78,8 @@ export function useMFA() {
       await refreshFactors();
       toast.success('MFA desativado');
       return true;
-    } catch (error: unknown) {
-      toast.error('Erro ao desativar MFA', { description: toErrorMessage(error) });
+    } catch (error: any) {
+      toast.error('Erro ao desativar MFA', { description: error.message });
       return false;
     }
   };
