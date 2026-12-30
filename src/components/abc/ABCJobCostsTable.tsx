@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table>
+            <Table caption="Custos por pedido (curva ABC)">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
