@@ -6,26 +6,10 @@ import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
+// Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
+import { ipMatchesCidr } from "../_shared/ipCidr.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split('.').map(Number);
-  if (parts.length !== 4 || parts.some(p => Number.isNaN(p) || p < 0 || p > 255)) return null;
-  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
-}
-
-function ipMatchesCidr(ip: string, cidr: string): boolean {
-  if (!cidr.includes('/')) return ip === cidr;
-  const [network, bitsStr] = cidr.split('/');
-  const bits = parseInt(bitsStr, 10);
-  const ipInt = ipv4ToInt(ip);
-  const networkInt = ipv4ToInt(network);
-  if (ipInt === null || networkInt === null || Number.isNaN(bits) || bits < 0 || bits > 32) return false;
-  if (bits === 0) return true;
-  const mask = (0xffffffff << (32 - bits)) >>> 0;
-  return (ipInt & mask) === (networkInt & mask);
-}
-
 // The client cannot be trusted to report its own IP — that defeats the whole
 // point of an allowlist. Derive it from the platform-set forwarding header.
 function getClientIp(req: Request): string | null {
