@@ -3,7 +3,6 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import type { RealtimeMock } from '@/test/realtimeMock';
-import { assertNonNull } from '@/test/assertNonNull';
 
 const holder = vi.hoisted(() => ({
   getAllMock: vi.fn(),
@@ -31,7 +30,7 @@ describe('useTechniques — Realtime invalidation', () => {
   beforeEach(() => {
     holder.getAllMock.mockReset();
     holder.getAllMock.mockResolvedValue([{ id: '1', name: 'Bordado' }]);
-    assertNonNull(holder.realtime, 'realtime').removeChannel.mockClear();
+    holder.realtime!.removeChannel.mockClear();
   });
 
   it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
@@ -40,14 +39,14 @@ describe('useTechniques — Realtime invalidation', () => {
 
     const { unmount } = renderHook(() => useTechniques(), { wrapper });
     await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(1));
-    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).not.toHaveBeenCalled();
+    expect(holder.realtime!.removeChannel).not.toHaveBeenCalled();
 
     unmount();
 
-    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).toHaveBeenCalledTimes(1);
+    expect(holder.realtime!.removeChannel).toHaveBeenCalledTimes(1);
 
     const callsBefore = holder.getAllMock.mock.calls.length;
-    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
+    act(() => holder.realtime!.emit({ eventType: 'INSERT' }));
     await new Promise(r => setTimeout(r, 50));
     expect(holder.getAllMock.mock.calls.length).toBe(callsBefore);
   });
@@ -60,8 +59,8 @@ describe('useTechniques — Realtime invalidation', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(holder.getAllMock).toHaveBeenCalledTimes(1);
 
-    expect(assertNonNull(holder.realtime, 'realtime').hasHandler).toBe(true);
-    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
+    expect(holder.realtime!.hasHandler).toBe(true);
+    act(() => holder.realtime!.emit({ eventType: 'INSERT' }));
 
     await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
   });
