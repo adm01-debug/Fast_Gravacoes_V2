@@ -19,6 +19,7 @@ export * from './services/techniquesService';
 export * from './services/jobStateMachine';
 export * from './services/scheduling';
 export * from './types/job.schema';
+export * from './types/kanbanColumns';
 export * from './types/sequencing';
 
 // Re-export machines from production for convenience (deprecated - use @/features/production instead)
