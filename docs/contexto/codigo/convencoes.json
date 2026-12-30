@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
-   "src/pages (56)"
+   "src/components (437)",
+   "src/features (172)",
+   "src/pages (57)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (137)",
+   "src/hooks (82)",
+   "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (74)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (87)",
-   "outro (18)",
-   "tests/ (18)"
+   "co-localizado (*.test) (585)",
+   "outro (23)",
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (13)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (12)",
    "(raiz) (10)",
-   "docs (9)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (682)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(deps)(deps): bump lucide-react from 0.454.0 to 1.73.0 (#210)",
-   "chore(deps): bump 43 deps npm (grupo producao-minor-patch) (#213)",
-   "fix: fila offline presa apos reload (race de mount no useOfflineSync) (#214)",
-   "fix: trigger de conflito travava jobs ja sobrepostos em qualquer update (#212)",
-   "infra: dependabot agrupado + dependency review de CVE em dependencia nova (#205)"
+   "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)",
+   "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
+   "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)",
+   "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)",
+   "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
