@@ -209,7 +209,7 @@ export default function KanbanBoard() {
 
     if (action === 'move' && targetStatus) {
       // Validate all transitions before updating any
-      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, targetStatus));
+      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus as JobStatus));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
         return;
@@ -233,7 +233,7 @@ export default function KanbanBoard() {
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'rework') {
-      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, 'rework'));
+      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, 'rework' as JobStatus));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
@@ -272,7 +272,7 @@ export default function KanbanBoard() {
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
 
       filteredJobs.forEach(job => {
-        const group = groups.get(job.technique_id) || groups.get('unknown')!;
+        const group = groups.get(job.technique_id) || (groups.get('unknown') ?? { label: '', color: '', jobs: [] });
         group.jobs.push(job);
       });
 
@@ -288,7 +288,7 @@ export default function KanbanBoard() {
 
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
-        const group = groups.get(key) || groups.get('unassigned')!;
+        const group = groups.get(key) || (groups.get('unassigned') ?? { label: '', color: '', jobs: [] });
         group.jobs.push(job);
       });
 
