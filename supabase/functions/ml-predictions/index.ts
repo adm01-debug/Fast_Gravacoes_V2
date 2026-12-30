@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
@@ -205,7 +205,10 @@ Responda APENAS com JSON no formato:
         // Generate fallback prediction based on metrics
         prediction = {
           risk_score: Math.min(100, daysOverdue * 5 + correctiveCount * 10 + lossRate),
-          confidence: 60,
+          // Fallback HEURISTICO, nao IA: a resposta do modelo nao veio, entao a
+          // confianca precisa refletir isso. 60% parecia medição de modelo.
+          confidence: 35,
+          modelo: "heuristica",
           prediction_type: daysOverdue > 0 ? "maintenance_needed" : lossRate > 5 ? "performance_degradation" : "failure_risk",
           predicted_days_to_failure: daysOverdue > 7 ? 3 : null,
           factors: [
@@ -226,25 +229,25 @@ Responda APENAS com JSON no formato:
         ? new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
         : null;
 
-      // Deactivate old predictions for this machine
-      await supabase
-        .from("machine_predictions")
-        .update({ is_active: false })
-        .eq("machine_id", machine.id)
-        .eq("is_active", true);
-
-      // Insert new prediction
+      // Inserir ANTES de desativar as antigas: na ordem inversa, uma falha no
+      // insert deixava a maquina sem nenhuma previsao ativa e a tela de
+      // manutencao preditiva mostrava vazio como se nao houvesse risco. Nesta
+      // ordem o pior caso sao duas ativas, e a leitura resolve por risk_score
+      // (`useMLPredictions` e `PredictiveHealthCard` filtram `is_active`).
       const { data: newPrediction, error: insertError } = await supabase
         .from("machine_predictions")
         .insert({
           machine_id: machine.id,
+          is_active: true,
           prediction_type: prediction.prediction_type || "failure_risk",
           risk_score: Math.min(100, Math.max(0, prediction.risk_score || 0)),
-          confidence: Math.min(100, Math.max(0, prediction.confidence || 50)),
+          // Sem confidence vinda do modelo, nao inventamos numero de confianca:
+          // 0 explicitamente significa "sem estimativa do modelo".
+          confidence: Math.min(100, Math.max(0, Number(prediction.confidence) || 0)),
           predicted_failure_date: predictedFailureDate,
           factors: prediction.factors || [],
           recommendations: prediction.recommendations || [],
-          model_version: "v1.0-lovable-ai",
+          model_version: prediction.modelo === "heuristica" ? "heuristica-metricas" : "v1.0-lovable-ai",
         })
         .select()
         .single();
@@ -253,6 +256,15 @@ Responda APENAS com JSON no formato:
         console.error(`Failed to insert prediction for ${machine.name}:`, insertError);
         continue;
       }
+
+      // So agora aposentar as anteriores, todas menos a que acabou de ser
+      // gravada: se o insert acima falhar, a previsao antiga continua ativa.
+      await supabase
+        .from("machine_predictions")
+        .update({ is_active: false })
+        .eq("machine_id", machine.id)
+        .eq("is_active", true)
+        .neq("id", newPrediction.id);
 
       predictions.push({
         machine: { id: machine.id, name: machine.name, code: machine.code },

@@ -20,6 +20,7 @@ import {
   History,
   DollarSign,
   Activity,
+  TrendingDown,
   Pencil,
   Trash2,
   Save,
@@ -28,7 +29,7 @@ import {
   Archive
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { DbJob, JobConflictError, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -38,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
+import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
@@ -49,20 +51,22 @@ import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
 import { toast } from "sonner";
-import { ProductionPhotos } from "@/components/production/ProductionPhotos";
+import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
-const jobEditSchema = z.object({
-  order_number: z.string().min(1, 'Número da OS é obrigatório'),
-  client: z.string().min(1, 'Cliente é obrigatório'),
-  product: z.string().min(1, 'Produto é obrigatório'),
-  quantity: z.number().min(1, 'Quantidade é obrigatória'),
-  gravure_color: z.string().optional(),
-  notes: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
+// Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
+// no detalhe cobre os mesmos limites que a criacao e a leitura.
+// A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao.
+const jobEditSchema = jobEditFieldsSchema.pick({
+  order_number: true,
+  client: true,
+  product: true,
+  gravure_color: true,
+  notes: true,
+  priority: true,
+  quantity: true,
 });
-
-type JobEditValues = z.infer<typeof jobEditSchema>;
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -99,7 +103,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
-  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
+  // O schema canonico traz `.optional().nullable()` em tres campos; o form
+  // trabalha com string vazia e normaliza no envio.
+  type JobEditFormValues = z.input<typeof jobEditSchema>;
+  type JobEditOutput = z.output<typeof jobEditSchema>;
+
+  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditFormValues, unknown, JobEditOutput>({
     resolver: zodResolver(jobEditSchema),
     mode: "onBlur"
   });
@@ -125,13 +134,31 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
   const canArchive = job.status === 'finished' && (isManager || isAdmin);
 
-  const handleSave = async (data: JobEditValues) => {
+  const handleSave = async (data: JobEditOutput) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data });
+      // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
+      // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
+      // recebe o aviso de recarregar em vez de sobrescrever em silencio.
+      await updateJobMutation.mutateAsync({
+        jobId: job.id,
+        expectedUpdatedAt: job.updated_at,
+        data: {
+          order_number: data.order_number,
+          client: data.client,
+          product: data.product,
+          quantity: data.quantity,
+          priority: data.priority,
+          gravure_color: data.gravure_color ?? null,
+          notes: data.notes ?? null,
+        },
+      });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
-      // Error handled by mutation
+      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
+        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
+      }
+      // Demais erros: tratados pelo handler da mutation.
     }
   };
 
@@ -232,6 +259,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Hash className="h-5 w-5 text-primary" />
                 {job.order_number}
+                <PhotosCountBadge count={job.production_photos?.length ?? 0} />
               </DialogTitle>
               <DialogDescription id="job-details-description" className="text-xs text-muted-foreground">
                 {t('jobs.viewDetailsAndManage')} - {job.product}
@@ -315,7 +343,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 )}
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 h-auto">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -324,6 +352,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             <TabsTrigger value="quality" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Activity className="h-3 w-3" />
               {t('common.quality')}
+            </TabsTrigger>
+            <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <TrendingDown className="h-3 w-3" />
+              Perdas
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -383,7 +415,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                           {...field}
                           type="number"
                           value={value}
-                          onChange={(e) => onChange(safeParseInt(e.target.value, 0))}
+                          onChange={(e) => onChange(safeParseInt(e.target.value, 0)) as never}
                           className={errors.quantity ? 'border-destructive' : ''}
                         />
                       )}
@@ -505,6 +537,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
           <TabsContent value="quality">
             <JobQualityTab jobId={job.id} techniqueId={job.technique_id} machineId={job.machine_id} />
+          </TabsContent>
+
+          <TabsContent value="losses">
+            <JobLossesTab jobId={job.id} />
           </TabsContent>
 
           <TabsContent value="photos" className="mt-4">
