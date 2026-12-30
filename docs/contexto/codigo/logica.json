@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 54,
+ "total": 55,
  "por_camada": {
   "integrations": 3,
-  "lib": 41,
+  "lib": 42,
   "python": 8,
   "schemas": 2
  },
@@ -32,10 +32,10 @@
     "pathlib"
    ],
    "rotas_http": 0,
-   "usado_por": 0,
+   "usado_por": 2,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/graphify/enrich.py",
@@ -72,10 +72,10 @@
     "re"
    ],
    "rotas_http": 0,
-   "usado_por": 0,
+   "usado_por": 1,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/graphify/pipeline.py",
@@ -94,9 +94,7 @@
    "externos": [
     "collections",
     "contextlib",
-    "corpus",
     "datetime",
-    "enrich",
     "fcntl",
     "graphify",
     "json",
@@ -108,10 +106,10 @@
     "time"
    ],
    "rotas_http": 0,
-   "usado_por": 0,
+   "usado_por": 1,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/graphify/quality.py",
@@ -135,10 +133,10 @@
     "pathlib"
    ],
    "rotas_http": 0,
-   "usado_por": 0,
+   "usado_por": 1,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/graphify/run.py",
@@ -154,11 +152,8 @@
    "env": [],
    "externos": [
     "argparse",
-    "corpus",
     "importlib",
     "json",
-    "pipeline",
-    "quality",
     "signal",
     "subprocess",
     "sys",
@@ -167,8 +162,8 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -191,6 +186,7 @@
     "main",
     "md_table",
     "op_from_chain",
+    "origin_banner",
     "read_text",
     "redact",
     "rel",
@@ -207,14 +203,17 @@
     "render_modules",
     "render_overview",
     "render_rules",
+    "sql_spans",
     "squash",
+    "squash_code",
     "stable_hash",
+    "strip_code_comments",
     "strip_sql_comments",
     "trunc",
     "upsert_pointer",
     "walk_repo"
    ],
-   "linhas": 2138,
+   "linhas": 2802,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -242,8 +241,8 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/regras_negocio/indice.py",
@@ -256,7 +255,7 @@
     "producer_health",
     "read_manifest"
    ],
-   "linhas": 237,
+   "linhas": 262,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -274,15 +273,18 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "camada": "python",
    "exports": [
     "api",
+    "api_banner",
+    "api_error_hint",
     "api_section",
+    "api_shape",
     "approx",
     "banner",
     "build_function_callers",
@@ -332,11 +334,15 @@
     "log",
     "main",
     "md_cell",
+    "md_fence",
     "md_table",
+    "parse_args",
     "prepare_output_directory",
     "q",
     "record_error",
     "redact",
+    "redigir_comando_cron",
+    "render_edge_function_readmes",
     "render_readme",
     "render_relationships",
     "render_simple",
@@ -349,15 +355,17 @@
     "scrub",
     "scrub_value",
     "section",
+    "section_failed",
     "sha",
     "slug",
     "sql_without_routine_declarations",
     "update_changelog",
     "uslug",
+    "valid_previous_manifest",
     "valid_previous_snapshot",
     "write"
    ],
-   "linhas": 1816,
+   "linhas": 2011,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -377,6 +385,7 @@
    ],
    "externos": [
     "__future__",
+    "argparse",
     "datetime",
     "decimal",
     "hashlib",
@@ -388,14 +397,15 @@
     "shutil",
     "subprocess",
     "sys",
+    "time",
     "typing",
     "urllib"
    ],
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
+   "coberto_por_testes": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/integrations/lovable/index.ts",
@@ -443,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 171,
+   "usado_por": 175,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -479,7 +489,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 11,
+   "coberto_por_testes": 13,
    "orfao": false
   },
   {
@@ -496,7 +506,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6274,
+   "linhas": 6308,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -545,9 +555,7 @@
    ],
    "zod_schemas": 0,
    "flags": [],
-   "papeis": [
-    "button"
-   ],
+   "papeis": [],
    "usado_por": 11,
    "usado_por_modulos": [
     "components/alerts",
@@ -661,17 +669,23 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 30,
+   "usado_por": 43,
    "usado_por_modulos": [
+    "components/abc",
     "components/alerts",
     "components/dashboard",
     "components/jobs",
     "components/kanban",
+    "components/machines",
+    "components/operator",
     "components/planning",
     "components/traceability",
     "features/analytics",
     "features/jobs",
+    "features/maintenance",
     "features/production",
+    "hooks",
+    "hooks/abc",
     "lib",
     "pages"
    ],
@@ -978,7 +992,7 @@
     "logger"
    ],
    "export_default": null,
-   "linhas": 255,
+   "linhas": 366,
    "tabelas": [
     "error_logs"
    ],
@@ -992,7 +1006,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 57,
+   "usado_por": 59,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1170,7 +1184,7 @@
     "hooks",
     "lib/offline"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1323,7 +1337,7 @@
     "generateProductivityReport"
    ],
    "export_default": null,
-   "linhas": 307,
+   "linhas": 308,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1586,7 +1600,7 @@
     "stripTags"
    ],
    "export_default": null,
-   "linhas": 79,
+   "linhas": 101,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1758,6 +1772,32 @@
     "pages"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/storage.ts",
+   "camada": "lib",
+   "exports": [
+    "uploadOwnedFile"
+   ],
+   "export_default": null,
+   "linhas": 31,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "components/operator",
+    "components/traceability",
+    "features/maintenance",
+    "hooks"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

@@ -202,6 +202,7 @@ Uso e tamanho em `stats.md`.
 | public.packaging_defects | idx_packaging_defects_created_at | btree | created_at | não | sim |  |
 | public.packaging_defects | idx_packaging_defects_task | btree | packaging_task_id | não | sim |  |
 | public.packaging_defects | packaging_defects_pkey | btree | id | sim | sim |  |
+| public.packaging_defects | packaging_defects_request_id_key | btree | request_id | sim | sim | `(request_id IS NOT NULL)` |
 | public.packaging_settings | packaging_settings_pkey | btree | id | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_client_idx | btree |  | não | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_pkey | btree | id | sim | sim |  |

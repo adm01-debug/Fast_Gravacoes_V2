@@ -3,12 +3,10 @@
  "format_version": 2,
  "nota": "Reconstruído de migrations/schemas/types do repo — visão do CÓDIGO, não do banco vivo. `drift` compara colunas (migrations) com colunas_types (types.ts).",
  "fonte": [
-  "drizzle",
   "src/integrations/supabase/types.ts",
-  "supabase/migrations",
-  "typeorm"
+  "supabase/migrations"
  ],
- "migrations": 244,
+ "migrations": 254,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -43,6 +41,7 @@
   "app_private",
   "approve_maintenance_record",
   "archive_finished_jobs",
+  "assign_packaging_task",
   "audit_job_changes",
   "audit_job_status_change",
   "audit_log_immutable",
@@ -68,6 +67,7 @@
   "get_cron_health",
   "get_packaging_leaderboard",
   "get_packaging_manifest",
+  "get_public_tracking",
   "get_system_status_summary",
   "get_user_role",
   "handle_maintenance_correction_notification",
@@ -75,6 +75,7 @@
   "handle_parameter_alert_notification",
   "handle_tpm_updated_at",
   "has_any_active_role",
+  "has_permission",
   "has_role",
   "increment_job_lost_pieces",
   "increment_sheet_view_count",
@@ -92,11 +93,13 @@
   "on_packaging_defect_create_rework_job",
   "on_packaging_ready_create_shipment",
   "packaging_task_sla_status",
+  "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
+  "record_packaging_defect",
   "refresh_operator_rankings",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
@@ -106,6 +109,7 @@
   "trigger_send_tpm_email",
   "update_audit_hash",
   "update_inventory_stock",
+  "update_shipment_status",
   "update_updated_at_column",
   "validate_inventory_stock",
   "validate_job_cancel_reason",
@@ -611,6 +615,13 @@
    "evento": "insert or update or delete",
    "tabela": "shipments",
    "funcao": "audit_logistics_changes"
+  },
+  {
+   "nome": "trg_prevent_hold_shipment_update",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "shipments",
+   "funcao": "preventDefault_hold_shipment_update"
   },
   {
    "nome": "update_shipments_updated_at",
@@ -1985,8 +1996,8 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "cleanup-security-logs",
-    "rate-limit-check"
+    "check-login-lockout",
+    "cleanup-security-logs"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -3243,27 +3254,6 @@
    "sem_rls": false,
    "nao_usada": false
   },
-  "email_verification_tokens": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "created_at": "string",
-    "expires_at": "string",
-    "id": "string",
-    "token": "string",
-    "user_id": "string",
-    "verified_at": "string | null"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
-  },
   "energy_alerts": {
    "colunas": {
     "alert_type": {
@@ -3347,13 +3337,25 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage energy alerts",
-     "comando": "all",
+     "nome": "Active roles can create energy alerts",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active users can view energy alerts",
+     "nome": "Active roles can delete energy alerts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Active roles can update energy alerts",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Energy readers can view energy alerts",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -3495,15 +3497,27 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active users can view energy consumption",
-     "comando": "select",
+     "nome": "Coordinators can create energy consumption",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage energy consumption",
-     "comando": "all",
-     "para": "public",
+     "nome": "Coordinators can delete energy consumption",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Coordinators can update energy consumption",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Energy readers can view energy consumption",
+     "comando": "select",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -3631,15 +3645,27 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active users can view energy targets",
-     "comando": "select",
+     "nome": "Coordinators can create energy targets",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage energy targets",
-     "comando": "all",
-     "para": "public",
+     "nome": "Coordinators can delete energy targets",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Coordinators can update energy targets",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Energy readers can view energy targets",
+     "comando": "select",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -4037,30 +4063,6 @@
    "sem_rls": false,
    "nao_usada": false
   },
-  "gamification_settings": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "created_at": "string",
-    "description": "string | null",
-    "id": "string",
-    "is_active": "boolean",
-    "setting_key": "string",
-    "setting_value": "Json",
-    "updated_at": "string"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [
-    "update_gamification_settings_updated_at"
-   ],
-   "sem_rls": false,
-   "nao_usada": true
-  },
   "geo_blocking_logs": {
    "colunas": {
     "action": {
@@ -4161,7 +4163,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "check-login-lockout"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -4272,7 +4276,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "check-login-lockout"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -4372,7 +4378,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "check-login-lockout"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -4594,6 +4602,18 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Active roles can delete own inventory movements",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Active roles can insert inventory movements",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Active roles can view inventory movements",
      "comando": "select",
      "para": "authenticated",
@@ -4767,6 +4787,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
+    "check-login-lockout",
     "validate-login-ip"
    ],
    "triggers": [],
@@ -4968,6 +4989,7 @@
    ],
    "fks": [
     "changed_by->auth",
+    "changed_by->profiles",
     "job_id->jobs"
    ],
    "criada_em": "20260512175348_b2547eed-9616-4252-b364-fac550a1d72b.sql",
@@ -5366,7 +5388,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 31,
+   "usada_no_front": 29,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -7783,7 +7805,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -8994,6 +9016,13 @@
      "default": null,
      "ref": "auth"
     },
+    "request_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "severity": {
      "tipo": "text",
      "nn": true,
@@ -9052,6 +9081,11 @@
      "nome": "idx_packaging_defects_task",
      "colunas": "packaging_task_id",
      "unico": false
+    },
+    {
+     "nome": "packaging_defects_request_id_key",
+     "colunas": "request_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -9069,6 +9103,7 @@
     "photo_url": "string | null",
     "quantity": "number",
     "reported_by": "string | null",
+    "request_id": "string | null",
     "severity": "string",
     "updated_at": "string"
    },
@@ -9086,28 +9121,6 @@
    ],
    "sem_rls": false,
    "nao_usada": false
-  },
-  "packaging_equipment": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "created_at": "string | null",
-    "id": "string",
-    "last_maintenance_at": "string | null",
-    "name": "string",
-    "next_maintenance_at": "string | null",
-    "status": "string | null",
-    "type": "string"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
   },
   "packaging_settings": {
    "colunas": {
@@ -9724,27 +9737,6 @@
    ],
    "sem_rls": false,
    "nao_usada": false
-  },
-  "packaging_waste": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "created_at": "string | null",
-    "id": "string",
-    "material_type": "string",
-    "operator_id": "string | null",
-    "task_id": "string | null",
-    "weight_kg": "number"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
   },
   "password_reset_requests": {
    "colunas": {
@@ -10525,7 +10517,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -11297,8 +11289,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [
     "_shared",
-    "cleanup-security-logs",
-    "rate-limit-check"
+    "cleanup-security-logs"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -11412,9 +11403,7 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "rate-limit-check"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -11857,7 +11846,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
     "update_role_permissions_updated_at"
@@ -11998,12 +11987,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "check-login-lockout",
     "cleanup-security-logs",
     "health-monitor",
-    "rate-limit-check",
     "security-alert"
    ],
    "triggers": [],
@@ -12781,31 +12769,6 @@
    "sem_rls": false,
    "nao_usada": false
   },
-  "shipment_costs": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "amount": "number",
-    "cost_type": "string",
-    "created_at": "string",
-    "currency": "string",
-    "description": "string | null",
-    "id": "string",
-    "shipment_id": "string",
-    "updated_at": "string"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [
-    "update_shipment_costs_updated_at"
-   ],
-   "sem_rls": false,
-   "nao_usada": true
-  },
   "shipments": {
    "colunas": {
     "actual_delivery": {
@@ -12979,6 +12942,7 @@
    "usada_em_edges": [],
    "triggers": [
     "audit_shipments_trigger",
+    "trg_prevent_hold_shipment_update",
     "update_shipments_updated_at"
    ],
    "sem_rls": false,
@@ -15748,28 +15712,6 @@
    "sem_rls": false,
    "nao_usada": true
   },
-  "tpm_execution_checklist": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "created_at": "string | null",
-    "execution_id": "string | null",
-    "id": "string",
-    "is_compliant": "boolean | null",
-    "item_description": "string",
-    "observation": "string | null",
-    "photo_url": "string | null"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
-  },
   "tpm_execution_parts": {
    "colunas": {
     "cost": {
@@ -17674,80 +17616,6 @@
    "sem_rls": false,
    "nao_usada": false
   },
-  "users": {
-   "colunas": {
-    "id": {
-     "tipo": "uuid",
-     "nn": true,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "name": {
-     "tipo": "text",
-     "nn": true,
-     "pk": false,
-     "default": null,
-     "ref": null
-    }
-   },
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": "scripts/ai-context/cenarios.mjs",
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
-  },
-  "webauthn_challenges": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "challenge": "string",
-    "created_at": "string",
-    "expires_at": "string",
-    "id": "string",
-    "type": "string",
-    "user_email": "string | null",
-    "user_id": "string | null"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
-  },
-  "webauthn_credentials": {
-   "colunas": {},
-   "rls": false,
-   "policies": [],
-   "indices": [],
-   "fks": [],
-   "criada_em": null,
-   "colunas_types": {
-    "counter": "number",
-    "created_at": "string",
-    "credential_id": "string",
-    "device_name": "string | null",
-    "id": "string",
-    "last_used_at": "string | null",
-    "public_key": "string",
-    "transports": "string[] | null",
-    "user_id": "string"
-   },
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [],
-   "sem_rls": false,
-   "nao_usada": true
-  },
   "webhook_logs": {
    "colunas": {
     "created_at": {
@@ -17845,6 +17713,40 @@
    "nao_usada": false
   }
  },
+ "tabelas_so_no_types": [
+  {
+   "tabela": "email_verification_tokens",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "gamification_settings",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_equipment",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_waste",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "shipment_costs",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "tpm_execution_checklist",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_challenges",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_credentials",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  }
+ ],
  "tabelas_usadas_no_codigo_sem_definicao": [
   "backups"
  ],
@@ -17856,6 +17758,11 @@
   },
   {
    "nome": "archive_finished_jobs",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "assign_packaging_task",
    "definida": true,
    "usada_em": 1
   },
@@ -17885,6 +17792,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_public_tracking",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "increment_job_lost_pieces",
    "definida": true,
    "usada_em": 1
@@ -17906,6 +17818,16 @@
   },
   {
    "nome": "rate_limit_check_and_record_pair",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_packaging_defect",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "update_shipment_status",
    "definida": true,
    "usada_em": 1
   },

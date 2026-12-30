@@ -16,25 +16,25 @@
    "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (42)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (81)",
-   "tests/ (21)",
-   "outro (7)"
+   "co-localizado (*.test) (91)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
+   "scripts/ci (6)",
    "scripts/graphify (5)",
-   "scripts/regras_negocio (3)",
-   "scripts/ai-context (2)"
+   "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (11)",
    "(raiz) (10)",
-   "docs (7)",
    ".github (1)"
   ]
  },
@@ -43,7 +43,7 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
-  "tabelas": "snake_case (94%)"
+  "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(scripts): fecha falhas silenciosas nos gates de audit, any, bundle, guard e seed (#150)",
-   "fix(graphify): lock por flock, dead-code sem falso positivo e gates que reprovam (#152)",
-   "chore(src): remove imports e declarações não usados (#149)",
-   "ci: adiciona AGENTS.md integrity guard no job lint do ci.yml (#147)",
-   "fix(vercel): aponta CSP report-uri para o Supabase Cloud oficial (#145)"
+   "ci: db push com --include-all para migrations fora de ordem (#273)",
+   "fix: corrige import typescript para ESM namespace (TS7) (#270)",
+   "chore(deps)(deps-dev): bump the desenvolvimento group with 27 updates (#266)",
+   "chore(deps)(deps): bump the producao-minor-patch group with 6 updates (#265)",
+   "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#262)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

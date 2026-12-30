@@ -28,9 +28,9 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.document_versions](tables/public/document_versions.md) | table | sim | 2 | 9 | não |  |
 | [public.edge_health_history](tables/public/edge_health_history.md) | table | sim | 1 | 7 | não |  |
 | [public.efficiency_alert_history](tables/public/efficiency_alert_history.md) | table | sim | 3 | 13 | não |  |
-| [public.energy_alerts](tables/public/energy_alerts.md) | table | sim | 2 | 11 | não |  |
-| [public.energy_consumption](tables/public/energy_consumption.md) | table | sim | 2 | 13 | não |  |
-| [public.energy_targets](tables/public/energy_targets.md) | table | sim | 2 | 11 | não |  |
+| [public.energy_alerts](tables/public/energy_alerts.md) | table | sim | 5 | 11 | não |  |
+| [public.energy_consumption](tables/public/energy_consumption.md) | table | sim | 5 | 13 | não |  |
+| [public.energy_targets](tables/public/energy_targets.md) | table | sim | 5 | 11 | não |  |
 | [public.error_logs](tables/public/error_logs.md) | table | sim | 2 | 8 | não |  |
 | [public.feature_flags](tables/public/feature_flags.md) | table | sim | 2 | 7 | não |  |
 | [public.gamification_rewards](tables/public/gamification_rewards.md) | table | sim | 1 | 9 | não |  |
@@ -38,7 +38,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.geo_blocking_rules](tables/public/geo_blocking_rules.md) | table | sim | 3 | 9 | não |  |
 | [public.geo_blocking_settings](tables/public/geo_blocking_settings.md) | table | sim | 3 | 7 | não |  |
 | [public.inventory_items](tables/public/inventory_items.md) | table | sim | 2 | 13 | não |  |
-| [public.inventory_movements](tables/public/inventory_movements.md) | table | sim | 1 | 10 | não |  |
+| [public.inventory_movements](tables/public/inventory_movements.md) | table | sim | 3 | 10 | não |  |
 | [public.ip_allowlist](tables/public/ip_allowlist.md) | table | sim | 2 | 9 | não |  |
 | [public.job_status_audit](tables/public/job_status_audit.md) | table | sim | 2 | 10 | não |  |
 | [public.job_status_history](tables/public/job_status_history.md) | table | sim | 1 | 6 | não |  |
@@ -70,7 +70,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.operator_skills](tables/public/operator_skills.md) | table | sim | 2 | 8 | não |  |
 | [public.operator_status_audit](tables/public/operator_status_audit.md) | table | sim | 2 | 8 | não |  |
 | [public.packaging_checklist_items](tables/public/packaging_checklist_items.md) | table | sim | 2 | 8 | não |  |
-| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 11 | sim |  |
+| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 12 | sim |  |
 | [public.packaging_settings](tables/public/packaging_settings.md) | table | sim | 2 | 10 | não |  |
 | [public.packaging_sla_overrides](tables/public/packaging_sla_overrides.md) | table | sim | 4 | 12 | não |  |
 | [public.packaging_task_checklist](tables/public/packaging_task_checklist.md) | table | sim | 2 | 9 | não |  |
