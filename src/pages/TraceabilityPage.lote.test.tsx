@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import TraceabilityPage from './TraceabilityPage';
 import { useProductionLots, useTraceabilityMutations, type ProductionLot } from '@/features/inventory';
@@ -20,16 +21,9 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 
 vi.mock('@/features/jobs', () => ({ useJobs: vi.fn() }));
 
-// `useFormDraft` (rascunho do lote) usa `useDebouncedCallback`: o mock precisa
-// manter os dois exports.
-vi.mock('@/hooks/useDebounce', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  return { ...actual, useDebounce: (v: unknown) => v };
-});
-
-// A.18.122: a pagina grava rascunho do lote por usuario.
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
+vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
+  useDebounce: (v: unknown) => v,
 }));
 
 // jsdom não tem layout: o virtualizador real mede 0px de altura e não renderiza
@@ -75,13 +69,13 @@ const mutate = vi.fn();
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
-    <>
+    <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <TraceabilityPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </>,
+    </HelmetProvider>,
   );
 }
 
@@ -95,7 +89,6 @@ class ResizeObserverStub {
 describe('TraceabilityPage — criação de lote e etiqueta', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
     vi.stubGlobal('ResizeObserver', ResizeObserverStub);
     vi.mocked(useProductionLots).mockReturnValue({ data: [LOT], isLoading: false } as never);
     vi.mocked(useJobs).mockReturnValue({
@@ -153,54 +146,5 @@ describe('TraceabilityPage — criação de lote e etiqueta', () => {
     expect(screen.getByText('Imprimir Etiquetas (1 lote)')).toBeInTheDocument();
     expect(screen.getByText('Tamanho da Etiqueta')).toBeInTheDocument();
     expect(screen.getAllByText(LOT.lot_number).length).toBeGreaterThan(0);
-  });
-
-  it('devolve o rascunho do lote quando a pagina reabre', async () => {
-    localStorage.setItem(
-      'fg-form-draft:create-lot:v1:usuario-de-teste',
-      JSON.stringify({
-        values: {
-          lot_number: 'LOT-20261215-ABCD',
-          product_name: 'Caneca Gravada',
-          quantity: 7,
-          job_id: '',
-          production_date: '2026-12-15',
-          expiration_date: '',
-          notes: '',
-        },
-        saved_at: '2026-12-15T10:00:00.000Z',
-      }),
-    );
-
-    renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Novo Lote/i }));
-    await waitFor(() => expect(screen.getByText('Criar Novo Lote')).toBeInTheDocument());
-
-    expect(screen.getByPlaceholderText('LOT-20251220-XXXX')).toHaveValue('LOT-20261215-ABCD');
-    expect(screen.getByPlaceholderText('Nome do produto')).toHaveValue('Caneca Gravada');
-  });
-
-  it('descarta o rascunho do lote so depois que o lote e criado', async () => {
-    const CHAVE = 'fg-form-draft:create-lot:v1:usuario-de-teste';
-    renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Novo Lote/i }));
-    await waitFor(() => expect(screen.getByText('Criar Novo Lote')).toBeInTheDocument());
-
-    fireEvent.change(screen.getByPlaceholderText('Nome do produto'), { target: { value: 'Chaveiro' } });
-    await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Chaveiro'), { timeout: 2000 });
-
-    fireEvent.change(screen.getByPlaceholderText('LOT-20251220-XXXX'), { target: { value: 'LOT-20261215-EFGH' } });
-    fireEvent.change(screen.getByDisplayValue('0'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Criar Lote' }));
-
-    expect(mutate).toHaveBeenCalledTimes(1);
-    // Enquanto a mutation nao responde, o rascunho continua guardado.
-    expect(localStorage.getItem(CHAVE)).toContain('Chaveiro');
-
-    const opcoes = mutate.mock.calls[0][1];
-    act(() => {
-      opcoes.onSuccess();
-    });
-    expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });
