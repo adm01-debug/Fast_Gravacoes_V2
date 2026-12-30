@@ -227,7 +227,14 @@ describe('Webhook — HMAC signature enforcement', () => {
   it('valid signature, has secret → 200', () => {
     const result = simulateWebhookHandler(validPayload(), 'valid-sig', true);
     expect(result.status).toBe(200);
-    expect(result.body.processed).toBe(false);
+    // 'external_system' (payload padrao) e processado de verdade; 'stripe' e o
+    // unico stub restante no simulador.
+    expect(result.body.processed).toBe(true);
+  });
+
+  it('valid signature em stripe → 200 logged_only (stub)', () => {
+    const result = simulateWebhookHandler(validPayload({ source: 'stripe' }), 'valid-sig', true);
+    expect(result.status).toBe(200);
     expect(result.body.status).toBe('logged_only');
   });
 
