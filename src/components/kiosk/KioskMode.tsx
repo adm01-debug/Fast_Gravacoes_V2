@@ -98,8 +98,7 @@ export function KioskMode({
       const etaLabel = eta
         ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
         : "—";
-      // A.18.115: forma falada para o leitor de tela ("1.8s" -> "1.8 segundos por peca")
-      return { progress: progress.toFixed(1), avgFormatted, etaLabel, avgSpoken: toSpoken(avgFormatted), etaSpoken: toSpoken(etaLabel) };
+      return { progress: progress.toFixed(1), avgFormatted, etaLabel };
     }, [activeJob, currentTime]);
 
   // Update time every minute
@@ -253,12 +252,12 @@ export function KioskMode({
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Target className="h-5 w-5 mx-auto mb-2 text-success" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Ritmo medio ${productionMetrics.avgSpoken} por peca` : undefined}>{productionMetrics?.avgFormatted ?? "—"}</p>
+                                          <p className="text-xl font-black">{productionMetrics?.avgFormatted ?? "—"}</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Previsao de termino as ${productionMetrics.etaSpoken}` : undefined}>{productionMetrics?.etaLabel ?? "—"}</p>
+                                          <p className="text-xl font-black">{productionMetrics?.etaLabel ?? "—"}</p>
                      </div>
                   </div>
 
