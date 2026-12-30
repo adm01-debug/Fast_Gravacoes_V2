@@ -1,46 +1,37 @@
 # PENDENCIAS — itens que dependem de ação manual do Joaquim
 
-## 0. Reprovisionar conta E2E — papéis ✅ / fator MFA (depende do PR)
+## 0. Merge do PR #106 (correção do Deploy) — decisão do Joaquim
 
-**Status dos papéis:** RESOLVIDO em produção — `operator` + `coordinator`
-ativos (DB Admin `apply`, run 40581585129). Os specs de auth/navegação já
-voltaram a passar.
+O PR #105 foi mergeado e destravou o CI da main (todos os gates verdes), mas o
+workflow Deploy continuou falhando: o `supabase db push` aborta em
+`20261019140000_validation_hardening.sql` com
+`ERROR: syntax error at or near "SELECT" (SQLSTATE 42601)` — o agendamento do
+cron usa `$$` dentro de um bloco `DO $$`, e o `$$` interno fecha o corpo do
+bloco antes da hora.
 
-**Restante — fator TOTP:** a conta E2E recriada também perdeu o fator MFA.
-Como `coordinator` é papel elevado, o `ProtectedRoute` redireciona toda rota
-protegida para `/mfa-enrollment` quando `listFactors()` não tem fator
-`verified` — a causa dos ~29 specs que ainda falham (admin, production,
-packaging, system-status, visual, accessibility).
+O PR https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/106 troca as tags
+para `$do$`/`$cmd$` (6 linhas em 1 arquivo) e está com todos os checks
+obrigatórios verdes. Ele NÃO foi mergeado pela mesma regra do projeto: altera
+SQL de migration e o merge dispara o Deploy de produção.
 
-A correção está no step "Apply — fator MFA TOTP do usuário E2E" do DB Admin
-(idempotente: promove/realinha fatores `totp` existentes ao seed do secret
-`E2E_TOTP_SECRET`, ou enrola um novo `verified`; a suíte gera o código do
-desafio a partir de `E2E_TOTP_SECRET`).
-
-**O que fazer:** mergear o PR que adiciona o step e rodar Actions →
-**DB Admin** → Run workflow → ref `main` → `mode = apply`. Depois, re-rodar
-o job E2E do CI — a suíte deve voltar a verde. RLS/functions/migrations já
-foram descartados como causa via simulação autenticada.
+**O que fazer:** mergear o PR #106. Sem ele, o Deploy na main segue vermelho e
+nenhuma migration nova entra em produção. A migration continua segura para
+editar porque ela ainda NÃO foi aplicada (o deploy falhou antes).
 
 ## 1. Secrets E2E (GitHub Actions)
 
-A suíte E2E autenticada depende destes secrets no repositório
-(Settings → Secrets and variables → Actions). O workflow lê `E2E_EMAIL`,
-`E2E_PASSWORD`, `E2E_TOTP_SECRET`, `VITE_SUPABASE_URL` e
-`VITE_SUPABASE_PUBLISHABLE_KEY` (opcionalmente `E2E_OPERATOR_EMAIL`/
-`E2E_OPERATOR_PASSWORD`) — conferir se os nomes cadastrados batem exatamente:
+A suíte E2E autenticada não roda sem estes secrets no repositório
+(Settings → Secrets and variables → Actions):
 
 | Secret | Para que serve |
 |---|---|
-| `E2E_EMAIL` | e-mail do usuário de teste |
-| `E2E_PASSWORD` | senha do usuário de teste |
-| `E2E_TOTP_SECRET` | seed TOTP do 2FA do usuário de teste |
-| `VITE_SUPABASE_URL` | URL do projeto Supabase |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | chave publishable do Supabase |
-| `E2E_OPERATOR_EMAIL` / `E2E_OPERATOR_PASSWORD` | usuário operador (opcional) |
+| `FAST_GRAVACOES_VITE_SUPABASE_PUBLISHABLE_KEY` | chave publishable do Supabase |
+| `FAST_GRAVACOES_E2E_EMAIL` | e-mail do usuário de teste |
+| `FAST_GRAVACOES_E2E_PASSWORD` | senha do usuário de teste |
+| `_2FA_FAST_GRAVACOES_2FA_SEED` | seed TOTP do 2FA do usuário de teste |
 
-Obs.: os cartões anteriores usavam o prefixo `FAST_GRAVACOES_` — o nome final
-é o do workflow acima.
+Sem eles, fluxos autenticados (wizard etapa 2, dirty-guard com data, scroll
+restaurado, deep-link pós-login, `?focus=`, opt-out de som) ficam sem cobertura.
 
 ## 2. Bitrix OAuth callback vs. gateway JWT
 
@@ -52,11 +43,8 @@ o config.toml exige validação contra o projeto canônico antes de mudar gatewa
 O handler já se protege (cada action exige a própria credencial), então a
 mudança é segura; falta a validação formal no projeto canônico.
 
-## 3. Rate-limit do ghcr.io nos runners do GitHub
+## 3. Reexecução dos workflows pós-merge
 
-Pulls do registry `ghcr.io` (edge-runtime no deploy, postgres no
-`migration-repair`) estouram `toomanyrequests` (~44k/min compartilhado entre
-todos os IPs de runner do GitHub). Mitigado no `deploy.yml` com retry de 5×
-60s (PR #107) — o deploy ficou verde. Se voltar a falhar com
-`toomanyrequests`, re-rodar o job; o `migration-repair` segue suscetível no
-dump via `supabase db dump` (usa imagem `supabase/postgres`).
+Após o merge do PR, os workflows de push da main (CI + Deploy) precisam
+rodar verdes — monitorar na página de Actions. O Deploy aplicará a migration
+`20261019140000_validation_hardening.sql` (corrigida neste PR).
