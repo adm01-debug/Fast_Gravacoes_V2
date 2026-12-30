@@ -102,6 +102,8 @@ export interface StudioOEE {
 }
 
 export interface OEEData {
+  /** true quando há ao menos um job com status 'finished' no período; false = sem dados reais */
+  hasOEEData: boolean;
   overallOEE: number;
   overallAvailability: number;
   overallPerformance: number;
@@ -468,10 +470,13 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     // An arithmetic mean of per-machine OEE ratios is mathematically incorrect
     // (it weights idle machines equally with busy ones).
     const globalOEE = calculateRealOEE(periodJobs);
-    const overallOEE = globalOEE.oee;
-    const overallAvailability = globalOEE.availability;
-    const overallPerformance = globalOEE.performance;
-    const overallQuality = globalOEE.quality;
+    // hasData=false quando não há job finalizado no período: retorna 0 em vez de 100
+    // para não enganar o dashboard (100% OEE sem dados é falso positivo crítico).
+    const hasOEEData = globalOEE.hasData;
+    const overallOEE = hasOEEData ? globalOEE.oee : 0;
+    const overallAvailability = hasOEEData ? globalOEE.availability : 0;
+    const overallPerformance = hasOEEData ? globalOEE.performance : 0;
+    const overallQuality = hasOEEData ? globalOEE.quality : 0;
 
     const prevMetrics = calculateMetrics(prevPeriodJobs, Math.max(1, comparisonDaysBack), PLANNED_MINUTES_PER_DAY);
     const prevOEE = Math.round(prevMetrics.oee * 10) / 10;
@@ -535,6 +540,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     });
 
     return {
+      hasOEEData,
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
       overallPerformance: Math.round(overallPerformance * 10) / 10,
@@ -570,9 +576,9 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         })
         .slice(0, 5),
       worldClassBenchmark: WORLD_CLASS_OEE,
-      availabilityLosses: 100 - overallAvailability,
-      performanceLosses: 100 - overallPerformance,
-      qualityLosses: 100 - overallQuality,
+      availabilityLosses: hasOEEData ? 100 - overallAvailability : 0,
+      performanceLosses: hasOEEData ? 100 - overallPerformance : 0,
+      qualityLosses: hasOEEData ? 100 - overallQuality : 0,
       byShift,
       comparison: {
         currentOEE: overallOEE,

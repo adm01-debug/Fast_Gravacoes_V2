@@ -51,6 +51,20 @@ interface ScannedInventoryItem {
   is_active: boolean;
 }
 
+// A.9.70 â€” a etiqueta de lote (`{type:'LOT'}`, gerada por LotQRCode) tambem
+// era recusada como "QR Code invalido": o sistema imprimia uma etiqueta que
+// ele mesmo nao sabia ler. Le-se do banco (nao do payload) para refletir
+// status/quantidade atuais, nao os impressos no momento da etiqueta.
+interface ScannedLot {
+  id: string;
+  lot_number: string;
+  product_name: string;
+  quantity: number;
+  produced_quantity: number;
+  status: string;
+  production_date: string;
+}
+
 // A.8.59 / A.8.60 — o cracha gerado por OperatorQRBadgeDialog
 // (`{id: user_id, name, type:'operator_badge'}`) tambem era recusado como
 // "QR Code invalido". O leitor passa a identificar o operador e registrar a
@@ -73,6 +87,7 @@ export const QRScanner = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
   const [scannedItem, setScannedItem] = useState<ScannedInventoryItem | null>(null);
+  const [scannedLot, setScannedLot] = useState<ScannedLot | null>(null);
   const [scannedOperator, setScannedOperator] = useState<ScannedOperator | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -201,6 +216,28 @@ export const QRScanner = () => {
         }
         setScannedItem(item);
         scanFeedback.scanAccepted(`Item ${item.name} identificado!`);
+        setIsLoading(false);
+        return;
+      }
+
+      if (payload.kind === 'lot' && payload.id) {
+        const lotId = payload.id;
+        await stopScanner();
+        setIsLoading(true);
+        const { data: lot, error } = await supabase
+          .from("production_lots")
+          .select("id, lot_number, product_name, quantity, produced_quantity, status, production_date")
+          .eq("id", lotId)
+          .is("deleted_at", null)
+          .maybeSingle();
+        if (error) throw error;
+        if (!lot) {
+          scanFeedback.scanRejected("Lote não encontrado", "O código lido não corresponde a nenhum lote ativo.");
+          setIsLoading(false);
+          return;
+        }
+        setScannedLot(lot);
+        scanFeedback.scanAccepted(`Lote ${lot.lot_number} identificado!`);
         setIsLoading(false);
         return;
       }
@@ -352,6 +389,30 @@ export const QRScanner = () => {
               </Button>
             </div>
             <Button onClick={() => { setScannedItem(null); startScanner(); }} variant="outline" className="w-full">
+              <QrCode className="h-4 w-4 mr-2" />Escanear Outro
+            </Button>
+          </div>
+        ) : scannedLot ? (
+          <div className="space-y-4">
+            <div className="p-4 bg-muted/30 rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Lote: {scannedLot.lot_number}</span>
+                <Badge variant="secondary">{scannedLot.status}</Badge>
+              </div>
+              <p className="text-sm text-foreground font-medium">{scannedLot.product_name}</p>
+              <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50">
+                <span>Quantidade: {scannedLot.quantity}</span>
+                <span>Produzido: {scannedLot.produced_quantity || 0}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Produção: {scannedLot.production_date}</p>
+              <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
+                <Link to="/traceability">
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Abrir rastreabilidade
+                </Link>
+              </Button>
+            </div>
+            <Button onClick={() => { setScannedLot(null); startScanner(); }} variant="outline" className="w-full">
               <QrCode className="h-4 w-4 mr-2" />Escanear Outro
             </Button>
           </div>
