@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 
 export interface ProductionLot {
   id: string;
@@ -81,6 +80,26 @@ export function useProductionLots() {
       if (error) throw error;
       return data as ProductionLot[];
     }
+  });
+}
+
+export function useProductionLot(lotId: string | null) {
+  return useQuery({
+    queryKey: ['production-lot', lotId],
+    queryFn: async () => {
+      if (!lotId) return null;
+      const { data, error } = await supabase
+        .from('production_lots')
+        .select(`
+          *,
+          job:jobs(order_number, client, product)
+        `)
+        .eq('id', lotId)
+        .maybeSingle();
+      if (error) throw error;
+      return data as ProductionLot | null;
+    },
+    enabled: !!lotId
   });
 }
 
@@ -195,7 +214,7 @@ export function useTraceabilityMutations() {
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao criar lote');
+      toast.error('Erro ao criar lote: ' + error.message);
     }
   });
 
@@ -203,25 +222,18 @@ export function useTraceabilityMutations() {
     mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
       // `job` is a joined relation, not a column on `production_lots`.
       void job;
-      // UPDATE barrado pela policy volta sem erro e sem linha: sem conferir a
-      // linha afetada, a tela confirmaria um bloqueio/quarentena que nao houve.
-      const { data: updated, error } = await supabase
+      const { error } = await supabase
         .from('production_lots')
         .update(data)
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .eq('id', id);
       if (error) throw error;
-      if (!updated) {
-        throw new Error('Nenhum lote foi alterado. Verifique sua permissão (coordenador ou gestor).');
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote atualizado');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar lote');
+      toast.error('Erro ao atualizar lote: ' + error.message);
     }
   });
 
@@ -248,69 +260,7 @@ export function useTraceabilityMutations() {
       toast.success('Componente adicionado');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao adicionar componente');
-    }
-  });
-
-  const updateComponent = useMutation({
-    mutationFn: async ({ id, lot_id, ...data }: {
-      id: string;
-      lot_id: string;
-      component_name?: string;
-      quantity_used?: number;
-      unit?: string;
-      component_lot_id?: string | null;
-      supplier?: string | null;
-      batch_number?: string | null;
-      notes?: string | null;
-    }) => {
-      // `lot_id` so serve para invalidar a lista certa; nao e coluna do UPDATE.
-      void lot_id;
-      // Policy ALL de lot_components exige coordenador ou gestor: barrado, o
-      // PostgREST volta 204 sem linha, sem erro. Sem conferir a linha afetada a
-      // tela confirmaria uma correcao que nao aconteceu.
-      const { data: updated, error } = await supabase
-        .from('lot_components')
-        .update(data)
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
-      if (error) throw error;
-      if (!updated) {
-        throw new Error('Nenhum componente foi alterado. Verifique sua permissão (coordenador ou gestor).');
-      }
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['lot-components', variables.lot_id] });
-      queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
-      toast.success('Componente atualizado');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar componente');
-    }
-  });
-
-  const deleteComponent = useMutation({
-    mutationFn: async ({ id }: { id: string; lot_id: string }) => {
-      // DELETE barrado pela policy também volta 204 sem linha.
-      const { data: deleted, error } = await supabase
-        .from('lot_components')
-        .delete()
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
-      if (error) throw error;
-      if (!deleted) {
-        throw new Error('Nenhum componente foi excluído. Verifique sua permissão (coordenador ou gestor).');
-      }
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['lot-components', variables.lot_id] });
-      queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
-      toast.success('Componente excluído');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao excluir componente');
+      toast.error('Erro ao adicionar componente: ' + error.message);
     }
   });
 
@@ -322,7 +272,6 @@ export function useTraceabilityMutations() {
       from_location?: string;
       to_location?: string;
       job_id?: string;
-      performed_by?: string;
       performed_by_name?: string;
       reason?: string;
     }) => {
@@ -336,7 +285,7 @@ export function useTraceabilityMutations() {
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao registrar movimentação');
+      toast.error('Erro ao registrar movimentação: ' + error.message);
     }
   });
 
@@ -361,64 +310,7 @@ export function useTraceabilityMutations() {
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao registrar inspeção');
-    }
-  });
-
-  const updateInspection = useMutation({
-    mutationFn: async ({ id, lot_id, ...data }: {
-      id: string;
-      lot_id: string;
-      inspection_type?: string;
-      result?: string;
-      inspector_name?: string | null;
-      sample_size?: number | null;
-      defects_found?: number | null;
-      notes?: string | null;
-      photos?: string[];
-    }) => {
-      void lot_id;
-      // Policy ALL de lot_quality_inspections exige papel ativo: barrado, o
-      // PostgREST volta 204 sem linha. Confere a linha antes de confirmar.
-      const { data: updated, error } = await supabase
-        .from('lot_quality_inspections')
-        .update(data)
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
-      if (error) throw error;
-      if (!updated) {
-        throw new Error('Nenhuma inspeção foi alterada. Verifique sua permissão.');
-      }
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['lot-inspections', variables.lot_id] });
-      toast.success('Inspeção atualizada');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar inspeção');
-    }
-  });
-
-  const deleteInspection = useMutation({
-    mutationFn: async ({ id }: { id: string; lot_id: string }) => {
-      const { data: deleted, error } = await supabase
-        .from('lot_quality_inspections')
-        .delete()
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
-      if (error) throw error;
-      if (!deleted) {
-        throw new Error('Nenhuma inspeção foi excluída. Verifique sua permissão.');
-      }
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['lot-inspections', variables.lot_id] });
-      toast.success('Inspeção excluída');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao excluir inspeção');
+      toast.error('Erro ao registrar inspeção: ' + error.message);
     }
   });
 
@@ -426,11 +318,24 @@ export function useTraceabilityMutations() {
     createLot,
     updateLot,
     addComponent,
-    updateComponent,
-    deleteComponent,
     addMovement,
-    addInspection,
-    updateInspection,
-    deleteInspection
+    addInspection
   };
+}
+
+export function useSearchLots(searchTerm: string) {
+  return useQuery({
+    queryKey: ['search-lots', searchTerm],
+    queryFn: async () => {
+      if (!searchTerm || searchTerm.length < 2) return [];
+      const { data, error } = await supabase
+        .from('production_lots')
+        .select('id, lot_number, product_name, status')
+        .or(`lot_number.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
+        .limit(10);
+      if (error) throw error;
+      return data;
+    },
+    enabled: searchTerm.length >= 2
+  });
 }
