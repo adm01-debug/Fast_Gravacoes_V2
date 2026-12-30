@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface Achievement {
   id: string;

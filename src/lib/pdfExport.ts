@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
+import type { ExecutiveKPIs, DateRange } from '@/hooks/useExecutiveDashboard';
 
 export interface PDFExportOptions {
   title: string;
@@ -15,7 +15,7 @@ export interface PDFExportOptions {
 export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
-  const { title, subtitle, dateRange, kpis, companyName = 'FAST GRAVAÇÕES' } = options;
+  const { title, subtitle, dateRange, kpis, companyName = 'Fast Gravações' } = options;
 
   const doc = new jsPDF({
     orientation: 'portrait',
