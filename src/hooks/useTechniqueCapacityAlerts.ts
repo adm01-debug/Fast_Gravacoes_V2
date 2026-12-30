@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useRef } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from './useSchedulingData';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import { useAuth } from '@/features/auth';
 
