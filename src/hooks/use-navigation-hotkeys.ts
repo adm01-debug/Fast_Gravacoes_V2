@@ -1,6 +1,4 @@
 import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHapticFeedback } from './use-haptic-feedback';
 import { SoundFeedback } from '@/lib/soundFeedback';
@@ -15,7 +13,6 @@ export function useNavigationHotkeys() {
   const { trigger } = useHapticFeedback();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -68,10 +65,7 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('medium');
         SoundFeedback.click();
-        // d07 #92: recarregava a pagina inteira e perdia filtro, aba e scroll.
-        // Refresh de dados e o que o atalho anuncia.
-        void queryClient.invalidateQueries();
-        toast.success('Dados atualizados');
+        confirmIfDirty(() => window.location.reload());
       }
 
       // Alt + B for Back (additional shortcut)
@@ -86,5 +80,5 @@ export function useNavigationHotkeys() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, location, trigger, goBack, hasInternalEntry, confirmIfDirty, queryClient]);
+  }, [navigate, location, trigger, goBack, hasInternalEntry, confirmIfDirty]);
 }
