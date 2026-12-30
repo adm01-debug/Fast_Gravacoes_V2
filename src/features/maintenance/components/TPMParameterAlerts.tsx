@@ -1,6 +1,5 @@
- 
-import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,29 +26,8 @@ interface TPMParameterAlert {
 export function TPMParameterAlerts() {
   const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const isMountedRef = useRef(true);
-
-  const fetchAlerts = async () => {
-    try {
-      setIsLoading(true);
-      const { data, error } = await supabase
-        .from('tpm_parameter_alerts')
-        .select('*, execution:maintenance_records(id, machine:machines(name, code))')
-        .eq('is_resolved', false)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      if (!isMountedRef.current) return;
-      setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
-    } catch (err) {
-      logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
-    } finally {
-      if (isMountedRef.current) setIsLoading(false);
-    }
-  };
 
   useEffect(() => {
-    isMountedRef.current = true;
     fetchAlerts();
 
     // Subscription for new alerts
@@ -61,10 +39,27 @@ export function TPMParameterAlerts() {
       .subscribe();
 
     return () => {
-      isMountedRef.current = false;
       supabase.removeChannel(channel);
     };
   }, []);
+
+  const fetchAlerts = async () => {
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('tpm_parameter_alerts')
+        .select('*, execution:maintenance_records(id, machine:machines(name, code))')
+        .eq('is_resolved', false)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
+    } catch (err) {
+      logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const resolveAlert = async (id: string) => {
     try {
