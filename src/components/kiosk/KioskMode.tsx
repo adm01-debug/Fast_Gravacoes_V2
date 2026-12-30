@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ritmoDaOs } from "./kioskIndicators";
+import { toSpoken } from "@/lib/a11y";
 import {
   Play,
   Pause,
@@ -19,7 +23,6 @@ import {
   History,
   Activity,
   Zap,
-  DollarSign,
   Target,
   Eye,
   EyeOff
@@ -37,6 +40,10 @@ interface KioskJob {
   techniqueColor?: string;
   machine?: string;
   orderNumber?: string;
+  actualStartTime?: string;
+  /** Fim previsto da OS (jobs.end_time). Usado pelo badge de ritmo. */
+  endTime?: string;
+  machineId?: string;
 }
 
 interface KioskModeProps {
@@ -48,6 +55,10 @@ interface KioskModeProps {
   onCompleteProduction: (jobId: string) => void;
   onRefresh: () => void;
   isOnline?: boolean;
+  /** A.8.41: OEE (30 dias) por id de maquina, vindo de useOEE. */
+  oeePorMaquina?: Map<string, number>;
+  /** A.8.41: consumo de energia do mes por id de maquina, em kWh. */
+  energiaPorMaquina?: Map<string, number>;
 }
 
 export function KioskMode({
@@ -59,6 +70,8 @@ export function KioskMode({
   onCompleteProduction,
   onRefresh,
   isOnline = true,
+  oeePorMaquina,
+  energiaPorMaquina,
 }: KioskModeProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [isFocusMode, setIsFocusMode] = React.useState(false);
@@ -68,6 +81,26 @@ export function KioskMode({
     jobs.find(j => j.status === "production"),
     [jobs]
   );
+
+    // Métricas reais derivadas do job em produção (nada de valores fixos)
+    const productionMetrics = React.useMemo(() => {
+      if (!activeJob) return null;
+      const produced = activeJob.produced || 0;
+      const progress = activeJob.quantity > 0 ? Math.min(100, (produced / activeJob.quantity) * 100) : 0;
+      const startedAt = activeJob.actualStartTime ? new Date(activeJob.actualStartTime).getTime() : null;
+      const elapsedMinutes = startedAt ? Math.max(0, Math.floor((currentTime.getTime() - startedAt) / 60000)) : 0;
+      const avgSecondsPerPiece = produced > 0 && elapsedMinutes > 0 ? (elapsedMinutes * 60) / produced : null;
+      const avgFormatted = avgSecondsPerPiece !== null ? `${avgSecondsPerPiece.toFixed(1)}s` : "—";
+      // Previsão de término: tempo decorrido por peça × quantidade total, a partir do início
+      const eta = avgSecondsPerPiece !== null && startedAt
+        ? new Date(startedAt + activeJob.quantity * avgSecondsPerPiece * 1000)
+        : null;
+      const etaLabel = eta
+        ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        : "—";
+      // A.18.115: forma falada para o leitor de tela ("1.8s" -> "1.8 segundos por peca")
+      return { progress: progress.toFixed(1), avgFormatted, etaLabel, avgSpoken: toSpoken(avgFormatted), etaSpoken: toSpoken(etaLabel) };
+    }, [activeJob, currentTime]);
 
   // Update time every minute
   React.useEffect(() => {
@@ -121,30 +154,47 @@ export function KioskMode({
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-2xl font-mono">
-              {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+              {(() => {
+                const hora = currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                // A.18.115: "14:30" era lido como "catorze dois pontos trinta".
+                return <span aria-label={`Agora sao ${toSpoken(hora)}`}>{hora}</span>;
+              })()}
             </p>
             <p className="text-sm text-muted-foreground">
               {currentTime.toLocaleDateString("pt-BR")}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isOnline ? (
-              <Wifi className="h-5 w-5 text-green-500" />
-            ) : (
-              <WifiOff className="h-5 w-5 text-destructive" />
-            )}
+            {/* A.18.118: o icone sozinho nao tem nome acessivel nem anuncia a
+                troca de estado. O leitor de tela precisa ouvir quando a rede cai
+                no quiosque, sem depender de olhar a tela. */}
+            <span role="status" aria-live="polite" className="flex items-center gap-2">
+              {isOnline ? (
+                <Wifi className="h-5 w-5 text-green-500" aria-hidden="true" />
+              ) : (
+                <WifiOff className="h-5 w-5 text-destructive" aria-hidden="true" />
+              )}
+              <span className="sr-only">{isOnline ? "Conectado à internet" : "Sem conexão com a internet"}</span>
+            </span>
             <Button
               variant={isFocusMode ? "default" : "outline"}
-              size="icon"
+              size="kiosk"
               onClick={() => setIsFocusMode(!isFocusMode)}
               title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
+              aria-label={isFocusMode ? "Desativar modo foco" : "Ativar modo foco"}
+              aria-pressed={isFocusMode}
             >
               {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="icon" onClick={onRefresh}>
+            <Button variant="outline" size="kiosk" onClick={onRefresh} aria-label="Atualizar dados do painel">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" onClick={toggleFullscreen}>
+            <Button
+              variant="outline"
+              size="kiosk"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Sair da tela cheia" : "Entrar em tela cheia"}
+            >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </Button>
           </div>
@@ -185,23 +235,30 @@ export function KioskMode({
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Activity className="h-5 w-5 mx-auto mb-2 text-primary" />
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase">OEE Estimado</p>
-                        <p className="text-xl font-black">94.2%</p>
+                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Progresso</p>
+                                          <p className="text-xl font-black">{productionMetrics?.progress ?? "—"}%</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                        <Zap className="h-5 w-5 mx-auto mb-2 text-warning" />
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase">Consumo (kWh)</p>
-                        <p className="text-xl font-black">1.2</p>
+                                          <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
+                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Decorrido</p>
+                                          <p className="text-xl font-black">
+                                            {(() => {
+                                              const start = activeJob?.actualStartTime;
+                                              if (!start) return "—";
+                                              const min = Math.max(0, Math.floor((currentTime.getTime() - new Date(start).getTime()) / 60000));
+                                              return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min}min`;
+                                            })()}
+                                          </p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Target className="h-5 w-5 mx-auto mb-2 text-success" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                        <p className="text-xl font-black">42s</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Ritmo medio ${productionMetrics.avgSpoken} por peca` : undefined}>{productionMetrics?.avgFormatted ?? "—"}</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                        <p className="text-xl font-black">16:45</p>
+                                          <p className="text-xl font-black" aria-label={productionMetrics ? `Previsao de termino as ${productionMetrics.etaSpoken}` : undefined}>{productionMetrics?.etaLabel ?? "—"}</p>
                      </div>
                   </div>
 
@@ -302,20 +359,38 @@ export function KioskMode({
                       <span>{status.label}</span>
                     </div>
 
-                    {/* Extra Info Pills */}
+                    {/* A.8.41: indicadores reais da maquina. So aparecem quando
+                        existe dado — um selo com "—" nao informa nada ao operador. */}
                     <div className="flex flex-wrap gap-1.5 mb-4">
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Activity className="h-2.5 w-2.5" /> OEE
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <History className="h-2.5 w-2.5" /> Hist.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Zap className="h-2.5 w-2.5" /> Ener.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <DollarSign className="h-2.5 w-2.5" /> ABC
-                       </Badge>
+                      {(() => {
+                        const oee = job.machineId ? oeePorMaquina?.get(job.machineId) : undefined;
+                        const energia = job.machineId ? energiaPorMaquina?.get(job.machineId) : undefined;
+                        const ritmo = ritmoDaOs(job);
+                        return (
+                          <>
+                            {oee !== undefined && (
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
+                                <Activity className="h-2.5 w-2.5" /> OEE {Math.round(oee)}%
+                              </Badge>
+                            )}
+                            {ritmo && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[11px] flex items-center gap-1", ritmo.classe)}>
+                                    <History className="h-2.5 w-2.5" /> {ritmo.texto}
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>{ritmo.detalhe}</TooltipContent>
+                              </Tooltip>
+                            )}
+                            {energia !== undefined && (
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
+                                <Zap className="h-2.5 w-2.5" /> {energia.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh
+                              </Badge>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     {/* Actions */}
@@ -379,11 +454,19 @@ export function KioskMode({
   );
 }
 
-export function KioskModeButton() {
+// Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
+// Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
+// único de entrada — OperatorView usa este componente em vez de repetir o
+// botao com o próprio navigate().
+export function KioskModeButton({ className }: { className?: string }) {
+
   return (
-    <Button variant="outline" size="sm">
-      <Maximize className="h-4 w-4 mr-2" />
-      Modo Kiosk
+    <Button variant="outline" size="sm" asChild className={cn('gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30', className)}>
+      <Link to="/kiosk" aria-label="Abrir modo quiosque">
+        <Maximize className="h-4 w-4" />
+        <span className="hidden sm:inline">Modo Kiosk</span>
+      </Link>
+
     </Button>
   );
 }
