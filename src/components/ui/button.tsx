@@ -2,12 +2,11 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { motion, type HTMLMotionProps } from "framer-motion";
-import { useRipple } from "./micro-interactions";
 
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
   {
     variants: {
       variant: {
@@ -145,30 +144,17 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, shimmer, asChild = false, children, ...props }, ref) => {
-    const { triggerRipple, RippleContainer } = useRipple({
-      color: variant === 'default' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.1)'
-    });
     const Comp = asChild ? Slot : "button";
-
-    const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
-      triggerRipple(e);
-      props.onMouseDown?.(e);
-    };
-
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
-        ref={ref}
-        onMouseDown={handleMouseDown}
+      <Comp 
+        className={cn(buttonVariants({ variant, size, shimmer, className }))} 
+        ref={ref} 
         {...props}
       >
-        <span className="relative z-10 flex items-center justify-center gap-2">
-          {children}
-        </span>
-        <RippleContainer />
+        {children}
         {shimmer && (
-          <span
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite] z-0"
+          <span 
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite]" 
             aria-hidden="true"
           />
         )}
@@ -218,8 +204,8 @@ const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProps>(
       >
         {children}
         {shimmer && (
-          <span
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite]"
+          <span 
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite]" 
             aria-hidden="true"
           />
         )}
