@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -7,7 +6,6 @@ import { KeyRound } from 'lucide-react';
 
 export function useRealtimeResetRequests() {
   const { isCoordinator, isManager, user } = useAuth();
-  const navigate = useNavigate();
 
   useEffect(() => {
     // Only subscribe for coordinators and managers
@@ -42,17 +40,18 @@ export function useRealtimeResetRequests() {
               action: {
                 label: 'Ver',
                 onClick: () => {
-                  navigate('/settings?tab=users');
+                  window.location.href = '/settings?tab=users';
                 },
               },
             }
           );
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+      });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isCoordinator, isManager, user, navigate]);
+  }, [isCoordinator, isManager, user]);
 }

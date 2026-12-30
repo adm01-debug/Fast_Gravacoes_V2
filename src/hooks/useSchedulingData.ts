@@ -2,8 +2,7 @@ import { useQuery, useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
-import { DbJob, DbTechnique, DbMachine } from './useJobs';
-import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
+import { DbJob, DbTechnique, DbMachine, QUERY_KEYS, STATIC_STALE_TIME, JOBS_STALE_TIME } from './useJobs';
 import { createAppError } from '@/lib/errorHandling';
 import { jobsService } from '@/services/jobsService';
 import { machinesService } from '@/services/machinesService';
@@ -36,48 +35,40 @@ export function useSchedulingData() {
   const results = useQueries({
     queries: [
       {
-        queryKey: QUERY_KEYS.OPERATOR_PROFILES,
+        queryKey: ['operator-profiles'],
         queryFn: async () => {
           const { data, error } = await supabase.from('profiles').select('id, full_name, avatar_url');
-          if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.profiles);
+          if (error) throw error;
           return data;
         },
-        staleTime: STALE_TIMES.STATIC,
+        staleTime: STATIC_DATA_STALE_TIME,
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.TECHNIQUES,
+        queryKey: ['techniques'],
         queryFn: async () => {
           const { data, error } = await supabase.from('techniques').select('*').order('name');
-          if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.techniques);
+          if (error) throw error;
           return data as DbTechnique[];
         },
-        staleTime: STALE_TIMES.STATIC,
+        staleTime: STATIC_DATA_STALE_TIME,
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.MACHINES,
+        queryKey: ['machines'],
         queryFn: async () => {
-          try {
-            return await machinesService.getAll();
-          } catch (error) {
-            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.machines);
-          }
+          return await machinesService.getAll();
         },
-        staleTime: STALE_TIMES.STATIC,
+        staleTime: STATIC_DATA_STALE_TIME,
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.JOBS,
+        queryKey: ['jobs'],
         queryFn: async () => {
-          try {
-            const data = await jobsService.getAll({ recentOnly: true });
-            return data as unknown as DbJob[];
-          } catch (error) {
-            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.jobs);
-          }
+          const data = await jobsService.getAll({ recentOnly: true });
+          return data as unknown as DbJob[];
         },
-        staleTime: STALE_TIMES.DYNAMIC,
+        staleTime: JOBS_STALE_TIME,
         ...RETRY_CONFIG,
       },
     ],
@@ -94,17 +85,17 @@ export function useSchedulingData() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jobs' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS })
+        () => queryClient.invalidateQueries({ queryKey: ['jobs'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'techniques' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES })
+        () => queryClient.invalidateQueries({ queryKey: ['techniques'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'machines' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+        () => queryClient.invalidateQueries({ queryKey: ['machines'] })
       )
       .subscribe();
 
