@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -38,17 +38,13 @@ serve(async (req) => {
     // histórico) para archived_jobs.children antes de deletar.
     let archivedJobs = 0;
     const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: archiveResult, error: archiveError } = await supabase
+    const { data: archiveCount, error: archiveError } = await supabase
       .rpc("archive_finished_jobs", { p_older_than: sixMonthsAgo });
 
     if (archiveError) {
       log.error("jobs.archive_rpc_failed", archiveError);
     } else {
-      const r = archiveResult as { archived?: number; skipped?: number } | null;
-      archivedJobs = Number(r?.archived ?? 0);
-      if (Number(r?.skipped ?? 0) > 0) {
-        log.warn("jobs.archive_skipped", { skipped: r?.skipped });
-      }
+      archivedJobs = Number(archiveCount ?? 0);
     }
 
     const totalPurged = purge.reduce((acc, r) => acc + Number(r.deleted_count), 0);
