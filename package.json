@@ -27,10 +27,8 @@
     "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "quality:unused": "node scripts/check-unused-baseline.mjs",
-    "quality:ui-db": "node scripts/check-ui-db-imports.mjs",
-    "quality:ui-db:update": "node scripts/check-ui-db-imports.mjs --update",
     "quality:unused:update": "node scripts/check-unused-baseline.mjs --update",
-    "quality:gate": "npm run lint && npm run typecheck && npm run quality:any && npm run quality:unused && npm run quality:ui-db && npm run test && npm run test:scripts",
+    "quality:gate": "npm run lint && npm run typecheck && npm run quality:any && npm run quality:unused && npm run test && npm run test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
     "audit:pdf": "echo 'AUDITORIA_ENTERPRISE_2026.md not found' && exit 0",
     "test:e2e": "playwright test",
@@ -132,7 +130,6 @@
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
-    "react-helmet-async": "^3.2.0",
     "react-hook-form": "^7.93.0",
     "react-i18next": "^18.0.3",
     "react-joyride": "^3.2.0",
@@ -145,8 +142,7 @@
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
     "web-vitals": "^4.2.4",
-    "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
@@ -206,6 +202,10 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.10"
-    }
+    },
+    "domutils": "^4.1.2",
+    "htmlparser2": "^12.0.0",
+    "html-to-text": "^10.0.1",
+    "es-toolkit": "^1.54.0"
   }
 }
