@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { useAuditTrail } from '@/features/admin';
 import { AuditFilters } from '@/features/admin/components/audit/AuditFilters';
 import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard';
@@ -23,12 +24,18 @@ import { clickableProps } from '@/lib/a11y';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 interface EntidadeSelecionada {
   entityType: string;
   entityId: string;
   label: string;
 }
+
+
+// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+type AbasTrilha = 'log' | '360' | 'import' | 'arquivadas';
+const ABAS_ABASTRILHA: readonly AbasTrilha[] = ['log','360','import','arquivadas'];
 
 export default function AuditTrailPage() {
   usePageTitle('Auditoria');
@@ -54,12 +61,15 @@ export default function AuditTrailPage() {
     setToUrl(next.toDate ?? '');
   }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
   const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
-  const { data, isLoading, error } = useAuditTrail(filters);
+  const { data, isLoading, error, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useAuditTrail(filters);
   // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
   // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
   // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
   const { isManager, isAdmin } = useRBAC({ enabled: false });
   const podeVerArquivadas = isManager || isAdmin;
+
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasTrilha>('log', ABAS_ABASTRILHA);
 
   return (
     <MainLayout>
@@ -89,7 +99,7 @@ export default function AuditTrailPage() {
           </div>
         </header>
 
-        <Tabs defaultValue="log" className="space-y-6">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasTrilha)} className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="log" className="gap-2">
               <History className="h-4 w-4" />
@@ -150,6 +160,19 @@ export default function AuditTrailPage() {
                   <AuditEntryCard entry={entry} />
                 </div>
               ))}
+
+              {hasNextPage && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                  >
+                    {isFetchingNextPage ? 'Carregando...' : 'Carregar mais registros'}
+                  </Button>
+                </div>
+              )}
             </section>
           </TabsContent>
 

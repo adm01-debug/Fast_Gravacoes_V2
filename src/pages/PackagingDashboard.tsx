@@ -12,6 +12,7 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
+import { PackagingGeneralSettingsCard } from '@/features/packaging/components/PackagingGeneralSettingsCard';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
 import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
@@ -31,9 +32,15 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
+
+// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+type AbasEmpacotamento = 'pending' | 'in-progress' | 'triage' | 'done' | 'quality' | 'settings';
+const ABAS_ABASEMPACOTAMENTO: readonly AbasEmpacotamento[] = ['pending','in-progress','triage','done','quality','settings'];
 
 export default function PackagingDashboard() {
   usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasEmpacotamento>('pending', ABAS_ABASEMPACOTAMENTO);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
   const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
@@ -211,7 +218,8 @@ export default function PackagingDashboard() {
                 'task_id','pedido','cliente','produto','status','recebidas',
                 'atribuido_a','criado_em','iniciado_em','horas_decorridas','sla_horas','atraso_horas'
               ];
-              const escape = (v: unknown) => {
+              
+const escape = (v: unknown) => {
                 const s = v === null || v === undefined ? '' : String(v);
                 return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
               };
@@ -276,14 +284,14 @@ export default function PackagingDashboard() {
         <PackagingStatsCards tasks={allTasks ?? []} />
         <PackagingSlaAlerts tasks={allTasks ?? []} onOpen={setOpenTaskId} />
 
-        <Tabs defaultValue="pending">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasEmpacotamento)}>
           <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
             <TabsTrigger value="pending">Fila ({grouped.pending.length})</TabsTrigger>
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
             {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
-            <TabsTrigger value="settings">SLA</TabsTrigger>
+            <TabsTrigger value="settings">Regras</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending" className="mt-4">
@@ -391,7 +399,8 @@ export default function PackagingDashboard() {
               </div>
             </div>
           </TabsContent>}
-          <TabsContent value="settings" className="mt-4">
+          <TabsContent value="settings" className="mt-4 space-y-4">
+            <PackagingGeneralSettingsCard />
             <PackagingSlaOverridesManager />
           </TabsContent>
         </Tabs>
@@ -411,3 +420,5 @@ export default function PackagingDashboard() {
     </MainLayout>
   );
 }
+
+

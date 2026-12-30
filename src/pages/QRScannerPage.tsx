@@ -9,10 +9,11 @@ import { QrCode, History, BarChart3, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
-  const [activeTab, setActiveTab] = useState("scanner");
+  const [activeTab, setActiveTab] = useTabParam<"scanner" | "history" | "stats">("scanner", ["scanner", "history", "stats"] as const);
   // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
   // historico interno (link direto), abre o painel em vez de repetir o scanner.
