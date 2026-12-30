@@ -74,10 +74,23 @@ vi.mock('@/features/jobs', () => ({
 
 import { useDocuments } from '@/hooks/useDocuments';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ConfirmationProvider>{children}</ConfirmationProvider>
+    </QueryClientProvider>
+  );
+}
+
+/** Aceita o dialogo de confirmacao que o botao de excluir abre. */
+async function confirmarExclusao() {
+  const botao = await screen.findByRole('button', { name: 'Excluir' });
+  await act(async () => {
+    fireEvent.click(botao);
+  });
 }
 
 /** Envia uma foto pelo input escondido e devolve a lixeira da miniatura. */
@@ -153,6 +166,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    await confirmarExclusao();
 
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
@@ -167,6 +181,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    await confirmarExclusao();
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
