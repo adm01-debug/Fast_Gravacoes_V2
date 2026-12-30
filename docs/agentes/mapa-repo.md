@@ -22,7 +22,7 @@ commit. `.claude/settings.json` liga o `PreToolUse` nos matchers `Bash|Grep` e `
 `graphify hook-guard search|read` do mesmo `.venv-graphify/bin/graphify` — ele nudgeia a usar
 `graphify query/explain/path` antes de grep/Read quando `graphify-out/graph.json` existe, e falha
 aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv limpa com
-`graphifyy==0.9.48`, a mesma versão pinada em `graphify.config.json`): nudge aparece com
+`graphifyy==0.9.115`, a mesma versão pinada em `graphify.config.json`): nudge aparece com
 `graph.json` presente, silêncio sem ele.
 
 ## Mapa rápido
@@ -61,7 +61,7 @@ Respeite o esquema do módulo que você está tocando.
 |---|---|
 | `audit-gate.mjs` | `npm audit` com allowlist por advisory; roda no CI e no deploy |
 | `check-any-baseline.mjs` | Ratchet de `any` (`npm run quality:any`, hook `pre-commit`) |
-| `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (o `.test.mjs` não roda em CI) |
+| `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (`npm run test:scripts`; não roda em CI) |
 | `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI) |
 | `graphify.mjs` + `graphify/` | Todos os `npm run graph:*` (frontend Node + pipeline Python) |
 | `ci/check-claude-md-integrity.mjs` | Garante que `AGENTS.md` + `docs/agentes/` não foram apagados ou esvaziados |
