@@ -5,6 +5,7 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
+import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
@@ -30,6 +31,7 @@ export class JobConflictError extends Error {
 }
 
 export type ArchivedJob = Database['public']['Tables']['archived_jobs']['Row'];
+export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 /**
@@ -56,16 +58,16 @@ export interface JobWithRelations extends Job {
  * da consulta mais cara do aplicativo. Nenhum consumidor da listagem le
  * `job.techniques`: as telas que precisam da tecnica usam `useTechniques`, que
  * ja carrega a tabela uma unica vez e com cache proprio (STALE_TIMES.STATIC).
- * `getById` segue com o join completo.
+ * `getById`/`getByDateRange` seguem com o join completo.
  */
 export type JobListRow = Omit<JobWithRelations, 'techniques'>;
 
 /**
- * Teto da leitura em conjunto (`getAll`), paginada por `fetchAllRows` (ADR
- * 0003). Declarado aqui para que o corte nao seja invisivel: quando a
- * quantidade de linhas bate no teto, existe mais OS no periodo (ver `useJobs`).
+ * Teto da leitura em conjunto (`getAll`). Igual ao max-rows do projeto, mas
+ * declarado aqui para que o corte deixe de ser invisivel: quando a quantidade
+ * de linhas bate no teto, existe mais OS no periodo (ver `useJobs`).
  */
-export const JOBS_LIST_LIMIT = 5000;
+export const JOBS_LIST_LIMIT = 1000;
 
 export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
 
@@ -227,29 +229,22 @@ export const jobsService = {
       query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
     }
     
-    // Etapa 180 — o max-rows do projeto (~1000) corta a resposta em silencio:
-    // le em paginas ate o teto. `id` desempata `created_at` para a mesma OS nao
-    // aparecer em duas paginas. A listagem paginada da tela usa
+    // Etapa 180 — sem `limit` explicito a resposta vinha truncada no
+    // max-rows do projeto (~1000) em silencio. Pedir o mesmo numero de forma
+    // explicita permite comparar e avisar na tela quando existe mais OS do
+    // que a consulta entregou; a listagem paginada da tela usa
     // `usePaginatedJobs` (range + count exato).
-    const ordered = query.order('created_at', { ascending: false }).order('id', { ascending: false });
-    const data = await fetchAllRows(
-      async (offset, limit) => {
-        const page = await retryWithBackoff(
-          async () => ordered.range(offset, offset + limit - 1),
-          { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
-        );
-        // Propagate the error instead of silently returning an empty list.
-        // Swallowing it here made connectivity/RLS failures indistinguishable
-        // from "no jobs" in the UI; callers (React Query) already handle thrown
-        // errors and surface them.
-        if (page.error) throw page.error;
-        return page;
-      },
-      { maxRows: JOBS_LIST_LIMIT },
+    const { data, error } = await retryWithBackoff(
+      async () => query.order('created_at', { ascending: false }).limit(JOBS_LIST_LIMIT),
+      { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
     );
+    // Propagate the error instead of silently returning an empty list. Swallowing
+    // it here made connectivity/RLS failures indistinguishable from "no jobs" in
+    // the UI; callers (React Query) already handle thrown errors and surface them.
+    if (error) throw error;
 
     // Runtime validation with Schema fallback
-    const rows = data as unknown as JobListRow[];
+    const rows = (data || []) as unknown as JobListRow[];
     const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
     if (rejected > 0) {
       logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
@@ -272,6 +267,12 @@ export const jobsService = {
     const { data, error } = await supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)').eq('id', id).single();
     if (error) throw error;
     return data as unknown as JobWithRelations;
+  },
+
+  async create(job: JobInsert): Promise<Job> {
+    const { data, error } = await supabase.from('jobs').insert(job).select().single();
+    if (error) throw error;
+    return data as unknown as Job;
   },
 
   /**
@@ -371,6 +372,7 @@ export const jobsService = {
         },
         { ...opts, skipTransitionCheck: true },
       );
+      this.syncToBitrix24(id, status);
       return restaurado;
     }
 
@@ -410,7 +412,19 @@ export const jobsService = {
 
     const job = await this.update(id, updateData, opts);
 
+    // Push status update to Bitrix24 (fire and forget)
+    this.syncToBitrix24(id, status);
+
     return job;
+  },
+
+  async syncToBitrix24(jobId: string, status: JobStatus) {
+    edgeFunctionFetch('bitrix24-sync?action=push', {
+      method: 'POST',
+      body: JSON.stringify({ jobId, status }),
+    }).catch((err: unknown) => {
+      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
+    });
   },
 
   async delete(id: string): Promise<void> {
@@ -467,5 +481,19 @@ export const jobsService = {
     const { data, error } = await query;
     if (error) throw error;
     return (data ?? []) as unknown as ArchivedJob[];
+  },
+
+  async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
+    // jobs cresce sem teto: o PostgREST corta em 1000 linhas sem sinalizar
+    // erro, e um intervalo longo (ano inteiro, relatorio anual) perdia OS
+    // silenciosamente. fetchAllRows pagina ate esgotar.
+    const query = supabase
+      .from('jobs')
+      .select('*, machines(name, code), techniques:technique_id(*)')
+      .gte('scheduled_date', start)
+      .lte('scheduled_date', end)
+      .order('scheduled_date')
+      .order('id');
+    return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as JobWithRelations[];
   },
 };
