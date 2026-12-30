@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine, Technique } from '@/features/jobs';
-import type { MaintenanceSchedule, MaintenanceRecord } from '@/features/maintenance/hooks/types';
+import { DbMachine, DbTechnique } from '@/features/jobs';
+import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
+
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
@@ -487,6 +488,7 @@ export default function MachinesPage() {
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
+          isSubmitting={completeMaintenance.isPending}
         />
 
         {/* Create Schedule Modal */}
@@ -558,7 +560,7 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
   );
 }
 
-function FactoryHeatmap({ machines, techniques }: { machines: DbMachine[]; techniques: Technique[] }) {
+function FactoryHeatmap({ machines, techniques }: { machines: DbMachine[]; techniques: DbTechnique[] }) {
   const { jobs } = useSchedulingData();
 
   const getHeatColor = (machine: DbMachine) => {
