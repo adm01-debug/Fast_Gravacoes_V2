@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
+import { AuthService } from '@/features/auth/services/authService';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -154,7 +155,29 @@ export default function AuthPage() {
     }
   };
 
-  const handleGoogleLogin = async () => { setSocialLoading('google'); try { const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin }); if (result.error) toast.error('Erro ao conectar com Google'); } catch { toast.error('Erro ao iniciar login social'); } finally { setSocialLoading(null); } };
+  const handleGoogleLogin = async () => {
+    if (socialLoading) return;
+    setSocialLoading('google');
+    try {
+      // A.15.41: o OAuth nao pode pular o gate de IP/allowlist/geo que o login
+      // por senha atravessa — avalia antes de abrir a sessao no provedor. O
+      // re-gate pos-login com o e-mail real continua no AuthProvider.
+      const gate = await AuthService.checkPreAuthGate();
+      if (gate.geo_blocked || gate.blocked_by_ip || gate.locked) {
+        toast.error(
+          gate.block_reason || gate.message ||
+            (gate.geo_blocked ? 'Acesso bloqueado para a sua região/país' : 'Acesso bloqueado a partir desta rede/IP'),
+        );
+        return;
+      }
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin });
+      if (result.error) toast.error('Erro ao conectar com Google');
+    } catch {
+      toast.error('Erro ao iniciar login social');
+    } finally {
+      setSocialLoading(null);
+    }
+  };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
