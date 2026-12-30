@@ -136,6 +136,27 @@ export type Database = {
         }
         Relationships: []
       }
+      abc_settings: {
+        Row: {
+          id: string
+          labor_hours_factor: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       abc_job_costs: {
         Row: {
           activity_id: string
@@ -550,6 +571,120 @@ export type Database = {
           storage_path?: string | null
           tables_backed_up?: Json
           truncated_tables?: string[] | null
+        }
+        Relationships: []
+      }
+      bitrix24_field_mappings: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          mapping_type: string
+          priority: number
+          source_key: string
+          target_key: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type: string
+          priority?: number
+          source_key: string
+          target_key: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type?: string
+          priority?: number
+          source_key?: string
+          target_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_oauth_states: {
+        Row: {
+          created_at: string
+          state: string
+        }
+        Insert: {
+          created_at?: string
+          state: string
+        }
+        Update: {
+          created_at?: string
+          state?: string
+        }
+        Relationships: []
+      }
+      bitrix24_oauth_tokens: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          id: string
+          refresh_token: string
+          updated_at: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          refresh_token: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          refresh_token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_sync_history: {
+        Row: {
+          completed_at: string | null
+          details: Json | null
+          error_message: string | null
+          id: string
+          jobs_failed: number | null
+          jobs_synced: number | null
+          started_at: string
+          status: string
+          sync_type: string
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status: string
+          sync_type: string
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status?: string
+          sync_type?: string
+          triggered_by?: string | null
         }
         Relationships: []
       }
