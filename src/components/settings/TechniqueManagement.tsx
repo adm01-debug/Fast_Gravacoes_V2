@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from 'sonner';
 import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 
 export function TechniqueManagement() {
   const queryClient = useQueryClient();
@@ -75,10 +75,10 @@ export function TechniqueManagement() {
       name: formData.get('name'),
       short_name: formData.get('short_name'),
       color: formData.get('color'),
-      setup_time: parseInt(formData.get('setup_time') as string, 10),
-      low_threshold: parseInt(formData.get('low_threshold') as string, 10) || 30,
-      medium_threshold: parseInt(formData.get('medium_threshold') as string, 10) || 70,
-      high_threshold: parseInt(formData.get('high_threshold') as string, 10) || 90,
+      setup_time: parseInt(formData.get('setup_time') as string),
+      low_threshold: parseInt(formData.get('low_threshold') as string) || 30,
+      medium_threshold: parseInt(formData.get('medium_threshold') as string) || 70,
+      high_threshold: parseInt(formData.get('high_threshold') as string) || 90,
     };
     saveMutation.mutate(techniqueData);
   };
