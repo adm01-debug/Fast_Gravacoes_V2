@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -34,25 +35,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
     return data[0].data.map(d => d.date);
   }, [data]);
 
-  // Etapas 110/272 (UI-23): `return null` apagava o componente inteiro — quem
-  // olha a tela nao distingue "sem leitura no periodo" de bloco que nao
-  // carregou. Agora o cartao aparece e diz o que falta.
-  if (!data || data.length === 0) {
-    return (
-      <Card className="border-primary/20 bg-background/50 backdrop-blur-xl">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-bold">
-            Mapa de Calor de Produtividade: OEE Diário por Máquina
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="py-6 text-center text-xs text-muted-foreground">
-            Nenhuma leitura de OEE no período selecionado.
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
+  if (!data || data.length === 0) return null;
 
   return (
     <Card className="border-primary/20 bg-background/50 backdrop-blur-xl">
@@ -92,15 +75,6 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
               </tr>
             </thead>
             <tbody>
-              {/* Etapa 110 (UI-23): sem maquina no periodo o mapa mostrava so
-                  os cabecalhos, indistinguivel de falha de leitura. */}
-              {data.length === 0 && (
-                <tr>
-                  <td colSpan={dates.length + 1} className="py-8 px-2 text-center text-xs text-muted-foreground">
-                    Nenhuma máquina com leitura de OEE neste período.
-                  </td>
-                </tr>
-              )}
               {data.map((machine) => (
                 <tr key={machine.machineId}>
                   <td className="text-left text-[11px] font-medium p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 whitespace-nowrap border-r border-border/50">
