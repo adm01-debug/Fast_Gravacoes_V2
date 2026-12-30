@@ -11,6 +11,19 @@ import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 
+// Chave publica VAPID. Sem ela o navegador nao assina e o push nunca chega.
+const DEFAULT_VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
+const VAPID_PUBLIC_KEY = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || DEFAULT_VAPID_PUBLIC_KEY;
+
+const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const output = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
+  return output;
+};
+
 const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
   requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
   sendNotification: { entity: 'push_notifications', operation: 'send' },
@@ -78,6 +91,41 @@ export const usePushNotifications = () => {
     }
   };
 
+  const registrarSubscription = useCallback(async (): Promise<boolean> => {
+    if (!user) return false;
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+
+      const current = subscription || await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
+      });
+
+      const json = current.toJSON();
+      if (!json.keys?.p256dh || !json.keys?.auth) {
+        createAppError(new Error('Subscription keys not available'), PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+        return false;
+      }
+
+      const { error } = await supabase.from('push_subscriptions').upsert({
+        user_id: user.id,
+        endpoint: current.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+      }, { onConflict: 'user_id,endpoint' });
+
+      if (error) {
+        createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+        return false;
+      }
+      return true;
+    } catch (error) {
+      createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      return false;
+    }
+  }, [user]);
+
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {
       toast({
@@ -93,6 +141,19 @@ export const usePushNotifications = () => {
       setPermission(result);
 
       if (result === 'granted') {
+        // Pedir permissao nao entrega nada: quem envia le push_subscriptions.
+        // Sem assinar o Web Push e gravar o endpoint, o usuario via "ativado"
+        // e nao recebia nenhum alerta.
+        const registrado = await registrarSubscription();
+        if (!registrado) {
+          toast({
+            title: "Notificações parcialmente ativas",
+            description: "Permissão concedida, mas não foi possível registrar este aparelho. Recarregue e tente de novo.",
+            variant: "destructive"
+          });
+          return false;
+        }
+        setIsSubscribed(true);
         toast({
           title: "Notificações ativadas",
           description: "Você receberá alertas críticos em tempo real."
@@ -111,7 +172,7 @@ export const usePushNotifications = () => {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
       return false;
     }
-  }, [isSupported, toast]);
+  }, [isSupported, toast, registrarSubscription]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
     if (!isSupported) {
@@ -204,6 +265,16 @@ export const usePushNotifications = () => {
 
     setIsLoading(true);
     try {
+      // Desassinar no navegador tambem: apagar so a linha do banco deixava o
+      // aparelho inscrito e um push antigo voltava a aparecer.
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const sub = await registration.pushManager.getSubscription();
+        if (sub) await sub.unsubscribe();
+      } catch (error) {
+        createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      }
+
       await supabase
         .from('push_subscriptions')
         .delete()

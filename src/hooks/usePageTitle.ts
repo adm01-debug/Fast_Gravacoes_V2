@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useLiveAnnounce } from '@/components/accessibility/AccessibilityProvider';
 
 const APP_NAME = 'FAST GRAVAÇÕES';
 
@@ -25,6 +26,11 @@ const ROUTE_TITLES: Record<string, string> = {
   '/bi': 'Business Intelligence',
   '/abc-costing': 'Custeio ABC',
   '/tpm': 'TPM',
+  // Etapa 099: as tres telas ganharam entrada no menu; sem isto a aba do
+  // navegador mostraria so o nome do sistema.
+  '/logistics': 'Logística',
+  '/simulation': 'Simulador de Stress e Webhooks',
+  '/status': 'Status do Sistema',
   '/ml-predictions': 'Predições ML',
   '/operator': 'Painel do Operador',
   '/operators': 'Operadores',
@@ -44,11 +50,26 @@ const ROUTE_TITLES: Record<string, string> = {
   '/integrations/bitrix24': 'Integração Bitrix24',
   '/settings': 'Configurações',
   '/security': 'Segurança',
-  '/code-quality': 'Qualidade de Código',
   '/admin/telemetria': 'Telemetria',
   '/kiosk': 'Kiosk',
   '/install': 'Instalar App',
   '/design-system': 'Design System',
+  // N57: rotas que existiam em AppRoutes sem entrada aqui — a aba do
+  // navegador mostrava so o nome do sistema.
+  '/abc': 'Custeio ABC',
+  '/admin/monitoring': 'Monitoramento',
+  '/archived-jobs': 'Ordens Arquivadas',
+  '/audit': 'Auditoria',
+  '/calendar/monthly': 'Calendário Mensal',
+  '/digital-twin': 'Gêmeo Digital',
+  '/inventory': 'Estoque',
+  '/master-api': 'API Mestre',
+  '/mfa-enrollment': 'Configurar MFA',
+  '/operators/productivity': 'Produtividade dos Operadores',
+  '/packaging': 'Embalagem',
+  '/packaging/kiosk': 'Quiosque de Embalagem',
+  '/report-builder': 'Construtor de Relatórios',
+  '/track': 'Rastreamento',
 };
 
 /**
@@ -57,14 +78,19 @@ const ROUTE_TITLES: Record<string, string> = {
  */
 export function usePageTitle(customTitle?: string) {
   const location = useLocation();
+  // Etapa 199: o AccessibilityProvider ja estava montado em main.tsx e
+  // renderizava as duas live regions, mas NENHUM arquivo chamava `announce` —
+  // ou seja, o sistema nao anunciava nada para leitor de tela. Numa aplicacao
+  // de pagina unica a troca de rota nao recarrega a pagina, entao o leitor nao
+  // percebe que a tela mudou; so o <title> muda, e titulo nao e anunciado.
+  // Este e o unico ponto global que roda a cada troca de rota e ja sabe o nome
+  // da tela (chamado uma vez, em MainLayout.tsx). Toast nao entra aqui: o
+  // Toaster do sonner tem a propria regiao aria-live.
+  const announce = useLiveAnnounce();
 
   useEffect(() => {
-    if (customTitle) {
-      document.title = `${customTitle} | ${APP_NAME}`;
-      return;
-    }
-
-    const title = ROUTE_TITLES[location.pathname];
-    document.title = title ? `${title} | ${APP_NAME}` : APP_NAME;
-  }, [location.pathname, customTitle]);
+    const nome = customTitle ?? ROUTE_TITLES[location.pathname];
+    document.title = nome ? `${nome} | ${APP_NAME}` : APP_NAME;
+    if (nome) announce(nome);
+  }, [location.pathname, customTitle, announce]);
 }
