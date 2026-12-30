@@ -44,7 +44,7 @@ export function QuickJobDrawer({
   // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
   // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
   // dia/horario escolhido no calendario, que e recalculado na abertura.
-  const { draft: rascunho, saveDraft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
+  const { draft: rascunho, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
 
   const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
