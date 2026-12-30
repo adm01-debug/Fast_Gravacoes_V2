@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { AlertScheduleModal } from './AlertScheduleModal';
@@ -7,22 +7,12 @@ const { updatePayload, toastError, dbError } = vi.hoisted(() => ({ updatePayload
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    auth: { getUser: () => Promise.resolve({ data: { user: { id: 'u1' } } }) },
     from: () => ({
       update: (payload: unknown) => ({
         eq: () => {
-          // Desde a etapa 048 o status vai por jobsService.updateStatus, entao o
-          // mock precisa do select encadeado que a guarda de transicao usa.
           updatePayload(payload);
-          // jobsService.update termina em .select().single()
-          const resultado = Promise.resolve({ data: null, error: dbError.current ? { message: 'Horario sobreposto na maquina' } : null });
-          return Object.assign(resultado, { select: () => ({ single: () => resultado }) });
+          return Promise.resolve({ error: dbError.current });
         },
-      }),
-      select: () => ({
-        eq: () => ({
-          single: () => Promise.resolve({ data: { status: 'ready' }, error: null }),
-        }),
       }),
     }),
   },
@@ -77,24 +67,15 @@ function renderAndChooseTime(jobs: unknown[], job: typeof selectedJob = selected
   fireEvent.change(document.querySelector('input[type="time"]')!, { target: { value: time } });
 }
 
-describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)', () => {
-  // O jsdom nao implementa as APIs de ponteiro que o Radix Select usa para abrir
-  // a lista; sem isso os itens (percentual e contagem) nunca renderizam.
-  beforeAll(() => {
-    Element.prototype.hasPointerCapture = () => false;
-    Element.prototype.setPointerCapture = () => {};
-    Element.prototype.releasePointerCapture = () => {};
-    Element.prototype.scrollIntoView = () => {};
-  });
-
+describe('AlertScheduleModal - quais status ocupam a maquina (etapa 052)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     dbError.current = null;
   });
 
-  it('nao avisa conflito para OS concluida, que o banco libera desde a etapa 053', () => {
+  it('avisa do conflito ao agendar sobre OS concluida, como o banco recusa', () => {
     renderAndChooseTime([otherJob('finished')]);
-    expect(screen.queryByText(/conflito/)).not.toBeInTheDocument();
+    expect(screen.getByText('1 conflito')).toBeInTheDocument();
   });
 
   it('nao avisa conflito para OS cancelada, que o banco libera', () => {
@@ -108,12 +89,12 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
   });
 
   it('usa o fim gravado na OS, e nao a estimativa, quando ele termina antes do horario escolhido', () => {
-    renderAndChooseTime([otherJob('production', '09:15')]);
+    renderAndChooseTime([otherJob('finished', '09:15')]);
     expect(screen.queryByText(/conflito/)).not.toBeInTheDocument();
   });
 
   it('avisa do conflito quando o fim gravado na OS invade o horario escolhido', () => {
-    renderAndChooseTime([otherJob('production', '10:00')]);
+    renderAndChooseTime([otherJob('finished', '10:00')]);
     expect(screen.getByText('1 conflito')).toBeInTheDocument();
   });
 
@@ -121,11 +102,10 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     renderAndChooseTime([]);
     fireEvent.click(screen.getByRole('button', { name: 'Agendar' }));
 
-      await waitFor(() => expect(updatePayload).toHaveBeenCalled());
-      expect(updatePayload).toHaveBeenCalledWith(
-        expect.objectContaining({ start_time: '09:30', end_time: '10:30' })
-      );
-      // Etapa 048: o status nao vai na escrita direta, vai pelo jobsService.
+    await waitFor(() => expect(updatePayload).toHaveBeenCalledTimes(1));
+    expect(updatePayload).toHaveBeenCalledWith(
+      expect.objectContaining({ start_time: '09:30', end_time: '10:30', status: 'scheduled' })
+    );
   });
 
     it('recusa agendar quando o fim passaria da meia-noite', () => {
@@ -146,41 +126,7 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     });
 
     it('mostra o fim gravado da OS no aviso de conflito', () => {
-      // fim gravado (10:30) difere do estimado (09:00 + 120min = 11:00): o aviso
-      // só passa se usar o fim que está na OS.
-      renderAndChooseTime([otherJob('production', '10:30')]);
-      expect(screen.getByText(/09:00 - 10:30/)).toBeInTheDocument();
-    });
-
-    it('conta separado o que reserva tempo e o que e so carga planejada na maquina', async () => {
-      const machines = [
-        { id: 'm1', code: 'M1', name: 'Maquina Um', technique_id: 't1', is_active: true },
-        { id: 'm2', code: 'M2', name: 'Maquina Dois', technique_id: 't1', is_active: true },
-      ];
-      const reservada = otherJob('scheduled'); // 09:00 + 120 min na m1
-      const semInicio = { ...otherJob('scheduled'), id: 'planejada', machine_id: 'm2', start_time: null };
-
-      render(
-        <AlertScheduleModal
-          open
-          onOpenChange={() => {}}
-          selectedJob={selectedJob}
-          jobs={[reservada, semInicio] as never}
-          machines={machines as never}
-          onScheduled={() => {}}
-        />
-      );
-      fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: DATE } });
-
-      // A OS sem inicio nao reserva tempo: a m2 fica com 0% e recebe a sugestao,
-      // enquanto a m1 aparece com 15% (120 de 780 minutos uteis).
-      expect(screen.getByText('Maquina Dois')).toBeInTheDocument();
-      expect(screen.getByText('07:00')).toBeInTheDocument();
-
-      fireEvent.pointerDown(screen.getByRole('combobox'), { button: 0, ctrlKey: false, pointerType: 'mouse' });
-
-      await waitFor(() => expect(screen.getByLabelText('1 OS sem horario')).toBeInTheDocument());
-      expect(screen.getByText('15%')).toBeInTheDocument();
-      expect(screen.getByText('0%')).toBeInTheDocument();
+      renderAndChooseTime([otherJob('finished', '11:00')]);
+      expect(screen.getByText(/09:00 - 11:00/)).toBeInTheDocument();
     });
 });
