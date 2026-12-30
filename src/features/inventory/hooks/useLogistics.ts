@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface DbShippingProvider {
   id: string;
@@ -28,7 +29,7 @@ export interface DbShipment {
   created_at: string;
   updated_at: string;
   provider?: DbShippingProvider;
-  job?: any;
+  job?: { id: string; order_number: string; client: string; product?: string } | null;
 }
 
 export function useLogistics() {
@@ -53,7 +54,7 @@ export function useLogistics() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shipments')
-        .select('*, provider:shipping_providers(*), job:jobs(order_number, client, product)')
+        .select('*, provider:shipping_providers(*), job:jobs(id, order_number, client, product)')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -62,7 +63,11 @@ export function useLogistics() {
   });
 
   const createShipment = useMutation({
-    mutationFn: async (data: Partial<DbShipment>) => {
+    mutationFn: async (input: Partial<DbShipment>) => {
+      // Strip joined relation fields — they are not columns on `shipments`.
+      const { provider, job, ...data } = input;
+      void provider;
+      void job;
       const { data: shipment, error } = await supabase
         .from('shipments')
         .insert(data)
@@ -71,56 +76,110 @@ export function useLogistics() {
 
       if (error) throw error;
 
-      // Update job status if linked
+      // Update job status if linked. O envio JÁ existe neste ponto: se a
+      // sincronização do job falhar, NÃO lançamos erro — isso deixaria o
+      // modal aberto e um novo envio seria inserido na nova tentativa
+      // (shipments.job_id não é único). Tratamos como sucesso parcial e
+      // avisamos o usuário para conferir o vínculo do job.
+      let jobSyncError: string | null = null;
       if (data.job_id) {
-        await supabase
+        const { error: jobError } = await supabase
           .from('jobs')
           .update({
             shipment_id: shipment.id,
             shipping_status: data.status
           })
           .eq('id', data.job_id);
+        if (jobError) {
+          jobSyncError = `Envio criado, mas falha ao vincular o job ${data.job_id}: ${jobError.message}`;
+        }
       }
 
-      return shipment;
+      return { shipment, jobSyncError };
     },
-    onSuccess: () => {
+    onSuccess: ({ jobSyncError }) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success('Envio criado com sucesso');
+      if (jobSyncError) {
+        toast.warning(jobSyncError, {
+          description: 'Não crie o envio de novo: confira o vínculo do job na lista de envios.',
+        });
+      } else {
+        toast.success('Envio criado com sucesso');
+      }
     },
     onError: (error) => {
-      toast.error('Erro ao criar envio: ' + error.message);
+      showErrorToast(error, 'Erro ao criar envio');
     }
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<DbShipment> }) => {
-      const { error } = await supabase
-        .from('shipments')
-        .update(data)
-        .eq('id', id);
+    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
+      // Strip joined relation fields — they are not columns on `shipments`.
+      const { provider, job, ...data } = input;
+      void provider;
+      void job;
 
-      if (error) throw error;
-
-      // Sync with job if status changed
+      // Mudança de status passa pela RPC update_shipment_status (F-010):
+      // ela aplica o bloqueio de despacho quando o job tem packaging_task em
+      // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
+      // alterar nada. Retorna flag para o chamador decidir como informar.
+      const blocked = false;
       if (data.status) {
-        const { data: shipment } = await supabase.from('shipments').select('job_id').eq('id', id).single();
+        const { data: result, error } = await supabase.rpc('update_shipment_status', {
+          p_shipment_id: id,
+          p_status: data.status,
+        });
+        if (error) throw error;
+        if (result === 'blocked') {
+          // Envio retido: encerra a mutação sem gravar os demais campos —
+          // metadados não podem ser persistidos "por cima" de um despacho
+          // barrado (o usuário veria a edição parcialmente aplicada).
+          return { blocked: true };
+        }
+      }
+
+      // Atualiza os demais campos (exceto status, tratado pela RPC acima).
+      const patch = { ...data };
+      delete patch.status;
+      if (Object.keys(patch).length > 0) {
+        const { error } = await supabase
+          .from('shipments')
+          .update(patch)
+          .eq('id', id);
+        if (error) throw error;
+      }
+
+      // Sync with job if status changed — idem: erro propagado em vez
+      // de divergência silenciosa.
+      if (data.status) {
+        const { data: shipment, error: fetchError } = await supabase.from('shipments').select('job_id').eq('id', id).single();
+        if (fetchError) throw fetchError;
         if (shipment?.job_id) {
-          await supabase
+          const { error: jobError } = await supabase
             .from('jobs')
             .update({ shipping_status: data.status })
             .eq('id', shipment.job_id);
+          if (jobError) {
+            throw new Error(`Envio atualizado, mas falha ao sincronizar o job ${shipment.job_id}: ${jobError.message}`);
+          }
         }
       }
+      return { blocked };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success('Envio atualizado com sucesso');
+      if (result?.blocked) {
+        toast.warning('Envio bloqueado: a embalagem deste pedido está em espera.');
+      } else {
+        toast.success('Envio atualizado com sucesso');
+      }
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar envio: ' + error.message);
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      showErrorToast(error, 'Erro ao atualizar envio');
     }
   });
 
