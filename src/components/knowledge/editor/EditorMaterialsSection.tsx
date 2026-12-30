@@ -46,7 +46,7 @@ export function EditorMaterialsSection({ materials, sheetId, onAdd, onDelete, is
             {m.quantity && <span className="text-muted-foreground">({m.quantity})</span>}
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <button className="ml-1 hover:text-destructive"><X className="h-3 w-3" /></button>
+                <button className="ml-1 hover:text-destructive" aria-label={`Remover material ${m.name}`}><X className="h-3 w-3" /></button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -66,8 +66,8 @@ export function EditorMaterialsSection({ materials, sheetId, onAdd, onDelete, is
       <div className="p-4 rounded-lg border border-dashed border-border/50 space-y-3">
         <p className="text-xs text-muted-foreground">Adicionar material:</p>
         <div className="grid grid-cols-2 gap-2">
-          <Input placeholder="Nome do material" value={newMaterial.name} onChange={(e) => setNewMaterial({...newMaterial, name: e.target.value})} />
-          <Input placeholder="Quantidade" value={newMaterial.quantity} onChange={(e) => setNewMaterial({...newMaterial, quantity: e.target.value})} />
+          <Input placeholder="Nome do material" value={newMaterial.name} onChange={(e) => setNewMaterial({ ...newMaterial, name: e.target.value })} />
+          <Input placeholder="Quantidade" value={newMaterial.quantity} onChange={(e) => setNewMaterial({ ...newMaterial, quantity: e.target.value })} />
         </div>
         <Button size="sm" onClick={handleAdd} disabled={isAdding}>
           <Plus className="h-4 w-4 mr-1" />Adicionar Material
