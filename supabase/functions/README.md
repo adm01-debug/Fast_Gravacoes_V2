@@ -2,8 +2,9 @@
 
 33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
+report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
+protege no handler — justificativa no config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -56,7 +57,7 @@ Classificação:
 | pdf-generator | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
-| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
+| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })` (o trigger `notify_loss_risk()` manda o `CRON_SECRET`) |
 | send-push-notification | user + hmac | `auth.getUser(providedKey)`; valida assinatura de push provider |
 | send-tpm-email | cron | `requireCronSecret({ failClosed: true })` |
 | technical-assistant | user | `auth.getUser()` |

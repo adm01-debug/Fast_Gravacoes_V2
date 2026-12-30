@@ -1,10 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
-  ERPListResponseSchema,
   ERPLotRequestSchema,
+  ERP_JOB_STATUS,
+  dataIsoSchema,
   validateContract,
 } from "../_shared/contracts.ts";
 
@@ -17,6 +19,33 @@ function jsonResponse(req: Request, data: unknown, status = 200): Response {
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
   });
 }
+
+/**
+ * A.13.70: `await req.json()` sem catch transformava corpo malformado em
+ * SyntaxError → catch geral → 500. Integrador trata 500 como falha do
+ * servidor e retenta para sempre o mesmo evento quebrado; 400 diz "seu
+ * corpo esta errado", que e falha permanente.
+ */
+async function lerCorpoJson(
+  req: Request,
+): Promise<{ ok: true; corpo: unknown } | { ok: false; resposta: Response }> {
+  try {
+    return { ok: true, corpo: await req.json() };
+  } catch {
+    return {
+      ok: false,
+      resposta: jsonResponse(
+        req,
+        { error: 'INVALID_JSON', message: 'Request body is not valid JSON' },
+        400,
+      ),
+    };
+  }
+}
+
+// Só este endpoint aceita o segredo de cron; o resto da API continua
+// aceitando apenas JWT de coordinator/manager/admin ou x-api-key.
+const ENDPOINTS_CRON = ['cadastros/snapshot'];
 
 async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
   const authHeader = req.headers.get('authorization');
@@ -94,6 +123,14 @@ const API_DOCS = {
     { method: "GET", path: "/lots", description: "Lista lotes" },
     { method: "POST", path: "/lots", description: "Cria lote" },
     { method: "GET", path: "/kpis", description: "KPIs de produção" },
+    {
+      method: "POST",
+      path: "/cadastros/snapshot",
+      description:
+        "Espelho local (somente leitura) do cadastro que vive em outro sistema: empresas e "
+        + "contatos (Singu V2), produtos/personalizações (Promo Gifts V4) e colaboradores "
+        + "(Departamento Pessoal V3). Requer x-cron-secret.",
+    },
   ],
 };
 
@@ -124,7 +161,11 @@ serve(async (req: Request) => {
 
   let isAuthorized: boolean;
   try {
-    isAuthorized = await validateApiKey(req, supabase);
+    const { requireCronSecret } = await import('../_shared/cronAuth.ts');
+    const viaCron =
+      ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
+      requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
+    isAuthorized = viaCron || (await validateApiKey(req, supabase));
   } catch (authError: unknown) {
     log.error("auth.error", authError);
     return new Response(JSON.stringify({ error: 'Internal Server Error', requestId }), { status: 500, headers: jsonHeaders });
@@ -149,6 +190,11 @@ serve(async (req: Request) => {
         break;
       case 'kpis':
         return await handleKPIs(req, supabase, url);
+      case 'cadastros':
+        if (apiPath[1] === 'snapshot') {
+          return await handleCadastrosSnapshot(req, supabase, url);
+        }
+        break;
       default:
         return new Response(JSON.stringify({ error: 'Not Found', message: `Endpoint /${endpoint} not found`, requestId }), { status: 404, headers: jsonHeaders });
     }
@@ -173,22 +219,216 @@ serve(async (req: Request) => {
   return new Response(JSON.stringify({ error: 'Not Found', requestId }), { status: 404, headers: jsonHeaders });
 });
 
+// ---------------------------------------------------------------------------
+// Espelho local dos cadastros que NÃO pertencem a este sistema.
+//
+// O Fast_Gravacoes_V2 não é dono destes dados, e ter um cadastro próprio
+// editável aqui criava duas verdades sobre o mesmo fornecedor/cliente/produto.
+// A fonte continua sendo: Singu V2 (empresas e contatos), Promo Gifts V4
+// (produtos e como podem ser personalizados) e Departamento Pessoal V3
+// (colaboradores da Promo Brindes e cargos). Este endpoint grava o espelho
+// somente leitura em `cadastros_espelho`, de onde a tela lê.
+//
+// Por que aqui e não direto do navegador: o Fast_Gravacoes_V2 não tem o que
+// precisa para ser dono desses dados. Quem sabe das tabelas externas é
+// `app_private.cadastros_espelho_fonte()`, preenchido no banco de origem pelo
+// coletor que já está do lado de lá. A chave de leitura não fica no bundle
+// (`VITE_*` é público), e o SQL não pode rodar no navegador de qualquer jeito.
+// ---------------------------------------------------------------------------
+
+const ORIGENS_CADASTRO = ['singu_empresas', 'singu_contatos', 'promo_produtos', 'dp_colaboradores'] as const;
+type OrigemCadastro = (typeof ORIGENS_CADASTRO)[number];
+
+/** Traduz o retorno do banco de origem (colunas em pt/en) para o espelho. */
+function normalizarRegistro(origem: OrigemCadastro, r: Record<string, unknown>) {
+  const txt = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
+  const idOrigem = txt(r.id) ?? txt(r.id_origem);
+
+  if (origem === 'singu_empresas') {
+    const razao = txt(r.razao_social);
+    const fantasia = txt(r.nome_fantasia);
+    const nomeCrm = txt(r.nome_crm);
+    return {
+      id_origem: idOrigem,
+      nome: razao ?? fantasia ?? nomeCrm,
+      documento: txt(r.cnpj)?.replace(/\D/g, '') ?? null,
+      // Uma empresa do Singu é cliente, fornecedor e/ou transportadora ao mesmo
+      // tempo — são papéis sobre o MESMO registro, não cadastros separados.
+      papeis: [
+        r.is_customer === true ? 'cliente' : null,
+        r.is_supplier === true ? 'fornecedor' : null,
+        r.is_carrier === true ? 'transportadora' : null,
+      ].filter((p): p is string => p !== null),
+      detalhe: {
+        nome_fantasia: fantasia,
+        nome_crm: nomeCrm,
+        cnpj: txt(r.cnpj),
+        inscricao_estadual: txt(r.inscricao_estadual),
+        email: txt(r.email),
+        phone: txt(r.phone),
+        website: txt(r.website),
+        industry: txt(r.industry),
+        city: txt(r.city),
+        state: txt(r.state),
+        logo_url: txt(r.logo_url),
+      },
+      atualizado_em: txt(r.updated_at),
+    };
+  }
+
+  if (origem === 'singu_contatos') {
+    return {
+      id_origem: idOrigem,
+      nome: txt(r.full_name) ?? txt(r.first_name) ?? txt(r.email),
+      documento: txt(r.cpf)?.replace(/\D/g, '') ?? null,
+      papeis: [],
+      detalhe: {
+        empresa_id_origem: txt(r.company_id),
+        email: txt(r.email),
+        phone: txt(r.phone),
+        whatsapp: txt(r.whatsapp),
+        cargo: txt(r.cargo) ?? txt(r.role_title) ?? txt(r.role),
+        departamento: txt(r.departamento),
+        linkedin: txt(r.linkedin),
+      },
+      atualizado_em: txt(r.updated_at),
+    };
+  }
+
+  if (origem === 'promo_produtos') {
+    return {
+      id_origem: idOrigem,
+      nome: txt(r.nome) ?? txt(r.name),
+      documento: txt(r.sku) ?? txt(r.codigo),
+      papeis: [],
+      // `detalhe` carrega a ficha inteira, inclusive as técnicas de
+      // personalização possíveis — é o que a tela usa para não prometer
+      // personalização que o produto não tem.
+      detalhe: (r.detalhe ?? r) as Record<string, unknown>,
+      atualizado_em: txt(r.atualizado_em) ?? txt(r.updated_at),
+    };
+  }
+
+  // dp_colaboradores
+  return {
+    id_origem: idOrigem,
+    nome: txt(r.nome) ?? txt(r.nome_completo) ?? txt(r.full_name),
+    documento: txt(r.cpf)?.replace(/\D/g, '') ?? null,
+    papeis: [],
+    detalhe: {
+      cargo: txt(r.cargo) ?? txt(r.cargo_nome),
+      cargo_id: txt(r.cargo_id),
+      departamento: txt(r.departamento) ?? txt(r.setor),
+      email: txt(r.email),
+      phone: txt(r.telefone) ?? txt(r.phone),
+      admissao: txt(r.data_admissao) ?? txt(r.admissao),
+      ativo: r.ativo ?? r.status,
+    },
+    atualizado_em: txt(r.atualizado_em) ?? txt(r.updated_at),
+  };
+}
+
+async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): Promise<Response> {
+  if (req.method !== 'POST') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+
+  // Autenticação (CRON_SECRET) já resolvida em ENDPOINTS_CRON antes do switch.
+  const alvo = url.searchParams.get('origem');
+  if (alvo && !ORIGENS_CADASTRO.includes(alvo as OrigemCadastro)) {
+    return jsonResponse(req, { error: 'Origem desconhecida', origens: ORIGENS_CADASTRO }, 400);
+  }
+  const origens: OrigemCadastro[] = alvo ? [alvo as OrigemCadastro] : [...ORIGENS_CADASTRO];
+
+  const { data: fontes, error: erroFonte } = await supabase.rpc('executar_fonte_cadastros', { p_origem: alvo });
+  if (erroFonte) {
+    // Fonte ausente/indisponível não é "espelho vazio": reporta e mantém o
+    // espelho anterior intacto, senão a tela perde os dados por um erro de rede.
+    return jsonResponse(req, { error: 'Fonte indisponível', detalhe: erroFonte.message }, 503);
+  }
+
+  const resultados: Record<string, { gravados: number; erro?: string }> = {};
+  for (const origem of origens) {
+    const bruto = (fontes ?? []).filter((f: { origem: string }) => f.origem === origem);
+    if (bruto.length === 0) {
+      resultados[origem] = { gravados: 0, erro: 'sem fonte configurada' };
+      continue;
+    }
+    const registros: Record<string, unknown>[] = [];
+    for (const f of bruto) {
+      const linhas = Array.isArray(f.registros) ? f.registros : [];
+      for (const linha of linhas) {
+        const reg = normalizarRegistro(origem, linha as Record<string, unknown>);
+        if (!reg.id_origem) continue;
+        registros.push({
+          ...reg,
+          id: `${origem}:${reg.id_origem}`,
+          origem,
+          sincronizado_em: new Date().toISOString(),
+        });
+      }
+    }
+    if (registros.length === 0) {
+      resultados[origem] = { gravados: 0, erro: 'fonte respondeu sem registros' };
+      continue;
+    }
+    const { error } = await supabase.from('cadastros_espelho').upsert(registros, { onConflict: 'id' });
+    if (error) {
+      resultados[origem] = { gravados: 0, erro: error.message };
+      continue;
+    }
+    resultados[origem] = { gravados: registros.length };
+  }
+
+  const falhas = Object.values(resultados).filter((r) => r.erro).length;
+  await supabase.rpc('marcar_execucao_sync', {
+    p_integracao: 'cadastros',
+    p_sucesso: falhas === 0,
+    p_resultado: JSON.stringify(resultados),
+  });
+  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
+}
+
 async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
   const method = req.method;
 
   if (method === 'GET') {
+    // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
+    // lista vazia (200) e `?date=ontem` idem, entao o integrador nao sabia que
+    // o filtro estava errado; id fora do formato UUID estourava no cast do banco.
+    if (jobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) {
+      return jsonResponse(req, { error: 'Invalid job id', message: 'job id must be a UUID' }, 400);
+    }
     if (jobId) {
+      // A.13.73: `.single()` em id inexistente gera PGRST116, que virava 500.
+      // Id que nao existe e resposta 404, nao falha do servidor.
       const { data, error } = await supabase
         .from('jobs')
         .select('*, machine:machines(name, code), technique:techniques(name)')
         .eq('id', jobId)
-        .single();
+        .maybeSingle();
       if (error) throw error;
+      if (!data) {
+        return jsonResponse(req, { error: 'Not Found', message: `Job ${jobId} not found` }, 404);
+      }
       return jsonResponse(req, data);
     }
 
     const status = url.searchParams.get('status');
     const date = url.searchParams.get('date');
+    if (status && !(ERP_JOB_STATUS as readonly string[]).includes(status)) {
+      return jsonResponse(req, {
+        error: 'Invalid status filter',
+        message: `status must be one of: ${ERP_JOB_STATUS.join(', ')}`,
+      }, 400);
+    }
+    if (date) {
+      const data = dataIsoSchema.safeParse(date);
+      if (!data.success) {
+        return jsonResponse(req, {
+          error: 'Invalid date filter',
+          message: 'date must be an existing YYYY-MM-DD day',
+        }, 400);
+      }
+    }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
     const parsedOffset = parseInt(url.searchParams.get('offset') || '0', 10);
     // Clamp limit to [1, 200] so zero/negative values can't break .range().
@@ -222,8 +462,9 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     'sort_order, created_at, updated_at';
 
   if (method === 'POST') {
-    const body = await req.json();
-    const validation = await validateContract(ERPJobRequestSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPJobRequestSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
@@ -276,8 +517,9 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   }
 
   if (method === 'PATCH' && jobId) {
-    const body = await req.json();
-    const validation = await validateContract(ERPJobPatchSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
@@ -313,8 +555,12 @@ async function handleOperators(req: Request, supabase: any): Promise<Response> {
 async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (lotId) {
-      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
+      // A.13.73 (mesmo defeito no lote): id inexistente responde 404.
+      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).maybeSingle();
       if (error) throw error;
+      if (!data) {
+        return jsonResponse(req, { error: 'Not Found', message: `Lot ${lotId} not found` }, 404);
+      }
       return jsonResponse(req, data);
     }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
@@ -325,8 +571,9 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   }
 
   if (req.method === 'POST') {
-    const body = await req.json();
-    const validation = await validateContract(ERPLotRequestSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPLotRequestSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
     }
@@ -363,7 +610,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
 
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
+  const date = url.searchParams.get('date') || dataBrasilHoje();
   const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
   if (error) throw error;
   const summary = {
@@ -384,7 +631,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
 
 async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
-  const today = new Date().toISOString().split('T')[0];
+  const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
     supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', today).limit(1000),
     supabase.from('machines').select('*', { count: 'exact', head: true }).eq('is_active', true),

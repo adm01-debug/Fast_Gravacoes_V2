@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import { packagingService } from '../services/packagingService';
 import type {
   DefectTriageForm,
@@ -59,6 +60,33 @@ export function usePackagingTask(taskId: string | null) {
     onError: (err: Error) => toast.error(err.message || 'Erro ao atualizar status'),
   });
 
+  // Libera tarefa em espera (on_hold) de volta ao fluxo. A observação é
+  // obrigatória e vai para `notes` no mesmo UPDATE do status, para o audit_log
+  // registrar quem liberou, quando e por quê. Não usa
+  // `packagingService.updateStatus` porque ele não persiste `notes`.
+  const releaseHold = useMutation({
+    mutationFn: async (input: {
+      status: Extract<PackagingTaskStatus, 'in_triage' | 'packaging'>;
+      notes: string;
+    }) => {
+      const id = requireTaskId();
+      const note = input.notes.trim();
+      if (!note) throw new Error('Informe a observação da liberação');
+      const current = taskQuery.data?.notes?.trim();
+      const entry = `Liberação da espera: ${note}`;
+      const { error } = await supabase
+        .from('packaging_tasks')
+        .update({ status: input.status, notes: current ? `${current}\n${entry}` : entry })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Tarefa liberada');
+      invalidate();
+    },
+    onError: (err: Error) => toast.error(err.message || 'Erro ao liberar tarefa'),
+  });
+
   const registerPackaging = useMutation({
     mutationFn: (values: PackagingRegisterForm) => packagingService.registerPackaging(requireTaskId(), values),
     onSuccess: () => {
@@ -84,6 +112,7 @@ export function usePackagingTask(taskId: string | null) {
     isLoading: taskQuery.isLoading || defectsQuery.isLoading,
     assign,
     changeStatus,
+    releaseHold,
     registerPackaging,
     recordDefect,
   };
