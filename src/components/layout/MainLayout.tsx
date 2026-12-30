@@ -1,17 +1,23 @@
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { AppSidebar } from './AppSidebar';
-import { AssistantButton } from '../assistant/AssistantButton';
-import { NotificationIntegrator } from '../notifications/NotificationIntegrator';
-import { RealtimeIndicator } from '../dashboard/RealtimeIndicator';
 import { ThemeToggle } from './ThemeToggle';
-import { OperatorMachinesIndicator } from './OperatorMachinesIndicator';
-import { QuickFavoritesBar } from './QuickFavoritesBar';
-import { OfflineReadyIndicator } from '../offline/OfflineReadyIndicator';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
-import { MobileNavigation } from '../navigation/MobileNavigation';
-import { MobileQuickActions } from '../navigation/MobileQuickActions';
+import { SkipLinks, MainContent } from '../accessibility/SkipLinks';
+import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
+import { SessionProvider } from '@/hooks/useSessionTimeout';
+
+// Lazy-load non-critical layout components
+const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
+const NotificationIntegrator = lazy(() => import('../notifications/NotificationIntegrator').then(m => ({ default: m.NotificationIntegrator })));
+const RealtimeIndicator = lazy(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
+const OperatorMachinesIndicator = lazy(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
+const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
+const OfflineReadyIndicator = lazy(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
+const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
+const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
+
 import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 
@@ -30,58 +36,83 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
 
-  // Disable animations if user prefers reduced motion
-  const shouldAnimate = isMobile && !prefersReducedMotion;
+  // Enable animations unless user prefers reduced motion
+  const shouldAnimate = !prefersReducedMotion;
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
-      <AppSidebar />
-      <main className="flex-1 overflow-auto relative md:ml-0">
-        <OfflineStatusBanner />
-        {/* Desktop top bar */}
-        <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2">
-          <QuickFavoritesBar />
-          <OperatorMachinesIndicator />
-          <OfflineReadyIndicator />
-          <ThemeToggle />
-          <RealtimeIndicator />
-        </div>
-        {/* Mobile top bar - simplified, positioned to not overlap hamburger */}
-        {isMobile && (
-          <div className="fixed top-4 right-4 z-40 flex items-center gap-2">
+    <SessionProvider>
+      <div className="flex h-screen w-full bg-background overflow-hidden">
+        {/* Skip Links for Accessibility */}
+        <SkipLinks />
+        
+        
+        {/* Sidebar - hidden on mobile, shown on tablet+ */}
+        <AppSidebar />
+        
+        <main 
+          className={cn(
+            "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
+            "h-full scrollbar-thin"
+          )}
+          role="main"
+        >
+          <OfflineStatusBanner />
+          
+          {/* Desktop top bar */}
+          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2">
+            <QuickFavoritesBar />
+            <OperatorMachinesIndicator />
+            <NetworkStatusIndicator />
+            <OfflineReadyIndicator />
+            <ThemeToggle />
+            <RealtimeIndicator />
+          </div>
+          
+          {/* Mobile/Tablet top bar */}
+          <div className="fixed top-4 right-4 z-40 flex md:hidden items-center gap-2">
+            <NetworkStatusIndicator />
             <OfflineReadyIndicator />
             <ThemeToggle />
           </div>
-        )}
-        {/* Content with proper padding for mobile nav */}
-        <div className={cn(
-          "pt-16 md:pt-0",
-          isMobile && "pb-24" // Extra padding for bottom navigation + safe area
-        )}>
-          {shouldAnimate ? (
-            <AnimatePresence mode="wait">
+          
+          {/* Content with proper padding */}
+          <MainContent className={cn(
+            // Mobile: top padding for header, bottom for nav
+            "pt-16 md:pt-4",
+            "pb-24 md:pb-4",
+            // Horizontal padding
+            "px-4 sm:px-6 lg:px-8",
+            // Ensure content can scroll
+            "min-h-0"
+          )}>
+            {shouldAnimate ? (
               <motion.div
                 key={location.pathname}
-                variants={pageVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={{ duration: 0.15, ease: 'easeOut' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.1, ease: 'easeOut' }}
               >
                 {children}
               </motion.div>
-            </AnimatePresence>
-          ) : (
-            children
-          )}
-        </div>
-        {/* Mobile bottom navigation */}
+            ) : (
+              children
+            )}
+          </MainContent>
+          
+          {/* Mobile navigation spacer */}
+          {isMobile && <div className="h-20 shrink-0" aria-hidden="true" />}
+        </main>
+        
+        {/* Mobile navigation - only render on mobile */}
         <MobileNavigation />
-        {/* Mobile quick actions FAB */}
+        
+        {/* Mobile FAB for quick actions */}
         <MobileQuickActions />
-      </main>
-      <AssistantButton />
-      <NotificationIntegrator />
-    </div>
+        
+        {/* Global components */}
+        <AssistantButton />
+        <NotificationIntegrator />
+      </div>
+    </SessionProvider>
   );
 }
