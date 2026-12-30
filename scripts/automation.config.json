@@ -1404,6 +1404,37 @@
         "manual"
       ],
       "reason": "Teste do baseline de export nao usado, roda com node --test; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-ui-db-imports",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Ratchet de import do client Supabase na UI (AT.13); o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-ui-db-imports-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do ratchet de import do client na UI, roda com node --test; o dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
