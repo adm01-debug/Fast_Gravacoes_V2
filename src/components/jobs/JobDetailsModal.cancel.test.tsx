@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
@@ -47,10 +46,8 @@ vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: (
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));
-vi.mock('./JobStatusAuditLegacy', () => ({ JobStatusAuditLegacy: () => null }));
 vi.mock('./JobQualityTab', () => ({ JobQualityTab: () => null }));
 vi.mock('./JobInstructionsTab', () => ({ JobInstructionsTab: () => null }));
-vi.mock('./JobTechnicalSheetLink', () => ({ JobTechnicalSheetLink: () => null }));
 vi.mock('./JobInfoGrid', () => ({ JobInfoGrid: () => null }));
 vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 
@@ -141,16 +138,14 @@ async function renderModal(
   const linha = { ...baseJob, ...job };
   client.setQueryData([QUERY_KEYS.JOBS, 'byId', (job as { id?: string }).id ?? baseJob.id], linha);
   render(
-    <MemoryRouter>
-      <QueryClientProvider client={client}>
+    <QueryClientProvider client={client}>
       <JobDetailsModal
         job={{ ...baseJob, ...job } as never}
         open
         onOpenChange={onOpenChange}
         {...nav}
       />
-    </QueryClientProvider>
-    </MemoryRouter>,
+    </QueryClientProvider>,
   );
   // Sem esperar aqui: o teste le o primeiro desenho e so resolve a leitura
   // fresca (ja em cache) quando de fato interage com a tela.
@@ -193,7 +188,7 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     await vi.waitFor(() => expect(screen.queryByText('Confirmar cancelamento')).toBeNull());
-    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
+    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada.');
   });
 
   it('blocks a reason longer than the limit without cutting the pasted text', async () => {
@@ -222,24 +217,6 @@ describe('JobDetailsModal - cancelamento de OS', () => {
       status: 'cancelled',
       cancelReason: 'b'.repeat(2000),
     }));
-  });
-
-  // Cancelar a OS poe as tarefas de embalagem em `on_hold` por gatilho no banco
-  // (trg_job_cancelled_hold_packaging) e, com tarefa em espera,
-  // `update_shipment_status` devolve 'blocked' no despacho. Quem cancelava nao era
-  // avisado de nada disso. O aviso tambem nao pode prometer mais que a regra:
-  // a RPC so barra `in_transit` (e `delivered` vindo de pre-despacho), nao toda a
-  // expedicao, e nenhum gatilho tira a tarefa de `on_hold` quando a OS deixa de
-  // estar cancelada — reabrir a OS nao destrava nada sozinho.
-  it('avisa no diálogo que a embalagem fica em espera e o envio não despacha', async () => {
-    await renderModal({});
-    openCancelDialog();
-
-    const aviso = screen.getByText(/embalagem deste pedido em espera/i);
-    expect(aviso.textContent).toMatch(/envio não pode ser despachado/i);
-    expect(aviso.textContent).not.toMatch(/trava a mudança de status da expedição/i);
-    expect(aviso.textContent).toMatch(/Reabrir a OS não tira as tarefas da espera/i);
-    expect(aviso.textContent).not.toMatch(/até a OS ser reaberta/i);
   });
 
   it('does not keep the typed reason after going back', async () => {

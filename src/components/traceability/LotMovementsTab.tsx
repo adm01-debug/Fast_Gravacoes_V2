@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProductionLot, useTraceabilityMutations, type LotMovement } from '@/features/inventory';
-import { useAuth } from '@/features/auth';
 import { LotMovementTimeline } from './LotMovementTimeline';
 
 const MOVEMENT_TYPES: Record<string, string> = {
@@ -24,20 +23,18 @@ export function LotMovementsTab({ lot, movements }: LotMovementsTabProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [newMovement, setNewMovement] = useState({ movement_type: 'production', quantity: 0, from_location: '', to_location: '', reason: '' });
   const { addMovement } = useTraceabilityMutations();
-  const { user, profile } = useAuth();
 
   const handleAdd = () => {
     addMovement.mutate({
       lot_id: lot.id, movement_type: newMovement.movement_type, quantity: newMovement.quantity,
-      from_location: newMovement.from_location || undefined, to_location: newMovement.to_location || undefined, reason: newMovement.reason || undefined,
-      performed_by: user?.id, performed_by_name: profile?.full_name || undefined
+      from_location: newMovement.from_location || undefined, to_location: newMovement.to_location || undefined, reason: newMovement.reason || undefined
     }, { onSuccess: () => { setShowAdd(false); setNewMovement({ movement_type: 'production', quantity: 0, from_location: '', to_location: '', reason: '' }); } });
   };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="font-medium">Histórico de Movimentações</h2>
+        <h4 className="font-medium">Histórico de Movimentações</h4>
         <Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4 mr-1" />Registrar</Button>
       </div>
       {showAdd && (
