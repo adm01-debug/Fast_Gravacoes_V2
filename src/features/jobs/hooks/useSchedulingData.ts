@@ -1,4 +1,4 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
@@ -34,7 +34,8 @@ const SCHEDULING_ERROR_CONTEXT = {
  * Includes automatic retry on connection failures and specific error handling.
  */
 export function useSchedulingData() {
-    const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
   // Using useQueries for parallel data fetching
@@ -201,7 +202,7 @@ export function useSchedulingData() {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number | null }> = [];
+    const trend: Array<{ date: string; oee: number }> = [];
     const now = new Date();
     const days = 14;
 
@@ -236,13 +237,7 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
-      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
-      if (totalActual <= 0) {
-        trend.push({ date: dateStr, oee: null });
-        continue;
-      }
-      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
+      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
@@ -297,10 +292,6 @@ export function useSchedulingData() {
 
     // Error states
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
-
-    // A.18.82: carimbo "Atualizado às" das telas de operacao
-    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
-    isFetchingJobs: jobsQuery.isFetching,
 
     // Helper functions
     getOperatorById,
