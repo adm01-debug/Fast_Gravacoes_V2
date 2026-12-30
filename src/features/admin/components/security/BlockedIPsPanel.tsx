@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import {
-  useBlockedIPs,
-  useBlockedIPsHistory,
-  useBlockIP,
-  useUnblockIP
-} from '@/features/admin';
-import { useRealtimeBlockedIPs } from '@/features/admin';
+import { useBlockedIPs, useBlockedIPsHistory, useBlockIP, useUnblockIP } from '@/features/admin/hooks/useRateLimitLogs';
+import { useRealtimeBlockedIPs } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -235,7 +230,7 @@ export function BlockedIPsPanel() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="h-5 w-5 text-warning" />
               Bloquear IP
             </DialogTitle>
             <DialogDescription>
