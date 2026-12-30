@@ -35,27 +35,12 @@ self.addEventListener('activate', (event) => {
 
 // Fetch
 self.addEventListener('fetch', (event) => {
-  // Requisições cross-origin (ex.: Google Fonts) não devem passar pelo cache do
-  // SW: o fetch do worker roda sob a CSP capturada na instalação, e fontes
-  // externas eram bloqueadas mesmo com o host no connect-src da página. Deixar
-  // o documento resolver direto elimina a violação e evita cache cross-origin.
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(() => {
         return caches.match(OFFLINE_URL);
       })
     );
-    return;
-  }
-
-  // Only GET responses are cacheable — cache.put() rejects for other methods,
-  // which would surface as unhandled promise rejections on same-origin POSTs.
-  if (event.request.method !== 'GET') {
     return;
   }
 
@@ -78,24 +63,15 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Background Sync — tag must match registerBackgroundSync() in
-// src/lib/offlineStorage.ts, which registers 'sync-pending-actions'
-// whenever offline work is queued.
+// Background Sync
 self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-pending-actions') {
+  if (event.tag === 'sync-data') {
     event.waitUntil(syncData());
   }
 });
 
-// The offline action queue lives in the app (localStorage, useOfflineSync) —
-// the SW cannot replay it directly. Wake every open window so the app runs
-// its own sync pass; if no window is open, background sync cannot help since
-// the queue is only readable from a window context.
 async function syncData() {
-  const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const client of clientList) {
-    client.postMessage({ type: 'SYNC_PENDING_ACTIONS' });
-  }
+  console.log('[SW] Syncing data...');
 }
 
 // Push Notifications
