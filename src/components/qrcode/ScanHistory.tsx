@@ -1,42 +1,27 @@
-import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+ 
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useUrlState } from "@/hooks/useUrlState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { 
-  History, 
-  Play, 
-  Pause, 
-  CheckCircle2, 
-  Eye,
-  RotateCcw,
-  User,
-  Clock,
-  Filter,
-  X,
-  CalendarIcon
-} from "lucide-react";
-import { formatDistanceToNow, format, isWithinInterval, startOfDay, endOfDay } from "date-fns";
+import { EmptyState } from "@/components/ui/empty-state";
+import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid } from "lucide-react";
+import { startOfDay, endOfDay, isWithinInterval, subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
+import { playNotificationSound } from "./scanHistorySounds";
+import { ScanHistoryFilters } from "./ScanHistoryFilters";
+import { ScanHistoryCharts } from "./ScanHistoryCharts";
+import { ScanHistoryPagination } from "./ScanHistoryPagination";
+import { ScanHistoryItem } from "./ScanHistoryItem";
+import { ScanHistoryOperatorCounters } from "./ScanHistoryOperatorCounters";
+import { Eye, Play, Pause, RotateCcw, CheckCircle2 } from "lucide-react";
+import { useRealtimeChannel } from "@/lib/realtimeChannel";
+import { toast as sonnerToast } from "sonner";
 
 interface ScanHistoryProps {
   jobId?: string;
@@ -52,111 +37,153 @@ const actionConfig: Record<string, { label: string; icon: typeof Play; color: st
 };
 
 export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
-  const [operatorFilter, setOperatorFilter] = useState<string>("all");
-  const [actionFilter, setActionFilter] = useState<string>("all");
+  const [operatorFilter, setOperatorFilter] = useState("all");
+  const [actionFilter, setActionFilter] = useState("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<"charts" | "list" | "both">("both");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [newScanIds, setNewScanIds] = useState<Set<string>>(new Set());
+  // A.18.50: pagina e itens por pagina na URL — sobrevivem a recarregar/voltar.
+  const [pageUrl, setPageUrl] = useUrlState('page', '1');
+  const [perUrl, setPerUrl] = useUrlState('per', '15');
+  const currentPage = useMemo(() => {
+    const parsed = Number.parseInt(pageUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  }, [pageUrl]);
+  const itemsPerPage = useMemo(() => {
+    const parsed = Number.parseInt(perUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 15;
+  }, [perUrl]);
+  const setCurrentPage = (next: number) => setPageUrl(String(next));
+  const setItemsPerPage = (next: number) => setPerUrl(String(next));
+  const queryClient = useQueryClient();
 
-  const { data: scans, isLoading } = useQuery({
+  const { data: scans, isLoading, error, refetch } = useQuery({
     queryKey: ['scan-history', jobId, limit],
     queryFn: async () => {
-      let query = supabase
-        .from("qr_scan_history")
-        .select(`
-          *,
-          jobs:job_id (order_number, product, client)
-        `)
-        .order("scanned_at", { ascending: false })
-        .limit(limit);
-
-      if (jobId) {
-        query = query.eq("job_id", jobId);
-      }
-
+      let query = supabase.from("qr_scan_history").select(`*, jobs:job_id (order_number, product, client)`).order("scanned_at", { ascending: false }).limit(limit);
+      if (jobId) query = query.eq("job_id", jobId);
       const { data, error } = await query;
       if (error) throw error;
-      
-      // Fetch operator names separately
       const operatorIds = [...new Set(data.map(s => s.operator_id))];
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", operatorIds);
-      
+      const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", operatorIds);
       const profileMap = new Map(profiles?.map(p => [p.id, p.full_name]) || []);
-      
-      return data.map(scan => ({
-        ...scan,
-        operator_name: profileMap.get(scan.operator_id) || "Operador"
-      }));
+      return data.map(scan => ({ ...scan, operator_name: profileMap.get(scan.operator_id) || "Operador" }));
     }
   });
 
-  // Get unique operators for filter
+  const soundEnabledRef = useRef(soundEnabled);
+  const setNewScanIdsRef = useRef(setNewScanIds);
+  const highlightTimeoutRef = useRef<number | null>(null);
+  // Keep the refs mirroring the latest props without mutating them during
+  // render (React refs must only be read/written in effects or handlers).
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+    setNewScanIdsRef.current = setNewScanIds;
+  }, [soundEnabled, setNewScanIds]);
+
+  // Ref-based callback for the realtime listener — avoids stale closures and
+  // ensures the channel uses the shared singleton from realtimeChannel.ts.
+  const handleNewScan = useCallback(async (payload: { new: Record<string, unknown> }) => {
+    const newScan = payload.new as { id: string; job_id: string; operator_id: string; action: string };
+    if (jobId && newScan.job_id !== jobId) return;
+    if (soundEnabledRef.current) playNotificationSound(newScan.action);
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", newScan.operator_id).maybeSingle();
+    const actionLabel = actionConfig[newScan.action]?.label || newScan.action;
+    sonnerToast("Novo scan registrado", { description: `${profile?.full_name || "Operador"} ${actionLabel.toLowerCase()} uma produção`, duration: 4000 });
+    setNewScanIdsRef.current(prev => new Set(prev).add(newScan.id));
+    if (highlightTimeoutRef.current) window.clearTimeout(highlightTimeoutRef.current);
+    highlightTimeoutRef.current = window.setTimeout(() => {
+      setNewScanIdsRef.current(prev => { const u = new Set(prev); u.delete(newScan.id); return u; });
+    }, 3000);
+    queryClient.invalidateQueries({ queryKey: ['scan-history'] });
+  }, [jobId, queryClient]);
+
+  useRealtimeChannel(
+    () => `scan-history-realtime-${jobId ?? 'all'}`,
+    [{ event: 'INSERT', schema: 'public', table: 'qr_scan_history' }],
+    handleNewScan,
+  );
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimeoutRef.current) window.clearTimeout(highlightTimeoutRef.current);
+    };
+  }, []);
+
   const operators = useMemo(() => {
     if (!scans) return [];
-    const uniqueOps = new Map<string, string>();
-    scans.forEach(scan => {
-      if (!uniqueOps.has(scan.operator_id)) {
-        uniqueOps.set(scan.operator_id, scan.operator_name);
-      }
-    });
-    return Array.from(uniqueOps.entries()).map(([id, name]) => ({ id, name }));
+    const m = new Map<string, string>();
+    scans.forEach(s => { if (!m.has(s.operator_id)) m.set(s.operator_id, s.operator_name); });
+    return Array.from(m.entries()).map(([id, name]) => ({ id, name }));
   }, [scans]);
 
-  // Filter scans
+  const operatorScanCounts = useMemo(() => {
+    if (!scans) return [];
+    const counts = new Map<string, { name: string; count: number; lastAction: string }>();
+    scans.forEach(s => { const e = counts.get(s.operator_id); if (e) e.count += 1; else counts.set(s.operator_id, { name: s.operator_name, count: 1, lastAction: s.action }); });
+    return Array.from(counts.entries()).map(([id, d]) => ({ id, ...d })).sort((a, b) => b.count - a.count);
+  }, [scans]);
+
   const filteredScans = useMemo(() => {
     if (!scans) return [];
-    
     return scans.filter(scan => {
-      // Operator filter
-      if (operatorFilter !== "all" && scan.operator_id !== operatorFilter) {
-        return false;
-      }
-      
-      // Action filter
-      if (actionFilter !== "all" && scan.action !== actionFilter) {
-        return false;
-      }
-      
-      // Date range filter
+      if (operatorFilter !== "all" && scan.operator_id !== operatorFilter) return false;
+      if (actionFilter !== "all" && scan.action !== actionFilter) return false;
       if (dateRange?.from) {
         const scanDate = new Date(scan.scanned_at);
-        const start = startOfDay(dateRange.from);
-        const end = dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from);
-        
-        if (!isWithinInterval(scanDate, { start, end })) {
-          return false;
-        }
+        if (!isWithinInterval(scanDate, { start: startOfDay(dateRange.from), end: dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from) })) return false;
       }
-      
       return true;
     });
   }, [scans, operatorFilter, actionFilter, dateRange]);
 
-  const hasActiveFilters = operatorFilter !== "all" || actionFilter !== "all" || dateRange?.from;
+  const actionDistribution = useMemo(() => {
+    if (!filteredScans.length) return [];
+    const counts = new Map<string, number>();
+    filteredScans.forEach(s => counts.set(s.action, (counts.get(s.action) || 0) + 1));
+    const colors: Record<string, string> = { view: "hsl(217, 91%, 60%)", start: "hsl(142, 76%, 36%)", pause: "hsl(45, 93%, 47%)", resume: "hsl(187, 85%, 53%)", finish: "hsl(271, 91%, 65%)" };
+    return Array.from(counts.entries()).map(([action, count]) => ({ action, label: actionConfig[action]?.label || action, count, fill: colors[action] || "hsl(var(--primary))", percentage: ((count / filteredScans.length) * 100).toFixed(0) }));
+  }, [filteredScans]);
 
-  const clearFilters = () => {
-    setOperatorFilter("all");
-    setActionFilter("all");
-    setDateRange(undefined);
-  };
+  const dailyEvolution = useMemo(() => {
+    if (!filteredScans.length) return [];
+    const stats = new Map<string, { date: string; fullDate: string; scans: number }>();
+    for (let i = 6; i >= 0; i--) { const d = subDays(new Date(), i); const k = format(d, "yyyy-MM-dd"); stats.set(k, { date: format(d, "dd/MM", { locale: ptBR }), fullDate: k, scans: 0 }); }
+    filteredScans.forEach(s => { const k = format(new Date(s.scanned_at), "yyyy-MM-dd"); const e = stats.get(k); if (e) e.scans += 1; });
+    return Array.from(stats.values());
+  }, [filteredScans]);
+
+  const totalPages = Math.ceil(filteredScans.length / itemsPerPage);
+  const paginatedScans = useMemo(() => filteredScans.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage), [filteredScans, currentPage, itemsPerPage]);
+
+  useEffect(() => { setPageUrl('1'); }, [operatorFilter, actionFilter, dateRange, setPageUrl]);
+
+  const hasActiveFilters = operatorFilter !== "all" || actionFilter !== "all" || !!dateRange?.from;
+  const clearFilters = () => { setOperatorFilter("all"); setActionFilter("all"); setDateRange(undefined); setCurrentPage(1); };
 
   if (isLoading) {
     return (
       <Card className="glass-card border-border/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <History className="h-5 w-5 text-primary" />
-            Histórico de Scans
-          </CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
+        <CardContent><div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div></CardContent>
+      </Card>
+    );
+  }
+
+  // Etapa 169: falha de leitura mostrava "Nenhum scan registrado", indistinguivel de turno sem leitura.
+  if (error) {
+    return (
+      <Card className="glass-card border-border/50">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-16 w-full" />
-            ))}
-          </div>
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o histórico"
+            description="A leitura dos scans falhou, então esta lista ficaria vazia sem significar que ninguém escaneou. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </CardContent>
       </Card>
     );
@@ -167,212 +194,58 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <History className="h-5 w-5 text-primary" />
-            Histórico de Scans
-            {filteredScans.length > 0 && (
-              <Badge variant="secondary" className="ml-2">
-                {filteredScans.length}
-                {hasActiveFilters && scans && ` / ${scans.length}`}
-              </Badge>
-            )}
+            <History className="h-5 w-5 text-primary" />Histórico de Scans
+            {filteredScans.length > 0 && <Badge variant="secondary" className="ml-2">{filteredScans.length}{hasActiveFilters && scans && ` / ${scans.length}`}</Badge>}
           </CardTitle>
-          <Button
-            variant={showFilters ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setShowFilters(!showFilters)}
-            className="gap-2"
-          >
-            <Filter className="h-4 w-4" />
-            Filtros
-            {hasActiveFilters && (
-              <Badge variant="default" className="h-5 w-5 p-0 flex items-center justify-center text-xs">
-                !
-              </Badge>
-            )}
-          </Button>
-        </div>
-      </CardHeader>
-      
-      <CardContent className="space-y-4">
-        {/* Filters */}
-        {showFilters && (
-          <div className="p-4 rounded-lg bg-muted/30 border border-border/30 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-foreground">Filtros</span>
-              {hasActiveFilters && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={clearFilters}
-                  className="h-7 text-xs gap-1"
-                >
-                  <X className="h-3 w-3" />
-                  Limpar
-                </Button>
-              )}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-lg border border-border/50 p-0.5">
+              <Button variant={viewMode === "charts" ? "secondary" : "ghost"} size="sm" onClick={() => setViewMode("charts")} className="h-7 px-2"><BarChart3 className="h-4 w-4" /></Button>
+              <Button variant={viewMode === "both" ? "secondary" : "ghost"} size="sm" onClick={() => setViewMode("both")} className="h-7 px-2"><LayoutGrid className="h-4 w-4" /></Button>
+              <Button variant={viewMode === "list" ? "secondary" : "ghost"} size="sm" onClick={() => setViewMode("list")} className="h-7 px-2"><List className="h-4 w-4" /></Button>
             </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Operator Filter */}
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Operador</label>
-                <Select value={operatorFilter} onValueChange={setOperatorFilter}>
-                  <SelectTrigger className="h-9">
-                    <User className="h-3 w-3 mr-2 text-muted-foreground" />
-                    <SelectValue placeholder="Todos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos os operadores</SelectItem>
-                    {operators.map(op => (
-                      <SelectItem key={op.id} value={op.id}>
-                        {op.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {/* Action Filter */}
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Tipo de Ação</label>
-                <Select value={actionFilter} onValueChange={setActionFilter}>
-                  <SelectTrigger className="h-9">
-                    <Play className="h-3 w-3 mr-2 text-muted-foreground" />
-                    <SelectValue placeholder="Todas" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas as ações</SelectItem>
-                    {Object.entries(actionConfig).map(([key, config]) => (
-                      <SelectItem key={key} value={key}>
-                        <div className="flex items-center gap-2">
-                          <config.icon className="h-3 w-3" />
-                          {config.label}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {/* Date Range Filter */}
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Período</label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-full justify-start text-left font-normal h-9",
-                        !dateRange?.from && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="h-3 w-3 mr-2" />
-                      {dateRange?.from ? (
-                        dateRange.to ? (
-                          <span className="text-xs">
-                            {format(dateRange.from, "dd/MM", { locale: ptBR })} - {format(dateRange.to, "dd/MM", { locale: ptBR })}
-                          </span>
-                        ) : (
-                          <span className="text-xs">{format(dateRange.from, "dd/MM/yyyy", { locale: ptBR })}</span>
-                        )
-                      ) : (
-                        <span className="text-xs">Selecionar datas</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      initialFocus
-                      mode="range"
-                      defaultMonth={dateRange?.from}
-                      selected={dateRange}
-                      onSelect={setDateRange}
-                      numberOfMonths={1}
-                      locale={ptBR}
-                      className={cn("p-3 pointer-events-auto")}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
+            <Button variant={soundEnabled ? "secondary" : "ghost"} size="sm" onClick={() => setSoundEnabled(!soundEnabled)}>
+              {soundEnabled ? <Volume2 className="h-4 w-4 text-primary" /> : <VolumeX className="h-4 w-4 text-muted-foreground" />}
+            </Button>
+            <Button variant={showFilters ? "secondary" : "outline"} size="sm" onClick={() => setShowFilters(!showFilters)} className="gap-2">
+              <Filter className="h-4 w-4" />Filtros
+              {hasActiveFilters && <Badge variant="default" className="h-5 w-5 p-0 flex items-center justify-center text-xs">!</Badge>}
+            </Button>
           </div>
+        </div>
+        <ScanHistoryOperatorCounters operatorScanCounts={operatorScanCounts} hasNewScans={newScanIds.size > 0} />
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {showFilters && (
+          <ScanHistoryFilters operatorFilter={operatorFilter} actionFilter={actionFilter} dateRange={dateRange} operators={operators} hasActiveFilters={hasActiveFilters} onOperatorFilterChange={setOperatorFilter} onActionFilterChange={setActionFilter} onDateRangeChange={setDateRange} onClear={clearFilters} />
         )}
 
-        {/* Scan List */}
-        <ScrollArea className="h-[350px] pr-4">
-          {filteredScans.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <History className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p className="text-sm">
-                {hasActiveFilters ? "Nenhum scan encontrado com os filtros aplicados" : "Nenhum scan registrado"}
-              </p>
-              {hasActiveFilters && (
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={clearFilters}
-                  className="mt-2"
-                >
-                  Limpar filtros
-                </Button>
+        {(viewMode === "charts" || viewMode === "both") && (
+          <ScanHistoryCharts actionDistribution={actionDistribution} dailyEvolution={dailyEvolution} />
+        )}
+
+        {(viewMode === "list" || viewMode === "both") && (
+          <>
+            <ScrollArea className="h-[350px] pr-4">
+              {filteredScans.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <History className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                  <p className="text-sm">{hasActiveFilters ? "Nenhum scan encontrado com os filtros aplicados" : "Nenhum scan registrado"}</p>
+                  {hasActiveFilters && <Button variant="link" size="sm" onClick={clearFilters} className="mt-2">Limpar filtros</Button>}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {paginatedScans.map(scan => (
+                    <ScanHistoryItem key={scan.id} scan={scan} isNew={newScanIds.has(scan.id)} showJobInfo={!jobId} />
+                  ))}
+                </div>
               )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredScans.map((scan) => {
-                const config = actionConfig[scan.action] || actionConfig.view;
-                const Icon = config.icon;
-                
-                return (
-                  <div
-                    key={scan.id}
-                    className="p-3 rounded-lg bg-muted/30 border border-border/30 hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className={`p-2 rounded-lg ${config.color}`}>
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="outline" className="text-xs">
-                            {config.label}
-                          </Badge>
-                          {!jobId && scan.jobs && (
-                            <span className="text-xs font-medium text-foreground truncate">
-                              OS: {scan.jobs.order_number}
-                            </span>
-                          )}
-                        </div>
-                        
-                        {!jobId && scan.jobs && (
-                          <p className="text-xs text-muted-foreground truncate mb-1">
-                            {scan.jobs.product} - {scan.jobs.client}
-                          </p>
-                        )}
-                        
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <User className="h-3 w-3" />
-                            <span>{scan.operator_name}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            <span title={format(new Date(scan.scanned_at), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}>
-                              {formatDistanceToNow(new Date(scan.scanned_at), { 
-                                addSuffix: true, 
-                                locale: ptBR 
-                              })}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </ScrollArea>
+            </ScrollArea>
+            {filteredScans.length > 0 && (
+              <ScanHistoryPagination currentPage={currentPage} totalPages={totalPages} itemsPerPage={itemsPerPage} totalItems={filteredScans.length} onPageChange={setCurrentPage} onItemsPerPageChange={(v) => { setItemsPerPage(v); setCurrentPage(1); }} />
+            )}
+          </>
+        )}
       </CardContent>
     </Card>
   );
