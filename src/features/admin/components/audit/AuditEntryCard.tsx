@@ -20,7 +20,7 @@ interface AuditEntryCardProps {
 }
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
-type ActionCfg = { icon: LucideIcon; label: string; variant: BadgeVariant; color: string };
+type ActionCfg = { icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; label: string; variant: BadgeVariant; color: string };
 
 const actionConfig: Record<string, ActionCfg> = {
   INSERT: { icon: PlusCircleIcon, label: 'Criado', variant: 'default', color: 'text-primary' },
@@ -40,14 +40,6 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
   const cfg = actionConfig[entry.action] || defaultAction;
   const ActionIcon = cfg.icon;
   const date = new Date(entry.created_at);
-
-  // O trigger grava transicao de status como UPDATE (audit_log_action_check so
-  // aceita INSERT/UPDATE/DELETE), entao 'status_change' nunca aparece.
-  const novoStatus = (entry.new_values as { status?: string } | null)?.status;
-  const statusAnterior = (entry.old_values as { status?: string } | null)?.status;
-  const transicaoDeStatus =
-    Boolean(novoStatus) &&
-    (entry.action === 'status_change' || (entry.action === 'UPDATE' && novoStatus !== statusAnterior));
 
   // Helper to get status color
   const getStatusColor = (status: string) => {
@@ -73,11 +65,11 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
               </span>
             </div>
             
-            {transicaoDeStatus && (
+            {entry.action === 'status_change' && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-xs text-muted-foreground italic">Alterado para:</span>
-                            <Badge variant="outline" className={cn("text-[10px] uppercase font-bold", getStatusColor(String(novoStatus)))}>
-                              {String(novoStatus)}
+                <Badge variant="outline" className={cn("text-[10px] uppercase font-bold", getStatusColor(String((entry.new_values as any)?.status || '')))}>
+                  {String((entry.new_values as any)?.status || 'status')}
                 </Badge>
               </div>
             )}
@@ -105,7 +97,7 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
 
       <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground/60 border-t border-border pt-2">
         <HashIcon className="h-3 w-3" aria-hidden />
-        <span title={entry.hash ?? undefined}>{shortHash(entry.hash)}</span>
+        <span title={entry.hash}>{shortHash(entry.hash)}</span>
         {entry.previous_hash && (
           <>
             <span>←</span>
