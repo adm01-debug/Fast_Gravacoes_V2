@@ -33,15 +33,11 @@ class LockoutError extends Error {
   isLockout = true as const;
   remainingMinutes?: number;
   lockoutMinutes?: number;
-  blockedByIp?: boolean;
-  geoBlocked?: boolean;
-  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number; blockedByIp?: boolean; geoBlocked?: boolean }) {
+  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number }) {
     super(message);
     this.name = 'LockoutError';
     this.remainingMinutes = opts?.remainingMinutes;
     this.lockoutMinutes = opts?.lockoutMinutes;
-    this.blockedByIp = opts?.blockedByIp;
-    this.geoBlocked = opts?.geoBlocked;
   }
 }
 
@@ -92,14 +88,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Último usuário autenticado — o evento SIGNED_OUT chega sem session,
   // então o id precisa vir daqui para limpar só o rascunho dele.
   const lastUserIdRef = useRef<string | null>(null);
-  // T4: marca sessão criada pelo fluxo password (já passou pelo gate no signIn).
-  // Sessões sem essa marca (OAuth, restauração) são re-gateadas no onAuthStateChange.
-  const passwordSignInRef = useRef(false);
-  // XyDD: access_token da sessão que já passou pelo gate (password ou re-gate
-  // anterior). Evita re-gatear sessão já admitida quando o SDK re-emite
-  // SIGNED_IN no tab refocus (_recoverAndRefresh) — re-gatear aí deslogaria
-  // operadora válida num 429 e apagaria o rascunho em andamento.
-  const admittedSessionRef = useRef<string | null>(null);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
@@ -233,7 +221,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         clearFormDrafts(lastUserIdRef.current ?? undefined);
         lastUserIdRef.current = null;
-        admittedSessionRef.current = null;
       }
       if (nextSession?.user) lastUserIdRef.current = nextSession.user.id;
 
@@ -241,72 +228,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextSession?.user ?? null);
       const requestSeq = ++authRequestSeqRef.current;
 
-      // O ref é limpo em QUALQUER evento de sessão — se um signIn password
-      // falhar (sem SIGNED_IN), a marca não pode sobreviver: um OAuth posterior
-      // seria tratado como "já gateado" e pularia o re-gate (thread P1 do review).
-      const token = nextSession?.access_token ?? null;
-      // XyDD: sessão que JÁ passou pelo gate (password ou re-gate anterior) não
-      // é re-gateada de novo. O SDK re-emite SIGNED_IN no tab refocus
-      // (_recoverAndRefresh) para a MESMA sessão — sem esta marca, um 429 na
-      // volta da aba deslogaria sessão válida e apagaria o rascunho.
-      // Token ausente nunca é considerado "admitido": sem access_token a
-      // sessão é tratada como nova e o gate roda.
-      const bypassedGate = !passwordSignInRef.current && !(token && token === admittedSessionRef.current);
-      passwordSignInRef.current = false;
-
       if (nextSession?.user) {
         setIsLoading(true);
-        // Sessão password: já passou pelo gate no signIn — o SIGNED_IN seguinte
-        // não pode re-gatear. Marca o token como admitido aqui mesmo (fora do
-        // promise do re-gate) para cobrir também o caso em que não há re-gate.
-        if (!bypassedGate && token) admittedSessionRef.current = token;
-        // T4: sessões que não vieram do fluxo password (OAuth, restauração de
-        // sessão no boot) não passaram pelo gate pré-login. Re-checa o lockout
-        // em background e desloga se geo/ip bloquear — sem await aqui (não
-        // bloqueia a fila do Supabase).
-
-        // Re-gate de sessão não-password. Para sessões OAuth/restauradas o
-        // loading só é liberado quando a checagem termina — evita renderizar
-        // rotas protegidas antes da decisão de bloqueio (janela P1 do review).
-        let gatePromise: Promise<unknown> = Promise.resolve();
-        if (bypassedGate) {
-          const email = nextSession.user.email;
-          gatePromise = email
-            ? AuthService.checkLockout(email).then((lockoutStatus) => {
-                if (cancelled) return;
-                // rate_limited (429) é cota esgotada, não decisão de bloqueio
-                // para sessão RESTAURADA — derruba novos logins mas não revoga
-                // sessão já emitida (evita deslogar operadora válida).
-                // Já para um OAuth NOVO (event SIGNED_IN), o gate não avaliou
-                // geo/allowlist antes da sessão existir: 429 = rede não
-                // verificada, e a sessão recém-emitida não deve entrar.
-                const isRestored = event !== 'SIGNED_IN';
-                const shouldSignOut =
-                  (lockoutStatus.geo_blocked || lockoutStatus.blocked_by_ip) &&
-                  (!lockoutStatus.rate_limited || !isRestored);
-                if (shouldSignOut) {
-                  logger.warn('Session blocked by geo/IP gate — signing out', {
-                    geoBlocked: lockoutStatus.geo_blocked,
-                    blockedByIp: lockoutStatus.blocked_by_ip,
-                    rateLimited: lockoutStatus.rate_limited,
-                  }, 'AuthProvider');
-                  // scope 'local': revoga só neste dispositivo. A mesma conta pode
-                  // estar logada em outro device numa rede permitida — logout
-                  // global derrubaria todos os outros.
-                  supabase.auth.signOut({ scope: 'local' });
-                } else if (token) {
-                  // XyDD: sessão aprovada no re-gate fica marcada como admitida —
-                  // um SIGNED_IN re-emitido no tab refocus não é re-gateado.
-                  admittedSessionRef.current = token;
-                }
-              }).catch(() => { /* fail-open: gate é advisory no cliente */ })
-            : Promise.resolve();
-        }
-
-        // Fire-and-forget: nunca await dentro de onAuthStateChange. O loading
-        // só cai quando perfil + re-gate (se houver) terminaram.
-        const dataPromise = fetchUserData(nextSession.user.id, requestSeq);
-        Promise.allSettled([dataPromise, gatePromise]).then(() => {
+        // Fire-and-forget: nunca await dentro de onAuthStateChange
+        fetchUserData(nextSession.user.id, requestSeq).finally(() => {
           if (!cancelled && authRequestSeqRef.current === requestSeq) setIsLoading(false);
         });
       } else {
@@ -331,22 +256,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string) => {
     const lockoutStatus = await AuthService.checkLockout(email);
 
-        if (lockoutStatus.geo_blocked) {
-          const geoError = new LockoutError(
-            lockoutStatus.message || lockoutStatus.block_reason || 'Acesso bloqueado para a sua região/país',
-            { geoBlocked: true }
-          );
-          return { error: geoError };
-        }
-
-        if (lockoutStatus.blocked_by_ip) {
-          const ipError = new LockoutError(
-            lockoutStatus.message || lockoutStatus.block_reason || 'Acesso bloqueado a partir desta rede/IP',
-            { remainingMinutes: lockoutStatus.remaining_minutes || 0, blockedByIp: true }
-          );
-          return { error: ipError };
-        }
-
     if (lockoutStatus.locked) {
       const lockoutError = new LockoutError(
         lockoutStatus.message || 'Conta temporariamente bloqueada',
@@ -356,7 +265,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      passwordSignInRef.current = true; // T4: sessão deste fluxo já passou pelo gate
       const data = await AuthService.signIn(email, password);
       await AuthService.recordLoginAttempt(email, true);
 
