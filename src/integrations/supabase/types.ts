@@ -136,27 +136,6 @@ export type Database = {
         }
         Relationships: []
       }
-      abc_settings: {
-        Row: {
-          id: string
-          labor_hours_factor: number
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          id?: string
-          labor_hours_factor?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          id?: string
-          labor_hours_factor?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
       abc_job_costs: {
         Row: {
           activity_id: string
@@ -574,6 +553,120 @@ export type Database = {
         }
         Relationships: []
       }
+      bitrix24_field_mappings: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          mapping_type: string
+          priority: number
+          source_key: string
+          target_key: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type: string
+          priority?: number
+          source_key: string
+          target_key: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type?: string
+          priority?: number
+          source_key?: string
+          target_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_oauth_states: {
+        Row: {
+          created_at: string
+          state: string
+        }
+        Insert: {
+          created_at?: string
+          state: string
+        }
+        Update: {
+          created_at?: string
+          state?: string
+        }
+        Relationships: []
+      }
+      bitrix24_oauth_tokens: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          id: string
+          refresh_token: string
+          updated_at: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          refresh_token: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          refresh_token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_sync_history: {
+        Row: {
+          completed_at: string | null
+          details: Json | null
+          error_message: string | null
+          id: string
+          jobs_failed: number | null
+          jobs_synced: number | null
+          started_at: string
+          status: string
+          sync_type: string
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status: string
+          sync_type: string
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status?: string
+          sync_type?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       blocked_ips: {
         Row: {
           blocked_at: string
@@ -669,136 +762,6 @@ export type Database = {
           sender_name?: string
         }
         Relationships: []
-      }
-      crm_negocio_historico: {
-        Row: {
-          criado_em: string
-          detalhes: Json
-          estagio_anterior: string | null
-          estagio_novo: string | null
-          id: string
-          negocio_id: string
-          tipo: string
-          usuario_id: string | null
-        }
-        Insert: {
-          criado_em?: string
-          detalhes?: Json
-          estagio_anterior?: string | null
-          estagio_novo?: string | null
-          id?: string
-          negocio_id?: string
-          tipo?: string
-          usuario_id?: string | null
-        }
-        Update: {
-          criado_em?: string
-          detalhes?: Json
-          estagio_anterior?: string | null
-          estagio_novo?: string | null
-          id?: string
-          negocio_id?: string
-          tipo?: string
-          usuario_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "crm_negocio_historico_negocio_id_fkey"
-            columns: ["negocio_id"]
-            isOneToOne: false
-            referencedRelation: "crm_negocios"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      crm_negocios: {
-        Row: {
-          cliente: string
-          contato: string | null
-          cor_gravura: string | null
-          created_at: string
-          created_by: string | null
-          data_prevista: string | null
-          duracao_estimada_min: number
-          estagio: string
-          fechado_em: string | null
-          id: string
-          job_id: string | null
-          legado_bitrix_deal_id: string | null
-          motivo_perda: string | null
-          numero: string
-          observacoes: string | null
-          origem: string
-          prioridade: string
-          produto: string
-          quantidade: number
-          responsavel_id: string | null
-          tecnica_id: string | null
-          titulo: string
-          updated_at: string
-          valor_estimado: number | null
-        }
-        Insert: {
-          cliente?: string
-          contato?: string | null
-          cor_gravura?: string | null
-          created_at?: string
-          created_by?: string | null
-          data_prevista?: string | null
-          duracao_estimada_min?: number
-          estagio?: string
-          fechado_em?: string | null
-          id?: string
-          job_id?: string | null
-          legado_bitrix_deal_id?: string | null
-          motivo_perda?: string | null
-          numero?: string
-          observacoes?: string | null
-          origem?: string
-          prioridade?: string
-          produto?: string
-          quantidade?: number
-          responsavel_id?: string | null
-          tecnica_id?: string | null
-          titulo?: string
-          updated_at?: string
-          valor_estimado?: number | null
-        }
-        Update: {
-          cliente?: string
-          contato?: string | null
-          cor_gravura?: string | null
-          created_at?: string
-          created_by?: string | null
-          data_prevista?: string | null
-          duracao_estimada_min?: number
-          estagio?: string
-          fechado_em?: string | null
-          id?: string
-          job_id?: string | null
-          legado_bitrix_deal_id?: string | null
-          motivo_perda?: string | null
-          numero?: string
-          observacoes?: string | null
-          origem?: string
-          prioridade?: string
-          produto?: string
-          quantidade?: number
-          responsavel_id?: string | null
-          tecnica_id?: string | null
-          titulo?: string
-          updated_at?: string
-          valor_estimado?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "crm_negocios_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       cron_health_history: {
         Row: {
@@ -1843,7 +1806,6 @@ export type Database = {
           client: string
           created_at: string
           delay_reason: string | null
-          dispatch_deadline: string | null
           end_time: string | null
           estimated_duration: number
           external_ref: string | null
@@ -1879,7 +1841,6 @@ export type Database = {
           client: string
           created_at?: string
           delay_reason?: string | null
-          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -1915,7 +1876,6 @@ export type Database = {
           client?: string
           created_at?: string
           delay_reason?: string | null
-          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -3968,7 +3928,7 @@ export type Database = {
           action: string
           device_info: string | null
           id: string
-          job_id: string | null
+          job_id: string
           notes: string | null
           operator_id: string
           scanned_at: string
@@ -3977,7 +3937,7 @@ export type Database = {
           action: string
           device_info?: string | null
           id?: string
-          job_id?: string | null
+          job_id: string
           notes?: string | null
           operator_id: string
           scanned_at?: string
@@ -3986,7 +3946,7 @@ export type Database = {
           action?: string
           device_info?: string | null
           id?: string
-          job_id?: string | null
+          job_id?: string
           notes?: string | null
           operator_id?: string
           scanned_at?: string
@@ -4906,9 +4866,6 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
-          void_reason: string | null
-          voided_at: string | null
-          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4927,9 +4884,6 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4948,9 +4902,6 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Relationships: [
           {
@@ -6828,10 +6779,6 @@ export type Database = {
           points_spent: number
           status: string
         }[]
-      }
-      decidir_resgate: {
-        Args: { p_id: string; p_status: string }
-        Returns: string
       }
       refresh_operator_rankings: {
         Args: { p_type: string }
