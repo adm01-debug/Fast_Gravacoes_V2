@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     inseridos: [] as Array<Record<string, unknown>>,
     atualizados: [] as Array<Record<string, unknown>>,
     idRevogado: null as string | null,
+    linhaDevolvida: undefined as Record<string, unknown> | null | undefined,
   },
   order: vi.fn(),
   insert: vi.fn(),
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  rbac: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -32,6 +34,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
+
+vi.mock('@/features/auth', () => ({
+  useRBAC: () => mocks.rbac(),
+}));
 
 function wrapper() {
   const queryClient = new QueryClient({
@@ -48,18 +54,36 @@ describe('useErpApiKeys', () => {
     mocks.store.inseridos = [];
     mocks.store.atualizados = [];
     mocks.store.idRevogado = null;
+    mocks.store.linhaDevolvida = undefined;
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
     mocks.order.mockImplementation(() => Promise.resolve({ data: mocks.store.linhas, error: null }));
+    mocks.rbac.mockReturnValue({ isManager: true, isAdmin: false, isLoading: false });
     mocks.insert.mockImplementation((linha: Record<string, unknown>) => {
       mocks.store.inseridos.push(linha);
-      return Promise.resolve({ error: null });
+      return {
+        select: () => ({
+          maybeSingle: () =>
+            Promise.resolve({
+              data: mocks.store.linhaDevolvida === undefined ? { id: 'novo' } : mocks.store.linhaDevolvida,
+              error: null,
+            }),
+        }),
+      };
     });
     mocks.update.mockImplementation((patch: Record<string, unknown>) => {
       mocks.store.atualizados.push(patch);
       return {
         eq: (coluna: string, valor: string) => {
           mocks.store.idRevogado = valor;
-          return Promise.resolve({ error: null });
+          return {
+            select: () => ({
+              maybeSingle: () =>
+                Promise.resolve({
+                  data: mocks.store.linhaDevolvida === undefined ? { id: valor } : mocks.store.linhaDevolvida,
+                  error: null,
+                }),
+            }),
+          };
         },
       };
     });
@@ -118,5 +142,34 @@ describe('useErpApiKeys', () => {
 
     expect(mocks.store.atualizados).toEqual([{ is_active: false }]);
     expect(mocks.store.idRevogado).toBe('k2');
+  });
+
+  it('nao confirma revogacao quando a policy esconde a linha (sem erro e sem linha)', async () => {
+    mocks.store.linhaDevolvida = null;
+    const { result } = renderHook(() => useErpApiKeys(), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(result.current.revoke.mutateAsync('k2')).rejects.toThrow(/Nenhuma chave foi revogada/);
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('nao confirma criacao quando a policy esconde a linha (sem erro e sem linha)', async () => {
+    mocks.store.linhaDevolvida = null;
+    const { result } = renderHook(() => useErpApiKeys(), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(result.current.create.mutateAsync('Promo Design')).rejects.toThrow(/Nenhuma chave foi criada/);
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('sem papel manager ou admin nao consulta a tabela e marca podeGerenciar = false', async () => {
+    mocks.rbac.mockReturnValue({ isManager: false, isAdmin: false, isLoading: false });
+    const { result } = renderHook(() => useErpApiKeys(), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.podeGerenciar).toBe(false);
+    expect(result.current.keys).toEqual([]);
+    expect(mocks.order).not.toHaveBeenCalled();
   });
 });
