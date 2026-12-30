@@ -29,12 +29,12 @@ export interface LotComponent {
   material_id: string | null;
   component_name: string;
   quantity_used: number;
-  unit: string | null;
+  unit: string;
   supplier: string | null;
   batch_number: string | null;
   notes: string | null;
   created_at: string;
-  component_lot?: ProductionLot | null;
+  component_lot?: ProductionLot;
 }
 
 export interface LotMovement {
