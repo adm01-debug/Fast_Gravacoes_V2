@@ -53,7 +53,7 @@ export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleP
           />
         </div>
       </CardHeader>
-
+      
       {isAutoThemeEnabled && (
         <CardContent className="pt-0 space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -64,7 +64,7 @@ export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleP
               </Label>
               <Select
                 value={String(config.darkStartHour)}
-                onValueChange={(v) => setConfig({ darkStartHour: parseInt(v, 10) })}
+                onValueChange={(v) => setConfig({ darkStartHour: parseInt(v) })}
               >
                 <SelectTrigger className="h-9">
                   <SelectValue />
@@ -86,7 +86,7 @@ export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleP
               </Label>
               <Select
                 value={String(config.darkEndHour)}
-                onValueChange={(v) => setConfig({ darkEndHour: parseInt(v, 10) })}
+                onValueChange={(v) => setConfig({ darkEndHour: parseInt(v) })}
               >
                 <SelectTrigger className="h-9">
                   <SelectValue />
