@@ -5,7 +5,7 @@
  * Uso:
  *   node scripts/autofix/run.mjs                # simulação: só mede e escreve o relatório
  *   node scripts/autofix/run.mjs --apply        # aplica, valida e reverte o que quebrar
- *   node scripts/autofix/run.mjs --apply --commit   # + um commit por correção, DEPOIS dos gates (branch autofix/AAAA-MM-DD)
+ *   node scripts/autofix/run.mjs --apply --commit   # + um commit por correção, DEPOIS dos gates, numa branch NOVA autofix/AAAA-MM-DD[-n]
  *   node scripts/autofix/run.mjs --apply --tests    # + vitest completo no fim
  *   node scripts/autofix/run.mjs --only=unused      # unused | eslint
  *   node scripts/autofix/run.mjs --desestruturacao  # (opt-in) também remove itens de desestruturação não usados
@@ -19,8 +19,8 @@
  * Saída: .autofix/relatorio.md e .autofix/relatorio.json (fila manual = o que sobrou).
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { runUnused } from './unused.mjs';
 
 const args = process.argv.slice(2);
@@ -81,10 +81,28 @@ function anyBaseline() {
   return sh(process.execPath, ['scripts/check-any-baseline.mjs']).status === 0;
 }
 
+/** Recusa gravar em caminho cujo componente (ou o próprio alvo) seja symlink: o autofix
+ * nunca deve seguir link que aponta para fora da raiz nem sobrescrever destino alheio. */
+function rejeitarSymlink(file) {
+  const abs = resolve(ROOT, file);
+  let cursor = ROOT;
+  for (const part of relative(ROOT, abs).split(/[\\/]/).filter(Boolean)) {
+    cursor = resolve(cursor, part);
+    try {
+      if (lstatSync(cursor).isSymbolicLink())
+        throw new Error(`autofix recusa symlink: ${relative(ROOT, cursor)}`);
+    } catch (e) {
+      if (e.code === 'ENOENT') continue;
+      throw e;
+    }
+  }
+  return abs;
+}
+
 /** Desfaz arquivos gravando de volta o conteúdo de ANTES deste fixer (preserva correções já validadas de fixers anteriores). */
 function restaurar(files, originals) {
   for (const f of files) {
-    if (originals[f] !== undefined) writeFileSync(join(ROOT, f), originals[f]);
+    if (originals[f] !== undefined) writeFileSync(rejeitarSymlink(f), originals[f]);
     else git('checkout', '--', f); // sem snapshot: último recurso
   }
 }
@@ -116,17 +134,23 @@ function validateAndPrune(changed, originals) {
   return { ok: false, keep: [], reverted: [...reverted, ...keep], why: 'gate não estabilizou em 3 rodadas' };
 }
 
+let branchDestaExecucao = null; // branch criada por ESTA execução; os commits seguintes reaproveitam só ela
 function commit(files, msg) {
   if (!files.length) return false;
-  const branch = git('branch', '--show-current').stdout.trim();
-  if (!branch || ['main', 'master', 'dia'].includes(branch) || /^dia-/.test(branch)) {
-    const name = process.env.AUTOFIX_BRANCH || `autofix/${new Date().toISOString().slice(0, 10)}`;
-    const exists = git('rev-parse', '--verify', '--quiet', name).status === 0;
-    const r = exists ? git('switch', name) : git('switch', '-c', name);
-    if (r.status !== 0) throw new Error(`não consegui criar/usar a branch ${name}: ${r.stderr}`);
-    log(`commits irão para a branch ${name}`);
+  if (!branchDestaExecucao) {
+    // Sempre uma branch NOVA e exclusiva: nunca grava na branch em que o usuário já estava trabalhando
+    // nem reaproveita uma branch antiga. Se o nome existir, acrescenta -2, -3…
+    const base = process.env.AUTOFIX_BRANCH || `autofix/${new Date().toISOString().slice(0, 10)}`;
+    let nome = base;
+    for (let n = 2; git('rev-parse', '--verify', '--quiet', `refs/heads/${nome}`).status === 0; n++) nome = `${base}-${n}`;
+    const r = git('switch', '-c', nome);
+    if (r.status !== 0) throw new Error(`não consegui criar a branch ${nome}: ${r.stderr}`);
+    branchDestaExecucao = nome;
+    log(`commits irão para a branch nova ${nome}`);
   }
   git('add', '--', ...files);
+  // arquivo já gravado pelo commit de um fixer anterior: não há o que commitar
+  if (git('diff', '--cached', '--quiet', '--', ...files).status === 0) return false;
   // --only: não leva junto o que o usuário já tinha em staged
   const r = git('commit', '-m', msg, '--only', '--', ...files);
   if (r.status !== 0) throw new Error(`commit recusado (hook?):\n${r.stdout}${r.stderr}`);
@@ -135,6 +159,7 @@ function commit(files, msg) {
 
 function vitestFalhas() {
   const out = join(OUT, 'vitest.json');
+  rmSync(out, { force: true }); // nunca reler o resultado de uma execução anterior se esta abortar antes de escrever
   sh(process.execPath, [bin('vitest/vitest.mjs'), 'run', '--reporter=json', `--outputFile=${out}`]);
   try {
     const j = JSON.parse(readFileSync(out, 'utf8'));
@@ -167,6 +192,8 @@ const fixers = [
     run: (skip) => {
       const targets = gitList('ls-files', 'src', 'supabase/functions', 'tests')
         .filter((f) => /\.(ts|tsx)$/.test(f) && !skip.has(f));
+      // sem alvo, o eslint (flat config) analisaria o diretório atual inteiro: não roda
+      if (!targets.length) return { changedFiles: [], originals: {}, fixedByKind: { 'arquivos com correção': 0 }, manual: [] };
       // --fix-dry-run devolve o texto corrigido por arquivo (campo `output`), sem gravar:
       // assim sei exatamente quais arquivos mudariam, mesmo que outro fixer já os tenha tocado.
       const r = sh(process.execPath, [bin('eslint/bin/eslint.js'), '--fix-dry-run', '--max-warnings', '99999', '-f', 'json', ...targets]);
@@ -174,7 +201,7 @@ const fixers = [
       try { results = JSON.parse(r.stdout); } catch { /* ignora */ }
       const changed = results.filter((f) => typeof f.output === 'string');
       const originals = Object.fromEntries(changed.map((f) => [f.filePath.replace(ROOT + '/', ''), readFileSync(f.filePath, 'utf8')]));
-      if (APPLY) for (const f of changed) writeFileSync(f.filePath, f.output);
+      if (APPLY) for (const f of changed) writeFileSync(rejeitarSymlink(relative(ROOT, f.filePath)), f.output);
       return {
         changedFiles: changed.map((f) => f.filePath.replace(ROOT + '/', '')),
         originals,
@@ -261,7 +288,7 @@ if (APPLY && TESTS && resultados.some((r) => r.arquivosMantidos)) {
 
 // Só depois do vitest: se acusou falha NOVA, nada fica (nem no disco, nem em commit)
 if (testes && !testes.ok) {
-  for (const p of pendentes) {
+  for (const p of [...pendentes].reverse()) {
     restaurar(p.files, p.originals);
     p.entry.descartadoPorTestes = true;
     p.entry.arquivosMantidos = 0;
