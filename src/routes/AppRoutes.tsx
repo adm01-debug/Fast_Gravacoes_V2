@@ -1,14 +1,12 @@
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useRef, useMemo } from "react";
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { Routes, Route, useLocation, Navigate, useNavigationType } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { type AppRole } from "@/features/auth";
 import { PageTransition } from "@/components/layout/PageTransition";
 import type { TransitionPreset } from "@/lib/transitions";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
-import { ScrollRestoration } from "@/components/navigation/ScrollRestoration";
-import { recordLocation, popDirectionFor } from "@/lib/navHistory";
 import {
   DashboardPageSkeleton,
   CalendarPageSkeleton,
@@ -50,6 +48,7 @@ const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashbo
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
+const CodeQualityDashboard = lazyWithRetry(() => import("@/pages/CodeQualityDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
 const TraceabilityPage = lazyWithRetry(() => import("@/pages/TraceabilityPage"));
 const SPCDashboard = lazyWithRetry(() => import("@/pages/SPCDashboard"));
@@ -108,21 +107,19 @@ function ProtectedPage({
   children,
   fallback,
   allowedRoles,
-  requiredPermission,
   direction = 'forward',
   transitionPreset,
 }: {
   children: React.ReactNode;
   fallback: React.ReactNode;
   allowedRoles?: AppRole[];
-  requiredPermission?: string;
   direction?: 'forward' | 'backward';
   transitionPreset?: TransitionPreset;
 }) {
   const { pathname } = useLocation();
   const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <ProtectedRoute allowedRoles={allowedRoles} requiredPermission={requiredPermission}>
+    <ProtectedRoute allowedRoles={allowedRoles}>
       <PageTransition direction={direction} preset={preset}>
         <Suspense fallback={fallback}>{children}</Suspense>
       </PageTransition>
@@ -152,26 +149,14 @@ function PublicPage({
 
 export function AnimatedRoutes() {
   const location = useLocation();
-  const navType = useNavigationType();
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
 
   useRoutePrefetch();
 
-  // Registra a profundidade de histórico interno (usado pelo useSmartBack)
-  useEffect(() => {
-    recordLocation(navType, location.key);
-  }, [navType, location.key]);
-
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
-    // POP para trás desliza backward; Forward do browser também chega como
-    // POP, mas a pilha mostra que o alvo nunca foi visitado nesta sessão.
-    setDirection(
-      navType === 'POP' && popDirectionFor(location.key) === 'back'
-        ? 'backward'
-        : getNavigationDirection(prevPath, location.pathname)
-    );
+    setDirection(getNavigationDirection(prevPath, location.pathname));
     setPrevPath(location.pathname);
   }
 
@@ -181,14 +166,12 @@ export function AnimatedRoutes() {
 
 
   return (
-    <>
-      <ScrollRestoration />
-      <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         {/* Public routes */}
         <Route path="/auth" element={<PublicPage direction={direction} fallback={<AuthPageSkeleton />}><AuthPage /></PublicPage>} />
         <Route path="/reset-password" element={<PublicPage direction={direction} fallback={<AuthPageSkeleton />}><ResetPasswordPage /></PublicPage>} />
-        <Route path="/design-system" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><DesignSystemPage /></ProtectedPage>} />
+        <Route path="/design-system" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><DesignSystemPage /></PublicPage>} />
         <Route path="/install" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><InstallAppPage /></PublicPage>} />
         <Route path="/track" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><PublicTrackingPage /></PublicPage>} />
 
@@ -236,7 +219,7 @@ export function AnimatedRoutes() {
         {/* Resources */}
         <Route path="/machines" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachinesPage /></ProtectedPage>} />
         <Route path="/machines/compare" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachineComparisonPage /></ProtectedPage>} />
-        <Route path="/energy" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="energy:read"><EnergyDashboard /></ProtectedPage>} />
+        <Route path="/energy" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><EnergyDashboard /></ProtectedPage>} />
         <Route path="/inventory" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><InventoryPage /></ProtectedPage>} />
 
         {/* Quality & Traceability */}
@@ -261,6 +244,7 @@ export function AnimatedRoutes() {
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AuditTrailPage /></ProtectedPage>} />
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
+        <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
         <Route path="/status" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><SystemStatusPage /></ProtectedPage>} />
@@ -272,7 +256,6 @@ export function AnimatedRoutes() {
         {/* 404 */}
         <Route path="*" element={<PublicPage direction={direction} fallback={<AuthPageSkeleton />}><NotFound /></PublicPage>} />
       </Routes>
-      </AnimatePresence>
-    </>
+    </AnimatePresence>
   );
 }
