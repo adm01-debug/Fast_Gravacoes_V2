@@ -53,7 +53,7 @@
   {
    "arquivo": "scripts/audit/run.mjs",
    "descricao": "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
-   "linhas": 456,
+   "linhas": 455,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -83,7 +83,7 @@
   {
    "arquivo": "scripts/autofix/unused.mjs",
    "descricao": "* Fixer \"unused\" — remove código não usado SEM mudar comportamento, usando o",
-   "linhas": 245,
+   "linhas": 244,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -92,7 +92,7 @@
   {
    "arquivo": "scripts/automation.mjs",
    "descricao": null,
-   "linhas": 1205,
+   "linhas": 1191,
    "env": [
     "REPO_AUTOMATION_CHAINING"
    ],
@@ -238,7 +238,7 @@
   {
    "arquivo": "scripts/graphify-local.mjs",
    "descricao": null,
-   "linhas": 1297,
+   "linhas": 1271,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
