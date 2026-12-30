@@ -1,9 +1,9 @@
-/* eslint-disable react-hooks/use-memo -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useRef, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+
 /**
  * Returns a throttled version of the callback that executes at most once per `delay` ms.
  */
-export function useThrottle<T extends (...args: unknown[]) => void>(
+export function useThrottle<T extends (...args: any[]) => void>(
   callback: T,
   delay: number
 ): T {
@@ -19,7 +19,7 @@ export function useThrottle<T extends (...args: unknown[]) => void>(
   }, []);
 
   return useCallback(
-    ((...args: unknown[]) => {
+    ((...args: any[]) => {
       const now = Date.now();
       const remaining = delay - (now - lastCall.current);
 
