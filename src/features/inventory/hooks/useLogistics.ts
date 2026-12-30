@@ -1,9 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -11,8 +9,6 @@ export interface DbShippingProvider {
   contact_info: string | null;
   is_active: boolean;
   created_at: string;
-  /** Ligação com a empresa no Singu V2 (espelho `cadastros_espelho`). */
-  id_origem?: string | null;
 }
 
 export interface DbShipment {
@@ -40,17 +36,6 @@ export interface DbShipment {
 
 export function useLogistics() {
   const queryClient = useQueryClient();
-
-  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
-  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
-  // `supabase_realtime` pela migration 20261208040000_a298.
-  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['shipments'] });
-    queryClient.invalidateQueries({ queryKey: ['jobs'] });
-  });
-  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
-  });
 
   const providers = useQuery({
     queryKey: ['shipping-providers'],
@@ -89,23 +74,45 @@ export function useLogistics() {
       const { provider, job, ...data } = input;
       void provider;
       void job;
-      // AT.47: o INSERT do envio e o vinculo do job eram duas chamadas. Com o
-      // envio ja gravado, a falha da segunda nao podia virar erro (a nova
-      // tentativa inseriria outro envio), entao virava "sucesso parcial" com
-      // a OS sem shipment_id. A RPC faz as duas escritas na mesma transacao:
-      // ou as duas valem, ou nenhuma, e o erro pode ser erro.
-      const { data: shipment, error } = await supabase.rpc('criar_envio', {
-        p_dados: data as unknown as Json,
-      });
+      const { data: shipment, error } = await supabase
+        .from('shipments')
+        .insert(data)
+        .select()
+        .single();
 
       if (error) throw error;
 
-      return { shipment: shipment as unknown as DbShipment };
+      // Update job status if linked. O envio JÁ existe neste ponto: se a
+      // sincronização do job falhar, NÃO lançamos erro — isso deixaria o
+      // modal aberto e um novo envio seria inserido na nova tentativa
+      // (shipments.job_id não é único). Tratamos como sucesso parcial e
+      // avisamos o usuário para conferir o vínculo do job.
+      let jobSyncError: string | null = null;
+      if (data.job_id) {
+        const { error: jobError } = await supabase
+          .from('jobs')
+          .update({
+            shipment_id: shipment.id,
+            shipping_status: data.status
+          })
+          .eq('id', data.job_id);
+        if (jobError) {
+          jobSyncError = `Envio criado, mas falha ao vincular o job ${data.job_id}: ${jobError.message}`;
+        }
+      }
+
+      return { shipment, jobSyncError };
     },
-    onSuccess: () => {
+    onSuccess: ({ jobSyncError }) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success('Envio criado com sucesso');
+      if (jobSyncError) {
+        toast.warning(jobSyncError, {
+          description: 'Não crie o envio de novo: confira o vínculo do job na lista de envios.',
+        });
+      } else {
+        toast.success('Envio criado com sucesso');
+      }
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao criar envio');
@@ -223,8 +230,8 @@ export function useLogistics() {
 
   // F-169: cadastro de transportadoras era somente leitura na UI.
   const saveProvider = useMutation({
-    mutationFn: async ({ id, name, contact_info, is_active, id_origem }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean; id_origem?: string | null }) => {
-      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }), ...(id_origem === undefined ? {} : { id_origem }) };
+    mutationFn: async ({ id, name, contact_info, is_active }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean }) => {
+      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }) };
       const query = id
         ? supabase.from('shipping_providers').update(payload).eq('id', id)
         : supabase.from('shipping_providers').insert(payload);
