@@ -1,89 +1,48 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
-import { useSchedulingData } from "@/features/jobs";
-import { notifyStatusChange } from "@/features/notifications";
-import { logger } from "@/lib/logger";
-import { useAuth } from "@/features/auth";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { useUpdateJobStatus } from "@/hooks/useJobs";
+import { notifyStatusChange } from "@/hooks/useNotifications";
+import { useAuth } from "@/contexts/AuthContext";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
-import { useWebSocketContext } from "@/contexts/WebSocketContext";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
-import { BackButton } from "@/components/navigation/BackButton";
+import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
-import { useKioskClaim } from "@/hooks/useKioskClaim";
-import { useOEE } from "@/features/production/hooks/useOEE";
-import { useEnergy } from "@/features/analytics/hooks/useEnergy";
-import { startOfMonth, endOfMonth } from "date-fns";
 
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
-  // Com internet boa mas socket de tempo real caído a tela do kiosk congela sem
-  // avisar: `isOnline` so reflete navigator.onLine. O status do socket vem do
-  // WebSocketProvider (canal heartbeat compartilhado).
-  const { status: realtimeStatus } = useWebSocketContext();
-  // Enquanto o socket negocia a primeira conexão não é falha ainda.
-  const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
-
-  const [selectedMachineId] = useState<string | null>(null);
-  const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
-  // A.8.41: os badges do card do kiosk eram decorativos (so o rotulo, sem
-  // valor e sem acao). Cada um passa a mostrar o numero real da maquina que o
-  // operador esta olhando, no mesmo calculo das telas de OEE e energia --
-  // nada e reimplementado aqui.
-  const { data: oeeData } = useOEE(30, 30);
-  const { stats: energiaStats } = useEnergy({ start: startOfMonth(new Date()), end: endOfMonth(new Date()) });
-
+  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
+  
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
-  const handleRefresh = useCallback(async () => {
-    if (isSyncing || !isOnline) return;
-    try {
-      await refetchAll();
-      await cacheData();
-    } catch (err) {
-      logger.error("KioskPage refresh failed", err, "KioskPage");
-      toast.error("Falha ao atualizar dados do kiosk");
-    }
-  }, [isSyncing, isOnline, refetchAll, cacheData]);
-
-  const handleRefreshRef = useRef(handleRefresh);
-  useEffect(() => {
-    handleRefreshRef.current = handleRefresh;
-  }, [handleRefresh]);
-
   useEffect(() => {
     const autoRefresh = setInterval(() => {
-      if (isOnline) handleRefreshRef.current();
+      if (isOnline) handleRefresh();
     }, 120000);
     cacheData();
     return () => clearInterval(autoRefresh);
   }, [isOnline, cacheData]);
 
+  const handleRefresh = async () => {
+    if (isSyncing || !isOnline) return;
+    try {
+      await refetchAll();
+      await cacheData();
+    } catch (err) {}
+  };
+
   const kioskJobs = useMemo(() => {
     if (!jobs) return [];
-    const statusMap: Record<string, "ready" | "production" | "paused" | "completed"> = {
-      ready: "ready",
-      scheduled: "ready",
-      production: "production",
-      paused: "paused",
-      finished: "completed",
-    };
-    const priorityMap: Record<string, "normal" | "high" | "urgent"> = {
-      low: "normal",
-      medium: "normal",
-      high: "high",
-      urgent: "urgent",
-    };
     return jobs
-      .filter(job => statusMap[job.status] !== undefined)
+      .filter(job => ["ready", "scheduled", "production", "paused", "finished"].includes(job.status))
       .filter(job => !selectedMachineId || job.machine_id === selectedMachineId)
       .map(job => {
         const technique = getTechniqueById(job.technique_id);
@@ -95,73 +54,36 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
-                    actualStartTime: job.actual_start_time || undefined,
-          status: statusMap[job.status],
-          priority: priorityMap[job.priority] ?? "normal",
+          status: job.status as any,
+          priority: job.priority as any,
           technique: technique?.name,
           techniqueColor: technique?.color,
           machine: machine?.name,
-          machineId: job.machine_id ?? undefined,
-          endTime: job.end_time ?? undefined,
         };
       });
   }, [jobs, selectedMachineId, getTechniqueById, getMachineById]);
 
-  /** OEE (30 dias) da maquina do card; sem maquina ou sem dado, indefinido. */
-  const oeePorMaquina = useMemo(() => {
-    const mapa = new Map<string, number>();
-    for (const m of oeeData?.byMachine ?? []) mapa.set(m.machineId, m.oee);
-    return mapa;
-  }, [oeeData]);
-
-  /** Consumo de energia do mes por maquina, em kWh. */
-  const energiaPorMaquina = useMemo(() => {
-    const mapa = new Map<string, number>();
-    for (const c of energiaStats?.consumptionByMachine ?? []) mapa.set(c.machineId, c.consumption);
-    return mapa;
-  }, [energiaStats]);
-
   const selectedMachine = selectedMachineId ? getMachineById(selectedMachineId) : null;
 
   const handleStartProduction = async (jobId: string) => {
-    if (claim.isClaimedByOthers) {
-      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
-      return;
-    }
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      const { error: updateError } = await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
-      if (updateError) throw updateError; // Etapa 283: nao avisa "iniciada" se o banco recusou
+      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString() });
       notifyStatusChange(job.client, job.status, "production");
-    } catch (error) {
-      logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
-      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a produção');
-    }
+    } catch (error) {}
   };
 
   const handlePauseProduction = async (jobId: string) => {
-    if (claim.isClaimedByOthers) {
-      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
-      return;
-    }
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      const { error: updateError } = await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
-      if (updateError) throw updateError;
+      await updateJobOffline(jobId, { status: "paused" });
       notifyStatusChange(job.client, job.status, "paused");
-    } catch (error) {
-      logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
-      toast.error(error instanceof Error ? error.message : 'Não foi possível pausar a produção');
-    }
+    } catch (error) {}
   };
 
   const handleCompleteProduction = (jobId: string) => {
-    if (claim.isClaimedByOthers) {
-      toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
-      return;
-    }
     setProductionJobId(jobId);
     setIsProductionModalOpen(true);
   };
@@ -176,69 +98,20 @@ export default function KioskPage() {
     );
   }
 
-  // Etapa 112: quiosque sem tela de erro mostrava "sem OS" quando a leitura
-  // falhava, e o operador nao sabia se nao havia trabalho ou se o sistema caiu.
-  if (erroLeitura) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <AlertTriangle className="h-12 w-12 text-destructive" />
-        <div>
-          <h1 className="text-xl font-bold">Não foi possível carregar as ordens de serviço</h1>
-          <p className="text-muted-foreground mt-1">
-            O quiosque perdeu a leitura do quadro. Nenhuma produção foi registrada: tente novamente.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
-          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <div className="fixed top-4 left-4 z-50">
-        {/* A.18.29: botao ghost de 36px e sem contorno sumia no chao de
-            fabrica. Variante kiosk = alvo de 48px, fundo solido, visivel. */}
-        <BackButton
-          variant="kiosk"
-          sempreVisivel
-          label="Sair do Kiosk"
-          fallbackTo="/operator"
-          className="text-foreground"
-        />
+        <Button variant="ghost" size="sm" onClick={() => navigate("/operator")} className="opacity-50 hover:opacity-100 transition-opacity">
+          <ArrowLeft className="h-4 w-4 mr-2" /> Sair do Kiosk
+        </Button>
       </div>
-      {claim.isClaimedByOthers && (
-        <div className="fixed inset-x-0 top-0 z-[60] bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
-          <AlertTriangle className="h-4 w-4" />
-          <span>
-            Esta máquina já está aberta em outra aba{claim.owner?.userName ? ` (por ${claim.owner.userName})` : ""}.
-            Registrar produção em duas abas duplica a peça.
-          </span>
-          <Button size="sm" variant="secondary" className="h-7" onClick={claim.assume}>
-            Assumir aqui
-          </Button>
-        </div>
-      )}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none">
         <AnimatePresence>
           {!isOnline && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
               <Badge variant="destructive" className="gap-2 px-3 py-1.5 shadow-lg border-2 border-white/20 animate-pulse">
                 <CloudOff className="h-4 w-4" /> MODO RESILIÊNCIA ATIVO (OFFLINE)
-              </Badge>
-            </motion.div>
-          )}
-          {realtimeDown && (
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-              <Badge
-                variant="secondary"
-                className="gap-2 px-3 py-1.5 shadow-lg border-2 border-amber-500/40 text-amber-600 dark:text-amber-400"
-                title="A internet está funcionando, mas a atualização em tempo real caiu. A tela está sendo recarregada a cada 2 minutos."
-              >
-                <AlertTriangle className="h-4 w-4" /> TEMPO REAL INDISPONÍVEL — ATUALIZANDO A CADA 2 MIN
               </Badge>
             </motion.div>
           )}
@@ -252,8 +125,6 @@ export default function KioskPage() {
         </AnimatePresence>
       </div>
       <KioskMode
-        oeePorMaquina={oeePorMaquina}
-        energiaPorMaquina={energiaPorMaquina}
         jobs={kioskJobs}
         machineName={selectedMachine?.name || "Todas as Máquinas"}
         operatorName={profile?.full_name || undefined}
