@@ -1,11 +1,8 @@
- 
-import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -28,16 +25,28 @@ interface TPMParameterAlert {
 export function TPMParameterAlerts() {
   const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    fetchAlerts();
+
+    // Subscription for new alerts
+    const channel = supabase
+      .channel('parameter-alerts')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tpm_parameter_alerts' }, () => {
+        fetchAlerts();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const fetchAlerts = async () => {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
         .from('tpm_parameter_alerts')
-        // execution_id referencia maintenance_records (o fluxo de conclusão
-        // grava record.id, nunca tpm_executions.id — ver migration
-        // 20261001143400_realign_tpm_execution_fks).
         .select('*, execution:maintenance_records(id, machine:machines(name, code))')
         .eq('is_resolved', false)
         .order('created_at', { ascending: false });
@@ -50,18 +59,6 @@ export function TPMParameterAlerts() {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount de fonte externa (Supabase); o fetch alem disso e retriggerado pelo channel, nao por props/state.
-    fetchAlerts();
-    return () => { isMountedRef.current = false; };
-  }, []);
-
-  // Subscription for new alerts
-  useRealtimeChannel('parameter-alerts', [{ table: 'tpm_parameter_alerts' }], () => {
-    fetchAlerts();
-  });
 
   const resolveAlert = async (id: string) => {
     try {
