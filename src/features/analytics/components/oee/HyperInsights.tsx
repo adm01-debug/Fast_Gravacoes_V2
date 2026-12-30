@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, TrendingUp, Zap, Target, ArrowRight } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HyperInsight {
@@ -56,7 +56,7 @@ export function HyperInsights() {
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST 10/10</p>
           </div>
         </div>
-        <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 animate-pulse">Real-time Analysis</Badge>
+        <Badge variant="outline" className="bg-muted/30 text-muted-foreground border-muted-foreground/20">Demonstração — dados ilustrativos</Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -84,11 +84,8 @@ export function HyperInsights() {
                 {insight.description}
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Action Needed</span>
-                <button className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:gap-2 transition-all">
-                  {insight.action}
-                  <ArrowRight className="h-3 w-3" />
-                </button>
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
+                <span className="text-[10px] font-black uppercase text-primary">{insight.action}</span>
               </div>
             </CardContent>
           </Card>
