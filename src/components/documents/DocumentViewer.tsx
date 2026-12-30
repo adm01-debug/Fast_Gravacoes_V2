@@ -6,7 +6,6 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument } from '@/hooks/useDocuments';
 import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
-import { isStorageDisplayUrl } from '@/lib/storageUrl';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 
 interface DocumentViewerProps {
@@ -18,9 +17,8 @@ interface DocumentViewerProps {
 export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerProps) {
   // Hooks antes de qualquer return: a URL assinada do documento e pedida na
   // abertura, e nao mais lida de uma assinatura gravada no banco (etapa 021).
-  const hookFileUrl = useStoredFileUrl(document?.file_url, 'technical-documents');
+  const resolvedFileUrl = useStoredFileUrl(document?.file_url, 'technical-documents');
   if (!document) return null;
-  const resolvedFileUrl = isStorageDisplayUrl(hookFileUrl) ? hookFileUrl : '';
 
   const isImage = document.file_type?.startsWith('image/');
   const isPDF = document.file_type === 'application/pdf';
