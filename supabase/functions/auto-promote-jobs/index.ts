@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "npm:@supabase/supabase-js"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 const BUFFER_TARGET = 3
@@ -16,20 +16,12 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
-    // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
-    // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
-    // missing Authorization header no longer implies "trusted cron" — that
-    // was bypassable by simply omitting the header.
-    // The cron check runs BEFORE the user-JWT branch: a cron bearer would
-    // fail auth.getUser() and 401 before requireCronSecret was reached.
+    // Allow either a verified cron invocation (x-cron-secret) OR an
+    // authenticated coordinator/manager/admin call. A missing Authorization header no
+    // longer implies "trusted cron" — that was bypassable by simply omitting
+    // the header, running job-state mutations unauthenticated.
     const authHeader = req.headers.get('Authorization')
-    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
-    const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
-    const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
-    if (isCronAttempt) {
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
-    } else if (authHeader) {
+    if (authHeader) {
       const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
         global: { headers: { Authorization: authHeader } },
       })
