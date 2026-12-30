@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, fireEvent, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
 import { FuturisticBI } from '../FuturisticBI';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
@@ -33,20 +34,24 @@ const mockBiMetrics = {
   periodCompletedJobs: 80,
   periodCompletedPieces: 1200,
   periodLostPieces: 18,
+  periodJobs: 100,
+  activeMachines: 5,
+  activeTechniques: 3,
+  techniquePerformance: [],
   periodJobsList: [
     { id: 'job-1', order_number: 'OS-1001', status: 'completed', quantity: 100, produced_quantity: 100, lost_pieces: 2 },
     { id: 'job-2', order_number: 'OS-1002', status: 'delayed', quantity: 50, produced_quantity: 40, lost_pieces: 0, delay_time: '2h' },
   ],
   dailyTrend: [
-    { date: '2024-05-01', produced: 100, lost: 2 },
-    { date: '2024-05-02', produced: 120, lost: 1 },
+    { date: '2024-05-01', fullDate: '01/05', produced: 100, lost: 2, jobs: 1, efficiency: 98 },
+    { date: '2024-05-02', fullDate: '02/05', produced: 120, lost: 1, jobs: 1, efficiency: 99 },
   ],
   statusDistribution: [
     { name: 'Completed', value: 80, color: '#10b981' },
     { name: 'Delayed', value: 20, color: '#ef4444' },
   ],
   machineUtilization: [
-    { machine: 'Laser 1', technique: 'Laser Cutting', totalJobs: 15, utilization: 85 },
+    { id: 'm1', name: 'Laser 1', technique: 'Laser Cutting', totalJobs: 15, completedJobs: 12, utilization: 85 },
   ],
 };
 
@@ -82,11 +87,11 @@ describe('FuturisticBI', () => {
 
   it('shows drill-down dialog when clicking on a stat card', async () => {
     renderComponent();
-    
+
     // Find the Atrasos Críticos card by its title
     const delayedCard = screen.getByText('Atrasos Críticos');
     fireEvent.click(delayedCard);
-    
+
     // Check if dialog opens
     await waitFor(() => {
       expect(screen.getByText(/PEDIDOS ATRASADOS/i)).toBeInTheDocument();
@@ -95,12 +100,12 @@ describe('FuturisticBI', () => {
 
   it('triggers export when clicking export buttons', async () => {
     renderComponent();
-    
+
     // Find the export button in the OEE card
     const exportButtons = screen.getAllByRole('button');
     // The first few buttons are for export in the stat cards
     fireEvent.click(exportButtons[0]); // This might open a popover or trigger export depending on implementation
-    
+
     // Since handleExport uses toast.info, we can check for that or just ensure the function is called
     // (Testing toast is usually done via mocking toast)
   });
