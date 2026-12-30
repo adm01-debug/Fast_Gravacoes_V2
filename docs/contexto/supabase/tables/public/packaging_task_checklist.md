@@ -42,8 +42,6 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
-| idx_packaging_task_checklist_checked_by | btree | checked_by | não | sim |  | `CREATE INDEX idx_packaging_task_checklist_checked_by ON public.packaging_task_checklist USING btree (checked_by)` |
-| idx_packaging_task_checklist_item_id | btree | item_id | não | sim |  | `CREATE INDEX idx_packaging_task_checklist_item_id ON public.packaging_task_checklist USING btree (item_id)` |
 | idx_pkg_task_checklist_task | btree | packaging_task_id | não | sim |  | `CREATE INDEX idx_pkg_task_checklist_task ON public.packaging_task_checklist USING btree (packaging_task_id)` |
 | packaging_task_checklist_packaging_task_id_item_id_key | btree | packaging_task_id, item_id | sim | sim |  | `CREATE UNIQUE INDEX packaging_task_checklist_packaging_task_id_item_id_key ON public.packaging_task_checklist USING btree (packaging_task_id, item_id)` |
 | packaging_task_checklist_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX packaging_task_checklist_pkey ON public.packaging_task_checklist USING btree (id)` |
@@ -68,8 +66,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` |
+| USING | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` |
+| WITH CHECK | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` |
 
 
 ## Triggers
@@ -84,6 +82,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
