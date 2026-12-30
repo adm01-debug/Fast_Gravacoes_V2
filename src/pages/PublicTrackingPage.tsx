@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { trackingLimiter } from '@/lib/rateLimiter';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -57,6 +58,13 @@ export default function PublicTrackingPage() {
     // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
     const safeQuery = query.trim();
     if (!safeQuery) return;
+
+    // Limite do lado do navegador e conveniencia de UI: evita rajada de
+    // clique martelando a RPC publica. Quem barra de verdade e o servidor.
+    if (!trackingLimiter.tryAcquire()) {
+      setError(t('tracking.tooManyRequests'));
+      return;
+    }
 
     setLoading(true);
     setError(null);

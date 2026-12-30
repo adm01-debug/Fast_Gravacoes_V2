@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
-import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet } from 'lucide-react';
+import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
 import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
@@ -32,7 +32,12 @@ export default function SPCDashboard() {
   const { data: parameters, isLoading: loadingParams } = useSPCParameters();
   const { data: measurements } = useSPCMeasurements(selectedParameter?.id || null, 50);
   const { data: alerts } = useSPCAlerts(true);
-  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits } = useSPCMutations();
+  const {
+    data: lastCapability,
+    isLoading: loadingCapability,
+    isError: capabilityError,
+  } = useSPCCapability(selectedParameter?.id || null);
+  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits, saveCapabilitySnapshot } = useSPCMutations();
 
   const chartData = useMemo(() => {
     if (!measurements || !selectedParameter) return [];
@@ -97,6 +102,25 @@ export default function SPCDashboard() {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
+  };
+
+  const handleSaveCapability = () => {
+    if (!selectedParameter || !capability || !measurements || measurements.length === 0) {
+      toast.error('Selecione um parâmetro com medições suficientes (mínimo 5) para registrar a capacidade.');
+      return;
+    }
+    // Período analisado = janela das medições que alimentaram o Cp/Cpk.
+    const momentos = measurements.map(m => m.measured_at).sort();
+    saveCapabilitySnapshot.mutate({
+      parameter_id: selectedParameter.id,
+      period_start: momentos[0],
+      period_end: momentos[momentos.length - 1],
+      sample_count: measurements.length,
+      mean: capability.mean,
+      std_deviation: capability.stdDev,
+      cp: capability.cp,
+      cpk: capability.cpk,
+    });
   };
 
   const handleGenerateAIPlan = () => {
@@ -252,6 +276,59 @@ export default function SPCDashboard() {
                   <p className="text-[10px] text-muted-foreground mt-4 italic">
                     💡 Padrões de variação não aleatória detectados pelas regras de corrida. Recomenda-se verificação de setup ou calibração de ferramenta.
                   </p>
+                </CardContent>
+              </Card>
+            )}
+            {selectedParameter && (
+              <Card className="glass-card border-border/60 overflow-hidden">
+                <CardHeader className="py-3 bg-muted/40 border-b border-border/60">
+                  <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <History className="h-4 w-4" />
+                    Histórico de Capacidade do Processo
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-4">
+                  {loadingCapability ? (
+                    <p className="text-xs text-muted-foreground font-medium">Carregando último registro...</p>
+                  ) : capabilityError ? (
+                    <p className="text-xs text-destructive font-medium">
+                      Não foi possível carregar o histórico de capacidade deste parâmetro.
+                    </p>
+                  ) : lastCapability ? (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cp registrado</p>
+                        <p className="text-xl font-black">{lastCapability.cp?.toFixed(2) ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cpk registrado</p>
+                        <p className="text-xl font-black">{lastCapability.cpk?.toFixed(2) ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Amostras</p>
+                        <p className="text-xl font-black">{lastCapability.sample_count}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Calculado em</p>
+                        <p className="text-sm font-bold">{format(new Date(lastCapability.calculated_at), 'dd/MM/yyyy HH:mm')}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground font-medium italic">
+                      Nenhuma capacidade registrada para este parâmetro. Registre a atual para começar o histórico.
+                    </p>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 text-[10px] font-bold uppercase h-8"
+                    onClick={handleSaveCapability}
+                    disabled={!capability || saveCapabilitySnapshot.isPending}
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    {saveCapabilitySnapshot.isPending ? 'Registrando...' : 'Registrar capacidade atual'}
+                  </Button>
                 </CardContent>
               </Card>
             )}
