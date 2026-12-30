@@ -6,7 +6,7 @@ import { ptBR } from 'date-fns/locale';
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
+
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -108,39 +108,37 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
                   </td>
                   {machine.data.map((day) => (
                     <td key={day.date} className="p-0">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div
-                              className={cn(
-                                "w-full h-8 rounded-sm transition-all hover:scale-110 hover:z-20 cursor-help",
-                                day.oee === 0 ? "bg-muted/10" : ""
-                              )}
-                              style={{ 
-                                backgroundColor: day.oee > 0 ? getOEEColor(day.oee) : undefined,
-                                opacity: day.oee > 0 ? 0.85 : 0.2
-                              }}
-                            />
-                          </TooltipTrigger>
-                          <TooltipContent className="bg-black/95 border-primary/20 backdrop-blur-md">
-                            <div className="text-[10px] space-y-1">
-                              <p className="font-bold text-primary">{machine.machineName}</p>
-                              <p className="text-muted-foreground">{format(parseISO(day.date), 'PPPP', { locale: ptBR })}</p>
-                              <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2">
-                                <p className="text-white font-black text-xs">OEE: {day.oee}%</p>
-                                <p className="text-indicator-info font-bold text-[10px]">Disp: {day.availability}%</p>
-                                <p className="text-indicator-warning font-bold text-[10px]">Perf: {day.performance}%</p>
-                                <p className="text-accent-purple font-bold text-[10px]">Qual: {day.quality}%</p>
-                              </div>
-                              <p className="text-[9px] italic opacity-70 mt-2">
-                                {day.oee >= 85 ? 'Desempenho de classe mundial' : 
-                                 day.oee >= 65 ? 'Dentro da faixa operacional' : 
-                                 day.oee > 0 ? 'Necessita investigação de perdas' : 'Sem produção registrada'}
-                              </p>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div
+                            className={cn(
+                              "w-full h-8 rounded-sm transition-all hover:scale-110 hover:z-20 cursor-help",
+                              day.oee === 0 ? "bg-muted/10" : ""
+                            )}
+                            style={{ 
+                              backgroundColor: day.oee > 0 ? getOEEColor(day.oee) : undefined,
+                              opacity: day.oee > 0 ? 0.85 : 0.2
+                            }}
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent className="bg-black/95 border-primary/20 backdrop-blur-md">
+                          <div className="text-[10px] space-y-1">
+                            <p className="font-bold text-primary">{machine.machineName}</p>
+                            <p className="text-muted-foreground">{format(parseISO(day.date), 'PPPP', { locale: ptBR })}</p>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2">
+                              <p className="text-white font-black text-xs">OEE: {day.oee}%</p>
+                              <p className="text-indicator-info font-bold text-[10px]">Disp: {day.availability}%</p>
+                              <p className="text-indicator-warning font-bold text-[10px]">Perf: {day.performance}%</p>
+                              <p className="text-accent-purple font-bold text-[10px]">Qual: {day.quality}%</p>
                             </div>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                            <p className="text-[11px] italic opacity-70 mt-2">
+                              {day.oee >= 85 ? 'Desempenho de classe mundial' : 
+                               day.oee >= 65 ? 'Dentro da faixa operacional' : 
+                               day.oee > 0 ? 'Necessita investigação de perdas' : 'Sem produção registrada'}
+                            </p>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
                     </td>
                   ))}
                 </tr>
@@ -148,7 +146,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
             </tbody>
           </table>
           <div className="mt-4 flex justify-end">
-             <p className="text-[9px] text-muted-foreground uppercase font-black">Scroll horizontal para ver histórico completo →</p>
+             <p className="text-[11px] text-muted-foreground uppercase font-black">Scroll horizontal para ver histórico completo →</p>
           </div>
         </div>
       </CardContent>
