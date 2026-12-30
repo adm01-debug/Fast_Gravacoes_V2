@@ -150,7 +150,7 @@ className="gradient-primary-subtle"`}
                       <span className="text-[10px] text-muted-foreground/60">32×32px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline" aria-label="Ação"><Star /></Button>
+                      <Button size="icon" variant="outline" aria-label="Favoritar"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon</span>
                       <span className="text-[10px] text-muted-foreground/60">40×40px</span>
                     </div>
