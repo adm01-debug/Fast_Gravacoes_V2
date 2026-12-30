@@ -1,12 +1,10 @@
-
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { authLimiter } from '@/lib/rateLimiter';
 
-// A.16.20: o `AuthService.signIn` so consulta o balde depois de
-// `AuthService.checkLockout(email)` — ou seja, a rajada de login ja gerou
-// requisicao ao servidor antes de o balde ver qualquer coisa. O `AuthProvider`
-// consulta antes, entao a sexta tentativa seguida e cortada no navegador.
-describe('authLimiter consultado antes do checkLockout (A.16.20)', () => {
+// A.16.20: o balde de autenticacao existia na lib e nunca era consultado; a
+// rajada de login ia direto para o servidor. O teste fixa o comportamento da
+// instancia usada pelo AuthProvider.
+describe('authLimiter (A.16.20)', () => {
   beforeEach(() => authLimiter.reset());
 
   it('libera a rajada inicial e corta a sexta tentativa seguida', () => {
@@ -18,8 +16,7 @@ describe('authLimiter consultado antes do checkLockout (A.16.20)', () => {
   it('informa a espera em milissegundos quando esta travado', () => {
     for (let i = 0; i < 5; i++) authLimiter.tryAcquire();
     expect(authLimiter.tryAcquire()).toBe(false);
-    const segundos = Math.max(1, Math.ceil(authLimiter.getWaitTime() / 1000));
-    expect(segundos).toBeGreaterThan(0);
+    expect(authLimiter.getWaitTime()).toBeGreaterThan(0);
   });
 
   it('recarrega devagar: 1 token a cada 10 segundos', () => {
