@@ -15,23 +15,40 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('quick job drawer opens and closes', async ({ page }) => {
-    await page.goto('/calendar');
+    // A.22b.25: este teste ia para `/calendar` (rota inexistente — só
+    // /calendar/daily|weekly|monthly existem), então o 404 renderizava, os
+    // `if (isVisible())` pulavam em silêncio e o teste passava sem abrir nada.
+    //
+    // O drawer NÃO abre por botão: `DailyCalendar.tsx:255` abre o
+    // QuickJobDrawer em `handleSlotClick`, ao clicar num slot livre da agenda.
+    // O `[data-testid="quick-job-drawer"]` que o teste antigo procurava nunca
+    // existiu; o componente real é um Sheet (role="dialog").
+    await page.goto('/calendar/daily');
+    await expectContent(page, /calend|agenda|cronograma/i);
 
-    // Look for FAB or new job button
-    const addBtn = page.locator('button').filter({ hasText: /novo job|add job|\+/i }).first();
-    if (await addBtn.isVisible()) {
-      await addBtn.click();
-      // Drawer or dialog should open
-      await expect(page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first()).toBeVisible({ timeout: 5_000 });
+    const slot = page.locator('[data-slot], [data-testid*="slot"]').first();
+    const slotVisivel = await slot.isVisible({ timeout: 10_000 }).catch(() => false);
 
-      // Close it
-      const closeBtn = page.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
-      if (await closeBtn.isVisible()) {
-        await closeBtn.click();
-      } else {
-        await page.keyboard.press('Escape');
-      }
+    if (!slotVisivel) {
+      // Sem slot clicável não há como exercitar o drawer; falhar aqui impede o
+      // teste de voltar a passar em silêncio (era o defeito original).
+      test.skip(true, 'Agenda sem slots clicáveis nesta conta/dia — ver A.22b.25');
+      return;
     }
+
+    await slot.click();
+    const drawer = page.locator('[role="dialog"]').first();
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
+
+    // Fechar é obrigatório: botão de cancelar/fechar, ou Escape como fallback.
+    const closeBtn = drawer.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
+    if (await closeBtn.isVisible().catch(() => false)) {
+      await closeBtn.click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    // Confirma que realmente fechou — antes não havia verificação nenhuma.
+    await expect(drawer).toBeHidden({ timeout: 5_000 });
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
@@ -140,20 +157,19 @@ test.describe('Jobs — status flow', () => {
     await login(page);
   });
 
-  test('production page loads without errors', async ({ page }) => {
-    await page.goto('/production');
+  test('kanban board loads without errors', async ({ page }) => {
+    // A.22.21: `/production` não é rota (só aparecia neste arquivo e renderizava
+    // o 404, então o teste passava sem carregar a tela). O quadro de OS é /kanban.
+    await page.goto('/kanban');
     await expect(page).not.toHaveURL(/500|error/);
-    await page.waitForLoadState('networkidle');
+    await expectContent(page, /Na Fila/i);
   });
 
-  test('jobs list renders with status badges', async ({ page }) => {
-    await page.goto('/production');
-    // Status badges should be visible
-    const badges = page.locator('[data-testid*="status"], .badge, span').filter({
-      hasText: /fila|queue|produção|production|finalizado|finished/i,
-    });
-    // Se houver dados, o primeiro badge precisa estar visivel; base vazia nao pode quebrar o teste.
-    if (await badges.count() > 0) await expect(badges.first()).toBeVisible();
+  test('jobs list renders status columns', async ({ page }) => {
+    await page.goto('/kanban');
+    // A.22.21: a checagem usava `if (await badges.count() > 0)`, que passava sem
+    // validar nada. O quadro termina de carregar e mostra as etapas da OS.
+    await expectContent(page, /Na Fila/i);
     await expect(page).not.toHaveURL(/error/);
   });
 });
