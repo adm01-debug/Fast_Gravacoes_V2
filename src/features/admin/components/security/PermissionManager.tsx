@@ -70,9 +70,7 @@ export function PermissionManager() {
     isLoading,
     isSaving,
     fetchPermissions,
-    togglePermission,
-    hasPermission
-  } = useRolePermissions(selectedRole);
+    togglePermission  } = useRolePermissions(selectedRole);
 
   const [togglingPerm, setTogglingPerm] = useState<string | null>(null);
 
@@ -98,13 +96,6 @@ export function PermissionManager() {
     setTogglingPerm(null);
   };
 
-  const countGrantedPermissions = (role: AppRole) => {
-    // Note: Since useRolePermissions is now keyed to selectedRole,
-    // this count is only accurate for the selected tab.
-    // For a better UX, we'd need a multi-role hook or more complex state.
-    if (role === selectedRole) return permissions.length;
-    return 0; // Simplified for now
-  };
 
   if (isLoading && permissions.length === 0) {
     return (
@@ -232,8 +223,8 @@ export function PermissionManager() {
               </div>
 
               {!isCoordinator && (
-                <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <p className="text-sm text-amber-600 dark:text-amber-400">
+                <div className="p-4 rounded-lg bg-warning/10 border border-warning/20">
+                  <p className="text-sm text-warning dark:text-warning">
                     <Lock className="h-4 w-4 inline mr-2" />
                     Apenas coordenadores podem modificar permissões.
                   </p>
