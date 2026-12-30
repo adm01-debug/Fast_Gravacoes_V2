@@ -28,8 +28,10 @@ import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useBackNavigation } from '@/hooks/use-back-navigation';
+import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { trackNavBack } from '@/lib/navTelemetry';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -290,7 +292,7 @@ export function MobileNavigation() {
   const { isVisible } = useScrollDirection({ threshold: 20 });
   // Sem destino fixo para onde voltar: `href` do item so existe porque o
   // tipo exige, e quem executa a acao e o `onClick` do botao.
-  const { voltar } = useBackNavigation({ origin: 'mobile-header' });
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
   const primaryItems = useMemo(() => {
@@ -373,16 +375,13 @@ export function MobileNavigation() {
               exit={{ width: 0, opacity: 0 }}
               className="flex-1 flex overflow-hidden"
             >
-              {/* N60: o item declarava href:'/' para satisfazer o tipo, mas o
-                  MobileNavButton nunca le item.href -- quem navega e o onClick
-                  abaixo (history/fallback). O href mentia: para o leitor de tela
-                  e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '/' }}
                 isActive={false}
                 onClick={() => {
                   SoundFeedback.navBack();
-                  voltar();
+                  trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
+                  if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
                 }}
                 onHaptic={() => trigger('light')}
               />
