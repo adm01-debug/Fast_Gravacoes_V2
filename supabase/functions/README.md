@@ -1,9 +1,10 @@
 # Edge Functions — inventário de autenticação
 
-34 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
+report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
+protege no handler — justificativa no config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -49,12 +50,11 @@ Classificação:
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
-| image-optimizer | public-stub | não implementado — sempre responde 501, sem side effect |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
 | pdf-generator | user | `auth.getUser()` |
-| rate-limit-check | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
 | send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
