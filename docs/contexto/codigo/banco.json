@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 278,
+ "migrations": 260,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "31 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "27 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -42,7 +42,6 @@
   "apply_job_sequence",
   "approve_maintenance_record",
   "archive_finished_jobs",
-  "archive_jobs",
   "assign_packaging_task",
   "audit_job_changes",
   "audit_job_status_change",
@@ -67,7 +66,6 @@
   "cron_expected_interval_minutes",
   "enforce_packaging_checklist_before_ship",
   "get_cron_health",
-  "get_finished_jobs_for_evolution",
   "get_packaging_leaderboard",
   "get_packaging_manifest",
   "get_public_tracking",
@@ -84,7 +82,6 @@
   "increment_sheet_view_count",
   "increment_technical_sheet_version",
   "insert_csp_report_dedup",
-  "list_login_lockouts",
   "log_job_status_change",
   "log_security_violation",
   "log_technical_sheet_change",
@@ -100,19 +97,14 @@
   "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
-  "production_losses_aplicar_contador",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
   "record_packaging_defect",
-  "refresh_machine_health_metrics",
   "refresh_operator_rankings",
-  "release_login_lockout",
-  "resolve_kpi_alert",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
   "save_tpm_checklist_snapshot",
-  "security_events_limita_severidade_do_cliente",
   "snapshot_cron_health",
   "trigger_auto_promotion",
   "trigger_send_tpm_email",
@@ -122,7 +114,6 @@
   "update_updated_at_column",
   "validate_inventory_stock",
   "validate_job_cancel_reason",
-  "validate_job_delete_allowed",
   "validate_job_rework_depth",
   "validate_packaging_loss_reason",
   "validate_stock_before_movement",
@@ -149,13 +140,6 @@
    "evento": "update",
    "tabela": "abc_cost_pools",
    "funcao": "update_updated_at_column"
-  },
-  {
-   "nome": "trg_normalize_functions_base_url",
-   "quando": "before",
-   "evento": "insert or update",
-   "tabela": "app_private.runtime_config",
-   "funcao": "app_private"
   },
   {
    "nome": "audit_log_no_delete",
@@ -317,13 +301,6 @@
    "evento": "update",
    "tabela": "jobs",
    "funcao": "on_job_finished_create_packaging_task"
-  },
-  {
-   "nome": "trg_validate_job_delete_allowed",
-   "quando": "before",
-   "evento": "delete",
-   "tabela": "jobs",
-   "funcao": "validate_job_delete_allowed"
   },
   {
    "nome": "trg_validate_job_rework_depth",
@@ -550,13 +527,6 @@
    "funcao": "update_updated_at_column"
   },
   {
-   "nome": "trg_production_losses_contador",
-   "quando": "after",
-   "evento": "insert",
-   "tabela": "production_losses",
-   "funcao": "production_losses_aplicar_contador"
-  },
-  {
    "nome": "update_production_lots_updated_at",
    "quando": "before",
    "evento": "update",
@@ -611,13 +581,6 @@
    "evento": "insert or update of is_default",
    "tabela": "saved_filters",
    "funcao": "ensure_single_default_filter"
-  },
-  {
-   "nome": "security_events_limita_severidade_do_cliente",
-   "quando": "before",
-   "evento": "insert",
-   "tabela": "security_events",
-   "funcao": "security_events_limita_severidade_do_cliente"
   },
   {
    "nome": "update_shift_checklist_templates_updated_at",
@@ -776,11 +739,6 @@
  ],
  "cron_jobs": [
   {
-   "nome": "archive-finished-jobs-daily",
-   "agenda": "7 4 * * *",
-   "migration": "20261128130000_f038_arquivar_os_concluida.sql"
-  },
-  {
    "nome": "auto-promote-jobs-fallback",
    "agenda": "*/5 * * * *",
    "migration": "20260512110942_cb61b4fe-9a86-40b9-9d12-24764f730f0e.sql",
@@ -795,11 +753,6 @@
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
-  },
-  {
-   "nome": "refresh-machine-health-metrics",
-   "agenda": "10 4 * * *",
-   "migration": "20261129110000_refresh_machine_health_metrics.sql"
   },
   {
    "nome": "rollup-cron-p95-daily",
@@ -1296,21 +1249,12 @@
    "criada_em": "20261008160000_runtime_config_edge_auth.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [
-    "trg_normalize_functions_base_url"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },
   "archived_jobs": {
    "colunas": {
-    "CASE": {
-     "tipo": "when",
-     "nn": true,
-     "pk": false,
-     "default": "IS",
-     "ref": null
-    },
     "archived_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -1338,90 +1282,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "actual_end_time": "string | null",
-    "actual_start_time": "string | null",
-    "archived_at": "string",
-    "cancel_reason": "string | null",
-    "children": "Json",
-    "client": "string",
-    "created_at": "string",
-    "delay_reason": "string | null",
-    "end_time": "string | null",
-    "estimated_duration": "number",
-    "external_ref": "string | null",
-    "gravure_color": "string | null",
-    "id": "string",
-    "loss_category": "string | null",
-    "lost_pieces": "number | null",
-    "machine_id": "string | null",
-    "notes": "string | null",
-    "operator_id": "string | null",
-    "order_number": "string",
-    "parent_job_id": "string | null",
-    "priority": "string",
-    "produced_quantity": "number | null",
-    "product": "string",
-    "product_category_id": "string | null",
-    "production_photos": "string[] | null",
-    "quantity": "number",
-    "rework_reason": "string | null",
-    "scheduled_date": "string | null",
-    "shipment_id": "string | null",
-    "shipping_status": "string | null",
-    "sort_order": "number | null",
-    "start_time": "string | null",
-    "status": "string",
-    "technique_id": "string",
-    "updated_at": "string"
-   },
-   "drift": {
-    "so_na_migration": [
-     "CASE"
-    ],
-    "so_no_types": [
-     "actual_end_time",
-     "actual_start_time",
-     "cancel_reason",
-     "client",
-     "created_at",
-     "delay_reason",
-     "end_time",
-     "estimated_duration",
-     "external_ref",
-     "gravure_color",
-     "id",
-     "loss_category",
-     "lost_pieces",
-     "machine_id",
-     "notes",
-     "operator_id",
-     "order_number",
-     "parent_job_id",
-     "priority",
-     "produced_quantity",
-     "product",
-     "product_category_id",
-     "production_photos",
-     "quantity",
-     "rework_reason",
-     "scheduled_date",
-     "shipment_id",
-     "shipping_status",
-     "sort_order",
-     "start_time",
-     "status",
-     "technique_id",
-     "updated_at"
-    ]
-   },
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "erp-api"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "audit_log": {
    "colunas": {
@@ -1633,16 +1498,6 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "backup_id": "string",
-    "created_at": "string",
-    "id": "string",
-    "tables_backed_up": "Json"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "backup-scheduler"
@@ -1781,14 +1636,6 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261028223000_bitrix_oauth_states.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "state": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync"
@@ -2742,32 +2589,11 @@
    ],
    "fks": [],
    "criada_em": "20261001152000_csp_violation_reports.sql",
-   "colunas_types": {
-    "blocked_uri": "string | null",
-    "column_number": "number | null",
-    "created_at": "string",
-    "disposition": "string | null",
-    "document_uri": "string | null",
-    "effective_directive": "string | null",
-    "id": "string",
-    "line_number": "number | null",
-    "original_policy": "string | null",
-    "raw": "Json",
-    "referrer": "string | null",
-    "source_file": "string | null",
-    "status_code": "number | null",
-    "user_agent": "string | null",
-    "violated_directive": "string | null"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "daily_summaries": {
    "colunas": {
@@ -3255,7 +3081,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "health-monitor"
    ],
@@ -3946,19 +3772,6 @@
     "created_by->auth"
    ],
    "criada_em": "20260520000001_security_rls_indexes_fixes.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "created_by": "string | null",
-    "id": "string",
-    "is_active": "boolean",
-    "key_hash": "string",
-    "last_used_at": "string | null",
-    "name": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "erp-api"
@@ -5554,13 +5367,11 @@
    "colunas_types": {
     "actual_end_time": "string | null",
     "actual_start_time": "string | null",
-    "cancel_reason": "string | null",
     "client": "string",
     "created_at": "string",
     "delay_reason": "string | null",
     "end_time": "string | null",
     "estimated_duration": "number",
-    "external_ref": "string | null",
     "gravure_color": "string | null",
     "id": "string",
     "loss_category": "string | null",
@@ -5587,7 +5398,10 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "cancel_reason",
+     "external_ref"
+    ],
     "so_no_types": [
      "delay_reason",
      "loss_category",
@@ -5595,7 +5409,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 27,
+   "usada_no_front": 28,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -5612,7 +5426,6 @@
     "tr_audit_job_status",
     "trg_job_cancelled_hold_packaging",
     "trg_on_job_finished_create_packaging_task",
-    "trg_validate_job_delete_allowed",
     "trg_validate_job_rework_depth",
     "trigger_check_job_overlap",
     "trigger_log_job_status_change",
@@ -5714,11 +5527,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "login_audit": {
    "colunas": {
@@ -9917,7 +9730,6 @@
     "delay_reason": "string | null",
     "id": "string",
     "job_id": "string",
-    "loss_reason": "string | null",
     "notes": "string | null",
     "package_type": "string | null",
     "packages_count": "number | null",
@@ -9930,7 +9742,9 @@
     "was_overdue_on_complete": "boolean"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "loss_reason"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 6,
@@ -10574,9 +10388,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [
-    "trg_production_losses_contador"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -10843,6 +10655,7 @@
     "create-operator",
     "erp-api",
     "health-check",
+    "metrics-collector",
     "update-operator"
    ],
    "triggers": [
@@ -12202,9 +12015,7 @@
     "health-monitor",
     "security-alert"
    ],
-   "triggers": [
-    "security_events_limita_severidade_do_cliente"
-   ],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -14125,16 +13936,7 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "collected_at": "string",
-    "id": "string",
-    "metrics": "Json"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "metrics-collector"
    ],
@@ -17826,9 +17628,9 @@
     "auto-promote-jobs",
     "bitrix24-sync",
     "calculate-inventory-intelligence",
+    "calculate-rankings",
     "cron-alert-email",
     "erp-api",
-    "metrics-collector",
     "send-push-notification"
    ],
    "triggers": [],
@@ -17932,7 +17734,40 @@
    "nao_usada": false
   }
  },
- "tabelas_so_no_types": [],
+ "tabelas_so_no_types": [
+  {
+   "tabela": "email_verification_tokens",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "gamification_settings",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_equipment",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_waste",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "shipment_costs",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "tpm_execution_checklist",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_challenges",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_credentials",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  }
+ ],
  "tabelas_usadas_no_codigo_sem_definicao": [
   "backups"
  ],
@@ -17949,11 +17784,6 @@
   },
   {
    "nome": "archive_finished_jobs",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "archive_jobs",
    "definida": true,
    "usada_em": 1
   },
@@ -17983,11 +17813,6 @@
    "usada_em": 1
   },
   {
-   "nome": "get_finished_jobs_for_evolution",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "get_packaging_leaderboard",
    "definida": true,
    "usada_em": 1
@@ -17998,7 +17823,7 @@
    "usada_em": 1
   },
   {
-   "nome": "increment_sheet_view_count",
+   "nome": "increment_job_lost_pieces",
    "definida": true,
    "usada_em": 1
   },

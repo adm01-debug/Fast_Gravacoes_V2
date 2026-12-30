@@ -6,13 +6,13 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (404)",
-   "src/features (149)",
+   "src/components (403)",
+   "src/features (144)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (118)",
-   "src/hooks (55)",
+   "src/features (113)",
+   "src/hooks (54)",
    "src/components (15)"
   ],
   "servicos_logica": [
@@ -21,9 +21,9 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (133)",
-   "tests/ (19)",
-   "outro (18)"
+   "co-localizado (*.test) (104)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (628)"
+  ".tsx (622)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat: tela de violacoes de CSP no painel de seguranca (#342)",
-   "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)",
-   "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)",
-   "feat: cria tela e acao para os alertas de kpi persistidos (#328)",
-   "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)"
+   "fix: dar nome acessivel aos setores do grafico de status em /kpis (#299)",
+   "chore: registra etapas 001-003 do plano de QA com a evidência de cada uma (#293)",
+   "fix: passa redirectTo explicito no pedido de recuperacao de senha (etapa 006) (#294)",
+   "fix: isola public.has_role e revoga EXECUTE de anon/authenticated (#292)",
+   "fix: encerra o laco entre /auth e / quando o 2FA nao pode ser desafiado (#291)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

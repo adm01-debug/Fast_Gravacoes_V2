@@ -10,19 +10,15 @@
  "shared": [
   "supabase/functions/_shared/auth.test.ts",
   "supabase/functions/_shared/auth.ts",
-  "supabase/functions/_shared/checkStatus.ts",
   "supabase/functions/_shared/contracts.test.ts",
   "supabase/functions/_shared/contracts.ts",
   "supabase/functions/_shared/cors.test.ts",
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/cronAuth.test.ts",
   "supabase/functions/_shared/cronAuth.ts",
-  "supabase/functions/_shared/emailDelivery.test.ts",
-  "supabase/functions/_shared/emailDelivery.ts",
   "supabase/functions/_shared/htmlEscape.ts",
   "supabase/functions/_shared/logger.test.ts",
   "supabase/functions/_shared/logger.ts",
-  "supabase/functions/_shared/operationalDay.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/test-utils.ts",
@@ -224,7 +220,7 @@
    "nome": "calculate-rankings",
    "entrada": "supabase/functions/calculate-rankings/index.ts",
    "arquivos": 1,
-   "linhas": 339,
+   "linhas": 386,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -233,7 +229,8 @@
     "jobs",
     "operator_achievements",
     "operator_machines",
-    "operator_rankings"
+    "operator_rankings",
+    "user_roles"
    ],
    "rpcs": [],
    "env": [
@@ -246,10 +243,8 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "auth.ts",
     "cors.ts",
-    "cronAuth.ts",
-    "logger.ts"
+    "cronAuth.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useGamification.ts"
@@ -375,7 +370,7 @@
    "nome": "cron-alert-email",
    "entrada": "supabase/functions/cron-alert-email/index.ts",
    "arquivos": 1,
-   "linhas": 362,
+   "linhas": 239,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -400,7 +395,6 @@
    "usa_shared": [
     "cors.ts",
     "cronAuth.ts",
-    "emailDelivery.ts",
     "htmlEscape.ts"
    ],
    "chamada_pelo_front": [],
@@ -511,7 +505,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 395,
+   "linhas": 355,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -519,7 +513,6 @@
     "POST"
    ],
    "tabelas": [
-    "archived_jobs",
     "erp_api_keys",
     "jobs",
     "machines",
@@ -581,7 +574,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 2,
-   "linhas": 448,
+   "linhas": 422,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -643,7 +636,7 @@
    "nome": "health-monitor",
    "entrada": "supabase/functions/health-monitor/index.ts",
    "arquivos": 1,
-   "linhas": 132,
+   "linhas": 118,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -662,7 +655,6 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
-    "checkStatus.ts",
     "cors.ts",
     "cronAuth.ts",
     "logger.ts"
@@ -699,14 +691,14 @@
    "nome": "metrics-collector",
    "entrada": "supabase/functions/metrics-collector/index.ts",
    "arquivos": 1,
-   "linhas": 81,
+   "linhas": 73,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
     "jobs",
     "machines",
-    "system_metrics",
-    "user_roles"
+    "profiles",
+    "system_metrics"
    ],
    "rpcs": [
     "count_active_operators_since",
@@ -720,8 +712,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "cronAuth.ts",
-    "operationalDay.ts"
+    "cronAuth.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -775,7 +766,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 336,
+   "linhas": 328,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -797,7 +788,6 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "emailDelivery.ts",
     "htmlEscape.ts",
     "logger.ts"
    ],
@@ -874,7 +864,7 @@
    "nome": "send-email-report",
    "entrada": "supabase/functions/send-email-report/index.ts",
    "arquivos": 1,
-   "linhas": 414,
+   "linhas": 413,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1065,7 +1055,7 @@
    "nome": "tpm-notifications",
    "entrada": "supabase/functions/tpm-notifications/index.ts",
    "arquivos": 1,
-   "linhas": 164,
+   "linhas": 144,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

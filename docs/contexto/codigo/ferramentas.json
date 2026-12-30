@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1121)",
-   "SQL (286)",
+   "TypeScript (1075)",
+   "SQL (268)",
    "Markdown (108)",
    "JavaScript (54)",
    "JSON (33)",
@@ -170,6 +170,7 @@
    "nome": "Automação local",
    "gatilhos": [
     "pull_request",
+    "push",
     "workflow_dispatch"
    ],
    "crons": [],
@@ -667,7 +668,7 @@
   {
    "arquivo": "docs/ARCHITECTURE.md",
    "titulo": "Guia de Arquitetura e Documentação Técnica",
-   "linhas": 249
+   "linhas": 244
   },
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
@@ -1001,7 +1002,7 @@
    "activity-feed",
    "admin-telemetry-realtime",
    "chat-${channel}",
-   "notifications-page-realtime-${userId}",
+   "notifications-page-realtime",
    "shift-handovers-realtime",
    "user-favorites-${user.id}"
   ]
@@ -1022,7 +1023,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 6
+    "ocorrencias": 5
    },
    {
     "papel": "assistant",
@@ -1053,10 +1054,11 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 51,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/*",
    "/auth",
+   "/design-system",
    "/install",
    "/reset-password",
    "/track"
@@ -1266,14 +1268,6 @@
    },
    {
     "rotulo": "Master API Hub",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Monitoramento",
     "papeis": [
      "admin",
      "coordinator",

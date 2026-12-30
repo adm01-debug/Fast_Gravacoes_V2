@@ -21,7 +21,6 @@
    "scripts/maintenance/lib.mjs"
   ],
   "src/App.tsx": [
-   "src/components/a11y/ScrollableRegionFocusGuard.tsx",
    "src/components/error/GlobalErrorBoundary.tsx",
    "src/components/offline/NetworkStatusToaster.tsx",
    "src/components/ui/sonner.tsx",
@@ -235,9 +234,7 @@
    "src/components/calendar/JobQuickActions.tsx",
    "src/components/calendar/types.ts",
    "src/components/ui/button.tsx",
-   "src/constants/index.ts",
    "src/features/jobs/index.ts",
-   "src/hooks/use-overflowing.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
   ],
@@ -262,7 +259,6 @@
    "src/components/calendar/types.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/tooltip.tsx",
-   "src/constants/index.ts",
    "src/features/jobs/index.ts",
    "src/hooks/use-haptic-feedback.tsx",
    "src/lib/utils.ts",
@@ -317,7 +313,6 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
-   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
@@ -353,7 +348,6 @@
    "src/components/ui/progress.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/jobs/index.ts",
-   "src/hooks/use-overflowing.ts",
    "src/lib/utils.ts"
   ],
   "src/components/dashboard/CompactTimeline.tsx": [
@@ -510,7 +504,6 @@
    "src/components/ui/table.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
-   "src/hooks/use-overflowing.ts",
    "src/integrations/supabase/client.ts",
    "src/types/scheduling.ts"
   ],
@@ -1065,7 +1058,6 @@
    "src/components/jobs/JobCostsTab.tsx",
    "src/components/jobs/JobInfoGrid.tsx",
    "src/components/jobs/JobInstructionsTab.tsx",
-   "src/components/jobs/JobLossesTab.tsx",
    "src/components/jobs/JobQualityTab.tsx",
    "src/components/jobs/JobQuickActions.tsx",
    "src/components/jobs/JobTraceabilityTab.tsx",
@@ -1087,7 +1079,6 @@
    "src/features/admin/components/audit/AuditEntryCard.tsx",
    "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
    "src/features/admin/index.ts",
-   "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
    "src/lib/utils.ts"
   ],
@@ -1106,17 +1097,6 @@
    "src/hooks/useTechnicalSheets.ts",
    "src/lib/sanitize.ts"
   ],
-  "src/components/jobs/JobLossesTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/components/ui/textarea.tsx",
-   "src/features/production/index.ts"
-  ],
   "src/components/jobs/JobQualityTab.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -1131,8 +1111,7 @@
   "src/components/jobs/JobQuickActions.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/features/jobs/index.ts",
-   "src/features/jobs/services/jobStateMachine.ts"
+   "src/features/jobs/index.ts"
   ],
   "src/components/jobs/JobTraceabilityTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -1475,7 +1454,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/tooltip.tsx",
    "src/features/jobs/index.ts",
-   "src/hooks/use-overflowing.ts",
    "src/lib/dateUtils.ts",
    "src/lib/utils.ts"
   ],
@@ -2269,7 +2247,6 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
-   "src/contexts/ReauthContext.tsx",
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
@@ -2710,7 +2687,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/ui/table.tsx": [
-   "src/hooks/use-overflowing.ts",
    "src/lib/utils.ts"
   ],
   "src/components/ui/tabs.tsx": [
@@ -2835,21 +2811,6 @@
    "src/features/admin/hooks/useCronP95Daily.ts",
    "src/lib/utils.ts"
   ],
-  "src/features/admin/components/monitoring/EdgeHealthCard.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/features/admin/hooks/useEdgeHealthHistory.ts",
-   "src/lib/utils.ts"
-  ],
-  "src/features/admin/components/monitoring/SystemMetricsCard.tsx": [
-   "src/components/ui/alert.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/features/admin/hooks/useSystemMetrics.ts",
-   "src/features/auth/index.ts"
-  ],
   "src/features/admin/components/security/ActiveDevicesPanel.tsx": [
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -2874,13 +2835,6 @@
    "src/features/admin/hooks/useRateLimitLogs.ts",
    "src/features/admin/hooks/useSecurityEvents.ts"
   ],
-  "src/features/admin/components/security/CspViolationsPanel.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/table.tsx",
-   "src/features/admin/hooks/useCspViolationReports.ts"
-  ],
   "src/features/admin/components/security/GeoBlockingSettings.tsx": [
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -2896,14 +2850,6 @@
    "src/features/admin/hooks/useGeoBlocking.ts",
    "src/features/auth/index.ts"
   ],
-  "src/features/admin/components/security/LoginLockoutsPanel.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/table.tsx",
-   "src/features/admin/hooks/useLoginLockouts.ts"
-  ],
   "src/features/admin/components/security/MFAEnroll.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2916,7 +2862,6 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/contexts/ReauthContext.tsx",
    "src/features/admin/components/security/MFAEnroll.tsx",
    "src/features/auth/index.ts"
   ],
@@ -3017,9 +2962,6 @@
   "src/features/admin/hooks/useCronP95Daily.ts": [
    "src/integrations/supabase/client.ts"
   ],
-  "src/features/admin/hooks/useCspViolationReports.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/admin/hooks/useDashboardPresets.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
@@ -3042,18 +2984,12 @@
   "src/features/admin/hooks/useDetailedAuditTrail.ts": [
    "src/integrations/supabase/client.ts"
   ],
-  "src/features/admin/hooks/useEdgeHealthHistory.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/admin/hooks/useFeatureFlags.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useGeoBlocking.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
-  ],
-  "src/features/admin/hooks/useLoginLockouts.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useMonitoringData.ts": [
    "src/integrations/supabase/client.ts"
@@ -3072,9 +3008,6 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/realtimeChannel.ts"
-  ],
-  "src/features/admin/hooks/useSystemMetrics.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useSystemStatusSummary.ts": [
    "src/integrations/supabase/client.ts"
@@ -3230,7 +3163,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/features/admin/index.ts",
-   "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
    "src/features/analytics/hooks/useKPIs.ts",
    "src/lib/utils.ts"
   ],
@@ -3256,14 +3188,6 @@
    "src/components/ui/progress.tsx",
    "src/features/analytics/hooks/useKPIs.ts",
    "src/lib/recharts.ts",
-   "src/lib/utils.ts"
-  ],
-  "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/features/analytics/hooks/useKPIAlerts.ts",
    "src/lib/utils.ts"
   ],
   "src/features/analytics/components/bi/losses/LossesTable.tsx": [
@@ -3550,9 +3474,6 @@
    "src/integrations/supabase/types.ts",
    "src/lib/fetchAllRows.ts"
   ],
-  "src/features/analytics/hooks/useKPIAlerts.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/analytics/hooks/useKPIs.ts": [
    "src/features/admin/index.ts",
    "src/features/jobs/index.ts",
@@ -3786,7 +3707,6 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useDailyDragDrop.ts": [
-   "src/constants/index.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/services/scheduling.ts",
    "src/integrations/supabase/client.ts"
@@ -3837,7 +3757,6 @@
    "src/lib/errorHandling.ts"
   ],
   "src/features/jobs/hooks/useSchedulingConflicts.ts": [
-   "src/constants/index.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts"
   ],
@@ -3875,7 +3794,6 @@
    "src/lib/realtimeChannel.ts"
   ],
   "src/features/jobs/hooks/useWeeklyDragDrop.ts": [
-   "src/constants/index.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/services/scheduling.ts",
    "src/integrations/supabase/client.ts"
@@ -3913,7 +3831,6 @@
    "src/features/jobs/services/jobsService.ts"
   ],
   "src/features/jobs/services/jobsService.ts": [
-   "src/features/jobs/lib/pending-queue.ts",
    "src/features/jobs/services/jobStateMachine.ts",
    "src/features/jobs/types/job.schema.ts",
    "src/integrations/supabase/client.ts",
@@ -4765,10 +4682,6 @@
    "src/hooks/shift-handover/shiftHandoverTypes.ts",
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/technical-sheets/useRegisterSheetView.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/logger.ts"
-  ],
   "src/hooks/technical-sheets/useTechnicalSheetMutations.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",
    "src/hooks/use-toast.ts",
@@ -5336,7 +5249,6 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/voice/VoiceCommands.tsx",
-   "src/features/auth/index.ts",
    "src/hooks/useGamification.ts",
    "src/lib/utils.ts"
   ],
@@ -5659,7 +5571,6 @@
    "src/features/analytics/lib/oeeReportExport.ts",
    "src/features/production/index.ts",
    "src/hooks/use-haptic-feedback.tsx",
-   "src/hooks/use-overflowing.ts",
    "src/lib/lazyWithRetry.ts",
    "src/lib/utils.ts"
   ],
@@ -5793,11 +5704,9 @@
    "src/components/planning/PendingQueueStats.tsx",
    "src/components/planning/pending-queue/PendingJobsView.tsx",
    "src/components/planning/pending-queue/SmartSuggestionsSection.tsx",
-   "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5808,7 +5717,6 @@
    "src/features/jobs/index.ts",
    "src/features/jobs/lib/pending-queue.ts",
    "src/features/jobs/services/jobStateMachine.ts",
-   "src/features/jobs/services/jobsService.ts",
    "src/hooks/useFuseSearch.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
@@ -5892,9 +5800,7 @@
    "src/components/voice/VoiceCommands.tsx",
    "src/features/admin/components/security/ActiveDevicesPanel.tsx",
    "src/features/admin/components/security/BlockedIPsPanel.tsx",
-   "src/features/admin/components/security/CspViolationsPanel.tsx",
    "src/features/admin/components/security/GeoBlockingSettings.tsx",
-   "src/features/admin/components/security/LoginLockoutsPanel.tsx",
    "src/features/admin/components/security/MFASettings.tsx",
    "src/features/admin/components/security/PermissionManager.tsx",
    "src/features/admin/components/security/PermissionMatrix.tsx",
@@ -5972,8 +5878,6 @@
    "src/features/admin/components/monitoring/CronHealthCard.tsx",
    "src/features/admin/components/monitoring/CronHealthHistoryCard.tsx",
    "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
-   "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-   "src/features/admin/components/monitoring/SystemMetricsCard.tsx",
    "src/features/admin/hooks/useMonitoringData.ts"
   ],
   "src/pages/SystemStatusPage.tsx": [
@@ -6035,7 +5939,6 @@
    "src/components/ui/card.tsx",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
-   "src/hooks/technical-sheets/useRegisterSheetView.ts",
    "src/hooks/useFuseSearch.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/integrations/supabase/client.ts"
@@ -6063,7 +5966,6 @@
    "src/components/voice/VoiceCommands.tsx",
    "src/features/inventory/index.ts",
    "src/features/jobs/index.ts",
-   "src/hooks/use-overflowing.ts",
    "src/hooks/useDebounce.ts",
    "src/hooks/useFuseSearch.ts",
    "src/integrations/supabase/client.ts",
@@ -6232,10 +6134,8 @@
    "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/calculate-rankings/index.ts": [
-   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/cronAuth.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/check-login-lockout/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -6257,7 +6157,6 @@
   "supabase/functions/cron-alert-email/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts",
-   "supabase/functions/_shared/emailDelivery.ts",
    "supabase/functions/_shared/htmlEscape.ts"
   ],
   "supabase/functions/cron-cleanup/index.ts": [
@@ -6294,7 +6193,6 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/health-monitor/index.ts": [
-   "supabase/functions/_shared/checkStatus.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts",
    "supabase/functions/_shared/logger.ts"
@@ -6303,8 +6201,7 @@
    "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/metrics-collector/index.ts": [
-   "supabase/functions/_shared/cronAuth.ts",
-   "supabase/functions/_shared/operationalDay.ts"
+   "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/ml-predictions/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -6316,7 +6213,6 @@
   "supabase/functions/new-device-alert/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/emailDelivery.ts",
    "supabase/functions/_shared/htmlEscape.ts",
    "supabase/functions/_shared/logger.ts"
   ],

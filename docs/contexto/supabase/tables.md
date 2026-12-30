@@ -9,14 +9,14 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.abc_activity_rates](tables/public/abc_activity_rates.md) | table | sim | 2 | 8 | não |  |
 | [public.abc_cost_pools](tables/public/abc_cost_pools.md) | table | sim | 2 | 8 | não |  |
 | [public.abc_job_costs](tables/public/abc_job_costs.md) | table | sim | 2 | 9 | não |  |
-| [public.archived_jobs](tables/public/archived_jobs.md) | table | sim | 1 | 35 | não |  |
+| [public.archived_jobs](tables/public/archived_jobs.md) | table | sim | 1 | 33 | não |  |
 | [public.audit_log](tables/public/audit_log.md) | table | sim | 2 | 13 | não |  |
 | [public.backup_logs](tables/public/backup_logs.md) | table | sim | 1 | 4 | não |  |
 | [public.bitrix24_field_mappings](tables/public/bitrix24_field_mappings.md) | table | sim | 2 | 8 | não |  |
 | [public.bitrix24_oauth_states](tables/public/bitrix24_oauth_states.md) | table | sim | 1 | 2 | não |  |
 | [public.bitrix24_oauth_tokens](tables/public/bitrix24_oauth_tokens.md) | table | sim | 1 | 6 | não |  |
 | [public.bitrix24_sync_history](tables/public/bitrix24_sync_history.md) | table | sim | 3 | 10 | não |  |
-| [public.blocked_ips](tables/public/blocked_ips.md) | table | sim | 2 | 11 | sim |  |
+| [public.blocked_ips](tables/public/blocked_ips.md) | table | sim | 2 | 11 | não |  |
 | [public.business_config](tables/public/business_config.md) | table | sim | 3 | 5 | não |  |
 | [public.chat_messages](tables/public/chat_messages.md) | table | sim | 3 | 7 | não |  |
 | [public.cron_health_history](tables/public/cron_health_history.md) | table | sim | 1 | 14 | não |  |
@@ -83,7 +83,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.production_losses](tables/public/production_losses.md) | table | sim | 2 | 8 | não |  |
 | [public.production_lots](tables/public/production_lots.md) | table | sim | 2 | 12 | não |  |
 | [public.profiles](tables/public/profiles.md) | table | sim | 7 | 6 | não |  |
-| [public.push_notifications](tables/public/push_notifications.md) | table | sim | 4 | 10 | sim |  |
+| [public.push_notifications](tables/public/push_notifications.md) | table | sim | 4 | 10 | não |  |
 | [public.push_subscriptions](tables/public/push_subscriptions.md) | table | sim | 1 | 7 | não |  |
 | [public.qr_scan_history](tables/public/qr_scan_history.md) | table | sim | 2 | 7 | não |  |
 | [public.query_telemetry](tables/public/query_telemetry.md) | table | sim | 3 | 13 | não |  |
@@ -93,7 +93,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.reward_redemptions](tables/public/reward_redemptions.md) | table | sim | 2 | 6 | não |  |
 | [public.rls_test_results](tables/public/rls_test_results.md) | table | sim | 1 | 8 | não |  |
 | [public.role_permissions](tables/public/role_permissions.md) | table | sim | 2 | 9 | não |  |
-| [public.security_events](tables/public/security_events.md) | table | sim | 2 | 9 | sim |  |
+| [public.security_events](tables/public/security_events.md) | table | sim | 2 | 9 | não |  |
 | [public.shift_checklist_templates](tables/public/shift_checklist_templates.md) | table | sim | 2 | 10 | não |  |
 | [public.shift_handover_checklist](tables/public/shift_handover_checklist.md) | table | sim | 3 | 8 | não |  |
 | [public.shift_handovers](tables/public/shift_handovers.md) | table | sim | 3 | 13 | não |  |
