@@ -25,7 +25,7 @@ import { TPMReports } from '@/features/maintenance/components/TPMReports';
 import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -222,30 +222,18 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <Breadcrumbs />
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-              </h1>
-              <FavoriteButton
-                path="/tpm"
-                name="TPM"
-              />
-            </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <VoiceButton />
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
+        <PageHeader
+          showBreadcrumbs={false}
+          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
+          description="QUALIDADE + VELOCIDADE"
+          actions={
+            <>
+              <FavoriteButton path="/tpm" name="TPM" />
+              <VoiceButton />
+              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+              <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
+                <Command className="h-3 w-3" />K para buscar
+              </Badge>
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
@@ -271,8 +259,9 @@ export default function TPMDashboard() {
               onSubmit={(data) => createSchedule.mutate(data)}
               isSubmitting={createSchedule.isPending}
             />
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
