@@ -108,7 +108,7 @@ export function ABCActivityRatesCard({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium">{activity.name}</h3>
+                  <h4 className="font-medium">{activity.name}</h4>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
