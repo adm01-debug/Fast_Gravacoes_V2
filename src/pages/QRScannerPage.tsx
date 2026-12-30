@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { QRScanner } from "@/components/qrcode/QRScanner";
 import { ScanHistory } from "@/components/qrcode/ScanHistory";
@@ -13,6 +12,7 @@ import { useTabParam } from '@/hooks/use-tab-param';
 import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
   const [activeTab, setActiveTab] = useTabParam<"scanner" | "history" | "stats">("scanner", ["scanner", "history", "stats"] as const);
   // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe

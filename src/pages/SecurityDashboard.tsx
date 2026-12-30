@@ -42,18 +42,15 @@ import { PushNotificationSettings } from '@/features/admin/components/security/P
 
 import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { useTabDefault } from '@/hooks/use-tab-default';
 
-
-
-// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
-type AbasSeguranca = 'overview' | 'devices' | 'mfa' | 'password' | 'alerts';
-const ABAS_ABASSEGURANCA: readonly AbasSeguranca[] = ['overview','devices','mfa','password','alerts'];
 
 export default function SecurityDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'devices', 'mfa', 'password', 'alerts', 'events']);
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
@@ -64,7 +61,6 @@ export default function SecurityDashboard() {
   const securityReadError = blockedIPsError || rateLimitError || eventsError;
   const { isMFAEnabled } = useMFA();
   const { devices } = useUserDevices();
-  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasSeguranca>('overview', ABAS_ABASSEGURANCA);
 
   if (!isCoordinator && !isManager) {
     return <Navigate to="/" replace />;
@@ -77,7 +73,6 @@ export default function SecurityDashboard() {
     e.severity === 'critical' || e.severity === 'error'
   ).length || 0;
   const trustedDevices = devices?.filter(d => d.is_trusted).length || 0;
-
 
   return (
     <MainLayout>
@@ -188,7 +183,7 @@ export default function SecurityDashboard() {
       </div>
 
       {/* Main Content */}
-      <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasSeguranca)} className="space-y-4">
+      <Tabs {...propriedadesAbas} className="space-y-4">
         <TabsList className="flex flex-wrap h-auto w-full gap-1">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
