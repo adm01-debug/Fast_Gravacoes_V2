@@ -9,6 +9,7 @@ import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
 import { type AppRole } from '@/features/auth';
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 // Define common role sets
 const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
@@ -44,7 +45,7 @@ export const navGroups: NavGroup[] = [
     label: 'Analytics',
     items: [
       { icon: BarChart3, label: 'BI Executivo', href: '/bi', allowedRoles: STAFF_ONLY },
-      { icon: Factory, label: 'Produção 10/10', href: '/executive', allowedRoles: STAFF_ONLY },
+      { icon: Factory, label: ROUTE_LABELS['/executive'], href: '/executive', allowedRoles: STAFF_ONLY },
       { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder', allowedRoles: STAFF_ONLY },
       { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis', allowedRoles: STAFF_ONLY },
       { icon: Gauge, label: 'OEE', href: '/oee', allowedRoles: STAFF_ONLY },
@@ -60,7 +61,6 @@ export const navGroups: NavGroup[] = [
     items: [
       { icon: Wrench, label: 'TPM', href: '/tpm', allowedRoles: STAFF_ONLY },
       // A.4.62: tela do checklist autonomo aceita operador, ao contrario de /tpm.
-      { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
@@ -90,7 +90,7 @@ export const navGroups: NavGroup[] = [
     label: 'Inteligência',
     items: [
       { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY, flag: 'mlPredictions' },
-      { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
+      { icon: Cpu, label: ROUTE_LABELS['/digital-twin'], href: '/digital-twin', allowedRoles: STAFF_ONLY },
       { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
       { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
       { icon: FileText, label: 'Documentos', href: '/documents', allowedRoles: STAFF_ONLY },
@@ -152,4 +152,15 @@ export function itemDoMenuVisivel(
  */
 export function sidebarDeveRecolher(collapsed: boolean, isMobile: boolean, isTablet: boolean): boolean {
   return collapsed && !isMobile && !isTablet;
+}
+
+/**
+ * A.18.93: o nome da tela estava em tres lugares — migalha e titulo da aba leem
+ * `routeLabels.ts`, e o menu tinha o proprio texto. Resultado: `/kpis` dizia
+ * "KPIs" na migalha e "KPIs e Ocupacao" no menu, e o mesmo valia para outras
+ * telas. O menu passa a ler a fonte unica; `item.label` fica so como fallback
+ * para rota ainda nao declarada em `ROUTE_LABELS`.
+ */
+export function rotuloDoMenu(item: Pick<NavItem, 'href' | 'label'>): string {
+  return ROUTE_LABELS[item.href] ?? item.label;
 }
