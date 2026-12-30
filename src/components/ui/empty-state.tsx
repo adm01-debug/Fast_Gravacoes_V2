@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
-import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   FileQuestion,
   Search,
@@ -13,10 +12,12 @@ import {
   Calendar,
   AlertCircle,
   Plus,
+  Package,
   Wrench,
   BarChart3,
   Bell,
   CheckCircle2,
+  Clock,
   Settings,
   ShieldAlert,
   Zap,
@@ -439,7 +440,7 @@ export const EmptyStates = {
         variant="no-data"
         title="Nenhuma ordem de produção"
         description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate(ROUTE_PATHS.newJob) }}
+        action={{ label: "Nova Ordem", onClick: () => navigate("/new-job") }}
       />
     );
   },
