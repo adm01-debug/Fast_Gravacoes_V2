@@ -3,8 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown, Target } from "lucide-react";
-import { motion } from "framer-motion";
+import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -12,10 +11,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 interface LossesTableProps {
   jobs: any[];
   onExport: (format: 'csv' | 'pdf', type: string) => void;
-  onShowDetails?: (job: any) => void;
 }
 
-export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps) {
+export function LossesTable({ jobs, onExport }: LossesTableProps) {
   const navigate = useNavigate();
 
   return (
@@ -91,7 +89,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                         isCritical && "bg-rose-500/5 hover:bg-rose-500/10 shadow-[inset_0_0_20px_rgba(244,63,94,0.05)]",
                         isExtreme && "bg-rose-500/10 hover:bg-rose-500/15"
                       )} 
-                      onClick={() => onShowDetails ? onShowDetails(job) : navigate(`/job/${job.id}`)}
+                      onClick={() => navigate(`/job/${job.id}`)}
                     >
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">
@@ -123,20 +121,13 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                           <Badge 
                             variant="outline" 
                             className={cn(
-                              "font-mono transition-all duration-300 relative overflow-hidden",
+                              "font-mono transition-all duration-300",
                               isCritical 
                                 ? "text-rose-500 border-rose-500/50 bg-rose-500/10 shadow-[0_0_10px_rgba(244,63,94,0.3)] group-hover/row:scale-110" 
                                 : "text-muted-foreground border-white/10"
                             )}
                           >
-                            {isCritical && (
-                              <motion.div 
-                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
-                                animate={{ x: ['-100%', '100%'] }}
-                                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-                              />
-                            )}
-                            <span className="relative z-10">{job.lost_pieces} PCS</span>
+                            {job.lost_pieces} PCS
                           </Badge>
                         </div>
                       </TableCell>
@@ -160,7 +151,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex flex-col items-end group/cost relative">
+                        <div className="flex flex-col items-end">
                           <span className={cn(
                             "font-mono text-sm font-bold",
                             isCritical ? "text-rose-400" : "text-white"
@@ -173,17 +164,6 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                               Alto Impacto
                             </div>
                           )}
-                          <div className="absolute right-0 top-full mt-1 bg-black/95 border border-white/10 p-2 rounded-lg opacity-0 group-hover/cost:opacity-100 transition-opacity z-50 min-w-[150px] pointer-events-none shadow-2xl">
-                            <p className="text-[10px] text-muted-foreground uppercase mb-1">Impacto Financeiro</p>
-                            <div className="flex justify-between text-[10px]">
-                              <span>Custo Material:</span>
-                              <span className="text-white font-mono">R$ {(job.lost_pieces * 10).toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between text-[10px]">
-                              <span>Hora Máquina:</span>
-                              <span className="text-white font-mono">R$ {(job.lost_pieces * 5.5).toFixed(2)}</span>
-                            </div>
-                          </div>
                         </div>
                       </TableCell>
                       {isCritical && (
