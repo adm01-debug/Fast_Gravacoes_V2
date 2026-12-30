@@ -27,7 +27,6 @@ vi.mock('@/features/production', () => ({
 
 vi.mock('@/features/jobs', () => ({
   useUpdateJobStatus: () => ({ mutateAsync: vi.fn() }),
-  useJobNavigation: () => ({}),
 }));
 
 vi.mock('@/features/notifications', () => ({ notifyStatusChange: vi.fn() }));
