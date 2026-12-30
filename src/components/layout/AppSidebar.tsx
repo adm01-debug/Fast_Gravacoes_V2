@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Printer, Plus, LogOut } from 'lucide-react';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -25,6 +27,7 @@ export function AppSidebar() {
   const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
+  const { unreadCount: notificationCount } = useNotifications();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -42,12 +45,20 @@ export function AppSidebar() {
 
   const filteredNavGroups = useMemo(() => {
     const opPaths = ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'];
-    const mgrPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/calendar/monthly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job', '/audit', '/admin/users'];
+    const mgrPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/calendar/monthly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job'];
     return navGroups.map(g => ({ ...g, items: g.items.filter(i => { if (role === 'operator') return opPaths.includes(i.href); if (role === 'manager') return mgrPaths.includes(i.href); return true; }) })).filter(g => g.items.length > 0);
   }, [role]);
 
   const filteredAdminNavItems = isCoordinator ? adminNavItems : [];
-  const isActive = useCallback((href: string) => href === '/' ? location.pathname === '/' : location.pathname.startsWith(href), [location.pathname]);
+  const isActive = useCallback((href: string) => {
+    if (href === '/') return location.pathname === '/';
+    return location.pathname.startsWith(href);
+  }, [location.pathname]);
+
+  const activeGroup = useMemo(() => {
+    return navGroups.find(g => g.items.some(i => isActive(i.href)));
+  }, [isActive]);
+
   const handleNewJobPrefetch = useCallback(() => { prefetchRoute('/new-job'); }, []);
 
   const { ref: swipeRef } = useSwipeGesture<HTMLDivElement>({ onSwipeRight: () => { if (isMobile && !mobileOpen) setMobileOpen(true); }, onSwipeLeft: () => { if (isMobile && mobileOpen) setMobileOpen(false); }, threshold: 50, disabled: !isMobile });
@@ -61,28 +72,22 @@ export function AppSidebar() {
       <aside
         ref={isMobile ? focusTrapRef : undefined}
         className={cn(
-          'flex flex-col h-screen bg-sidebar transition-all duration-500 ease-in-out',
-          'dark:bg-gradient-to-b dark:from-sidebar/95 dark:to-background',
-          'backdrop-blur-xl border-r border-sidebar-border/40',
-          'shadow-[1px_0_10px_-2px_hsl(var(--primary)/0.05)] dark:shadow-[4px_0_24px_-4px_hsl(0_0%_0%/0.4)]',
-          'hidden md:flex', collapsed ? 'w-20' : 'w-72',
-          isMobile && 'fixed inset-y-0 left-0 z-50 w-80',
-          isMobile && (mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'),
+          'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+          'dark:bg-gradient-to-b dark:from-sidebar dark:via-sidebar dark:to-background',
+          'shadow-[2px_0_12px_-4px_hsl(220_10%_12%/0.08)] dark:shadow-[2px_0_20px_-4px_hsl(0_0%_0%/0.3)]',
+          'hidden md:flex', collapsed ? 'w-16' : 'w-64',
+          isMobile && 'fixed inset-y-0 left-0 z-50 w-72',
+          isMobile && (mobileOpen ? 'translate-x-0' : '-translate-x-full'),
           isMobile && 'flex'
         )}
         role="navigation" aria-label="Menu principal" id="navigation"
       >
         {/* Header */}
-        <div className={cn('flex items-center h-20 px-6 border-b border-sidebar-border/30', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
+        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
           {(!collapsed || isMobile) && (
-            <div className="flex items-center gap-4 animate-in fade-in duration-500">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-lg shadow-primary/20 ring-4 ring-primary/10">
-                <Printer className="w-6 h-6 text-primary-foreground" />
-              </div>
-              <div className="space-y-0.5">
-                <h1 className="font-display font-extrabold text-sidebar-foreground text-lg tracking-tight leading-none">Fast Gravações</h1>
-                <p className="text-[10px] font-black text-primary/70 uppercase tracking-[0.2em]">Master Control</p>
-              </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center glow-primary shadow-lg"><Printer className="w-5 h-5 text-primary-foreground" /></div>
+              <div><h1 className="font-display font-bold text-sidebar-foreground text-base tracking-tight">Fast Gravações</h1><p className="text-[10px] font-medium text-primary/60 uppercase tracking-widest">Sistema de Gestão</p></div>
             </div>
           )}
           {!isMobile && (
@@ -93,20 +98,42 @@ export function AppSidebar() {
         </div>
 
         {role !== 'operator' && (
-          <div className={cn('p-5', collapsed && !isMobile && 'px-3')}>
+          <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
             <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
-              <Button className={cn(
-                'w-full h-12 gap-2 bg-gradient-to-r from-primary to-primary-glow hover:shadow-glow-primary transition-all duration-300 shadow-lg rounded-xl font-bold border-0',
-                collapsed && !isMobile && 'px-0 justify-center'
-              )}>
-                <Plus className="h-5 w-5" />{(!collapsed || isMobile) && <span>Novo Agendamento</span>}
+              <Button className={cn('w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2', collapsed && !isMobile && 'px-0')}>
+                <Plus className="h-4 w-4" />{(!collapsed || isMobile) && <span>Novo Agendamento</span>}
               </Button>
             </Link>
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1" id="main-navigation">
-          {filteredNavGroups.map(group => <NavGroupComponent key={group.id} group={group} collapsed={collapsed} isMobile={isMobile} isActive={isActive} alertCount={alertCount} openGroups={openGroups} toggleGroup={toggleGroup} />)}
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative" id="main-navigation">
+          {filteredNavGroups.map(group => {
+            const isGroupActive = activeGroup?.id === group.id;
+            return (
+              <div key={group.id} className="relative py-0.5">
+                {isGroupActive && !collapsed && (
+                  <motion.div
+                    layoutId="active-group-indicator"
+                    className="absolute -left-2 top-0.5 bottom-0.5 w-1.5 gradient-primary rounded-r-full z-10 shadow-[0_0_10px_hsl(var(--primary)/0.4)]"
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
+                  />
+                )}
+                <NavGroupComponent 
+                  group={group} 
+                  collapsed={collapsed} 
+                  isMobile={isMobile} 
+                  isActive={isActive} 
+                  alertCount={alertCount} 
+                  notificationCount={notificationCount}
+                  openGroups={openGroups} 
+                  toggleGroup={toggleGroup} 
+                />
+              </div>
+            );
+          })}
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
