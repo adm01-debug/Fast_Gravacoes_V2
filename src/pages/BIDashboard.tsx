@@ -1,22 +1,24 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { logger } from '@/lib/logger';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useKPIs } from '@/hooks/useKPIs';
-import { useOEE } from '@/hooks/useOEE';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useOperators } from '@/hooks/useOperators';
-import { useOperatorMachines } from '@/hooks/useOperatorMachines';
+import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { useOEE } from '@/features/production';
+import { useSchedulingData } from '@/features/jobs';
+import { useOperators } from '@/features/production';
+import { useOperatorMachines } from '@/features/production';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/components/bi/BIStatCard';
-import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
-import { BIPeriodFilters } from '@/components/bi/BIPeriodFilters';
-import { BIHeader } from '@/components/bi/BIHeader';
-import { FuturisticBI } from '@/components/bi/FuturisticBI';
-import { BINormalView } from '@/components/bi/BINormalView';
-import { DrillDownDialog } from '@/components/bi/drilldown/DrillDownDialog';
+import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
+import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
+import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
+import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
+import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
+import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
+import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
+import { BIJob } from '@/features/analytics/components/bi/types';
 import { useToast } from '@/hooks/use-toast';
 import {
   TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
@@ -32,14 +34,44 @@ import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, diff
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/components/bi/losses/LossesTable';
+import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
+import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
+import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
 
+import { BIMetrics as BIMetricsLocal, BIJob as BIJobLocal } from '@/features/analytics/types';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
 import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
 
+function getComparisonDelta(current: number, previous: number) {
+  if (previous === 0) return { delta: 0, trend: 'neutral' as const };
+  const delta = ((current - previous) / previous) * 100;
+  return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
+}
+
+function ComparisonKPICard({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) {
+  const { delta, trend } = getComparisonDelta(value1, value2);
+  const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
+  return (
+    <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
+      <CardContent className="pt-6">
+        <div className="flex items-start justify-between mb-4">
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
+          <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
+        </div>
+        <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
+          {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
+          <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function BIDashboard() {
   const navigate = useNavigate();
@@ -57,7 +89,7 @@ export default function BIDashboard() {
   const [machineFilter, setMachineFilter] = useState<string>('all');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
-  const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
+  const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
 
   const periodDays = useMemo(() => {
     if (periodFilter === 'custom') return differenceInDays(customRange.to, customRange.from) || 30;
@@ -84,7 +116,7 @@ export default function BIDashboard() {
     return { from: subDays(endDate, days), to: endDate };
   }, [periodFilter2, customRange2, dateRange.from]);
 
-  const calculatePeriodMetrics = useCallback((range: DateRange) => {
+  const calculatePeriodMetrics = useCallback((range: DateRange): BIMetrics | null => {
     if (!jobs || !machines || !techniques) return null;
     let periodJobs = jobs.filter(j => {
       if (!j.created_at) return false;
@@ -218,68 +250,166 @@ export default function BIDashboard() {
     return filter === '7d' ? 'Últimos 7 dias' : filter === '90d' ? 'Últimos 90 dias' : 'Últimos 30 dias';
   };
 
-  const getComparisonDelta = (current: number, previous: number) => {
-    if (previous === 0) return { delta: 0, trend: 'neutral' as const };
-    const delta = ((current - previous) / previous) * 100;
-    return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
-  };
-
-  const ComparisonKPICard = ({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) => {
-    const { delta, trend } = getComparisonDelta(value1, value2);
-    const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
-    return (
-      <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
-        <CardContent className="pt-6">
-          <div className="flex items-start justify-between mb-4">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
-            <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
-          </div>
-          <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
-            {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
-            <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  const handleDrillDown = (title: string, jobs: any[]) => {
+  const handleDrillDown = (title: string, jobs: BIJob[]) => {
     setDrillDownTitle(title);
     setDrillDownJobs(jobs.map(j => ({
       ...j,
       order_number: j.order_number || `OS-${j.id.substring(0, 5).toUpperCase()}`,
       product: j.product_name || 'Produto genérico',
-      efficiency: j.status === 'finished' ? '98.5%' : '---'
-    })));
+      efficiency: j.status === 'finished' ? '98.5%' : '---',
+      produced_quantity: j.produced_quantity ?? 0,
+      lost_pieces: j.lost_pieces ?? 0
+    } as BIJob)));
     setDrillDownOpen(true);
   };
 
-  const handleExport = (format: 'csv' | 'pdf') => {
+  const handleExport = async (format: 'csv' | 'pdf') => {
     toast({
       title: "Exportação iniciada",
-      description: `O arquivo ${format.toUpperCase()} está sendo gerado e o download começará em instantes.`,
+      description: `O relatório ${format.toUpperCase()} está sendo gerado.`,
     });
 
-    // Simulating export logic
-    setTimeout(() => {
+    try {
+      if (format === 'csv') {
+        const header = "ID,OS,Produto,Quantidade,Perdas,Status,Eficiência,Data\n";
+        const rows = drillDownJobs.map(j => {
+          return [
+            j.id,
+            j.order_number,
+            j.product || j.product_name || '',
+            j.produced_quantity,
+            j.lost_pieces,
+            j.status,
+            j.efficiency,
+            j.created_at ? new Date(j.created_at).toLocaleDateString() : ''
+          ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+        }).join('\n');
+        
+        const csv = header + rows;
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `drilldown_${drillDownTitle.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+      } else {
+        const { default: jsPDF } = await import('jspdf');
+        const { default: autoTable } = await import('jspdf-autotable');
+        const doc = new jsPDF();
+
+        // Header
+        doc.setFillColor(14, 165, 233); // Primary color
+        doc.rect(0, 0, 210, 30, 'F');
+        doc.setFontSize(18);
+        doc.setTextColor(255, 255, 255);
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 15, { align: 'center' });
+        doc.setFontSize(10);
+        doc.text(`QUALIDADE + VELOCIDADE | RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
+
+        // Info
+        doc.setTextColor(100);
+        doc.setFontSize(8);
+        doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 14, 38);
+        doc.text(`Período analisado: ${getPeriodLabel()}`, 14, 43);
+
+        const tableBody = drillDownJobs.map(j => [
+          j.order_number || '---',
+          j.product || j.product_name || '---',
+          j.produced_quantity ?? 0,
+          j.lost_pieces ?? 0,
+          j.efficiency || '---',
+          j.status === 'finished' ? 'Finalizado' : 'Em Produção'
+        ]);
+
+        autoTable(doc, {
+          startY: 50,
+          head: [['OS', 'CLIENTE', 'PRODUTO', 'PROD.', 'PERDAS', 'EFIC.', 'STATUS']],
+          body: tableBody,
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [14, 165, 233] },
+          alternateRowStyles: { fillColor: [245, 247, 250] },
+          didDrawPage: (data) => {
+             doc.setFontSize(8);
+             doc.setTextColor(150);
+             doc.text(`Página ${data.pageNumber} - Documento oficial para auditoria`, 105, 285, { align: 'center' });
+          }
+        });
+
+        doc.save(`detalhe_bi_${new Date().getTime()}.pdf`);
+      }
+
       toast({
         title: "Exportação concluída",
-        description: `O relatório consolidado foi baixado com sucesso.`,
+        description: `O relatório foi baixado com sucesso.`,
       });
-    }, 2000);
+    } catch (error) {
+      logger.error('Falha na exportação de relatório BI', error, 'BIDashboard');
+      toast({
+        title: "Erro na exportação",
+        description: "Não foi possível gerar o arquivo.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleFullExport = async () => {
+    toast({
+      title: "Gerando PDF Executivo",
+      description: "Capturando gráficos e métricas consolidada...",
+    });
+
+    try {
+      const { default: jsPDF } = await import('jspdf');
+      const { default: html2canvas } = await import('html2canvas');
+      const element = document.getElementById('bi-dashboard-content');
+      if (!element) throw new Error('Element not found');
+
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff'
+      });
+      
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`relatorio_executivo_bi_${new Date().getTime()}.pdf`);
+
+      toast({
+        title: "Relatório gerado!",
+        description: "O PDF foi baixado com sucesso.",
+      });
+    } catch (error) {
+      logger.error('Falha na exportação full do dashboard BI', error, 'BIDashboard');
+      toast({
+        title: "Erro na exportação",
+        description: "Não foi possível capturar o dashboard.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
     <MainLayout>
-      <div className="p-6 space-y-8 animate-fade-in">
+      <div className="p-6 space-y-8 animate-fade-in" id="bi-dashboard-content">
         <Breadcrumbs />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
           <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleFullExport}
+              className="gap-2 bg-background border-primary/20 hover:bg-primary/5 text-primary"
+            >
+              <Printer className="h-4 w-4" /> Exportar PDF
+            </Button>
+            <div className="w-px h-4 bg-border mx-1" />
             <Button
               variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
               size="sm"
@@ -316,6 +446,8 @@ export default function BIDashboard() {
           collaborators={(operators || []).map(o => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
+
+        <AIInsights metrics={biMetrics} />
 
         {comparisonMode && biMetrics2 ? (
           <>
@@ -379,7 +511,7 @@ export default function BIDashboard() {
                   setDrillDownTitle(title);
 
                   if (biMetrics.periodJobsList) {
-                    const filtered = biMetrics.periodJobsList.filter((j: any) => {
+                    const filtered = biMetrics.periodJobsList.filter((j: BIJob) => {
                       if (segment === 'all') return true;
                       const s = segment.toLowerCase();
 
@@ -392,14 +524,14 @@ export default function BIDashboard() {
                         (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
                         (s === 'production' && j.status === 'production')
                       );
-                    }).map((j: any) => ({
-                      id: j.id,
+                    }).map((j: BIJob) => ({
+                      ...j,
                       order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
                       product: j.product_name || 'Produto',
-                      status: j.status,
-                      quantity: j.quantity,
-                      efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
-                    }));
+                      efficiency: (j.produced_quantity || 0) > 0 ? ((((j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1)) * 100).toFixed(1) + '%' : '--',
+                      produced_quantity: j.produced_quantity ?? 0,
+                      lost_pieces: j.lost_pieces ?? 0
+                    } as BIJob));
                     setDrillDownJobs(filtered);
                   } else {
                     setDrillDownJobs([]);
@@ -414,7 +546,7 @@ export default function BIDashboard() {
           open={drillDownOpen}
           onOpenChange={setDrillDownOpen}
           title={drillDownTitle}
-          jobs={drillDownJobs}
+          jobs={drillDownJobs as any}
           onExport={handleExport}
         />
       </div>

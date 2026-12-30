@@ -1,13 +1,15 @@
 import { useState, useMemo, useRef } from 'react';
 import { Helmet } from 'react-helmet';
-import { useRBAC, PermissionGate } from '@/hooks/useRBAC';
+import { useRBAC, PermissionGate } from '@/features/auth';
 import { subDays, isAfter, parseISO, addDays } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import {
+
   Package,
   Plus,
   ArrowUpRight,
@@ -34,10 +36,11 @@ import {
   TrendingUp
 } from 'lucide-react';
 
-import { useInventory, useInventoryMovements, InventoryItem } from '@/hooks/useInventory';
+import { useInventory, useInventoryMovements, InventoryItem, InventoryMovement } from '@/features/inventory';
 import { useDebounce } from '@/hooks/useDebounce';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
 import { InventoryStats } from '@/components/inventory/InventoryStats';
+import { ProductGridSkeleton } from '@/components/inventory/ProductGridSkeleton';
 import { QRLabelModal } from '@/components/inventory/QRLabelModal';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,6 +71,8 @@ export default function InventoryPage() {
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useState(false);
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useState(false);
   const debouncedSearch = useDebounce(searchTerm, 300);
+  const isSearching = searchTerm !== debouncedSearch;
+
 
 
   const filteredItems = useMemo(() => {
@@ -114,10 +119,16 @@ export default function InventoryPage() {
 
 
         {/* Inventory Stats */}
-        <InventoryStats items={items} lowStockItems={lowStockItems} stats={stats} />
+        <SectionErrorBoundary section="Estatísticas de Inventário">
+          <SectionErrorBoundary section="Stats Inner">
+            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          </SectionErrorBoundary>
+        </SectionErrorBoundary>
 
-        <Tabs defaultValue="inventory" className="space-y-6">
-          <TabsList className="bg-muted/50 p-1">
+        <SectionErrorBoundary section="Abas de Inventário">
+          <Tabs defaultValue="inventory" className="space-y-6">
+            <TabsList className="bg-muted/50 p-1">
+
             <TabsTrigger value="inventory" className="gap-2">
               <Package className="h-4 w-4" />
               Estoque Atual
@@ -159,29 +170,43 @@ export default function InventoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {isLoading ? (
-                [1,2,3].map(i => <Skeleton key={i} className="h-48 w-full rounded-xl" />)
-              ) : filteredItems.map((item) => (
-                <InventoryCard
-                  key={item.id}
-                  item={item}
-                  onMovement={recordMovement}
-                  isSelected={selectedItems.has(item.id)}
-                  onSelect={(id: string, checked: boolean) => {
-                    const next = new Set(selectedItems);
-                    if (checked) next.add(id);
-                    else next.delete(id);
-                    setSelectedItems(next);
-                  }}
-                />
-              ))}
+              <SectionErrorBoundary section="Grid de Produtos">
+                {(isLoading || isSearching) ? (
+                <div className="col-span-full">
+                  <ProductGridSkeleton />
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
+                  <Package className="h-12 w-12 mb-4 opacity-20" />
+                  <p className="text-lg font-medium">Nenhum material encontrado</p>
+                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                </div>
+              ) : (
+                filteredItems.map((item) => (
+                  <InventoryCard
+                    key={item.id}
+                    item={item as InventoryItem}
+                    onMovement={recordMovement}
+                    isSelected={selectedItems.has(item.id)}
+                    onSelect={(id: string, checked: boolean) => {
+                      const next = new Set(selectedItems);
+                      if (checked) next.add(id);
+                      else next.delete(id);
+                      setSelectedItems(next);
+                    }}
+                  />
+                ))
+              )}
+              </SectionErrorBoundary>
             </div>
           </TabsContent>
 
           <TabsContent value="wms" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2">
-                  <WarehouseMap items={items} />
+                  <SectionErrorBoundary section="Mapa WMS">
+                    <WarehouseMap items={items} />
+                  </SectionErrorBoundary>
                </div>
                <div className="space-y-6">
                   <Card className="glass-card">
@@ -215,18 +240,20 @@ export default function InventoryPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
+      </SectionErrorBoundary>
+    </div>
+
 
       <BatchQRLabelModal
         open={isBatchQRModalOpen}
         onOpenChange={setIsBatchQRModalOpen}
-        items={items.filter(i => selectedItems.has(i.id))}
+        items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
       />
 
       <AIPredictionValidationModal
         open={isAIPredictionModalOpen}
         onOpenChange={setIsAIPredictionModalOpen}
-        items={items}
+        items={items as InventoryItem[]}
         movements={movements || []}
       />
     </MainLayout>
@@ -240,7 +267,7 @@ function InventoryCard({
   onSelect
 }: {
   item: InventoryItem,
-  onMovement: any,
+  onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<any>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void
 }) {
@@ -262,6 +289,9 @@ function InventoryCard({
       type: movementType,
       quantity: Number(quantity),
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
+      from_location: null,
+      to_location: null,
+      job_id: null,
     });
     setIsModalOpen(false);
   };
@@ -366,7 +396,7 @@ function InventoryCard({
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                   <Label>Tipo</Label>
-                  <Select value={movementType} onValueChange={(v: any) => setMovementType(v)}>
+                  <Select value={movementType} onValueChange={(v: 'IN' | 'OUT') => setMovementType(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
