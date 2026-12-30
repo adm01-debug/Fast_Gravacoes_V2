@@ -1,21 +1,5 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-signature, x-api-key',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -33,14 +17,19 @@ interface PushSubscription {
   user_id: string;
 }
 
-// Web Push implementation using fetch API
+type PushResult = "sent" | "expired" | "failed";
+
+// Web Push implementation using fetch API.
+// Returns "expired" ONLY for 404/410 (the push service says the subscription is
+// gone). Any other failure (transient 5xx/429, VAPID/key errors, network) is
+// "failed" and must NOT cause the subscription to be deleted.
 async function sendWebPush(
   subscription: PushSubscription,
   payload: string,
   vapidPublicKey: string,
   vapidPrivateKey: string,
   vapidSubject: string
-): Promise<boolean> {
+): Promise<PushResult> {
   try {
     // Create JWT for VAPID
     const header = { alg: "ES256", typ: "JWT" };
@@ -87,6 +76,7 @@ async function sendWebPush(
     // Send push notification
     const response = await fetch(subscription.endpoint, {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers: {
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "aes128gcm",
@@ -98,24 +88,23 @@ async function sendWebPush(
 
     if (response.status === 201 || response.status === 200) {
       console.log(`Push sent successfully to ${subscription.endpoint.substring(0, 50)}...`);
-      return true;
+      return "sent";
     } else if (response.status === 410 || response.status === 404) {
       console.log(`Subscription expired: ${subscription.endpoint.substring(0, 50)}...`);
-      return false;
+      return "expired";
     } else {
       console.error(`Push failed with status ${response.status}: ${await response.text()}`);
-      return false;
+      return "failed";
     }
   } catch (error) {
     console.error("Web Push error:", error);
-    return false;
+    return "failed";
   }
 }
 
-serve(async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+Deno.serve(async (req: Request): Promise<Response> => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -222,12 +211,14 @@ serve(async (req: Request): Promise<Response> => {
     for (const sub of subscriptions as PushSubscription[]) {
       try {
         if (vapidPublicKey && vapidPrivateKey) {
-          const success = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
-          if (success) {
+          const result = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
+          if (result === "sent") {
             successCount++;
-          } else {
+          } else if (result === "expired") {
+            // Only 404/410 means the subscription is truly gone — safe to delete.
             expiredEndpoints.push(sub.endpoint);
           }
+          // result === "failed": transient/config error — keep the subscription.
         } else {
           // Fallback: log that push would be sent (VAPID not configured)
           console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
@@ -279,10 +270,9 @@ serve(async (req: Request): Promise<Response> => {
       }
     );
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error in send-push-notification:", error);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: "Internal server error" }),
       {
         status: 500,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
