@@ -72,16 +72,16 @@ export interface KPIData {
   completedJobs: number;
   inProgressJobs: number;
   delayedJobs: number;
-  
+
   // Pieces
   totalPieces: number;
   completedPieces: number;
   lostPieces: number;
   lossRate: number;
-  
+
   // Occupancy
   averageOccupancy: number;
-  
+
   // By machine
   productivityByMachine: {
     machineId: string;
@@ -94,7 +94,7 @@ export interface KPIData {
     lossRate: number;
     avgDuration: number;
   }[];
-  
+
   // By technique
   productivityByTechnique: {
     techniqueId: string;
@@ -116,7 +116,7 @@ export interface KPIData {
     avgDuration: number;
     lossRate: number;
   }[];
-  
+
   // Time-based
   todayStats: {
     scheduled: number;
@@ -124,7 +124,7 @@ export interface KPIData {
     inProgress: number;
     delayed: number;
   };
-  
+
   // Historical data for charts
   performanceHistory: {
     date: string;
@@ -132,7 +132,7 @@ export interface KPIData {
     productivity: number;
     lossRate: number;
   }[];
-  
+
   // Comparisons
   comparison: KPIComparison;
 
@@ -144,7 +144,7 @@ export interface KPIData {
 
   // Targets used
   targets: KPITargets;
-  
+
   // Financial
   estimatedRevenue: number;
   costOfLosses: number;
@@ -263,8 +263,8 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
         totalPieces: totalPcs,
         lostPieces: lostPcs,
         lossRate: machineTotalAttempted > 0 ? (lostPcs / machineTotalAttempted) * 100 : 0,
-        avgDuration: machineJobs.length > 0 
-          ? machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / machineJobs.length 
+        avgDuration: machineJobs.length > 0
+          ? machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / machineJobs.length
           : 0,
       };
     }).filter((m: any) => m.jobCount > 0);
@@ -312,10 +312,12 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     const predictions: KPIPrediction[] = Array.from({ length: 7 }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() + i + 1);
+      // Use logic-based variance instead of pure random for reliability
+      const dayFactor = 1 + (Math.sin(i) * 0.1); 
       return {
         date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        estimatedVolume: Math.round((totalPieces / (daysCount || 1)) * (1 + Math.random() * 0.2)),
-        estimatedLossRate: Math.max(0.5, lossRate * (0.8 + Math.random() * 0.4)),
+        estimatedVolume: Math.round((totalPieces / (daysCount || 1)) * dayFactor),
+        estimatedLossRate: Math.max(0.5, lossRate * dayFactor),
         confidence: 0.9 - (i * 0.05)
       };
     });
@@ -375,7 +377,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     const globalLossRate = totalAttemptedPieces > 0 ? (lostPieces / totalAttemptedPieces) * 100 : 0;
 
     return {
-      totalJobs, completedJobs, inProgressJobs, delayedJobs, totalPieces, completedPieces, lostPieces, 
+      totalJobs, completedJobs, inProgressJobs, delayedJobs, totalPieces, completedPieces, lostPieces,
       lossRate: globalLossRate, averageOccupancy,
       productivityByMachine, productivityByTechnique, productivityByProduct, todayStats, performanceHistory, comparison, predictions, anomalies, targets,
       estimatedRevenue: completedPieces * 2.5, costOfLosses: lostPieces * 1.8,

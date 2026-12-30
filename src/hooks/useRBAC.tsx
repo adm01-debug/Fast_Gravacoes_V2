@@ -89,19 +89,19 @@ export interface RBACResult {
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
   hasAllPermissions: (permissions: string[]) => boolean;
-  
+
   // Route access
   canAccessRoute: (path: string) => boolean;
-  
+
   // Role checks
   role: AppRole | null;
   isCoordinator: boolean;
   isManager: boolean;
   isOperator: boolean;
-  
+
   // All permissions for current role
   permissions: string[];
-  
+
   // Loading state
   isLoading: boolean;
 }
@@ -110,17 +110,14 @@ export function useRBAC(): RBACResult {
   const { role, isCoordinator, isManager, isOperator, isLoading } = useAuth();
 
   const permissions = useMemo(() => {
-    if (isLoading) {
-      console.log('[useRBAC] Auth is still loading');
-      return [];
-    }
-    if (!role) {
-      console.log('[useRBAC] No role found for permissions check');
-      return [];
-    }
+    if (isLoading || !role) return [];
+    
     const perms = ROLE_PERMISSIONS[role] || [];
-    console.log('[useRBAC] Loaded permissions for role:', role, perms.length);
-    return perms;
+    // Merge dot-notated and legacy colon-notated permissions
+    const legacyPerms = perms.map(p => p.includes(':') ? p.replace(':', '.') : p);
+    const modernPerms = perms.map(p => p.includes('.') ? p.replace('.', ':') : p);
+    
+    return Array.from(new Set([...perms, ...legacyPerms, ...modernPerms]));
   }, [role, isLoading]);
 
   const hasPermission = useMemo(() => {
@@ -147,11 +144,11 @@ export function useRBAC(): RBACResult {
   const canAccessRoute = useMemo(() => {
     return (path: string): boolean => {
       if (!role) return false;
-      
+
       // Find matching route
       const requiredPermissions = ROUTE_PERMISSIONS[path];
       if (!requiredPermissions) return true; // No restrictions defined
-      
+
       return requiredPermissions.some(p => permissions.includes(p));
     };
   }, [role, permissions]);
