@@ -1,12 +1,11 @@
 import { useOEE, MachineOEE } from './useOEE';
-import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { useBusinessConfig } from '@/features/admin';
 import { useAlertLimits } from '@/hooks/useAlertLimits';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
-import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
+import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
 import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';

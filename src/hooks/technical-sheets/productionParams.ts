@@ -8,7 +8,7 @@ import type { TechnicalSheet } from './technicalSheetsTypes';
  * os CHECKs de la e as faixas daqui sao as mesmas.
  */
 
-/** Os 9 tipos de tinta da OS (A.18.122). */
+/** Os 9 tipos de tinta da SPA 1958 do Bitrix (UF_CRM_378_1759843441403). */
 export const INK_TYPES = [
   'vinilica_brilhante',
   'vinilica_fosca',
