@@ -3,6 +3,10 @@
   {
    "nome": "external-db-bridge",
    "motivo": "Endpoint para sistemas de fora do repositorio (ERP/Bitrix) falarem com o Supabase: allowlist de tabelas e RPCs em policy.ts, authorize por role, telemetria propria em query_telemetry. Nao tem chamador em src/ por desenho - quem chama esta fora do repo."
+  },
+  {
+   "nome": "validate-login-ip",
+   "motivo": "Nao pode ter chamador em src/ por desenho: a function exige WEBHOOK_API_KEY/CRON_API_KEY em x-api-key ou Bearer e falha fechada sem o segredo (index.ts:50-63), e segredo nao vive no bundle do navegador (AGENTS.md: VITE_* e publico). O fluxo de login do app nao e aqui: quem faz a allowlist de IP + a trilha em login_audit para o login e check-login-lockout (index.ts:238-296), que a tela chama e que a regra login-lockout-chamado-no-login do audit trava; ele ainda respeita expires_at da ip_allowlist, que esta nao respeita. Decisao de manter esta registrada em supabase/functions/REGISTRY.md:103. Tirar a function do repo e deploy/destrutivo: e do dono."
   }
  ]
 }
