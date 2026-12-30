@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 33,
+ "total": 34,
  "verify_jwt_false": [
   "bitrix24-sync",
   "csp-report"
@@ -71,7 +71,7 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 215,
+   "linhas": 181,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -258,17 +258,12 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 596,
+   "linhas": 350,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "blocked_ips",
-    "geo_blocking_logs",
-    "geo_blocking_rules",
-    "geo_blocking_settings",
-    "ip_allowlist",
     "login_lockouts",
     "security_events"
    ],
@@ -280,10 +275,7 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ipapi.co",
-    "ipwho.is"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
@@ -830,6 +822,38 @@
    "testes": 0
   },
   {
+   "nome": "rate-limit-check",
+   "entrada": "supabase/functions/rate-limit-check/index.ts",
+   "arquivos": 1,
+   "linhas": 239,
+   "verify_jwt": true,
+   "metodos": [],
+   "tabelas": [
+    "blocked_ips",
+    "rate_limit_logs",
+    "rate_limit_settings",
+    "security_events"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "rateLimit.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 0
+  },
+  {
    "nome": "security-alert",
    "entrada": "supabase/functions/security-alert/index.ts",
    "arquivos": 1,
@@ -941,7 +965,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 408,
+   "linhas": 377,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

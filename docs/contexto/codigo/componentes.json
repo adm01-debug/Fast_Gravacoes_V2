@@ -1767,7 +1767,7 @@
     "IconsSection"
    ],
    "export_default": null,
-   "linhas": 416,
+   "linhas": 427,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2984,7 +2984,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 294,
    "dominio": "components/layout",
    "hooks_locais": [
     "useDeepLinkFocus",
@@ -3099,7 +3099,7 @@
     "NavItem"
    ],
    "export_default": null,
-   "linhas": 82,
+   "linhas": 81,
    "dominio": "components/layout",
    "hooks_locais": [
     "useHapticFeedback"
@@ -3209,7 +3209,7 @@
     "TimelineSkeleton"
    ],
    "export_default": "(anônimo)",
-   "linhas": 524,
+   "linhas": 523,
    "dominio": "components/loading",
    "hooks_locais": [],
    "tabelas": [],
@@ -3505,7 +3505,7 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 288,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBreadcrumbContext",
@@ -3854,7 +3854,7 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 467,
+   "linhas": 473,
    "dominio": "components/operator",
    "hooks_locais": [],
    "tabelas": [
@@ -3945,7 +3945,7 @@
     "EditOperatorModal"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -4820,7 +4820,7 @@
     "TwoFactorSetup"
    ],
    "export_default": null,
-   "linhas": 407,
+   "linhas": 388,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth"
@@ -4838,11 +4838,9 @@
     "UserManagement"
    ],
    "export_default": null,
-   "linhas": 521,
+   "linhas": 435,
    "dominio": "components/settings",
-   "hooks_locais": [
-    "useAuth"
-   ],
+   "hooks_locais": [],
    "tabelas": [
     "profiles",
     "user_roles"
@@ -5184,12 +5182,10 @@
     "ElectronicSignatureDialog"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 113,
    "dominio": "components/traceability",
    "hooks_locais": [],
-   "tabelas": [
-    "security_events"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -5253,7 +5249,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 252,
+   "linhas": 258,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"
@@ -5790,7 +5786,7 @@
     "ErrorBoundary"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 143,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [
@@ -6460,7 +6456,7 @@
     "DirtyGuardProvider"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 170,
    "dominio": "contexts",
    "hooks_locais": [
     "useDirtyForm",
@@ -6851,7 +6847,7 @@
     "GeoBlockingSettings"
    ],
    "export_default": null,
-   "linhas": 368,
+   "linhas": 366,
    "dominio": "features/admin",
    "hooks_locais": [
     "useAddCountryRule",
@@ -7858,7 +7854,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 485,
+   "linhas": 367,
    "dominio": "features/auth",
    "hooks_locais": [
     "useDeviceDetection"
@@ -8140,7 +8136,7 @@
     "ExecutionRow"
    ],
    "export_default": null,
-   "linhas": 314,
+   "linhas": 320,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -8220,7 +8216,7 @@
     "MaintenanceExecutionModal"
    ],
    "export_default": null,
-   "linhas": 485,
+   "linhas": 500,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useTPM",
@@ -8381,7 +8377,7 @@
     "TPMParameterAlerts"
    ],
    "export_default": null,
-   "linhas": 139,
+   "linhas": 138,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useRealtimeChannel"
@@ -8586,7 +8582,7 @@
     "DefectTriageForm"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "features/packaging",
    "hooks_locais": [],
    "tabelas": [],
@@ -8962,7 +8958,7 @@
     "AuthPage"
    ],
    "export_default": "AuthPage",
-   "linhas": 281,
+   "linhas": 275,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -9230,14 +9226,16 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 562,
+   "linhas": 577,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",
     "useKanbanDragDrop",
     "useSchedulingData"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "jobs"
+   ],
    "edges": [],
    "usado_por": 3,
    "orfao": false
@@ -9286,7 +9284,7 @@
     "LogisticsPage"
    ],
    "export_default": "LogisticsPage",
-   "linhas": 435,
+   "linhas": 432,
    "dominio": "pages",
    "hooks_locais": [
     "useLogistics"
@@ -9405,7 +9403,7 @@
     "NewJobPage"
    ],
    "export_default": "NewJobPage",
-   "linhas": 514,
+   "linhas": 511,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9622,10 +9620,12 @@
     "PublicTrackingPage"
    ],
    "export_default": "PublicTrackingPage",
-   "linhas": 311,
+   "linhas": 333,
    "dominio": "pages",
    "hooks_locais": [],
-   "tabelas": [],
+   "tabelas": [
+    "jobs"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -9650,7 +9650,7 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 309,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9867,7 +9867,7 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 520,
+   "linhas": 478,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
@@ -9876,9 +9876,7 @@
     "useProductionLots",
     "useTraceabilityMutations"
    ],
-   "tabelas": [
-    "production_lots"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false

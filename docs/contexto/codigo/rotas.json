@@ -1021,7 +1021,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 149,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1872,7 +1872,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 166,
+   "arquivos_puxados": 165,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2283,7 +2283,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 147,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2966,7 +2966,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 92,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4340,7 +4340,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 167,
+   "arquivos_puxados": 166,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -4348,9 +4348,7 @@
      "techniques"
     ],
     "rpcs": [],
-    "edges": [
-     "bitrix24-sync"
-    ]
+    "edges": []
    }
   },
   {
@@ -4424,7 +4422,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 43,
+   "arquivos_puxados": 42,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -5175,7 +5173,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 143,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -6564,7 +6562,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 148,
+   "arquivos_puxados": 147,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -7608,7 +7606,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -9228,7 +9226,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -9418,7 +9416,6 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "security_events",
     "techniques"
    ],
    "rpcs": [],
@@ -9433,14 +9430,13 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 112,
+   "arquivos_puxados": 111,
    "diretos": {
     "tabelas": [
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
-     "production_lots",
-     "security_events"
+     "production_lots"
     ],
     "rpcs": [],
     "edges": []
@@ -9472,20 +9468,20 @@
    "hooks_locais": [
     "useRipple"
    ],
-   "tabelas": [],
-   "rpcs": [
-    "get_public_tracking"
+   "tabelas": [
+    "jobs"
    ],
+   "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 12,
    "diretos": {
-    "tabelas": [],
-    "rpcs": [
-     "get_public_tracking"
+    "tabelas": [
+     "jobs"
     ],
+    "rpcs": [],
     "edges": []
    }
   }

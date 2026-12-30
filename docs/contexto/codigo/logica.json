@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 55,
+ "total": 54,
  "por_camada": {
   "integrations": 3,
-  "lib": 42,
+  "lib": 41,
   "python": 8,
   "schemas": 2
  },
@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 173,
+   "usado_por": 171,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -506,7 +506,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6278,
+   "linhas": 6274,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -986,7 +986,7 @@
     "logger"
    ],
    "export_default": null,
-   "linhas": 366,
+   "linhas": 255,
    "tabelas": [
     "error_logs"
    ],
@@ -1000,7 +1000,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 58,
+   "usado_por": 57,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1178,7 +1178,7 @@
     "hooks",
     "lib/offline"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1594,7 +1594,7 @@
     "stripTags"
    ],
    "export_default": null,
-   "linhas": 101,
+   "linhas": 79,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1766,32 +1766,6 @@
     "pages"
    ],
    "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/storage.ts",
-   "camada": "lib",
-   "exports": [
-    "uploadOwnedFile"
-   ],
-   "export_default": null,
-   "linhas": 31,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 4,
-   "usado_por_modulos": [
-    "components/operator",
-    "components/traceability",
-    "features/maintenance",
-    "hooks"
-   ],
-   "coberto_por_testes": 0,
    "orfao": false
   },
   {

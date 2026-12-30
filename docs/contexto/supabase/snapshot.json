@@ -299,9 +299,9 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379406199,
@@ -311,9 +311,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379407600,
@@ -323,9 +323,9 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379395547,
@@ -335,9 +335,9 @@
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": false,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379404067,
@@ -347,9 +347,9 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379379734,
@@ -359,9 +359,9 @@
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379387034,
@@ -371,9 +371,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379382183,
@@ -383,9 +383,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379380426,
@@ -395,9 +395,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379403284,
@@ -407,9 +407,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379391021,
@@ -419,9 +419,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379394898,
@@ -431,9 +431,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": false,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379382723,
@@ -443,9 +443,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379398594,
@@ -455,9 +455,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379391931,
@@ -467,9 +467,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379385545,
@@ -479,9 +479,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 128
+        "version": 23
       },
       {
         "created_at": 1791379381627,
@@ -491,9 +491,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 24
       },
       {
         "created_at": 1791379381034,
@@ -503,9 +503,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379408255,
@@ -515,9 +515,9 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1793993799701,
         "verify_jwt": true,
-        "version": 122
+        "version": 21
       },
       {
         "created_at": 1791379393018,
@@ -527,9 +527,9 @@
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379400193,
@@ -539,9 +539,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379401186,
@@ -551,9 +551,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 137
+        "version": 31
       },
       {
         "created_at": 1791379393997,
@@ -563,9 +563,21 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 128
+        "version": 23
+      },
+      {
+        "created_at": 1791379396096,
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/rate-limit-check/index.ts",
+        "import_map": null,
+        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "name": "rate-limit-check",
+        "slug": "rate-limit-check",
+        "status": "ACTIVE",
+        "updated_at": 1794437658168,
+        "verify_jwt": true,
+        "version": 24
       },
       {
         "created_at": 1791379399176,
@@ -575,9 +587,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379406866,
@@ -587,9 +599,9 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 131
+        "version": 26
       },
       {
         "created_at": 1791379396879,
@@ -599,9 +611,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379405390,
@@ -611,9 +623,9 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379388973,
@@ -623,9 +635,9 @@
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379397843,
@@ -635,9 +647,9 @@
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379384889,
@@ -647,9 +659,9 @@
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 129
+        "version": 24
       },
       {
         "created_at": 1791379384221,
@@ -659,9 +671,9 @@
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 128
+        "version": 23
       },
       {
         "created_at": 1791379383546,
@@ -671,9 +683,9 @@
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       },
       {
         "created_at": 1791379386183,
@@ -683,9 +695,9 @@
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1795337497670,
+        "updated_at": 1794437658168,
         "verify_jwt": true,
-        "version": 130
+        "version": 25
       }
     ],
     "enabled": true,
@@ -746,10 +758,7 @@
       "SUPABASE_PUBLISHABLE_KEYS",
       "SUPABASE_SECRET_KEYS",
       "SUPABASE_SERVICE_ROLE_KEY",
-      "SUPABASE_URL",
-      "VAPID_PRIVATE_KEY",
-      "VAPID_PUBLIC_KEY",
-      "VAPID_SUBJECT"
+      "SUPABASE_URL"
     ],
     "ssl_enforcement": {
       "appliedSuccessfully": true,
@@ -9479,19 +9488,6 @@
         "schema": "public",
         "table": "packaging_defects",
         "type": "timestamp with time zone"
-      },
-      {
-        "comment": null,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "is_enum": false,
-        "name": "request_id",
-        "nullable": true,
-        "position": 12,
-        "schema": "public",
-        "table": "packaging_defects",
-        "type": "uuid"
       },
       {
         "comment": null,
@@ -24570,19 +24566,19 @@
         },
         {
           "active": true,
-          "command": "chama: public.auto_reassign_stale_packaging_tasks",
+          "command": "chama: net.http_post",
           "database": "postgres",
-          "jobid": 12,
-          "jobname": "auto-reassign-packaging-30min",
+          "jobid": 11,
+          "jobname": "auto-promote-jobs-fallback",
           "schedule": "*/5 * * * *",
           "username": "postgres"
         },
         {
           "active": true,
-          "command": "chama: net.http_post",
+          "command": "chama: public.auto_reassign_stale_packaging_tasks",
           "database": "postgres",
-          "jobid": 13,
-          "jobname": "auto-promote-jobs-fallback",
+          "jobid": 12,
+          "jobname": "auto-reassign-packaging-30min",
           "schedule": "*/5 * * * *",
           "username": "postgres"
         }
@@ -24762,9 +24758,7 @@
           "code_total_files": 72,
           "cron": [],
           "db": [
-            "public.assign_packaging_task",
             "public.get_cron_health",
-            "public.record_packaging_defect",
             "public.verify_audit_chain"
           ],
           "triggers": [],
@@ -24900,36 +24894,6 @@
         "name": "archive_finished_jobs",
         "owner": "postgres",
         "returns": "jsonb",
-        "schema": "public",
-        "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
-        "args": "p_task_id uuid",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": null,
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "25f314d897899515",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "assign_packaging_task",
-        "owner": "postgres",
-        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -25517,13 +25481,9 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql",
-              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -25536,9 +25496,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c8bb4ec03b8c4cd2",
-        "execute_api_roles": "authenticated, service_role",
-        "execute_public": false,
+        "definition_sha": "4eb812133322c35a",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25955,41 +25915,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_job_id uuid, p_order_number text",
-        "callers": {
-          "code": [
-            {
-              "file": "src/pages/PublicTrackingPage.tsx",
-              "hits": 3
-            }
-          ],
-          "code_total_files": 1,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": "Tracking publico minimo: id/status/produto/prazo/fotos/entrega. Nunca expoe client, custo, notas, operador, tecnica ou lotes.",
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "3375a5d37281df0d",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "sql",
-        "leakproof": false,
-        "name": "get_public_tracking",
-        "owner": "postgres",
-        "returns": "jsonb",
-        "schema": "public",
-        "security_definer": true,
-        "strict": false,
-        "volatility": "stable"
-      },
-      {
         "args": "",
         "callers": {
           "code": [],
@@ -26283,18 +26208,12 @@
             {
               "file": "supabase/migrations/20260924174928_fix_packaging_waste_insert_check.sql",
               "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
-              "hits": 2
             }
           ],
-          "code_total_files": 16,
+          "code_total_files": 15,
           "cron": [],
           "db": [
-            "public.assign_packaging_task",
-            "public.get_system_status_summary",
-            "public.record_packaging_defect"
+            "public.get_system_status_summary"
           ],
           "triggers": [],
           "views": []
@@ -26447,9 +26366,7 @@
           "code_total_files": 72,
           "cron": [],
           "db": [
-            "public.assign_packaging_task",
             "public.get_cron_health",
-            "public.record_packaging_defect",
             "public.verify_audit_chain"
           ],
           "triggers": [],
@@ -27315,36 +27232,6 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [],
-          "triggers": [],
-          "views": []
-        },
-        "comment": "Registra defeito de embalagem e incrementa rejected_quantity de forma atômica, idempotente e autorizada.",
-        "config": [
-          "search_path=public"
-        ],
-        "definition": null,
-        "definition_sha": "a837ea138a64cdb7",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": false,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "plpgsql",
-        "leakproof": false,
-        "name": "record_packaging_defect",
-        "owner": "postgres",
-        "returns": "void",
-        "schema": "public",
-        "security_definer": true,
-        "strict": false,
-        "volatility": "volatile"
-      },
-      {
         "args": "p_type text",
         "callers": {
           "code": [],
@@ -27396,7 +27283,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8c6ff9c9ac936f64",
+        "definition_sha": "aabf2a5848e1ce65",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -27407,7 +27294,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": true,
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -27663,13 +27550,9 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
-              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -33722,20 +33605,6 @@
       },
       {
         "columns": [
-          "request_id"
-        ],
-        "definition": "CREATE UNIQUE INDEX packaging_defects_request_id_key ON public.packaging_defects USING btree (request_id) WHERE (request_id IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": true,
-        "is_valid": true,
-        "method": "btree",
-        "name": "packaging_defects_request_id_key",
-        "predicate": "(request_id IS NOT NULL)",
-        "schema": "public",
-        "table": "packaging_defects"
-      },
-      {
-        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX packaging_settings_pkey ON public.packaging_settings USING btree (id)",
@@ -36710,42 +36579,6 @@
         "severity": "BAIXA"
       },
       {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can delete execution-evidence",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can delete tpm-evidences",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can delete tpm_signatures",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can update execution-evidence",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can update tpm-evidences",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "storage.objects.Owners and staff can update tpm_signatures",
-        "severity": "BAIXA"
-      },
-      {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.packaging_defects",
@@ -36760,19 +36593,7 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.assign_packaging_task(p_task_id uuid)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.check_and_notify_kpi_alert(p_machine_id uuid, p_metric_name text, p_metric_value double precision, p_threshold double precision, p_severity text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_public_tracking(p_job_id uuid, p_order_number text)",
         "severity": "INFO"
       },
       {
@@ -36803,12 +36624,6 @@
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.is_staff()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)",
         "severity": "INFO"
       },
       {
@@ -38305,30 +38120,6 @@
         "statements": 3,
         "statements_sha": "ae5e27e8e64d91ab",
         "version": "20261109000001"
-      },
-      {
-        "name": "fix_check_job_overlap_update_sem_mudanca",
-        "statements": 3,
-        "statements_sha": "9b242d9c4b311e6e",
-        "version": "20261118100000"
-      },
-      {
-        "name": "fix_inventory_movements_write_policies",
-        "statements": 5,
-        "statements_sha": "85380a7b2c772e45",
-        "version": "20261120160000"
-      },
-      {
-        "name": "public_tracking_rpc",
-        "statements": 4,
-        "statements_sha": "225672672cc55ba2",
-        "version": "20261120173500"
-      },
-      {
-        "name": "public_tracking_remove_client",
-        "statements": 4,
-        "statements_sha": "78dad7904deebe47",
-        "version": "20261120203000"
       }
     ],
     "policies": [
@@ -39135,30 +38926,6 @@
         "table": "inventory_items",
         "using": "(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))",
         "with_check": "(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))"
-      },
-      {
-        "cmd": "DELETE",
-        "name": "Active roles can delete own inventory movements",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "inventory_movements",
-        "using": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
-        "with_check": null
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can insert inventory movements",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "inventory_movements",
-        "using": null,
-        "with_check": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))"
       },
       {
         "cmd": "SELECT",
@@ -42065,198 +41832,6 @@
         "table": "webhook_logs",
         "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
         "with_check": null
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can upload own execution evidence",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can upload own production photos",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can upload own technical documents",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can upload own tpm evidences",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Active roles can upload own tpm signatures",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": null,
-        "with_check": "((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Owner or staff can view production photos",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Owner or staff view execution evidence",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Owner or staff view tpm evidences",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Owner or staff view tpm signatures",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "DELETE",
-        "name": "Owners and staff can delete execution-evidence",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "DELETE",
-        "name": "Owners and staff can delete tpm-evidences",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "DELETE",
-        "name": "Owners and staff can delete tpm_signatures",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "UPDATE",
-        "name": "Owners and staff can update execution-evidence",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "UPDATE",
-        "name": "Owners and staff can update tpm-evidences",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "UPDATE",
-        "name": "Owners and staff can update tpm_signatures",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)))",
-        "with_check": null
-      },
-      {
-        "cmd": "SELECT",
-        "name": "Staff or approved-only view technical documents",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "storage",
-        "table": "objects",
-        "using": "((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
-        "with_check": null
       }
     ],
     "queues": {
@@ -42588,40 +42163,7 @@
       "wal_level": "logical",
       "work_mem": "2184"
     },
-    "storage": [
-      {
-        "allowed_mime_types": null,
-        "created_at": "2026-11-21T17:38:11.086452+00:00",
-        "file_size_limit": null,
-        "id": "execution-evidence",
-        "name": "execution-evidence",
-        "public": false
-      },
-      {
-        "allowed_mime_types": null,
-        "created_at": "2026-11-21T17:38:10.093416+00:00",
-        "file_size_limit": null,
-        "id": "production-photos",
-        "name": "production-photos",
-        "public": false
-      },
-      {
-        "allowed_mime_types": null,
-        "created_at": "2026-11-21T17:38:10.474777+00:00",
-        "file_size_limit": null,
-        "id": "technical-documents",
-        "name": "technical-documents",
-        "public": false
-      },
-      {
-        "allowed_mime_types": null,
-        "created_at": "2026-11-21T17:38:10.777930+00:00",
-        "file_size_limit": null,
-        "id": "tpm-evidences",
-        "name": "tpm-evidences",
-        "public": false
-      }
-    ],
+    "storage": [],
     "tables": [
       {
         "comment": null,
