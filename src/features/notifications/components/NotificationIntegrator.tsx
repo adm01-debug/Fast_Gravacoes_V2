@@ -1,13 +1,23 @@
 import { useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
-import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
+import { usePushNotifications } from "@/features/notifications";
+import { useNotificationSounds } from "@/features/notifications";
 import { useAuth } from "@/features/auth";
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { useGoalAlerts } from '@/features/notifications/hooks/useGoalAlerts';
+import { useGoalAlerts } from "@/features/notifications";
 import { useOEEAlerts } from "@/features/production";
-import { useTPMNotifications } from '@/features/notifications/hooks/useTPMNotifications';
-import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
+import { useTPMNotifications } from "@/features/notifications";
+
+interface NotificationPreferences {
+  delayedJobs: boolean;
+  lowBuffer: boolean;
+  bottleneck: boolean;
+  statusChanges: boolean;
+  productionComplete: boolean;
+  oeeAlerts: boolean;
+  goalAlerts: boolean;
+  maintenanceAlerts: boolean;
+}
 
 interface JobPayload {
   id: string;
@@ -26,11 +36,24 @@ interface EfficiencyAlertPayload {
   metadata?: Record<string, unknown>;
 }
 
+const getPreferences = (): NotificationPreferences => {
+  const saved = localStorage.getItem('notification-preferences');
+  return saved ? JSON.parse(saved) : {
+    delayedJobs: true,
+    lowBuffer: true,
+    bottleneck: true,
+    statusChanges: false,
+    productionComplete: false,
+    oeeAlerts: true,
+    goalAlerts: true,
+    maintenanceAlerts: true
+  };
+};
+
 export const NotificationIntegrator = () => {
   const { user } = useAuth();
   const {
     permission,
-    sendNotification,
     sendDelayedJobAlert,
     sendLowBufferAlert,
     sendBottleneckAlert,
@@ -49,22 +72,18 @@ export const NotificationIntegrator = () => {
   const previousJobsRef = useRef<Map<string, string>>(new Map());
   const notifiedAlertsRef = useRef<Set<string>>(new Set());
   const permissionRef = useRef<string | undefined>(undefined);
+  permissionRef.current = permission;
   const userIdRef = useRef<string | undefined>(undefined);
-  // Keep the refs mirroring the latest values without mutating them during
-  // render (React refs must only be read/written in effects or handlers).
-  useEffect(() => {
-    permissionRef.current = permission;
-    userIdRef.current = user?.id;
-  }, [permission, user?.id]);
+  userIdRef.current = user?.id;
 
   // Listen to job status changes
   useRealtimeChannel('job-notifications', [{ table: 'jobs' }], async (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-        const newJob = payload.new as JobPayload;
-
+    const prefs = getPreferences();
+    const newJob = payload.new as JobPayload;
     const oldJob = payload.old as JobPayload;
 
-    if (isRealtimeAlertEnabled('statusChanges') && oldJob.status !== newJob.status) {
+    if (prefs.statusChanges && oldJob.status !== newJob.status) {
       playStatusChangeAlert();
       sendStatusChangeAlert({
         orderNumber: newJob.order_number,
@@ -73,7 +92,7 @@ export const NotificationIntegrator = () => {
       });
     }
 
-    if (isRealtimeAlertEnabled('productionComplete') && newJob.status === 'finished' && oldJob.status !== 'finished') {
+    if (prefs.productionComplete && newJob.status === 'finished' && oldJob.status !== 'finished') {
       playCompleteAlert();
       const { data: profile } = await supabase
         .from('profiles')
@@ -88,7 +107,7 @@ export const NotificationIntegrator = () => {
       });
     }
 
-    if (isRealtimeAlertEnabled('delayedJobs') && newJob.status === 'delayed' && oldJob.status !== 'delayed') {
+    if (prefs.delayedJobs && newJob.status === 'delayed' && oldJob.status !== 'delayed') {
       const alertKey = `delayed-${newJob.id}`;
       if (!notifiedAlertsRef.current.has(alertKey)) {
         notifiedAlertsRef.current.add(alertKey);
@@ -105,17 +124,14 @@ export const NotificationIntegrator = () => {
   // Listen to efficiency alerts
   useRealtimeChannel('efficiency-notifications', [{ table: 'efficiency_alert_history' }], (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-        const alert = payload.new as EfficiencyAlertPayload;
-
+    const prefs = getPreferences();
+    const alert = payload.new as EfficiencyAlertPayload;
 
     const alertKey = `${alert.alert_type}-${alert.id}`;
     if (notifiedAlertsRef.current.has(alertKey)) return;
     notifiedAlertsRef.current.add(alertKey);
 
-    const loadMetadata = alert.metadata as { occupancy?: number } | null;
-    const occupancy = typeof loadMetadata?.occupancy === 'number' ? loadMetadata.occupancy : null;
-
-    if (isRealtimeAlertEnabled('bottleneck') && alert.alert_type === 'bottleneck') {
+    if (prefs.bottleneck && alert.alert_type === 'bottleneck') {
       playBottleneckAlert();
       const metadata = alert.metadata as { occupancy?: number } || {};
       sendBottleneckAlert(
@@ -124,38 +140,17 @@ export const NotificationIntegrator = () => {
       );
     }
 
-    // A.9.107: alerta em severidade 'error' = buffer critico; respeita tambem
-    // a preferencia dedicada 'criticalBuffer' para quem so quer o caso grave.
-    const criticalBufferAlert = alert.alert_type === 'load_balancing' && alert.severity === 'error';
-    if (criticalBufferAlert && isRealtimeAlertEnabled('criticalBuffer')) {
+    if (prefs.lowBuffer && alert.alert_type === 'load_balancing') {
       playBufferAlert();
-      void sendNotification({
-        title: '🚨 Buffer Crítico',
-        body: occupancy === null
-          ? alert.description
-          : `${alert.description} (${occupancy.toFixed(0)}% de ocupação)`,
-        tag: `critical-buffer-${alert.id}`,
-        data: { route: '/alerts', type: 'load_balancing' }
-      });
-      return;
-    }
-
-    if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
-      playBufferAlert();
-      // A.3.29: o aviso do navegador traz a ocupacao real da maquina de origem.
-      void sendNotification({
-        title: '🔀 Carga Desbalanceada',
-        body: occupancy === null
-          ? alert.title.replace('Carga Desbalanceada: ', '')
-          : `${alert.title.replace('Carga Desbalanceada: ', '')}: máquina com ${occupancy.toFixed(0)}% de carga`,
-        tag: `load-balancing-${alert.id}`,
-        data: { route: '/alerts', type: 'load_balancing' }
-      });
+      sendLowBufferAlert(
+        alert.title.replace('Carga Desbalanceada: ', ''),
+        0
+      );
     }
   });
 
   // Goal, OEE and TPM Alerts Hooks (Self-contained)
-  useGoalAlerts({ enableNotifications: isRealtimeAlertEnabled('goalAlerts') });
+  useGoalAlerts({ enableNotifications: getPreferences().goalAlerts });
   useOEEAlerts(); // Internal OEEAlerts already handles throttling and dispatch
   useTPMNotifications(); // Already listens to maintenance alerts via realtime
 
