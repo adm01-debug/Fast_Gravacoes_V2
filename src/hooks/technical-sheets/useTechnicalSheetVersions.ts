@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import type { Database } from '@/integrations/supabase/types';
+import { queryKeys } from '@/lib/queryKeys';
 
 type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['Update'];
 
@@ -15,11 +16,17 @@ type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['U
  * materiais (`technical_sheet_materials`) NAO estao no snapshot e nao podem ser
  * comparados nem restaurados por aqui. Identificadores, contadores,
  * `version`/`view_count` e `status` ficam de fora de proposito: restaurar
- * conteudo nao deve publicar nem despublicar a ficha.
+ * conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de
+ * conteudo (`technique_id`, `material_id`, `recommended_machine_id`) e as
+ * imagens de referencia entram: voltar a versao antiga inclui voltar a tecnica.
  */
 export const VERSION_FIELDS = [
   { key: 'title', label: 'Título' },
   { key: 'description', label: 'Descrição' },
+  { key: 'technique_id', label: 'Técnica' },
+  { key: 'product_category_id', label: 'Categoria do produto' },
+  { key: 'material_id', label: 'Material' },
+  { key: 'recommended_machine_id', label: 'Máquina recomendada' },
   { key: 'estimated_time_minutes', label: 'Tempo estimado (min)' },
   { key: 'machine_settings', label: 'Parâmetros da máquina' },
   { key: 'settings_ranges', label: 'Faixas dos parâmetros' },
@@ -32,6 +39,8 @@ export const VERSION_FIELDS = [
   { key: 'setup_instructions', label: 'Instruções de setup' },
   { key: 'challenges_notes', label: 'Dificuldades e notas' },
   { key: 'failure_scenarios', label: 'Cenários de falha' },
+  { key: 'gold_standard_image_url', label: 'Imagem padrão-ouro' },
+  { key: 'failure_standard_image_url', label: 'Imagem de falha' },
 ] as const;
 
 export interface TechnicalSheetVersionAuthor {
@@ -57,6 +66,41 @@ export interface TechnicalSheetVersion {
 export function versionAuthorLabel(version: Pick<TechnicalSheetVersion, 'author' | 'created_by'>): string {
   if (version.author?.full_name) return version.author.full_name;
   return version.created_by ? 'Autor não identificado' : 'Sistema';
+}
+
+/**
+ * Versao da ficha (o selo `v{n}` do cabecalho) guardada no snapshot. E um numero
+ * diferente de `version_number`: `tr_increment_tech_sheet_version` so incrementa
+ * `technical_sheets.version` quando muda um dos campos vigiados (title,
+ * machine_settings, settings_ranges, ink/tooling/gap_specifications,
+ * challenges_notes, failure_scenarios, quality_requirements, gifts_product_id,
+ * ink_id, machine_setting_profile_id e os campos de tela/rodo/cura), enquanto
+ * `on_technical_sheet_save` grava um registro a cada salvamento.
+ *
+ * `technical_sheets.version` e nullable e o cabecalho mostra
+ * `v{sheet.version || '1'}` (`TechnicalSheetHeader.tsx:88`): snapshot com
+ * `version` nulo (ou 0) e a mesma ficha "v1" que o cabecalho exibe, senao o selo
+ * nao casaria com a lista. Snapshot antigo, sem a chave, devolve null: a versao
+ * da ficha ali e desconhecida, nao 1.
+ */
+export function versionSheetNumber(version: Pick<TechnicalSheetVersion, 'data'>): number | null {
+  const raw = version.data.version;
+  if (raw === null) return 1;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw || 1;
+  if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) return Number(raw) || 1;
+  return null;
+}
+
+/**
+ * Rotulo da linha do historico. O numero da versao conta os salvamentos e nao e
+ * o selo do cabecalho: quando o snapshot guarda a versao da ficha, o selo vai
+ * junto, como `ficha v{n}`, para o operador nao procurar um `v` que nao existe.
+ */
+export function versionRecordLabel(version: Pick<TechnicalSheetVersion, 'version_number' | 'data'>): string {
+  const sheetVersion = versionSheetNumber(version);
+  return sheetVersion === null
+    ? `Versão ${version.version_number}`
+    : `Versão ${version.version_number} · ficha v${sheetVersion}`;
 }
 
 export interface VersionFieldDiff {
@@ -92,7 +136,7 @@ export function diffVersionFields(
 
 export const useTechnicalSheetVersions = (sheetId: string | null) => {
   return useQuery({
-    queryKey: ['technical-sheet-versions', sheetId],
+    queryKey: queryKeys.technicalSheets.versionsOf(sheetId),
     queryFn: async (): Promise<TechnicalSheetVersion[]> => {
       if (!sheetId) return [];
       try {
@@ -179,10 +223,10 @@ export const useRestoreTechnicalSheetVersion = () => {
       return data.id;
     },
     onSuccess: (_id, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-versions', variables.sheetId] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit', variables.sheetId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.details });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.versionsOf(variables.sheetId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.auditOf(variables.sheetId) });
       toast.success(`Versão ${variables.version.version_number} restaurada.`);
     },
     onError: (error: unknown) => {

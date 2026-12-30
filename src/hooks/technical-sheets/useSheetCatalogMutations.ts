@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { createAppError, showErrorToast, showSuccessToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Catalogo de apoio da ficha tecnica (etapa: cadastro de material e categoria).
@@ -94,8 +96,9 @@ const deleteRow = (table: CatalogTable, id: string): PromiseLike<WriteResult> =>
  */
 export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
   const { table } = CATALOG[kind];
-  return useQuery({
-    queryKey: [kind],
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: queryKeys.technicalSheets.catalog(kind),
     queryFn: async () => {
       const { data, error } =
         table === 'materials'
@@ -108,6 +111,17 @@ export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
+
+  // As duas tabelas sao publicadas em `supabase_realtime` pela migration
+  // 20261208050000_a298. Sem esta assinatura o evento chegava ao banco e morria
+  // aqui: quem cadastrava material em outra aba so aparecia no select do editor
+  // depois de recarregar a pagina.
+  useRealtimeChannel(`sheet-catalog-${kind}`, [{ table }], () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.catalog(kind) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+  });
+
+  return query;
 };
 
 export const useSheetCatalogMutations = (kind: SheetCatalogKind) => {
@@ -115,8 +129,8 @@ export const useSheetCatalogMutations = (kind: SheetCatalogKind) => {
   const { table, singular, emUso } = CATALOG[kind];
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: [kind] });
-    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.catalog(kind) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
   };
 
   const createEntry = useMutation({
