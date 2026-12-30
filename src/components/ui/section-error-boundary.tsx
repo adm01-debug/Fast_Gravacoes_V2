@@ -1,7 +1,7 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './button';
-import { reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
+import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -24,7 +24,6 @@ interface State {
  * so the rest of the page remains functional.
  */
 export class SectionErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'SectionErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -35,12 +34,8 @@ export class SectionErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    reportarErroDeBoundary(
-      'section-error-boundary',
-      error,
-      errorInfo,
-      this.props.section ? `seção ${this.props.section}` : undefined,
-    );
+    logger.error('Erro capturado pelo SectionErrorBoundary', error, this.props.section || 'section');
+    void errorInfo;
   }
 
   handleRetry = (): void => {
