@@ -7,7 +7,7 @@ import {
 import {
   BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
-} from '@/lib/recharts';
+} from 'recharts';
 import { cn } from '@/lib/utils';
 import { BIMetrics } from '@/features/analytics/types';
 
@@ -28,7 +28,8 @@ interface ComparisonViewProps {
 
 export function BIComparisonView({
   biMetrics, biMetrics2, getPeriodLabel, periodFilter2, customRange2,
-  getComparisonDelta}: ComparisonViewProps) {
+  getComparisonDelta, ComparisonKPICard
+}: ComparisonViewProps) {
   return (
     <>
       {/* Comparison Header */}
