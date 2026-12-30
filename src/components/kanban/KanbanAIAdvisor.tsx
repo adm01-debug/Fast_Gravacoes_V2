@@ -21,9 +21,9 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencing';
-import { useLoadBalancing, LoadBalancingSuggestion } from '@/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
+import { useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
+import { useLoadBalancing, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
+
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
@@ -331,7 +331,7 @@ export function KanbanAIAdvisor() {
                   id="high"
                   type="number"
                   value={thresholds.bottleneckHigh}
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value) }))}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value, 10) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
@@ -344,7 +344,7 @@ export function KanbanAIAdvisor() {
                   id="medium"
                   type="number"
                   value={thresholds.bottleneckMedium}
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value) }))}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value, 10) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
