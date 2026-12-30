@@ -50,7 +50,6 @@
     "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
     "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
     "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
-    "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "autofix": "node scripts/autofix/run.mjs",
     "autofix:apply": "node scripts/autofix/run.mjs --apply",
     "autofix:test": "node --test scripts/autofix.test.mjs",
@@ -191,7 +190,8 @@
       "vite": "8.1.6"
     },
     "exceljs": {
-      "uuid": "^11.1.1"
+      "uuid": "^11.1.1",
+      "unzipper": "^0.12.5"
     },
     "glob": "^14.0.2",
     "postcss-selector-parser": "^6.1.5",
