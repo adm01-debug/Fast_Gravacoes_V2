@@ -26,10 +26,15 @@ export const AuthService = {
     // cada chamada sair do navegador; a trava real de conta continua sendo o
     // check-login-lockout no servidor.
     if (!authLimiter.tryAcquire()) {
-      throw new Error('Muitas tentativas de acesso. Aguarde alguns segundos e tente de novo.');
+      throw new Error(
+        `Muitas tentativas de acesso. Aguarde ${Math.ceil(authLimiter.getWaitTime() / 1000)}s e tente de novo.`,
+      );
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Login correto devolve as tentativas: quem entrou nao carrega o castigo
+    // da rajada que veio antes.
+    authLimiter.reset();
     return data;
   },
 
