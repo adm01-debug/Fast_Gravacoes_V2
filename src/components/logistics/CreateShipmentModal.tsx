@@ -1,4 +1,4 @@
-import { useCallback, useState, useId, useEffect, useMemo, useRef } from 'react';
+import { useState, useId, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,6 @@ import { toast } from 'sonner';
 import { safeParseFloat } from '@/lib/utils';
 import { useAuth } from '@/features/auth';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface ShipmentDraft {
   jobId: string;
@@ -75,43 +74,14 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
     const vazio = (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).every(
       (campo) => valoresDoRascunho[campo] === VALORES_INICIAIS_EMBARQUE[campo],
     );
-    // `draft` vem da gravação anterior: comparar com ele evita reescrever o
-    // rascunho a cada render (saveDraft troca `draft`, que é dependência do
-    // efeito, e o ciclo de gravação só para quando o último valor já está salvo).
-    if (vazio) {
-      if (draft) clearDraft();
-    } else if (
-      !draft ||
-      (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).some(
-        (campo) => draft.values[campo] !== valoresDoRascunho[campo],
-      )
-    ) {
-      saveDraft(valoresDoRascunho);
-    }
+    if (vazio) clearDraft();
+    else saveDraft(valoresDoRascunho);
   }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
-
-  // A.18.43: sair com embarque pela metade pede confirmacao. "Sair sem salvar"
-  // limpa o rascunho; cancelar deixa o modal aberto com os dados.
-  // `enviadoAgora` entra na conta: depois do sucesso o formulario zera antes de
-  // desmontar, e o guarda pediria confirmacao para uma saida ja concluida.
-  const [enviadoAgora, setEnviadoAgora] = useState(false);
-  const sujo =
-    !enviadoAgora &&
-    (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).some(
-      (campo) => valoresDoRascunho[campo] !== VALORES_INICIAIS_EMBARQUE[campo],
-    );
-  const descartar = useCallback(() => {
-    enviado.current = true;
-    setEnviadoAgora(true);
-    clearDraft();
-  }, [clearDraft]);
-  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     enviado.current = true;
-    // O rascunho so e descartado quando o envio realmente passa: se a
-    // mutation falhar, o que foi digitado continua guardado.
+    clearDraft();
     createShipment.mutate({
       job_id: selectedJobId || null,
       provider_id: selectedProviderId || null,
@@ -122,14 +92,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       tax_cost: safeParseFloat(taxCost, 0),
       status: 'pending'
     }, {
-      onSuccess: () => {
-        // `onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode
-        // reabrir o rascunho nesse caminho.
-        enviado.current = true;
-        setEnviadoAgora(true);
-        clearDraft();
-        onOpenChange(false);
-      },
+      onSuccess: () => onOpenChange(false),
       onError: () => {
         // Deu erro ao enviar: o rascunho volta a valer para nao perder o que
         // foi digitado.
@@ -142,13 +105,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="sm:max-w-[500px]"
-        onInteractOutside={(e) => {
-          // Fechar clicando fora tambem passa pela confirmacao do DirtyGuard.
-          if (sujo) e.preventDefault();
-        }}
-      >
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Truck className="h-5 w-5 text-primary" />
