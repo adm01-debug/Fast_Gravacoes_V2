@@ -2,6 +2,7 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RefreshCw, Check, AlertCircle } from "lucide-react";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
+import { useDevice } from "@/hooks/use-device";
 
 interface PullToRefreshProps {
   onRefresh: () => Promise<void> | void;
@@ -142,23 +143,9 @@ export function MobilePullToRefresh({
   enableOnDesktop = false,
   ...props
 }: MobilePullToRefreshProps) {
-  const [isMobile, setIsMobile] = React.useState(false);
+  const { isTouch, isMobile } = useDevice();
 
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(
-        "ontouchstart" in window ||
-          navigator.maxTouchPoints > 0 ||
-          window.innerWidth < 768
-      );
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  if (!isMobile && !enableOnDesktop) {
+  if (!(isTouch || isMobile) && !enableOnDesktop) {
     return <>{props.children}</>;
   }
 
