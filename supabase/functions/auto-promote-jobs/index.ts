@@ -3,7 +3,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { authenticate } from "../_shared/auth.ts"
+import { getOrCreateRequestId } from "../_shared/logger.ts"
+import { autoPromoteJobsSchema, parseOrError } from "../_shared/validation.ts"
 
 export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 
@@ -108,9 +111,8 @@ export async function notifyStuckJobs(
 
 if (import.meta.main) {
   serve(async (req) => {
-    if (req.method === 'OPTIONS') {
-      return new Response('ok', { headers: getCorsHeaders(req) })
-    }
+    const preflight = handleCorsPreflight(req)
+    if (preflight) return preflight
 
     try {
       const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
@@ -131,26 +133,25 @@ if (import.meta.main) {
         const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
         if (unauthorized) return unauthorized
       } else if (authHeader) {
-        const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
-          global: { headers: { Authorization: authHeader } },
+        // A0164: sessao e papeis vem do authenticate() comum.
+        const requestId = getOrCreateRequestId(req)
+        const cors = getCorsHeaders(req)
+        const auth = await authenticate(req, {
+          supabaseUrl,
+          supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+          requestId,
+          corsHeaders: cors,
         })
-        const { data: { user } } = await userClient.auth.getUser()
-        if (!user) {
-          return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        if (!auth.ok) {
+          return new Response(JSON.stringify({ error: 'Nao autorizado' }), {
             status: 401,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            headers: { ...cors, 'Content-Type': 'application/json' },
           })
         }
-        const { data: roleRows } = await supabaseClient
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', user.id)
-          .eq('is_active', true)
-        const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-        if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
-          return new Response(JSON.stringify({ error: 'Sem permissão' }), {
+        if (!auth.ctx.roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+          return new Response(JSON.stringify({ error: 'Sem permissao' }), {
             status: 403,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            headers: { ...cors, 'Content-Type': 'application/json' },
           })
         }
       } else {
@@ -167,23 +168,12 @@ if (import.meta.main) {
           // technique; an absent/empty body means "rebalance all techniques"
           // (cron / global button). A present-but-invalid techniqueId or malformed
           // JSON is a contract violation -> 400, never a silent global rebalance.
-          let requestedTechniqueId: string | undefined
-          const rawBody = await req.json().catch(() => null)
-          if (rawBody) {
-            if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-              return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
-                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-                status: 400,
-              })
-            }
-            if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
-              return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
-                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-                status: 400,
-              })
-            }
-            requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
-          }
+          const corpoPromocao = await parseOrError(autoPromoteJobsSchema, req, {
+            corsHeaders: getCorsHeaders(req),
+            mensagemLegada: 'techniqueId invalido',
+          })
+          if (corpoPromocao.response) return corpoPromocao.response
+          const requestedTechniqueId: string | undefined = corpoPromocao.data.techniqueId
 
       // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
       // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
