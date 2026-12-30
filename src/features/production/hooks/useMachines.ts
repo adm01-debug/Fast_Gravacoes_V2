@@ -22,9 +22,7 @@ export function useMachines() {
   });
 
   useRealtimeChannel('machines-changes', [{ table: 'machines' }], () => {
-    // A.2.3: prefixo ['machines'] — atinge 'active' (aqui) e 'all' (tela de
-    // agendamento). Invalidar só QUERY_KEYS.MACHINES deixava o agendamento velho.
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES_ROOT });
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES });
   });
 
   return query;
