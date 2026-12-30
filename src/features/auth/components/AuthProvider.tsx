@@ -19,6 +19,18 @@ function isAppRole(value: unknown): value is AppRole {
   return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
 }
 
+class LockoutError extends Error {
+  isLockout = true as const;
+  remainingMinutes?: number;
+  lockoutMinutes?: number;
+  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number }) {
+    super(message);
+    this.name = 'LockoutError';
+    this.remainingMinutes = opts?.remainingMinutes;
+    this.lockoutMinutes = opts?.lockoutMinutes;
+  }
+}
+
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
   return new Promise((resolve, reject) => {
     const timeoutId = window.setTimeout(() => {
@@ -42,10 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const authRequestSeqRef = useRef(0);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
-  const fetchUserData = async (userId: string) => {
+  const fetchUserData = async (userId: string, requestSeq: number) => {
     try {
       const [profileResult, roleResult] = await withTimeout(
         Promise.allSettled([
@@ -68,8 +81,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
       const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data?.[0]?.role : null;
 
+      if (authRequestSeqRef.current !== requestSeq) return;
+
       if (profileData) {
         setProfile(profileData as Profile);
+      } else {
+        setProfile(null);
       }
 
       if (isAppRole(roleData)) {
@@ -79,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRole(null);
       }
     } catch (error) {
+      if (authRequestSeqRef.current !== requestSeq) return;
       setRole(null);
       logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
     }
@@ -162,12 +180,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+      const requestSeq = ++authRequestSeqRef.current;
 
       if (nextSession?.user) {
         setIsLoading(true);
         // Fire-and-forget: nunca await dentro de onAuthStateChange
-        fetchUserData(nextSession.user.id).finally(() => {
-          if (!cancelled) setIsLoading(false);
+        fetchUserData(nextSession.user.id, requestSeq).finally(() => {
+          if (!cancelled && authRequestSeqRef.current === requestSeq) setIsLoading(false);
         });
       } else {
         setProfile(null);
@@ -193,9 +212,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
     
     if (lockoutStatus.locked) {
-      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as any;
-      lockoutError.isLockout = true;
-      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
+      const lockoutError = new LockoutError(
+        lockoutStatus.message || 'Conta temporariamente bloqueada',
+        { remainingMinutes: lockoutStatus.remaining_minutes || 0 }
+      );
       return { error: lockoutError };
     }
 
@@ -240,9 +260,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
-        const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as any;
-        lockoutError.isLockout = true;
-        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
+        const lockoutError = new LockoutError(
+          result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`,
+          { lockoutMinutes: result.lockout_minutes || 0 }
+        );
         return { error: lockoutError };
       }
 
@@ -262,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    authRequestSeqRef.current += 1;
     await AuthService.signOut();
     setUser(null);
     setSession(null);
