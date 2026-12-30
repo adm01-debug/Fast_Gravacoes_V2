@@ -11,7 +11,7 @@ function isValidDate(dateStr: string | null | undefined): boolean {
   }
 }
 
-function sanitizeNumber(value: any, fallback = 0): number {
+function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -32,7 +32,9 @@ export function calculateRealOEE(jobs: DbJob[]) {
         const start = parseISO(job.actual_start_time!);
         const end = parseISO(job.actual_end_time!);
         totalActualMinutes += sanitizeNumber(differenceInMinutes(end, start));
-      } catch {}
+      } catch {
+        // Datas já validadas acima; ignora qualquer falha residual de parse.
+      }
     }
     totalEstimatedMinutes += sanitizeNumber(job.estimated_duration || 60);
     const producedQty = sanitizeNumber(job.produced_quantity ?? job.quantity);

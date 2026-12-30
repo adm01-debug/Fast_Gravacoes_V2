@@ -21,13 +21,14 @@ export * from './services/scheduling';
 export * from './types/job.schema';
 export * from './types/sequencing';
 
-// Re-export machines from production for convenience (deprecated)
-export { useMachines } from '../production/hooks/useMachines';
+// Re-export machines from production for convenience (deprecated - use @/features/production instead)
+// export { useMachines } from '../production/hooks/useMachines';
 
 // Compatibility aliases
 export type DbJob = import('./services/jobsService').Job;
 export type DbTechnique = import('./services/techniquesService').Technique;
 export type DbMachine = import('../production/services/machinesService').Machine;
+export type { JobStatus, JobPriority } from './types/job.schema';
 export type SchedulingConflict = import('./hooks/useSchedulingConflicts').SchedulingConflict;
 export type StuckJob = import('./hooks/useStuckJobsDetection').StuckJob;
 export type { SequencingSuggestion, ColorGroup } from './types/sequencing';
