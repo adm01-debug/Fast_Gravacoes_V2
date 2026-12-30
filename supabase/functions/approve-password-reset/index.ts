@@ -1,12 +1,26 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { approvePasswordResetSchema } from '../_shared/validation.ts'
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 
-const APP_URL = Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br';
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) })
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -41,22 +55,14 @@ Deno.serve(async (req) => {
       },
     })
 
-    // Check if requesting user is coordinator or manager. Use list (no .single())
-    // because a user may have multiple active roles.
-    const { data: roleRows, error: roleCheckError } = await supabaseAdmin
+    // Check if requesting user is coordinator or manager
+    const { data: roleData } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', requestingUser.id)
-      .eq('is_active', true)
+      .single()
 
-    if (roleCheckError) {
-      return new Response(JSON.stringify({ error: 'Falha ao verificar permissão' }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-
-    if (!(roleRows ?? []).some((r: { role: string }) => ['coordinator', 'manager'].includes(r.role))) {
+    if (!roleData || (roleData.role !== 'coordinator' && roleData.role !== 'manager')) {
       return new Response(JSON.stringify({ error: 'Apenas coordenadores e gerentes podem aprovar solicitações' }), {
         status: 403,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -137,23 +143,11 @@ Deno.serve(async (req) => {
 
     // If approved, send the password reset email
     if (action === 'approve') {
-      // Validate redirectUrl against APP_URL origin to prevent open redirects
-      const safeRedirectUrl = (() => {
-        const defaultUrl = `${APP_URL}/reset-password`;
-        if (!redirectUrl) return defaultUrl;
-        try {
-          const parsed = new URL(redirectUrl);
-          const allowed = new URL(APP_URL);
-          if (parsed.origin !== allowed.origin) return defaultUrl;
-          return redirectUrl;
-        } catch {
-          return defaultUrl;
-        }
-      })();
-
       const { error: resetError } = await supabaseAdmin.auth.resetPasswordForEmail(
         resetRequest.user_email,
-        { redirectTo: safeRedirectUrl }
+        {
+          redirectTo: redirectUrl || `${supabaseUrl.replace('.supabase.co', '')}/reset-password`,
+        }
       )
 
       if (resetError) {
