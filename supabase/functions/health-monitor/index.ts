@@ -9,6 +9,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
+import { eventoDoMonitor } from "./persistencia.ts";
 
 interface HealthResponse {
   // O health-check responde healthy/degraded/unhealthy; chamadas antigas
@@ -105,20 +106,16 @@ Deno.serve(async (req) => {
     // Audit in security_events
     // security_events nao possui description/metadata: as colunas reais sao
     // severity (NOT NULL) e details. O insert anterior passava colunas
-    // inexistentes e a degradacao nunca era auditada.
-    await supabase.from("security_events").insert({
-      event_type: "HEALTH_DEGRADED",
-      // severidade no vocabulario aceito por `SecurityEventsLog` (high/medium seriam
-      // renderizados como "info" e sem toast)
-      severity: status === "fail" ? "error" : "warning",
-      details: {
-        source: "health-monitor",
+    // inexistentes e a degradacao nunca era auditada. O payload fica em
+    // persistencia.ts para o teste travar o formato (etapa 213).
+    await supabase.from("security_events").insert(
+      eventoDoMonitor({
         status,
-        latency_ms: latencyMs,
+        latencyMs,
         checks: health?.checks ?? {},
-        request_id: requestId,
-      },
-    });
+        requestId,
+      }),
+    );
 
     // Forward to Sentry if DSN configured
     const dsn = Deno.env.get("SENTRY_DSN");
