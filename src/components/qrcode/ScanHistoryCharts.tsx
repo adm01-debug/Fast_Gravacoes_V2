@@ -1,8 +1,10 @@
 import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "recharts";
-import { Eye, Play, Pause, CheckCircle2, RotateCcw } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
+import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
+
 
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {
+  badge_checkin: { label: "Crachá lido", icon: ScanFace },
   view: { label: "Visualizou", icon: Eye },
   start: { label: "Iniciou", icon: Play },
   pause: { label: "Pausou", icon: Pause },
@@ -46,7 +48,7 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
                     {actionDistribution.map((entry, index) => (<Cell key={index} fill={entry.fill} />))}
                   </Pie>
                   <RechartsTooltip
-                    formatter={(value: number, name: string) => [`${value} scans`, name]}
+                    formatter={(value, name) => [`${asNumber(value)} scans`, name]}
                     contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
                   />
                 </PieChart>
@@ -81,13 +83,35 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
                 <XAxis dataKey="date" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} tickLine={false} axisLine={false} width={25} allowDecimals={false} />
                 <RechartsTooltip
-                  formatter={(value: number) => [`${value} scans`, 'Scans']}
+                  formatter={(value) => [`${asNumber(value)} scans`, 'Scans']}
                   contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }}
                 />
                 <Bar dataKey="scans" fill="hsl(187, 85%, 53%)" radius={[4, 4, 0, 0]} name="Scans" />
               </BarChart>
             </ResponsiveContainer>
           </div>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <caption className="sr-only">Scans por data</caption>
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Scans</th></tr>
+              </thead>
+              <tbody>
+            {(dailyEvolution || []).map((d, i) => (
+              <tr key={`tab-${i}`} className="border-t border-white/5">
+                <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+              <td className="py-1 text-right">{d.scans}</td>
+              </tr>
+            ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
         </div>
       )}
     </>

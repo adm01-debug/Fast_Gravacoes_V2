@@ -1,14 +1,22 @@
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Printer, CheckCircle2, XCircle, Settings, Activity, Zap } from 'lucide-react';
+import { CheckCircle2, XCircle, Settings, Activity, Zap } from 'lucide-react';
+import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-interface MachineCardProps {
-  machine: unknown;
+export interface MachineCardData {
+  id: string;
+  code: string;
+  name: string;
+  is_active: boolean;
+}
+
+interface MachineCardProps<M extends MachineCardData = MachineCardData> {
+  machine: M;
   isSelected: boolean;
   onSelect: (id: string) => void;
-  onOpenSettings: (machine: unknown) => void;
+  onOpenSettings: (machine: M) => void;
   index: number;
   metrics?: {
     oee: number;
@@ -18,7 +26,7 @@ interface MachineCardProps {
   };
 }
 
-export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, index, metrics }: MachineCardProps) {
+export function MachineCard<M extends MachineCardData>({ machine, isSelected, onSelect, onOpenSettings, index, metrics }: MachineCardProps<M>) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -38,7 +46,7 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
           "w-12 h-12 rounded-xl flex items-center justify-center transition-colors relative",
           isSelected ? "bg-primary/20" : "bg-muted"
         )}>
-          <Printer className={cn(
+          <TargetArrowIcon className={cn(
             "h-6 w-6",
             isSelected ? "text-primary" : "text-muted-foreground"
           )} />
@@ -64,7 +72,7 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
               <span>OEE {metrics?.oee ? `${metrics.oee}%` : '--'}</span>
             </div>
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-amber-500" : "text-success")} />
+              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-warning" : "text-success")} />
               <span>{metrics?.availability ? `${metrics.availability}%` : '--'} Disponib.</span>
             </div>
           </div>
@@ -72,24 +80,23 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
       </div>
 
       <div className="flex items-center gap-1 ml-4">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-9 w-9 opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-primary/10 hover:text-primary"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenSettings(machine);
-                }}
-              >
-                <Settings className="h-4.5 w-4.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Configurações da Máquina</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={`Configurações da máquina ${machine.name}`}
+              className="h-11 w-11 opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-primary/10 hover:text-primary shrink-0"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenSettings(machine);
+              }}
+            >
+              <Settings className="h-4.5 w-4.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Configurações da Máquina</TooltipContent>
+        </Tooltip>
 
         {machine.is_active ? (
           <CheckCircle2 className="h-5 w-5 text-success/80" />
