@@ -29,7 +29,10 @@ vi.mock('@/hooks/useGamification', () => ({
     isCalculating: false,
   }),
 }));
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ isAdmin: false, isCoordinator: false, role: 'operator' }) }));
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ user: { id: 'u1' }, isAdmin: false, isCoordinator: false, role: 'operator' }),
+  useRBAC: () => ({ isAdmin: false, isCoordinator: false, isManager: false, role: 'operator' }),
+}));
 vi.mock('@/components/layout/MainLayout', () => ({ MainLayout: ({ children }: React.PropsWithChildren) => <div>{children}</div> }));
 vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
 vi.mock('@/hooks/useBreadcrumbs', () => ({ useBreadcrumbs: () => ({ setBreadcrumbs: vi.fn() }) }));

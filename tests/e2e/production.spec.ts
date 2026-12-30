@@ -47,7 +47,15 @@ test.describe('Production and Jobs Flow', () => {
 
     // Avança para a etapa 2 (agendamento) — o submit só existe lá desde que o
     // form virou wizard.
-    await page.getByRole('button', { name: /^Próximo$/ }).click();
+    // Avança até a última etapa do wizard (o form ganhou a etapa de revisão;
+    // o submit com type="submit" só existe na última). Loop limitado para não
+    // mascarar um wizard quebrado.
+    for (let i = 0; i < 4; i += 1) {
+      if (await page.locator('button[type="submit"]').isVisible().catch(() => false)) break;
+      const next = page.getByRole('button', { name: /^Próximo$/ });
+      await next.click();
+      await page.waitForTimeout(300);
+    }
 
     // Não submete de verdade: o CI roda contra a mesma instância Supabase usada
     // em produção (VITE_SUPABASE_URL), e um submit real insere um job de teste

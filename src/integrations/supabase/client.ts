@@ -34,6 +34,20 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
           const route = window.location.pathname;
           const method = options?.method || 'GET';
 
+          // A.17.51: trilha `query_telemetry` — consulta lenta ou com erro vira
+          // linha no painel de telemetria (a RLS só aceita escrita de servidor,
+          // por isso o envio passa pela edge function dedicada).
+          import('@/lib/queryTelemetry').then(({ deveRegistrarConsulta, enviarTelemetriaDeConsulta }) => {
+            const registro = deveRegistrarConsulta({
+              url: urlString,
+              method,
+              durationMs: duration,
+              ok: response.ok,
+              errorMessage: response.ok ? null : `HTTP ${response.status}`,
+            });
+            if (registro) void enviarTelemetriaDeConsulta(registro);
+          });
+
           import('@/lib/logger').then(({ logger, redactUrl }) => {
             // Etapa 149: strip the query string at the source — filters carry
             // ids, e-mails and order numbers straight into `error_logs`.
