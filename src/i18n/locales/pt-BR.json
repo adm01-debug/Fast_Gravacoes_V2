@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Fast Grava ES",
+    "appName": "Fast Gravações",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -63,10 +63,7 @@
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
     "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor.",
-    "subtitle": "Sistema de Gestão de Produção",
-    "rememberEmail": "Lembrar meu e-mail",
-    "or": "ou"
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
   },
   "dashboard": {
     "title": "Dashboard Principal",
@@ -83,14 +80,7 @@
     "weeklyOverview": "Visão Semanal",
     "recentJobs": "Jobs Recentes",
     "topOperators": "Top Operadores",
-    "machineStatus": "Status das Máquinas",
-    "recentActivity": "Atividade Recente",
-    "tabs": {
-      "overview": "Visão Geral",
-      "efficiency": "Eficiência",
-      "timeline": "Timeline",
-      "jobs": "Jobs"
-    }
+    "machineStatus": "Status das Máquinas"
   },
   "jobs": {
     "title": "Jobs",
