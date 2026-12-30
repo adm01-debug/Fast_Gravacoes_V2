@@ -122,14 +122,14 @@ export default function IntegrationHub() {
         })}
       </div>
 
-      {/* O CRM próprio (negócios/kanban) vive em /crm desde o descomissionamento
+      {/* O CRM próprio (negócios/kanban) vive em /kanban desde o descomissionamento
           do Bitrix24: o hub aponta para a tela, sem duplicar o pipeline. */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
         <p className="text-xs text-muted-foreground">
           Os negócios da Promo ficam no <strong>CRM</strong> do próprio sistema, ligados às ordens de serviço.
         </p>
         <Button asChild variant="outline" size="sm">
-          <Link to="/crm">Abrir CRM</Link>
+          <Link to="/kanban">Abrir CRM</Link>
         </Button>
       </div>
       <WebhooksPanel />
