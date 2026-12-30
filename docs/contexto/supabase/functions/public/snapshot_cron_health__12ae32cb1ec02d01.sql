@@ -2,129 +2,176 @@ CREATE OR REPLACE FUNCTION public.snapshot_cron_health()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'cron'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
-  j RECORD;
-  r RECORD;
-  fails INTEGER;
   inserted INTEGER := 0;
-  already_alerted BOOLEAN;
-  v_expected INTEGER;
-  v_stale BOOLEAN;
 BEGIN
-  FOR j IN SELECT c.jobid, c.jobname, c.schedule, c.active FROM cron.job c LOOP
-    SELECT d.status, d.start_time, d.end_time, d.return_message
-      INTO r
+  WITH janela AS (
+    SELECT d.runid, d.jobid, d.status, d.start_time, d.end_time, d.return_message
       FROM cron.job_run_details d
-     WHERE d.jobid = j.jobid
-     ORDER BY d.start_time DESC
-     LIMIT 1;
-
-    SELECT COUNT(*) INTO fails
-      FROM (
-        SELECT d.status,
-               SUM(CASE WHEN d.status = 'succeeded' THEN 1 ELSE 0 END)
-                 OVER (ORDER BY d.start_time DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ok_seen
-          FROM cron.job_run_details d
-         WHERE d.jobid = j.jobid
-         ORDER BY d.start_time DESC
-         LIMIT 50
-      ) s
-     WHERE s.ok_seen = 0 AND s.status <> 'succeeded';
-
-    v_expected := public.cron_expected_interval_minutes(j.schedule);
-
-    -- Silenciosa: rotina ativa que não executa há mais de 3x o intervalo esperado
-    -- (mínimo de 30 min de tolerância para evitar falsos positivos).
-    v_stale := COALESCE(j.active, false)
-      AND v_expected IS NOT NULL
-      AND (
-        r.start_time IS NULL
-        OR r.start_time < now() - make_interval(mins => GREATEST(v_expected * 3, 30))
-      );
-
+     WHERE d.start_time > now() - INTERVAL '7 days'
+  ),
+  -- As 50 execucoes mais recentes de cada rotina (janela de 7 dias).
+  recentes AS (
+    SELECT w.*,
+           row_number() OVER (PARTITION BY w.jobid
+                              ORDER BY w.start_time DESC, w.runid DESC) AS pos
+      FROM janela w
+  ),
+  ultima AS (
+    SELECT r.jobid, r.status, r.start_time, r.end_time, r.return_message
+      FROM recentes r
+     WHERE r.pos = 1
+  ),
+  -- R8: quando a rotina chama uma edge function por pg_net, o agendador recebe
+  -- 200 da fila mesmo que a funcao responda 401/500 -- foi assim que 156 de 156
+  -- chamadas ficaram 401 sem ninguem perceber. O veredito real esta em
+  -- net._http_response, ligado ao pedido em net.http_request_queue pela id.
+  -- A rotina e identificada pelo ultimo segmento da URL (o nome da funcao);
+  -- cron.job.command guarda o mesmo endereco, entao o casamento e direto.
+  http_falhas AS (
+    SELECT app_private.nome_da_funcao_na_url(q.url) AS funcao,
+           count(*)::integer AS n,
+           max(r.created) AS ultima,
+           (array_agg(r.status_code ORDER BY r.created DESC))[1] AS codigo,
+           (array_agg(r.error_msg ORDER BY r.created DESC))[1] AS erro
+      FROM net._http_response r
+      JOIN net.http_request_queue q ON q.id = r.id
+     WHERE r.created > now() - INTERVAL '7 days'
+       AND (r.status_code IS NULL OR r.status_code >= 400 OR r.timed_out)
+     GROUP BY app_private.nome_da_funcao_na_url(q.url)
+  ),
+  falhas AS (
+    -- Mesma regra do get_cron_health.
+    SELECT r.jobid,
+           count(*) FILTER (WHERE ok.ok_pos IS NULL OR r.pos < ok.ok_pos)::integer AS n
+      FROM recentes r
+      LEFT JOIN (
+            SELECT DISTINCT ON (r0.jobid) r0.jobid, r0.pos AS ok_pos
+              FROM recentes r0
+             WHERE r0.pos <= 50 AND r0.status = 'succeeded'
+             ORDER BY r0.jobid, r0.pos
+           ) ok ON ok.jobid = r.jobid
+     WHERE r.pos <= 50
+     GROUP BY r.jobid
+  ),
+  saude AS (
+    SELECT c.jobid,
+           c.jobname::text AS jobname,
+           c.schedule::text AS schedule,
+           c.active,
+           u.status::text AS last_status,
+           u.start_time AS last_run,
+           CASE WHEN u.start_time IS NULL THEN NULL
+                ELSE COALESCE(GREATEST(0, EXTRACT(EPOCH FROM (u.end_time - u.start_time)) * 1000)::int, 0)
+           END AS last_duration_ms,
+           COALESCE(f.n, 0) + COALESCE(hf.n, 0) AS consecutive_failures,
+           CASE
+             WHEN hf.n IS NOT NULL AND u.status IS NOT DISTINCT FROM 'succeeded'
+               THEN left('HTTP ' || COALESCE(hf.codigo::text, 'sem resposta') ||
+                         ': ' || COALESCE(hf.erro, 'detalhe nao registrado'), 500)
+             WHEN u.status IS DISTINCT FROM 'succeeded'
+               THEN left(COALESCE(u.return_message, ''), 500)
+           END AS last_error,
+           public.cron_expected_interval_minutes(c.schedule) AS v_expected
+      FROM cron.job c
+      LEFT JOIN ultima u ON u.jobid = c.jobid
+      LEFT JOIN falhas f ON f.jobid = c.jobid
+      LEFT JOIN http_falhas hf ON hf.funcao = app_private.nome_da_funcao_na_url(c.command)
+  ),
+  marcas AS (
+    SELECT s.*,
+           -- Silenciosa: rotina ativa que nao executa ha mais de 3x o intervalo
+           -- esperado (minimo de 30 min de tolerancia).
+           (COALESCE(s.active, false)
+            AND s.v_expected IS NOT NULL
+            AND (s.last_run IS NULL
+                 OR s.last_run < now() - make_interval(mins => GREATEST(s.v_expected * 3, 30)))) AS v_stale
+      FROM saude s
+  ),
+  gravado AS (
     INSERT INTO public.cron_health_history (
       jobid, jobname, schedule, active, last_status, last_run,
       last_duration_ms, consecutive_failures, last_error,
       is_stale, expected_interval_minutes
-    ) VALUES (
-      j.jobid, j.jobname, j.schedule, j.active,
-      r.status,
-      r.start_time,
-      CASE WHEN r.start_time IS NULL THEN NULL
-           ELSE GREATEST(0, EXTRACT(EPOCH FROM (COALESCE(r.end_time, now()) - r.start_time)) * 1000)::int END,
-      COALESCE(fails, 0),
-      CASE WHEN r.status IS DISTINCT FROM 'succeeded' THEN left(COALESCE(r.return_message, ''), 500) ELSE NULL END,
-      COALESCE(v_stale, false),
-      v_expected
-    );
-    inserted := inserted + 1;
-
-    IF COALESCE(fails, 0) >= 3 THEN
-      SELECT EXISTS (
-        SELECT 1 FROM public.push_notifications pn
-        WHERE pn.created_at > now() - INTERVAL '6 hours'
-          AND pn.data->>'type' = 'cron_failure'
-          AND pn.data->>'jobid' = j.jobid::text
-      ) INTO already_alerted;
-
-      IF NOT already_alerted THEN
-        INSERT INTO public.push_notifications (user_id, title, body, status, data)
-        SELECT DISTINCT ur.user_id,
-               'Rotina automática falhando',
-               format('%s falhou %s ciclos consecutivos. Último erro: %s',
-                      COALESCE(j.jobname, 'job ' || j.jobid::text),
-                      COALESCE(fails, 0),
-                      COALESCE(left(r.return_message, 160), 'sem detalhes')),
-               'pending',
-               jsonb_build_object(
-                 'type', 'cron_failure',
-                 'jobid', j.jobid,
-                 'jobname', j.jobname,
-                 'consecutive_failures', COALESCE(fails, 0),
-                 'route', '/admin/monitoring',
-                 'severity', 'critical'
-               )
-        FROM public.user_roles ur
-        WHERE ur.role IN ('coordinator', 'manager')
-          AND ur.is_active = true;
-      END IF;
-    END IF;
-
-    IF v_stale THEN
-      SELECT EXISTS (
-        SELECT 1 FROM public.push_notifications pn
-        WHERE pn.created_at > now() - INTERVAL '12 hours'
-          AND pn.data->>'type' = 'cron_stale'
-          AND pn.data->>'jobid' = j.jobid::text
-      ) INTO already_alerted;
-
-      IF NOT already_alerted THEN
-        INSERT INTO public.push_notifications (user_id, title, body, status, data)
-        SELECT DISTINCT ur.user_id,
-               'Rotina automática silenciosa',
-               format('%s não executa desde %s (esperado a cada %s min).',
-                      COALESCE(j.jobname, 'job ' || j.jobid::text),
-                      COALESCE(to_char(r.start_time, 'DD/MM HH24:MI'), 'nunca'),
-                      v_expected),
-               'pending',
-               jsonb_build_object(
-                 'type', 'cron_stale',
-                 'jobid', j.jobid,
-                 'jobname', j.jobname,
-                 'expected_interval_minutes', v_expected,
-                 'route', '/admin/monitoring',
-                 'severity', 'warning'
-               )
-        FROM public.user_roles ur
-        WHERE ur.role IN ('coordinator', 'manager')
-          AND ur.is_active = true;
-      END IF;
-    END IF;
-  END LOOP;
+    )
+    SELECT m.jobid, m.jobname, m.schedule, m.active, m.last_status, m.last_run,
+           m.last_duration_ms, m.consecutive_failures, m.last_error,
+           COALESCE(m.v_stale, false), m.v_expected
+      FROM marcas m
+    RETURNING 1
+  ),
+  -- Aviso de falha consecutiva (>= 3 ciclos, no maximo 1 a cada 6h por rotina).
+  aviso_falha AS (
+    INSERT INTO public.push_notifications (user_id, title, body, status, data)
+    SELECT DISTINCT ur.user_id,
+           'Rotina automatica falhando',
+           format('%s falhou %s ciclos consecutivos. Ultimo erro: %s',
+                  COALESCE(m.jobname, 'job ' || m.jobid::text),
+                  m.consecutive_failures,
+                  COALESCE(left(m.last_error, 160), 'sem detalhes')),
+           'pending',
+           jsonb_build_object(
+             'type', 'cron_failure',
+             'jobid', m.jobid,
+             'jobname', m.jobname,
+             'consecutive_failures', m.consecutive_failures,
+             'route', '/admin/monitoring',
+             'severity', 'critical'
+           )
+      FROM marcas m
+      JOIN public.user_roles ur ON ur.role IN ('coordinator', 'manager') AND ur.is_active = true
+     WHERE m.consecutive_failures >= 3
+       AND NOT EXISTS (
+         SELECT 1 FROM public.push_notifications pn
+          WHERE pn.created_at > now() - INTERVAL '6 hours'
+            AND pn.data->>'type' = 'cron_failure'
+            AND pn.data->>'jobid' = m.jobid::text
+       )
+    RETURNING 1
+  ),
+  -- Aviso de rotina silenciosa (no maximo 1 a cada 12h por rotina).
+  aviso_silencio AS (
+    INSERT INTO public.push_notifications (user_id, title, body, status, data)
+    SELECT DISTINCT ur.user_id,
+           'Rotina automatica silenciosa',
+           format('%s nao executa desde %s (esperado a cada %s min).',
+                  COALESCE(m.jobname, 'job ' || m.jobid::text),
+                  COALESCE(to_char(m.last_run, 'DD/MM HH24:MI'), 'nunca'),
+                  m.v_expected),
+           'pending',
+           jsonb_build_object(
+             'type', 'cron_stale',
+             'jobid', m.jobid,
+             'jobname', m.jobname,
+             'expected_interval_minutes', m.v_expected,
+             'route', '/admin/monitoring',
+             'severity', 'warning'
+           )
+      FROM marcas m
+      JOIN public.user_roles ur ON ur.role IN ('coordinator', 'manager') AND ur.is_active = true
+     WHERE m.v_stale
+       AND NOT EXISTS (
+         SELECT 1 FROM public.push_notifications pn
+          WHERE pn.created_at > now() - INTERVAL '12 hours'
+            AND pn.data->>'type' = 'cron_stale'
+            AND pn.data->>'jobid' = m.jobid::text
+       )
+    RETURNING 1
+  )
+  SELECT count(*) INTO inserted FROM gravado;
 
   DELETE FROM public.cron_health_history WHERE captured_at < now() - INTERVAL '90 days';
+
+  -- Poda do historico do agendador (etapa 104). Limitada: cabe no timeout e o
+  -- excedente e apagado na proxima rodada de 15 min.
+  DELETE FROM cron.job_run_details
+   WHERE runid IN (
+     SELECT runid FROM cron.job_run_details
+      WHERE end_time < now() - INTERVAL '30 days'
+      LIMIT 5000
+   );
 
   RETURN inserted;
 END;

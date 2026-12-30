@@ -4,46 +4,51 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 
 | slug | nome | status | versão | verify_jwt | entrypoint |
 |---|---|---|---|---|---|
-| approve-password-reset | approve-password-reset | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/approve-password-reset/index.ts |
-| auto-promote-jobs | auto-promote-jobs | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/auto-promote-jobs/index.ts |
-| backup-scheduler | backup-scheduler | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/backup-scheduler/index.ts |
-| bitrix24-sync | bitrix24-sync | ACTIVE | 25 | não | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/bitrix24-sync/index.ts |
-| calculate-inventory-intelligence | calculate-inventory-intelligence | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-inventory-intelligence/index.ts |
-| calculate-rankings | calculate-rankings | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts |
-| check-login-lockout | check-login-lockout | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts |
-| cleanup-security-logs | cleanup-security-logs | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts |
-| create-operator | create-operator | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts |
-| cron-alert-email | cron-alert-email | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-alert-email/index.ts |
-| cron-cleanup | cron-cleanup | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-cleanup/index.ts |
-| csp-report | csp-report | ACTIVE | 25 | não | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/csp-report/index.ts |
-| daily-maintenance-summary | daily-maintenance-summary | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/daily-maintenance-summary/index.ts |
-| erp-api | erp-api | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/erp-api/index.ts |
-| excel-export | excel-export | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/excel-export/index.ts |
-| external-db-bridge | external-db-bridge | ACTIVE | 23 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/external-db-bridge/index.ts |
-| health-check | health-check | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-check/index.ts |
-| health-monitor | health-monitor | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-monitor/index.ts |
-| image-optimizer | image-optimizer | ACTIVE | 21 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/image-optimizer/index.ts |
-| metrics-collector | metrics-collector | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts |
-| ml-predictions | ml-predictions | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/ml-predictions/index.ts |
-| new-device-alert | new-device-alert | ACTIVE | 31 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/new-device-alert/index.ts |
-| pdf-generator | pdf-generator | ACTIVE | 23 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts |
-| rate-limit-check | rate-limit-check | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/rate-limit-check/index.ts |
-| security-alert | security-alert | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/security-alert/index.ts |
-| send-email-report | send-email-report | ACTIVE | 26 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-email-report/index.ts |
-| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts |
-| send-push-notification | send-push-notification | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-push-notification/index.ts |
-| send-tpm-email | send-tpm-email | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts |
-| technical-assistant | technical-assistant | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts |
-| tpm-notifications | tpm-notifications | ACTIVE | 24 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts |
-| update-operator | update-operator | ACTIVE | 23 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts |
-| validate-login-ip | validate-login-ip | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts |
-| webhook-handler | webhook-handler | ACTIVE | 25 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts |
+| approve-password-reset | approve-password-reset | ACTIVE | 449 | sim | file:///app/supabase/functions/approve-password-reset/index.ts |
+| auth-hooks-password-verification | auth-hooks-password-verification | ACTIVE | 71 | não | file:///app/supabase/functions/auth-hooks-password-verification/index.ts |
+| auto-promote-jobs | auto-promote-jobs | ACTIVE | 445 | sim | file:///app/supabase/functions/auto-promote-jobs/index.ts |
+| backup-scheduler | backup-scheduler | ACTIVE | 443 | sim | file:///app/supabase/functions/backup-scheduler/index.ts |
+| bitrix24-sync | bitrix24-sync | ACTIVE | 441 | não | file:///app/supabase/functions/bitrix24-sync/index.ts |
+| calculate-inventory-intelligence | calculate-inventory-intelligence | ACTIVE | 442 | sim | file:///app/supabase/functions/calculate-inventory-intelligence/index.ts |
+| calculate-rankings | calculate-rankings | ACTIVE | 446 | sim | file:///app/supabase/functions/calculate-rankings/index.ts |
+| check-login-lockout | check-login-lockout | ACTIVE | 449 | sim | file:///app/supabase/functions/check-login-lockout/index.ts |
+| cleanup-security-logs | cleanup-security-logs | ACTIVE | 445 | sim | file:///app/supabase/functions/cleanup-security-logs/index.ts |
+| create-operator | create-operator | ACTIVE | 447 | sim | file:///app/supabase/functions/create-operator/index.ts |
+| cron-alert-email | cron-alert-email | ACTIVE | 441 | sim | file:///app/supabase/functions/cron-alert-email/index.ts |
+| cron-cleanup | cron-cleanup | ACTIVE | 438 | sim | file:///app/supabase/functions/cron-cleanup/index.ts |
+| csp-report | csp-report | ACTIVE | 449 | não | file:///app/supabase/functions/csp-report/index.ts |
+| daily-maintenance-summary | daily-maintenance-summary | ACTIVE | 442 | sim | file:///app/supabase/functions/daily-maintenance-summary/index.ts |
+| erp-api | erp-api | ACTIVE | 437 | sim | file:///app/supabase/functions/erp-api/index.ts |
+| excel-export | excel-export | ACTIVE | 442 | sim | file:///app/supabase/functions/excel-export/index.ts |
+| external-db-bridge | external-db-bridge | ACTIVE | 444 | sim | file:///app/supabase/functions/external-db-bridge/index.ts |
+| health-check | health-check | ACTIVE | 443 | sim | file:///app/supabase/functions/health-check/index.ts |
+| health-monitor | health-monitor | ACTIVE | 446 | sim | file:///app/supabase/functions/health-monitor/index.ts |
+| image-optimizer | image-optimizer | ACTIVE | 422 | sim | file:///app/supabase/functions/image-optimizer/index.ts |
+| metrics-collector | metrics-collector | ACTIVE | 444 | sim | file:///app/supabase/functions/metrics-collector/index.ts |
+| ml-predictions | ml-predictions | ACTIVE | 447 | sim | file:///app/supabase/functions/ml-predictions/index.ts |
+| new-device-alert | new-device-alert | ACTIVE | 451 | sim | file:///app/supabase/functions/new-device-alert/index.ts |
+| pdf-generator | pdf-generator | ACTIVE | 441 | sim | file:///app/supabase/functions/pdf-generator/index.ts |
+| query-telemetry | query-telemetry | ACTIVE | 79 | sim | file:///app/supabase/functions/query-telemetry/index.ts |
+| security-alert | security-alert | ACTIVE | 436 | sim | file:///app/supabase/functions/security-alert/index.ts |
+| send-email-report | send-email-report | ACTIVE | 441 | sim | file:///app/supabase/functions/send-email-report/index.ts |
+| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 445 | sim | file:///app/supabase/functions/send-loss-risk-alert/index.ts |
+| send-push-notification | send-push-notification | ACTIVE | 446 | sim | file:///app/supabase/functions/send-push-notification/index.ts |
+| send-tpm-email | send-tpm-email | ACTIVE | 444 | sim | file:///app/supabase/functions/send-tpm-email/index.ts |
+| technical-assistant | technical-assistant | ACTIVE | 448 | sim | file:///app/supabase/functions/technical-assistant/index.ts |
+| tpm-notification-test | tpm-notification-test | ACTIVE | 76 | sim | file:///app/supabase/functions/tpm-notification-test/index.ts |
+| tpm-notifications | tpm-notifications | ACTIVE | 438 | sim | file:///app/supabase/functions/tpm-notifications/index.ts |
+| update-operator | update-operator | ACTIVE | 448 | sim | file:///app/supabase/functions/update-operator/index.ts |
+| validate-login-ip | validate-login-ip | ACTIVE | 445 | sim | file:///app/supabase/functions/validate-login-ip/index.ts |
+| webhook-dispatch | webhook-dispatch | ACTIVE | 78 | sim | file:///app/supabase/functions/webhook-dispatch/index.ts |
+| webhook-handler | webhook-handler | ACTIVE | 449 | sim | file:///app/supabase/functions/webhook-handler/index.ts |
 
 
 ## Secrets (apenas nomes)
 
 | nome |
 |---|
+| APP_URL |
+| AUTH_HOOK_SECRET |
 | CRON_SECRET |
 | CSP_REPORT_ALLOWED_HOSTS |
 | SUPABASE_ANON_KEY |
@@ -53,3 +58,6 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | SUPABASE_SECRET_KEYS |
 | SUPABASE_SERVICE_ROLE_KEY |
 | SUPABASE_URL |
+| VAPID_PRIVATE_KEY |
+| VAPID_PUBLIC_KEY |
+| VAPID_SUBJECT |
