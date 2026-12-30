@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { AlertTriangle, CheckCircle2, Wrench, Shield, Package, FileText } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Wrench, Shield, Package, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShiftOccurrence } from '@/hooks/useShiftHandover';
@@ -8,7 +8,7 @@ const OCCURRENCE_TYPES: Record<string, { label: string; icon: typeof AlertTriang
   incident: { label: 'Incidente', icon: AlertTriangle, color: 'text-red-500' },
   maintenance: { label: 'Manutenção', icon: Wrench, color: 'text-blue-500' },
   quality: { label: 'Qualidade', icon: CheckCircle2, color: 'text-green-500' },
-  safety: { label: 'Segurança', icon: Shield, color: 'text-warning' },
+  safety: { label: 'Segurança', icon: Shield, color: 'text-amber-500' },
   production: { label: 'Produção', icon: Package, color: 'text-purple-500' },
   other: { label: 'Outro', icon: FileText, color: 'text-slate-500' }
 };
