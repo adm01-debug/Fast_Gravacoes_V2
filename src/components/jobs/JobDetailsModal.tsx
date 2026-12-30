@@ -51,20 +51,22 @@ import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
 import { toast } from "sonner";
 import { ProductionPhotos } from "@/components/production/ProductionPhotos";
 
-const jobEditSchema = z.object({
-  order_number: z.string().min(1, 'Número da OS é obrigatório'),
-  client: z.string().min(1, 'Cliente é obrigatório'),
-  product: z.string().min(1, 'Produto é obrigatório'),
-  quantity: z.number().min(1, 'Quantidade é obrigatória'),
-  gravure_color: z.string().optional(),
-  notes: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
+// Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
+// no detalhe cobre os mesmos limites que a criacao e a leitura.
+// A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao.
+const jobEditSchema = jobEditFieldsSchema.pick({
+  order_number: true,
+  client: true,
+  product: true,
+  gravure_color: true,
+  notes: true,
+  priority: true,
+  quantity: true,
 });
-
-type JobEditValues = z.infer<typeof jobEditSchema>;
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -101,7 +103,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
-  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
+  // O schema canonico traz `.optional().nullable()` em tres campos; o form
+  // trabalha com string vazia e normaliza no envio.
+  type JobEditFormValues = z.input<typeof jobEditSchema>;
+  type JobEditOutput = z.output<typeof jobEditSchema>;
+
+  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditFormValues, unknown, JobEditOutput>({
     resolver: zodResolver(jobEditSchema),
     mode: "onBlur"
   });
@@ -127,9 +134,20 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
   const canArchive = job.status === 'finished' && (isManager || isAdmin);
 
-  const handleSave = async (data: JobEditValues) => {
+  const handleSave = async (data: JobEditOutput) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data });
+      await updateJobMutation.mutateAsync({
+        jobId: job.id,
+        data: {
+          order_number: data.order_number,
+          client: data.client,
+          product: data.product,
+          quantity: data.quantity,
+          priority: data.priority,
+          gravure_color: data.gravure_color ?? null,
+          notes: data.notes ?? null,
+        },
+      });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -389,7 +407,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                           {...field}
                           type="number"
                           value={value}
-                          onChange={(e) => onChange(safeParseInt(e.target.value, 0))}
+                          onChange={(e) => onChange(safeParseInt(e.target.value, 0)) as never}
                           className={errors.quantity ? 'border-destructive' : ''}
                         />
                       )}
