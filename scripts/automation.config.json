@@ -1003,18 +1003,51 @@
         "manual"
       ],
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-inject-sw-version-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/inject-sw-version.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
     }
   ],
   "ci": [
     {
       "file": ".github/workflows/automation-local.yml",
       "events": [
-        "PR",
-        "pushmain"
+        "PR"
       ],
       "command": "node scripts/automation.mjs test"
     }
   ],
+  "ciMainPolicy": {
+    "mode": "pr-mirror",
+    "reason": "O main so recebe squash merge de PR com check verde em modo estrito: a arvore publicada e exatamente a que o run da PR validou, entao repetir a suite no push pos-merge custa ~3 min de Actions por merge sem cobrir conteudo novo. Declarado aqui, e nao removido em silencio do gatilho, para que o doctor continue reprovando quem tirar o pushmain sem assumir a politica. Decisao da PR #298."
+  },
   "nightly": {
     "command": [
       "node",
