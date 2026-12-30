@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, asNumber } from '@/lib/recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from '@/lib/recharts';
 import { ABCCostPool, ABCJobCost } from '@/hooks/useABCCosts';
 
 interface ABCCostBreakdownChartProps {
@@ -99,8 +99,8 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
-                  formatter={(value) => [
-                    asNumber(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+                  formatter={(value: number) => [
+                    value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
                     'Custo'
                   ]}
                 />
@@ -109,28 +109,6 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
                 />
               </PieChart>
             </ResponsiveContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Custo por categoria</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Categoria</th><th scope="col" className="py-1 text-right">Custo</th></tr>
-              </thead>
-              <tbody>
-              {(data || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-                <td className="py-1 text-right">{d.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
           </>
         ) : (
           <div className="h-[300px] flex items-center justify-center text-muted-foreground">
