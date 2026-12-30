@@ -74,7 +74,8 @@
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip",
-    "average": "average"
+    "average": "average",
+    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese."
   },
   "intelligence": {
     "title": "Intelligence"
@@ -156,6 +157,7 @@
       "high": "High",
       "urgent": "Urgent"
     },
+    "statusUpdated": "Status updated to {{status}}",
     "statuses": {
       "queue": "Queue",
       "ready": "Ready",
@@ -163,7 +165,11 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "delayed": "Delayed",
+      "rework": "Rework",
+      "buffer": "Buffer",
+      "packaging": "Packaging"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",
@@ -181,7 +187,8 @@
     "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
     "detailsFor": "Details for job {{order}}",
     "instructions": "Instructions",
-    "noJobsFound": "No jobs found"
+    "noJobsFound": "No jobs found",
+    "viewDetailsAndManage": "View details and manage"
   },
   "operators": {
     "title": "Operators",
@@ -376,6 +383,9 @@
     "newShipment": "New Shipment",
     "editShipment": "Edit Shipment",
     "shipmentDetails": "Shipment Details",
+    "freightCost": "Freight Cost",
+    "insuranceCost": "Insurance Cost",
+    "taxCost": "Tax Cost",
     "trackingCode": "Tracking Code",
     "provider": "Carrier",
     "destination": "Destination",

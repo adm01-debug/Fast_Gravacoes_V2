@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -25,6 +25,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 export function GeoBlockingSettings() {
+  const campoUid = useId();
   const { isCoordinator } = useAuth();
   const { data: settings, isLoading: loadingSettings } = useGeoBlockingSettings();
   const { data: rules, isLoading: loadingRules } = useGeoBlockingRules();
@@ -32,8 +33,12 @@ export function GeoBlockingSettings() {
   const updateSettings = useUpdateGeoSettings();
   const addCountry = useAddCountryRule();
   const removeCountry = useRemoveCountryRule();
-  // Inverter permitido/bloqueado sem apagar e recriar a regra (hook existia sem consumidor).
-  const toggleCountryRule = useToggleCountryRule();
+  const toggleCountry = useToggleCountryRule();
+  // A tabela lista as regras visiveis; a coluna "Permitido" alterna entre
+  // liberar e bloquear sem remover a regra (o registro fica para auditoria).
+  const toggleCountryRule = (ruleId: string, isAllowed: boolean) => {
+    toggleCountry.mutate({ ruleId, isAllowed });
+  };
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
@@ -114,12 +119,14 @@ export function GeoBlockingSettings() {
           {/* Toggle Principal */}
           <div className="flex items-center justify-between p-4 border rounded-lg">
             <div className="space-y-0.5">
-              <Label className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
+              <Label htmlFor="geo-bloqueio-ativo" className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
               <p className="text-sm text-muted-foreground">
                 Quando ativo, apenas países na lista de permitidos terão acesso
               </p>
             </div>
             <Switch
+              id="geo-bloqueio-ativo"
+              aria-label="Ativar Bloqueio Geográfico"
               checked={settings?.is_enabled || false}
               onCheckedChange={handleToggleEnabled}
             />
@@ -141,12 +148,14 @@ export function GeoBlockingSettings() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label>Bloquear Países Desconhecidos</Label>
+                <Label htmlFor="geo-bloquear-desconhecidos">Bloquear Países Desconhecidos</Label>
                 <p className="text-xs text-muted-foreground">
                   Bloquear quando não for possível identificar o país
                 </p>
               </div>
               <Switch
+                id="geo-bloquear-desconhecidos"
+                aria-label="Bloquear Países Desconhecidos"
                 checked={settings?.block_unknown_countries || false}
                 onCheckedChange={handleToggleBlockUnknown}
               />
@@ -154,12 +163,14 @@ export function GeoBlockingSettings() {
 
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label>Registrar Tentativas Bloqueadas</Label>
+                <Label htmlFor="geo-log-tentativas">Registrar Tentativas Bloqueadas</Label>
                 <p className="text-xs text-muted-foreground">
                   Manter log de acessos bloqueados
                 </p>
               </div>
               <Switch
+                id="geo-log-tentativas"
+                aria-label="Registrar Tentativas Bloqueadas"
                 checked={settings?.log_blocked_attempts || false}
                 onCheckedChange={handleToggleLogging}
               />
@@ -197,9 +208,9 @@ export function GeoBlockingSettings() {
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>País</Label>
+                    <Label htmlFor={`${campoUid}-1`}>País</Label>
                     <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                      <SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-1`}>
                         <SelectValue placeholder="Selecione um país" />
                       </SelectTrigger>
                       <SelectContent>
@@ -214,8 +225,8 @@ export function GeoBlockingSettings() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Motivo (opcional)</Label>
-                    <Input
+                    <Label htmlFor={`${campoUid}-2`}>Motivo (opcional)</Label>
+                    <Input id={`${campoUid}-2`}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       placeholder="Ex: Sede da empresa"
@@ -264,6 +275,7 @@ export function GeoBlockingSettings() {
                     <TableHead>Código</TableHead>
                     <TableHead>Motivo</TableHead>
                     <TableHead>Adicionado em</TableHead>
+                    <TableHead className="text-center">Permitido</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -285,16 +297,15 @@ export function GeoBlockingSettings() {
                       <TableCell className="text-muted-foreground">
                         {format(new Date(rule.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-center">
                         <Switch
-                          className="mr-2 align-middle"
-                          checked={!rule.is_blocked || rule.block_type === 'allow'}
-                          disabled={!isCoordinator || toggleCountryRule.isPending}
-                          aria-label={`Permitir ${rule.country_name}`}
-                          onCheckedChange={(permitido) =>
-                            toggleCountryRule.mutate({ ruleId: rule.id, isAllowed: permitido })
-                          }
+                          checked={!rule.is_blocked && rule.block_type !== 'block'}
+                          onCheckedChange={(permitido) => toggleCountryRule(rule.id, permitido)}
+                          disabled={toggleCountry.isPending}
+                          aria-label={`Permitir acesso de ${rule.country_name}`}
                         />
+                      </TableCell>
+                      <TableCell className="text-right">
                         <Button
                           variant="ghost"
                           size="icon"

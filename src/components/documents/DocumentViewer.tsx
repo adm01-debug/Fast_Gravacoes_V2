@@ -1,10 +1,11 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, ExternalLink, FileText, History } from 'lucide-react';
+import { Download, ExternalLink, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocumentVersions } from '@/hooks/useDocuments';
+import { History, Loader2, ChevronDown } from 'lucide-react';
 import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
 import { isStorageDisplayUrl } from '@/lib/storageUrl';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
@@ -19,6 +20,7 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
   // Hooks antes de qualquer return: a URL assinada do documento e pedida na
   // abertura, e nao mais lida de uma assinatura gravada no banco (etapa 021).
   const hookFileUrl = useStoredFileUrl(document?.file_url, 'technical-documents');
+  const { data: versoes, isLoading: carregandoVersoes, isError: erroVersoes } = useDocumentVersions(document?.id ?? null);
   if (!document) return null;
   const resolvedFileUrl = isStorageDisplayUrl(hookFileUrl) ? hookFileUrl : '';
 
@@ -86,7 +88,48 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
             )}
           </div>
 
-          <DocumentVersionHistory documentId={document.id} />
+          <details className="rounded-lg border">
+            <summary className="flex items-center gap-2 px-4 py-3 text-sm font-medium cursor-pointer select-none">
+              <History className="h-4 w-4 text-primary" aria-hidden="true" />
+              Histórico de versões
+              {versoes && versoes.length > 0 && (
+                <Badge variant="secondary" className="text-xs px-1.5 h-5">{versoes.length}</Badge>
+              )}
+              <ChevronDown className="h-4 w-4 ml-auto opacity-60" aria-hidden="true" />
+            </summary>
+            <div className="px-4 pb-4 pt-1">
+              {carregandoVersoes ? (
+                <p className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  Carregando versões...
+                </p>
+              ) : erroVersoes ? (
+                <p className="text-xs text-muted-foreground py-2">
+                  Não foi possível carregar o histórico de versões. Tente abrir novamente o documento.
+                </p>
+              ) : !versoes || versoes.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-2">
+                  Este documento nunca foi substituído — não há versões anteriores.
+                </p>
+              ) : (
+                <ul className="divide-y divide-border/60">
+                  {versoes.map((versao) => (
+                    <li key={versao.id} className="py-2 space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium">v{versao.version}</span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {format(new Date(versao.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                        </span>
+                      </div>
+                      {versao.change_notes && (
+                        <p className="text-[11px] text-muted-foreground">{versao.change_notes}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </details>
 
           {document.file_url && (
             <div className="flex gap-2">
@@ -107,34 +150,5 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/**
- * Historico de versoes do documento. useDocumentVersions existia com query
- * pronta e nenhuma tela consumindo - o operador so via a versao atual no
- * selo "v{versao}", sem acesso ao que foi substituido.
- */
-function DocumentVersionHistory({ documentId }: { documentId: string }) {
-  const { data: versoes, isLoading } = useDocumentVersions(documentId);
-  const lista = versoes ?? [];
-  if (isLoading || lista.length === 0) return null;
-  return (
-    <div className="rounded-lg border bg-muted/20 p-3">
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-tight text-muted-foreground">
-        <History className="h-3.5 w-3.5" />
-        Versoes anteriores ({lista.length})
-      </p>
-      <ul className="space-y-1">
-        {lista.map((v) => (
-          <li key={v.id} className="flex items-center justify-between text-xs">
-            <span>v{v.version}</span>
-            <span className="text-muted-foreground">
-              {v.created_at ? format(new Date(v.created_at), 'dd/MM/yyyy HH:mm') : '-'}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
