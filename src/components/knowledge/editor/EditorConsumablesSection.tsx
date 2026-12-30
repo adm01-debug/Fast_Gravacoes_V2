@@ -57,7 +57,8 @@ export function EditorConsumablesSection({ consumables, onChange }: EditorConsum
             )}
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
+              className="h-7 w-7"
               aria-label={`Remover ${item.name}`}
               onClick={() => remover(item.id)}
             >

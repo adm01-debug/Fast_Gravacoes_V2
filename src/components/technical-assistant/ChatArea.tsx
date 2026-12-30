@@ -292,7 +292,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon-sm" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="max-md:h-11 max-md:w-11 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -450,8 +450,8 @@ export function ChatArea({
                       <PopoverTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
-                          className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                          size="icon"
+                          className="max-md:h-11 max-md:w-11 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
                           <Paperclip className="h-4 w-4" />

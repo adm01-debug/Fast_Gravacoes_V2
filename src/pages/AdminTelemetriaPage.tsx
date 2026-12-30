@@ -292,7 +292,7 @@ export default function AdminTelemetriaPage() {
 
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
-              size="icon-sm" 
+              size="icon" 
               className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
@@ -300,7 +300,7 @@ export default function AdminTelemetriaPage() {
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon-sm" className="h-9 w-9" onClick={() => {
+            <Button variant="outline" size="icon" className="max-md:h-11 max-md:w-11" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();

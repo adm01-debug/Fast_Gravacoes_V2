@@ -255,7 +255,7 @@ export default function KPIDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon-sm" className="glass-button" aria-label="Personalizar dashboard">
+                <Button variant="outline" size="icon" className="glass-button max-md:h-11 max-md:w-11" aria-label="Personalizar dashboard">
                   <Settings2 className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>

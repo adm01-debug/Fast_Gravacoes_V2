@@ -126,7 +126,8 @@ export function InAppNotificationBell({ className, compactBadge = false }: Props
                     {!n.read && (
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon"
+                        className="h-7 w-7"
                         onClick={() => markAsRead(n.id)}
                         aria-label={`Marcar "${n.title}" como lido`}
                       >
@@ -135,7 +136,8 @@ export function InAppNotificationBell({ className, compactBadge = false }: Props
                     )}
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
+                      className="h-7 w-7"
                       onClick={() => remove(n.id)}
                       aria-label={`Remover "${n.title}"`}
                     >
