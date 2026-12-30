@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Calculator, Award, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,7 +15,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { INDUSTRY_BENCHMARKS, type BenchmarkConfig } from '@/features/analytics/constants/oee';
 import type { OEEData } from '@/features/production/hooks/useOEE';
 
-const OEECalculationAudit = lazy(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
+const OEECalculationAudit = lazyWithRetry(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
 
 interface OEEAuditPanelProps {
   data: OEEData;
@@ -38,7 +39,7 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                 <div className="flex items-center gap-2 bg-background/50 p-1 rounded-lg border border-border/50">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase px-2">Setor:</span>
                   <Select value={industryBenchmark} onValueChange={onBenchmarkChange}>
-                    <SelectTrigger className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
+                    <SelectTrigger aria-label="Setor de referência" className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
