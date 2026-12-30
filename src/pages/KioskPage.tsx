@@ -9,11 +9,18 @@ import { ProductionRegistrationModal } from "@/components/operator/ProductionReg
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
+import { RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { useKioskClaim } from "@/hooks/useKioskClaim";
+import { useOEE } from "@/features/production/hooks/useOEE";
+import { useEnergy } from "@/features/analytics/hooks/useEnergy";
+import { startOfMonth, endOfMonth } from "date-fns";
+import { useIdleTimeout } from "@/hooks/useIdleTimeout";
+import { SkipLinks } from "@/components/accessibility";
+import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
+import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -28,7 +35,19 @@ export default function KioskPage() {
   const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
 
   const [selectedMachineId] = useState<string | null>(null);
+  // A.18.134/135: inatividade bloqueia a tela (retoma no mesmo ponto) e a
+  // saida do quiosque passa por PIN quando VITE_KIOSK_EXIT_PIN esta definido.
+  const [saidaAberta, setSaidaAberta] = useState(false);
+  const { isIdle, retomar } = useIdleTimeout({ timeoutMs: 3 * 60 * 1000, onIdle: () => setSaidaAberta(false) });
+  const sairDoKiosk = useCallback(() => navigate('/operator'), [navigate]);
   const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
+  // A.8.41: os badges do card do kiosk eram decorativos (so o rotulo, sem
+  // valor e sem acao). Cada um passa a mostrar o numero real da maquina que o
+  // operador esta olhando, no mesmo calculo das telas de OEE e energia --
+  // nada e reimplementado aqui.
+  const { data: oeeData } = useOEE(30, 30);
+  const { stats: energiaStats } = useEnergy({ start: startOfMonth(new Date()), end: endOfMonth(new Date()) });
+
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -90,9 +109,25 @@ export default function KioskPage() {
           technique: technique?.name,
           techniqueColor: technique?.color,
           machine: machine?.name,
+          machineId: job.machine_id ?? undefined,
+          endTime: job.end_time ?? undefined,
         };
       });
   }, [jobs, selectedMachineId, getTechniqueById, getMachineById]);
+
+  /** OEE (30 dias) da maquina do card; sem maquina ou sem dado, indefinido. */
+  const oeePorMaquina = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const m of oeeData?.byMachine ?? []) mapa.set(m.machineId, m.oee);
+    return mapa;
+  }, [oeeData]);
+
+  /** Consumo de energia do mes por maquina, em kWh. */
+  const energiaPorMaquina = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const c of energiaStats?.consumptionByMachine ?? []) mapa.set(c.machineId, c.consumption);
+    return mapa;
+  }, [energiaStats]);
 
   const selectedMachine = selectedMachineId ? getMachineById(selectedMachineId) : null;
 
@@ -142,9 +177,21 @@ export default function KioskPage() {
   const productionJob = productionJobId ? jobs?.find(j => j.id === productionJobId) : null;
 
   if (isLoading) {
+    // A.18.80: o quiosque ficava num círculo girando no meio do nada. Com o
+    // esqueleto o operador já vê onde as máquinas vão aparecer.
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      <div className="min-h-screen bg-background p-4 sm:p-6" aria-busy="true" aria-label="Carregando fila de produção">
+        <div className="h-10 w-64 bg-muted animate-pulse rounded-lg" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/40 p-4 space-y-3">
+              <div className="h-5 w-32 bg-muted animate-pulse rounded" />
+              <div className="h-4 w-full bg-muted animate-pulse rounded" />
+              <div className="h-4 w-2/3 bg-muted animate-pulse rounded" />
+              <div className="h-10 w-full bg-muted animate-pulse rounded-lg" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -163,7 +210,7 @@ export default function KioskPage() {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
-          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
+          <Button variant="outline" onClick={() => setSaidaAberta(true)}>Sair do Kiosk</Button>
         </div>
       </div>
     );
@@ -173,8 +220,16 @@ export default function KioskPage() {
     <>
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <div className="fixed top-4 left-4 z-50">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/operator")} className="opacity-50 hover:opacity-100 transition-opacity">
-          <ArrowLeft className="h-4 w-4 mr-2" /> Sair do Kiosk
+        {/* A.18.29: botao ghost de 36px e sem contorno sumia no chao de
+            fabrica. Alvo de 48px, fundo solido, visivel. A.18.135: a saida
+            passa pelo dialogo de PIN em vez de sair direto. */}
+        <Button
+          variant="outline"
+          size="xl"
+          className="text-foreground border-2 shadow-lg"
+          onClick={() => setSaidaAberta(true)}
+        >
+          Sair do Kiosk
         </Button>
       </div>
       {claim.isClaimedByOthers && (
@@ -211,23 +266,30 @@ export default function KioskPage() {
           )}
           {isSyncing && (
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}>
-              <div className="bg-primary/90 text-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-black">
+              <div className="bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-black">
                 <RefreshCw className="h-3 w-3 animate-spin" /> SINCRONIZANDO...
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-      <KioskMode
-        jobs={kioskJobs}
-        machineName={selectedMachine?.name || "Todas as Máquinas"}
-        operatorName={profile?.full_name || undefined}
-        onStartProduction={handleStartProduction}
-        onPauseProduction={handlePauseProduction}
-        onCompleteProduction={handleCompleteProduction}
-        onRefresh={handleRefresh}
-        isOnline={isOnline}
-      />
+      {isIdle && <KioskIdleOverlay onResume={retomar} />}
+      <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o quadro de produção", target: "#main-content" }]} />
+      <main id="main-content" tabIndex={-1} className="outline-none flex-1">
+        <KioskMode
+          oeePorMaquina={oeePorMaquina}
+          energiaPorMaquina={energiaPorMaquina}
+          jobs={kioskJobs}
+          machineName={selectedMachine?.name || "Todas as Máquinas"}
+          operatorName={profile?.full_name || undefined}
+          onStartProduction={handleStartProduction}
+          onPauseProduction={handlePauseProduction}
+          onCompleteProduction={handleCompleteProduction}
+          onRefresh={handleRefresh}
+          isOnline={isOnline}
+        />
+      </main>
     </>
   );
 }

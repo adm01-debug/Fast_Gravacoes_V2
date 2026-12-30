@@ -7,6 +7,7 @@ import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
+import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
@@ -405,6 +406,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await AuthService.signIn(email, password);
       await AuthService.recordLoginAttempt(email, true);
 
+      // A.16.75: o helper logSecurityEvent existia sem nenhum chamador, entao
+      // login bem-sucedido nunca aparecia no painel de seguranca. Nao bloqueia
+      // o entrar: a trilha e' best-effort.
+      void logSecurityEvent('login_success', 'info', { origem: 'senha' }).catch(() => {});
+
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
         // dispara SIGNED_IN logo após signIn e é a única fonte de verdade.
@@ -445,6 +451,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Etapa 058: manda a senha que falhou para a funcao conferir no Supabase
       // Auth que ela e mesmo invalida antes de contar a tentativa.
       const result = await AuthService.recordLoginAttempt(email, false, password);
+
+      // A.16.75: falha de login vira evento de seguranca com a contagem de
+      // tentativas restantes — e' o sinal de forca bruta no painel.
+      void logSecurityEvent(
+        'login_failed',
+        result.locked ? 'error' : 'warning',
+        { origem: 'senha', bloqueada: !!result.locked, tentativas_restantes: result.attempts_remaining ?? null },
+      ).catch(() => {});
 
       if (result.locked) {
         const lockoutError = new LockoutError(

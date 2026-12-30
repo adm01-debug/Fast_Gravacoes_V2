@@ -8,8 +8,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
-import { useArchivedJobs, useJobs } from '@/features/jobs';
+import { useArchivedJobs, useJobs, usePaginatedJobs } from '@/features/jobs';
 import type { ArchivedJob } from '@/features/jobs';
+import { PaginationControls } from '@/components/ui/pagination-controls';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -29,16 +30,25 @@ export default function ArchivedJobsPage() {
   const [busca, setBusca] = useState('');
   const buscaDebounced = useDebounce(busca, 300);
   const { data: arquivadas, isLoading, error, refetch } = useArchivedJobs({ limit: 200, search: buscaDebounced });
-  const { data: ativas = [], refetch: refetchAtivas } = useJobs();
+  // Só as OS arquivadas da pagina atual: `useJobs` lê a OPERAÇÃO (getAll filtra
+  // OS finalizadas há mais de 30 dias), então conferir "número em uso" por ela
+  // dava falso negativo e deixava restaurar uma OS que colidia com uma ativa.
+  const paginados = usePaginatedJobs();
+  const { setSearch: setBuscaPaginada, data: arquivadasPaginadas, totalCount } = paginados;
+  const { refetch: refetchAtivas } = useJobs();
   const [restaurando, setRestaurando] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | OS Arquivadas';
   }, []);
 
+  useEffect(() => {
+    setBuscaPaginada(buscaDebounced);
+  }, [buscaDebounced, setBuscaPaginada]);
+
   const ativosPorNumero = useMemo(
-    () => new Set(ativas.map((j) => j.order_number)),
-    [ativas],
+    () => new Set((arquivadasPaginadas ?? []).map((j) => j.order_number)),
+    [arquivadasPaginadas],
   );
 
   const total = arquivadas?.length ?? 0;
@@ -55,7 +65,7 @@ export default function ArchivedJobsPage() {
       const { error: erroDelete } = await supabase.from('archived_jobs').delete().eq('id', job.id);
       if (erroDelete) throw erroDelete;
       toast.success(`OS ${job.order_number} restaurada para a operação.`);
-      await Promise.all([refetch(), refetchAtivas()]);
+      await Promise.all([refetch(), refetchAtivas(), paginados.refetch()]);
     } catch (e) {
       toast.error('Não foi possível restaurar a OS', {
         description: e instanceof Error ? e.message : String(e),
@@ -119,7 +129,11 @@ export default function ArchivedJobsPage() {
           />
         ) : (
           <section className="grid gap-3" aria-label="Lista de OS arquivadas">
-            {arquivadas?.map((job) => {
+            {arquivadasPaginadas?.map((jobView) => {
+              // A pagina vem da tabela `jobs` (colunas reais, para paginar e
+              // filtrar no banco); `archived_at` mora em `archived_jobs` e o
+              // insert de restauracao precisa da linha original completa.
+              const job = arquivadas?.find((a) => a.id === jobView.id) ?? (jobView as unknown as ArchivedJob);
               const numeroEmUso = ativosPorNumero.has(job.order_number);
               return (
                 <Card key={job.id} className="hover:bg-accent/30 transition-colors">
@@ -172,6 +186,17 @@ export default function ArchivedJobsPage() {
               );
             })}
           </section>
+        )}
+        {!isLoading && !error && (totalCount ?? 0) > 0 && (
+          <PaginationControls
+            totalItems={totalCount ?? 0}
+            page={paginados.options.page}
+            pageSize={paginados.options.pageSize}
+            onPageChange={paginados.goToPage}
+            onPageSizeChange={paginados.setPageSize}
+            itemLabel={totalCount === 1 ? 'arquivada' : 'arquivadas'}
+            className="rounded-lg border bg-card/50"
+          />
         )}
       </div>
     </MainLayout>

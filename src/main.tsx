@@ -1,7 +1,9 @@
 // Env validation must precede every other import — see envGuard.ts.
 import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
-import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+// A.23.17: FID foi descontinuado no lugar do INP (já medido abaixo). Manter
+// onFID só produzia um evento inútil por sessão.
+import { onCLS, onLCP, onTTFB, onINP } from "web-vitals";
 import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
@@ -46,7 +48,6 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
 initWebVitals();
 
 onCLS(sendToSentry);
-onFID(sendToSentry);
 onLCP(sendToSentry);
 onTTFB(sendToSentry);
 onINP(sendToSentry);

@@ -52,9 +52,31 @@ describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
     expect(args.setOpen).toHaveBeenCalledWith(false);
   });
 
-  it('não oferece "Exportar Dados" nem "Abrir Filtros" (nenhuma das duas existia)', () => {
+  it('não oferece "Exportar Dados" (nunca existiu)', () => {
     const ids = buildAllCommands(args).map((c) => c.id);
     expect(ids).not.toContain('action-export');
-    expect(ids).not.toContain('action-filter');
+  });
+
+  // "Abrir Filtros" saiu desta lista: deixou de ser botao sem acao e passou a
+  // navegar para o Kanban com os filtros aplicados. Comportamento detalhado em
+  // CommandPaletteCommands.filtros.test.tsx.
+  it('"Abrir Filtros" existe e leva para o Kanban', () => {
+    const entrada = buildAllCommands(args).find((c) => c.id === 'action-filter');
+    expect(entrada).toBeDefined();
+    entrada?.action();
+    expect(args.navigateTo).toHaveBeenCalledWith(expect.stringContaining('/kanban?filtros=1'), 'action-filter');
+  });
+
+  // A.18b.16: as tres entradas abaixo existiam fechando a paleta e nada mais.
+  // Agora cada uma leva a uma tela que aceita o gatilho pela URL.
+  it.each([
+    ['action-customize-dashboard', '/?editar=1'],
+    ['action-add-operator', '/operators?novo=1'],
+    ['action-collapse-columns', '/kanban?editar=1'],
+  ])('"%s" leva para %s em vez de so fechar a paleta', (id, destino) => {
+    const entrada = buildAllCommands(args).find((c) => c.id === id);
+    expect(entrada).toBeDefined();
+    entrada?.action();
+    expect(args.navigateTo).toHaveBeenCalledWith(destino, id);
   });
 });

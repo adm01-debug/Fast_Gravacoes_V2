@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import PendingQueue from './PendingQueue';
 import { bulkDeleteBlocker, selectBulkDeleteTargets, selectHiddenDeleteTargets } from '@/features/jobs/lib/pending-queue';
 
@@ -112,7 +113,9 @@ vi.mock('sonner', () => ({
 
 const page = () => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
-    <PendingQueue />
+    <MemoryRouter>
+      <PendingQueue />
+    </MemoryRouter>
   </QueryClientProvider>
 );
 

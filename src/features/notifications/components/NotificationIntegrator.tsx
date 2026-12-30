@@ -124,6 +124,22 @@ export const NotificationIntegrator = () => {
       );
     }
 
+    // A.9.107: alerta em severidade 'error' = buffer critico; respeita tambem
+    // a preferencia dedicada 'criticalBuffer' para quem so quer o caso grave.
+    const criticalBufferAlert = alert.alert_type === 'load_balancing' && alert.severity === 'error';
+    if (criticalBufferAlert && isRealtimeAlertEnabled('criticalBuffer')) {
+      playBufferAlert();
+      void sendNotification({
+        title: '🚨 Buffer Crítico',
+        body: occupancy === null
+          ? alert.description
+          : `${alert.description} (${occupancy.toFixed(0)}% de ocupação)`,
+        tag: `critical-buffer-${alert.id}`,
+        data: { route: '/alerts', type: 'load_balancing' }
+      });
+      return;
+    }
+
     if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
       playBufferAlert();
       // A.3.29: o aviso do navegador traz a ocupacao real da maquina de origem.

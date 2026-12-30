@@ -9,12 +9,14 @@ import {
   Settings,
   CheckCircle2,
   XCircle,
-  AlertTriangle
+  AlertTriangle,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
 import { WebhooksPanel } from "./WebhooksPanel";
 import { SyncSchedulePanel } from "./SyncSchedulePanel";
+import { CadastrosEspelhoPanel } from "./CadastrosEspelhoPanel";
 
 interface Integration {
   id: string;
@@ -75,8 +77,11 @@ export default function IntegrationHub() {
   if (showBitrix24) {
     return (
       <div className="space-y-4">
-        <Button variant="ghost" onClick={() => setShowBitrix24(false)}>
-          ← Voltar para Integrações
+        {/* A.18.77: a seta era um caractere de texto (←), que o leitor de tela
+            lia como "seta esquerda" e o zoom desalinhava. Ícone com rótulo. */}
+        <Button variant="ghost" className="gap-2" onClick={() => setShowBitrix24(false)}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar para Integrações
         </Button>
         <Bitrix24SyncPanel />
       </div>
@@ -159,6 +164,7 @@ export default function IntegrationHub() {
 
       <WebhooksPanel />
       <SyncSchedulePanel />
+      <CadastrosEspelhoPanel />
     </div>
   );
 }

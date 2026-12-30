@@ -137,7 +137,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                                   "h-4 w-4",
                                   isLow ? "text-destructive animate-pulse" : "text-primary/60"
                                 )} />
-                                <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[8px]">
+                                <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[11px]">
                                   {locationItems.length}
                                 </Badge>
                               </div>

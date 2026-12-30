@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useId } from 'react';
 import { subDays, isAfter, parseISO, format } from 'date-fns';
 import { AlertTriangle, FileDown, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { useInventory, useInventoryMovements } from '@/features/inventory/hooks/useInventory';
 
 export function InventoryHistoryTable() {
+  const campoUid = useId();
   const [dateFilter, setDateFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const { data: movements, isLoading } = useInventoryMovements();
@@ -95,9 +96,9 @@ export function InventoryHistoryTable() {
     <div className="space-y-4">
       <div className="p-4 border-b border-border/50 flex flex-col sm:flex-row gap-4 items-end bg-muted/20">
         <div className="space-y-1 flex-1">
-          <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Período</Label>
+          <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Período</Label>
           <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as typeof dateFilter)}>
-            <SelectTrigger className="bg-background">
+            <SelectTrigger id={`${campoUid}-1`} className="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -109,9 +110,9 @@ export function InventoryHistoryTable() {
           </Select>
         </div>
         <div className="space-y-1 flex-1">
-          <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Operação</Label>
+          <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Operação</Label>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="bg-background">
+            <SelectTrigger id={`${campoUid}-2`} className="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -152,7 +153,7 @@ export function InventoryHistoryTable() {
                 </td>
                 <td className="p-4">
                   <Badge variant="outline" className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter",
+                    "text-[11px] font-black uppercase tracking-tighter",
                     m.type === 'IN' ? "text-success border-success/20 bg-success/5" :
                     m.type === 'OUT' ? "text-red-500 border-red-500/20 bg-red-500/5" :
                     m.type === 'TRANSFER' ? "text-blue-500 border-blue-500/20 bg-blue-500/5" :

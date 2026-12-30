@@ -71,8 +71,49 @@ Deno.serve(async (req) => {
     const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const MAX_DESTINATARIOS = 25;
 
-    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = rawBody as Record<string, unknown>;
+    // A.14.15/A.14.30: o agendador (pg_cron) chama esta função sem corpo e
+    // sem usuário logado. Antes isso caía na validação de recipients e virava
+    // 400 — o agendamento nunca enviava nada. Quando a chamada vem do cron,
+    // o período sai da frequência e os destinatários são os cadastrados em
+    // `report_schedules` (coordenadores e gerentes ativos).
+    let payload = rawBody;
+    if (isCron) {
+      const cronBody = rawBody as Record<string, unknown>;
+      const freq = typeof cronBody.report_type === 'string' ? cronBody.report_type : 'daily';
+      const fim = new Date();
+      const inicio = new Date(fim.getTime());
+      if (freq === 'weekly') inicio.setDate(inicio.getDate() - 7);
+      else if (freq === 'monthly') inicio.setMonth(inicio.getMonth() - 1);
+      else inicio.setDate(inicio.getDate() - 1);
+
+      let destinatarios = Array.isArray(cronBody.recipients) ? cronBody.recipients : [];
+      if (destinatarios.length === 0) {
+        const { data: gente } = await supabase
+          .from('profiles')
+          .select('email, role, is_active')
+          .in('role', ['coordinator', 'manager', 'admin'])
+          .eq('is_active', true);
+        destinatarios = (gente ?? []).map((p) => p.email).filter((e): e is string => Boolean(e));
+      }
+      if (destinatarios.length === 0) {
+        return new Response(JSON.stringify({ error: 'Nenhum destinatário para o relatório agendado' }), {
+          status: 409,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+
+      payload = {
+        ...cronBody,
+        report_type: ['daily', 'weekly', 'monthly', 'custom'].includes(freq) ? freq : 'daily',
+        recipients: destinatarios,
+        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio.toISOString(),
+        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim.toISOString(),
+      };
+    }
+
+    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = payload as Record<string, unknown>;
 
     if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
       return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
@@ -81,7 +122,20 @@ Deno.serve(async (req) => {
       });
     }
     if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
-      return new Response(JSON.stringify({ error: 'recipients must be a non-empty array of valid email addresses' }), {
+      return new Response(JSON.stringify({ error: 'Informe ao menos um destinat\u00e1rio com e-mail v\u00e1lido' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    // A.10.55: teto de 25 destinatarios por envio. Uma lista sem limite virava
+    // N chamadas paralelas ao Resend e um relatorio gigante por e-mail. A
+    // chamada manual e recusada com mensagem clara; o agendador (isCron), que
+    // monta a lista a partir dos perfis ativos, segue entrando porque o envio
+    // abaixo e feito em lotes de MAX_DESTINATARIOS.
+    if (!isCron && recipients.length > MAX_DESTINATARIOS) {
+      return new Response(JSON.stringify({
+        error: `O relat\u00f3rio aceita no m\u00e1ximo ${MAX_DESTINATARIOS} destinat\u00e1rios por envio (recebido: ${recipients.length})`,
+      }), {
         status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
@@ -122,8 +176,8 @@ Deno.serve(async (req) => {
       recipients: recipients as string[],
       start_date: start_date as string,
       end_date: end_date as string,
-      include_charts: typeof rawBody.include_charts === 'boolean' ? rawBody.include_charts : undefined,
-      include_details: typeof rawBody.include_details === 'boolean' ? rawBody.include_details : undefined,
+      include_charts: typeof payload.include_charts === 'boolean' ? payload.include_charts : undefined,
+      include_details: typeof payload.include_details === 'boolean' ? payload.include_details : undefined,
       technique_ids: technique_ids as string[] | undefined,
       machine_ids: machine_ids as string[] | undefined,
     };
@@ -349,31 +403,37 @@ Deno.serve(async (req) => {
 
     // Send email via Resend if configured
     if (resendApiKey) {
-      const emailResults = await Promise.allSettled(
-        body.recipients.map(async (recipient) => {
-          const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            signal: AbortSignal.timeout(10_000),
-            headers: {
-              'Authorization': `Bearer ${resendApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
-              to: [recipient],
-              subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
-              html: htmlContent,
-            }),
-          });
+      // A.10.55: lotes de MAX_DESTINATARIOS para nunca disparar mais de 25
+      // chamadas simultaneas ao Resend quando o agendador tem muitos perfis.
+      const emailResults: PromiseSettledResult<{ recipient: string; status: string }>[] = [];
+      for (let i = 0; i < body.recipients.length; i += MAX_DESTINATARIOS) {
+        const lote = body.recipients.slice(i, i + MAX_DESTINATARIOS);
+        emailResults.push(...await Promise.allSettled(
+          lote.map(async (recipient) => {
+            const response = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              signal: AbortSignal.timeout(10_000),
+              headers: {
+                'Authorization': `Bearer ${resendApiKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
+                to: [recipient],
+                subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
+                html: htmlContent,
+              }),
+            });
 
-          if (!response.ok) {
-            const error = await response.text();
-            throw new Error(`Email send failed: ${error}`);
-          }
+            if (!response.ok) {
+              const error = await response.text();
+              throw new Error(`Email send failed: ${error}`);
+            }
 
-          return { recipient, status: 'sent' };
-        })
-      );
+            return { recipient, status: 'sent' };
+          })
+        ));
+      }
 
       const sentCount = emailResults.filter(r => r.status === 'fulfilled').length;
       const failedCount = emailResults.filter(r => r.status === 'rejected').length;

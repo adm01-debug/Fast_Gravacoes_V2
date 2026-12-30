@@ -42,41 +42,13 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.1
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
+// A.22.11: regras de decisao separadas para terem teste Deno proprio.
+import { FAILURE_THRESHOLD, isProblem, latestPerJob, type HealthRow } from "./rotinas.ts";
 
-const FAILURE_THRESHOLD = 3;
 const DEDUPE_HOURS = 6;
 /** `snapshot_cron_health()` usa 12h para rotina silenciosa; espelha a janela. */
 const STALE_DEDUPE_HOURS = 12;
 const FROM = "Fast Gravações <alertas@resend.dev>";
-
-interface HealthRow {
-  jobid: number;
-  jobname: string | null;
-  schedule: string | null;
-  last_status: string | null;
-  last_run: string | null;
-  last_error: string | null;
-  consecutive_failures: number | null;
-  is_stale: boolean | null;
-  expected_interval_minutes: number | null;
-  captured_at: string;
-}
-
-/** Mantém apenas a coleta mais recente de cada rotina. */
-function latestPerJob(rows: HealthRow[]): HealthRow[] {
-  const map = new Map<number, HealthRow>();
-  for (const row of rows) {
-    const current = map.get(row.jobid);
-    if (!current || row.captured_at > current.captured_at) map.set(row.jobid, row);
-  }
-  return Array.from(map.values());
-}
-
-function isProblem(row: HealthRow): "failure" | "stale" | null {
-  if ((row.consecutive_failures ?? 0) >= FAILURE_THRESHOLD) return "failure";
-  if (row.is_stale === true) return "stale";
-  return null;
-}
 
 function buildHtml(row: HealthRow, kind: "failure" | "stale"): string {
   const name = escapeHtml(row.jobname ?? `job ${row.jobid}`);
