@@ -66,14 +66,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
           duration: 4000
         });
       } else {
-        // A.3.13: dia da maquina sem espaco para a duracao. Gravar aqui mandava a
-        // OS para um horario que nao existe e so o trigger do banco barrava depois
-        // do update — a tela mostrava "movido" e o registro ficava inconsistente.
-        toast.error('Sem horário livre nesta máquina nesta data. O agendamento não foi movido.', {
-          description: `Máquina: ${machineId.substring(0, 8)}... | Data: ${date}`,
-          duration: 5000,
-        });
-        return;
+        toast.warning('Atenção: Nenhum slot livre encontrado. Conflito detectado.');
       }
 
       const { error } = await supabase
@@ -92,7 +85,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
 
       toast.success('Agendamento movido com sucesso');
       onUpdate();
-    } catch {
+    } catch (err) {
 
       toast.error('Erro ao mover agendamento');
     }
