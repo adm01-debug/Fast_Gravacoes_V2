@@ -22,7 +22,7 @@ function makeChain(terminal: () => Promise<unknown>) {
   const chain: Record<string, unknown> = {};
   const builderMethods = [
     'select', 'insert', 'update', 'delete',
-    'or', 'gte', 'lte', 'limit', 'eq', 'in', 'order', 'single', 'maybeSingle',
+    'or', 'gte', 'lte', 'limit', 'range', 'eq', 'in', 'order', 'single', 'maybeSingle',
   ];
   builderMethods.forEach(m => { chain[m] = vi.fn(() => chain); });
   // Thenable: awaiting any part of the chain executes terminal()

@@ -1,10 +1,13 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
+import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
+import { safeParseArray } from '@/lib/validation';
 
 export type { JobStatus, JobPriority };
 
@@ -57,6 +60,21 @@ export interface JobWithRelations extends Job {
  * `getById`/`getByDateRange` seguem com o join completo.
  */
 export type JobListRow = Omit<JobWithRelations, 'techniques'>;
+
+/**
+ * Teto da leitura em conjunto (`getAll`). Igual ao max-rows do projeto, mas
+ * declarado aqui para que o corte deixe de ser invisivel: quando a quantidade
+ * de linhas bate no teto, existe mais OS no periodo (ver `useJobs`).
+ */
+export const JOBS_LIST_LIMIT = 1000;
+
+export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
+
+export interface JobListResult {
+  jobs: JobListRow[];
+  /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
+  truncated: boolean;
+}
 
 export interface JobDeleteRefusal {
   id: string;
@@ -134,7 +152,7 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
 }
 
 export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobListRow[]> {
+  async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
     
     if (filters?.status) query = query.eq('status', filters.status);
@@ -145,21 +163,38 @@ export const jobsService = {
       query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
     }
     
-    const { data, error } = await query.order('created_at', { ascending: false });
+    // Etapa 180 — sem `limit` explicito a resposta vinha truncada no
+    // max-rows do projeto (~1000) em silencio. Pedir o mesmo numero de forma
+    // explicita permite comparar e avisar na tela quando existe mais OS do
+    // que a consulta entregou; a listagem paginada da tela usa
+    // `usePaginatedJobs` (range + count exato).
+    const { data, error } = await retryWithBackoff(
+      async () => query.order('created_at', { ascending: false }).limit(JOBS_LIST_LIMIT),
+      { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
+    );
     // Propagate the error instead of silently returning an empty list. Swallowing
     // it here made connectivity/RLS failures indistinguishable from "no jobs" in
     // the UI; callers (React Query) already handle thrown errors and surface them.
     if (error) throw error;
 
     // Runtime validation with Schema fallback
-    return (data || []).map(row => {
-      const result = jobSchema.safeParse(row);
-      if (!result.success) {
-        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
-        return row as unknown as JobListRow;
-      }
-      return result.data as unknown as JobListRow;
-    });
+    const rows = (data || []) as unknown as JobListRow[];
+    const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
+    if (rejected > 0) {
+      logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
+    }
+    // Linhas reprovadas continuam visiveis (sem perder dado); as validas vem tipadas.
+    const validById = new Map((valid as unknown as JobListRow[]).map(v => [v.id, v]));
+    return rows.map(row => validById.get(row.id) ?? row);
+  },
+
+  /**
+   * Etapa 180 — mesma leitura de `getAll`, mas diz se o resultado foi cortado
+   * no teto. `getAll` segue igual para os consumidores que só querem a lista.
+   */
+  async getAllWithMeta(filters?: JobListFilters): Promise<JobListResult> {
+    const jobs = await jobsService.getAll(filters);
+    return { jobs, truncated: jobs.length >= JOBS_LIST_LIMIT };
   },
 
   async getById(id: string): Promise<JobWithRelations> {
@@ -331,13 +366,16 @@ export const jobsService = {
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
-    const { data, error } = await supabase
+    // jobs cresce sem teto: o PostgREST corta em 1000 linhas sem sinalizar
+    // erro, e um intervalo longo (ano inteiro, relatorio anual) perdia OS
+    // silenciosamente. fetchAllRows pagina ate esgotar.
+    const query = supabase
       .from('jobs')
       .select('*, machines(name, code), techniques:technique_id(*)')
       .gte('scheduled_date', start)
       .lte('scheduled_date', end)
-      .order('scheduled_date');
-    if (error) throw error;
-    return (data || []) as unknown as JobWithRelations[];
+      .order('scheduled_date')
+      .order('id');
+    return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as JobWithRelations[];
   },
 };

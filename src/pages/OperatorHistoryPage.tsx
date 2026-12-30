@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useSchedulingData } from '@/features/jobs';
 import { useAuth } from '@/features/auth';
@@ -168,6 +169,9 @@ export default function OperatorHistoryPage() {
   }
   return (
     <MainLayout>
+      {/* Puxar-para-atualizar no celular: o operador atualiza a timeline sem
+          procurar botao (componente antes orfao, agora montado). */}
+      <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -278,6 +282,7 @@ export default function OperatorHistoryPage() {
           </CardContent>
         </Card>
       </div>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }

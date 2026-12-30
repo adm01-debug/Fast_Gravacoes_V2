@@ -399,8 +399,8 @@
   "tracking": {
     "title": "Track your Order",
     "portalName": "Official Tracking Portal",
-    "description": "Enter the OS number or tracking code to check the status in real time.",
-    "placeholder": "Ex: OS-123456",
+    "description": "Enter the order number and the verification code printed on it to follow the status in real time.",
+    "placeholder": "E.g. ORD-1791726972006",
     "trackButton": "Track",
     "trackingButton": "Searching...",
     "orderNotFound": "No order found with this code.",
@@ -411,13 +411,15 @@
     "product": "Product",
     "deliveryForecast": "Delivery Forecast",
     "shippingStatus": "Shipping Status",
-    "productionEvidence": "Production Evidence",
     "supportMessage": "Any questions about your order? Contact your commercial consultant mentioning OS {{order}}.",
     "steps": {
       "received": "Received",
       "production": "Production",
       "finished": "Finished"
-    }
+    },
+    "codePlaceholder": "Verification code (4 characters)",
+    "codeHint": "The 4-character code is printed on the order/label next to the order number. If you have the carrier tracking code instead, that works too.",
+    "missingCode": "Also enter the verification code printed on the order."
   },
   "gamification": {
     "ranking": "Operator Ranking",
