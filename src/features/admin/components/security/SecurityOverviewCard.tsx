@@ -36,7 +36,7 @@ interface SecurityCheck {
 }
 
 export function SecurityOverviewCard() {
-  const { isMFAEnabled } = useMFA();
+  const { isMFAEnabled, factors } = useMFA();
   const { devices } = useUserDevices();
 
   const securityChecks = useMemo<SecurityCheck[]>(() => {
