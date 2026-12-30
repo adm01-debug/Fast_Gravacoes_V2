@@ -16,7 +16,6 @@ export interface AppError {
   retryable: boolean;
 }
 
-
 /**
  * Error codes for categorization
  */
@@ -25,21 +24,21 @@ export const ErrorCodes = {
   NETWORK_ERROR: 'NETWORK_ERROR',
   TIMEOUT: 'TIMEOUT',
   RATE_LIMITED: 'RATE_LIMITED',
-
+  
   // Auth errors
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',
   SESSION_EXPIRED: 'SESSION_EXPIRED',
-
+  
   // Data errors
   NOT_FOUND: 'NOT_FOUND',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   CONFLICT: 'CONFLICT',
-
+  
   // Server errors
   SERVER_ERROR: 'SERVER_ERROR',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
-
+  
   // Client errors
   UNKNOWN_ERROR: 'UNKNOWN_ERROR',
 } as const;
@@ -69,59 +68,59 @@ const ErrorMessages: Record<ErrorCode, string> = {
  */
 export function categorizeError(error: unknown): ErrorCode {
   if (!error) return ErrorCodes.UNKNOWN_ERROR;
-
+  
   const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-
+  
   // Network errors
   if (message.includes('network') || message.includes('fetch') || message.includes('failed to fetch')) {
     return ErrorCodes.NETWORK_ERROR;
   }
-
+  
   // Timeout
   if (message.includes('timeout') || message.includes('408')) {
     return ErrorCodes.TIMEOUT;
   }
-
+  
   // Rate limiting
   if (message.includes('rate limit') || message.includes('429') || message.includes('too many')) {
     return ErrorCodes.RATE_LIMITED;
   }
-
+  
   // Auth errors
   if (message.includes('401') || message.includes('unauthorized') || message.includes('not authenticated')) {
     return ErrorCodes.UNAUTHORIZED;
   }
-
+  
   if (message.includes('403') || message.includes('forbidden') || message.includes('access denied')) {
     return ErrorCodes.FORBIDDEN;
   }
-
+  
   if (message.includes('jwt') || message.includes('token expired') || message.includes('session')) {
     return ErrorCodes.SESSION_EXPIRED;
   }
-
+  
   // Data errors
   if (message.includes('404') || message.includes('not found')) {
     return ErrorCodes.NOT_FOUND;
   }
-
+  
   if (message.includes('400') || message.includes('422') || message.includes('validation') || message.includes('invalid')) {
     return ErrorCodes.VALIDATION_ERROR;
   }
-
+  
   if (message.includes('409') || message.includes('conflict') || message.includes('duplicate')) {
     return ErrorCodes.CONFLICT;
   }
-
+  
   // Server errors
   if (message.includes('500') || message.includes('internal server')) {
     return ErrorCodes.SERVER_ERROR;
   }
-
+  
   if (message.includes('502') || message.includes('503') || message.includes('504') || message.includes('unavailable')) {
     return ErrorCodes.SERVICE_UNAVAILABLE;
   }
-
+  
   return ErrorCodes.UNKNOWN_ERROR;
 }
 
@@ -132,16 +131,15 @@ export function createAppError(
   error: unknown,
   context?: Record<string, unknown>
 ): AppError {
-
   const code = categorizeError(error);
   const message = ErrorMessages[code];
-
-  const severity: ErrorSeverity =
+  
+  const severity: ErrorSeverity = 
     code === ErrorCodes.UNAUTHORIZED || code === ErrorCodes.SESSION_EXPIRED ? 'warning' :
     code === ErrorCodes.SERVER_ERROR || code === ErrorCodes.SERVICE_UNAVAILABLE ? 'critical' :
     code === ErrorCodes.RATE_LIMITED ? 'info' :
     'error';
-
+  
   const retryableCodes: ErrorCode[] = [
     ErrorCodes.NETWORK_ERROR,
     ErrorCodes.TIMEOUT,
@@ -149,9 +147,9 @@ export function createAppError(
     ErrorCodes.SERVER_ERROR,
     ErrorCodes.SERVICE_UNAVAILABLE,
   ];
-
+  
   const retryable = retryableCodes.includes(code);
-
+  
   return {
     message,
     code,
@@ -171,10 +169,9 @@ export function showErrorToast(
   customMessage?: string,
   context?: Record<string, unknown>
 ): void {
-
   const appError = createAppError(error, context);
   const message = customMessage || appError.message;
-
+  
   switch (appError.severity) {
     case 'critical':
       toast.error(message, {
@@ -197,19 +194,11 @@ export function showErrorToast(
         duration: 5000,
       });
   }
-
-  // Log to console/monitor
-  import('./logger').then(({ logger }) => {
-    logger.error(`AppError [${appError.code}]: ${message}`, { 
-      originalError: appError.originalError, 
-      context,
-      severity: appError.severity,
-      timestamp: appError.timestamp
-    });
-  }).catch(() => {
-    // Fallback if logger fails
-    console.error(`AppError [${appError.code}]: ${message}`, error);
-  });
+  
+  // Log to console in development
+  if (import.meta.env.DEV) {
+    console.error('[AppError]', appError);
+  }
 }
 
 /**
@@ -235,20 +224,20 @@ export async function withErrorHandling<T>(
   }
 ): Promise<T | null> {
   const { showToast = true, customMessage, context, onError } = options || {};
-
+  
   try {
     return await fn();
   } catch (error) {
     const appError = createAppError(error, context);
-
+    
     if (showToast) {
       showErrorToast(error, customMessage, context);
     }
-
+    
     if (onError) {
       onError(appError);
     }
-
+    
     return null;
   }
 }
@@ -285,8 +274,7 @@ export function isNetworkError(error: unknown): boolean {
  */
 export function isAuthError(error: unknown): boolean {
   const code = categorizeError(error);
-  return code === ErrorCodes.UNAUTHORIZED ||
-         code === ErrorCodes.FORBIDDEN ||
+  return code === ErrorCodes.UNAUTHORIZED || 
+         code === ErrorCodes.FORBIDDEN || 
          code === ErrorCodes.SESSION_EXPIRED;
 }
-
