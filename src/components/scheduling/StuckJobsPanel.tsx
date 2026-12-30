@@ -1,10 +1,10 @@
-import { useStuckJobsDetection, useJobNavigation } from '@/features/jobs';
+import { useStuckJobsDetection } from '@/features/jobs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowRight, Clock } from 'lucide-react';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DbJob } from '@/features/jobs';
 import { motion } from 'framer-motion';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
@@ -23,10 +23,6 @@ export function StuckJobsPanel() {
     setIsModalOpen(true);
   };
 
-  // A.18.137: anterior/proximo percorrem as OS listadas no painel.
-  const visibleJobs = useMemo(() => stuckJobs.slice(0, 3).map((s) => s.job), [stuckJobs]);
-  const jobNavigation = useJobNavigation(visibleJobs, selectedJob, setSelectedJob);
-
   if (!hasStuckJobs) return null;
 
   return (
@@ -35,7 +31,6 @@ export function StuckJobsPanel() {
         job={selectedJob}
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
-        {...jobNavigation}
       />
 
       <CardHeader className="pb-3 pt-4 px-4">

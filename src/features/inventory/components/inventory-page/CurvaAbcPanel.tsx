@@ -140,7 +140,7 @@ export function CurvaAbcPanel() {
       <Card className="glass-card">
         <CardContent className="p-0">
           <div className="max-h-[520px] overflow-auto">
-            <Table caption="Itens da curva ABC">
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-16">ABC</TableHead>

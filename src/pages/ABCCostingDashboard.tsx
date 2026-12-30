@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,7 +15,6 @@ import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
 // card de atividades na aba Configuração, da #568. Os dois ficam — só o diálogo
 // gerencia pool de custo, e o card é o que o teste da #568 exige na aba.
 import { ABCCatalogManagerDialog } from '@/components/abc/ABCCatalogManagerDialog';
-import { ABCParametersCard } from '@/components/abc/ABCParametersCard';
 import { ABCActivitiesCard } from '@/components/abc/ABCActivitiesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
@@ -26,9 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'jobs', 'config']);
-  usePageTitle("Custeio ABC");
+  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
   const {
     activities,
     costPools,
@@ -56,8 +52,6 @@ export default function ABCCostingDashboard() {
     createCostPool,
     updateCostPool,
     deactivateCostPool,
-    abcSettings,
-    updateABCSettings,
   } = useABCCosts();
 
   const [catalogoAberto, setCatalogoAberto] = useState(false);
@@ -108,11 +102,11 @@ export default function ABCCostingDashboard() {
           <div>
             <div className="flex items-center gap-3">
                 <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                  <span className="gradient-text animate-pulse-glow">Custeio ABC</span>
+                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
                 </h1>
             </div>
             <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              Custo por atividade de cada OS
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
         </div>
@@ -189,7 +183,7 @@ export default function ABCCostingDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="jobs">Custos por Job</TabsTrigger>
@@ -257,13 +251,6 @@ export default function ABCCostingDashboard() {
                 isSaving={isSavingCatalog}
               />
             </div>
-
-              <ABCParametersCard
-                laborHoursFactor={abcSettings.labor_hours_factor}
-                onUpdateFactor={(factor) => updateABCSettings.mutate({ labor_hours_factor: factor })}
-                canManage={podeGerenciarCatalogo}
-                isSaving={updateABCSettings.isPending}
-              />
 
             <ABCCatalogManagerDialog
               open={catalogoAberto}
