@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { History } from 'lucide-react';
+import { AlertCircle, History } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { useTechnicalSheetAudit } from '@/hooks/technical-sheets/useTechnicalSheetsQueries';
 
@@ -34,10 +34,11 @@ const diffCampos = (previousData: unknown, newData: unknown) => {
 
 interface TechnicalSheetHistoryTabProps {
   auditLogs: AuditLogs;
+  isError?: boolean;
   isLoading: boolean;
 }
 
-export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit }: TechnicalSheetHistoryTabProps) {
+export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit, isError: isAuditError = false }: TechnicalSheetHistoryTabProps) {
   return (
                   <ScrollArea className="h-full">
                 <div className="p-6">
@@ -51,6 +52,11 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit 
                   <div className="space-y-4">
                     {isLoadingAudit ? (
                       <div className="text-center py-4 text-xs text-muted-foreground">Carregando histórico...</div>
+                    ) : isAuditError ? (
+                      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm font-medium flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
+                        Não foi possível carregar o log de alterações desta ficha.
+                      </div>
                     ) : auditLogs.length > 0 ? (
                       auditLogs.map((log) => {
                         const profiles = (log.profiles ?? null) as { avatar_url?: string | null; full_name?: string | null } | null;
