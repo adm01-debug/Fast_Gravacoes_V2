@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Activity, DollarSign, Edit2, Plus, Save, Settings2, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog,
@@ -258,10 +258,10 @@ export function ABCCatalogManagerDialog({
                       </div>
                       {canManage && (
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() =>
                               setAtividade({
                                 id: item.id,
@@ -274,16 +274,16 @@ export function ABCCatalogManagerDialog({
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
                             Editar
-                          </Button>
-                          <Button
+                          </LoadingButton>
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
                             className="text-destructive"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() => setDesativacao({ tipo: 'atividade', id: item.id, nome: item.name })}
                           >
                             Desativar
-                          </Button>
+                          </LoadingButton>
                         </div>
                       )}
                     </div>
@@ -385,10 +385,10 @@ export function ABCCatalogManagerDialog({
                       </div>
                       {canManage && (
                         <div className="flex items-center gap-1 shrink-0">
-                          <Button
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() =>
                               setPool({
                                 id: item.id,
@@ -401,16 +401,16 @@ export function ABCCatalogManagerDialog({
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
                             Editar
-                          </Button>
-                          <Button
+                          </LoadingButton>
+                          <LoadingButton
                             size="sm"
                             variant="ghost"
                             className="text-destructive"
-                            disabled={isSaving}
+                            isLoading={isSaving}
                             onClick={() => setDesativacao({ tipo: 'pool', id: item.id, nome: item.name })}
                           >
                             Desativar
-                          </Button>
+                          </LoadingButton>
                         </div>
                       )}
                     </div>
