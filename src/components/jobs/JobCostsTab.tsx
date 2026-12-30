@@ -113,6 +113,28 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                 />
               </RechartsPieChart>
             </ResponsiveContainer>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Item</th><th scope="col" className="py-1 text-right">Valor</th><th scope="col" className="py-1 text-right">%</th></tr>
+              </thead>
+              <tbody>
+              {(chartData || []).map((d, i) => (
+                <tr key={`tab-${i}`} className="border-t border-white/5">
+                  <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                <td className="py-1 text-right">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(d.value)}</td>
+                <td className="py-1 text-right">{d.percentage.toFixed(1)}</td>
+                </tr>
+              ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
           </div>
 
           <div className="space-y-2">
