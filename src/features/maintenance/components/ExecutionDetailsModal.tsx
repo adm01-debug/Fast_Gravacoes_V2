@@ -16,13 +16,15 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
+import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   recordId: string | null;
 }
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
+
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
 export type { ExecutionRecord, ExecutionRow };
 
@@ -279,6 +281,12 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
             </div>
           </div>
         </DialogHeader>
+
+        {record?.status === 'approved' && (
+          <div className="px-6 pt-2">
+            <TPMFrozenExecutionNote recordId={record.id} currentNotes={record.notes} />
+          </div>
+        )}
 
         <Separator className="mt-4" />
 
