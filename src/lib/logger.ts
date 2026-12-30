@@ -98,13 +98,15 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-async function loadCurrentUserId(supabase: {
+type AuthComSessao = {
   auth: {
     getSession: () => Promise<{
       data: { session: { user: { id: string } } | null };
     }>;
   };
-}): Promise<string | null> {
+};
+
+async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null> {
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
@@ -123,6 +125,34 @@ async function loadCurrentUserId(supabase: {
   return currentUserId;
 }
 
+// A.20.61: o id era lido uma vez e nunca mais. Quem entrava depois do primeiro
+// flush (ou trocava de usuário sem recarregar a aba) seguia gravando o dono
+// antigo — ou nenhum — e o painel de erros, que filtra por `user_id`, ficava
+// vazio. `onAuthStateChange` reabre o cache a cada mudança de sessão.
+const authListeners = new WeakSet<object>();
+
+function acompanharSessao(supabase: AuthComSessao): void {
+  const auth = supabase.auth as AuthComSessao['auth'] & {
+    onAuthStateChange?: (callback: (event: string, session: { user: { id: string } } | null) => void) => unknown;
+  };
+  if (!auth || typeof auth.onAuthStateChange !== 'function' || authListeners.has(auth)) return;
+  authListeners.add(auth);
+  try {
+    auth.onAuthStateChange((_event, session) => {
+      currentUserId = session?.user?.id ?? null;
+      userIdLoaded = currentUserId !== null;
+    });
+  } catch {
+    // Sem listener: volta ao carregamento sob demanda em `loadCurrentUserId`.
+  }
+}
+
+/** @internal — zera o usuario em cache entre testes. */
+export function resetarUsuarioEmCache(): void {
+  currentUserId = null;
+  userIdLoaded = false;
+}
+
 // --- Deduplicacao por janela ----------------------------------------------
 // Uma falha que se repete N vezes gerava N linhas identicas. Medido em producao
 // (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo
@@ -133,7 +163,12 @@ const DEDUP_WINDOW_MS = 60_000;
 const DEDUP_MAX_KEYS = 200;
 const dedupWindow = new Map<
   string,
-  { row: ErrorLogRow; occurrences: number }
+  {
+    row: ErrorLogRow;
+    occurrences: number;
+    /** A.23.4: linha-resumo das repeticoes que chegaram depois do flush. */
+    resumo?: { row: ErrorLogRow; occurrences: number };
+  }
 >();
 
 function normalizeMessage(message: string): string {
@@ -157,23 +192,49 @@ function enqueue(
   const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
   const now = new Date().toISOString();
   const seen = dedupWindow.get(key);
-  // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
-  // precisa de uma linha nova para nao se perder a contagem.
-  if (
-    seen &&
-    persistQueue.some(
-      (r) =>
-        r.message === seen.row.message &&
-        r.component_name === seen.row.component_name
-    )
-  ) {
-    seen.occurrences += 1;
-    const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
-    seen.row.metadata = {
-      ...meta,
-      occurrences: seen.occurrences,
-      last_seen: now,
-    } as never;
+  if (seen) {
+    // A.23.4: a linha original ainda esta na fila? Soma nela. Se o flush ja a
+    // descarregou, a contagem nao pode se perder: dentro da janela de 60s as
+    // repeticoes vao para UMA linha-resumo (nao uma linha por evento), que e
+    // atualizada enquanto estiver na fila.
+    if (persistQueue.includes(seen.row)) {
+      seen.occurrences += 1;
+      const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
+      seen.row.metadata = {
+        ...meta,
+        occurrences: seen.occurrences,
+        last_seen: now,
+      } as never;
+      scheduleFlush();
+      return;
+    }
+    if (seen.resumo && persistQueue.includes(seen.resumo.row)) {
+      seen.resumo.occurrences += 1;
+      const meta = (seen.resumo.row.metadata ?? {}) as Record<string, unknown>;
+      seen.resumo.row.metadata = {
+        ...meta,
+        occurrences: seen.resumo.occurrences,
+        last_seen: now,
+      } as never;
+      scheduleFlush();
+      return;
+    }
+    const resumoRow: ErrorLogRow = {
+      ...row,
+      metadata: {
+        ...((row.metadata ?? {}) as Record<string, unknown>),
+        level,
+        severity: SEVERITY_MAP[level],
+        occurrences: 1,
+        last_seen: now,
+        resumo_janela: true,
+      } as never,
+    };
+    seen.resumo = { row: resumoRow, occurrences: 1 };
+    persistQueue.push(resumoRow);
+    if (persistQueue.length > MAX_QUEUE) {
+      persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
+    }
     scheduleFlush();
     return;
   }
@@ -209,6 +270,7 @@ async function flushLogs(): Promise<void> {
     // o client instrumenta fetch via logger, então o logger não pode
     // depender do client no grafo de imports.
     const { supabase } = await import('@/integrations/supabase/client');
+    acompanharSessao(supabase);
     const userId = await loadCurrentUserId(supabase);
     if (userId) {
       for (const row of batch) {
