@@ -194,7 +194,7 @@ export function useWebPushNotifications() {
           user_id: user.id,
           title: '🔔 Teste de Notificação',
           body: 'As notificações push estão funcionando corretamente!',
-          data: { url: '/seguranca' }
+          data: { url: '/security' }
         }
       });
 
