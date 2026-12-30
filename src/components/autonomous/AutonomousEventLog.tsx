@@ -62,7 +62,7 @@ export function AutonomousEventLog() {
           <div className="flex items-center gap-2">
             <DemoDataBadge />
             <Badge variant="outline" className="text-[9px] font-bold border-primary/30 text-primary bg-primary/5">
-              LIVE
+              EXEMPLO
             </Badge>
           </div>
         </div>

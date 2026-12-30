@@ -80,7 +80,7 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
       // Fetch previous period data for comparison
       const prevData = await fetchPeriodData(prevStartDate, prevEndDate, filters);
 
-      const { jobs, machines, techniques, healthMetrics, profiles } = currentData;
+      const { jobs, machines, techniques, healthMetrics, profiles, maintenance } = currentData;
       const prevJobs = prevData.jobs;
 
       // Calculate Current KPIs
@@ -165,19 +165,22 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
           };
         });
 
+      const manutencoes = resumoManutencoes(maintenance);
+      const cicloMedio = calcularCicloMedioMinutos(jobs);
+
       return {
         totalJobsCompleted: completedJobs.length,
         totalJobsInProgress: inProgressJobs.length,
         totalPiecesProduced,
         totalPiecesLost,
         productionEfficiency,
-        averageCycleTime: 0, // Placeholder
+        averageCycleTime: cicloMedio,
         totalMachines: machines.length,
         activeMachines,
         machineUtilization,
-        maintenanceCompleted: 0, // Placeholder
-        maintenancePending: 0, // Placeholder
-        averageDowntime: 0, // Placeholder
+        maintenanceCompleted: manutencoes.concluidas,
+        maintenancePending: manutencoes.pendentes,
+        averageDowntime: manutencoes.downtimeMedio,
         qualityRate,
         defectRate: 100 - qualityRate,
         trends,
@@ -226,8 +229,9 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
     fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
     supabase.from('machines').select('*'),
     supabase.from('techniques').select('*'),
-    // maintenance não alimenta os KPIs do painel: isola a falha para não
-    // derrubar a carga inteira (comportamento anterior era `data || []`).
+    // maintenance alimenta os KPIs de manutenção e de downtime do painel
+    // (antes eram 0 fixo no retorno): a falha é isolada para não derrubar a
+    // carga inteira (comportamento anterior era `data || []`).
     fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)).catch(() => []),
     fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaSaudeMaquina[]),
     supabase.from('profiles').select('*'),
@@ -268,6 +272,76 @@ export function escolherRetratoDoPeriodo(
     if (!atual || maisAderente(metrica, atual)) escolhidas.set(metrica.machine_id, metrica);
   }
   return escolhidas;
+}
+
+/** Status de `maintenance_records` que contam como manutenção encerrada. */
+const MANUTENCAO_ENCERRADA = new Set(['completed', 'approved']);
+
+interface JobComCiclo {
+  actual_start_time?: string | null;
+  actual_end_time?: string | null;
+}
+
+/**
+ * Ciclo médio em minutos das OSs que têm início e fim registrados.
+ * `0` significa "nenhuma OS medida no período" — o painel mostra `--`, não
+ * zero minutos de trabalho real (antes era `averageCycleTime: 0` fixo, e o
+ * relatório exportado anunciava "0 min" para todo período).
+ */
+export function calcularCicloMedioMinutos(jobs: JobComCiclo[]): number {
+  const medidos = jobs.filter(
+    (job) => job.actual_start_time && job.actual_end_time,
+  ) as Array<{ actual_start_time: string; actual_end_time: string }>;
+  if (medidos.length === 0) return 0;
+
+  const total = medidos.reduce(
+    (soma, job) =>
+      soma +
+      Math.max(
+        0,
+        differenceInMinutes(new Date(job.actual_end_time), new Date(job.actual_start_time)),
+      ),
+    0,
+  );
+  return total / medidos.length;
+}
+
+interface ManutencaoResumivel {
+  status?: string | null;
+  downtime_minutes?: number | null;
+}
+
+/**
+ * Concluídas, pendentes e downtime médio (min) das manutenções do período.
+ * O downtime médio usa só registros com parada medida; sem nenhum, devolve 0.
+ */
+export function resumoManutencoes(registros: ManutencaoResumivel[]): {
+  concluidas: number;
+  pendentes: number;
+  downtimeMedio: number;
+} {
+  let concluidas = 0;
+  let pendentes = 0;
+  let somaDowntime = 0;
+  let comDowntime = 0;
+
+  for (const registro of registros) {
+    if (MANUTENCAO_ENCERRADA.has(registro.status ?? '')) {
+      concluidas += 1;
+      if (typeof registro.downtime_minutes === 'number') {
+        somaDowntime += registro.downtime_minutes;
+        comDowntime += 1;
+      }
+    } else {
+      pendentes += 1;
+    }
+  }
+
+  return {
+    concluidas,
+    pendentes,
+    downtimeMedio: comDowntime > 0 ? somaDowntime / comDowntime : 0,
+  };
 }
 
 function calculateDailyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateRange) {
