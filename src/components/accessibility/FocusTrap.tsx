@@ -3,6 +3,7 @@ import { getFocusableElements } from "@/hooks/utils/focus";
 
 interface FocusTrapProps {
   children: React.ReactNode;
+  className?: string;
   active?: boolean;
   initialFocus?: React.RefObject<HTMLElement>;
   returnFocus?: boolean;
@@ -10,6 +11,7 @@ interface FocusTrapProps {
 
 export function FocusTrap({
   children,
+  className,
   active = true,
   initialFocus,
   returnFocus = true,
@@ -55,7 +57,7 @@ export function FocusTrap({
   };
 
   return (
-    <div ref={containerRef} onKeyDown={handleKeyDown} role="none">
+    <div ref={containerRef} onKeyDown={handleKeyDown} role="none" className={className}>
       {children}
     </div>
   );
