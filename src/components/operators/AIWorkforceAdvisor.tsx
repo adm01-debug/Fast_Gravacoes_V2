@@ -9,13 +9,13 @@ export function AIWorkforceAdvisor() {
       type: 'success',
       title: 'Alta Eficiência em Sublimação',
       description: 'O time de operadores do turno matutino atingiu 92% de eficiência média em sublimação, superando a meta em 5%.',
-      icon: <CheckCircle2 className="h-4 w-4 text-success" />
+      icon: <CheckCircle2 className="h-4 w-4 text-emerald-500" />
     },
     {
       type: 'warning',
       title: 'Gargalo em CNC - Turno B',
       description: 'Identificada queda de 12% na produtividade da CNC 02. Recomenda-se redistribuição de carga ou treinamento de reforço.',
-      icon: <AlertCircle className="h-4 w-4 text-warning" />
+      icon: <AlertCircle className="h-4 w-4 text-amber-500" />
     },
     {
       type: 'info',
@@ -45,7 +45,7 @@ export function AIWorkforceAdvisor() {
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
         {insights.map((insight, idx) => (
-          <motion.div
+          <motion.div 
             key={idx}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
