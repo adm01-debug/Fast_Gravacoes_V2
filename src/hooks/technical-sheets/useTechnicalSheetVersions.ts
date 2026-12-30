@@ -15,9 +15,7 @@ type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['U
  * materiais (`technical_sheet_materials`) NAO estao no snapshot e nao podem ser
  * comparados nem restaurados por aqui. Identificadores, contadores,
  * `version`/`view_count` e `status` ficam de fora de proposito: restaurar
- * conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de
- * conteudo (`technique_id`, `material_id`, `recommended_machine_id`) e as
- * imagens de referencia entram: voltar a versao antiga inclui voltar a tecnica.
+ * conteudo nao deve publicar nem despublicar a ficha.
  */
 export const VERSION_FIELDS = [
   { key: 'title', label: 'Título' },
@@ -65,41 +63,6 @@ export interface TechnicalSheetVersion {
 export function versionAuthorLabel(version: Pick<TechnicalSheetVersion, 'author' | 'created_by'>): string {
   if (version.author?.full_name) return version.author.full_name;
   return version.created_by ? 'Autor não identificado' : 'Sistema';
-}
-
-/**
- * Versao da ficha (o selo `v{n}` do cabecalho) guardada no snapshot. E um numero
- * diferente de `version_number`: `tr_increment_tech_sheet_version` so incrementa
- * `technical_sheets.version` quando muda um dos campos vigiados (title,
- * machine_settings, settings_ranges, ink/tooling/gap_specifications,
- * challenges_notes, failure_scenarios, quality_requirements, gifts_product_id,
- * ink_id, machine_setting_profile_id e os campos de tela/rodo/cura), enquanto
- * `on_technical_sheet_save` grava um registro a cada salvamento.
- *
- * `technical_sheets.version` e nullable e o cabecalho mostra
- * `v{sheet.version || '1'}` (`TechnicalSheetHeader.tsx:88`): snapshot com
- * `version` nulo (ou 0) e a mesma ficha "v1" que o cabecalho exibe, senao o selo
- * nao casaria com a lista. Snapshot antigo, sem a chave, devolve null: a versao
- * da ficha ali e desconhecida, nao 1.
- */
-export function versionSheetNumber(version: Pick<TechnicalSheetVersion, 'data'>): number | null {
-  const raw = version.data.version;
-  if (raw === null) return 1;
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw || 1;
-  if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) return Number(raw) || 1;
-  return null;
-}
-
-/**
- * Rotulo da linha do historico. O numero da versao conta os salvamentos e nao e
- * o selo do cabecalho: quando o snapshot guarda a versao da ficha, o selo vai
- * junto, como `ficha v{n}`, para o operador nao procurar um `v` que nao existe.
- */
-export function versionRecordLabel(version: Pick<TechnicalSheetVersion, 'version_number' | 'data'>): string {
-  const sheetVersion = versionSheetNumber(version);
-  return sheetVersion === null
-    ? `Versão ${version.version_number}`
-    : `Versão ${version.version_number} · ficha v${sheetVersion}`;
 }
 
 export interface VersionFieldDiff {
