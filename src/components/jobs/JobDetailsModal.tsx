@@ -47,10 +47,8 @@ import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
-import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
-import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
@@ -122,8 +120,6 @@ export function JobDetailsModal({
   const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
-  // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
-  const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
   // O schema canonico traz `.optional().nullable()` em tres campos; o form
@@ -212,7 +208,7 @@ export function JobDetailsModal({
         await deleteJobMutation.mutateAsync(jobView.id);
         toast.success(t('jobs.jobDeleted'));
         onOpenChange(false);
-      } catch {
+      } catch (error) {
         // Error handled by mutation
       }
     }
@@ -230,7 +226,7 @@ export function JobDetailsModal({
         await archiveJobMutation.mutateAsync(jobView.id);
         toast.success('OS arquivada.');
         onOpenChange(false);
-      } catch {
+      } catch (error) {
         // Error handled by mutation
       }
     }
@@ -267,11 +263,6 @@ export function JobDetailsModal({
       setIsCancelOpen(true);
       return;
     }
-    if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
-      setChecklistAberto(true);
-      onOpenChange(false);
-      return;
-    }
     if (onStatusChange) {
       switch (action) {
         case 'start':
@@ -293,12 +284,6 @@ export function JobDetailsModal({
 
   return (
     <>
-      <PreProductionChecklistModal
-        jobId={checklistAberto ? jobView.id : null}
-        open={checklistAberto}
-        onOpenChange={setChecklistAberto}
-        onComplete={(id) => onStatusChange?.(id, 'production')}
-      />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
       <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
@@ -612,7 +597,6 @@ export function JobDetailsModal({
           </TabsContent>
 
           <TabsContent value="instructions">
-            <JobTechnicalSheetLink jobId={jobView.id} techniqueId={jobView.technique_id} />
             <JobInstructionsTab techniqueId={jobView.technique_id} productCategoryId={jobView.product_category_id} />
           </TabsContent>
 

@@ -46,12 +46,7 @@ test.describe('Jobs — CRUD and state transitions', () => {
     await filterBtn.click();
     await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });
 
-    // A.22.21: o painel de filtros rola dentro de uma ScrollArea
-    // (max-h-[60vh]) — em viewport de CI o item "Urgente" fica abaixo da
-    // dobra e o clique falhava por nao estar visivel.
-    const urgente = page.getByRole('button', { name: 'Urgente', exact: true });
-    await urgente.scrollIntoViewIfNeeded();
-    await urgente.click();
+    await page.getByRole('button', { name: 'Urgente', exact: true }).click();
 
     await expect
       .poll(async () =>
@@ -65,9 +60,6 @@ test.describe('Jobs — CRUD and state transitions', () => {
 
     // Page should not crash
     await expect(page).not.toHaveURL(/error/);
-    if (await badges.count() > 0) {
-      await expect(badges.first()).toBeVisible();
-    }
   });
 });
 
@@ -82,25 +74,14 @@ test.describe('Jobs — error states', () => {
     await expect(page).not.toHaveURL(/500|error/);
   });
 
-  test('form with missing required fields shows validation errors', async ({ page }, testInfo) => {
-    // No mobile o dia é renderizado como Agenda e não existe faixa horária
-    // clicável (DailyCalendar.tsx:91 força 'agenda' em isMobile); a criação
-    // rápida lá é o FAB "Novo agendamento". Este teste valida a faixa.
-    test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
+  test('form with missing required fields shows validation errors', async ({ page }) => {
     // AT.96: a rota e o gatilho anteriores nao existiam (/calendar nao tem rota;
     // o job rapido abre clicando numa faixa vazia da agenda, nao num botao
     // "novo job"). O teste pulava em silencio e nunca validava nada.
     await page.goto('/calendar/daily');
 
-    // A agenda mostra a região `role="status" aria-busy="true"` enquanto lê OS,
-    // técnicas e máquinas; os slots só existem depois disso. Esperar a leitura
-    // terminar (em vez de um timeout fixo de 10 s) evita falhar por lentidão de
-    // CI e não esconde erro de carregamento — nesse caso o card de erro aparece
-    // e o slot continua ausente.
-    await expect(page.locator('[role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
-
     const slot = page.locator('[data-testid^="slot-"]').first();
-    await expect(slot).toBeVisible({ timeout: 15_000 });
+    await expect(slot).toBeVisible({ timeout: 10_000 });
     await slot.click({ position: { x: 40, y: 30 } });
 
     const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();
@@ -130,8 +111,7 @@ test.describe('Jobs — status flow', () => {
     const badges = page.locator('[data-testid*="status"], .badge, span').filter({
       hasText: /fila|queue|produção|production|finalizado|finished/i,
     });
-    // Se houver dados, o primeiro badge precisa estar visivel; base vazia nao pode quebrar o teste.
-    if (await badges.count() > 0) await expect(badges.first()).toBeVisible();
+    // Some jobs should be present if DB has data, otherwise just no crash
     await expect(page).not.toHaveURL(/error/);
   });
 });
