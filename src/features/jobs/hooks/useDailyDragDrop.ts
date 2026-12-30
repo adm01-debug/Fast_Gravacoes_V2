@@ -1,10 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { DbJob } from '@/features/jobs';
+import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobsService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { findNextAvailableSlot } from '@/features/jobs';
-import { format, parse, isValid } from 'date-fns';
+import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
+import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 
 interface UseDailyDragDropProps {
   onUpdate: () => void;
@@ -13,7 +13,7 @@ interface UseDailyDragDropProps {
   totalMinutes: number;
 }
 
-export function useDailyDragDrop({ onUpdate, allJobs, startHour, totalMinutes }: UseDailyDragDropProps) {
+export function useDailyDragDrop({ onUpdate, allJobs }: UseDailyDragDropProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -42,7 +42,7 @@ export function useDailyDragDrop({ onUpdate, allJobs, startHour, totalMinutes }:
         j.machine_id === machineId &&
         j.scheduled_date === date &&
         j.id !== jobId &&
-        j.status !== 'cancelled'
+        MACHINE_BLOCKING_STATUSES.includes(j.status)
       );
 
       const duration = job.estimated_duration || 60;
@@ -50,7 +50,7 @@ export function useDailyDragDrop({ onUpdate, allJobs, startHour, totalMinutes }:
       // Find next available slot on the target machine
       const nextSlot = findNextAvailableSlot(existingJobsOnDest, duration);
 
-      const updateData: any = {
+      const updateData: JobUpdate = {
         machine_id: machineId,
         updated_at: new Date().toISOString(),
       };
