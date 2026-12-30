@@ -11,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LiveRegion } from '@/components/accessibility';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
@@ -214,8 +213,6 @@ export default function DailyCalendar() {
 
   // A.18.137: anterior/proxima dentro do detalhe, sobre as OS do dia exibido.
   const jobNavigation = useJobNavigation(dayJobs, selectedJob, handleJobClick);
-  // A.18.138: ao fechar o detalhe, o cartao da agenda volta a receber foco e destaque.
-  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   const handleExportPdf = async () => {
     if (!printAreaRef.current) return;
@@ -260,7 +257,7 @@ export default function DailyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton title="Calendário Diário" />
+          <CalendarSkeleton />
         </div>
       </MainLayout>
     );
@@ -272,7 +269,6 @@ export default function DailyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar o calendário diário"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a agenda do dia não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -287,7 +283,7 @@ export default function DailyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
-          <CalendarSkeleton title="Calendário Diário" />
+          <CalendarSkeleton />
         </div>
       </MainLayout>
     );
