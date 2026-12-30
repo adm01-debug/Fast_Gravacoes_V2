@@ -15,13 +15,22 @@ vi.mock('@/lib/storage', () => ({
   removeStoredFile: (...args: unknown[]) => removeStoredFile(...args),
 }));
 
+const confirmar = vi.hoisted(() => vi.fn());
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: async (...args: unknown[]) => confirmar(...args) }),
+}));
+
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
+const toastBase = vi.fn();
 vi.mock('sonner', () => ({
-  toast: {
+  toast: Object.assign((...a: unknown[]) => toastBase(...a), {
     success: (...a: unknown[]) => toastSuccess(...a),
     error: (...a: unknown[]) => toastError(...a),
-  },
+    warning: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const leituraFileUrl = vi.fn();
@@ -53,9 +62,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const toastDoHook = vi.fn();
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: (...a: unknown[]) => toastDoHook(...a) }) }));
-
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.resolve({ isValid: true }) }));
 vi.mock('@/lib/imageCompression', () => ({
   compressImage: (file: File) => Promise.resolve(file),
@@ -77,7 +83,12 @@ import { ProductionRegistrationModal } from '@/components/operator/ProductionReg
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  // A.18.41: a confirmacao da lixeira passou a ser o dialogo do sistema.
+  return (
+    <QueryClientProvider client={client}>
+      {children}
+    </QueryClientProvider>
+  );
 }
 
 /** Envia uma foto pelo input escondido e devolve a lixeira da miniatura. */
@@ -92,13 +103,15 @@ async function enviarFoto(rotuloBotao: RegExp) {
 
 describe('remocao de arquivo do Storage (foto e documento)', () => {
   beforeEach(() => {
+    confirmar.mockReset();
+    confirmar.mockResolvedValue(true);
     removeStoredFile.mockReset();
     removeStoredFile.mockResolvedValue(true);
     leituraFileUrl.mockReset();
     delecaoDaLinha.mockReset();
     toastError.mockReset();
     toastSuccess.mockReset();
-    toastDoHook.mockReset();
+    toastBase.mockReset();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
@@ -125,7 +138,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     });
 
     expect(delecaoDaLinha).not.toHaveBeenCalled();
-    expect(toastDoHook).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'Documento removido!' }));
+    expect(toastBase).not.toHaveBeenCalledWith('Documento removido!');
   });
 
   it('deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro)', async () => {
@@ -153,7 +166,13 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    await waitFor(() => expect(confirmar).toHaveBeenCalled());
 
+    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Excluir foto do servidor?',
+      variant: 'destructive',
+    }));
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
   });
@@ -167,6 +186,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    await waitFor(() => expect(confirmar).toHaveBeenCalled());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
