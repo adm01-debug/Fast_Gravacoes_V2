@@ -80,6 +80,10 @@ export default function DailyCalendar() {
 
   // Show onboarding once
   useEffect(() => {
+    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
+    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -109,6 +113,19 @@ export default function DailyCalendar() {
     if (filters.machines.length) m = m.filter((x) => filters.machines.includes(x.id));
     return m;
   }, [machines, filters.techniques, filters.machines]);
+
+  // Etapa 283 — `OptimizationAssistant` exibia "Setup Estimado: 142 min" fixo.
+  // Passa a receber a media real de `techniques.setup_time` das tecnologias
+  // agendadas no dia; sem dado, o card nao aparece.
+  const setupTimeByTechnique = useMemo(() => {
+    const minutosPorTechnique: Record<string, number> = {};
+    dayJobs.forEach((job) => {
+      const tech = techniques.find((t) => t.id === job.technique_id);
+      const setup = Number(tech?.setup_time ?? NaN);
+      if (Number.isFinite(setup) && setup > 0) minutosPorTechnique[job.technique_id] = setup;
+    });
+    return minutosPorTechnique;
+  }, [dayJobs, techniques]);
 
   const jobsByMachine = useMemo(() => {
     const grouped: Record<string, DbJob[]> = {};
@@ -296,6 +313,7 @@ export default function DailyCalendar() {
               <OptimizationAssistant
                 utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
+                setupTimeByTechnique={setupTimeByTechnique}
               />
             }
           />
@@ -354,9 +372,9 @@ export default function DailyCalendar() {
             </CardHeader>
             <CardContent className="p-0">
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <div aria-live="polite" className="sr-only">
-                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
-              </div>
+              <LiveRegion
+                message={`${dayJobs.length} agendamentos e ${dayConflicts.length} conflitos nesta data`}
+              />
               <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}
