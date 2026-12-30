@@ -1,4 +1,3 @@
-import { useErpApiKeys } from "@/features/admin/hooks/useErpApiKeys";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,7 +25,7 @@ interface Integration {
   lastSync?: Date;
 }
 
-const integracoesBase: Integration[] = [
+const integrations: Integration[] = [
   {
     id: "bitrix24",
     name: "Bitrix24",
@@ -35,36 +34,19 @@ const integracoesBase: Integration[] = [
     status: "disconnected",
     enabled: false,
   },
+  {
+    id: "erp",
+    name: "ERP API",
+    description: "Integração com sistema ERP via API REST",
+    icon: <Settings className="h-5 w-5" />,
+    status: "connected",
+    enabled: true,
+    lastSync: new Date(),
+  },
 ];
 
 export default function IntegrationHub() {
   const [showBitrix24, setShowBitrix24] = React.useState(false);
-  // Antes o card "ERP API" era constante: dizia "Conectado" mesmo sem nenhuma
-  // chave emitida. Agora reflete a tabela public.erp_api_keys.
-  const { keys, ativas, isLoading: carregandoChaves } = useErpApiKeys();
-  const ultimaChaveUsada = React.useMemo(
-    () => keys
-      .map((chave) => chave.last_used_at)
-      .filter((valor): valor is string => Boolean(valor))
-      .sort()
-      .at(-1),
-    [keys],
-  );
-
-  const integrations: Integration[] = React.useMemo(() => [
-    ...integracoesBase,
-    {
-      id: "erp",
-      name: "ERP API",
-      description: ativas > 0
-        ? `${ativas} chave${ativas === 1 ? "" : "s"} ativa${ativas === 1 ? "" : "s"}`
-        : "Nenhuma chave ativa emitida",
-      icon: <Settings className="h-5 w-5" />,
-      status: ativas > 0 ? "connected" : "disconnected",
-      enabled: ativas > 0,
-      lastSync: ultimaChaveUsada ? new Date(ultimaChaveUsada) : undefined,
-    },
-  ], [ativas, ultimaChaveUsada]);
 
   const statusConfig = {
     connected: { label: "Conectado", color: "text-green-500", icon: CheckCircle2 },
@@ -97,7 +79,6 @@ export default function IntegrationHub() {
       <div className="grid gap-4 md:grid-cols-2">
         {integrations.map((integration) => {
           const status = statusConfig[integration.status];
-          const carregando = integration.id === "erp" && carregandoChaves;
 
           return (
             <Card key={integration.id}>
@@ -117,21 +98,14 @@ export default function IntegrationHub() {
                       </CardDescription>
                     </div>
                   </div>
-                  <Switch
-                    checked={integration.enabled}
-                    disabled
-                    aria-label={`${integration.name}: ${integration.enabled ? "ativo" : "inativo"}`}
-                    title={integration.id === "erp"
-                      ? "A conexão é definida pelas chaves em Administração › API ERP"
-                      : "A conexão é configurada na tela do próprio canal"}
-                  />
+                  <Switch checked={integration.enabled} />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
-                  <div className={cn("flex items-center gap-2 text-sm", carregando ? "text-muted-foreground" : status.color)}>
+                  <div className={cn("flex items-center gap-2 text-sm", status.color)}>
                     <status.icon className="h-4 w-4" />
-                    <span>{carregando ? "Verificando..." : status.label}</span>
+                    <span>{status.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {integration.id === "bitrix24" && (
