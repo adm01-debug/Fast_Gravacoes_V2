@@ -70,7 +70,7 @@ export function useSmartSequencingWithActions() {
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
 
-  // Mutation to apply sequencing for a machine — single upsert instead of N individual updates
+  // Mutation to apply sequencing for a machine — one transactional RPC for the batch
   const applySequencingMutation = useMutation({
     mutationFn: async (suggestion: SequencingSuggestion): Promise<ApplySequencingResult> => {
       const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
