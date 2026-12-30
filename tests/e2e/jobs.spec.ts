@@ -15,32 +15,23 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('quick job drawer opens and closes', async ({ page }, testInfo) => {
-    // A.22.21: `/calendar` não é rota (o 404 renderizava e o teste passava sem
-    // abrir nada). A entrada real do agendamento rápido é clicar numa faixa
-    // livre da timeline em `/calendar/daily`, que abre o `QuickJobDrawer` com o
-    // `Sheet` do Radix. No celular a timeline é trocada pela lista do dia
-    // (DailyCalendar força 'agenda' em isMobile) — teste do FAB logo abaixo.
+    // A.22.21: `/calendar` não é rota (o 404 renderizava, o `if (isVisible())`
+    // pulava em silêncio e o teste passava sem abrir nada). A entrada real do
+    // agendamento rápido é clicar numa faixa livre da timeline em
+    // `/calendar/daily`, que abre o `QuickJobDrawer` com o `Sheet` do Radix.
+    // No celular a timeline é trocada pela lista do dia (DailyCalendar força
+    // 'agenda' em isMobile) e a criação passa pelo FAB — teste abaixo.
     test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
     await page.goto('/calendar/daily');
 
-    // A agenda só tem faixas depois de ler OS, técnicas e máquinas; o dia sem
-    // agendamento troca a timeline pelo card de vazio.
-    const carregou = await expect
+    const abriu = await expect
       .poll(
-        async () => {
-          if ((await page.locator('[data-testid^="slot-"]').count()) > 0) return 'faixa';
-          if ((await page.getByText(/Agenda vazia para esta data|Nenhum agendamento encontrado/).count()) > 0) {
-            return 'vazia';
-          }
-          return 'carregando';
-        },
+        async () => (await page.locator('[data-testid^="slot-"]').count()) > 0,
         { timeout: 25_000, message: 'a agenda não terminou de carregar' },
       )
-      .not.toBe('carregando')
-      .then(() => true)
-      .catch(() => false);
+      .toBeTruthy();
 
-    if (!carregou) {
+    if (!abriu && (await page.getByText(/Agenda vazia para esta data|Nenhum agendamento encontrado/).count()) > 0) {
       await expect(page.getByRole('link', { name: 'Novo agendamento', exact: true })).toBeVisible();
       return;
     }
@@ -51,6 +42,7 @@ test.describe('Jobs — CRUD and state transitions', () => {
 
     const titulo = page.getByRole('heading', { name: /Agendamento Rápido/i });
     await expect(titulo).toBeVisible({ timeout: 10_000 });
+    // O Radix marca o content como role="dialog"; Cancelar fica dentro dele.
     await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
     await expect(titulo).toBeHidden({ timeout: 5_000 });
   });
@@ -172,8 +164,8 @@ test.describe('Jobs — status flow', () => {
   });
 
   test('kanban board loads without errors', async ({ page }) => {
-    // A.22.21: `/production` não é rota (só aparecia neste arquivo e renderizava
-    // o 404, então o teste passava sem carregar a tela). O quadro de OS é /kanban.
+    // A.22.21: `/production` não é rota (só existia em teste e renderizava o
+    // 404). O quadro com as etapas da OS é `/kanban`.
     await page.goto('/kanban');
     await expect(page).not.toHaveURL(/500|error/);
     await expectContent(page, /Na Fila/i);
@@ -181,8 +173,9 @@ test.describe('Jobs — status flow', () => {
 
   test('jobs list renders status columns', async ({ page }) => {
     await page.goto('/kanban');
-    // A.22.21: a checagem usava `if (await badges.count() > 0)`, que passava sem
-    // validar nada. O quadro termina de carregar e mostra as etapas da OS.
+    // A.22.21: `badges` não existia mais neste teste (ReferenceError). O quadro
+    // termina de carregar e mostra as etapas da OS, com OS dentro delas ou o
+    // estado vazio — nunca a tela de erro.
     await expectContent(page, /Na Fila/i);
     await expect(page).not.toHaveURL(/error/);
   });
