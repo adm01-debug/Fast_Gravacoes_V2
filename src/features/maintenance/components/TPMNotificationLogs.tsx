@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 export function TPMNotificationLogs() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -172,8 +173,8 @@ export function TPMNotificationLogs() {
                       log.severity === 'critical' || log.severity === 'critical_approved' ? 'destructive' :
                       log.severity === 'overdue' || log.severity === 'correction' ? 'secondary' :
                       log.severity === 'due' ? 'outline' : 'secondary'
-                    } className="capitalize">
-                      {log.severity.replace('_', ' ')}
+                    }>
+                      {rotuloSeveridade(log.severity)}
                     </Badge>
                   </TableCell>
                   <TableCell>
