@@ -1,10 +1,9 @@
-import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from '@/lib/recharts';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from 'recharts';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 
-export const EfficiencyChart = memo(({ operators }: { operators: OperatorProductivityMetrics[] }) => {
+export function EfficiencyChart({ operators }: { operators: OperatorProductivityMetrics[] }) {
   const chartData = operators
     .filter(o => o.isActive && o.totalJobsCompleted > 0)
     .slice(0, 10)
@@ -60,32 +59,7 @@ export const EfficiencyChart = memo(({ operators }: { operators: OperatorProduct
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Operador</th><th scope="col" className="py-1 text-right">Eficiência (%)</th><th scope="col" className="py-1 text-right">Jobs</th><th scope="col" className="py-1 text-right">Peças</th></tr>
-              </thead>
-              <tbody>
-          {(chartData || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-            <td className="py-1 text-right">{d.efficiency}</td>
-            <td className="py-1 text-right">{d.jobs}</td>
-            <td className="py-1 text-right">{d.pieces}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </CardContent>
     </Card>
   );
-});
-
-EfficiencyChart.displayName = 'EfficiencyChart';
+}
