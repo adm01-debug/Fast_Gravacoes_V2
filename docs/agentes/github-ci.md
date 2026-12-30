@@ -69,7 +69,7 @@ Duas armadilhas de leitura do gate:
 | Workflow | Gatilho | O que faz |
 |---|---|---|
 | `deploy.yml` | `push` em `main` + dispatch | Aplica migrations (`supabase db push --yes`) e depois `supabase functions deploy`. **Não deploya o front.** Detalhe em `docs/agentes/banco.md` e `vercel-deploy.md` |
-| `contexto.yml` | `push` em `main` (paths) + cron `3,33 * * * *` + dispatch | Regenera a branch `contexto` (código, banco, regras). Único workflow com `contents: write` (job `publicar`) |
+| `contexto.yml` | `push` em `main` (paths) + cron `3-59/10` + dispatch | Regenera a branch `contexto` (código, banco, regras). Único workflow com `contents: write` (job `publicar`) |
 | `graphify.yml` | `pull_request` (paths) + dispatch | Constrói o grafo, diffa contra a base, `graph:check`/`audit`/`benchmark`/`ratchet` |
 | `visual-baselines.yml` | **dispatch only** | Gera os snapshots de regressão visual no ambiente do CI; o artifact é commitado à mão. Sem `concurrency` |
 | `db-admin.yml` | **dispatch only** (`mode: inspect\|apply`) | GUCs `app.settings.*` e secrets de Edge Function; `apply` só na `main` |
@@ -94,12 +94,12 @@ próprio, então vale o do preset: `build`, `chore`, `ci`, `docs`, `feat`, `fix`
 ```bash
 npm run lint -- --max-warnings 9999
 npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json
-npm run quality:any                      # = node scripts/check-any-baseline.mjs (AST; no CI o baseline tem de ser igual à contagem)
+npm run quality:any                      # = node scripts/check-any-baseline.mjs (baseline 0)
 node scripts/audit-gate.mjs              # npm audit com allowlist por advisory
 npm run test:coverage                    # limiares do vitest.config.ts
 npm run build && npm run bundle:report   # budgets de bundle-budget.json
 node scripts/ci/check-claude-md-integrity.mjs   # instruções para agentes não encolheram
-npm run test:scripts                     # testes dos scripts (audit-gate, any, bundle, guard, seed) — não roda em CI
+node scripts/bundle.test.mjs             # testes dos scripts de bundle (não roda em CI)
 ```
 
 Edge Functions: `deno check --frozen supabase/functions/_shared/auth.ts supabase/functions/*/index.ts` e
