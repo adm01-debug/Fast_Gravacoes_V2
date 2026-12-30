@@ -700,16 +700,23 @@ export function useOfflineSync() {
     producedQuantity: number,
     lostPieces: number,
     notes?: string,
-    photos?: string[]
+    photos?: string[],
+    // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
+    // aprovada. Sem rede nao ha como registrar nem aprovar a peca, entao a
+    // acao guarda o que foi produzido e mantem a OS em producao; o chamador
+    // pede o fechamento (`finalizar`) so quando a peca ja esta aprovada.
+    opcoes?: { finalizar?: boolean },
   ) => {
+    const finalizar = opcoes?.finalizar !== false;
     if (isOnline) {
       return gravarJobOnline(jobId, {
         produced_quantity: producedQuantity,
         lost_pieces: lostPieces,
         notes,
         production_photos: photos,
-        status: 'finished',
-        actual_end_time: new Date().toISOString(),
+        ...(finalizar
+          ? { status: 'finished', actual_end_time: new Date().toISOString() }
+          : {}),
       });
     } else {
       const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
@@ -720,6 +727,7 @@ export function useOfflineSync() {
         notes,
         photos,
         baseUpdatedAt,
+        finalizar,
       });
 
       const newCachedData = mergeJobIntoCache(cachedData, jobId, {
@@ -727,7 +735,7 @@ export function useOfflineSync() {
         lost_pieces: lostPieces,
         notes,
         production_photos: photos,
-        status: 'finished',
+        ...(finalizar ? { status: 'finished' } : {}),
       });
       if (newCachedData) {
         setCachedData(newCachedData);
