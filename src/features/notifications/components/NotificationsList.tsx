@@ -2,22 +2,21 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check, Server } from 'lucide-react';
+import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import { useNotifications } from '@/features/notifications';
 
 interface NotificationItem {
   id: string;
-  type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert';
+  type: 'maintenance' | 'prediction' | 'summary';
   title: string;
   message: string;
   severity: 'critical' | 'warning' | 'info' | 'success';
   timestamp: string;
   isRead?: boolean;
   isResolved?: boolean;
-  metadata?: Record<string, unknown>;
 }
 
 function getSeverityIcon(severity: string) {
@@ -29,29 +28,14 @@ function getSeverityIcon(severity: string) {
   }
 }
 
-// Alertas de rotina carregam o tipo `cron_*` em `data.type`. A coleta de saúde
-// usa a existência da linha para deduplicar, então a ação aqui é dispensar
-// (mantém a linha) e não apagar.
-const ALERTA_DE_ROTINA = /^cron_/;
-
 function getTypeIcon(type: string) {
   switch (type) {
     case 'maintenance': return <Wrench className="h-4 w-4" />;
     case 'prediction': return <Brain className="h-4 w-4" />;
     case 'summary': return <Calendar className="h-4 w-4" />;
-    case 'personal': return <Bell className="h-4 w-4" />;
-    case 'alert': return <Server className="h-4 w-4" />;
     default: return <Bell className="h-4 w-4" />;
   }
 }
-
-const TYPE_LABELS: Record<string, string> = {
-  maintenance: 'Manutenção',
-  prediction: 'ML',
-  summary: 'Resumo',
-  personal: 'Aviso',
-    alert: 'Sistema',
-};
 
 interface NotificationsListProps {
   notifications: NotificationItem[];
@@ -59,7 +43,7 @@ interface NotificationsListProps {
 }
 
 export function NotificationsList({ notifications, isLoading }: NotificationsListProps) {
-  const { markAsRead, deleteNotification, dismissNotification } = useNotifications();
+  const { markAsRead, deleteNotification } = useNotifications();
   return (
     <ScrollArea className="h-[500px]">
       {isLoading ? (
@@ -88,7 +72,7 @@ export function NotificationsList({ notifications, isLoading }: NotificationsLis
                   <span className="font-medium">{notification.title}</span>
                   <Badge variant="outline" className="gap-1 text-xs">
                     {getTypeIcon(notification.type)}
-                    {TYPE_LABELS[notification.type] ?? 'Aviso'}
+                    {notification.type === 'maintenance' ? 'Manutenção' : notification.type === 'prediction' ? 'ML' : 'Resumo'}
                   </Badge>
                   {notification.isResolved && <Badge variant="secondary" className="text-xs"><CheckCircle className="h-3 w-3 mr-1" />Resolvido</Badge>}
                 </div>
@@ -99,25 +83,13 @@ export function NotificationsList({ notifications, isLoading }: NotificationsLis
                   </p>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {/* s- (daily_summaries) é registro imutável: sem ações. */}
-                    {!notification.isRead && !notification.id.startsWith('s-') && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => markAsRead(notification.id)}>
+                    {!notification.isRead && notification.id.startsWith('push-') && (
+                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => markAsRead(notification.id.replace('push-', ''))}>
                         <Check className="h-3.5 w-3.5" />
                       </Button>
                     )}
-                    {/* Lixeira só existe para push_notifications — alertas de
-                        manutenção e predições são registros operacionais
-                        compartilhados: "excluir" não pode marcá-los como
-                        resolvidos/inativos para toda a equipe. */}
                     {notification.id.startsWith('push-') && (
-                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
-                        const tipo = String(notification.metadata?.type ?? '');
-                        if (ALERTA_DE_ROTINA.test(tipo)) {
-                          dismissNotification({ id: notification.id, metadata: notification.metadata ?? null });
-                        } else {
-                          deleteNotification(notification.id);
-                        }
-                      }}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => deleteNotification(notification.id.replace('push-', ''))}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}
