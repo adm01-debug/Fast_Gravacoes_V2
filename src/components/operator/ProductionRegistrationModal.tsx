@@ -8,10 +8,12 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile } from '@/lib/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
+import { jobsService } from '@/features/jobs/services/jobsService';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
@@ -20,7 +22,6 @@ import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
   Camera,
   Upload,
-  X,
   CheckCircle2,
   AlertTriangle,
   Package,
@@ -29,16 +30,7 @@ import {
 } from 'lucide-react';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
-const ALLOWED_OPERATOR_FIELDS = [
-  'produced_quantity',
-  'lost_pieces',
-  'actual_start_time',
-  'actual_end_time',
-  'production_photos',
-  'notes'
-] as const;
 
-type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
@@ -158,20 +150,13 @@ export function ProductionRegistrationModal({
         const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('production-photos')
-          .upload(fileName, file);
-
-        if (uploadError) {
+        try {
+          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(signedUrl);
+        } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('production-photos')
-          .getPublicUrl(fileName);
-
-        uploadedUrls.push(publicUrl);
       }
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
@@ -233,12 +218,10 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      const { error } = await supabase
-        .from('jobs')
-        .update(sanitizedPayload)
-        .eq('id', job.id);
-
-      if (error) throw error;
+      // Etapa 048 (RN-01): a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco; um update so para o payload.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
+      await jobsService.update(job.id, { ...semStatus, status: 'finished' } as Parameters<typeof jobsService.update>[1]);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
