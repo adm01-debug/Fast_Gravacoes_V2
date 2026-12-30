@@ -1,9 +1,5 @@
 import { isAfter, subHours } from 'date-fns';
-import type { Job as JobRow } from '@/types/job';
-
-// `updated_at` e `status` sao garantidos nas linhas que passam por aqui; o tipo
-// de linha do banco os declara opcionais.
-type Job = JobRow & { status: NonNullable<JobRow['status']>; updated_at: string };
+import type { Job } from '../services/jobsService';
 import type { JobStatus } from '@/types/scheduling';
 
 export type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity' | 'created_at';
@@ -35,43 +31,7 @@ export function isJobStuck(job: Job): boolean {
   return isAfter(stuckThreshold, new Date(job.updated_at));
 }
 
-export const DELETE_ALLOWED_STATUSES: readonly string[] = ['queue', 'scheduled', 'cancelled'];
-
-/**
- * Critérios de exclusão reaplicados no próprio `DELETE`, e não só na tela: entre
- * a leitura e a exclusão o status pode mudar (a promoção automática leva `queue`
- * para `ready`), então o filtro no banco é o que garante que nada protegido seja
- * apagado. `NULL` nos contadores conta como zero.
- */
-export const DELETE_QUANTITY_FILTERS = {
-  produced: 'produced_quantity.is.null,produced_quantity.eq.0',
-  lost: 'lost_pieces.is.null,lost_pieces.eq.0',
-} as const;
-
-/**
- * Alvos da exclusão em massa a partir da lista carregada inteira, e não da lista
- * filtrada: a seleção sobrevive à troca de busca/filtro, então o que o operador
- * marcou precisa continuar sendo considerado no aviso e na exclusão.
- */
-export function selectBulkDeleteTargets<T extends { id: string }>(
-  jobs: T[],
-  selectedIds: ReadonlySet<string>
-): T[] {
-  return jobs.filter(job => selectedIds.has(job.id));
-}
-
-/**
- * Alvos do lote que a busca/filtro atual esconde. Eles continuam selecionados e
- * serão apagados, então precisam aparecer no aviso antes da confirmação — sem
- * isso o operador apaga OS que não está vendo na tela.
- */
-export function selectHiddenDeleteTargets<T extends { id: string }>(
-  targets: T[],
-  visibleJobs: ReadonlyArray<{ id: string }>
-): T[] {
-  const visible = new Set(visibleJobs.map(job => job.id));
-  return targets.filter(job => !visible.has(job.id));
-}
+const DELETE_ALLOWED_STATUSES: readonly string[] = ['queue', 'scheduled', 'cancelled'];
 
 /**
  * Espelha o trigger trg_validate_job_delete_allowed (etapa 036): a exclusão só é
