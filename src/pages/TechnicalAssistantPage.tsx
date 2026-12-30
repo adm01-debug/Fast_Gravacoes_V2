@@ -195,7 +195,9 @@ const TechnicalAssistantPage = () => {
             </Badge>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
+              {/* A.11.47: "Sincronizado com SPC" era afirmado so pela rede do
+                  navegador — nao ha health check da edge nem fonte SPC aqui. */}
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Rede disponível" : "Sem conexão de rede"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
