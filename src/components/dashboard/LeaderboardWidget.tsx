@@ -1,5 +1,6 @@
 import { useGamification, OperatorRanking } from '@/hooks/useGamification';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Trophy, Medal, Crown, TrendingUp, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -16,7 +17,7 @@ export function LeaderboardWidget() {
     switch (position) {
       case 1: return <Crown className="h-4 w-4 text-yellow-500" />;
       case 2: return <Medal className="h-4 w-4 text-slate-300" />;
-      case 3: return <Medal className="h-4 w-4 text-warning" />;
+      case 3: return <Medal className="h-4 w-4 text-amber-600" />;
       default: return <Star className="h-4 w-4 text-muted-foreground/30" />;
     }
   };
@@ -33,7 +34,7 @@ export function LeaderboardWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.4s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm text-title flex items-center justify-between">
+        <CardTitle className="text-sm font-display flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-yellow-500/20">
               <Trophy className="h-3.5 w-3.5 text-yellow-400" />
@@ -47,7 +48,7 @@ export function LeaderboardWidget() {
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "h-5 text-[11px] px-1.5 font-bold uppercase",
+                  "h-5 text-[9px] px-1.5 font-bold uppercase",
                   period === p ? "bg-primary/20 text-primary" : "text-muted-foreground"
                 )}
                 onClick={() => setPeriod(p)}
@@ -95,12 +96,12 @@ export function LeaderboardWidget() {
 
                   <div className="flex items-center gap-3 mt-0.5">
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground uppercase font-medium">OEE</span>
-                      <span className="text-[11px] font-bold">{(rank.efficiency_rate || 0).toFixed(0)}%</span>
+                      <span className="text-[8px] text-muted-foreground uppercase font-medium">OEE</span>
+                      <span className="text-[9px] font-bold">{(rank.efficiency_rate || 0).toFixed(0)}%</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground uppercase font-medium">Qual.</span>
-                      <span className="text-[11px] font-bold">{(rank.quality_rate || 0).toFixed(0)}%</span>
+                      <span className="text-[8px] text-muted-foreground uppercase font-medium">Qual.</span>
+                      <span className="text-[9px] font-bold">{(rank.quality_rate || 0).toFixed(0)}%</span>
                     </div>
                   </div>
                 </div>
