@@ -20,7 +20,6 @@ import {
 const Index = lazy(() => import("@/pages/Index"));
 const DailyCalendar = lazy(() => import("@/pages/DailyCalendar"));
 const WeeklyCalendar = lazy(() => import("@/pages/WeeklyCalendar"));
-const MonthlyCalendar = lazy(() => import("@/pages/MonthlyCalendar"));
 const PendingQueue = lazy(() => import("@/pages/PendingQueue"));
 const AlertsDashboard = lazy(() => import("@/pages/AlertsDashboard"));
 const KanbanBoard = lazy(() => import("@/pages/KanbanBoard"));
@@ -34,7 +33,6 @@ const TechnicalKnowledgeBase = lazy(() => import("@/pages/TechnicalKnowledgeBase
 const DesignSystemPage = lazy(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazy(() => import("@/pages/NewJobPage"));
 const MachinesPage = lazy(() => import("@/pages/MachinesPage"));
-const InventoryPage = lazy(() => import("@/pages/InventoryPage"));
 const OperatorsPage = lazy(() => import("@/pages/OperatorsPage"));
 const OperatorProductivityPage = lazy(() => import("@/pages/OperatorProductivityPage"));
 const OEEDashboard = lazy(() => import("@/pages/OEEDashboard"));
@@ -57,10 +55,6 @@ const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
 const InstallAppPage = lazy(() => import("@/pages/InstallAppPage"));
 const KioskPage = lazy(() => import("@/pages/KioskPage"));
-const MachineComparisonPage = lazy(() => import("@/pages/MachineComparisonPage"));
-const OperatorHistoryPage = lazy(() => import("@/pages/OperatorHistoryPage"));
-const AdminTelemetriaPage = lazy(() => import("@/pages/AdminTelemetriaPage"));
-const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // Helper para rotas protegidas com Suspense
@@ -109,7 +103,6 @@ export function AnimatedRoutes() {
         {/* Calendar */}
         <Route path="/calendar/daily" element={<ProtectedPage fallback={<CalendarPageSkeleton />} allowedRoles={['coordinator', 'manager']}><DailyCalendar /></ProtectedPage>} />
         <Route path="/calendar/weekly" element={<ProtectedPage fallback={<CalendarPageSkeleton />} allowedRoles={['coordinator', 'manager']}><WeeklyCalendar /></ProtectedPage>} />
-        <Route path="/calendar/monthly" element={<ProtectedPage fallback={<CalendarPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MonthlyCalendar /></ProtectedPage>} />
 
         {/* Operations */}
         <Route path="/pending" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator']}><PendingQueue /></ProtectedPage>} />
@@ -137,14 +130,11 @@ export function AnimatedRoutes() {
         <Route path="/operator" element={<ProtectedPage fallback={<ListPageSkeleton />}><OperatorView /></ProtectedPage>} />
         <Route path="/operators" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><OperatorsPage /></ProtectedPage>} />
         <Route path="/operator-productivity" element={<ProtectedPage fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><OperatorProductivityPage /></ProtectedPage>} />
-        <Route path="/operator-history" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><OperatorHistoryPage /></ProtectedPage>} />
         <Route path="/operators/productivity" element={<Navigate to="/operator-productivity" replace />} />
 
         {/* Resources */}
         <Route path="/machines" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachinesPage /></ProtectedPage>} />
-        <Route path="/machines/compare" element={<ProtectedPage fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachineComparisonPage /></ProtectedPage>} />
         <Route path="/energy" element={<ProtectedPage fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><EnergyDashboard /></ProtectedPage>} />
-        <Route path="/inventory" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><InventoryPage /></ProtectedPage>} />
 
         {/* Quality & Traceability */}
         <Route path="/traceability" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TraceabilityPage /></ProtectedPage>} />
@@ -164,9 +154,7 @@ export function AnimatedRoutes() {
         <Route path="/integrations/bitrix24" element={<ProtectedPage fallback={<TablePageSkeleton />} allowedRoles={['coordinator']}><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SecurityDashboard /></ProtectedPage>} />
-        <Route path="/audit" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AuditTrailPage /></ProtectedPage>} />
         <Route path="/code-quality" element={<ProtectedPage fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
-        <Route path="/admin/telemetria" element={<ProtectedPage fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
 
         {/* Kiosk */}
         <Route path="/kiosk" element={<ProtectedPage fallback={<DashboardPageSkeleton />}><KioskPage /></ProtectedPage>} />
