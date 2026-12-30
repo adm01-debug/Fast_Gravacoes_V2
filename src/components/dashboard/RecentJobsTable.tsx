@@ -2,16 +2,15 @@ import { memo, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { useOperatorDashboardData } from '@/features/production';
+import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { JobStatus } from '@/types/scheduling';
-import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import { useOverflowing } from '@/hooks/use-overflowing';
 
 interface JobRowProps {
   job: DbJob;
@@ -66,9 +65,6 @@ function RecentJobsTableComponent() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loadingJobId, setLoadingJobId] = useState<string | null>(null);
-  // A tabela tem largura minima de 700px: em telas estreitas quem rola e o
-  // CardContent, que precisa virar parada de Tab so quando houver transbordo.
-  const { ref: scrollRef, overflowing } = useOverflowing<HTMLDivElement>();
 
   const recentJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
 
@@ -126,13 +122,9 @@ function RecentJobsTableComponent() {
     <>
       <Card className="col-span-3 glass-card">
         <CardHeader className="pb-2">
-          <CardTitle className="text-title gradient-text">{t('dashboard.recentJobs', 'Jobs Recentes')}</CardTitle>
+          <CardTitle className="text-lg font-display gradient-text">{t('dashboard.recentJobs', 'Jobs Recentes')}</CardTitle>
         </CardHeader>
-        <CardContent
-          ref={scrollRef}
-          tabIndex={overflowing ? 0 : undefined}
-          className="overflow-x-auto"
-        >
+        <CardContent className="overflow-x-auto">
           <div className="min-w-[700px]">
             <Table>
               <TableHeader>
