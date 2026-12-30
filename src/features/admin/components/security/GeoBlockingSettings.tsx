@@ -19,7 +19,7 @@ import {
   History,
   MapPin
 } from 'lucide-react';
-import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
+import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, useToggleCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
 import { useAuth } from '@/features/auth';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -32,6 +32,8 @@ export function GeoBlockingSettings() {
   const updateSettings = useUpdateGeoSettings();
   const addCountry = useAddCountryRule();
   const removeCountry = useRemoveCountryRule();
+  // Inverter permitido/bloqueado sem apagar e recriar a regra (hook existia sem consumidor).
+  const toggleCountryRule = useToggleCountryRule();
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
@@ -284,6 +286,15 @@ export function GeoBlockingSettings() {
                         {format(new Date(rule.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                       </TableCell>
                       <TableCell className="text-right">
+                        <Switch
+                          className="mr-2 align-middle"
+                          checked={!rule.is_blocked || rule.block_type === 'allow'}
+                          disabled={!isCoordinator || toggleCountryRule.isPending}
+                          aria-label={`Permitir ${rule.country_name}`}
+                          onCheckedChange={(permitido) =>
+                            toggleCountryRule.mutate({ ruleId: rule.id, isAllowed: permitido })
+                          }
+                        />
                         <Button
                           variant="ghost"
                           size="icon"
