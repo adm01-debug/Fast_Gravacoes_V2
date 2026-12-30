@@ -4,18 +4,25 @@
 > `--check` e falha se este arquivo divergir do bloco `# docs:` de cada workflow.
 > Para mudar o que está aqui, mude o bloco no YAML.
 
-**6 de 13 workflows se descrevem.**
+**6 de 12 workflows se descrevem.**
 
 | Workflow | Arquivo | Gatilho | O que prova | Quando falha | Quem é avisado | Custo/sem (min) | Falha (7 d) |
 |---|---|---|---|---|---|---|---|
+| Automação local | [`automation-local.yml`](../../.github/workflows/automation-local.yml) | PR para main e execução manual — o push pós-merge revalidaria o mesmo conteúdo já verificado na PR e dobraria o consumo de Actions. | Contratos estáticos e suites locais de automação em fixtures isoladas. | O job falha; nenhum patch, commit, publicação ou deploy é executado. | O check fica vermelho no GitHub para o autor da PR e mantenedores. | — | — |
 | Branch Hygiene Audit | [`branch-hygiene-audit.yml`](../../.github/workflows/branch-hygiene-audit.yml) | agendado (segunda 07:56 UTC) e dispatch | issue [branch-hygiene] com patch-equivalentes, abandonadas, PRs paradas e comando de poda pronto; issue [kpi-actions] com o consumo de Actions da semana | o job fica vermelho e as issues não são atualizadas | issues [branch-hygiene] e [kpi-actions] (uma de cada, atualizadas no lugar) | — | — |
 | Contexto para agentes de IA (30 min) | [`contexto.yml`](../../.github/workflows/contexto.yml) | push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 30 min (minutos 3 e 33); dispatch | branch contexto com docs/contexto/{codigo,supabase,regras}/ regerados das três fontes de verdade (código em main, banco oficial, código+migrations+manual/) e docs/contexto/00-INDEX.md montado a partir dos manifests | falha fatal de produtor reprova o workflow; fontes com artefato publicam e as demais mantêm a última versão; erro de download impede a publicação | ninguém (a branch contexto é a prova; errors.md em supabase/ e erros_do_gerador em codigo/ listam seções com falha) | — | — |
 | Dependency Review | [`dependency-review.yml`](../../.github/workflows/dependency-review.yml) | PR para main. | Nenhuma dependência nova do PR tem vulnerabilidade conhecida de severidade alta ou crítica. | O job falha listando a dependência e o CVE; PRs do Dependabot e de forks são pulados. | O check fica vermelho no GitHub para o autor da PR. | — | — |
-| Freio de atualização em massa | [`freio-atualizacoes.yml`](../../.github/workflows/freio-atualizacoes.yml) | push na main, agendado (a cada 30 min) e dispatch (com simulação) | no máximo 3 PRs que só receberam a main rodam a bateria pesada ao mesmo tempo | nada é adiado e a fila volta a se comportar como antes | Job Summary com as PRs mantidas, adiadas e retomadas | — | — |
 | Inventário do estado real (semanal) | [`inventario-estado-semanal.yml`](../../.github/workflows/inventario-estado-semanal.yml) | agendado (seg 10:27 UTC) e dispatch | inventario/estado (banco, rotas, edges) regerado do banco oficial e do codigo | o job fica vermelho e o inventario nao e atualizado | PR automation/inventario-estado com o inventario novo | — | — |
 | Settings Guard | [`settings-guard.yml`](../../.github/workflows/settings-guard.yml) | agendado (diario 07:15 UTC) e dispatch | o perimetro do GitHub (branch protection, merge, actions, environments) contra o baseline versionado | divergencia real deixa o job vermelho e abre/atualiza issue; ponto cego sai verde com aviso | issue [settings-guard] (label settings-guard) | — | — |
 
 ## Detalhe
+
+### Automação local (`automation-local.yml`)
+
+- **Gatilho:** PR para main e execução manual — o push pós-merge revalidaria o mesmo conteúdo já verificado na PR e dobraria o consumo de Actions.
+- **O que prova:** Contratos estáticos e suites locais de automação em fixtures isoladas.
+- **Quando falha:** O job falha; nenhum patch, commit, publicação ou deploy é executado.
+- **Quem é avisado:** O check fica vermelho no GitHub para o autor da PR e mantenedores.
 
 ### Branch Hygiene Audit (`branch-hygiene-audit.yml`)
 
@@ -37,13 +44,6 @@
 - **O que prova:** Nenhuma dependência nova do PR tem vulnerabilidade conhecida de severidade alta ou crítica.
 - **Quando falha:** O job falha listando a dependência e o CVE; PRs do Dependabot e de forks são pulados.
 - **Quem é avisado:** O check fica vermelho no GitHub para o autor da PR.
-
-### Freio de atualização em massa (`freio-atualizacoes.yml`)
-
-- **Gatilho:** push na main, agendado (a cada 30 min) e dispatch (com simulação)
-- **O que prova:** no máximo 3 PRs que só receberam a main rodam a bateria pesada ao mesmo tempo
-- **Quando falha:** nada é adiado e a fila volta a se comportar como antes
-- **Quem é avisado:** Job Summary com as PRs mantidas, adiadas e retomadas
 
 ### Inventário do estado real (semanal) (`inventario-estado-semanal.yml`)
 
@@ -67,7 +67,6 @@
 
 - [`ci.yml`](../../.github/workflows/ci.yml)
 - [`db-admin.yml`](../../.github/workflows/db-admin.yml)
-- [`db-backup.yml`](../../.github/workflows/db-backup.yml)
 - [`deploy.yml`](../../.github/workflows/deploy.yml)
 - [`graphify.yml`](../../.github/workflows/graphify.yml)
 - [`migration-repair.yml`](../../.github/workflows/migration-repair.yml)
@@ -85,6 +84,5 @@
 | [`contexto.yml`](../../.github/workflows/contexto.yml) | **sem-commit** | "nada mudou" no publicar significa que nenhuma das três fontes mudou desde a última publicação |
 | [`contexto.yml`](../../.github/workflows/contexto.yml) | **metricas** | métricas/manifests do banco aguardam 60 min desde a coleta publicada; commits de código não reiniciam o prazo; data ausente/inválida/futura e mudanças de saúde/estado do índice publicam sem espera |
 | [`contexto.yml`](../../.github/workflows/contexto.yml) | **banco-pulado** | sem credencial de banco utilizável o job do banco sai verde com aviso e a pasta supabase/ fica como estava |
-| [`freio-atualizacoes.yml`](../../.github/workflows/freio-atualizacoes.yml) | **check cancelado em PR só atualizada** | a bateria foi adiada; roda quando abre vaga (PR com auto-merge) ou com "Re-run jobs", e até lá o merge fica bloqueado |
 | [`inventario-estado-semanal.yml`](../../.github/workflows/inventario-estado-semanal.yml) | **sem-pr** | "sem mudanca de conteudo" = nada estrutural mudou; carimbo de data e telemetria viva (24 h/7 d) de proposito nao abrem PR (ver inventario/estado/README.md) |
 | [`settings-guard.yml`](../../.github/workflows/settings-guard.yml) | **ponto-cego** | sem o secret SETTINGS_GUARD_TOKEN o GITHUB_TOKEN nao le branch protection (403) nem os campos de merge; sai como NAO VERIFICAVEL, job verde com ::warning:: |
