@@ -202,6 +202,8 @@ export function MainLayout({ children }: MainLayoutProps) {
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
+            // A.14.8: no papel sobrava espaço reservado ao cabeçalho e ao menu fixos.
+            "print-header-spacing",
             "pb-24 md:pb-4",
             "px-4 sm:px-6 lg:px-8",
             "min-h-0",
@@ -221,6 +223,15 @@ export function MainLayout({ children }: MainLayoutProps) {
                     <Breadcrumbs />
                   </Suspense>
                 </div>
+              </div>
+
+              {/* Busca global no celular: a barra desktop some abaixo de md. */}
+              <div className="md:hidden">
+                <SectionErrorBoundary section="Busca global" compact>
+                  <Suspense fallback={EmptyFallback}>
+                    <GlobalSearchBar compact />
+                  </Suspense>
+                </SectionErrorBoundary>
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
