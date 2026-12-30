@@ -3,12 +3,6 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: vi.fn(),
-  usePresenceChannel: vi.fn(() => null),
-  __resetRealtimeRegistryForTests: vi.fn(),
-}));
-
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -60,7 +54,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipments (list)
   const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
   const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
-  
+  const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
+
   // shipments insert -> .insert(data).select().single()
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
   const insertSelect = vi.fn(() => ({ single: insertSingle }));
