@@ -1,5 +1,5 @@
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 // NOTE — esta função NÃO gera PDFs binários hoje: ela monta um relatório em
 // texto plano. Para não induzir clientes ao erro (Content-Type application/pdf
@@ -7,9 +7,24 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // de PDF real deve ser implementada com `pdf-lib` ou similar; até lá o texto
 // pode ser convertido para PDF do lado do cliente via jspdf, se necessário.
 
-Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   try {
     // Auth check — endpoint retorna dados de produção (jobs/máquinas), não pode
@@ -26,35 +41,21 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_ANON_KEY")!,
       { global: { headers: { Authorization: authHeader } } },
     );
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) {
+    const { data: claims, error: authErr } = await supabase.auth.getClaims(
+      authHeader.replace("Bearer ", ""),
+    );
+    if (authErr || !claims?.claims) {
       return new Response(JSON.stringify({ error: "Invalid token" }), {
         status: 401,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body) {
-      return new Response(JSON.stringify({ error: "Invalid request body" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const { type, data, options } = body;
-
-    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
-    type AllowedType = typeof ALLOWED_TYPES[number];
-    if (!ALLOWED_TYPES.includes(type)) {
-      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    const { type, data, options } = await req.json();
 
     let textContent: Uint8Array;
 
-    switch (type as AllowedType) {
+    switch (type) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -64,9 +65,11 @@ Deno.serve(async (req) => {
       case "maintenance-report":
         textContent = await generateMaintenanceReport(data, options);
         break;
+      default:
+        throw new Error(`Unknown report type: ${type}`);
     }
 
-    return new Response(textContent!.buffer as ArrayBuffer, {
+    return new Response(textContent.buffer as ArrayBuffer, {
       headers: {
         ...getCorsHeaders(req),
         // Honesto: o corpo é texto UTF-8, não um PDF binário.
@@ -76,8 +79,8 @@ Deno.serve(async (req) => {
       },
     });
   } catch (error) {
-    console.error("Error in pdf-generator:", error instanceof Error ? error.message : error);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
