@@ -35,14 +35,31 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
-    await page.goto('/calendar');
-    const filterBtn = page.locator('button, [role="combobox"]').filter({ hasText: /prioridade|priority|filtrar/i }).first();
-    if (await filterBtn.isVisible()) {
-      await filterBtn.click();
-      await page.locator('[role="option"], li').filter({ hasText: /urgente|urgent/i }).first().click();
-      // Page should not crash
-      await expect(page).not.toHaveURL(/error/);
-    }
+    // A.22.21/A.22b.26: `/calendar` nao existe como rota (o 404 renderizava e
+    // o `if (isVisible())` pulava em silencio, sem validar nada). O filtro real
+    // fica em `/calendar/daily` (DailyCalendar -> CalendarFilters) e persiste em
+    // localStorage via `useCalendarFilters('daily-calendar-filters-v1')`.
+    await page.goto('/calendar/daily');
+
+    const filterBtn = page.getByRole('button', { name: /Filtros/i }).first();
+    await expect(filterBtn).toBeVisible({ timeout: 10_000 });
+    await filterBtn.click();
+    await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });
+
+    await page.getByRole('button', { name: 'Urgente', exact: true }).click();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = localStorage.getItem('daily-calendar-filters-v1');
+          if (!raw) return [] as string[];
+          return (JSON.parse(raw) as { priorities?: string[] }).priorities ?? [];
+        })
+      )
+      .toContain('urgent');
+
+    // Page should not crash
+    await expect(page).not.toHaveURL(/error/);
   });
 });
 

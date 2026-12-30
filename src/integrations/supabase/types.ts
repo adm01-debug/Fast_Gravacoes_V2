@@ -6564,6 +6564,10 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
+      anonymize_user: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       deactivate_user: {
         Args: { p_user_id: string }
         Returns: number

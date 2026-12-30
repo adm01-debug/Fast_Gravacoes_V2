@@ -13,7 +13,7 @@
 // endpoint, no cabecalho `X-Fast-Signature: sha256=<hex>`. O cliente confere
 // do lado dele que a chamada veio daqui e nao de um terceiro.
 // ============================================================================
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger, getOrCreateRequestId } from '../_shared/logger.ts';

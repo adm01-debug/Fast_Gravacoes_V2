@@ -4,34 +4,29 @@
 
 Este diagrama ilustra a jornada de uma requisição desde a interface do usuário até a execução na Edge Function e o retorno dos dados.
 
+O diagrama abaixo é do `external-db-bridge`, a ponte de banco para
+integradores externos. Ele **não tem chamador dentro deste app** (ver
+`supabase/functions/REGISTRY.md`) — quem fala com ele é o ERP/automação por
+HTTP, com Bearer de sessão de um usuário `admin`/`manager`.
+
 ```mermaid
 sequenceDiagram
-    participant UI as Componente React (Ex: AdminDashboard)
-    participant Hook as Custom Hook (useDataBridge)
-    participant Supabase as Supabase Client (SDK)
+    participant ERP as Integrador externo (ERP / automação)
     participant Edge as Edge Function (external-db-bridge)
     participant DB as PostgreSQL (Supabase)
 
-    UI->>Hook: Chama função execute(action, table, params)
-    Hook->>Supabase: supabase.functions.invoke('external-db-bridge', { body })
-    Supabase->>Edge: Request POST / (JSON + Auth Header)
-    
-    Note over Edge: 1. Validação de JWT (Token Usuário)<br/>2. Validação do Esquema da Request<br/>3. Seleção da Ação (select, insert, etc)
+    ERP->>Edge: POST /functions/v1/external-db-bridge (JSON + Bearer)
+    Note over Edge: 1. authenticate + requireRole(admin|manager)<br/>2. Escrita (insert/update/upsert/delete) exige admin<br/>3. validateBridgeRequest: tabela/RPC da allowlist,<br/>   match/data só nome de coluna, limit 1..1000
 
-    Edge->>DB: Executa Query via Service Role (Bypass RLS se necessário)
-    DB-->>Edge: Retorna Dados/Status
-    
-    Note over Edge: 4. Coleta de Telemetria (Duração, Erros)
-    
+    Edge->>DB: Query via service-role (sem RLS)
+    DB-->>Edge: Dados/Status
+
+    Note over Edge: 4. Telemetria em `query_telemetry`
     alt Erro na Query
-        Edge-->>Supabase: Response 500 { error, telemetry }
+        Edge-->>ERP: Response 500 { error }
     else Sucesso
-        Edge-->>Supabase: Response 200 { data, meta }
+        Edge-->>ERP: Response 200 { data, recordCount, duration }
     end
-
-    Supabase-->>Hook: Retorna Objeto Response
-    Hook-->>UI: Atualiza Estado/Renderiza Dados
-    UI-->>UI: Exibe Toast de Notificação (se sucesso/erro)
 ```
 
 ---
@@ -135,11 +130,31 @@ Para manter a consistência e segurança, todos os novos desenvolvimentos devem 
 A Bridge retorna erros no formato `{ error: string, telemetry: object }`. Nunca exponha stack traces brutos para o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
 
 ### 3. Tabelas Permitidas
-Atualmente, as seguintes tabelas possuem suporte otimizado:
-- `job_status_audit`
-- `machine_event_audit`
+A allowlist vive em `supabase/functions/external-db-bridge/policy.ts`
+(`ALLOWED_TABLES`) e é o que o código realmente aceita — qualquer outra tabela
+responde 400 `Tabela não permitida`:
+
+- `jobs`
+- `machines`
+- `operators`
+- `profiles`
+- `inventory_items`
+- `inventory_movements`
+- `technical_sheets`
+- `maintenance_records`
+- `maintenance_schedules`
+- `push_subscriptions`
 - `query_telemetry`
-- `production_losses`
+- `webhook_logs`
+- `bitrix24_sync_history`
+
+Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
+`user_roles`, `audit_log` e `security_events` — por ali um manager podia se
+promover a admin ou adulterar a trilha.
+
+RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
+`has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
+`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 

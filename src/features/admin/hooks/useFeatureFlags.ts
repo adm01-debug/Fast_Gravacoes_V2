@@ -17,7 +17,12 @@ export interface FeatureFlag {
  */
 export function useFeatureFlags() {
   const { data: flags, isLoading } = useQuery({
-    queryKey: ['feature-flags'],
+    // A.19.2: o FeatureFlagsContext guarda NESTA MESMA query um Record<string,
+    // boolean>; os dois shapes no mesmo cache faziam `flags.map` virar
+    // undefined e derrubar o ProtectedRoute com "Cannot read properties of
+    // undefined (reading 'get')" em toda rota. Chave propria, invalidacao por
+    // prefixo continua valendo.
+    queryKey: ['feature-flags', 'admin'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('feature_flags')
@@ -33,7 +38,7 @@ export function useFeatureFlags() {
   });
 
   const isEnabled = useCallback((flagName: string, defaultValue = false) => {
-    if (!flags) return defaultValue;
+    if (!flags?.map) return defaultValue;
     return flags.map.get(flagName) ?? defaultValue;
   }, [flags]);
 

@@ -8,7 +8,6 @@ import { Bell, Volume2 } from 'lucide-react';
 import { usePushSubscription } from '@/features/notifications';
 import { NotificationPreferencesPanel } from './NotificationPreferencesPanel';
 
-
 interface SettingsNotificationsTabProps {
   settings: { notifications: boolean; sounds: boolean };
   onSettingChange: (key: string, value: boolean) => void;

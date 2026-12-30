@@ -242,13 +242,13 @@ paths:
           name: x-bitrix-webhook-secret
           required: false
           schema: { type: string }
-          description: BITRIX24_WEBHOOK_SECRET — 1ª checagem de action=webhook
-        - in: header
-          name: x-webhook-secret
-          required: false
-          schema: { type: string }
-          description: BITRIX24_WEBHOOK_TOKEN — 2ª checagem de action=webhook
-      responses: { '200': { description: OK }, '400': { description: Invalid action } }
+          description: BITRIX24_WEBHOOK_SECRET — única checagem de action=webhook
+      responses:
+        '200': { description: 'OK; action=webhook responde 200 mesmo com erro no corpo (Bitrix reenvia em qualquer status fora de 2xx)' }
+        '400': { description: 'Payload fora do schema da action (Zod), ação inválida ou campo obrigatório ausente' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Deal do Bitrix não encontrado' }
+        '502': { description: 'Falha de terceiro — troca de token OAuth ou escrita de mapeamento no banco' }
   /functions/v1/external-db-bridge:
     post:
       summary: >-
@@ -345,8 +345,15 @@ paths:
       responses: { '200': { description: text/csv (.csv) } }
   /functions/v1/image-optimizer:
     post:
-      summary: STUB — retorna 501 JSON em toda chamada (não implementado)
-      responses: { '501': { description: Não implementado } }
+      summary: >-
+        Reduz imagem JPEG/PNG (plano B quando o aparelho não decodifica);
+        exige login, aceita até 12 MB e devolve application/octet-stream
+      responses:
+        '200': { description: Imagem reduzida (JPEG) }
+        '401': { description: Sem login }
+        '413': { description: Imagem acima de 12 MB }
+        '415': { description: Tipo não suportado }
+        '422': { description: Imagem ilegível ou animada }
   /functions/v1/calculate-inventory-intelligence:
     post:
       summary: >-
