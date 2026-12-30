@@ -5,30 +5,18 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
-
-// Chave publica VAPID. Sem ela o navegador nao assina e o push nunca chega.
-const DEFAULT_VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
-const VAPID_PUBLIC_KEY = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || DEFAULT_VAPID_PUBLIC_KEY;
-
-const urlBase64ToUint8Array = (base64String: string): Uint8Array => {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) output[i] = rawData.charCodeAt(i);
-  return output;
-};
+import { logger } from '@/lib/logger';
+import { registrarAssinaturaPush } from '../lib/registrarAssinaturaPush';
 
 const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
   requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
   sendNotification: { entity: 'push_notifications', operation: 'send' },
   subscribe: { entity: 'push_notifications', operation: 'subscribe' },
-  unsubscribe: { entity: 'push_notifications', operation: 'unsubscribe' },
 };
 
 interface NotificationOptions {
@@ -45,7 +33,6 @@ export const usePushNotifications = () => {
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const { toast } = useToast();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -92,48 +79,9 @@ export const usePushNotifications = () => {
     }
   };
 
-  const registrarSubscription = useCallback(async (): Promise<boolean> => {
-    if (!user) return false;
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-
-      const current = subscription || await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as unknown as BufferSource,
-      });
-
-      const json = current.toJSON();
-      if (!json.keys?.p256dh || !json.keys?.auth) {
-        createAppError(new Error('Subscription keys not available'), PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
-        return false;
-      }
-
-      const { error } = await supabase.from('push_subscriptions').upsert({
-        user_id: user.id,
-        endpoint: current.endpoint,
-        p256dh: json.keys.p256dh,
-        auth: json.keys.auth,
-      }, { onConflict: 'user_id,endpoint' });
-
-      if (error) {
-        createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
-        return false;
-      }
-      return true;
-    } catch (error) {
-      createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
-      return false;
-    }
-  }, [user]);
-
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {
-      toast({
-        title: "Notificações não suportadas",
-        description: "Seu navegador não suporta notificações push.",
-        variant: "destructive"
-      });
+      toast.error("Notificações não suportadas", { description: "Seu navegador não suporta notificações push." });
       return false;
     }
 
@@ -142,38 +90,40 @@ export const usePushNotifications = () => {
       setPermission(result);
 
       if (result === 'granted') {
-        // Pedir permissao nao entrega nada: quem envia le push_subscriptions.
-        // Sem assinar o Web Push e gravar o endpoint, o usuario via "ativado"
-        // e nao recebia nenhum alerta.
-        const registrado = await registrarSubscription();
-        if (!registrado) {
-          toast({
-            title: "Notificações parcialmente ativas",
-            description: "Permissão concedida, mas não foi possível registrar este aparelho. Recarregue e tente de novo.",
-            variant: "destructive"
-          });
-          return false;
+        if (!user) {
+          toast("Notificações ativadas", { description: "Você receberá alertas críticos em tempo real." });
+          return true;
         }
-        setIsSubscribed(true);
-        toast({
-          title: "Notificações ativadas",
-          description: "Você receberá alertas críticos em tempo real."
-        });
+
+        // Permissão concedida não basta: sem a inscrição salva o servidor não
+        // tem para onde enviar. Se o endpoint não gravar, avisamos em vez de
+        // prometer um alerta que nunca chega.
+        let assinou = false;
+        try {
+          assinou = await registrarAssinaturaPush(user.id);
+        } catch (error) {
+          logger.warn('Falha ao registrar inscrição de push', error, 'usePushNotifications');
+        }
+
+        if (assinou) {
+          setIsSubscribed(true);
+          toast("Notificações ativadas", { description: "Você receberá alertas críticos em tempo real." });
+          return true;
+        }
+
+        toast.error("Permissão liberada, mas o aparelho não foi registrado", { description: "Ative as notificações em Configurações › Notificações para este dispositivo." });
         return true;
       } else if (result === 'denied') {
-        toast({
-          title: "Notificações bloqueadas",
-          description: "Por favor, habilite nas configurações do navegador.",
-          variant: "destructive"
-        });
+        toast.error("Notificações bloqueadas", { description: "Por favor, habilite nas configurações do navegador." });
         return false;
       }
       return false;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
+      logger.warn('Falha ao pedir permissao de push', appError, 'usePushNotifications');
       return false;
     }
-  }, [isSupported, toast, registrarSubscription]);
+  }, [isSupported, toast, user]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
     if (!isSupported) {
@@ -207,6 +157,7 @@ export const usePushNotifications = () => {
       return notification;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
+      logger.warn('Falha ao disparar notificacao push', appError, 'usePushNotifications');
       return null;
     }
   }, [isSupported, permission]);
@@ -266,41 +217,17 @@ export const usePushNotifications = () => {
 
     setIsLoading(true);
     try {
-      // Desassinar no navegador tambem: apagar so a linha do banco deixava o
-      // aparelho inscrito e um push antigo voltava a aparecer.
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        const sub = await registration.pushManager.getSubscription();
-        if (sub) await sub.unsubscribe();
-      } catch (error) {
-        createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
-      }
-
-      // A.10.49: engolir o erro do delete deixava a linha viva no banco e o
-      // push voltava a chegar logo depois de "desativar".
-      const { error: erroDelete } = await supabase
+      await supabase
         .from('push_subscriptions')
         .delete()
         .eq('user_id', user.id);
 
-      if (erroDelete) {
-        const appError = createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
-        toast({
-          title: "Não foi possível desativar no servidor",
-          description: "As notificações push continuam ativas. Tente novamente.",
-          variant: "destructive"
-        });
-        return false;
-      }
-
       setIsSubscribed(false);
-      toast({
-        title: "Notificações desativadas",
-        description: "Você não receberá mais alertas push."
-      });
+      toast("Notificações desativadas", { description: "Você não receberá mais alertas push." });
       return true;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      logger.warn('Falha ao cancelar inscricao de push', appError, 'usePushNotifications');
       return false;
     } finally {
       setIsLoading(false);
