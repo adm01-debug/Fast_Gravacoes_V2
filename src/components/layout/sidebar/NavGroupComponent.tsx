@@ -19,38 +19,21 @@ interface NavGroupComponentProps {
   isMobile: boolean;
   isActive: (href: string) => boolean;
   alertCount: number;
-  notificationCount: number;
-  packagingOverdueCount?: number;
-  /** A.8.55: leitura do SLA de embalagem falhou — o item avisa em vez de mostrar 0 vencidas. */
-  packagingOverdueFailed?: boolean;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, notificationCount, packagingOverdueCount = 0,
-  packagingOverdueFailed = false, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
   const hasActiveItem = group.items.some(item => isActive(item.href));
 
-  const itemsWithBadge = group.items.map(item => {
-    let badgeCount: number | undefined = undefined;
-    if (item.href === '/alerts') badgeCount = alertCount;
-    if (item.href === '/notifications') badgeCount = notificationCount;
-    if (item.href === '/packaging') badgeCount = packagingOverdueCount;
-
-    // A.8.55: se a leitura do SLA falhou, o selo nao pode dizer 0.
-    if (item.href === '/packaging' && packagingOverdueFailed) {
-      return { ...item, label: `${item.label} (SLA indisponivel)`, badge: undefined };
-    }
-
-    return {
-      ...item,
-      badge: (badgeCount !== undefined && badgeCount > 0) ? badgeCount : undefined
-    };
-  });
+  const itemsWithBadge = group.items.map(item => ({
+    ...item,
+    badge: item.href === '/alerts' && alertCount > 0 ? alertCount : undefined
+  }));
 
   if (collapsed && !isMobile) {
     return <>{itemsWithBadge.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}</>;
@@ -65,18 +48,13 @@ export const NavGroupComponent = memo(function NavGroupComponent({
       <Button
         variant="ghost"
         onClick={() => toggleGroup(group.id)}
-        className={cn(
-          "w-full justify-between gap-3 h-10 px-3 transition-all duration-500 group/btn",
-          "hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4",
-          "text-sidebar-foreground/70 font-black tracking-[0.2em] uppercase text-xs leading-none",
-          hasActiveItem && "text-sidebar-foreground bg-sidebar-accent/50 shadow-sm border-l-2 border-primary/30"
-        )}
+        className={cn("w-full justify-between gap-3 h-10 px-3", "hover:bg-sidebar-muted/50 hover:text-sidebar-foreground", "text-sidebar-foreground/70", hasActiveItem && "text-sidebar-foreground font-medium")}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${group.id}`}
       >
         <div className="flex items-center gap-3">
-          <Icon className={cn("h-4 w-4 shrink-0 transition-all duration-500 group-hover/btn:scale-125 group-hover/btn:rotate-6 group-hover/btn:text-primary", hasActiveItem && "text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]")} />
-          <span className="text-xs font-black tracking-[0.2em] uppercase leading-none">{group.label}</span>
+          <Icon className={cn("h-4 w-4 shrink-0", hasActiveItem && "text-primary")} />
+          <span className="text-sm">{group.label}</span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="h-4 w-4 opacity-50" />
