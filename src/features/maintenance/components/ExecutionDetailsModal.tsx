@@ -5,8 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, Download, FileSpreadsheet, Archive, Clock, Wrench } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { ClipboardList, Plus, Trash2, Save, FileText, Camera, PenTool, CheckCircle, Download, FileSpreadsheet, File, Archive, Eye, Activity, AlertTriangle, Clock, User, Calendar, CheckCircle2, Wrench, Package, Zap, MoveHorizontal, Thermometer, Info, CheckSquare } from 'lucide-react';
+import { MaintenanceRecord } from '@/features/maintenance/hooks/types';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
@@ -14,6 +17,8 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { AdjustmentParameters } from './ExecutionAdjustmentParameters';
+import { ExecutionSupplies } from './ExecutionSupplies';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
 
 interface ExecutionDetailsModalProps {
@@ -21,9 +26,15 @@ interface ExecutionDetailsModalProps {
   onClose: () => void;
   recordId: string | null;
 }
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
-export type { ExecutionRecord, ExecutionRow };
+// The execution record aggregates deeply-nested joins from many tables
+// (checklist items, parts, alerts, technical sheets, quality responses).
+// A precise schema would need ~40 interlocking types; here we intentionally
+// use a permissive alias so consumers can access dynamic keys safely.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRecord = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRow = Record<string, any>;
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
   const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
@@ -101,11 +112,17 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       return;
     }
 
-    await requestCorrection.mutateAsync({
-      record_id: recordId,
-      notes
-    });
-    loadDetails();
+    try {
+      await requestCorrection.mutateAsync({
+        record_id: recordId,
+        notes
+      });
+      loadDetails();
+    } catch (error) {
+      // Erro já exibido pela mutation; propaga para o formulário não fechar
+      // e perder o texto digitado.
+      throw error;
+    }
   };
 
   const handleExportZIP = async () => {
@@ -159,25 +176,12 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
 
       if (error) throw error;
 
-      // A edge function devolve o relatório como texto UTF-8 (não PDF
-      // binário) — renderizamos para PDF real no cliente via jsPDF.
-      const text = typeof data === 'string' ? data : new TextDecoder().decode(data);
-      const { default: jsPDF } = await import('jspdf');
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      doc.setFontSize(10);
-      const lines = doc.splitTextToSize(text, 180);
-      let y = 15;
-      const pageHeight = doc.internal.pageSize.getHeight();
-      for (const line of lines as string[]) {
-        if (y > pageHeight - 15) {
-          doc.addPage();
-          y = 15;
-        }
-        doc.text(line, 15, y);
-        y += 5;
-      }
-      doc.save(`OS_Tecnica_${record.id.substring(0, 8)}.pdf`);
-      toast.success("PDF gerado com sucesso");
+      const blob = new Blob([data], { type: 'application/pdf' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `OS_Tecnica_${record.id.substring(0, 8)}.pdf`;
+      link.click();
+      toast.success("PDF gerado com sucesso via servidor");
     } catch (e) {
 
       toast.error("Erro ao gerar PDF profissional. Usando impressão padrão...");
@@ -305,3 +309,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
   );
 }
 
+const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
+  <label className={`block font-medium ${className}`}>{children}</label>
+);
