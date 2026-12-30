@@ -1,9 +1,5 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
@@ -639,7 +635,7 @@ export default function OperatorsPage() {
                       className="w-full mt-2"
                       onClick={() => {
                         setDetailsModalOpen(false);
-                        if (operatorToShowDetails) handleOpenAssignment(operatorToShowDetails);
+                        handleOpenAssignment(operatorToShowDetails!);
                       }}
                     >
                       Gerenciar Atribuições
