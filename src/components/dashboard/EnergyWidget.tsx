@@ -1,17 +1,17 @@
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { useEnergy } from '@/hooks/useEnergy';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Zap, TrendingUp, TrendingDown } from 'lucide-react';
+import { Zap, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer
-} from '@/lib/recharts';
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from 'recharts';
 
 export function EnergyWidget() {
   const { stats, isLoading } = useEnergy();
@@ -34,7 +34,7 @@ export function EnergyWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.25s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm text-title flex items-center justify-between">
+        <CardTitle className="text-sm font-display flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-yellow-500/20 flex items-center justify-center">
               <Zap className="w-3 h-3 text-yellow-500" />
@@ -75,21 +75,21 @@ export function EnergyWidget() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-              <XAxis
-                dataKey="date"
-                hide
+              <XAxis 
+                dataKey="date" 
+                hide 
               />
               <YAxis hide />
-              <Tooltip
+              <Tooltip 
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '10px' }}
                 formatter={(value: number) => [`${value} kWh`, 'Consumo']}
               />
-              <Area
-                type="monotone"
-                dataKey="consumption"
-                stroke="#eab308"
-                fillOpacity={1}
-                fill="url(#colorEnergy)"
+              <Area 
+                type="monotone" 
+                dataKey="consumption" 
+                stroke="#eab308" 
+                fillOpacity={1} 
+                fill="url(#colorEnergy)" 
                 strokeWidth={2}
               />
             </AreaChart>
