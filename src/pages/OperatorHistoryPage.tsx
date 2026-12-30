@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,8 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSchedulingData } from '@/features/jobs';
+import { useAuth } from '@/features/auth';
 import {
   History,
   Play,
@@ -43,7 +47,7 @@ export default function OperatorHistoryPage() {
 
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
-    const cutoff = subDays(new Date(), parseInt(periodDays));
+    const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
@@ -153,7 +157,7 @@ export default function OperatorHistoryPage() {
           <div className="flex items-center gap-3">
             <History className="h-6 w-6 text-primary" />
             <div>
-              <h1 className="text-2xl font-display font-bold gradient-text">Histórico de Ações</h1>
+              <h1 className="text-2xl text-title font-bold gradient-text">Histórico de Ações</h1>
               <p className="text-muted-foreground">Timeline detalhada de todas as ações dos operadores</p>
             </div>
           </div>
