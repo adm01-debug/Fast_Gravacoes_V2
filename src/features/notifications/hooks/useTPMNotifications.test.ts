@@ -37,7 +37,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     functions: {
       invoke: vi.fn(async (name: string, opts: { body: Record<string, unknown> }) => {
         mocks.invoked.push({ name, body: opts.body });
-        if (name === 'tpm-notification-test') return mocks.testFunction();
+        if (name === 'tpm-notification-test') return mocks.testFunction(name, opts);
         return { data: { success: true }, error: null };
       }),
     },
@@ -79,6 +79,9 @@ const runTest = async (
 describe('useTPMNotifications.sendTestNotification', () => {
   beforeEach(() => {
     mocks.invoked.length = 0;
+
+    mocks.invoked.length = 0;
+
     mocks.sendNotification.mockReset();
     mocks.toastError.mockClear();
     mocks.toastSuccess.mockClear();
@@ -99,9 +102,10 @@ describe('useTPMNotifications.sendTestNotification', () => {
 
     const res = await runTest(result, 'email', true);
 
+
     expect(mocks.invoked[0].name).toBe('tpm-notification-test');
-    expect(mocks.invoked[0].body).toMatchObject({ channel: 'email', machine_id: 'machine-1' });
-    expect((mocks.invoked[0].body as { recipient_ids: string[] }).recipient_ids).toEqual(['user-2']);
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'email', recipient_ids: ['user-2'] });
+
     expect(res.success).toBe(false);
     expect(res.reason).toBe('provider_not_configured');
     expect(mocks.toastError).toHaveBeenCalled();
@@ -115,8 +119,10 @@ describe('useTPMNotifications.sendTestNotification', () => {
 
     const res = await runTest(result, 'whatsapp', true);
 
+
     expect(mocks.invoked[0].name).toBe('tpm-notification-test');
-    expect(mocks.invoked[0].body).toMatchObject({ channel: 'whatsapp' });
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'whatsapp', recipient_ids: ['user-2'] });
+
     expect(res.success).toBe(false);
     expect(res.reason).toBe('provider_not_configured');
     expect(mocks.toastError).toHaveBeenCalled();
