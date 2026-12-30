@@ -1,6 +1,4 @@
 /* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
-import { showErrorToast } from '@/lib/errorHandling';
 import { Shield, ShieldCheck, ShieldOff, Loader2, Copy, QrCode, Key, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -65,7 +62,8 @@ export function TwoFactorSetup() {
         setShowEnrollDialog(true);
       }
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao configurar 2FA');
+      const message = error instanceof Error ? error.message : 'Erro ao configurar 2FA';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -106,7 +104,8 @@ export function TwoFactorSetup() {
       setVerifyCode('');
       fetchMfaFactors();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao verificar código 2FA');
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -155,7 +154,8 @@ export function TwoFactorSetup() {
       setDisableCode('');
       fetchMfaFactors();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao desativar 2FA');
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsDisabling(false);
     }
