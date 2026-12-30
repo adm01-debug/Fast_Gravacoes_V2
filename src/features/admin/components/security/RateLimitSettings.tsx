@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { useRateLimitSettings, useUpdateRateLimitSetting, useCreateRateLimitSetting, useDeleteRateLimitSetting } from '@/features/admin/hooks/useRateLimitLogs';
+import {
+  useRateLimitSettings,
+  useUpdateRateLimitSetting,
+  useCreateRateLimitSetting,
+  useDeleteRateLimitSetting
+} from '@/features/admin';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -119,7 +124,7 @@ export function RateLimitSettings() {
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : (
-          <Table caption="Limites de requisicoes por endpoint">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Endpoint</TableHead>
