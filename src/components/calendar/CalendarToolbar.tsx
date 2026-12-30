@@ -155,6 +155,7 @@ export function CalendarToolbar({
             <Button
               variant="ghost"
               size="icon"
+              className="h-9 w-9"
               onClick={onShowOnboarding}
               aria-label="Ajuda e atalhos"
             >

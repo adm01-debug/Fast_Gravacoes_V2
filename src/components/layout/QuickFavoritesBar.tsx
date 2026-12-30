@@ -121,7 +121,7 @@ const SortableFavorite = memo(function SortableFavorite({
             variant="ghost"
             size="icon"
             className={cn(
-              'rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
               'hover:scale-110 active:scale-90',
               isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
               !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
@@ -413,7 +413,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
             variant="ghost"
             size="icon"
             aria-label="Editar favoritos"
-            className="text-muted-foreground hover:text-foreground"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
           </Button>
