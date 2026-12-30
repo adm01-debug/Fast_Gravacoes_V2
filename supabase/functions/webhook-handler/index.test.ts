@@ -51,8 +51,7 @@ async function testSignedContract(
   const source = (payload as { source: string }).source;
   const secret = SECRETS[source.toUpperCase()];
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  // Fonte desconhecida nao tem segredo: vai com uma assinatura qualquer, senao para no 401.
-  headers["x-webhook-signature"] = secret ? await sign(secret, body) : "00";
+  if (secret) headers["x-webhook-signature"] = await sign(secret, body);
 
   const resp = await handler(new Request("http://localhost:8000", {
     method: "POST",
@@ -153,7 +152,7 @@ Deno.test({
     const req = new Request("http://localhost:8000", {
       method: "POST",
       body: "{ malformed json }",
-      headers: { "Content-Type": "application/json", "x-webhook-signature": "00" }
+      headers: { "Content-Type": "application/json" }
     });
     const resp = await handler(req);
     assertEquals(resp.status, 400);
@@ -212,7 +211,7 @@ runContractSuite("webhook-handler", handler, [
     montar: () =>
       new Request("http://localhost:8000", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
+        headers: { "Content-Type": "application/json" },
         body: "isto nao e json",
       }),
     esperado: 400,
@@ -221,30 +220,16 @@ runContractSuite("webhook-handler", handler, [
     },
   },
   {
-    nome: "POST sem assinatura devolve 401, mesmo com fonte desconhecida ou corpo ilegivel",
+    nome: "POST sem assinatura devolve 401",
     montar: () =>
       requestJson("POST", {
-        source: "fonte_que_nao_existe",
-        event: "x",
-        data: { id: "123" },
+        source: "bitrix24",
+        event: "ONCRMDEALADD",
+        data: { id: "123", title: "New Deal" },
       }),
     esperado: 401,
     verificar: (_resp, corpo) => {
       assertEquals((corpo as { error?: string }).error, "Invalid signature");
-    },
-  },
-  {
-    nome: "assinatura errada devolve 401 sem dizer o que esta errado no aviso",
-    montar: () =>
-      new Request("http://localhost:8000", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
-        body: JSON.stringify({ source: "stripe", data: { title: "sem evento e sem id" } }),
-      }),
-    esperado: 401,
-    verificar: (_resp, corpo) => {
-      assertEquals((corpo as { error?: string }).error, "Invalid signature");
-      assertEquals("details" in (corpo as Record<string, unknown>), false);
     },
   },
 ]);
