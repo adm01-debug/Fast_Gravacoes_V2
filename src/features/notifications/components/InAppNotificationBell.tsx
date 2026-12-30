@@ -124,23 +124,11 @@ export function InAppNotificationBell({ className, compactBadge = false }: Props
                   </div>
                   <div className="flex flex-col gap-1">
                     {!n.read && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => markAsRead(n.id)}
-                        aria-label={`Marcar "${n.title}" como lido`}
-                      >
+                      <Button variant="ghost" size="icon" onClick={() => markAsRead(n.id)} aria-label={`Marcar "${n.title}" como lido`}>
                         <CheckCheck className="h-3.5 w-3.5" />
                       </Button>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      onClick={() => remove(n.id)}
-                      aria-label={`Remover "${n.title}"`}
-                    >
+                    <Button variant="ghost" size="icon" onClick={() => remove(n.id)} aria-label={`Remover "${n.title}"`}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
