@@ -1,15 +1,20 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { login } from './helpers/e2e-setup';
 
-// /inventory é restrita a coordinator/manager — a conta E2E hoje só tem
-// operator ativo (coordinator foi desativado por falta de MFA cadastrada).
-// Retorna true se o conteúdo real carregou; false se caiu no "Acesso
-// restrito" (nesse caso os testes abaixo encerram cedo, sem falhar).
+// /inventory é restrita a coordinator/manager — a conta E2E tem coordinator
+// ativo (com MFA verificado, ver helpers/e2e-setup.ts login()). O poll abaixo
+// ainda aceita "Acesso restrito" como resultado observável (evita timeout
+// confuso se o papel não carregar a tempo), mas o assert em cada teste
+// EXIGE hasContent=true — uma negação real agora falha o teste em vez de
+// mascarar uma regressão de RBAC como "passou".
 async function inventoryLoadedOrDenied(page: import('@playwright/test').Page): Promise<boolean> {
   let hasContent = false;
   let isDenied = false;
   await expect.poll(async () => {
-    hasContent = await page.getByText('Gestão de Materiais').isVisible();
+    // O título "Gestão de Materiais" aparece mais de uma vez na tela (cabeçalho
+    // da página e títulos internos); sem `.first()` o locator entra em strict
+    // mode e o teste falha por ambiguidade, não por regressão.
+    hasContent = await page.getByText('Gestão de Materiais').first().isVisible();
     isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
     return hasContent || isDenied;
   }, { timeout: 15_000 }).toBe(true);
@@ -18,19 +23,14 @@ async function inventoryLoadedOrDenied(page: import('@playwright/test').Page): P
 
 test.describe('Estabilidade Visual do Inventário', () => {
   test.beforeEach(async ({ page }) => {
-    // Login automático
-    await page.goto('/auth');
-    await page.fill('input[type="email"]', E2E_EMAIL);
-    await page.fill('input[type="password"]', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    await page.waitForURL('/');
+    await login(page);
   });
 
   test('deve exibir skeletons durante a busca no inventário', async ({ page }) => {
     // Navega para a página de inventário
     await page.goto('/inventory');
 
-    if (!(await inventoryLoadedOrDenied(page))) return;
+    expect(await inventoryLoadedOrDenied(page), 'papel deveria ter acesso a /inventory (coordinator ativo)').toBe(true);
 
     // Localiza o campo de busca
     const searchInput = page.locator('input[placeholder*="Buscar material"]');
@@ -55,7 +55,7 @@ test.describe('Estabilidade Visual do Inventário', () => {
     await searchInput.fill('busca-com-delay');
     
     // Verifica visibilidade do skeleton
-    await expect(page.locator('.glass-card div.animate-pulse').first()).toBeVisible();
+    await expect(skeleton).toBeVisible();
     
     // Aguarda o carregamento terminar e o layout estabilizar
     await page.waitForSelector('.glass-card:not(:has(.animate-pulse))', { timeout: 10000 });
@@ -71,7 +71,7 @@ test.describe('Estabilidade Visual do Inventário', () => {
   test('layout deve permanecer estável entre estados de carregamento', async ({ page }) => {
     await page.goto('/inventory');
 
-    if (!(await inventoryLoadedOrDenied(page))) return;
+    expect(await inventoryLoadedOrDenied(page), 'papel deveria ter acesso a /inventory (coordinator ativo)').toBe(true);
 
     // Captura o container da grid
     const gridContainer = page.locator('.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3');
