@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { Job } from "@/types/job";
@@ -19,7 +18,6 @@ interface LossesTableProps {
 }
 
 export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const { averageUnitCost } = useABCCosts();
 
@@ -84,8 +82,12 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               {jobs.length > 0 ? (
                 jobs.map((job: Job) => {
                   const lostPieces = job.lost_pieces || 0;
-                  const total = (job.produced_quantity || job.quantity || 1) + lostPieces;
-                  const lossRate = (lostPieces / total) * 100;
+                  // Etapa 283 — denominador `produced || quantity || 1` inventava
+                  // taxa de perda para OS sem producao registrada. Sem peca
+                  // produzida nao ha taxa: fica 0 e a linha mostra as perdas puras.
+                  const produzidas = job.produced_quantity ?? 0;
+                  const total = produzidas + lostPieces;
+                  const lossRate = total > 0 ? (lostPieces / total) * 100 : 0;
                   const isCritical = lossRate > 5;
                   const isExtreme = lossRate > 15;
 
@@ -93,11 +95,12 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                     <TableRow
                       key={job.id}
                       className={cn(
-                        "border-white/5 hover:bg-white/5 cursor-pointer transition-all duration-300 relative overflow-hidden group/row",
+                        "border-white/5 hover:bg-white/5 transition-all duration-300 relative overflow-hidden group/row",
+                        onShowDetails && "cursor-pointer",
                         isCritical && "bg-rose-500/5 hover:bg-rose-500/10 shadow-[inset_0_0_20px_rgba(244,63,94,0.05)]",
                         isExtreme && "bg-rose-500/10 hover:bg-rose-500/15"
                       )}
-                      onClick={() => onShowDetails ? onShowDetails(job) : navigate(`/job/${job.id}`)}
+                      onClick={() => onShowDetails?.(job)}
                     >
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">

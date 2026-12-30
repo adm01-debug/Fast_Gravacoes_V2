@@ -30,8 +30,10 @@ import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
 import { MachineQRDialog } from '@/components/machines/MachineQRDialog';
 import { MachineProfileDialog } from '@/components/machines/MachineProfileDialog';
+import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
+import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 
 export default function MachinesPage() {
@@ -51,12 +53,20 @@ export default function MachinesPage() {
 
   const [selectedMachine, setSelectedMachine] = useState<DbMachine | null>(null);
   const [machineForQR, setMachineForQR] = useState<DbMachine | null>(null);
+  const [machineForDetails, setMachineForDetails] = useState<DbMachine | null>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
-  const [selectedMachines, setSelectedMachines] = useState<Set<string>>(new Set());
+  // Lote de maquinas via useBulkActions: o hook fatia em blocos de 50, relata
+  // quantas falharam (antes o catch engolia a causa) e invalida a lista.
+  const {
+    selectedIds: selectedMachines,
+    toggleSelection,
+    deselectAll,
+    bulkUpdate,
+  } = useBulkActions<DbMachine>('machines');
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
@@ -97,24 +107,10 @@ export default function MachinesPage() {
     });
   };
 
-  const handleToggleBulk = async (active: boolean) => {
+  const handleToggleBulk = (active: boolean) => {
     if (selectedMachines.size === 0) return;
-
-    try {
-      const { error } = await supabase
-        .from('machines')
-        .update({ is_active: active })
-        .in('id', Array.from(selectedMachines));
-
-      if (error) throw error;
-
-      toast.success(`${selectedMachines.size} máquinas ${active ? 'ativadas' : 'desativadas'}`);
-      setSelectedMachines(new Set());
-      queryClient.invalidateQueries({ queryKey: ['machines'] });
-    } catch (error) {
-
-      toast.error('Erro ao atualizar máquinas');
-    }
+    bulkUpdate({ is_active: active });
+    deselectAll();
   };
 
   const filteredMachines = useMemo(() => {
@@ -163,7 +159,7 @@ export default function MachinesPage() {
         <MachineBulkActions
           selectedCount={selectedMachines.size}
           onToggle={handleToggleBulk}
-          onCancel={() => setSelectedMachines(new Set())}
+          onCancel={deselectAll}
         />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -220,27 +216,17 @@ export default function MachinesPage() {
                 machinesByTechnique={machinesByTechnique}
                 getTechniqueById={getTechniqueById}
                 selectedMachines={selectedMachines}
-                onToggleSelect={(id) => {
-                  setSelectedMachines(prev => {
-                    const next = new Set(prev);
-                    if (next.has(id)) next.delete(id);
-                    else next.add(id);
-                    return next;
-                  });
-                }}
+                onToggleSelect={toggleSelection}
                 onToggleGroup={(group, allSelected) => {
-                  setSelectedMachines(prev => {
-                    const next = new Set(prev);
-                    group.forEach((m) => {
-                      if (allSelected) next.delete(m.id);
-                      else next.add(m.id);
-                    });
-                    return next;
+                  group.forEach((m) => {
+                    const selected = selectedMachines.has(m.id);
+                    if (allSelected ? selected : !selected) toggleSelection(m.id);
                   });
                 }}
                 oeeData={oeeData}
                 onOpenSettings={setSelectedMachine}
                 onShowQR={setMachineForQR}
+                onShowDetails={setMachineForDetails}
               />
             </AnimatePresence>
           </TabsContent>
@@ -253,6 +239,14 @@ export default function MachinesPage() {
         <MachineQRDialog
           machine={machineForQR}
           onClose={() => setMachineForQR(null)}
+        />
+        {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
+        <MachineDetailsModal
+          machine={machineForDetails}
+          open={!!machineForDetails}
+          onOpenChange={(open) => {
+            if (!open) setMachineForDetails(null);
+          }}
         />
         {/* Machine Profile / TPM Dialog */}
         <MachineProfileDialog
