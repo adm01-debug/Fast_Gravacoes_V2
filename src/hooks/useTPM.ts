@@ -25,8 +25,6 @@ export function useTPM() {
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
-    approveBatch,
-    requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPMMutations({ schedules, alerts });
@@ -56,8 +54,6 @@ export function useTPM() {
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
-    approveBatch,
-    requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
   };

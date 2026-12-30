@@ -7,29 +7,20 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   History, Search, Filter, FileSpreadsheet, Download, 
-  Eye, Calendar, Wrench, CheckCircle, Clock, AlertTriangle,
-  CheckSquare, XSquare
+  Eye, Calendar, Wrench, CheckCircle, Clock, AlertTriangle 
 } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { Checkbox } from '@/components/ui/checkbox';
-import { toast } from 'sonner';
 import { useTPM } from '@/hooks/useTPM';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ExecutionDetailsModal } from './ExecutionDetailsModal';
-import { BatchApprovalPreviewModal } from './BatchApprovalPreviewModal';
 
 export function TPMExecutionHistory() {
-  const { records, machines, isLoading, approveBatch } = useTPM();
-  const { user } = useAuth();
+  const { records, machines, isLoading } = useTPM();
   const [searchTerm, setSearchTerm] = useState('');
   const [machineFilter, setMachineFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [isBatchProcessing, setIsBatchProcessing] = useState(false);
-  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
 
   const filteredRecords = useMemo(() => {
     return records.filter(record => {
@@ -87,34 +78,6 @@ export function TPMExecutionHistory() {
     setIsModalOpen(true);
   };
 
-  const handleToggleSelect = (id: string) => {
-    setSelectedIds(prev => 
-      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
-    );
-  };
-
-  const handleApproveBatch = () => {
-    if (selectedIds.length === 0) return;
-    setIsPreviewModalOpen(true);
-  };
-
-  const confirmApproveBatch = async () => {
-    if (!user || selectedIds.length === 0) return;
-    setIsBatchProcessing(true);
-    try {
-      await approveBatch.mutateAsync({
-        record_ids: selectedIds,
-        approver_id: user.id
-      });
-      setSelectedIds([]);
-      setIsPreviewModalOpen(false);
-    } catch (error) {
-      // Handled by mutation
-    } finally {
-      setIsBatchProcessing(false);
-    }
-  };
-
   return (
     <Card className="card-glass border-primary/10 shadow-lg">
       <CardHeader className="pb-4">
@@ -129,17 +92,6 @@ export function TPMExecutionHistory() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {selectedIds.length > 0 && (
-              <Button 
-                variant="default" 
-                className="bg-emerald-600 hover:bg-emerald-700 animate-in fade-in zoom-in-95 gap-2"
-                onClick={handleApproveBatch}
-                disabled={approveBatch.isPending || isBatchProcessing}
-              >
-                {approveBatch.isPending || isBatchProcessing ? <Clock className="h-4 w-4 animate-spin" /> : <CheckSquare className="h-4 w-4" />}
-                Aprovar Selecionados ({selectedIds.length})
-              </Button>
-            )}
             <Button variant="outline" onClick={handleExportAllCSV} className="gap-2">
               <FileSpreadsheet className="h-4 w-4" /> Exportar CSV
             </Button>
@@ -201,7 +153,6 @@ export function TPMExecutionHistory() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
-                  <TableHead className="w-[40px]"></TableHead>
                   <TableHead className="w-[120px]">Data</TableHead>
                   <TableHead>Máquina</TableHead>
                   <TableHead>Tipo</TableHead>
@@ -213,15 +164,7 @@ export function TPMExecutionHistory() {
               </TableHeader>
               <TableBody>
                 {filteredRecords.map((record) => (
-                  <TableRow key={record.id} className={`hover:bg-muted/30 transition-colors ${selectedIds.includes(record.id) ? 'bg-primary/5' : ''}`}>
-                    <TableCell>
-                      {record.status === 'completed' && (
-                        <Checkbox 
-                          checked={selectedIds.includes(record.id)} 
-                          onCheckedChange={() => handleToggleSelect(record.id)}
-                        />
-                      )}
-                    </TableCell>
+                  <TableRow key={record.id} className="hover:bg-muted/30 transition-colors">
                     <TableCell className="font-medium">
                       {record.completed_at 
                         ? format(new Date(record.completed_at), 'dd/MM/yyyy', { locale: ptBR })
@@ -277,14 +220,6 @@ export function TPMExecutionHistory() {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           recordId={selectedRecordId}
-        />
-
-        <BatchApprovalPreviewModal
-          isOpen={isPreviewModalOpen}
-          onClose={() => setIsPreviewModalOpen(false)}
-          recordIds={selectedIds}
-          onConfirm={confirmApproveBatch}
-          isProcessing={isBatchProcessing}
         />
       </CardContent>
     </Card>
