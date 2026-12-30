@@ -4981,6 +4981,41 @@ export type Database = {
           },
         ]
       }
+      technical_message_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          rating: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_message_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "technical_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_messages: {
         Row: {
           content: string
@@ -5268,6 +5303,35 @@ export type Database = {
           {
             foreignKeyName: "technical_sheet_versions_sheet_id_fkey"
             columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
             referencedColumns: ["id"]
