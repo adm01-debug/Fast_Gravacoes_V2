@@ -9,7 +9,6 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -282,12 +281,8 @@ export default function KanbanBoard() {
     // carimbados por jobsService.updateStatus - as copias locais nao
     // respeitavam a retomada nem atribuiam o operador.
 
-    // A.18.75: a linha devolvida traz o updated_at que o banco gravou. Usar o
-    // updated_at antigo do array aqui faria o Desfazer falhar sempre em
-    // JobConflictError, porque a marca ja teria mudado.
-    let movido: DbJob | null = null;
     try {
-      movido = await jobsService.updateStatus(jobId, mapping.status, undefined, {
+      await jobsService.updateStatus(jobId, mapping.status, undefined, {
         expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
       });
     } catch {
@@ -301,7 +296,7 @@ export default function KanbanBoard() {
           if (!job) return;
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: movido?.updated_at ?? null,
+              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
               // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
               // voltava para "Agendado" com o cronometro rodando.
               restore: {
@@ -503,7 +498,6 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
-          <FlowOnboarding flow="kanban" />
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
