@@ -48,9 +48,7 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Premium ===== */
     --primary: 24 95% 53%;
-    /* A.18.64: branco sobre este laranja dava 2,85:1. Texto escuro tonal
-       chega a 5,8:1 e mantem a identidade da marca. */
-    --primary-foreground: 24 85% 12%;
+    --primary-foreground: 0 0% 100%;
     --primary-glow: 24 95% 60%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -59,8 +57,7 @@
 
     /* ===== MUTED ===== */
     --muted: 30 15% 95%;
-    /* A.18.63: 20 10% 50% dava 3,95:1 sobre o fundo — abaixo de AA. */
-    --muted-foreground: 20 10% 42%;
+    --muted-foreground: 20 10% 50%;
 
     /* ===== ACCENT - Roxo/Violet ===== */
     --accent: 262 83% 96%;
@@ -218,8 +215,7 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Vibrante ===== */
     --primary: 24 95% 55%;
-    /* A.18.64: branco sobre este laranja no escuro dava 2,9:1. */
-    --primary-foreground: 24 85% 10%;
+    --primary-foreground: 0 0% 100%;
     --primary-glow: 24 95% 65%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -228,8 +224,7 @@
 
     /* ===== MUTED ===== */
     --muted: 220 10% 13%;
-    /* A.18.63: 220 8% 56% dava 4,4:1 no card escuro — abaixo de AA. */
-    --muted-foreground: 220 8% 64%;
+    --muted-foreground: 220 8% 56%;
     --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
 
@@ -453,14 +448,6 @@
     transition: box-shadow 150ms var(--easing-standard), outline-offset 150ms var(--easing-standard);
   }
 
-  /* Quem navega por teclado (AccessibilityProvider marca data-input-modality)
-     recebe um foco mais evidente; quem usa mouse nao ve o anel piscando. */
-  html[data-input-modality="keyboard"] *:focus-visible {
-    outline-width: 3px;
-    outline-offset: 3px;
-    box-shadow: 0 0 0 6px hsl(var(--primary) / 0.25);
-  }
-
   /* Zebra Striping for Tables */
   .table-zebra tr:nth-child(even) {
     background-color: hsl(var(--muted) / 0.4);
@@ -537,11 +524,10 @@
     @apply font-medium text-foreground;
   }
 
-  /* A.18.67: este bloco sobrescrevia o anel de foco global (`outline: 2px
-     solid hsl(var(--primary))` do inicio do arquivo) com `outline-none` e um
-     ring que sumia sobre os fundos da barra lateral. Retirado: o foco visivel
-     fica definido em UM lugar — o `*:focus-visible` do topo — e nenhum
-     controle de navegacao precisa repetir classe de foco. */
+  /* Focus states */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
 @layer utilities {
@@ -1557,37 +1543,5 @@
 @media (prefers-reduced-motion: reduce) {
   .deeplink-focus-highlight {
     animation: none;
-  }
-}
-
-/* A.14.8: impressao de pagina comum. Antes so o calendario tinha regra de
-   @media print — imprimir a Central de relatorios ou qualquer painel levava
-   junto menu lateral, cabecalho e barras de botao. Agora a classe
-   `print-area` marca o conteudo que deve sair no papel e o resto some. */
-@media print {
-  .print-hidden,
-  [data-print="hide"] {
-    display: none !important;
-  }
-
-  .print-area {
-    width: 100% !important;
-    max-width: none !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-  }
-
-  .print-area * {
-    color: #111 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .print-area table {
-    page-break-inside: auto;
-  }
-
-  .print-area tr {
-    page-break-inside: avoid;
   }
 }
