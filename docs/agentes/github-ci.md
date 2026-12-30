@@ -74,10 +74,6 @@ Duas armadilhas de leitura do gate:
 | `visual-baselines.yml` | **dispatch only** | Gera os snapshots de regressão visual no ambiente do CI; o artifact é commitado à mão. Sem `concurrency` |
 | `db-admin.yml` | **dispatch only** (`mode: inspect\|apply`) | GUCs `app.settings.*` e secrets de Edge Function; `apply` só na `main` |
 | `migration-repair.yml` | **dispatch only** (`inspect_only`) | Reconcilia o histórico de migrations para desbloquear `db push` |
-| `db-backup.yml` | cron diário + dispatch | Dump do banco canônico e teste de restauração em job separado |
-| `dependency-review.yml` | `pull_request` | Bloqueia PR que introduza dependência com vulnerabilidade alta/crítica |
-| `inventario-estado-semanal.yml` | cron semanal + dispatch | Regenera `inventario/estado/*.json` e abre PR automática |
-| `branch-hygiene-audit.yml` | cron + dispatch | Lista branches sem PR e branches já incorporadas à `main` (só leitura, não apaga nada) |
 
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,

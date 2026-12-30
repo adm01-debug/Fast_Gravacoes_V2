@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { intervaloAuto } from '@/lib/queryConfig';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -60,7 +59,7 @@ export const Bitrix24SyncHistory = () => {
 
       return payload.history;
     },
-    refetchInterval: () => intervaloAuto(30_000)
+    refetchInterval: 30000
   });
 
   const filteredHistory = history?.filter(item => {
@@ -322,7 +321,6 @@ export const Bitrix24SyncHistory = () => {
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Sincronizacoes do Bitrix24 por dia</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Parcial</th><th scope="col" className="py-1 text-right">Erro</th></tr>
               </thead>
