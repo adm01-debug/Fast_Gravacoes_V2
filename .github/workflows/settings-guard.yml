@@ -46,10 +46,10 @@ jobs:
       - name: Testar o guarda
         run: node --test scripts/ci/github-settings-guard.unit.mjs
 
-      - name: Verificar e restaurar configurações
+      - name: Verificar configurações
         # Baseline: scripts/ci/github-settings-baseline.json (foto do perímetro, não um ideal).
-        # Divergência: restaura o que sabe restaurar (strict, allow_auto_merge) e abre/atualiza
-        # a issue [settings-guard]. Tudo OK: fecha a issue se estiver aberta.
+        # Divergência: abre/atualiza a issue [settings-guard]; nunca escreve em configuração.
+        # Tudo OK: fecha a issue se estiver aberta.
         run: node scripts/ci/github-settings-guard.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
