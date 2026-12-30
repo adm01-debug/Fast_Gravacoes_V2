@@ -1,12 +1,17 @@
 import { test, expect } from '@playwright/test';
-import { expectContentOrDenied, login } from './helpers/e2e-setup';
+import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { expectContentOrDenied } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
     // Login — todas as rotas deste spec (/kanban, /new-job, /oee,
     // /operator-productivity) são protegidas; sem isso, toda navegação
     // cai em /auth antes de qualquer asserção rodar.
-    await login(page);
+    await page.goto('/auth');
+    await page.fill('#login-email', E2E_EMAIL);
+    await page.fill('#login-password', E2E_PASSWORD);
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL('/', { timeout: 15000 });
   });
 
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
@@ -45,10 +50,6 @@ test.describe('Production and Jobs Flow', () => {
 
     await page.click('button[role="combobox"]:has-text("Selecione a técnica")');
     await page.click('role=option >> nth=0');
-
-    // Avança para a etapa 2 (agendamento) — o submit só existe lá desde que o
-    // form virou wizard.
-    await page.getByRole('button', { name: /^Próximo$/ }).click();
 
     // Não submete de verdade: o CI roda contra a mesma instância Supabase usada
     // em produção (VITE_SUPABASE_URL), e um submit real insere um job de teste
