@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect, ReactNode } from 'react';
 
 interface BreadcrumbItem {
   label: string;
@@ -28,8 +28,13 @@ export function BreadcrumbProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  const value = useMemo(
+    () => ({ items, setItems, push, pop, clear }),
+    [items, push, pop, clear],
+  );
+
   return (
-    <BreadcrumbContext.Provider value={{ items, setItems, push, pop, clear }}>
+    <BreadcrumbContext.Provider value={value}>
       {children}
     </BreadcrumbContext.Provider>
   );
@@ -39,4 +44,16 @@ export function useBreadcrumbContext() {
   const ctx = useContext(BreadcrumbContext);
   if (!ctx) throw new Error('useBreadcrumbContext must be used within BreadcrumbProvider');
   return ctx;
+}
+
+/**
+ * Substitui o último item do breadcrumb pelo nome do recurso da página
+ * (ex.: "Job OS-2024-001"). Limpa ao desmontar/navegar.
+ */
+export function useBreadcrumbLabel(label: string | null | undefined) {
+  const { setItems } = useBreadcrumbContext();
+  useEffect(() => {
+    if (label) setItems([{ label }]);
+    return () => setItems([]);
+  }, [label, setItems]);
 }

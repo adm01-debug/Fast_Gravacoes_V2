@@ -1,4 +1,4 @@
-import { z } from "https://esm.sh/zod@3.22.4";
+import { z } from "npm:zod";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -13,7 +13,7 @@ export const WebhookSourceSchema = z.enum(["bitrix24", "stripe", "external_syste
 export const WebhookPayloadSchema = z.object({
   source: WebhookSourceSchema,
   event: z.string(),
-  data: z.record(z.any()),
+  data: z.record(z.string(), z.any()),
   timestamp: z.string().datetime().optional(),
 });
 
@@ -33,11 +33,15 @@ export const ERPJobRequestSchema = z.object({
   client: z.string().min(1),
   product: z.string().min(1),
   quantity: z.number().positive(),
-  technique_id: z.string().uuid(),
+  // public.techniques.id e TEXT ("laser-co2", "silk-textile"), nao UUID.
+  technique_id: z.string().min(1),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
   scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   machine_id: z.string().uuid().optional(),
   notes: z.string().optional(),
+  // Chave de idempotencia do sistema de origem (ex.: id da OS no Promo Design).
+  // Reenvio com a mesma external_ref devolve o job existente em vez de duplicar.
+  external_ref: z.string().min(1).max(200).optional(),
 });
 
 export const ERPJobResponseSchema = z.object({
@@ -45,10 +49,20 @@ export const ERPJobResponseSchema = z.object({
   order_number: z.string(),
   client: z.string(),
   product: z.string(),
-  quantity: z.number(),
+  quantity: z.number().nonnegative(),
   status: z.string(),
   created_at: z.string(),
 });
+
+export const ERPJobPatchSchema = z.object({
+  status: z.enum(["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework"]).optional(),
+  machine_id: z.string().uuid().optional(),
+  scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  notes: z.string().optional(),
+  priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
+  produced_quantity: z.number().nonnegative().finite().optional(),
+  lost_pieces: z.number().nonnegative().finite().optional(),
+}).strict();
 
 // Production Lots
 export const ERPLotRequestSchema = z.object({
