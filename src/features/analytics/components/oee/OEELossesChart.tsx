@@ -104,7 +104,7 @@ export const OEELossesChart = memo(function OEELossesChart({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {data.map((item, _index) => (
+          {data.map((item, index) => (
             <div
               key={item.name}
               className="p-4 rounded-lg border bg-card"
@@ -161,7 +161,6 @@ export const OEELossesChart = memo(function OEELossesChart({
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
-                <caption className="sr-only">Perdas por etapa</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
                     <th scope="col" className="py-1">Etapa</th>
@@ -243,7 +242,6 @@ export const OEELossesChart = memo(function OEELossesChart({
                       </summary>
                       <div className="overflow-x-auto px-3 pb-3">
                         <table className="w-full text-[10px]">
-                          <caption className="sr-only">Unidades perdidas por categoria</caption>
                           <thead>
                             <tr className="text-left text-muted-foreground uppercase">
                               <th scope="col" className="py-1">Categoria</th>
