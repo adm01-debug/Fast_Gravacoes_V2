@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, Cell } from '@/lib/recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
+import { formatarNumero } from '@/lib/format';
 
 interface QualityHistogramProps {
   parameter: SPCParameter;
@@ -24,7 +25,7 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
       binStart: min + i * binSize,
       binEnd: min + (i + 1) * binSize,
       count: 0,
-      label: (min + i * binSize + binSize / 2).toFixed(2)
+      label: formatarNumero(min + i * binSize + binSize / 2, 2)
     }));
 
     values.forEach(v => {
@@ -56,9 +57,9 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
                   return <Cell key={`cell-${index}`} fill={isOutOfSpec ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} fillOpacity={0.6} />;
                 })}
               </Bar>
-              <ReferenceLine x={parameter.target_value.toFixed(2)} stroke="hsl(var(--primary))" strokeDasharray="3 3" label={{ position: 'top', value: 'Alvo', fontSize: 10, fill: 'hsl(var(--primary))' }} />
-              <ReferenceLine x={parameter.lower_spec_limit.toFixed(2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'LSL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
-              <ReferenceLine x={parameter.upper_spec_limit.toFixed(2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'USL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
+              <ReferenceLine x={formatarNumero(parameter.target_value, 2)} stroke="hsl(var(--primary))" strokeDasharray="3 3" label={{ position: 'top', value: 'Alvo', fontSize: 10, fill: 'hsl(var(--primary))' }} />
+              <ReferenceLine x={formatarNumero(parameter.lower_spec_limit, 2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'LSL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
+              <ReferenceLine x={formatarNumero(parameter.upper_spec_limit, 2)} stroke="hsl(var(--destructive))" strokeDasharray="3 3" label={{ position: 'top', value: 'USL', fontSize: 10, fill: 'hsl(var(--destructive))' }} />
             </BarChart>
           </ResponsiveContainer>
         </div>

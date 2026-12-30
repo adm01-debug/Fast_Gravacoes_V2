@@ -81,7 +81,7 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   quantity: true,
 });
 
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'photos', 'costs', 'traceability', 'history'] as const;
+const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
 type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
@@ -331,7 +331,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
+      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -469,17 +469,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </Button>
+                    </LoadingButton>
                   )}
                   <Button
                     variant="outline"
@@ -523,13 +523,8 @@ export function JobDetailsModal({
                   </div>
                 )}
 
-<<<<<<< HEAD
-        <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
-=======
         <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
->>>>>>> origin/main
+          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -659,7 +654,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
@@ -771,7 +766,9 @@ export function JobDetailsModal({
           <DialogHeader>
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
+              O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
+              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
+              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
