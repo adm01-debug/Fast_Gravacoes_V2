@@ -2,8 +2,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { zonedParts } from "../_shared/operationalDay.ts";
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
     const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
     if (parsed.response) return parsed.response;
 
-    const { action, machine_id } = parsed.data;
+    const { action, machine_id, machine_ids } = parsed.data;
 
 
     console.log(`ML Predictions: action=${action}, machine_id=${machine_id || 'all'}`);
@@ -77,10 +78,17 @@ Deno.serve(async (req) => {
     // Filter to specific machine if provided. Cap batch size so serial AI calls
     // (each up to 25 s) don't exceed the edge function timeout. Callers should
     // paginate by passing machine_id for large deployments.
+    // `machine_ids` permite ao chamador analisar lote explicito (sem depender da
+    // ordem do banco, que podia repetir as mesmas 10 maquinas a cada chamada).
+    const machineIds: string[] = Array.isArray(machine_ids)
+      ? machine_ids.filter((id: unknown): id is string => typeof id === 'string')
+      : [];
     const MAX_BATCH_SIZE = 10;
     const filteredMachines = machine_id
       ? machines.filter((m: any) => m.id === machine_id)
-      : machines;
+      : machineIds.length > 0
+        ? machines.filter((m: any) => machineIds.includes(m.id))
+        : machines;
     const targetMachines = filteredMachines.slice(0, MAX_BATCH_SIZE);
     const batchTruncated = filteredMachines.length > MAX_BATCH_SIZE;
 
@@ -225,8 +233,15 @@ Responda APENAS com JSON no formato:
       }
 
       // Calculate predicted failure date
-      const predictedFailureDate = prediction.predicted_days_to_failure 
-        ? new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      // Etapa 283 — `toISOString().split('T')[0]` devolvia o dia em UTC: uma
+      // previsao para "amanha" caia no dia seguinte a partir das 21h de Brasilia.
+      // A data e convertida no fuso operacional, como o resto das funcoes.
+      const predictedFailureDate = prediction.predicted_days_to_failure
+        ? (() => {
+            const target = new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000);
+            const p = zonedParts(target);
+            return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+          })()
         : null;
 
       // Inserir ANTES de desativar as antigas: na ordem inversa, uma falha no
@@ -259,12 +274,30 @@ Responda APENAS com JSON no formato:
 
       // So agora aposentar as anteriores, todas menos a que acabou de ser
       // gravada: se o insert acima falhar, a previsao antiga continua ativa.
-      await supabase
+      const { error: retireError } = await supabase
         .from("machine_predictions")
         .update({ is_active: false })
         .eq("machine_id", machine.id)
         .eq("is_active", true)
         .neq("id", newPrediction.id);
+      if (retireError) {
+        // Duas previsoes ativas para a mesma maquina confundem o painel; o
+        // erro precisa aparecer em vez de passar em silencio (N43).
+        console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
+      }
+
+      // A.11.41: `prediction_history` alimenta a tendencia de risco e a
+      // acuracia do modelo; sem este registro o painel ficava vazio para
+      // sempre (stats.md: 0 linhas).
+      const { error: historyError } = await supabase.from("prediction_history").insert({
+        prediction_id: newPrediction.id,
+        machine_id: machine.id,
+        predicted_risk_score: Number(newPrediction.risk_score) || 0,
+        predicted_failure_date: predictedFailureDate,
+      });
+      if (historyError) {
+        console.error(`Failed to record prediction history for ${machine.name}:`, historyError);
+      }
 
       predictions.push({
         machine: { id: machine.id, name: machine.name, code: machine.code },

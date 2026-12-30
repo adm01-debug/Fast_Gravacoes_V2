@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
@@ -14,7 +14,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search } from 'lucide-react';
+import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { convidarUsuario } from '@/features/admin/services/userAdminService';
 
 interface Profile {
   id: string;
@@ -45,15 +47,21 @@ const roleColors: Record<AppRole, string> = {
 };
 
 export function UserManagement() {
+  const campoUid = useId();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { user: currentUser } = useAuth();
+  // `isAdmin` decide o botao de anonimizacao: acao irreversivel e so de admin.
+  const { user: currentUser, isAdmin: isAdminViewer } = useAuth();
   const { requireReauth } = useReauth();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  // A.17.42 (LGPD): anonimizar e separado e irreversivel -- dialogo proprio,
+  // com confirmacao escrita, para nao ser confundido com "desativar acesso".
+  const [showAnonymizeDialog, setShowAnonymizeDialog] = useState(false);
+  const [anonymizeConfirmacao, setAnonymizeConfirmacao] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
 
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: '' as AppRole | '' });
@@ -62,6 +70,9 @@ export function UserManagement() {
   const [inviteFullName, setInviteFullName] = useState('');
   const [invitePhone, setInvitePhone] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
+  // G-11: o convite por email nao tem senha -- a pessoa define a propria pelo
+  // link, que cai em /reset-password (type=invite).
+  const [invitePorEmail, setInvitePorEmail] = useState(false);
 
   // Fetch users
   const { data: users = [], isLoading } = useQuery({
@@ -177,7 +188,7 @@ export function UserManagement() {
       setShowEditModal(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Erro ao atualizar usuário');
     },
   });
@@ -216,6 +227,62 @@ export function UserManagement() {
     },
   });
 
+  // A.17.42 (LGPD): pedido de eliminacao de dados pessoais. Apagar a linha de
+  // profiles destruiria o historico (jobs e auditoria apontam para o id), entao
+  // a funcao troca os dados pessoais por marcador neutro e corta o acesso.
+  const anonymizeUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const { data, error } = await supabase.rpc('anonymize_user', { p_user_id: userId });
+      if (error) throw error;
+      return data as number;
+    },
+    onSuccess: () => {
+      toast.success(
+        'Dados pessoais anonimizados. O histórico de produção continua íntegro e o acesso foi cortado.',
+      );
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      setShowAnonymizeDialog(false);
+      setAnonymizeConfirmacao('');
+      setSelectedUser(null);
+    },
+    onError: (error: Error) => {
+      toast.error(
+        error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
+          ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
+          : `Erro ao anonimizar: ${error.message}`,
+      );
+    },
+  });
+
+  // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
+  // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
+  const exportUserDataMutation = useMutation({
+    mutationFn: async (user: Profile) => {
+      const { data, error } = await supabase.rpc('export_user_data', { p_user_id: user.id });
+      if (error) throw error;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dados-do-titular-${user.id.slice(0, 8)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
+    onSuccess: () => {
+      toast.success('Arquivo com os dados do titular gerado.');
+    },
+    onError: (error: Error) => {
+      toast.error(
+        /MFA_REQUIRED/.test(error.message)
+          ? 'A exportação exige verificação em duas etapas. Ative o MFA e tente de novo.'
+          : `Erro ao exportar dados: ${error.message}`,
+      );
+    },
+  });
+
   // Invite user mutation
   const inviteUserMutation = useMutation({
     mutationFn: async ({
@@ -225,11 +292,12 @@ export function UserManagement() {
       phone,
       role,
     }: { email: string; password: string; full_name: string; phone: string; role: AppRole }) => {
-      // #184-187: supabase.auth.admin.inviteUserByEmail nao existe no navegador
-      // (admin API exige a service_role, que nunca vai para o cliente). A
-      // chamada falhava sempre e o onError mostrava "sucesso". A criacao real
-      // acontece na edge function create-operator, que exige AAL2 + papel
-      // elevado, aplica rate limit e cria Auth + perfil + papel.
+      // #184-187: a API administrativa do Auth (inviteUserByEmail) nao existe
+      // no navegador -- exige a service_role, que nunca vai para o cliente. A
+      // chamada falhava sempre e o onError mostrava "sucesso". A criacao com
+      // senha acontece na edge function create-operator, que exige AAL2 + papel
+      // elevado, aplica rate limit e cria Auth + perfil + papel. O convite por
+      // email (sem senha) vai pela invite-user, logo abaixo.
       const { data, error } = await supabase.functions.invoke('create-operator', {
         body: { email, password, full_name, phone: phone || undefined },
       });
@@ -289,6 +357,30 @@ export function UserManagement() {
     },
   });
 
+  // G-11: convite por email. A criacao com senha continua em inviteUserMutation;
+  // esta aqui vai pela edge function invite-user (service_role no servidor).
+  const convitePorEmailMutation = useMutation({
+    mutationFn: async ({ email, role, full_name }: { email: string; role: AppRole; full_name: string }) =>
+      convidarUsuario({ email, role, full_name }),
+    onSuccess: (convidado) => {
+      toast.success(
+        `Convite enviado para ${convidado.email ?? inviteEmail.trim()}. A pessoa define a senha pelo link do email.`,
+      );
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      setShowInviteModal(false);
+      setInviteEmail('');
+      setInvitePassword('');
+      setInviteFullName('');
+      setInvitePhone('');
+      setInviteRole('operator');
+      setInvitePorEmail(false);
+    },
+    onError: (error: Error) => {
+      toast.error(`Não foi possível enviar o convite: ${error.message}`);
+    },
+  });
+
   const handleEditUser = (user: Profile) => {
       if (!rolesReady) return; // roles ainda pendentes: nao abre edicao com vinculo desconhecido
     setSelectedUser(user);
@@ -303,6 +395,22 @@ export function UserManagement() {
   const handleDeleteUser = (user: Profile) => {
     setSelectedUser(user);
     setShowDeleteDialog(true);
+  };
+
+  const handleAnonymizeUser = (user: Profile) => {
+    setSelectedUser(user);
+    setAnonymizeConfirmacao('');
+    setShowAnonymizeDialog(true);
+  };
+
+  const handleConfirmAnonymize = () => {
+    if (!selectedUser) return;
+    if (anonymizeConfirmacao.trim().toUpperCase() !== 'ANONIMIZAR') {
+      toast.error('Digite ANONIMIZAR para confirmar.');
+      return;
+    }
+    const userId = selectedUser.id;
+    requireReauth('manage_users', () => anonymizeUserMutation.mutate(userId));
   };
 
   const handleSaveEdit = () => {
@@ -354,6 +462,16 @@ export function UserManagement() {
     }
     if (!inviteFullName.trim()) {
       toast.error('Por favor, insira o nome do novo usuário');
+      return;
+    }
+    if (invitePorEmail) {
+      requireReauth('manage_users', () =>
+        convitePorEmailMutation.mutate({
+          email: inviteEmail.trim(),
+          role: inviteRole,
+          full_name: inviteFullName.trim(),
+        }),
+      );
       return;
     }
     // Mesma politica da create-operator e de src/lib/passwordPolicy.ts. Validar
@@ -463,6 +581,33 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
+                    {isAdminViewer ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
+                        disabled={exportUserDataMutation.isPending}
+                        title="Exportar dados do titular (LGPD)"
+                        aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
+                      >
+                        {exportUserDataMutation.isPending && exportUserDataMutation.variables?.id === user.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileDown className="h-4 w-4" />
+                        )}
+                      </Button>
+                    ) : null}
+                    {isAdminViewer ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleAnonymizeUser(user)}
+                        title="Anonimizar dados pessoais (LGPD)"
+                        aria-label={`Anonimizar dados pessoais de ${user.full_name || user.id}`}
+                      >
+                        <UserX className="h-4 w-4" />
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               );
@@ -484,15 +629,15 @@ export function UserManagement() {
                       {selectedUser?.id === currentUser?.id && (
                         <>
                           <div className="space-y-2">
-                            <Label>{t('operators.fullName')}</Label>
-                            <Input
+                            <Label htmlFor={`${campoUid}-1`}>{t('operators.fullName')}</Label>
+                            <Input id={`${campoUid}-1`}
                               value={editForm.full_name}
                               onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Telefone</Label>
-                            <Input
+                            <Label htmlFor={`${campoUid}-2`}>Telefone</Label>
+                            <Input id={`${campoUid}-2`}
                               value={editForm.phone}
                               onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                             />
@@ -500,12 +645,12 @@ export function UserManagement() {
                         </>
                       )}
             <div className="space-y-2">
-              <Label>Papel</Label>
+              <Label htmlFor={`${campoUid}-3`}>Papel</Label>
               <Select
                 value={editForm.role}
                 onValueChange={(value: AppRole) => setEditForm({ ...editForm, role: value })}
               >
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-3`}>
                   <SelectValue placeholder="Sem papel (sem acesso)" />
                 </SelectTrigger>
                 <SelectContent>
@@ -555,6 +700,53 @@ export function UserManagement() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* A.17.42 (LGPD) -- Anonimizar dados pessoais */}
+      <AlertDialog open={showAnonymizeDialog} onOpenChange={setShowAnonymizeDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Anonimizar dados pessoais (LGPD)</AlertDialogTitle>
+            <AlertDialogDescription>
+              Nome, telefone e foto de "{selectedUser?.full_name}" serão substituídos por um
+              marcador neutro e o acesso será cortado. Esta ação é irreversível. O histórico de
+              produção, os apontamentos e a auditoria continuam intactos, porque estão ligados
+              ao identificador da pessoa, não aos dados pessoais.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor={`${campoUid}-lgpd`}>
+              Digite ANONIMIZAR para confirmar
+            </Label>
+            <Input
+              id={`${campoUid}-lgpd`}
+              value={anonymizeConfirmacao}
+              onChange={(e) => setAnonymizeConfirmacao(e.target.value)}
+              autoComplete="off"
+              placeholder="ANONIMIZAR"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setAnonymizeConfirmacao('')}>
+              {t('common.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                // O dialogo nao fecha por conta propria: erro do servidor tem
+                // que aparecer com o texto ja digitado.
+                e.preventDefault();
+                handleConfirmAnonymize();
+              }}
+              disabled={anonymizeUserMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {anonymizeUserMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : null}
+              Anonimizar dados
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Invite Modal */}
       <Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
         <DialogContent>
@@ -564,14 +756,31 @@ export function UserManagement() {
               Criar Acesso
             </DialogTitle>
             <DialogDescription>
-              Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um
-              canal seguro — ela pode ser trocada depois.
+              {invitePorEmail
+                ? 'Envia o link de convite por email. A pessoa define a própria senha ao abrir o link.'
+                : 'Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um canal seguro — ela pode ser trocada depois.'}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="space-y-0.5">
+                <Label htmlFor={`${campoUid}-invite`}>Convidar por email</Label>
+                <p className="text-xs text-muted-foreground">
+                  Envia o link e a pessoa cria a própria senha.
+                </p>
+              </div>
+              <Switch
+                id={`${campoUid}-invite`}
+                checked={invitePorEmail}
+                onCheckedChange={(v) => {
+                  setInvitePorEmail(v);
+                  if (v) setInvitePassword('');
+                }}
+              />
+            </div>
             <div className="space-y-2">
-              <Label>{t('auth.email')}</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-4`}>{t('auth.email')}</Label>
+              <Input id={`${campoUid}-4`}
                 type="email"
                 placeholder="email@exemplo.com"
                 value={inviteEmail}
@@ -579,38 +788,42 @@ export function UserManagement() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Nome completo</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-5`}>Nome completo</Label>
+              <Input id={`${campoUid}-5`}
                 placeholder="Nome que aparece no sistema"
                 value={inviteFullName}
                 onChange={(e) => setInviteFullName(e.target.value)}
               />
             </div>
+            {!invitePorEmail && (
+              <div className="space-y-2">
+                <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
+                <Input id={`${campoUid}-6`}
+                  placeholder="(11) 99999-9999"
+                  value={invitePhone}
+                  onChange={(e) => setInvitePhone(e.target.value)}
+                />
+              </div>
+            )}
+            {!invitePorEmail && (
+              <div className="space-y-2">
+                <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
+                <Input id={`${campoUid}-7`}
+                  type="password"
+                  placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
+                  value={invitePassword}
+                  onChange={(e) => setInvitePassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+            )}
             <div className="space-y-2">
-              <Label>Telefone (opcional)</Label>
-              <Input
-                placeholder="(11) 99999-9999"
-                value={invitePhone}
-                onChange={(e) => setInvitePhone(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Senha inicial</Label>
-              <Input
-                type="password"
-                placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
-                value={invitePassword}
-                onChange={(e) => setInvitePassword(e.target.value)}
-                autoComplete="new-password"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Papel Inicial</Label>
+              <Label htmlFor={`${campoUid}-8`}>Papel Inicial</Label>
               <Select
                 value={inviteRole}
                 onValueChange={(value: AppRole) => setInviteRole(value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-8`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -625,11 +838,14 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
-              {inviteUserMutation.isPending ? (
+            <Button
+              onClick={handleInvite}
+              disabled={inviteUserMutation.isPending || convitePorEmailMutation.isPending}
+            >
+              {inviteUserMutation.isPending || convitePorEmailMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              Criar acesso
+              {invitePorEmail ? 'Enviar convite' : 'Criar acesso'}
             </Button>
           </DialogFooter>
         </DialogContent>

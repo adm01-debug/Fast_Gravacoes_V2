@@ -14,20 +14,9 @@ Deno.serve(async (req) => {
   if (unauthorized) return unauthorized;
 
   try {
-    const apiKey = Deno.env.get('CRON_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // The second lock this function used to require (CRON_API_KEY) was never
+    // provisioned, so every scheduled run died with 401 before deleting
+    // anything. The CRON_SECRET guard above is the real authorization.
 
     console.log('Starting security logs cleanup...');
 
