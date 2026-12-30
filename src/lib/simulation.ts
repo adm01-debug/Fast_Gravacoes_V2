@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 
-export type SimulationSource = 'external_system' | 'stripe' | 'system' | 'unknown' | 'iot' | 'energy';
+export type SimulationSource = 'bitrix24' | 'stripe' | 'system' | 'unknown' | 'iot' | 'energy';
 
 export type SimulationPayload = Record<string, unknown> | string;
 
@@ -29,11 +29,11 @@ export interface SimulationResult {
 }
 
 export const SCENARIOS: SimulationScenario[] = [
-  { id: 'crm-os-add', name: 'CRM: Nova OS pelo ERP', source: 'external_system', event: 'JOB_CREATED', description: 'Simula a criação de uma OS pelo ERP (POST /erp-api/jobs)', expectedStatus: 200, severity: 'medium' },
-  { id: 'crm-os-upd', name: 'CRM: OS atualizada pelo ERP', source: 'external_system', event: 'JOB_UPDATED', description: 'Simula a atualização de uma OS já existente (PATCH /erp-api/jobs/{id})', expectedStatus: 200, severity: 'low' },
+  { id: 'b24-deal-add', name: 'Bitrix24: Novo Negócio', source: 'bitrix24', event: 'ONCRMDEALADD', description: 'Simula a criação de um negócio no CRM', expectedStatus: 200, severity: 'medium' },
+  { id: 'b24-deal-upd', name: 'Bitrix24: Atualização de Negócio', source: 'bitrix24', event: 'ONCRMDEALUPDATE', description: 'Simula a atualização de um negócio existente', expectedStatus: 200, severity: 'low' },
   { id: 'stripe-checkout', name: 'Stripe: Checkout Concluído', source: 'stripe', event: 'checkout.session.completed', description: 'Simula finalização de pagamento', expectedStatus: 200, severity: 'high' },
   { id: 'invalid-signature', name: 'Segurança: Assinatura Inválida', source: 'unknown', event: 'TEST', description: 'Testa rejeição de payload não assinado', expectedStatus: 400, severity: 'critical' },
-  { id: 'missing-event', name: 'Validação: Evento Ausente', source: 'external_system', event: '', description: 'Testa rejeição de payload malformado', expectedStatus: 400, severity: 'medium' },
+  { id: 'missing-event', name: 'Validação: Evento Ausente', source: 'bitrix24', event: '', description: 'Testa rejeição de payload malformado', expectedStatus: 400, severity: 'medium' },
   { id: 'ml-predict-machine', name: 'ML: Predição de Máquina', source: 'system', event: 'ML_PREDICT', description: 'Simula predição de falha via IA', expectedStatus: 200, severity: 'high' },
   { id: 'ml-batch-analyze', name: 'ML: Análise em Lote', source: 'system', event: 'ML_BATCH_ANALYZE', description: 'Simula análise preditiva de toda frota', expectedStatus: 200, severity: 'medium' },
   { id: 'iot-telemetry-spike', name: 'IoT: Pico de Vibração', source: 'iot', event: 'TELEMETRY_SPIKE', description: 'Simula leitura anômala de sensor industrial', expectedStatus: 200, severity: 'critical' },
