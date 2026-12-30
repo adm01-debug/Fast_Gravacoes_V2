@@ -38,15 +38,9 @@ export function useRealtimeConnection(): UseRealtimeConnectionReturn {
         } else if (subscribeStatus === 'CLOSED') {
           setStatus('disconnected');
         } else if (subscribeStatus === 'CHANNEL_ERROR') {
-          console.warn(`Realtime connection degraded on channel ${channelId}`);
+          console.error(`Realtime error on channel ${channelId}:`, err);
           setStatus('error');
           // Auto-reconnect after exponential backoff or static delay
-          import('@/lib/errorHandling').then(({ showErrorToast }) => {
-            showErrorToast('Conexão em tempo real instável. Tentando reconectar...', undefined, { 
-              severity: 'warning',
-              id: 'realtime-error'
-            });
-          });
           const timer = setTimeout(() => {
             reconnect();
           }, 5000);

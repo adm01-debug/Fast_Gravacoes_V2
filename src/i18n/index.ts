@@ -31,10 +31,7 @@ i18n
   .init({
     resources,
     lng: 'pt-BR', // Idioma padrão
-    fallbackLng: {
-      'pt': ['pt-BR'],
-      'default': ['pt-BR']
-    },
+    fallbackLng: 'pt-BR',
     supportedLngs: ['pt-BR', 'en-US', 'es-ES'],
     ns: ['translation'],
     defaultNS: 'translation',
