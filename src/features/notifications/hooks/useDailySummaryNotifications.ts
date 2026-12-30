@@ -1,8 +1,6 @@
 /* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { supabase } from '@/integrations/supabase/client';
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
-import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
+import { usePushNotifications } from '@/features/notifications';
+import { useNotificationSounds } from '@/features/notifications';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -55,7 +53,7 @@ export function useDailySummaryNotifications() {
       }
 
       return data as DailySummary;
-    } catch {
+    } catch (error) {
       return null;
     } finally {
       setIsLoading(false);

@@ -1,8 +1,4 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { supabase } from '@/integrations/supabase/client';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Bell,
   AlertTriangle,
+  Smartphone,
   Shield,
   CheckCircle2,
   Clock,
@@ -58,35 +55,19 @@ export function SecurityAlertsPanel() {
     enabled: !!user?.id,
   });
 
-  const acknowledgeMutation = useMutation({
-    mutationFn: async (alertId: string) => {
-      // Update escondido pela policy volta sem erro e sem linha: sem conferir a
-      // linha afetada a tela confirmaria um reconhecimento que nao houve.
-      const { data, error } = await supabase
-        .from('new_device_alerts')
-        .update({
-          acknowledged: true,
-          acknowledged_at: new Date().toISOString()
-        })
-        .eq('id', alertId)
-        .select('id')
-        .maybeSingle();
+  const acknowledgeAlert = async (alertId: string) => {
+    const { error } = await supabase
+      .from('new_device_alerts')
+      .update({
+        acknowledged: true,
+        acknowledged_at: new Date().toISOString()
+      })
+      .eq('id', alertId);
 
-      if (error) throw new Error(error.message);
-      if (!data) {
-        throw new Error('Nenhum alerta foi atualizado. Recarregue a página e tente novamente.');
-      }
-
-      return data.id as string;
-    },
-    onSuccess: () => {
-      toast.success('Alerta marcado como ciente.');
+    if (!error) {
       refetch();
-    },
-    onError: (error: unknown) => {
-      showErrorToast(error, 'Erro ao marcar alerta como ciente');
-    },
-  });
+    }
+  };
 
   const unacknowledgedCount = alerts?.filter(a => !a.acknowledged).length || 0;
 
@@ -134,8 +115,7 @@ export function SecurityAlertsPanel() {
                 <AlertCard
                   key={alert.id}
                   alert={alert}
-                  onAcknowledge={() => acknowledgeMutation.mutate(alert.id)}
-                  isAcknowledging={acknowledgeMutation.isPending && acknowledgeMutation.variables === alert.id}
+                  onAcknowledge={() => acknowledgeAlert(alert.id)}
                 />
               ))}
             </div>
@@ -148,12 +128,10 @@ export function SecurityAlertsPanel() {
 
 function AlertCard({
   alert,
-  onAcknowledge,
-  isAcknowledging
+  onAcknowledge
 }: {
   alert: NewDeviceAlert;
   onAcknowledge: () => void;
-  isAcknowledging: boolean;
 }) {
   const isRecent = new Date(alert.created_at).getTime() > Date.now() - 24 * 60 * 60 * 1000;
 
@@ -223,14 +201,9 @@ function AlertCard({
             variant="outline"
             size="sm"
             onClick={onAcknowledge}
-            disabled={isAcknowledging}
             className="flex-shrink-0"
           >
-            {isAcknowledging ? (
-              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 mr-1" />
-            )}
+            <CheckCircle2 className="h-4 w-4 mr-1" />
             Reconhecer
           </Button>
         )}
