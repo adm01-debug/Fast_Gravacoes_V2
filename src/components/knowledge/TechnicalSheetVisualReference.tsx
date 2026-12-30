@@ -1,10 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, AlertTriangle, Maximize2 } from 'lucide-react';
 import { clickableProps } from '@/lib/a11y';
-import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
-
-/** A.12.12: o que fica gravado e o caminho no balde privado; aqui vira URL assinada. */
-const BUCKET = 'technical-documents';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 interface VisualReferenceProps {
   goldStandardUrl?: string;
@@ -12,9 +9,6 @@ interface VisualReferenceProps {
 }
 
 export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualReferenceProps) {
-  const goldUrl = useStoredFileUrl(goldStandardUrl, BUCKET);
-  const failureUrl = useStoredFileUrl(failureStandardUrl, BUCKET);
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <Card className="bg-muted/30 border-dashed">
@@ -26,11 +20,11 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div
-            {...clickableProps(() => goldUrl && window.open(goldUrl, '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de ouro', disabled: !goldUrl })}
+            {...clickableProps(() => goldStandardUrl && window.open(sanitizeUrl(goldStandardUrl), '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de ouro', disabled: !goldStandardUrl })}
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-success/20 group cursor-pointer hover:bg-success/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success"
           >
-            {goldUrl ? (
-              <img src={goldUrl} alt="Padrão Ouro" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+            {goldStandardUrl ? (
+              <img src={goldStandardUrl} alt="Padrão Ouro" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <>
                 <Maximize2 className="h-6 w-6 text-success/40 group-hover:scale-110 transition-transform" />
@@ -51,11 +45,11 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div
-            {...clickableProps(() => failureUrl && window.open(failureUrl, '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de falha', disabled: !failureUrl })}
+            {...clickableProps(() => failureStandardUrl && window.open(sanitizeUrl(failureStandardUrl), '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de falha', disabled: !failureStandardUrl })}
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-rose-500/20 group cursor-pointer hover:bg-rose-500/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
-            {failureUrl ? (
-              <img src={failureUrl} alt="Padrão Falha" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+            {failureStandardUrl ? (
+              <img src={failureStandardUrl} alt="Padrão Falha" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
               <>
                 <AlertTriangle className="h-6 w-6 text-rose-500/40 group-hover:shake transition-transform" />
