@@ -12,22 +12,20 @@ interface OfflineSyncProviderProps {
 export function OfflineSyncProvider({ children }: OfflineSyncProviderProps) {
   const offlineSync = useOfflineSync();
 
-  const { cacheData, isOnline } = offlineSync;
-
   // Cache data on mount and periodically
   useEffect(() => {
     // Initial cache
-    cacheData();
+    offlineSync.cacheData();
 
     // Refresh cache every 5 minutes when online
     const interval = setInterval(() => {
-      if (isOnline) {
-        cacheData();
+      if (offlineSync.isOnline) {
+        offlineSync.cacheData();
       }
     }, 5 * 60 * 1000);
 
     return () => clearInterval(interval);
-  }, [isOnline, cacheData]);
+  }, [offlineSync.isOnline]);
 
   return (
     <OfflineSyncContext.Provider value={offlineSync}>
